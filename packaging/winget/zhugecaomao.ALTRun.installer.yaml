@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: zhugecaomao.ALTRun
-PackageVersion: 2026.11.26
+PackageVersion: 2026.11.30
 InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
 - RelativeFilePath: ALTRun.exe
   PortableCommandAlias: altrun
-ReleaseDate: 2026-11-25
+ReleaseDate: 2026-11-29
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/zhugecaomao/ALTRun/releases/download/2026.11.26/ALTRun_v2026.11.26.zip
-  InstallerSha256: BC65EF851038EF9FC318CCA26E9BF9738241BB71D34AFDD4DE94F258AF1FC609
+  InstallerUrl: https://github.com/zhugecaomao/ALTRun/releases/download/2026.11.30/ALTRun_v2026.11.30.zip
+  InstallerSha256: B41B1C6694F7A23D7930D73949AE5C64B006D2BFBB3AF62A7DD2D7B6F9122D7D
 ManifestType: installer
 ManifestVersion: 1.28.0
