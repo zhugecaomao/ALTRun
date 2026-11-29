@@ -46,4 +46,27 @@
 ## 终端
 输入 `>命令` 在终端里运行, 窗口保持打开, 例如 `>ipconfig /all`、`>ping 8.8.8.8`。操作面板里的 "在此处打开终端" 在文件所在文件夹打开终端。
 
-终端程序 `Features.Terminal.Shell`: `cmd` (默认) / `powershell` / `pwsh` / `wt` (Windows Terminal); 前缀 `Prefix` 默认 `>`。
+前缀默认 `>` (偏好设置 → 功能 → **终端前缀**, `Features.Terminal.Prefix`)。`>` 结果的操作面板 (`→`) 里, **以管理员身份运行** 在管理员终端里运行命令。
+
+### 终端程序
+偏好设置 → 功能 → **终端程序** (`Features.Terminal.Shell`) 决定 `>命令`、"在此处打开终端" 和系统命令 `TerminalHere` (在当前文件夹打开终端) 用哪个程序。可以从列表里选, 也可以直接填程序和参数:
+
+| 写成 | `>dir` 运行 | 在此处打开终端 运行 (在那个文件夹) |
+|---|---|---|
+| `cmd` (命令提示符, 默认) | `cmd.exe /k dir` | `cmd.exe` |
+| `powershell` (Windows PowerShell) | `powershell.exe -NoExit -Command dir` | `powershell.exe -NoExit` |
+| `pwsh` (PowerShell 7) | `pwsh.exe -NoExit -Command dir` | `pwsh.exe -NoExit` |
+| `wt` (Windows Terminal) | `wt.exe cmd /k dir` | `wt.exe -d "<文件夹>"` |
+| `H:\Portable\pwsh\pwsh.exe -NoProfile` | `H:\Portable\pwsh\pwsh.exe -NoProfile -NoExit -Command dir` | `H:\Portable\pwsh\pwsh.exe -NoProfile -NoExit` |
+| `"C:\Program Files\Git\git-bash.exe"` | `"C:\Program Files\Git\git-bash.exe" dir` | `"C:\Program Files\Git\git-bash.exe"` |
+
+规则:
+- 按程序的文件名认是哪种: `cmd`、`powershell`、`pwsh`、`wt` (带不带 `.exe`、在哪个文件夹都行) 加上表里的选项, 窗口保持打开。自己写的参数紧跟在程序后面, 在这些选项之前
+- `powershell` / `pwsh` 的参数里已经有 `-NoExit` 时不再加
+- 其它程序: 命令原样加在参数后面; "在此处打开终端" 在那个文件夹用写的参数启动它
+- 带空格的路径加不加引号都行: 不加引号时, 程序到第一个 `.exe` (或 `.com`、`.bat`、`.cmd`) 为止。可以用 `%环境变量%` (`%LocalAppData%\...`)
+- 只写名字不写文件夹 (`pwsh`、`wt`) 时按 `PATH` 和 App Paths 找; 不在 `PATH` 里的便携版要写完整路径
+- 留空等于 `cmd`。以前的设置文件照常用: 里面是这四个名字之一
+- 程序启动不了 (路径不对、没安装) 时, 提示里写出是哪个程序、在哪里改
+
+想用另一个程序和自己的关键字运行命令 (例如 `ps Get-Date` 用不带 profile 的 PowerShell), 改为添加一个参数里带 `{query}` 的 [自定义命令](Custom-Commands-zh)。

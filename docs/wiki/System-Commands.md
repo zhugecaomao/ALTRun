@@ -46,4 +46,27 @@ The confirmation for shut down, restart and similar commands can be turned off w
 ## Terminal
 Type `>command` to run it in a terminal that stays open, for example `>ipconfig /all` or `>ping 8.8.8.8`. "Open Terminal Here" in the action panel opens a terminal in the file's folder.
 
-The terminal program `Features.Terminal.Shell`: `cmd` (default) / `powershell` / `pwsh` / `wt` (Windows Terminal); the prefix `Prefix` is `>` by default.
+The prefix is `>` by default (Preferences → Features → **Terminal prefix**, `Features.Terminal.Prefix`). In the action panel (`→`) of a `>` result, **Run as Administrator** runs the command in an elevated terminal.
+
+### Terminal program
+Preferences → Features → **Shell** (`Features.Terminal.Shell`) sets the program for `>command`, "Open Terminal Here" and the system command `TerminalHere` (Open Terminal at Current Folder). Pick one from the list, or type a program with its arguments:
+
+| Write | `>dir` runs | Open Terminal Here runs (in the folder) |
+|---|---|---|
+| `cmd` (Command Prompt, the default) | `cmd.exe /k dir` | `cmd.exe` |
+| `powershell` (Windows PowerShell) | `powershell.exe -NoExit -Command dir` | `powershell.exe -NoExit` |
+| `pwsh` (PowerShell 7) | `pwsh.exe -NoExit -Command dir` | `pwsh.exe -NoExit` |
+| `wt` (Windows Terminal) | `wt.exe cmd /k dir` | `wt.exe -d "<folder>"` |
+| `H:\Portable\pwsh\pwsh.exe -NoProfile` | `H:\Portable\pwsh\pwsh.exe -NoProfile -NoExit -Command dir` | `H:\Portable\pwsh\pwsh.exe -NoProfile -NoExit` |
+| `"C:\Program Files\Git\git-bash.exe"` | `"C:\Program Files\Git\git-bash.exe" dir` | `"C:\Program Files\Git\git-bash.exe"` |
+
+Rules:
+- The program's file name says which shell it is: `cmd`, `powershell`, `pwsh` or `wt` (with or without `.exe`, in any folder) get the options in the table, so the window stays open. Your arguments go right after the program, before those options
+- With `-NoExit` in your arguments for `powershell` / `pwsh`, it isn't added again
+- Any other program gets the command added after your arguments, as it is; "Open Terminal Here" starts it in the folder with your arguments
+- A path with spaces can be in quotes or not: without quotes, the program goes up to the first `.exe` (or `.com`, `.bat`, `.cmd`). `%environment variables%` work (`%LocalAppData%\...`)
+- A name without a folder (`pwsh`, `wt`) is found through `PATH` and App Paths. A portable program that isn't on `PATH` needs its full path
+- Empty means `cmd`. Settings files from before keep working: they hold one of the four names
+- When the program can't be started (wrong path, not installed), a message names it and where to change it
+
+To run commands with another program and its own keyword (for example `ps Get-Date` for PowerShell without a profile), add a [custom command](Custom-Commands) with `{query}` in its arguments instead.

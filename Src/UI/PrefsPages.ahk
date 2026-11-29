@@ -398,8 +398,10 @@ class PrefsPages {
         PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions", , , "Prefs.Feature.System")
         PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden")
         PrefsForm._y += 4                                                   ; a little less than Gap: this page is full
-        PrefsForm.Pair(["Features.Terminal.Prefix", "Prefs.TerminalPrefix", "S"]
-            , ["Features.Terminal.Shell", "Prefs.TerminalShell", "M", "choice", ["cmd", "powershell", "pwsh", "wt"], ["Command Prompt (cmd)", "Windows PowerShell", "PowerShell 7 (pwsh)", "Windows Terminal (wt)"]])
+        terminal := PrefsForm.Pair(["Features.Terminal.Prefix", "Prefs.TerminalPrefix", "S"]
+            , ["Features.Terminal.Shell", "Prefs.TerminalShell", "M", "combo", ["cmd", "powershell", "pwsh", "wt"], ["Command Prompt (cmd)", "Windows PowerShell", "PowerShell 7 (pwsh)", "Windows Terminal (wt)"]])
+        terminal.Second.GetPos(&shellX)                                     ; or a program path with arguments: up to the right edge
+        terminal.Second.Move(, , PrefsForm.ContentX + PrefsForm.ContentW - shellX)
         ; bookmarks and windows: also in normal search + a keyword that searches only them; browser history: only with its keyword (private)
         for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"]] {
             rowY := PrefsForm._y

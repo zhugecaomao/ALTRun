@@ -295,6 +295,34 @@ class PrefsForm {
         return ctrl
     }
 
+    ; A drop-down that also takes typed text (e.g. the terminal: a listed shell, or a program path with arguments, #688):
+    ; a listed label saves its value, anything else is saved as typed; empty = the default
+    static Combo(x, path, values, labels, size) {
+        static defaults := AppSettings.Defaults()
+        default := PreferencesWindow.GetPath(defaults, path)
+        marked := []
+        for index, label in labels
+            marked.Push(values[index] = default ? I18n.T("Prefs.DefaultChoice", label) : label)
+        current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        ctrl := PrefsForm.Add("ComboBox", "x" x " w" PrefsForm.Width(size), marked)
+        ctrl.Text := current
+        for index, value in values
+            if (value = current)
+                ctrl.Choose(index)
+        PrefsForm.Bind(path, () => PrefsForm.ComboValue(ctrl.Text, values, marked, default))
+        return ctrl
+    }
+
+    static ComboValue(text, values, labels, default) {
+        text := Trim(text)
+        if (text = "")
+            return default
+        for index, label in labels
+            if (text = label)
+                return values[index]
+        return text
+    }
+
     ; Width a drop-down needs to show its longest option in full
     static ChoiceWidth(ctrl) {
         width := 0
@@ -371,7 +399,7 @@ class PrefsForm {
     }
 
     ; Two settings on one row: the left one's label in the left column, the right one's label right after the left input box.
-    ; left / right = [path, labelKey, size, kind := "text", values, labels] (kind: text / number / csv / choice)
+    ; left / right = [path, labelKey, size, kind := "text", values, labels] (kind: text / number / csv / choice / combo)
     ; the description is the left one's "<labelKey>.Desc"
     static Pair(left, right) {
         label := PrefsForm.Label(left[2])
@@ -456,6 +484,8 @@ class PrefsForm {
             return PrefsForm.HotkeyField(x, path)
         if (kind = "choice")
             return PrefsForm.DropDown(x, path, values, labels, size)
+        if (kind = "combo")
+            return PrefsForm.Combo(x, path, values, labels, size)
         text := (kind = "csv") ? TextTools.JoinList(current) : current
         ctrl := PrefsForm.Add("Edit", "x" x " w" PrefsForm.Width(size) " r1 -Multi" (kind = "number" ? " Number" : ""), text)
         switch kind {

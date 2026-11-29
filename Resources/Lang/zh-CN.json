@@ -1154,6 +1154,7 @@
   "Sys.VolumeDown": "减小音量",
   "Sys.VolumeUp": "增大音量",
   "Terminal.Empty": "在终端运行命令",
+  "Terminal.Failed": "无法启动终端程序 '{1}'。请在 偏好设置 → 功能 → 终端程序 里换一个, 或填写完整路径。",
   "Terminal.Run": "在终端运行 '{1}'",
   "Text.Dedupe": "剪贴板: 删除重复行",
   "Text.Done": "剪贴板已转换",

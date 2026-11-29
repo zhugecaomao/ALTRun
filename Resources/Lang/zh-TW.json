@@ -1155,6 +1155,7 @@
   "Sys.VolumeDown": "調低音量",
   "Sys.VolumeUp": "調高音量",
   "Terminal.Empty": "在終端機執行指令",
+  "Terminal.Failed": "無法啟動終端機程式 '{1}'。請在 偏好設定 → 功能 → 終端機程式 裡換一個, 或填寫完整路徑。",
   "Terminal.Run": "在終端機執行 '{1}'",
   "Text.Dedupe": "剪貼簿: 刪除重複行",
   "Text.Done": "剪貼簿已轉換",
