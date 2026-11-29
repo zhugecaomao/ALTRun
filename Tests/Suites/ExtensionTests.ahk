@@ -1802,6 +1802,10 @@ class ExtensionTests {
             fake.OpenReply := ""
             eq("open: no reply (Arke before 0.8.0)", Arke.Open("D:\x"), false)
             fake.OpenReply := '{"v":1,"ok":true}'
+            ; An "ARKE" message from another window while waiting isn't the reply (Arke answers from the window asked)
+            fake.Decoy := '{"v":1,"error":{"code":"decoy","message":"m"}}'
+            eq("a message from another window: ignored", Arke.Open("D:\x") "|" Arke.Folder(), "1|D:\Work\" cn)
+            fake.Decoy := ""
 
             ; Open Folder / Reveal with arke.exe as the file manager and folders in a new tab: asked through the interface
             DirCreate(exeDir)

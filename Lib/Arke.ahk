@@ -15,7 +15,7 @@
 
 class Arke {
     static Id := 0x454B5241                                                    ; "ARKE"
-    static _waiting := false, _reply := "", _listening := false
+    static _waiting := false, _reply := "", _listening := false, _asked := 0
     static _withoutSelection := true                                            ; state asked with "selection":false (Arke 0.9.1+)
 
     ; The reply to a JSON request, "" if Arke doesn't answer (not running, older than 0.8.0, hung, or running as administrator:
@@ -31,7 +31,7 @@ class Arke {
         NumPut("UPtr", Arke.Id, copyData, 0)
         NumPut("UInt", size, copyData, A_PtrSize)
         NumPut("Ptr", data.Ptr, copyData, A_PtrSize * 2)
-        Arke._reply := "", Arke._waiting := true, accepted := 0
+        Arke._reply := "", Arke._asked := hwnd, Arke._waiting := true, accepted := 0
         DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData.Ptr
               , "UInt", 2, "UInt", timeoutMs, "UPtr*", &accepted)                 ; 2 = SMTO_ABORTIFHUNG: don't wait when Arke hangs
         Arke._waiting := false                                                   ; the reply comes while Arke handles the message
@@ -39,7 +39,9 @@ class Arke {
     }
 
     static _OnReply(wParam, lParam, msg, hwnd) {
-        if (!Arke._waiting || NumGet(lParam, 0, "UPtr") != Arke.Id)
+        ; Arke answers with the window that was asked in wParam. While SendMessageTimeout waits, messages sent by other windows
+        ; are handled too, so an "ARKE" message from another window isn't taken for the reply
+        if (!Arke._waiting || wParam != Arke._asked || NumGet(lParam, 0, "UPtr") != Arke.Id)
             return                                                              ; not the reply waited for: leave it to other handlers
         size := NumGet(lParam, A_PtrSize, "UInt"), data := NumGet(lParam, A_PtrSize * 2, "Ptr")
         Arke._reply := (data && size) ? StrGet(data, size, "UTF-8") : ""        ; size in bytes
