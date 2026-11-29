@@ -1481,8 +1481,8 @@ class ProviderTests {
         DirCreate(root)
         watcher := ""
         try {
-            watcher := FolderWatcher([root, root "\missing"])
-            eq("missing folder skipped", watcher.Count, 1)
+            watcher := FolderWatcher([root, root " missing"])
+            eq("missing folder skipped", watcher.Count "|" watcher.Inside, "1|0")
             if !watcher.Count
                 return
             watch := watcher.Watches[1]
@@ -1517,6 +1517,36 @@ class ProviderTests {
         } finally {
             if IsObject(watcher)
                 watcher.Stop()
+            try DirDelete(root, true)
+        }
+    }
+
+    ; A folder inside another one in the list (the Start Menu and its Programs folder) isn't watched again: the outer one watches
+    ; its subfolders, so each change would be reported twice. Kept when the outer one can't be opened
+    static WatcherNestedFolders() {
+        eq := (n, a, e) => TestRunner.Equal("WatcherNestedFolders." n, a, e)
+        root := A_Temp "\ALTRunWatcherNestedTest"
+        try DirDelete(root, true)
+        DirCreate(root "\Start Menu\Programs\Tools")
+        DirCreate(root "\Start Menu2")
+        watchers := []
+        listed(watcher) {                                                   ; the watched folders, relative to root
+            list := ""
+            for watch in watcher.Watches
+                list .= SubStr(watch.Folder, StrLen(root) + 2) ","
+            return list
+        }
+        try {
+            watchers.Push(watcher := FolderWatcher([root "\Start Menu\Programs", root "\Start Menu\", root "\START MENU\Programs\Tools", root "\Start Menu"
+                , root "\Start Menu2"]))
+            eq("inside another: left out (any case, a trailing \ or given first)", watcher.Count "|" watcher.Inside "|" listed(watcher), "2|3|Start Menu,Start Menu2,")
+            watchers.Push(watcher := FolderWatcher([root "\Start Menu\Programs", root "\no such folder", root "\no such folder\Programs"]))
+            eq("a folder that isn't watched covers nothing", watcher.Count "|" watcher.Inside "|" listed(watcher), "1|0|Start Menu\Programs,")
+            watchers.Push(watcher := FolderWatcher([root "\Start Menu\Programs", A_Temp]))
+            eq("inside a watched parent", watcher.Count "|" watcher.Inside, "1|1")
+        } finally {
+            for each in watchers
+                each.Stop()
             try DirDelete(root, true)
         }
     }
