@@ -7,9 +7,9 @@
 ; Uses almost no resources while idle; Wine doesn't support subfolders (only the first level is reported).
 ;
 ; Usage:
-;   watcher := FolderWatcher(["C:\Users\me\Desktop", "D:\Docs"])   folders that can't be opened are skipped
+;   watcher := FolderWatcher(["C:\Users\me\Desktop", "D:\Docs"])   folders that can't be opened are skipped, so are those inside another one
 ;   FolderWatcher(folders, FolderWatcher.NameChanges)              only additions, deletions and renames, no modifications
-;   watcher.Count                                                  how many folders are watched
+;   watcher.Count                                                  how many folders are watched (watcher.Inside: left out, inside another)
 ;   for fullPath in watcher.Poll()                                 "C:\Users\me\Desktop\a.lnk" or "*"
 ;   watcher.Stop()                                                 (also stops when the object is released)
 ;===============================================================================
@@ -19,10 +19,36 @@ class FolderWatcher {
     static NameChanges := 0x1 | 0x2, AllChanges := 0x1 | 0x2 | 0x10    ; file names, folder names (| modified time)
 
     __New(folders, filter := FolderWatcher.AllChanges) {
-        this.Watches := []
-        for folder in folders
+        this.Watches := [], this.Inside := 0
+        ; Shortest first, so a folder inside one already watched with its subfolders is left out: the Start Menu and its Programs
+        ; folder would report each change twice. Only inside one that could be opened, so it is still watched when its parent isn't
+        for folder in FolderWatcher._ByLength(folders) {
+            if this._Covers(folder) {
+                this.Inside++
+                continue
+            }
             if IsObject(watch := FolderWatcher.Create(folder, filter))
                 this.Watches.Push(watch)
+        }
+    }
+
+    _Covers(folder) {
+        folder := RTrim(folder, "\")
+        for watch in this.Watches
+            if (folder = watch.Folder || InStr(folder, watch.Folder "\") = 1)
+                return true
+        return false
+    }
+
+    static _ByLength(folders) {
+        sorted := []
+        for folder in folders {
+            at := sorted.Length + 1
+            while (at > 1 && StrLen(sorted[at - 1]) > StrLen(folder))
+                at--
+            sorted.InsertAt(at, folder)
+        }
+        return sorted
     }
 
     Count => this.Watches.Length

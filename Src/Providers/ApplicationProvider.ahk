@@ -60,8 +60,9 @@ class ApplicationProvider {
             ApplicationProvider._watchTimer := Logger.Watch("app folder watch", () => ApplicationProvider._PollWatches())
         if ApplicationProvider._watcher.Count
             WinTimer.Set(ApplicationProvider._watchTimer, 2000)
-        if (ApplicationProvider._watcher.Count < folders.Length)
-            Logger.Debug("ApplicationProvider: watching " ApplicationProvider._watcher.Count " of " folders.Length " folders")
+        if (ApplicationProvider._watcher.Count + ApplicationProvider._watcher.Inside < folders.Length)
+            Logger.Debug("ApplicationProvider: watching " ApplicationProvider._watcher.Count " of " folders.Length " folders ("
+                . ApplicationProvider._watcher.Inside " inside another)")
     }
 
     static StopWatching() {
