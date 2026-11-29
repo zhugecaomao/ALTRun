@@ -353,6 +353,7 @@ class I18n {
         s["Help.Help.Text"]            := "all syntax and shortcuts"
         s["Terminal.Run"]              := "Run '{1}' in terminal"
         s["Terminal.Empty"]            := "Run a command in terminal"
+        s["Terminal.Failed"]           := "Can't start the terminal program '{1}'. Pick another one or enter its full path in Preferences → Features → Shell."
         s["Snippet.Subtitle"]          := "Paste snippet · {1}"
         s["Clipboard.Subtitle"]        := "{1} · {2} · {3} characters"
         s["Clipboard.Empty"]           := "Clipboard history is empty"

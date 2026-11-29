@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.10]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 功能 → 终端程序: 除了从列表里选, 也可以直接填程序的完整路径和参数, 例如 `H:\Portable\pwsh\pwsh.exe -NoProfile`; 按文件名认 cmd / powershell / pwsh / wt, `>` 命令和 "在此处打开终端" 都用它. 不在 PATH 里的便携版 pwsh 也能用了; 程序启动不了时提示是哪个程序、在哪里改 (#688)
+
 ## [2026.11.26.9]
 
 测试版。
@@ -1788,7 +1797,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...HEAD
+[2026.11.26.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...2026.11.26.10
 [2026.11.26.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...2026.11.26.9
 [2026.11.26.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.7...2026.11.26.8
 [2026.11.26.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...2026.11.26.7

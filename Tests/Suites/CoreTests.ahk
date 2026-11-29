@@ -516,6 +516,28 @@ class CoreTests {
             eq("show on screen: taller than the work area, opens at its top", shownY, workTop)
         } finally tall.Destroy()
         eq("wt: semicolon kept in the text", TerminalProvider.WtText('"D:\a;b\\"'), '"D:\a\;b\\"')
+        ; Terminal program: one of the four names (as before), or a program with arguments; the file name says which shell it is (#688)
+        parsed(text) => (t := TerminalProvider.Parse(text), t.Kind "|" t.Program "|" t.Args)
+        eq("terminal: names as before", parsed("cmd") " " parsed("PowerShell") " " parsed("pwsh") " " parsed("wt") " " parsed(""), "cmd|" A_ComSpec "| powershell|powershell.exe| pwsh|pwsh.exe| wt|wt.exe| cmd|" A_ComSpec "|")
+        eq("terminal: portable pwsh with arguments", parsed("H:\Portable\pwsh\pwsh.exe -noprofile"), "pwsh|H:\Portable\pwsh\pwsh.exe|-noprofile")
+        eq("terminal: unquoted path with spaces", parsed("C:\Program Files\PowerShell\7\pwsh.exe -NoProfile -NoLogo"), 'pwsh|"C:\Program Files\PowerShell\7\pwsh.exe"|-NoProfile -NoLogo')
+        eq("terminal: quoted path", parsed('"C:\Program Files\PowerShell\7\pwsh.exe"'), 'pwsh|"C:\Program Files\PowerShell\7\pwsh.exe"|')
+        eq("terminal: name with arguments", parsed("cmd /u") " " parsed("wt -w 0"), "cmd|" A_ComSpec "|/u wt|wt.exe|-w 0")
+        eq("terminal: environment variable", parsed("%SystemRoot%\System32\cmd.exe"), "cmd|" EnvGet("SystemRoot") "\System32\cmd.exe|")
+        eq("terminal: another program", parsed('"C:\Program Files\Git\git-bash.exe"') " " parsed("nu"), 'other|"C:\Program Files\Git\git-bash.exe"| other|nu|')
+        runLine(text, command := "dir") => TerminalProvider.CommandLine(TerminalProvider.Parse(text), command)
+        openLine(text) => TerminalProvider.OpenLine(TerminalProvider.Parse(text), "D:\a b")
+        eq("terminal: run, default cmd", runLine("cmd"), LTrim(A_ComSpec " /k dir"))                ; LTrim: Wine may have no %ComSpec%
+        eq("terminal: run, pwsh arguments before -NoExit -Command", runLine("H:\Portable\pwsh\pwsh.exe -NoProfile", "Get-Date"), "H:\Portable\pwsh\pwsh.exe -NoProfile -NoExit -Command Get-Date")
+        eq("terminal: run, -NoExit not twice", runLine("powershell -NoExit -NoProfile", "Get-Date"), "powershell.exe -NoExit -NoProfile -Command Get-Date")
+        eq("terminal: run, wt", runLine("wt -w 0", "echo a;b"), "wt.exe -w 0 cmd /k echo a\;b")
+        eq("terminal: run, another program gets the command", runLine("nu -e", "ls"), "nu -e ls")
+        eq("terminal: open, each kind", openLine("cmd /u") "|" openLine("pwsh -NoProfile") "|" openLine("wt") "|" openLine("nu"), LTrim(A_ComSpec " /u") "|pwsh.exe -NoProfile -NoExit|wt.exe -d " '"D:\a b"' "|nu")
+        ; The terminal box in Preferences: a listed label saves its value, typed text is saved as it is, empty = the default
+        labels := ["Command Prompt (cmd) (default)", "Windows PowerShell"], values := ["cmd", "powershell"]
+        eq("combo: label -> value", PrefsForm.ComboValue("Windows PowerShell", values, labels, "cmd"), "powershell")
+        eq("combo: typed text kept", PrefsForm.ComboValue("  H:\Portable\pwsh\pwsh.exe -NoProfile ", values, labels, "cmd"), "H:\Portable\pwsh\pwsh.exe -NoProfile")
+        eq("combo: empty -> default", PrefsForm.ComboValue(" ", values, labels, "cmd"), "cmd")
     }
 
     static TopIndexes() {
