@@ -58,7 +58,7 @@ What a script receives (since 2026.11.25; the same for text in the [clipboard hi
 | Script | Text with line breaks or `"` | Characters a shell treats specially |
 |---|---|---|
 | `.ahk` / `.py` | passed as it is (ALTRun quotes the argument itself) | passed as text (no shell in between) |
-| `.ps1` | passed as it is | passed as text: it is an argument after `-File`, not code |
+| `.ps1` | passed as it is | passed as text: it is an argument after `-File`, not code. Text starting with a dash (`-Verbose`) is refused: PowerShell would read it as a parameter of the script ([details](Content-Types#what-a-command-cant-take)) |
 | `.bat` / `.cmd` | refused: cmd can't take them safely | `& \| < > ^ % !` refused |
 
 A refused script stays in the list with the reason in gray and doesn't run. Windows limits a command line to 32767 characters: for very long text (a whole article), let the script read the clipboard itself (`A_Clipboard` in AutoHotkey, `Get-Clipboard` in PowerShell).

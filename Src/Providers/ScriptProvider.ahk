@@ -140,7 +140,12 @@ class ScriptProvider {
     ; Why a selection can't be given to the script, "" when it can (SelectionActions.ArgumentProblem). ALTRun builds the command line of
     ; an .ahk / .ps1 / .py itself, quoting each argument by the rules every one of them reads arguments with (Win.QuoteArg), so text with
     ; line breaks and double quotes arrives as it is (#653). A batch file goes through cmd, which has no reliable quoting: still refused
-    static ArgumentProblem(info, script) => SelectionActions.ArgumentProblem(info, ScriptProvider.ShellCommand(script), !ScriptProvider.ThroughCmd(script))
+    static ArgumentProblem(info, script) {
+        problem := SelectionActions.ArgumentProblem(info, ScriptProvider.ShellCommand(script), !ScriptProvider.ThroughCmd(script))
+        if IsObject(problem)
+            problem.Script := true                                          ; its command line is ALTRun's own (SelectionActions.RefusedRow)
+        return problem
+    }
 
     ; What a script gets for a selection: the text, the path, or several paths (an argument each)
     static SelectionArgument(info) {

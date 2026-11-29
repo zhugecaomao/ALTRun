@@ -504,6 +504,8 @@ class SelectionActions {
             case "":    return ""
             default:    special := "[&|<>^%!``$;(){}@']"                  ; PowerShell / Unix shells: also cmd's characters (cmd may be in between)
         }
+        if (shell = "powershell" && TextTools.Match(info.Term, "^[-–—―]") && SelectionActions.PowerShellMode(command) = "file")
+            return {Chars: SubStr(info.Term, 1, 1), Shell: "PowerShell", Dash: true}   ; see DashProblem
         if (!TextTools.Match(info.Term, special) || shell = "powershell" && SelectionActions._TextToPowerShell(info, command))
             return ""
         names := ""
@@ -511,6 +513,11 @@ class SelectionActions {
             names .= (names = "" ? "" : " / ") name
         return {Chars: SelectionActions._CharsIn(info.Term, special), Shell: names}
     }
+
+    ; DashProblem: after -File, PowerShell (5.1 and 7) reads a script argument starting with a dash (also – — ―, which it takes as one)
+    ; as a parameter name, even in double quotes: "-x" fails in a script with param(), "-Out:C:\x.txt" sets the script's -Out, "-Force"
+    ; turns on a switch; "--" before it doesn't help (tried on Windows CI). The selection starts with one: refused, whatever else it has.
+    ; Typed text isn't checked: "keyword -Verbose" in the search box is meant
 
     ; PowerShell started directly reads the selection as text (PowerShellMode). In -Command it goes into single quotes: not several
     ; quoted paths, and not text ending in \ right before a " of the command line (that would escape the quote)
@@ -656,8 +663,13 @@ class SelectionActions {
     ; The panel row of a command or script that can't take the selection (ArgumentProblem's problem): its subtitle says why, and Enter
     ; says it again (for PowerShell, with how to write the command so it can)
     static RefusedRow(title, icon, problem) {
-        text := (problem.Shell = "") ? I18n.T("Selection.Refused", problem.Chars) : I18n.T("Selection.Refused.Shell", problem.Chars, problem.Shell)
-        notice := (problem.Shell = "PowerShell") ? text "`n" I18n.T("Selection.Refused.PowerShell") : text
+        if problem.HasOwnProp("Dash") {                                     ; a script of the Scripts folder can't be started another way: no tip
+            text := I18n.T("Selection.Refused.Dash", problem.Chars)
+            notice := problem.HasOwnProp("Script") ? text : text "`n" I18n.T("Selection.Refused.DashTip")
+        } else {
+            text := (problem.Shell = "") ? I18n.T("Selection.Refused", problem.Chars) : I18n.T("Selection.Refused.Shell", problem.Chars, problem.Shell)
+            notice := (problem.Shell = "PowerShell") ? text "`n" I18n.T("Selection.Refused.PowerShell") : text
+        }
         return ResultItem(title, text, {Icon: icon, Refused: true, OnRun: (*) => App.Notify(notice, 5000)})
     }
 

@@ -3312,6 +3312,10 @@ class ProviderTests {
             eq("scripts: line breaks and quotes for .ps1 / .ahk / .py", ScriptProvider.ArgumentProblem(psText, byName["lookup.ps1"]) "|"
                 ScriptProvider.ArgumentProblem(psText, byName["pdf.ahk"]) "|" ScriptProvider.ArgumentProblem(psText, byName["noword.py"]), "||")
             eq("scripts: still refused for a batch file (cmd)", IsObject(ScriptProvider.ArgumentProblem(psText, byName["ip.bat"])), true)
+            psText.Term := "-Verbose"                                       ; .ps1 runs with -File: a leading dash would be a parameter name
+            problem := ScriptProvider.ArgumentProblem(psText, byName["lookup.ps1"])
+            eq("scripts: a leading dash refused for .ps1 only", (IsObject(problem) && problem.HasOwnProp("Dash") && problem.HasOwnProp("Script")) "|"
+                ScriptProvider.ArgumentProblem(psText, byName["pdf.ahk"]) "|" ScriptProvider.ArgumentProblem(psText, byName["noword.py"]), "1||")
 
             scripts["Enabled"] := 1
             titles(info) {

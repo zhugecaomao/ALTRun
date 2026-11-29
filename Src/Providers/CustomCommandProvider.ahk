@@ -247,7 +247,8 @@ class CustomCommandProvider {
             return text
         info := {Kind: "text", Types: [], Term: text, Quoted: SelectionActions.Quote(text)}
         if IsObject(refused := SelectionActions.ArgumentProblem(info, command)) {
-            problem := (refused.Shell = "") ? I18n.T("Cmd.Clipboard.Refused", refused.Chars) : I18n.T("Cmd.Clipboard.Refused.Shell", refused.Chars, refused.Shell)
+            problem := refused.HasOwnProp("Dash") ? I18n.T("Cmd.Clipboard.Refused.Dash", refused.Chars)
+                : (refused.Shell = "") ? I18n.T("Cmd.Clipboard.Refused", refused.Chars) : I18n.T("Cmd.Clipboard.Refused.Shell", refused.Chars, refused.Shell)
             return ""
         }
         if (SelectionActions.PowerShellMode(command) = "quoted")

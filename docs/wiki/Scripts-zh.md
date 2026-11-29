@@ -58,7 +58,7 @@ FileAppend(FormatTime(, "dddd, d MMMM yyyy") ", week " SubStr(FormatTime(, "YWee
 | 脚本 | 有换行或 `"` 的文字 | shell 的特殊字符 |
 |---|---|---|
 | `.ahk` / `.py` | 原样传过去 (参数由 ALTRun 自己加引号) | 只是文字 (中间没有 shell) |
-| `.ps1` | 原样传过去 | 只是文字: 它是 `-File` 后面的参数, 不当代码执行 |
+| `.ps1` | 原样传过去 | 只是文字: 它是 `-File` 后面的参数, 不当代码执行。以短横线开头的文字 (`-Verbose`) 不传: PowerShell 会当成脚本的参数 ([详细](Content-Types-zh#命令不能接收的内容)) |
 | `.bat` / `.cmd` | 不传: cmd 没法安全地接收 | `& \| < > ^ % !` 不传 |
 
 不传时脚本仍在列表里, 灰字说明原因, 按了也不会运行. Windows 的命令行最长 32767 个字符: 很长的文字 (例如整篇文章) 请让脚本自己读剪贴板 (AutoHotkey 用 `A_Clipboard`, PowerShell 用 `Get-Clipboard`).

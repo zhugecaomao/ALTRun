@@ -2786,6 +2786,16 @@ class ExtensionTests {
             eq("full path, quoted", SelectionActions.PowerShellMode(ps("-File C:\a.ps1 {query}", '"C:\Program Files\PowerShell\7\pwsh.exe"')), "file")
             eq("not PowerShell itself: strict", SelectionActions.PowerShellMode(ps("-File C:\a.ps1 {query}", "wt.exe")), "")
             eq("cmd in between: strict", IsObject(action(ps("/c powershell -Command `"Write-Output '{query}'`"", "cmd.exe"), "(x)")), 0)
+            ; after -File a leading dash makes a parameter name (also – — ―), refused even without other special characters; anywhere else it is text
+            dash := (args, text) => SelectionActions.ArgumentProblem(ContentTypes.Classify({Text: text}), ps(args))
+            for text in ["-Verbose", "-Out:C:\x.txt", "–x", "—x", "―x"]
+                eq("dash after -File: " text, dash("-File C:\Tools\a.ps1 {query}", text).HasOwnProp("Dash"), true)
+            eq("dash after -File: the character shown", dash("-File C:\Tools\a.ps1 {query}", "-Force").Chars, "-")
+            eq("dash after -File, appended", IsObject(dash("-File C:\Tools\a.ps1", "-x")), true)
+            eq("dash after -File: not first", dash("-File C:\Tools\a.ps1 {query}", "a -x"), "")
+            eq("dash in -Command quotes: text", dash("-Command `"Write-Output '{query}'`"", "-x"), "")
+            refused := SelectionActions.RefusedRow("T", "", dash("-File C:\Tools\a.ps1 {query}", "-x"))
+            eq("dash: refused row", refused.Subtitle, I18n.T("Selection.Refused.Dash", "-"))
             eq("cmd named in PowerShell's command line: strict", IsObject(action(ps("-Command `"cmd /c echo '{query}'`""), "(x)")), 0)
             eq("text ending in \ before a command-line quote: strict", IsObject(action(ps("-Command `"Write-Output 'x{query}`"'`""), "a(b)\")), 0)
             eq("several files can't be single-quoted", SelectionActions.SafeArgument(ContentTypes.Classify({Files: ["C:\a (1).pdf", "C:\b.pdf"]}), psQuoted), false)

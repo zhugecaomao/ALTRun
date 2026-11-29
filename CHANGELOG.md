@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.13]
+
+测试版。
+
+Test build.
+
+### 修复
+- 选中的内容或剪贴板里的文字以短横线 (`-`, 也包括 `–` `—` `―`) 开头时, 不再传给用 `-File` 运行的 PowerShell 脚本 (脚本文件夹里的 .ps1, 以及写了 `-File ... {query}` 的自定义命令): PowerShell 会把它当成脚本的参数名, 例如 `-Out:C:\x.txt` 会改掉脚本 `-Out` 参数的值, 加 `--` 也没用. 动作面板里显示原因和改法 (改用 `-Command` 并把 `{query}` 放在单引号中); 在关键字后面自己输入的照原样传
+
 ## [2026.11.26.12]
 
 测试版。
@@ -1815,7 +1824,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...HEAD
+[2026.11.26.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...2026.11.26.13
 [2026.11.26.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...2026.11.26.12
 [2026.11.26.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...2026.11.26.11
 [2026.11.26.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...2026.11.26.10
