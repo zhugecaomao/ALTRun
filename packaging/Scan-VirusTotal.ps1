@@ -7,8 +7,9 @@
 # with an error, it is never skipped quietly. Exit code 0 = no engine reports the file as malicious (suspicious ones are only
 # reported); otherwise it throws, so the release isn't created, unless -AllowDetections (the workflow input allow_detections,
 # after checking the report: a false positive) lets it go on. Not finishing within -TimeoutMinutes counts as not clean too.
-# Writes the result, the engines that flag the file and the report link to the job summary (GITHUB_STEP_SUMMARY); not to the
-# release notes (a single engine's verdict there would only worry users).
+# Writes the result, the engines that flag the file and the report link to the job summary (GITHUB_STEP_SUMMARY), and the step
+# outputs malicious, engines and report (GITHUB_OUTPUT): with malicious 0 the workflow adds "VirusTotal: 0 / <engines>" and the
+# report link to the release notes and CHANGELOG.md (packaging/Add-VirusTotalLine.ps1); a release with detections gets no line.
 # The public API allows 4 requests a minute: one upload, then one check every 20 s. Uploaded files are shared with VirusTotal's
 # partners; the free API is for non-commercial use.
 param(
@@ -73,6 +74,9 @@ Write-Host $line
 Write-Host "Report: $report"
 $flagged | Format-Table -AutoSize | Out-String | Write-Host
 if ($env:GITHUB_STEP_SUMMARY) { $summary | Add-Content $env:GITHUB_STEP_SUMMARY -Encoding UTF8 }
+if ($env:GITHUB_OUTPUT -and $status -eq "completed") {
+    "malicious=$($stats.malicious)", "engines=$engines", "report=$report" | Add-Content $env:GITHUB_OUTPUT -Encoding UTF8
+}
 
 if (-not $clean) {
     if ($AllowDetections) {

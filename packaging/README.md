@@ -9,7 +9,7 @@
 | `Submit-Winget.ps1` | 向 winget-pkgs 提交新版本: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR |
 
 ## 发布新版本时
-创建 GitHub Release 之前, Release 工作流先把要发布的 `ALTRun.exe` 上传到 VirusTotal 扫描 (`Scan-VirusTotal.ps1`)。有引擎报恶意 (malicious), 或 15 分钟内没有结果, 就停下, 不建 Release、不更新清单; 报告链接和报毒的引擎在运行摘要里。确认是误报后, 勾选 `allow_detections` 重新运行。只报 "可疑" (suspicious) 的不拦。测试版勾选 `virustotal` 也会扫。
+创建 GitHub Release 之前, Release 工作流先把要发布的 `ALTRun.exe` 上传到 VirusTotal 扫描 (`Scan-VirusTotal.ps1`)。有引擎报恶意 (malicious), 或 15 分钟内没有结果, 就停下, 不建 Release、不更新清单; 报告链接和报毒的引擎在运行摘要里。确认是误报后, 勾选 `allow_detections` 重新运行。只报 "可疑" (suspicious) 的不拦。测试版勾选 `virustotal` 也会扫。 没有引擎报恶意时, `Add-VirusTotalLine.ps1` 把 `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 发布后随清单的提交写进 CHANGELOG 的这一节; 带 `allow_detections` 发布的不写。
 
 `VT_API_KEY`: 在 virustotal.com 登录 → 头像 → API key, 复制后在本仓库 Settings → Secrets and variables → Actions 里新建 `VT_API_KEY`。没有设置时发布会停下 (不会悄悄跳过)。免费接口只能非商业使用, 每分钟 4 次 (一次上传 + 每 20 秒查一次); 上传的文件会分享给 VirusTotal 的合作厂商。
 
