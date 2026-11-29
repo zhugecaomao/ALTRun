@@ -56,7 +56,10 @@ class AdminDialogCheck {
             finally RunAs()
             if !AdminDialogCheck.WaitFor(io "\ready.txt", 30)
                 throw Error("the client didn't start as the standard user")
-            AdminDialogCheck.Log("INFO client: " Trim(FileRead(io "\ready.txt"), "`r`n"))
+            AdminDialogCheck.Log("INFO client: " (ready := Trim(FileRead(io "\ready.txt"), "`r`n")))
+            ; A_IsAdmin reads the token's elevation since AutoHotkey v2.0.33 (the service manager before): the same answer on both sides
+            AdminDialogCheck.Check("A_IsAdmin: yes here, no for the standard user", A_IsAdmin && InStr(ready, "administrator no,") > 0
+                , "here " (A_IsAdmin ? "yes" : "no") ", client: " ready)
 
             ; 1. without the helper
             AdminDialogCheck.Front(dialog), AdminDialogCheck.Signal(io "\go1.txt")

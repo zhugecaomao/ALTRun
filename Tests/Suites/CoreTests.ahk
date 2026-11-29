@@ -416,8 +416,11 @@ class CoreTests {
                 return true
             return false
         }
-        ; why Match / Replace exist; fails once AutoHotkey fixes it (the Monday run on the newest release), then they can go
-        TestRunner.True("AutoHotkey: RegExMatch throws on ，first / 﨑 last, not in between", threw("，a") && threw("a" compat) && !threw("a，" compat "a"))
+        ; v2.0.32 threw on ，first / 﨑 last (a typo, fixed in v2.0.33): the first reason for Match / Replace. Half a surrogate pair standing
+        ; alone first, or a first half last, still throws (since v2.0.32): why they stay; the second check fails once AutoHotkey accepts it
+        ; too (the Monday run on the newest release)
+        TestRunner.True("AutoHotkey: RegExMatch takes ，first / 﨑 last", !threw("，a") && !threw("a" compat) && !threw("a，" compat "a"))
+        TestRunner.True("AutoHotkey: RegExMatch throws on a lone half first / a first half last", threw(Chr(0xDC00) "a") && threw("a" Chr(0xD800)) && !threw(Chr(0xD83D) Chr(0xDE00) "a" Chr(0xD83D) Chr(0xDE00)))
         ; Every UTF-16 code unit first or last: Match / Replace never throw and give the result of the text itself, whatever AutoHotkey
         ; rejects. The INFO line lists what RegExMatch itself rejects, so a release that changes it shows up (the Monday run on the newest
         ; release; compare it before pinning a new version). A lone second half right after a match is the -11 case below

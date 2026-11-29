@@ -3,7 +3,7 @@
 # 开发指南
 
 ## 环境
-- [AutoHotkey v2](https://www.autohotkey.com/) 2.0 或更新。所有 workflow (单元测试、集成检查、基准测试、发布构建) 使用同一个固定版本, 目前是 v2.0.32 和 Ahk2Exe 1.1.37.02a2, 版本和 SHA256 写在 `.github/actions/setup-ahk/action.yml` (版本和哈希一起改); Tests workflow 每周一还用最新的稳定版跑一次, 所以 AutoHotkey 新版本先经过测试再固定。新版本发布满两周、没有更新的修复版才固定 (只有 ALTRun 需要它修的问题时才提前, 理由写在 PR 里); 固定前逐条对照更新日志里 ALTRun 用到的部分 (碰到的都加测试)、看论坛 Bug Reports 有没有这个版本的报告、两个版本各跑一次单元测试并对比 `INFO AutoHotkey ... RegExMatch rejects` 这一行; 固定单独一个 PR, 之后至少出一个测试版再发正式版 (v2.0.32 发布三天就固定, 结果以 `，` 开头的文字跑正则会出错)
+- [AutoHotkey v2](https://www.autohotkey.com/) 2.0 或更新。所有 workflow (单元测试、集成检查、基准测试、发布构建) 使用同一个固定版本, 目前是 v2.0.33 和 Ahk2Exe 1.1.37.02a2, 版本和 SHA256 写在 `.github/actions/setup-ahk/action.yml` (版本和哈希一起改); Tests workflow 每周一还用最新的稳定版跑一次, 所以 AutoHotkey 新版本先经过测试再固定。新版本发布满两周、没有更新的修复版才固定 (只有 ALTRun 需要它修的问题时才提前, 理由写在 PR 里); 固定前逐条对照更新日志里 ALTRun 用到的部分 (碰到的都加测试)、看论坛 Bug Reports 有没有这个版本的报告、两个版本各跑一次单元测试并对比 `INFO AutoHotkey ... RegExMatch rejects` 这一行; 固定单独一个 PR, 之后至少出一个测试版再发正式版 (v2.0.32 发布三天就固定, 结果以 `，` 开头的文字跑正则会出错; v2.0.33 修好了这个问题, 也减少了杀毒软件误报, 发布第二天就固定, 固定前做了上面这些检查, 跑了全部集成检查, 两个版本的 Bench 和 VirusTotal 扫描)
 - 任意编辑器; 推荐 VS Code + AutoHotkey v2 Language Support 插件
 
 ```
