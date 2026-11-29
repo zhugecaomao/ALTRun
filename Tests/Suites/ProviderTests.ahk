@@ -2704,6 +2704,30 @@ class ProviderTests {
         }
     }
 
+    ; TEMPORARY probe 2 (not to be merged): Unicode dashes after -File
+    static PowerShellDashProbe2() {
+        note := (text) => FileAppend("NOTE PowerShellDashProbe2: " text "`n", "*")
+        root := A_Temp "\ALTRun-dash-probe2"
+        try DirDelete(root, true)
+        DirCreate(root)
+        try {
+            FileAppend('param([string]$Text, [string]$Out)`n[IO.File]::WriteAllText($Out, "Text=[" + $Text + "]")`n', root "\simple.ps1", "UTF-8")
+            shells := [["powershell", A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"]]
+            if FileExist(A_ProgramFiles "\PowerShell\7\pwsh.exe")
+                shells.Push(["pwsh", A_ProgramFiles "\PowerShell\7\pwsh.exe"])
+            for shell in shells
+                for dash in ["-", Chr(0x2013), Chr(0x2014), Chr(0x2015), Chr(0x2012), Chr(0x2212)] {
+                    out := root "\out.txt", alt := root "\alt.txt"
+                    try FileDelete(out)
+                    try FileDelete(alt)
+                    RunWait('"' shell[2] '" -NoProfile -ExecutionPolicy Bypass -File "' root '\simple.ps1" ' Win.QuoteArg(dash "Out:" alt) ' "' out '"', root, "Hide")
+                    note(shell[1] " U+" Format("{:04X}", Ord(dash)) ": out=" (FileExist(out) ? FileRead(out, "UTF-8") : "-") " alt=" (FileExist(alt) ? FileRead(alt, "UTF-8") : "-"))
+                }
+        } finally {
+            try DirDelete(root, true)
+        }
+    }
+
     ; Scripts extension: @altrun.xxx read from the leading comments, found by name / keyword, arguments, command lines, output of background runs
     ; Script headers in each encoding a script can be saved in: UTF-8 without a byte order mark (Notepad's default) and with one,
     ; UTF-16 with one, and the ANSI code page (bytes that aren't valid UTF-8, read as CP0); a long first part is cut at a line break
