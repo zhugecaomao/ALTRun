@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.17]
+
+测试版。
+
+Test build.
+
+### 修复
+- 自动切换 (从文件管理器切到文件对话框时跳过去): 对话框刚打开时 (ALTRun 正在做第一次跳转, 这一步有时要 1 到 2 秒) 很快切到 Explorer 再切回来, 偶尔不跳. 那段时间里下一次检查要等前一次做完才能运行, 只看到对话框还在前台; 现在来过前台的窗口都记下来, 检查时补上
+
 ## [2026.11.26.16]
 
 测试版。
@@ -1851,7 +1860,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.17...HEAD
+[2026.11.26.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...2026.11.26.17
 [2026.11.26.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...2026.11.26.16
 [2026.11.26.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...2026.11.26.15
 [2026.11.26.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...2026.11.26.14
