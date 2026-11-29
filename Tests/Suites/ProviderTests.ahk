@@ -2672,6 +2672,12 @@ class ProviderTests {
             long := utf8("; @altrun.title 长`n" StrReplace(Format("{:9000}", ""), " ", "x") "`n")    ; past 8 KB: still read up to the last line break
             eq("long file", ScriptProvider.ReadScript(write("e.ahk", long*)).Title, "长")
             eq("missing file", ScriptProvider.ReadScript(dir "\none.ahk"), "")
+            ; .ah2: an AutoHotkey v2 script, found and run like .ahk (#689)
+            ah2 := ScriptProvider.ReadScript(write("f.ah2", utf8("; @altrun.title Today`r`n; @altrun.keyword td`r`n; @altrun.mode filter`r`n")*))
+            eq(".ah2: read as AutoHotkey", ah2.Name "|" ah2.Ext "|" ah2.Title, "f.ah2|ahk|Today")
+            eq(".ah2: found in the folder", ScriptProvider.Extensions.Has("ah2"), true)
+            eq(".ah2: run with ALTRun's AutoHotkey", InStr(ScriptProvider.CommandLine(ah2), '"' A_AhkPath '"') = 1 && InStr(ScriptProvider.CommandLine(ah2), '"' ah2.Path '"') > 0, true)
+            eq(".ah2: live results", ScriptFilter.Supports(ah2) "|" ScriptProvider.ThroughCmd(ah2), "1|0")
         } finally
             try DirDelete(dir, true)
     }
