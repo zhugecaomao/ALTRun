@@ -1098,7 +1098,7 @@ class ExtensionTests {
 
         ; The edit window: opens with the task, shows the command, OK returns the task as edited
         owner := Gui()
-        seen := {Command: "", Error: "", Until: A_TickCount + 15000}
+        seen := {Command: "", Error: "", Until: A_TickCount + 15000, Pages: 0, Height: 0}
         task := RoboSync.NewTask()
         task["Name"] := "Team", task["Source"] := "\\srv\team", task["Destination"] := "D:\Sync\Team"
         SetTimer(PressOk, -200)
@@ -1109,6 +1109,10 @@ class ExtensionTests {
         defaultLog := " /UNILOG+:" RoboSync.Quote(SyncJobs.LogDir "\Team_" FormatTime(, "yyyyMMdd") ".log")
         eq("editor: command with the log it runs with (the default one)", InStr(seen.Command, defaultLog) ? 1 : seen.Command, 1)
         eq("editor: OK returns the task", IsObject(edited) ? edited["Name"] "|" edited["Mode"] "|" edited["Destination"] : "cancelled", "Team|Mirror|D:\Sync\Team")
+        eq("editor: two pages", seen.Pages, 2)
+        ; 1366x768 at 125%: the taskbar (50 px) leaves 718 px, 574 at 96 DPI; 560 keeps some room (#692: ~850 px before the pages,
+        ; 578 on Windows with the first two-page layout; Wine draws it smaller)
+        TestRunner.True("editor: fits a 1366x768 screen at 125% (" seen.Height " px at " A_ScreenDPI " DPI)", seen.Height > 0 && seen.Height * 96 / A_ScreenDPI <= 560)
         owner.Destroy()
         ; Looks again until the window is shown: on a slow runner it isn't there yet when a single timer fires, and the run hung for 600 s (CI, 11-23)
         PressOk() {
@@ -1117,9 +1121,13 @@ class ExtensionTests {
             if !(hwnd && DllCall("IsWindowVisible", "Ptr", hwnd))
                 return (A_TickCount < seen.Until) ? SetTimer(PressOk, -100) : ""
             try {
-                for ctrl in WinGetControlsHwnd(hwnd)
+                WinGetPos(, , , &h, hwnd), seen.Height := h
+                for ctrl in WinGetControlsHwnd(hwnd) {
                     if (WinGetClass(ctrl) = "Edit" && InStr(ControlGetText(ctrl), "robocopy ") = 1)
                         seen.Command := ControlGetText(ctrl)
+                    if (WinGetClass(ctrl) = "SysTabControl32")
+                        seen.Pages := SendMessage(0x1304, 0, 0, ctrl)       ; TCM_GETITEMCOUNT
+                }
                 ControlClick("OK", hwnd)
             } catch as e {
                 seen.Error := e.Message
@@ -1178,6 +1186,7 @@ class ExtensionTests {
         eq("read: a mirror doesn't keep in sync", SyncEditor.Read(task, values)["Monitor"], 0)
         eq("mode names", RoboSync.ModeText("Mirror") "|" RoboSync.ModeText("Update") "|" RoboSync.ModeText("Copy") "|" RoboSync.ModeText("Top") "|" RoboSync.ModeText("x"), "Mirror|Update|Copy all|Top folder only|Copy all")
         eq("problem fields", SyncEditor.FieldOf("Nested") "|" SyncEditor.FieldOf("MirrorRoot") "|" SyncEditor.FieldOf("Threads"), "Source|Destination|Threads")
+        eq("problem field pages", SyncEditor.PageOf("Source") "|" SyncEditor.PageOf("Mode") "|" SyncEditor.PageOf("Threads") "|" SyncEditor.PageOf("LogFile"), "1|1|2|2")
 
         ; The state (search results, the sync window when ready)
         eq("not run yet", SyncJobs.State("Team"), "")

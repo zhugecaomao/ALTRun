@@ -499,6 +499,22 @@ class CoreTests {
         ; one command-line argument as CommandLineToArgvW reads it
         for pair in [["a b", '"a b"'], ["C:\", '"C:\\"'], ['say "hi"', '"say \"hi\""'], ['a\"b', '"a\\\"b"'], ["a\b", '"a\b"'], ["", '""']]
             eq("quote arg " pair[1], Win.QuoteArg(pair[1]), pair[2])
+        ; A dialog that sticks out of the work area is moved onto it; a larger one keeps its title bar on it (#692)
+        area := {Left: 0, Top: 0, Right: 1366, Bottom: 728}
+        fit(x, y, w, h) => (pos := Win.FitOnScreen(x, y, w, h, area), pos.X "," pos.Y)
+        eq("fit: inside stays", fit(300, 100, 700, 500), "300,100")
+        eq("fit: bottom out moves up", fit(300, 100, 700, 700), "300,28")
+        eq("fit: taller than the area: top on it", fit(300, -60, 700, 850), "300,0")
+        eq("fit: right and left out", fit(1000, 10, 700, 500) "|" fit(-50, 10, 700, 500), "666,10|0,10")
+        eq("fit: another monitor's area", Win.FitOnScreen(2000, 900, 700, 500, {Left: 1366, Top: 0, Right: 3286, Bottom: 1040}).Y, 540)
+        ; Laid out hidden, moved, then shown where it was moved to (Gui.Show doesn't center it again)
+        tall := Gui("-DPIScale"), MonitorGetWorkArea(MonitorGetPrimary(), , &workTop, , &workBottom)
+        tall.AddText("w200 h" (workBottom - workTop + 100))
+        try {
+            Win.ShowOnScreen(tall)
+            WinGetPos(, &shownY, , , tall.Hwnd)
+            eq("show on screen: taller than the work area, opens at its top", shownY, workTop)
+        } finally tall.Destroy()
         eq("wt: semicolon kept in the text", TerminalProvider.WtText('"D:\a;b\\"'), '"D:\a\;b\\"')
     }
 

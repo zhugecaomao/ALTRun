@@ -1227,6 +1227,7 @@ class I18n {
         s["Sync.Field.ExcludeFiles.Hint"]   := "Separated by `;. Example: ~$*.*; *.tmp; *.dwl; *.dwl2 (Office and AutoCAD temporary files)"
         s["Sync.Field.ExcludeDirs"]         := "Exclude folders"
         s["Sync.Field.ExcludeDirs.Hint"]    := "Folder names or full paths, separated by `;"
+        s["Sync.Section.General"]           := "General"
         s["Sync.Section.Advanced"]          := "Advanced"
         s["Sync.Field.Retries"]             := "Retries"
         s["Sync.Field.Wait"]                := "Wait (s)"

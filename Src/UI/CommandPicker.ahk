@@ -27,10 +27,11 @@ class CommandPicker {
         state := {Result: ""}
         ui := CommandPicker.Build(owner, current, commands, OnOk)
         g := ui.Gui
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
         owner.Opt("+Disabled")
-        g.Show()
+        Win.ShowOnScreen(g)
         ui.Search.Focus()
-        WinWaitClose(g.Hwnd)
+        WinWaitClose("ahk_id " hwnd)
         ui.Release.Call()
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
