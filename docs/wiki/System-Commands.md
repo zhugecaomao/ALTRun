@@ -37,6 +37,8 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | **Windows tools** | |
 | | Task Manager, Control Panel, Windows Settings, Device Manager, Services, Registry Editor, Event Viewer, Disk Management, Computer Management, Task Scheduler, Programs and Features, System Properties, Network Connections, Windows Defender Firewall, Resource Monitor, Disk Cleanup, System Configuration, Group Policy Editor, Command Prompt, PowerShell, File Explorer, Recycle Bin, This PC, Devices and Printers, Notepad, Calculator, Paint, About Windows |
 
+Windows tools that are programs or consoles (Command Prompt, PowerShell, Task Manager, Registry Editor, Services, Device Manager, the Control Panel items and so on) can also run as administrator: `Ctrl+Shift+Enter`, or **Run as Administrator** in the action panel (`→`). Not File Explorer, Windows Settings, Recycle Bin, This PC, or Devices and Printers.
+
 The confirmation for shut down, restart and similar commands can be turned off with `Features.System.ConfirmActions = 0`.
 
 `ListProcesses` and `ListServices` (a text list of running processes / services) were removed in 2026.11: custom hotkeys that use them now open Task Manager / Services. For a searchable list of running programs that can also end them, use the Kill Process script (`kill`) from the [script library](https://zhugecaomao.github.io/ALTRun/#scripts).
