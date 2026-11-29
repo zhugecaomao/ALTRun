@@ -22,7 +22,7 @@ class SyncEditor {
         task := ItemEditor.WithDefaults(task, RoboSync.NewTask())
         g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
-        g.MarginX := 14, g.MarginY := 12
+        g.MarginX := 14, g.MarginY := 8
         labelW := SyncEditor.LabelW, inputW := SyncEditor.InputW
         c := Map()
 
@@ -32,7 +32,7 @@ class SyncEditor {
         nameLabel.GetPos(&left, &top)
         inputX := "x" (left + labelW + 8)
 
-        label(key, gap := 12) => g.AddText("x" left " y+" gap " w" labelW " Section", I18n.T(key))
+        label(key, gap := 8) => g.AddText("x" left " y+" gap " w" labelW " Section", I18n.T(key))
         hint(text, color := "cGray", below := "") {                         ; below: the row's tallest control, when it isn't the last one added
             y := "y+3"
             if IsObject(below) {
@@ -118,7 +118,7 @@ class SyncEditor {
         tab.UseTab()                                                        ; the tab control takes the size of its larger page
         tab.GetPos(&tabX, &tabY, &tabW, &tabH)
         right := tabX + tabW
-        g.AddButton("x" (right - 80 - 10 - 80 - 10 - 110) " y" (tabY + tabH + 12) " w110", I18n.T("Sync.Button.Preview")).OnEvent("Click", OnPreview)
+        g.AddButton("x" (right - 80 - 10 - 80 - 10 - 110) " y" (tabY + tabH + 8) " w110", I18n.T("Sync.Button.Preview")).OnEvent("Click", OnPreview)
         g.AddButton("x+10 yp w80 Default", "OK").OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
 

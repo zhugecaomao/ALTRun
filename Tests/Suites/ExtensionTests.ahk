@@ -1110,8 +1110,9 @@ class ExtensionTests {
         eq("editor: command with the log it runs with (the default one)", InStr(seen.Command, defaultLog) ? 1 : seen.Command, 1)
         eq("editor: OK returns the task", IsObject(edited) ? edited["Name"] "|" edited["Mode"] "|" edited["Destination"] : "cancelled", "Team|Mirror|D:\Sync\Team")
         eq("editor: two pages", seen.Pages, 2)
-        ; 1366x768 at 125% leaves about 720 px for the window (#692: ~850 px before the pages); at 96 DPI that is 576
-        TestRunner.True("editor: fits a 1366x768 screen at 125% (" seen.Height " px at " A_ScreenDPI " DPI)", seen.Height > 0 && seen.Height * 96 / A_ScreenDPI <= 576)
+        ; 1366x768 at 125%: the taskbar (50 px) leaves 718 px, 574 at 96 DPI; 560 keeps some room (#692: ~850 px before the pages,
+        ; 578 on Windows with the first two-page layout; Wine draws it smaller)
+        TestRunner.True("editor: fits a 1366x768 screen at 125% (" seen.Height " px at " A_ScreenDPI " DPI)", seen.Height > 0 && seen.Height * 96 / A_ScreenDPI <= 560)
         owner.Destroy()
         ; Looks again until the window is shown: on a slow runner it isn't there yet when a single timer fires, and the run hung for 600 s (CI, 11-23)
         PressOk() {
