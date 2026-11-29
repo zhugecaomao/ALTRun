@@ -11,6 +11,8 @@
 # Before the release is created, ALTRun.exe (the very file that is published) is scanned on VirusTotal (packaging/Scan-VirusTotal.ps1,
 # repository secret VT_API_KEY): with an engine reporting it as malicious, or no result in 15 minutes, nothing is published; check
 # the report in the run summary and, for a false positive, run again with allow_detections. A test build can be scanned with virustotal.
+# When no engine flags it, "VirusTotal: 0 / <engines>" with the report link goes into the release notes after the English and the
+# Chinese summary, and into that CHANGELOG.md section with the manifests' commit (packaging/Add-VirusTotalLine.ps1).
 # After publishing, the Scoop (bucket/altrun.json) and winget (packaging/winget) manifests are updated to the new version and committed to main;
 # with the WINGET_TOKEN secret (a GitHub token with public_repo scope) wingetcreate also submits the new version to winget-pkgs.
 name: Release
@@ -302,6 +304,7 @@ jobs:
 
       # Before anything is published: the exe being released, not an earlier test build (that one is test-signed, so its hash differs)
       - name: VirusTotal scan (ALTRun.exe)
+        id: vt
         if: inputs.publish || inputs.virustotal
         shell: pwsh
         env:
@@ -309,6 +312,19 @@ jobs:
         run: |
           $allow = "${{ inputs.allow_detections }}" -eq "true"
           ./packaging/Scan-VirusTotal.ps1 -Path build/ALTRun/ALTRun.exe -AllowDetections:$allow
+
+      # No engine flags it: the result goes into the release notes; a test build (virustotal) shows the notes and what CHANGELOG.md
+      # would get, which the manifests' commit below adds when publishing
+      - name: VirusTotal result in the release notes
+        if: (inputs.publish || inputs.virustotal) && steps.vt.outputs.malicious == '0'
+        shell: pwsh
+        run: |
+          $vt = @{ Engines = "${{ steps.vt.outputs.engines }}"; Report = "${{ steps.vt.outputs.report }}" }
+          ./packaging/Add-VirusTotalLine.ps1 -Path build/notes.md @vt
+          Get-Content build/notes.md
+          ./packaging/Add-VirusTotalLine.ps1 -Path CHANGELOG.md -Version "${{ steps.version.outputs.version }}" @vt
+          git diff -- CHANGELOG.md
+          git checkout -- CHANGELOG.md
 
       - name: Create GitHub release
         if: inputs.publish
@@ -326,12 +342,17 @@ jobs:
           git fetch --quiet origin main
           git checkout -B main origin/main
           ./packaging/Update-Manifests.ps1 -Version $version -Zip "build/ALTRun_v$version.zip"
-          git add bucket packaging
+          $message = "Packaging: update Scoop / winget manifests to $version"
+          if ("${{ steps.vt.outputs.malicious }}" -eq "0") {
+            $message += ", VirusTotal result in CHANGELOG"
+            ./packaging/Add-VirusTotalLine.ps1 -Path CHANGELOG.md -Version $version -Engines "${{ steps.vt.outputs.engines }}" -Report "${{ steps.vt.outputs.report }}"
+          }
+          git add bucket packaging CHANGELOG.md
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host "Manifests are already up to date"; exit 0 }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet -m "Packaging: update Scoop / winget manifests to $version"
+          git commit --quiet -m $message
           git push origin main
 
       # syncs the token owner's fork of winget-pkgs first, then opens the pull request (packaging/Submit-Winget.ps1); when it fails,

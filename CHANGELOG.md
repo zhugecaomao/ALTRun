@@ -11,6 +11,8 @@
 
 **Frequently used items, and bulk import / export**: the empty search box can list the items you open most, and custom commands and web searches can be imported from a spreadsheet or a CSV / TSV file and exported, as snippets can. The built-in Windows tools (Command Prompt, PowerShell, Registry Editor, Services...) can run as administrator, the terminal can be any program with arguments (a portable pwsh, say), a single click can open a result, and the right-click menu has Explorer's access keys. Built with AutoHotkey v2.0.33, which fixes its pattern-matching bug with fullwidth text: fewer antivirus false alarms and a smaller ALTRun.exe. The dialogs' folder panel no longer covers the title bar of a maximized dialog, and the folder sync editor fits on a 1366×768 screen.
 
+VirusTotal: 0 / 66 ([report](https://www.virustotal.com/gui/file/cc282c02e0bea9bfa4ebbc6413bf0520a0a2eb4ad160fc1c84775dfbae774adc))
+
 ### Upgrade
 - One-click upgrade: tray icon → Check for Updates → Install Update
 - Installed with Scoop: `scoop update altrun`
@@ -52,6 +54,8 @@
 ### 中文说明
 
 **常用的项目, 批量导入 / 导出**: 空搜索框可以列出最常打开的项目; 自定义命令和网页搜索可以像文字片段一样从表格或 CSV / TSV 文件导入, 也可以导出. 内置的 Windows 工具 (命令提示符, PowerShell, 注册表编辑器, 服务等) 可以以管理员身份运行, 终端可以是任何程序加参数 (例如便携版 pwsh), 可以单击打开结果, 右键菜单有了和资源管理器一样的单键. 改用 AutoHotkey v2.0.33 编译, 它修好了全角文字的正则错误: 杀毒软件误报更少, ALTRun.exe 更小. 对话框最大化时文件夹面板不再盖住标题栏, 文件夹同步的编辑窗口在 1366×768 的屏幕上能完整显示.
+
+VirusTotal: 0 / 66 ([报告](https://www.virustotal.com/gui/file/cc282c02e0bea9bfa4ebbc6413bf0520a0a2eb4ad160fc1c84775dfbae774adc))
 
 #### 升级
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
