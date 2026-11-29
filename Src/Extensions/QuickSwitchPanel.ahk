@@ -424,8 +424,7 @@ class QuickSwitchPanel {
         }
     }
 
-    static _BackToDialog() {
-        dialog := QuickSwitchPanel._panelFor
+    static _BackToDialog(dialog := QuickSwitchPanel._panelFor) {
         if (!dialog || WinActive("ahk_id " dialog))
             return
         try {

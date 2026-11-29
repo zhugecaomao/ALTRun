@@ -458,6 +458,7 @@ MenuRound(how, n) {
     if !popup
         return
     before := DllCall("GetForegroundWindow", "Ptr")                         ; with the menu open: ALTRun's hidden window, the menu's owner
+    logSize := LogLength()
     Send("{Esc}")
     start := A_TickCount
     ; Every window that comes to the front after Esc, with the time, until the dialog does (at most 2 s): when it doesn't,
@@ -475,7 +476,7 @@ MenuRound(how, n) {
     }
     if (front != Dialog)
         return Fail(name, n, "after Esc the window in front is " Describe(front) ", not the dialog`n     before Esc: " Describe(before)
-            . "`n     menu closed: " (closed < 0 ? "no" : "after " closed " ms") "`n     in front after Esc:" trace)
+            . "`n     menu closed: " (closed < 0 ? "no" : "after " closed " ms") "`n     in front after Esc:" trace, logSize)
     Say("PASS " name " " n ": the dialog is in front again after " (A_TickCount - start) " ms")
     Sleep(300)                                                              ; a click on the star right after the menu closed doesn't open it again
 }
