@@ -21,8 +21,8 @@ To have the search window remember your last search (like "keep input" in 2.x): 
 
 When the search window is already open but not in front, the hotkey (or the tray's "Show", or starting ALTRun again) brings it to the front as it is: what you typed, the results and the cursor stay.
 
-## Pinned and recent items
-See [Pinned and recent items](Recent).
+## Pinned, frequent and recent items
+See [Pinned, frequent and recent items](Recent).
 
 ## Usage tips
 Each time you open the search window, the empty search box shows another usage tip in gray (shortened with "…" when it doesn't fit) (for example "Tip: folder + name  search folders only"), in turn, starting with the most useful ones (file search, the action panel, Quick Switch, F1 ~ F4...). It goes away as soon as you type. Once you know them, turn off "Show a usage tip" in Preferences → Search Window. If you forget how to write something, type `?` to see everything.

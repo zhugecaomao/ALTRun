@@ -325,7 +325,7 @@ class Shots {
                 "FileSearch", Map("UseEverything", 0, "ScopeFolders", [demo], "InDefaultResults", 0),
                 "Clipboard", Map("LocalFiles", 0)                           ; the made-up history stays in this Data folder, away from this PC's %LOCALAPPDATA%
             ),
-            "Window", Map("ShowPinned", 1, "ShowRecent", 1, "RecentCount", 5),   ; the empty search box: pinned and recent items (#514)
+            "Window", Map("ShowPinned", 1, "ShowFrequent", 1, "ShowRecent", 1, "RecentCount", 5),   ; the empty search box: pinned, frequent and recent items (#514, #670)
             "Extensions", Map("QuickSwitch", Map("RecentFolders", 3, "Favorites", [demo, demo "\Annual Report 2026"])),   ; the folder panel: two favorites, and only the recent items WriteRecentFolders created
             "CustomCommands", [
                 Map("Title", "Website Redesign", "Type", "Folder", "Target", demo "\Website Redesign", "Arguments", "", "Keyword", ""),

@@ -16,7 +16,7 @@ The **Help** button at the bottom of Preferences, or `F1`, opens the documentati
 | Preferences page | Documentation |
 |---|---|
 | General / Advanced | [Settings reference](Configuration) |
-| Search Window / Features / Usage | [Search and shortcuts](Usage), [Pinned and recent items](Recent) (empty search box); items on the Features page: [Browser bookmarks](Bookmarks), [Window switching](Window-Switching), [System commands and terminal](System-Commands) |
+| Search Window / Features / Usage | [Search and shortcuts](Usage), [Pinned, frequent and recent items](Recent) (empty search box); items on the Features page: [Browser bookmarks](Bookmarks), [Window switching](Window-Switching), [System commands and terminal](System-Commands) |
 | Web Search | [Web search](Web-Search) |
 | Appearance | [Themes](Themes) |
 | Applications | [Settings reference: Applications](Configuration#features) |
@@ -105,6 +105,8 @@ Preferences → Search Window. Up to settings version 6 (ALTRun 2026.11.12) thes
 | StatusBar | 1 | Status bar at the bottom of the search window (shown when there are results: what `Enter` and `→` do); 0 = off |
 | Placeholder | "" | Gray text in the empty search box; empty = the default "ALTRun Search", only spaces = show nothing (not shown while there is a usage tip) |
 | ShowPinned | 1 | The empty search box lists the pinned items (`Features.Recent.Pinned`) first |
+| ShowFrequent | 0 | ... then the most often opened items (opened at least twice), at most `FrequentCount` of them ([details](Recent#frequently-used-items)) |
+| FrequentCount | 5 | How many frequently used items show with `ShowFrequent` on |
 | ShowRecent | 0 | ... then the recently opened items, at most `RecentCount` of them. A settings file from before 2026.11.13.13 without this key: on when `RecentCount` was more than 0; `Features.Recent.Enabled` 0 (the old switch on the Features page) turns both off |
 | RecentCount | 5 | How many recently opened items show with `ShowRecent` on |
 
@@ -213,14 +215,14 @@ Also in Preferences → Features → Feature options. See [Browser history](Book
 
 Scripts go in `Scripts\` in the program folder (`%APPDATA%\ALTRun\Scripts\` when the program folder isn't writable); see [Scripts](Scripts) for how to write them.
 
-### Recent (pinned and recent items)
-What the empty search box shows: `Window.ShowPinned`, `Window.ShowRecent` and `Window.RecentCount`. `Enabled` is no longer in Preferences and stays 1.
+### Recent (pinned, frequent and recent items)
+What the empty search box shows: `Window.ShowPinned`, `Window.ShowFrequent`, `Window.FrequentCount`, `Window.ShowRecent` and `Window.RecentCount`. `Enabled` is no longer in Preferences and stays 1.
 
 | Key | Default | Description |
 |---|---|---|
 | Pinned | `[]` | Items pinned to the empty search box (pin / unpin them in the action panel, no need to edit by hand) |
 
-Recently opened items are kept in `Data\Knowledge.json`, see [Pinned and recent items](Recent).
+Recently opened items are kept in `Data\Knowledge.json`, see [Pinned, frequent and recent items](Recent).
 
 ### Windows (window switcher)
 | Key | Default | Description |

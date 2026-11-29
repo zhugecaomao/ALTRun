@@ -24,7 +24,7 @@ class Knowledge {
     static Picks       := Map()      ; uid -> Map("Count", n, "Last", "yyyyMMddHHmmss")
     static QueryPicks  := Map()      ; lower-case input -> Map(uid -> count)
     static History     := []
-    static Recent      := []         ; recently opened items (newest first), see RecentProvider
+    static Recent      := []         ; recently opened items (newest first) with how often each was opened (Count), see RecentProvider
     static MaxQueryLen := 20
     static MaxPicks    := 3000       ; past these the oldest are forgotten when saving (Prune), so the file and each save stay small
     static MaxQueries  := 5000
@@ -49,8 +49,11 @@ class Knowledge {
                         Knowledge.History.Push(text)
             if (data.Has("Recent") && data["Recent"] is Array)
                 for entry in data["Recent"]
-                    if (entry is Map && entry.Has("Uid"))
+                    if (entry is Map && entry.Has("Uid")) {
+                        if !entry.Has("Count")                              ; saved before the frequent items (#670), or by an older ALTRun: start from how often it was chosen
+                            entry["Count"] := Knowledge.Picks.Has(entry["Uid"]) ? Max(1, Round(Knowledge.Picks[entry["Uid"]]["Count"])) : 1
                         Knowledge.Recent.Push(entry)
+                    }
         } catch as e {
             Logger.Error("Knowledge.Load: " e.Message)
             return

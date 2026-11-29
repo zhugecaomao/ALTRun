@@ -104,7 +104,7 @@ The screenshots are made automatically by [Tests/Screenshots](Tests/Screenshots/
 
 
 ## More features
-- **Search**: browser bookmarks and history, recent files, pinned and recent items, system commands and 40+ Windows Settings pages, a terminal (`>ipconfig`), large type
+- **Search**: browser bookmarks and history, recent files, pinned, frequent and recent items, system commands and 40+ Windows Settings pages, a terminal (`>ipconfig`), large type
 - **Customize**: custom commands with arguments, content types, custom hotkeys, Send to ALTRun from Explorer, a [script library](https://zhugecaomao.github.io/ALTRun/#scripts)
 - **Tools**: date stamp while renaming (`Ctrl+D`), folder sync with robocopy, delayed start, Caps Lock to switch the input method, PT Tools for structural engineers
 - **Interface**: English, Simplified Chinese, Traditional Chinese and Japanese

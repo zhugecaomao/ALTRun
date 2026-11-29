@@ -2384,9 +2384,12 @@ class ProviderTests {
     static RecentItems() {
         eq := (n, a, e) => TestRunner.Equal("RecentItems." n, a, e)
         defaults := AppSettings.Defaults()["Window"]
-        eq("defaults", defaults["ShowPinned"] "|" defaults["ShowRecent"] "|" defaults["RecentCount"], "1|0|5")   ; by default only pinned items show
+        eq("defaults", defaults["ShowPinned"] "|" defaults["ShowFrequent"] "|" defaults["FrequentCount"] "|" defaults["ShowRecent"] "|" defaults["RecentCount"]
+            , "1|0|5|0|5")                                                  ; by default only pinned items show
         window := AppSettings.Window
-        saved := {Recent: Knowledge.Recent, File: Knowledge.File, SettingsFile: AppSettings.File, ShowPinned: window["ShowPinned"], ShowRecent: window["ShowRecent"]}
+        saved := {Recent: Knowledge.Recent, File: Knowledge.File, SettingsFile: AppSettings.File, ShowPinned: window["ShowPinned"], ShowRecent: window["ShowRecent"]
+            , ShowFrequent: window["ShowFrequent"], FrequentCount: window["FrequentCount"]}
+        window["ShowFrequent"] := 0
         options := AppSettings.Feature("Recent"), savedPinned := options["Pinned"], savedCount := window["RecentCount"]
         Knowledge.Recent := [], Knowledge.File := A_Temp "\ALTRun-recent-test.json", AppSettings.File := A_Temp "\ALTRun-recent-settings.json"
         options["Pinned"] := [], window["RecentCount"] := 2, window["ShowPinned"] := 1, window["ShowRecent"] := 1
@@ -2440,8 +2443,39 @@ class ProviderTests {
         eq("count 0", RecentProvider.EmptyResults().Length, 0)
         eq("clear: how many", RecentProvider.ClearRecent() "|" Knowledge.Recent.Length, "3|0")
         eq("clear: nothing left", RecentProvider.ClearRecent(), 0)
+
+        ; frequently used (#670): opened at least twice, the most often first (equal: the more recent first), then the recently used without them
+        open(name, times) {
+            Loop times
+                RecentProvider.Remember(fileItem(name))
+        }
+        open("often.txt", 4), open("twice.txt", 2), open("also twice.txt", 2), open("once.txt", 1), open("last.txt", 1)
+        eq("counts", RecentProvider.OpenCount(Knowledge.Recent[1]) "|" RecentProvider.OpenCount(Knowledge.Recent[5]), "1|4")
+        window["ShowFrequent"] := 1, window["FrequentCount"] := 2, window["RecentCount"] := 2
+        eq("frequent, then recent", titles(RecentProvider.EmptyResults()), "often.txt|also twice.txt|last.txt|once.txt")
+        window["FrequentCount"] := 5
+        eq("frequent: only those opened twice", titles(RecentProvider.EmptyResults()), "often.txt|also twice.txt|twice.txt|last.txt|once.txt")
+        options["Pinned"].Push(RecentProvider.Snapshot(fileItem("often.txt")))
+        eq("frequent: a pinned one shows once", titles(RecentProvider.EmptyResults()), "often.txt|also twice.txt|twice.txt|last.txt|once.txt")
+        eq("frequent: the pinned flag", RecentProvider.EmptyResults()[1].Pinned "|" RecentProvider.EmptyResults()[2].Pinned, "1|0")
+        options["Pinned"] := [], window["ShowRecent"] := 0
+        eq("frequent without recent", titles(RecentProvider.EmptyResults()), "often.txt|also twice.txt|twice.txt")
+        window["ShowRecent"] := 1, window["ShowFrequent"] := 0
+        eq("frequent off", titles(RecentProvider.EmptyResults()), "last.txt|once.txt")
+        ; past Keep entries the oldest go, but not the KeepFrequent most often opened
+        Loop RecentProvider.Keep
+            open("new" A_Index ".txt", 1)
+        uids := Map()
+        for entry in Knowledge.Recent
+            uids[entry["Uid"]] := RecentProvider.OpenCount(entry)
+        eq("trim: how many, the frequent kept, the old once gone", Knowledge.Recent.Length "|" uids.Get("file:often.txt", 0) "|" uids.Has("file:twice.txt")
+            "|" uids.Has("file:once.txt") "|" uids.Has("file:new1.txt") "|" uids.Has("file:new" RecentProvider.Keep ".txt"), RecentProvider.Keep "|4|1|0|0|1")
+        RecentProvider.ClearRecent()
+        open("often.txt", 1)
+        eq("clear: counted again", RecentProvider.OpenCount(Knowledge.Recent[1]), 1)
         Knowledge.Recent := saved.Recent, Knowledge.File := saved.File, AppSettings.File := saved.SettingsFile
         options["Pinned"] := savedPinned, window["RecentCount"] := savedCount, window["ShowPinned"] := saved.ShowPinned, window["ShowRecent"] := saved.ShowRecent
+        window["ShowFrequent"] := saved.ShowFrequent, window["FrequentCount"] := saved.FrequentCount
         try FileDelete(A_Temp "\ALTRun-recent-test.json")
         try FileDelete(A_Temp "\ALTRun-recent-settings.json")
     }
