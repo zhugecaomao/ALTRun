@@ -1821,6 +1821,36 @@ class ExtensionTests {
         eq("closed: no windows", Arke.Windows().Length "|" Arke.Open("D:\x", true), "0|0")
     }
 
+    ; A panel menu (the star, a right-click on the list) puts ALTRun's hidden window in front, as the menu's owner. The check that the
+    ; foreground event starts can run while the menu is still open (a timer, during the menu's loop): it closed the panel and forgot the
+    ; dialog, so after Esc nothing brought the dialog back and typing went nowhere (QuickSwitchCheck "menu click + esc", now and then)
+    static QuickSwitchMenuKeepsDialog() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchMenuKeepsDialog." n, a, e)
+        dialog := Gui(, "QuickSwitch menu test dialog"), panel := Gui("-Caption +ToolWindow")
+        saved := [QuickSwitchPanel._panel, QuickSwitchPanel._panelFor, QuickSwitch._foreground, QuickSwitch._foregroundAt, QuickSwitch._fromManager]
+        try {
+            dialog.Show("x100 y100 w300 h200"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            QuickSwitchPanel._panel := panel, QuickSwitchPanel._panelFor := dialog.Hwnd
+            QuickSwitchFavorites._menuFor := dialog.Hwnd                    ; as while ShowMenuBelow / the row menu shows its menu
+            DllCall("SetForegroundWindow", "Ptr", A_ScriptHwnd)
+            eq("the hidden window in front", DllCall("GetForegroundWindow", "Ptr") = A_ScriptHwnd, true)
+            QuickSwitch._Check()
+            eq("check while the menu is open: the panel's dialog", QuickSwitchPanel._panelFor, dialog.Hwnd)
+            eq("check while the menu is open: the panel", IsObject(QuickSwitchPanel._panel), true)
+            ; closed with Esc: the dialog noted before the menu comes back to the front, also when the panel has gone meanwhile
+            QuickSwitchFavorites._menuFor := 0, QuickSwitchPanel._panelFor := 0
+            QuickSwitchFavorites._DialogAfterMenu(dialog.Hwnd)
+            eq("after the menu: the dialog in front", DllCall("GetForegroundWindow", "Ptr") = dialog.Hwnd, true)
+        } finally {
+            QuickSwitchFavorites._menuFor := 0
+            QuickSwitchPanel._panel := saved[1], QuickSwitchPanel._panelFor := saved[2]
+            QuickSwitch._foreground := saved[3], QuickSwitch._foregroundAt := saved[4], QuickSwitch._fromManager := saved[5]
+            QuickSwitch._UnwatchWindow()
+            try panel.Destroy()
+            dialog.Destroy()
+        }
+    }
+
     static QuickSwitchFavorites() {
         eq := (n, a, e) => TestRunner.Equal("QuickSwitchFavorites." n, a, e)
         savedOptions := QuickSwitch.Options, savedFile := AppSettings.File

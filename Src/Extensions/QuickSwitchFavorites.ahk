@@ -131,18 +131,25 @@ class QuickSwitchFavorites {
             items++
         }
         if items {
-            rowMenu.Show()
-            QuickSwitchFavorites._DialogAfterMenu()
+            dialog := QuickSwitchPanel._panelFor
+            QuickSwitchFavorites._menuFor := dialog
+            try rowMenu.Show()
+            finally QuickSwitchFavorites._menuFor := 0
+            QuickSwitchFavorites._DialogAfterMenu(dialog)
         }
     }
+
+    ; The dialog of the panel while one of its menus is open, else 0. The menu puts ALTRun's hidden window in front, and QuickSwitch._Check
+    ; can run during the menu (a timer, in the menu's loop): it leaves the panel and its dialog as they are while this is set
+    static _menuFor := 0
 
     ; After a panel menu: Menu.Show and ShowMenuBelow make ALTRun's hidden window the foreground window for the menu (or it wouldn't
     ; close on a click elsewhere). A chosen item jumps back to the dialog by itself, but a menu closed with Esc or a click elsewhere
     ; left the hidden window in front, and typing went nowhere (checked on Windows CI: Tests\Integration\QuickSwitchCheck.ahk).
-    ; So the dialog comes back to the front when nothing else has taken it
-    static _DialogAfterMenu() {
+    ; So the dialog (noted before the menu opened) comes back to the front when nothing else has taken it
+    static _DialogAfterMenu(dialog) {
         if (DllCall("GetForegroundWindow", "Ptr") = A_ScriptHwnd)            ; not when another program was clicked to close the menu
-            QuickSwitchPanel._BackToDialog()
+            QuickSwitchPanel._BackToDialog(dialog)
     }
 
     ; Adds or removes a favorite, then lists the panel's folders again (without Opus first, as when the panel opens), keeping the search.
@@ -287,12 +294,15 @@ class QuickSwitchFavorites {
     static ShowMenuBelow(m, button) {
         params := Buffer(20, 0), NumPut("UInt", 20, params)                 ; TPMPARAMS: cbSize, rcExclude
         DllCall("RtlMoveMemory", "Ptr", params.Ptr + 4, "Ptr", button, "Ptr", 16)
+        dialog := QuickSwitchPanel._panelFor, id := 0
+        QuickSwitchFavorites._menuFor := dialog
         DllCall("SetForegroundWindow", "Ptr", A_ScriptHwnd)                 ; else the menu doesn't close when clicking elsewhere
-        id := DllCall("TrackPopupMenuEx", "Ptr", m.Handle, "UInt", 0x0008 | 0x0040 | 0x0100   ; TPM_RIGHTALIGN | TPM_VERTICAL | TPM_RETURNCMD
+        try id := DllCall("TrackPopupMenuEx", "Ptr", m.Handle, "UInt", 0x0008 | 0x0040 | 0x0100   ; TPM_RIGHTALIGN | TPM_VERTICAL | TPM_RETURNCMD
             , "Int", NumGet(button, 8, "Int"), "Int", NumGet(button, 12, "Int"), "Ptr", A_ScriptHwnd, "Ptr", params, "UInt")
+        finally QuickSwitchFavorites._menuFor := 0
         DllCall("PostMessage", "Ptr", A_ScriptHwnd, "UInt", 0, "Ptr", 0, "Ptr", 0)   ; WM_NULL, as the TrackPopupMenu documentation asks
         if (id && m.HasOwnProp("Actions") && m.Actions.Has(id))
             m.Actions[id]()
-        QuickSwitchFavorites._DialogAfterMenu()
+        QuickSwitchFavorites._DialogAfterMenu(dialog)
     }
 }

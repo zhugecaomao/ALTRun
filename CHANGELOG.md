@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.15]
+
+测试版。
+
+Test build.
+
+### 修复
+- 文件对话框的文件夹面板: 用 Esc (或点别处) 关掉 ☆ 菜单或右键菜单后, 偶尔没有回到对话框, 打字没有反应, 面板也不见了. 原因是菜单打开时 ALTRun 偶尔把面板当成离开了对话框而关掉; 现在菜单打开期间面板和对话框保持不变, 关掉菜单后回到打开菜单时的对话框
+
 ## [2026.11.26.14]
 
 测试版。
@@ -1833,7 +1842,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...HEAD
+[2026.11.26.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...2026.11.26.15
 [2026.11.26.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...2026.11.26.14
 [2026.11.26.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...2026.11.26.13
 [2026.11.26.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...2026.11.26.12

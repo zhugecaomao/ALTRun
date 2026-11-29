@@ -292,6 +292,8 @@ class QuickSwitch {
     static _Check() {
         if !(active := DllCall("GetForegroundWindow", "Ptr"))               ; read once: every step below is about the same window
             return                                                          ; none for a moment while switching: the next event comes
+        if (active = A_ScriptHwnd && QuickSwitchFavorites._menuFor)         ; a panel menu is open, owned by ALTRun's hidden window: the panel and
+            return                                                          ; its dialog stay (closing them left nothing to go back to after Esc)
         QuickSwitch._checkedForeground := active
         if (IsObject(QuickSwitchPanel._panel) && active = QuickSwitchPanel._panel.Hwnd) {   ; typing in the panel's search box: the dialog and panel stay as they are
             if !DllCall("IsWindow", "Ptr", QuickSwitchPanel._panelFor)          ; the dialog was closed (by its program): close the panel too
