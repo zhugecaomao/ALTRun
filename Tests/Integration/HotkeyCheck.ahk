@@ -92,7 +92,10 @@ Setup() {
         , "Snippets", [Map("Name", "Keys", "Keyword", "kk", "Text", "one{tab}two{enter}")])
     try DirDelete(ScriptsDir, true)
     DirCreate(ScriptsDir)
-    FileAppend("; @altrun.title Write script marker`n; @altrun.selection Text`n"
+    ; #SingleInstance Off: the rounds run it one after another, and when the last run hadn't quite ended yet, AutoHotkey asked
+    ; "An older instance of this script is already running. Replace it?" and the new run waited on that dialog (11-16, 11-28:
+    ; "script 2: marker not written", a #32770 of AutoHotkey64.exe in front, an AutoHotkey process left at the end)
+    FileAppend("; @altrun.title Write script marker`n; @altrun.selection Text`n#SingleInstance Off`n"
         . 'FileAppend((A_Args.Length ? A_Args[1] : "") "``n", "' ScriptMarker '")`n', ScriptsDir "\marker.ahk", "UTF-8")
     try DirDelete(AppDir "\Data", true)
     DirCreate(AppDir "\Data")
@@ -177,9 +180,9 @@ ScriptSelection(n) {
         , "marker: " (text = "" ? "not written in 5 s" : Trim(text, "`r`n ")) ", clipboard: " clip late)
 }
 
-; The script round's marker didn't come (occasional on Windows CI, cause unknown; a #32770 of AutoHotkey64.exe came to the front
-; once just before): the window in front, the visible dialogs with their texts, the AutoHotkey processes running marker.ahk, and
-; whether the marker still comes within 10 s more (slow) or not (never ran, or stopped). Returns the last of these for the FAIL line
+; The script round's marker didn't come (was occasional on Windows CI: AutoHotkey's "already running" prompt, see Setup): the window
+; in front, the visible dialogs with their texts, the AutoHotkey processes running marker.ahk, and whether the marker still comes
+; within 10 s more (slow) or not (never ran, or stopped). Returns the last of these for the FAIL line
 ScriptDiagnostics() {
     front := WinExist("A")
     try Say("     in front: " WinGetClass(front) " of " WinGetProcessName(front) " (pid " WinGetPID(front) ") '" WinGetTitle(front) "'")
