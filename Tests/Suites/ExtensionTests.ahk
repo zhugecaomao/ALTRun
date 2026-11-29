@@ -1883,6 +1883,48 @@ class ExtensionTests {
         }
     }
 
+    ; A check still running holds back the next one (a timer doesn't start again until its last run is over; the first AutoSwitch after
+    ; a dialog opens took up to 2.6 s on Windows CI). A switch to Explorer and back meanwhile was seen as the dialog staying in front,
+    ; so it didn't jump (QuickSwitchCheck "activate 1", now and then): the windows the foreground events reported count as if checked
+    static QuickSwitchMissedForeground() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchMissedForeground." n, a, e)
+        dialog := Gui(, "QuickSwitch missed foreground dialog"), explorer := 0, atom := 0
+        hInst := DllCall("GetModuleHandle", "Ptr", 0, "Ptr"), className := Buffer(64), StrPut("CabinetWClass", className)
+        saved := [QuickSwitch.Options, QuickSwitch._checkTimer, QuickSwitch._foreground, QuickSwitch._foregroundAt, QuickSwitch._fromManager, QuickSwitch._checkedForeground, QuickSwitch._loggedForeground, QuickSwitch._settleTimer]
+        try {
+            QuickSwitch.Options := Map("AutoSwitch", 1, "RecentFolders", 0, "Favorites", [])
+            QuickSwitch._checkTimer := () => 0, QuickSwitch._settleTimer := () => 0    ; the check doesn't run between the events (held back)
+            wc := Buffer(80, 0)                                                 ; WNDCLASSEXW: a window of Explorer's class (FileManagers.IsFileManager)
+            NumPut("UInt", 80, wc, 0), NumPut("Ptr", DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "user32", "Ptr"), "AStr", "DefWindowProcW", "Ptr"), wc, 8)
+            NumPut("Ptr", hInst, wc, 24), NumPut("Ptr", className.Ptr, wc, 64)
+            atom := DllCall("RegisterClassExW", "Ptr", wc, "UShort")
+            explorer := DllCall("CreateWindowExW", "UInt", 0, "Ptr", className, "Str", "Fake Explorer", "UInt", 0x10CF0000, "Int", 60, "Int", 60, "Int", 300, "Int", 200, "Ptr", 0, "Ptr", 0, "Ptr", hInst, "Ptr", 0, "Ptr")
+            eq("a window of Explorer's class", FileManagers.IsFileManager(explorer), true)
+            dialog.Show("x120 y120 w300 h200"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            QuickSwitch._Check()                                                ; the dialog in front, checked
+            QuickSwitch._fromManager := false
+            QuickSwitch._OnEvent(0, 3, explorer, 0, 0, 0, 0)                    ; Explorer came to the front...
+            QuickSwitch._OnEvent(0, 3, dialog.Hwnd, 0, 0, 0, 0)                 ; ...and the dialog again, before a check ran
+            QuickSwitch._Check()
+            eq("from Explorer, though no check saw it in front", QuickSwitch._fromManager, true)
+            eq("the dialog is the window in front", QuickSwitch._foreground = dialog.Hwnd, true)
+            QuickSwitch._fromManager := false                                  ; nothing in between: the dialog stays, no switch
+            QuickSwitch._OnEvent(0, 3, dialog.Hwnd, 0, 0, 0, 0)
+            QuickSwitch._Check()
+            eq("no window in between: no switch", QuickSwitch._fromManager, false)
+        } finally {
+            QuickSwitch._cameToFront := []
+            QuickSwitch._UnwatchWindow()
+            QuickSwitch.Options := saved[1], QuickSwitch._checkTimer := saved[2], QuickSwitch._foreground := saved[3], QuickSwitch._foregroundAt := saved[4]
+            QuickSwitch._fromManager := saved[5], QuickSwitch._checkedForeground := saved[6], QuickSwitch._loggedForeground := saved[7], QuickSwitch._settleTimer := saved[8]
+            if explorer
+                DllCall("DestroyWindow", "Ptr", explorer)
+            if atom
+                DllCall("UnregisterClassW", "Ptr", className, "Ptr", hInst)
+            dialog.Destroy()
+        }
+    }
+
     ; A panel menu (the star, a right-click on the list) puts ALTRun's hidden window in front, as the menu's owner. The check that the
     ; foreground event starts can run while the menu is still open (a timer, during the menu's loop): it closed the panel and forgot the
     ; dialog, so after Esc nothing brought the dialog back and typing went nowhere (QuickSwitchCheck "menu click + esc", now and then)

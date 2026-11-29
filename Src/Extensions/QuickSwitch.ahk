@@ -112,6 +112,10 @@ class QuickSwitch {
     static _checkTimer := "", _settleTimer := "", _pollTimer := "", _placeTimer := "", _dragTimer := ""
     ; The foreground check while a file dialog is open (see above): the dialog, the window in front at the last check, the timer
     static _openDialog := 0, _checkedForeground := 0, _foregroundTimer := ""
+    ; The windows the foreground events reported since the last check began (at most 8). A check still running holds back the next one
+    ; (a timer doesn't start again until its last run is over): the first AutoSwitch after a dialog opens takes up to 2.6 s on Windows CI,
+    ; and a switch to Explorer and back in that time was seen as the dialog staying in front, so it didn't jump (probe 11-29)
+    static _cameToFront := []
 
     static _StartWatching() {
         QuickSwitch._checkTimer := Logger.Watch("quick switch check", () => QuickSwitch._Check())   ; one-shot (events), the end of settle
@@ -135,8 +139,12 @@ class QuickSwitch {
 
     ; Keep the callback short: the work runs from a timer, after the event is handled
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
-        if (event = 0x3)                                                    ; EVENT_SYSTEM_FOREGROUND
+        if (event = 0x3) {                                                  ; EVENT_SYSTEM_FOREGROUND
+            if (QuickSwitch._cameToFront.Length >= 8)
+                QuickSwitch._cameToFront.RemoveAt(1)
+            QuickSwitch._cameToFront.Push(hwnd)
             return SetTimer(QuickSwitch._checkTimer, -1)
+        }
         if (event = 0xA || event = 0xB) {                                   ; EVENT_SYSTEM_MOVESIZESTART / END: the dialog is dragged or resized
             if (hwnd && hwnd = QuickSwitchPanel._panelFor)
                 QuickSwitch._Drag(event = 0xA)
@@ -290,6 +298,7 @@ class QuickSwitch {
     static _Check() {
         if !(active := DllCall("GetForegroundWindow", "Ptr"))               ; read once: every step below is about the same window
             return                                                          ; none for a moment while switching: the next event comes
+        seen := QuickSwitch._cameToFront, QuickSwitch._cameToFront := []
         if (active = A_ScriptHwnd && QuickSwitchFavorites._menuFor)         ; a panel menu is open, owned by ALTRun's hidden window: the panel and
             return                                                          ; its dialog stay (closing them left nothing to go back to after Esc)
         QuickSwitch._checkedForeground := active
@@ -303,6 +312,9 @@ class QuickSwitch {
             return QuickSwitch._Poll(QuickSwitch._alwaysPoll || QuickSwitch._threadPoll)
         }
         className := QuickSwitch.ClassOf(active)
+        for hwnd in seen                                                    ; in front and gone again before this check ran: as if each had been checked
+            if (hwnd != active && hwnd != QuickSwitch._foreground && !QuickSwitch.IsPassingWindow(hwnd, QuickSwitch.ClassOf(hwnd)))
+                QuickSwitch._fromManager := FileManagers.IsFileManager(QuickSwitch._foreground), QuickSwitch._foreground := hwnd, QuickSwitch._foregroundAt := A_TickCount
         switched := false, previous := QuickSwitch._foreground
         if (active != previous && !QuickSwitch.IsPassingWindow(active, className)) {   ; another window came to the front: was the one before a file manager?
             owner := DllCall("GetWindow", "Ptr", active, "UInt", 4, "Ptr")  ; GW_OWNER
