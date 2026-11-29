@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.18]
+
+测试版。
+
+Test build.
+
+### 新增
+- 搜索窗口的右键菜单有了单键, 和资源管理器一样: 打开 O, 复制文件 C, 剪切文件 T, 移到回收站 D (没有这一项时是删除), 属性 R, 菜单里显示成 "属性(R)" 这样. 按键是固定的 (#690)
+
 ### 修复
 - 显示输出的脚本: 输出写不进临时文件 (磁盘满, 临时文件夹不能写) 时, 不再弹出 AutoHotkey 的错误对话框, 改为通知 "无法把输出写到文件" 和原因
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的脚本在上一次还没结束时又运行 (例如很快按两次热键), 不再弹出 AutoHotkey 的 "An older instance of this script is already running" 提示: 都加了 `#SingleInstance Off`. PT 工具箱, SPF2M 和延迟启动已经打开时再运行, 现在像原来设计的那样把打开的窗口调到前台. 已经下载的脚本要重新下载才有这个改动
@@ -1865,7 +1874,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.17...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.18...HEAD
+[2026.11.26.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.17...2026.11.26.18
 [2026.11.26.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...2026.11.26.17
 [2026.11.26.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...2026.11.26.16
 [2026.11.26.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...2026.11.26.15
