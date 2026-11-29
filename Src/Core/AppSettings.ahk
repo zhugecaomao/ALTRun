@@ -552,6 +552,7 @@ class AppSettings {
     ; negative delay), so they are wide: any value a user would choose on purpose stays as it is
     static NumberRanges := [
         ["Window"                 , "KeepLastQueryMinutes", 0, 100000],    ; 0 = no limit
+        ["Window"                 , "FrequentCount"       , 0, 100],
         ["Window"                 , "RecentCount"         , 0, 100],
         ["Keyboard"               , "HistorySize"         , 0, 1000],
         ["Keyboard"               , "SwitchToEnglishInput", 0, 2],
@@ -676,6 +677,8 @@ class AppSettings {
                 "StatusBar"           , 1,                                  ; status bar at the bottom of the search window (the mode, the selected result's Enter action and →)
                 "Placeholder"         , "",                                 ; gray text in the empty search box, empty = the default ("ALTRun Search")
                 "ShowPinned"          , 1,                                  ; the empty search box lists the pinned items (Features.Recent.Pinned) first
+                "ShowFrequent"        , 0,                                  ; ... then the most often opened items (#670), at most FrequentCount of them
+                "FrequentCount"       , 5,
                 "ShowRecent"          , 0,                                  ; ... then the recently opened items (Knowledge.Recent), at most RecentCount of them
                 "RecentCount"         , 5                                   ; (an existing file without ShowRecent: see _KeepEmptyBox)
             ),

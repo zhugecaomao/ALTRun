@@ -61,7 +61,7 @@ The providers in `Src\Providers\` (`Id` becomes the `Provider` of their results,
 | `ClipboardProvider` | `Clipboard` | Clipboard history (`clip`); recording is in the same file | [Clipboard](Clipboard) |
 | `SnippetProvider` | `Snippets` | Snippets (`snip`); expansion is `Extensions\SnippetExpander` | [Snippets](Snippets) |
 | `WindowProvider` | `Windows` | Open windows (`w`) | [Window-Switching](Window-Switching) |
-| `RecentProvider` | `Recent` | Pinned and recent items in the empty search box | [Recent](Recent) |
+| `RecentProvider` | `Recent` | Pinned, frequent and recent items in the empty search box | [Recent](Recent) |
 | `ScriptProvider` | `Scripts` | Scripts in the `Scripts\` folder as commands | [Scripts](Scripts) |
 | `ScriptFilter` | (Scripts) | Live results of `@altrun.mode filter` scripts | [Scripts](Scripts) |
 | `SyncProvider` | `Sync` | Folder sync tasks in the results | [Sync-Tasks](Sync-Tasks) |

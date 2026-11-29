@@ -61,7 +61,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 | `ClipboardProvider` | `Clipboard` | 剪贴板历史 (`clip`); 记录也在这个文件 | [Clipboard](Clipboard-zh) |
 | `SnippetProvider` | `Snippets` | 文字片段 (`snip`); 展开在 `Extensions\SnippetExpander` | [Snippets](Snippets-zh) |
 | `WindowProvider` | `Windows` | 打开的窗口 (`w`) | [Window-Switching](Window-Switching-zh) |
-| `RecentProvider` | `Recent` | 空搜索框里的置顶和最近使用 | [Recent](Recent-zh) |
+| `RecentProvider` | `Recent` | 空搜索框里的置顶、常用和最近使用 | [Recent](Recent-zh) |
 | `ScriptProvider` | `Scripts` | `Scripts\` 文件夹里的脚本作为命令 | [Scripts](Scripts-zh) |
 | `ScriptFilter` | (Scripts) | `@altrun.mode filter` 脚本的实时结果 | [Scripts](Scripts-zh) |
 | `SyncProvider` | `Sync` | 结果里的文件夹同步任务 | [Sync-Tasks](Sync-Tasks-zh) |

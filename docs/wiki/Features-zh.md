@@ -29,10 +29,10 @@ ALTRun 的全部功能, 每个配一张截图, 一两句话说明, 细节和设�
 
 ![浏览文件夹](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-browse.png)
 
-### 置顶和最近使用
-还没输入时, 列出你置顶的项目, 也可以列出最近打开的项目。[详情](Recent-zh)
+### 置顶、常用和最近使用
+还没输入时, 列出你置顶的项目, 也可以列出打开次数最多的项目和最近打开的项目。[详情](Recent-zh)
 
-![置顶和最近使用](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/empty.png)
+![置顶、常用和最近使用](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/empty.png)
 
 ### 网页搜索
 `g 关键词` (Google)、`bd 关键词` (百度) 和自己加的搜索引擎; 一个关键字可以同时打开几个网站; 没有其他结果时提供网页搜索。[详情](Web-Search-zh)

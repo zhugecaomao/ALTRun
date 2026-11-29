@@ -46,30 +46,42 @@ class PrefsPages {
         PrefsForm.Section("Prefs.Section.EmptyBox")
         placeholder := PrefsForm.InlineField("Window.Placeholder", "Prefs.Placeholder", "M")
         Win.SetCueBanner(placeholder.Hwnd, I18n.T("Search.Placeholder"))  ; empty shows the default text in gray
-        ; what the empty search box lists (#514): [x] pinned items [Edit...] / [x] recently used items [Clear...] / Number of recent items to show [N];
-        ; the buttons and the number box start at the left edge of the input boxes above
+        ; what the empty search box lists (#514, #670): [x] pinned items [Edit...] / [x] frequently used items / Number of frequent items to show [N] /
+        ; [x] recently used items [Clear...] / Number of recent items to show [N]; the buttons and the number boxes start at the left edge of the input boxes above
         x := PrefsForm.InputX()
         pinned := PrefsForm.Check("Window.ShowPinned", "Prefs.ShowPinned", x)
         editButton := PrefsPages._RowButton(pinned, x, "Prefs.EditList", (*) => PrefsPages.EditPinned())
-        pinned.GetPos(, &pinnedY, , &pinnedH), editButton.GetPos(, , , &buttonH)
-        recentY := Max(PrefsForm._y, pinnedY + buttonH + 4)                 ; 4 pixels between the two buttons
-        PrefsForm._y := recentY
-        showRecent := PrefsForm.Add("Checkbox", "x" x, I18n.T("Prefs.ShowRecent"))              ; its description goes below the number row
-        showRecent.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, "Window.ShowRecent") ? 1 : 0
-        PrefsForm.Bind("Window.ShowRecent", () => showRecent.Value)
-        clear := PrefsPages._RowButton(showRecent, x, "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent())
-        PrefsForm.Below(6, showRecent, clear)
-        count := PrefsForm.InlineField("Window.RecentCount", "Prefs.RecentCount", "S", "number", true)   ; a sub-option of "Show recently used items"
-        PrefsForm.AlignLeft(keepFor, placeholder, count)                    ; the input boxes on this page share one left edge
-        count.GetPos(&left)
-        editButton.Move(left), clear.Move(left)                             ; Edit... / Clear... in the same column
+        pinned.GetPos(, &pinnedY), editButton.GetPos(, , , &buttonH)
+        PrefsForm._y := Max(PrefsForm._y, pinnedY + buttonH + 4)            ; Edit... is taller than its check box
+        frequent := PrefsPages._CountedCheck(x, "Window.ShowFrequent", "Prefs.ShowFrequent", "Window.FrequentCount", "Prefs.FrequentCount")
+        recent := PrefsPages._CountedCheck(x, "Window.ShowRecent", "Prefs.ShowRecent", "Window.RecentCount", "Prefs.RecentCount"
+            , "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent())
+        PrefsForm.AlignLeft(keepFor, placeholder, frequent.Count, recent.Count)   ; the input boxes on this page share one left edge
+        recent.Count.GetPos(&left)
+        editButton.Move(left), recent.Button.Move(left)                    ; Edit... / Clear... in the same column
         pinned.Move(, , left - 8 - x)                                       ; the check box ends before its button
         PrefsForm._y -= 5                                                   ; the description right below the number row, like other descriptions
         PrefsForm.Desc("Prefs.ShowRecent", x + PrefsForm.CheckIndent)
-        update := (*) => (count.Enabled := showRecent.Value = 1)            ; the number only matters while the box is checked
+    }
+
+    ; A check box with a number below it that only matters while the box is checked ("Number of recent items to show", indented as a
+    ; sub-option), and optionally a button at the right end of the check box's row (Clear...)
+    static _CountedCheck(x, showPath, showKey, countPath, countKey, buttonKey := "", fn := "") {
+        check := PrefsForm.Add("Checkbox", "x" x, I18n.T(showKey))
+        check.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, showPath) ? 1 : 0
+        PrefsForm.Bind(showPath, () => check.Value)
+        button := ""
+        if (buttonKey != "")
+            button := PrefsPages._RowButton(check, x, buttonKey, fn), PrefsForm.Below(6, check, button)
+        else
+            PrefsForm.Below(6, check)
+        count := PrefsForm.InlineField(countPath, countKey, "S", "number", true)
+        fallback := PreferencesWindow.GetPath(AppSettings.Defaults(), countPath)
+        update := (*) => (count.Enabled := check.Value = 1)
         update()
-        showRecent.OnEvent("Click", (*) => ((showRecent.Value && !(IsInteger(count.Value) && count.Value > 0))
-            ? (count.Value := AppSettings.Defaults()["Window"]["RecentCount"]) : 0, update()))         ; checked with no number: the default
+        check.OnEvent("Click", (*) => ((check.Value && !(IsInteger(count.Value) && count.Value > 0))
+            ? (count.Value := fallback) : 0, update()))                     ; checked with no number: the default
+        return {Check: check, Count: count, Button: button}
     }
 
     ; A small button at the right end of a check box's row (Edit... / Clear...)

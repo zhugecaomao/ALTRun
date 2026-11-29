@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.11]
+
+测试版。
+
+Test build.
+
+### 新增
+- 空搜索框可以列出 "常用的项目": 打开过至少两次的项目按打开次数排, 排在置顶的后面、最近使用的前面, 重复的只显示一次; 在 偏好设置 → 搜索窗口 → 空搜索框 勾 "显示常用的项目", 条数可设 (默认 5). 最近使用改为保留 50 个, 打开次数最多的 20 个不会被挤掉; "清空..." 也会让次数重新计算 (#670)
+
 ## [2026.11.26.10]
 
 测试版。
@@ -1797,7 +1806,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...HEAD
+[2026.11.26.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...2026.11.26.11
 [2026.11.26.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...2026.11.26.10
 [2026.11.26.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...2026.11.26.9
 [2026.11.26.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.7...2026.11.26.8

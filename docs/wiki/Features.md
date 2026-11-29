@@ -29,10 +29,10 @@ Type a path such as `D:\Projects\`: `Tab` goes into a folder, `Backspace` goes u
 
 ![Browse folders](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-browse.png)
 
-### Pinned and recent items
-Before you type, the window lists the items you pinned and, if you like, the ones you opened recently. [More](Recent)
+### Pinned, frequent and recent items
+Before you type, the window lists the items you pinned and, if you like, the ones you open most often and the ones you opened recently. [More](Recent)
 
-![Pinned and recent items](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/empty.png)
+![Pinned, frequent and recent items](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/empty.png)
 
 ### Web search
 `g keywords` (Google), `bd keywords` (Baidu) and engines of your own; one keyword can open several sites; a web search is offered when nothing else matches. [More](Web-Search)

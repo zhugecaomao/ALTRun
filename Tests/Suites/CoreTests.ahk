@@ -234,7 +234,11 @@ class CoreTests {
         defaults := AppSettings.Defaults()
         for range in AppSettings.NumberRanges
             eq("default " range[1] "." range[2] " exists", PreferencesWindow.GetPath(defaults, range[1] "." range[2]) is Integer, true)
-        eq("width low end = MinWindowWidth", AppSettings.NumberRanges[5][2] "|" AppSettings.NumberRanges[5][3], "Width|" PreferencesWindow.MinWindowWidth)
+        widthLow := "missing"                                               ; found by its key, so a range added before it doesn't move it
+        for range in AppSettings.NumberRanges
+            if (range[1] = "Appearance" && range[2] = "Width")
+                widthLow := range[3]
+        eq("width low end = MinWindowWidth", widthLow, PreferencesWindow.MinWindowWidth)
 
         ; The show hotkey may be empty only while the second hotkey or double-tap shows ALTRun (#521)
         show := (hotkey, second, tap) => Map("General", Map("Hotkey", hotkey, "SecondaryHotkey", second, "DoubleTap", tap))
@@ -980,6 +984,12 @@ class CoreTests {
             FileAppend('{"Version": 3, "Picks": {}}', Knowledge.File, "UTF-8")
             Knowledge.Load(), Knowledge.Save()
             eq("a newer version is kept", JSON.Parse(FileRead(Knowledge.File, "UTF-8"))["Version"], 3)
+            ; recent items saved without a Count (before #670, or by an older ALTRun): it starts from how often the item was chosen
+            FileDelete(Knowledge.File)
+            FileAppend('{"Version": 2, "Picks": {"file:a": {"Count": 7, "Last": "20261101000000"}}, "Recent": [{"Uid": "file:a"}, {"Uid": "file:b"}, {"Uid": "file:c", "Count": 3}]}'
+                , Knowledge.File, "UTF-8")
+            Knowledge.Load()
+            eq("recent counts from the picks", Knowledge.Recent[1]["Count"] "|" Knowledge.Recent[2]["Count"] "|" Knowledge.Recent[3]["Count"], "7|1|3")
         } finally {
             for testFile in [Knowledge.File, Knowledge.V1BackupFile]
                 try FileDelete(testFile)

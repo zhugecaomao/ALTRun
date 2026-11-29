@@ -1,20 +1,25 @@
 ;===============================================================================
-; RecentProvider.ahk - pinned and recently used items in the empty search box (AutoHotkey v2)
+; RecentProvider.ahk - pinned, frequently and recently used items in the empty search box (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; As in Raycast / Alfred, they are listed when the search window is shown and nothing is typed yet:
 ;   1. pinned items (Window.ShowPinned): "Pin to empty search box" in the actions panel (→), stored in ALTRun.json (Features.Recent.Pinned),
 ;      so they go with the settings; reordered / removed in Preferences → Search Window → Edit... (PrefsPages.EditPinned)
-;   2. recently opened items (Window.ShowRecent, at most RecentCount), stored in Data\Knowledge.json (Knowledge.Recent); Clear... in Preferences
+;   2. frequently opened items (Window.ShowFrequent, at most FrequentCount, #670): opened at least FrequentMin times, the most often first
+;      (ties: the more recent first); Count is kept with each recently opened item, so Clear... starts the counts again
+;   3. recently opened items (Window.ShowRecent, at most RecentCount), stored in Data\Knowledge.json (Knowledge.Recent); Clear... in Preferences
+; An item shows once: in the first of these lists it is in.
 ; Ctrl+Del: unpin / remove from the recently used.
 ; Only results that can be opened again are kept: files, folders, programs, URLs (path saved) and system commands (Id saved, shown with the name in the current language);
 ; clipboard history, calculation results, snippets, web searches, windows and others that depend on the input or the moment aren't.
 ;
-; Settings (ALTRun.json): Features.Recent: Enabled (always on) / Pinned; Window: ShowPinned / ShowRecent / RecentCount
+; Settings (ALTRun.json): Features.Recent: Enabled (always on) / Pinned; Window: ShowPinned / ShowFrequent / FrequentCount / ShowRecent / RecentCount
 ;===============================================================================
 
 class RecentProvider {
     static Id := "Recent"
-    static Keep := 30                                                       ; at most this many entries kept in Knowledge.json
+    static Keep := 50                                                       ; at most this many entries kept in Knowledge.json
+    static KeepFrequent := 20                                               ; the most often opened ones are never dropped for being old (_Trim)
+    static FrequentMin := 2                                                 ; opened once may only have been a look: not "frequent" yet
     static Skip := Map("WebSearch", 1, "Windows", 1, "Clipboard", 1, "Calculator", 1, "Snippets", 1, "Help", 1, "Terminal", 1)
 
     static Init() {
@@ -24,7 +29,7 @@ class RecentProvider {
         return []
     }
 
-    ; Empty search box: pinned first, then the recently used (without the pinned ones shown above)
+    ; Empty search box: pinned first, then the frequently used, then the recently used (each without the ones shown above)
     static EmptyResults() {
         options := AppSettings.Feature("Recent"), window := AppSettings.Window
         results := [], seen := Map()
@@ -33,18 +38,40 @@ class RecentProvider {
                 if IsObject(item := RecentProvider.ItemFor(entry, true))
                     results.Push(item), seen[entry["Uid"]] := true
             }
-        shown := 0, limit := window["ShowRecent"] ? window["RecentCount"] : 0
-        for entry in Knowledge.Recent {
-            if (shown >= limit)
-                break
-            if (!(entry is Map) || !entry.Has("Uid") || seen.Has(entry["Uid"]))
-                continue
-            if IsObject(item := RecentProvider.ItemFor(entry, false)) {
-                results.Push(item), seen[entry["Uid"]] := true, shown += 1
+        add(entries, limit) {
+            shown := 0
+            for entry in entries {
+                if (shown >= limit)
+                    break
+                if (!(entry is Map) || !entry.Has("Uid") || seen.Has(entry["Uid"]))
+                    continue
+                if IsObject(item := RecentProvider.ItemFor(entry, false))
+                    results.Push(item), seen[entry["Uid"]] := true, shown += 1
             }
         }
+        if (window["ShowFrequent"] && window["FrequentCount"] > 0)
+            add(RecentProvider.ByCount(Knowledge.Recent), window["FrequentCount"])
+        add(Knowledge.Recent, window["ShowRecent"] ? window["RecentCount"] : 0)
         return results
     }
+
+    ; The entries opened at least FrequentMin times, the most often first; equal counts keep their order (the more recent first)
+    static ByCount(entries, limit := 0) {
+        ranked := []
+        for entry in entries {
+            if (!(entry is Map) || !entry.Has("Uid") || (count := RecentProvider.OpenCount(entry)) < RecentProvider.FrequentMin)
+                continue
+            index := ranked.Length + 1
+            while (index > 1 && RecentProvider.OpenCount(ranked[index - 1]) < count)
+                index -= 1
+            ranked.InsertAt(index, entry)
+        }
+        if (limit > 0 && ranked.Length > limit)
+            ranked.Length := limit
+        return ranked
+    }
+
+    static OpenCount(entry) => (entry.Has("Count") && IsInteger(entry["Count"]) && entry["Count"] > 0) ? Integer(entry["Count"]) : 1
 
     ; Result -> the Map to save; "" for results that can't be opened again
     static Snapshot(item) {
@@ -66,17 +93,34 @@ class RecentProvider {
     static Remember(item) {
         if !IsObject(entry := RecentProvider.Snapshot(item))
             return
-        recent := Knowledge.Recent
+        recent := Knowledge.Recent, count := 0
         for index, previous in recent {
             if (previous is Map && previous.Has("Uid") && previous["Uid"] = entry["Uid"]) {
+                count := RecentProvider.OpenCount(previous)
                 recent.RemoveAt(index)
                 break
             }
         }
+        entry["Count"] := count + 1
         recent.InsertAt(1, entry)
-        while (recent.Length > RecentProvider.Keep)
-            recent.Pop()
+        RecentProvider._Trim(recent)
         Knowledge._SaveLater()
+    }
+
+    ; Past Keep entries the oldest go, except the KeepFrequent most often opened: an item used every week stays "frequent"
+    ; however many other things were opened once since
+    static _Trim(recent) {
+        if (recent.Length <= RecentProvider.Keep)
+            return
+        kept := Map()
+        for entry in RecentProvider.ByCount(recent, RecentProvider.KeepFrequent)
+            kept[entry] := true
+        index := recent.Length
+        while (recent.Length > RecentProvider.Keep && index >= 1) {
+            if !kept.Has(recent[index])
+                recent.RemoveAt(index)
+            index -= 1
+        }
     }
 
     static IsPinned(item) {
@@ -170,7 +214,7 @@ class RecentProvider {
         return false
     }
 
-    ; Clear... in Preferences: forgets all the recently used items (the pinned ones stay); returns how many there were
+    ; Clear... in Preferences: forgets all the recently used items and how often they were opened (the pinned ones stay); returns how many there were
     static ClearRecent() {
         count := Knowledge.Recent.Length
         if count {
