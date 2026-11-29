@@ -43,6 +43,7 @@ class ScriptProvider {
 
     static HintIcon := "res:imageres.dll,-5323"                             ; icon of the keyword hint row
     static Folder := ""                                                     ; when not empty, this folder is used (for tests)
+    static OutputDir := ""                                                  ; where "output" text is written; "" = A_Temp (tests change it)
     static Dir => (ScriptProvider.Folder != "") ? ScriptProvider.Folder : AppSettings.Portable ? A_ScriptDir "\Scripts" : AppSettings.UserDir "\Scripts"
 
     static Init() {
@@ -307,7 +308,7 @@ class ScriptProvider {
         if (result.Error != "")
             return ScriptProvider._Notify(script.Title ": " I18n.T("ScriptFilter.CantStart", result.Error), 4000)
         if (script.Mode = "output")
-            return ScriptProvider.OpenOutput(result, timedOut)
+            return ScriptProvider.OpenOutput(result, timedOut, script.Title)
         if result.TimedOut
             return ScriptProvider._Notify(script.Title ": " timedOut, 4000)
         last := ScriptProvider._LineOf(result.Stdout)
@@ -321,8 +322,9 @@ class ScriptProvider {
 
     ; An "output" script's text: what it printed, then standard error after an empty line, a note when more was printed than kept or
     ; it was stopped (timedOut: that note). Written as UTF-8 to a temporary file opened with the default program for .txt (usually
-    ; Notepad); the file stays a day (CleanOutputs). Returns the file
-    static OpenOutput(result, timedOut := "") {
+    ; Notepad); the file stays a day (CleanOutputs). Returns the file, or the notification when it can't be written (disk full, no
+    ; access to the temporary folder): this runs in ChildProcess's callback, where an error would be a dialog box
+    static OpenOutput(result, timedOut := "", title := "") {
         text := result.Stdout
         add(part) => text := (Trim(text, " `t`r`n") = "") ? part : RTrim(text, " `t`r`n") "`r`n`r`n" part
         if (Trim(result.Stderr, " `t`r`n") != "")
@@ -331,11 +333,17 @@ class ScriptProvider {
             add(I18n.T("Script.OutputCut", Round(ScriptProvider.MaxOutput / 1048576)))
         if result.TimedOut
             add(timedOut)
-        textFile := A_Temp "\ALTRun-script-" A_TickCount ".txt"
+        dir := (ScriptProvider.OutputDir != "") ? ScriptProvider.OutputDir : A_Temp
+        textFile := dir "\ALTRun-script-" A_TickCount ".txt"
         while FileExist(textFile)
-            textFile := A_Temp "\ALTRun-script-" A_TickCount "-" A_Index ".txt"
-        out := FileOpen(textFile, "w", "UTF-8")                             ; with a BOM, so any editor reads it as UTF-8
-        out.Write(text), out.Close()
+            textFile := dir "\ALTRun-script-" A_TickCount "-" A_Index ".txt"
+        try {
+            out := FileOpen(textFile, "w", "UTF-8")                         ; with a BOM, so any editor reads it as UTF-8
+            out.Write(text), out.Close()
+        } catch as e {
+            try FileDelete(textFile)
+            return ScriptProvider._Notify((title != "" ? title ": " : "") I18n.T("Script.CantWriteOutput", e.Message), 4000)
+        }
         ScriptProvider.OpenFn.Call(textFile)
         return textFile
     }
