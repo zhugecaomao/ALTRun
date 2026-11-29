@@ -77,6 +77,14 @@
 ## 命令不能接收的内容
 为了不让选中的文字执行别的命令: 文字里有换行或双引号时, 命令不能接收它 (`Url` 命令除外, 会编码); 命令运行的是 shell (`cmd`, 批处理, PowerShell 等; 也包括写成 `%ComSpec%`, 或通过别的程序启动, 例如 `wt.exe` 参数里有 `cmd /k ...`) 而文字里有它的特殊字符 (例如 `&` `|` `%`, PowerShell 还有 `( ) { } ' $ ;`) 时也不能。这时命令仍留在面板里, 并说明是哪些字符; 按 Enter 只显示这条说明。直接启动的 PowerShell (目标是 `powershell.exe` 或 `pwsh.exe`) 在文字只当文字用的位置可以接收这些字符: 在 `-Command` 里把 `{query}` 放在单引号中, 例如 `-Command "Get-ChildItem D:\Videos -Filter '*{query}*'"` (文字里的单引号会自动写成两个; 命令把字符串再当代码运行时不行, 例如用了 `Invoke-Expression`), 或者用 `-File` 传给脚本, 例如 `-File D:\Tools\find.ps1 "{query}"`。
 
+`-File` 有一个例外: **以短横线开头**的文字 (`-`, 也包括 `–` `—` `―`) 不传。PowerShell 会把这样的参数当成脚本的参数名, 加了引号也一样: `-x` 会让带 `param()` 的脚本报错, `-Out:C:\x.txt` 会改掉脚本的 `-Out`, `-Force` 会打开脚本的 `-Force` 开关 (前面加 `--` 也没用)。短横线在中间 (`a -b`) 没关系。要传这样的文字, 改用 `-Command`, 把 `{query}` 放在单引号中。选中的内容和剪贴板 (`{query|clipboard}`) 都按这个规则; 在关键字后面自己输入的 (`find -Verbose`) 照原样传。
+
+| 文字 | `-File D:\Tools\find.ps1 "{query}"` | `-Command "D:\Tools\find.ps1 '{query}'"` |
+|---|---|---|
+| `report (2).pdf` | 传 | 传 |
+| `a -b` | 传 | 传 |
+| `-Verbose` | 不传: 以短横线开头 | 传, 当文字 |
+
 ## 设置
 | 设置 | 在哪里 | 默认值 | 说明 |
 |---|---|---|---|

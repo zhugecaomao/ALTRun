@@ -2669,65 +2669,6 @@ class ProviderTests {
         }
     }
 
-    ; TEMPORARY probe (not to be merged): how powershell.exe / pwsh -File pass an argument starting with "-" to a script
-    static PowerShellDashProbe() {
-        note := (text) => FileAppend("NOTE PowerShellDashProbe: " text "`n", "*")
-        root := A_Temp "\ALTRun-dash-probe"
-        try DirDelete(root, true)
-        DirCreate(root)
-        try {
-            FileAppend('[CmdletBinding()] param([string]$Text, [string]$Out)`n[IO.File]::WriteAllText($Out, "Text=[" + $Text + "]")`n', root "\adv.ps1", "UTF-8")
-            FileAppend('param([string]$Text, [string]$Out)`n[IO.File]::WriteAllText($Out, "Text=[" + $Text + "] args=[" + ($args -join "|") + "]")`n', root "\simple.ps1", "UTF-8")
-            FileAppend('[IO.File]::WriteAllText($args[1], "args0=[" + $args[0] + "] n=" + $args.Count)`n', root "\plain.ps1", "UTF-8")
-            shells := [["powershell", A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"]]
-            for dir in [A_ProgramFiles "\PowerShell\7"]
-                if FileExist(dir "\pwsh.exe")
-                    shells.Push(["pwsh", dir "\pwsh.exe"])
-            for shell in shells {
-                for script in ["adv", "simple", "plain"] {
-                    for sent in ["-x", "-Verbose", "-x:1", "-Out:C:\evil.txt", "a -b", "--", "-"] {
-                        for useDashes in [false, true] {
-                            out := root "\out.txt", err := root "\err.txt"
-                            try FileDelete(out)
-                            try FileDelete(err)
-                            line := '"' shell[2] '" -NoProfile -ExecutionPolicy Bypass -File "' root "\" script '.ps1" ' (useDashes ? "-- " : "") Win.QuoteArg(sent) ' "' out '"'
-                            code := RunWait(A_ComSpec ' /c "' line ' 2>"' err '""', root, "Hide")
-                            got := FileExist(out) ? FileRead(out, "UTF-8") : "(nothing)"
-                            msg := FileExist(err) ? SubStr(RegExReplace(FileRead(err), "\s+", " "), 1, 160) : ""
-                            note(shell[1] " " script " " (useDashes ? "-- " : "") "[" sent "] exit " code ": " got (msg != "" ? " ERR " msg : ""))
-                        }
-                    }
-                }
-            }
-        } finally {
-            try DirDelete(root, true)
-        }
-    }
-
-    ; TEMPORARY probe 2 (not to be merged): Unicode dashes after -File
-    static PowerShellDashProbe2() {
-        note := (text) => FileAppend("NOTE PowerShellDashProbe2: " text "`n", "*")
-        root := A_Temp "\ALTRun-dash-probe2"
-        try DirDelete(root, true)
-        DirCreate(root)
-        try {
-            FileAppend('param([string]$Text, [string]$Out)`n[IO.File]::WriteAllText($Out, "Text=[" + $Text + "]")`n', root "\simple.ps1", "UTF-8")
-            shells := [["powershell", A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"]]
-            if FileExist(A_ProgramFiles "\PowerShell\7\pwsh.exe")
-                shells.Push(["pwsh", A_ProgramFiles "\PowerShell\7\pwsh.exe"])
-            for shell in shells
-                for dash in ["-", Chr(0x2013), Chr(0x2014), Chr(0x2015), Chr(0x2012), Chr(0x2212)] {
-                    out := root "\out.txt", alt := root "\alt.txt"
-                    try FileDelete(out)
-                    try FileDelete(alt)
-                    RunWait('"' shell[2] '" -NoProfile -ExecutionPolicy Bypass -File "' root '\simple.ps1" ' Win.QuoteArg(dash "Out:" alt) ' "' out '"', root, "Hide")
-                    note(shell[1] " U+" Format("{:04X}", Ord(dash)) ": out=" (FileExist(out) ? FileRead(out, "UTF-8") : "-") " alt=" (FileExist(alt) ? FileRead(alt, "UTF-8") : "-"))
-                }
-        } finally {
-            try DirDelete(root, true)
-        }
-    }
-
     ; Scripts extension: @altrun.xxx read from the leading comments, found by name / keyword, arguments, command lines, output of background runs
     ; Script headers in each encoding a script can be saved in: UTF-8 without a byte order mark (Notepad's default) and with one,
     ; UTF-16 with one, and the ANSI code page (bytes that aren't valid UTF-8, read as CP0); a long first part is cut at a line break
@@ -3371,6 +3312,10 @@ class ProviderTests {
             eq("scripts: line breaks and quotes for .ps1 / .ahk / .py", ScriptProvider.ArgumentProblem(psText, byName["lookup.ps1"]) "|"
                 ScriptProvider.ArgumentProblem(psText, byName["pdf.ahk"]) "|" ScriptProvider.ArgumentProblem(psText, byName["noword.py"]), "||")
             eq("scripts: still refused for a batch file (cmd)", IsObject(ScriptProvider.ArgumentProblem(psText, byName["ip.bat"])), true)
+            psText.Term := "-Verbose"                                       ; .ps1 runs with -File: a leading dash would be a parameter name
+            problem := ScriptProvider.ArgumentProblem(psText, byName["lookup.ps1"])
+            eq("scripts: a leading dash refused for .ps1 only", (IsObject(problem) && problem.HasOwnProp("Dash") && problem.HasOwnProp("Script")) "|"
+                ScriptProvider.ArgumentProblem(psText, byName["pdf.ahk"]) "|" ScriptProvider.ArgumentProblem(psText, byName["noword.py"]), "1||")
 
             scripts["Enabled"] := 1
             titles(info) {

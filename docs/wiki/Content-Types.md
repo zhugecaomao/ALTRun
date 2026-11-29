@@ -77,6 +77,14 @@ Give the commands for that type the same keyword with `{query}` (for example `po
 ## What a command can't take
 So that selected text can't run something else, a command can't take the text when it has a line break or a double quote (except for `Url` commands, where it is encoded), or when the command runs a shell (`cmd`, a batch file, PowerShell...; also through `%ComSpec%` or another program, such as `wt.exe` with `cmd /k ...` in the arguments) and the text has that shell's special characters (such as `&` `|` `%`, and for PowerShell also `( ) { } ' $ ;`). The command stays in the panel and says which characters are the reason; Enter on it only shows that message. PowerShell started directly (the target is `powershell.exe` or `pwsh.exe`) takes its special characters where the text is only text to it: put `{query}` in single quotes in `-Command`, for example `-Command "Get-ChildItem D:\Videos -Filter '*{query}*'"` (single quotes in the text are doubled automatically; not when the command runs a string as code again, such as with `Invoke-Expression`), or pass it to a script after `-File`, for example `-File D:\Tools\find.ps1 "{query}"`.
 
+One exception after `-File`: text that **starts with a dash** (`-`, also `–` `—` `―`) is refused. PowerShell reads such an argument as a parameter name of the script, even in quotes: `-x` makes a script with `param()` fail, `-Out:C:\x.txt` sets the script's `-Out`, `-Force` turns on its `-Force` switch (`--` before it doesn't help). A dash later in the text (`a -b`) is fine. To pass such text, use `-Command` with `{query}` in single quotes instead. This applies to the selection and to the clipboard (`{query|clipboard}`); what you type yourself after a keyword (`find -Verbose`) is passed as you typed it.
+
+| Text | `-File D:\Tools\find.ps1 "{query}"` | `-Command "D:\Tools\find.ps1 '{query}'"` |
+|---|---|---|
+| `report (2).pdf` | taken | taken |
+| `a -b` | taken | taken |
+| `-Verbose` | refused: starts with a dash | taken, as text |
+
 ## Settings
 | Setting | Where | Default | Description |
 |---|---|---|---|

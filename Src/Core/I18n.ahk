@@ -226,6 +226,8 @@ class I18n {
         s["Selection.NewType"] := "Make a Content Type from It..."
         s["Selection.Refused"] := "Can't take the selection: it has {1}, which would break the command line"
         s["Selection.Refused.Shell"] := "Can't take the selection: it has {1}, which {2} would run as code"
+        s["Selection.Refused.Dash"] := "Can't take the selection: it starts with {1}, which PowerShell reads as a parameter of the script"
+        s["Selection.Refused.DashTip"] := "To pass it as text, put {query} in single quotes in -Command ('{query}') instead of -File."
         s["Selection.Refused.PowerShell"] := "To pass it as text, put {query} in single quotes in -Command ('{query}'), or pass it to a script after -File."
         s["Selection.LineBreak"] := "a line break"
 
@@ -385,6 +387,7 @@ class I18n {
         s["Cmd.Placeholder.Selection"] := "{selection} isn't replaced in commands: the selected text comes in through {query} (from a content type or a hotkey). Use {query} instead."
         s["Cmd.Placeholder.Query"] := "{query} gets no text: the command has no keyword, content type or hotkey. Add a keyword (e.g. ping, then type 'ping 10.0.0.1'), choose content types, or set a hotkey (it passes the selected text). Or give it a default: {query|text}, or {query|} to run it with nothing."
         s["Cmd.Clipboard.Refused"] := "Can't use the clipboard: it has {1}, which would break the command line"   ; {query|clipboard} in a command
+        s["Cmd.Clipboard.Refused.Dash"] := "Can't use the clipboard: it starts with {1}, which PowerShell reads as a parameter of the script"
         s["Cmd.Clipboard.Refused.Shell"] := "Can't use the clipboard: it has {1}, which {2} would run as code"
         s["Cmd.Placeholder.Unknown"] := "Not a placeholder in commands: {1}. Only {query}, {hwnd} and {pid} are replaced; others are passed to the program as written."
         s["Cmd.Selection.Unknown"] := "Not a content type: {1}. Add it in Preferences → Content Types, or the command won't be shown for it."
