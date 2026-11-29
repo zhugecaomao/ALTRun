@@ -165,26 +165,33 @@ TabRound(n) {
     try {
         before := WinGetTitle(Explorer)
         Send("^t")
-        start := A_TickCount                                                ; the title counts the tabs: "Home and 1 more tab - File Explorer"
+        start := A_TickCount, newTab := A_TickCount                                                ; the title counts the tabs: "Home and 1 more tab - File Explorer"
         while (A_TickCount - start < 5000 && !((title := WinGetTitle(Explorer)) != before && RegExMatch(title, "i)\bmore tabs?\b")))
             Sleep(50)
         if (A_TickCount - start >= 5000)
             return TabFail(name, n, "no new tab came (title '" WinGetTitle(Explorer) "')")
         Sleep(500)
         SetTitleMatchMode("RegEx")
-        ; The new tab's address bar sometimes takes no typing yet (a runner where 4 of 5 rounds stayed at Home, #646): try again
-        ; as a user would. It is Explorer, not ALTRun, so the tries only say how often (INFO)
+        ; The new tab opens This PC (the workflow sets LaunchTo): on a cold Home page, still loading, the focus stays in its content
+        ; and Ctrl+L doesn't reach the address bar, not even 14 s later (probe 11-29: 1 copy in 12; 4 of 27 runs failed round 1).
+        ; Tries again as a user would; it is Explorer, not ALTRun, so a try only says how it went (INFO, with the focus)
         shown := false
         Loop 3 {
             WinActivate(Explorer)
             WinWaitActive(Explorer, , 3)
+            focusBefore := FocusInfo(Explorer)
             Send("^l")
             Sleep(300)
+            focusAfter := FocusInfo(Explorer)
             SendText(folderB)
             Send("{Enter}")
             if (shown := WinWait("i)^Folder B\b ahk_id " Explorer, , A_Index = 1 ? 5 : 3))
                 break
-            Say("INFO " name " " n ": try " A_Index " didn't go to Folder B (title '" WinGetTitle(Explorer) "')")
+            Say("INFO " name " " n ": try " A_Index " didn't go to Folder B (title '" WinGetTitle(Explorer) "'; " (A_TickCount - newTab) " ms after Ctrl+T, hung "
+                . DllCall("IsHungAppWindow", "Ptr", Explorer) ", in front " WinGetClass("A") (WinActive("A") = Explorer ? " (Explorer)" : "")
+                . ", focus before Ctrl+L " focusBefore ", after " focusAfter ")")
+            if (A_Index = 1)
+                Screenshot("tab-shown-" n)
             Send("{Esc}")
             Sleep(300)
         }
@@ -223,6 +230,31 @@ TabRound(n) {
         SetTitleMatchMode(3)
         CloseNewTabs(name, n)
     }
+}
+
+; Which window of Explorer's thread has the keyboard focus (GetGUIThreadInfo works across processes): class and its root window's class
+FocusInfo(hwnd) {
+    info := Buffer(72, 0), NumPut("UInt", 72, info)                       ; GUITHREADINFO (64-bit); hwndFocus at offset 16
+    tid := DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
+    if !DllCall("GetGUIThreadInfo", "UInt", tid, "Ptr", info)
+        return "(GetGUIThreadInfo failed " A_LastError ")"
+    focus := NumGet(info, 16, "Ptr")
+    if !focus
+        return "none"
+    try return WinGetClass(focus) " in " WinGetClass(DllCall("GetAncestor", "Ptr", focus, "UInt", 2, "Ptr"))   ; GA_ROOT
+    catch
+        return Format("0x{:X}", focus)
+}
+
+; The whole screen as a PNG in %ALTRUN_QS_SHOTS% (the workflow uploads the folder when the check fails); nothing without it
+Screenshot(name) {
+    if !(dir := EnvGet("ALTRUN_QS_SHOTS"))
+        return
+    DirCreate(dir)
+    ps := "Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; "
+        . "$bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bmp); "
+        . "$g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size); $bmp.Save('" dir "\" name ".png')"
+    try RunWait('powershell.exe -NoProfile -Command "' ps '"', , "Hide")
 }
 
 ; Closes the round's new tab whatever it shows, with Ctrl+W as a user does: a tab left at Home would be the folder Explorer shows

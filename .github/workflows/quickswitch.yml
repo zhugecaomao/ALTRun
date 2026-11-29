@@ -54,6 +54,7 @@ jobs:
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
+      ALTRUN_QS_SHOTS: C:\QuickSwitchCheck\shots                         # screenshots of failed tries (QuickSwitchCheck.ahk Screenshot)
     steps:
       - uses: actions/checkout@v7
 
@@ -64,6 +65,10 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: choco install winrar -y --no-progress | Select-Object -Last 2
+
+      - name: New Explorer windows and tabs open This PC                   # not Home: a cold Home page, still loading, keeps the focus and Ctrl+L doesn't reach the address bar ("tab shown" round)
+        shell: pwsh
+        run: Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name LaunchTo -Value 1 -Type DWord
 
       - name: Switch to a dialog
         shell: pwsh
@@ -79,6 +84,14 @@ jobs:
           if (-not $proc.WaitForExit(600000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 10 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }
+
+      - name: Screenshots of failed tries
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quickswitch-screenshots
+          path: C:\QuickSwitchCheck\shots
+          if-no-files-found: ignore
 
       - name: A dialog of a program running as administrator                # the ALTRun side as a standard user (medium integrity), the dialog and the helper as administrator
         if: ${{ !cancelled() }}
