@@ -9,12 +9,13 @@
 ;   fake := FakeArke('{"v":1,"windows":[...]}')    ; the reply to "state"
 ;   fake.OpenReply := '{"v":1,"ok":true}'          ; the reply to "open" ("" = don't answer, as Arke before 0.8.0)
 ;   fake.SelectionReply := '{"v":1,"error":...}'    ; the reply to "state" with "selection":false ("" = as to "state")
+;   fake.Decoy := '{"v":1,...}'                     ; sent first as if from another window (wParam = the desktop), "" = none
 ;   ... Arke.Folder() ...   fake.Requests[1] = '{"v":1,"cmd":"state","selection":false}'
 ;   fake.Close()                                    ; always (try / finally): the class can be registered only once
 ;===============================================================================
 
 class FakeArke {
-    State := "", OpenReply := '{"v":1,"ok":true}', SelectionReply := "", Requests := []
+    State := "", OpenReply := '{"v":1,"ok":true}', SelectionReply := "", Decoy := "", Requests := []
     Hwnd := 0, _class := "", _proc := 0
 
     __New(state := "") {
@@ -56,13 +57,19 @@ class FakeArke {
             : InStr(request, '"cmd":"open"') ? this.OpenReply : ""
         if (reply = "")
             return 0
-        data := Buffer(StrPut(reply, "UTF-8"))
-        size := StrPut(reply, data, "UTF-8") - 1                            ; no terminating 0, as Arke
+        if (this.Decoy != "")
+            FakeArke._Send(wParam, DllCall("GetDesktopWindow", "Ptr"), this.Decoy)
+        FakeArke._Send(wParam, hwnd, reply)
+        return 1
+    }
+
+    static _Send(target, sender, text) {
+        data := Buffer(StrPut(text, "UTF-8"))
+        size := StrPut(text, data, "UTF-8") - 1                             ; no terminating 0, as Arke
         copyData := Buffer(A_PtrSize * 3, 0)
         NumPut("UPtr", 0x454B5241, copyData, 0)
         NumPut("UInt", size, copyData, A_PtrSize)
         NumPut("Ptr", data.Ptr, copyData, A_PtrSize * 2)
-        DllCall("SendMessageW", "Ptr", wParam, "UInt", 0x4A, "Ptr", hwnd, "Ptr", copyData.Ptr, "Ptr")
-        return 1
+        DllCall("SendMessageW", "Ptr", target, "UInt", 0x4A, "Ptr", sender, "Ptr", copyData.Ptr, "Ptr")
     }
 }
