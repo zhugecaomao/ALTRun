@@ -791,6 +791,8 @@
   "Prefs.QSRecent.Desc": "来自 Windows 的“最近使用的项目”; 0 = 不列",
   "Prefs.QSFavorites": "收藏的文件夹",
   "Prefs.QSFavorites.Desc": "在面板右上角的星形菜单里, 带一层子文件夹; 面板的搜索也能找到。在面板里右键点文件夹可以加入或删除; Ctrl+D 把对话框当前的文件夹加入收藏 (光标要在面板里: 先点一下面板, 或者按下面的热键)",
+  "Prefs.QSFavoritesFlat": "收藏菜单不展开子文件夹",
+  "Prefs.QSFavoritesFlat.Desc": "每个收藏只有一项: 点一下直接跳过去, 鼠标移上去不会弹出子菜单, 也不读它的子文件夹 (机械硬盘不用等它转起来)",
   "Prefs.QSStandard": "标准的 打开 / 保存 对话框 (ahk_class #32770)",
   "Prefs.QSBrowse": "浏览文件夹 对话框 (只有文件夹树)",
   "Prefs.QSExtract": "WinRAR / 7-Zip 解压窗口 (只填入文件夹)",

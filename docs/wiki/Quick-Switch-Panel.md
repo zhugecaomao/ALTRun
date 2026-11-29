@@ -35,6 +35,8 @@ Folders you often save to or open from are in the star menu at the top right of 
 
 Favorites are listed in the order they were added and are saved in `ALTRun.json`. Subfolders are read when the menu opens, and only on this PC's own drives: for a favorite on a network share, a mapped network drive or a CD, the menu shows the favorite without subfolders, so a disconnected drive can't make the menu hang.
 
+To have no subfolders at all, turn on Preferences → Dialog Panel → **Favorites menu: don't list subfolders** (off by default). Each favorite is then one menu item: a click jumps there, nothing opens when the mouse moves over it, and no folder is read when the menu opens, so a hard disk that has to spin up doesn't hold the click.
+
 ## Search scope
 
 Preferences → Dialog Panel → **Search box finds** controls the scope:
@@ -55,6 +57,7 @@ Change these in Preferences → Dialog Panel. They are stored under `Extensions.
 | `ShowPanel` | `1` | Automatically show the folder panel |
 | `PanelSearch` | `folders` / `all` | Search folders only, or both folders and files |
 | `Favorites` | `[]` | Favorite folders, in the star menu (see [Favorite folders](#favorite-folders)) |
+| `FavoritesNoSubfolders` | `0` | `1`: the star menu lists the favorites only, without their subfolders |
 | `RecentFolders` | `10` | Number of recent folders; `0` = none |
 | `MenuHotkey` | `Ctrl+Shift+G` | Show the panel and focus its search box |
 
