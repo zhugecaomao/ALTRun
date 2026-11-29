@@ -2608,6 +2608,15 @@ class ProviderTests {
             eq("output: cut and stopped noted", FileRead(textFile, "UTF-8"), "caf" Chr(0xE9) " " Chr(0x4E2D) "`r`n`r`n" I18n.T("Script.OutputCut", 16) "`r`n`r`n" I18n.T("Script.TimedOut", 120))
             eq("output: nothing printed", FileRead(ScriptProvider.Finished(output, result("")), "UTF-8"), "")
             eq("output: can't start: no file", ScriptProvider.Finished(output, result("", "", "", {Error: "x"})) "|" opened.Length, output.Title ": " I18n.T("ScriptFilter.CantStart", "x") "|3")
+            ; the text can't be written (here: a folder that doesn't exist): a notification, not an error dialog, and nothing opened
+            ScriptProvider.OutputDir := root "\no such folder"
+            try shown := ScriptProvider.Finished(output, result("text"))
+            catch as e
+                shown := "error: " e.Message
+            finally
+                ScriptProvider.OutputDir := ""
+            prefix := output.Title ": " I18n.T("Script.CantWriteOutput", "")
+            eq("output: can't write: notified", (InStr(shown, prefix) = 1) "|" opened.Length "|" notices[notices.Length], "1|3|" shown "/4000")
             for each in opened
                 try FileDelete(each)
 

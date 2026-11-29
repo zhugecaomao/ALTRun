@@ -502,6 +502,7 @@ class I18n {
         s["Script.Done"]               := "{1}: done"
         s["Script.TimedOut"]           := "Stopped: still running after {1} s"
         s["Script.OutputCut"]          := "(More was printed; only the first {1} MB is shown)"
+        s["Script.CantWriteOutput"]    := "Can't write the output to a file: {1}"
         s["Win.Subtitle"]              := "{1} - switch to this window"
         s["Win.Gone"]                  := "That window has been closed"
         s["Setting.Subtitle"]          := "Windows Settings"
