@@ -8,7 +8,7 @@
 
 ## 自己的脚本
 
-把自己的脚本放进 `Scripts\` 文件夹 (程序目录可写时在程序旁边; 否则使用 `%APPDATA%\ALTRun\Scripts`; 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹"; 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts), 偏好设置 → 脚本 → "浏览脚本库"), 就能在搜索窗口里按名称或关键字找到并运行, 和 Raycast 的 Script Commands 一样。只想看脚本时, 输入 **`script `** (列出全部) 或 **`script 名称`** (只输入 `script` 不带空格时, 显示一行提示 (名字以 script 开头的排在它前面), 在提示上按 `Enter` 补全成 `script `; 还没输完整时, 例如 `scr`, 提示在列表最后); 关键字在 偏好设置 → 脚本 → "搜索关键字" 修改。支持 `.ahk` (用 ALTRun 自带的 AutoHotkey 运行, 不用另外安装)、`.ps1`、`.bat` / `.cmd`、`.py` (需要装 Python)。偏好设置 → 脚本会列出找到的脚本. 选中脚本后, 下方会显示说明 (如果有), 运行所需条件, 声明的联网情况和完整路径. 双击脚本会调用 Windows 为该文件类型登记的 **Edit** 编辑程序; 如果没有登记编辑程序, 才使用记事本. 右键单击脚本, 或按键盘菜单键 / `Shift+F10`, 可以选择 **编辑**、**运行**、**在文件管理器中显示**和**复制路径**:
+把自己的脚本放进 `Scripts\` 文件夹 (程序目录可写时在程序旁边; 否则使用 `%APPDATA%\ALTRun\Scripts`; 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹"; 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts), 偏好设置 → 脚本 → "浏览脚本库"), 就能在搜索窗口里按名称或关键字找到并运行, 和 Raycast 的 Script Commands 一样。只想看脚本时, 输入 **`script `** (列出全部) 或 **`script 名称`** (只输入 `script` 不带空格时, 显示一行提示 (名字以 script 开头的排在它前面), 在提示上按 `Enter` 补全成 `script `; 还没输完整时, 例如 `scr`, 提示在列表最后); 关键字在 偏好设置 → 脚本 → "搜索关键字" 修改。支持 `.ahk` 和 `.ah2` (AutoHotkey v2, 用 ALTRun 自带的 AutoHotkey 运行, 不用另外安装; AutoHotkey v1 的脚本请改用打开这个文件的 [自定义命令](Custom-Commands-zh), 这样会用 Windows 打开 `.ahk` 文件的程序运行)、`.ps1`、`.bat` / `.cmd`、`.py` (需要装 Python)。偏好设置 → 脚本会列出找到的脚本. 选中脚本后, 下方会显示说明 (如果有), 运行所需条件, 声明的联网情况和完整路径. 双击脚本会调用 Windows 为该文件类型登记的 **Edit** 编辑程序; 如果没有登记编辑程序, 才使用记事本. 右键单击脚本, 或按键盘菜单键 / `Shift+F10`, 可以选择 **编辑**、**运行**、**在文件管理器中显示**和**复制路径**:
 
 ![偏好设置 → 脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 

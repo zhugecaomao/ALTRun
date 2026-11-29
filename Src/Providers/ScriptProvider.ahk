@@ -2,7 +2,7 @@
 ; ScriptProvider.ahk - Scripts extension: scripts in the Scripts\ folder become commands (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Like Raycast's Script Commands and RunZ's plugins: put a script in Scripts\ (in the program folder, or
-; %APPDATA%\ALTRun\Scripts when that isn't writable), and it can be found by name or keyword and run. .ahk .ps1 .bat .cmd .py are supported.
+; %APPDATA%\ALTRun\Scripts when that isn't writable), and it can be found by name or keyword and run. .ahk (.ah2) .ps1 .bat .cmd .py are supported.
 ; The comments at the top of a script can say (any comment marker ; # REM :: // works; all are optional):
 ;   @altrun.title     name              (the file name by default)
 ;   @altrun.keyword   keyword           comes first when typed exactly
@@ -32,7 +32,7 @@
 
 class ScriptProvider {
     static Id := "Scripts"
-    static Extensions := Map("ahk", 1, "ps1", 1, "bat", 1, "cmd", 1, "py", 1)
+    static Extensions := Map("ahk", 1, "ah2", 1, "ps1", 1, "bat", 1, "cmd", 1, "py", 1)   ; .ah2: an AutoHotkey v2 script, run like .ahk (#689)
     static Scripts := []
     static _lastStamp := "", _checked := 0
     static TimeoutMs := 120000                                              ; how long a background script may run at most
@@ -382,7 +382,8 @@ class ScriptProvider {
         ScriptProvider._checked := A_TickCount
     }
 
-    ; Script file -> {Path, Name, Ext, Title, Keyword, Argument, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta}; reads @altrun.xxx in the first 30 lines
+    ; Script file -> {Path, Name, Ext, Title, Keyword, Argument, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta}; reads @altrun.xxx in the first 30 lines.
+    ; Ext is how it runs: lowercase, "ahk" for an .ah2 too
     static ReadScript(path) {
         SplitPath(path, &name, , &ext, &baseName)
         meta := Map("title", baseName, "keyword", "", "argument", "", "mode", "window", "selection", "", "filter", "")
@@ -404,7 +405,8 @@ class ScriptProvider {
             if ((each := Trim(each)) != "")
                 types.Push(each)
         pinyinText := Pinyin.Initials(title)
-        return {Path: path, Name: name, Ext: StrLower(ext), Title: title, Keyword: keyword, Argument: Trim(meta["argument"]), Mode: mode, Selection: types
+        ext := StrLower(ext)
+        return {Path: path, Name: name, Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: Trim(meta["argument"]), Mode: mode, Selection: types
               , FilterBy: (StrLower(Trim(meta["filter"])) = "altrun") ? "altrun" : "script"
               , Keys: [FuzzyMatcher.Key(title), (keyword != "") ? FuzzyMatcher.Key(keyword) : "", (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]
               , Meta: meta}                                                 ; every @altrun.xxx line, e.g. the script library's description (Preferences → Scripts)
