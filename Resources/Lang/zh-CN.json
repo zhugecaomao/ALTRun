@@ -865,7 +865,7 @@
   "Prefs.Section.DateAppend": "文字末尾",
   "Prefs.Section.DateRename": "文件名 (加在扩展名前)",
   "Prefs.Section.EmptyBox": "空搜索框",
-  "Prefs.Section.EmptyBox.Desc": "还没输入时窗口里显示什么: 置顶的项目和最近打开的项目。",
+  "Prefs.Section.EmptyBox.Desc": "还没输入时窗口里显示什么: 置顶的、常用的和最近打开的项目。",
   "Prefs.Section.Everything": "Everything (全盘搜索)",
   "Prefs.Section.FeatureOptions": "功能选项",
   "Prefs.Section.FileResults": "搜索结果",

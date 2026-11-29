@@ -749,7 +749,7 @@ class I18n {
         s["Prefs.Group.Status"]           := "Status"
         s["Prefs.Group.DataFolder"]       := "Data folder"
         s["Prefs.Section.EmptyBox"]       := "Empty search box"
-        s["Prefs.Section.EmptyBox.Desc"]  := "What the window shows before you type: your pinned items and recently opened items."
+        s["Prefs.Section.EmptyBox.Desc"]  := "What the window shows before you type: your pinned, frequently used and recently opened items."
         s["Prefs.Section.Data"]           := "Settings and data"
         s["Prefs.Section.Reset"]          := "Reset"
         s["Prefs.Section.Theme"]          := "Theme"

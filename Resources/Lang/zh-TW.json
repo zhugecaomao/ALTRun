@@ -866,7 +866,7 @@
   "Prefs.Section.DateAppend": "文字末尾",
   "Prefs.Section.DateRename": "檔名 (加在副檔名前)",
   "Prefs.Section.EmptyBox": "空白搜尋框",
-  "Prefs.Section.EmptyBox.Desc": "還沒輸入時視窗裡顯示什麼: 釘選的項目和最近開啟的項目。",
+  "Prefs.Section.EmptyBox.Desc": "還沒輸入時視窗裡顯示什麼: 釘選的、常用的和最近開啟的項目。",
   "Prefs.Section.Everything": "Everything (所有磁碟搜尋)",
   "Prefs.Section.FeatureOptions": "功能選項",
   "Prefs.Section.FileResults": "搜尋結果",

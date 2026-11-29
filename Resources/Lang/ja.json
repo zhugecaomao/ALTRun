@@ -865,7 +865,7 @@
   "Prefs.Section.DateAppend": "テキスト末尾",
   "Prefs.Section.DateRename": "ファイル名 (拡張子の前)",
   "Prefs.Section.EmptyBox": "空の検索ボックス",
-  "Prefs.Section.EmptyBox.Desc": "入力する前に表示する内容: ピン留めした項目と最近開いた項目。",
+  "Prefs.Section.EmptyBox.Desc": "入力する前に表示する内容: ピン留めした項目、よく使う項目、最近開いた項目。",
   "Prefs.Section.Everything": "Everything (ドライブ全体を検索)",
   "Prefs.Section.FeatureOptions": "機能のオプション",
   "Prefs.Section.FileResults": "検索結果",
