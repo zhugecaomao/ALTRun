@@ -1320,6 +1320,8 @@ class I18n {
         s["Prefs.QSPanelSearch.Folders"] := "Folders only"
         s["Prefs.QSRecent"]            := "Recent folders"
         s["Prefs.QSFavorites"] := "Favorite folders"
+        s["Prefs.QSFavoritesFlat"] := "Favorites menu: don't list subfolders"
+        s["Prefs.QSFavoritesFlat.Desc"] := "Each favorite is one item: a click jumps there, nothing opens when the mouse moves over it, and its folders aren't read (no wait for a hard disk to spin up)."
         s["Prefs.QSFavorites.Desc"] := "In the star menu at the top right of the panel, with their subfolders; the panel's search finds them too. Right-click a folder in the panel to add or remove it; Ctrl+D adds the dialog's current folder (with the caret in the panel: click it or press the hotkey below first)."
         s["Prefs.QSAuto"]              := "Jump automatically when switching from TC / Opus / Arke / Explorer"
         s["Prefs.QSAutoOpen"]          := "Also jump when a dialog opens, to the file manager used last"

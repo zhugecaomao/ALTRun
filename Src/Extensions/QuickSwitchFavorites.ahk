@@ -182,7 +182,8 @@ class QuickSwitchFavorites {
     ; The menu is read on the UI thread each time it opens, so at most MaxReadSubfolders subfolders are read ("470+ more folders"):
     ; a favorite with thousands of them, or a disk that has to spin up, would hold the click. They are sorted by name as Explorer
     ; sorts them (StrCmpLogicalW: "2" before "10"), since FAT / exFAT drives (USB sticks) list folders unsorted; then the first
-    ; MaxSubfolders are shown. With more than MaxReadSubfolders on such a drive, those are the first of the ones read
+    ; MaxSubfolders are shown. With more than MaxReadSubfolders on such a drive, those are the first of the ones read.
+    ; With FavoritesNoSubfolders (#687) no folder is read: each favorite is one item that jumps, and nothing opens on hover
     ;---------------------------------------------------------------------------
     static MaxSubfolders := 30, MaxReadSubfolders := 500
 
@@ -190,11 +191,12 @@ class QuickSwitchFavorites {
     ; hidden and system folders are left out
     static FavoritesMenuItems(maxSubfolders := QuickSwitchFavorites.MaxSubfolders, maxRead := QuickSwitchFavorites.MaxReadSubfolders) {
         items := []
+        subfolders := !(QuickSwitch.Options.Has("FavoritesNoSubfolders") && QuickSwitch.Options["FavoritesNoSubfolders"])
         for folder in QuickSwitchFavorites.Favorites() {
             if (folder = "")
                 continue
             item := {Path: folder, Name: QuickSwitchPanel.FolderName(folder), Subfolders: [], More: 0, MoreAtLeast: false}
-            if QuickSwitchFavorites.ReadsSubfolders(folder) {
+            if (subfolders && QuickSwitchFavorites.ReadsSubfolders(folder)) {
                 found := "", count := 0
                 try Loop Files RTrim(folder, "\") "\*", "D" {
                     if InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S")

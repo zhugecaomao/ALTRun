@@ -2040,6 +2040,13 @@ class ExtensionTests {
             QuickSwitch.Options := Map("RecentFolders", 0, "Favorites", [menuRoot, "", "\\server\share\Docs"])
             items := QuickSwitchFavorites.FavoritesMenuItems()
             eq("menu: network folder not read", items[2].Subfolders.Length "|" items[2].More, "0|0")
+            QuickSwitch.Options["FavoritesNoSubfolders"] := 1                  ; #687: the favorites only, no folder read, no submenu
+            items := QuickSwitchFavorites.FavoritesMenuItems()
+            flatMenu := QuickSwitchFavorites.BuildFavoritesMenu("")
+            eq("no subfolders: favorites only, nothing read, no submenu", items.Length "|" items[1].Subfolders.Length "|" items[1].More "|" items[1].MoreAtLeast
+                . "|" DllCall("GetSubMenu", "Ptr", flatMenu.Handle, "Int", 0, "Ptr"), "2|0|0|0|0")
+            QuickSwitch.Options["FavoritesNoSubfolders"] := 0
+            eq("subfolders again", QuickSwitchFavorites.FavoritesMenuItems()[1].Subfolders.Length > 0, true)
             eq("reads subfolders", QuickSwitchFavorites.ReadsSubfolders(A_Temp) "|" QuickSwitchFavorites.ReadsSubfolders("\\server\share") "|" QuickSwitchFavorites.ReadsSubfolders(""), "1|0|0")
             eq("menu label", QuickSwitchFavorites.MenuLabel("R&D"), "R&&D")
             eq("menu item jumps", QuickSwitchPanel.JumpTo.Bind(QuickSwitch, "C:\Docs").Call("Docs", 1, Menu()), "")   ; a menu passes its item name, position and menu
