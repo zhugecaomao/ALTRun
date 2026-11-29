@@ -13,7 +13,7 @@ Preferences → **Folder Sync** lists the tasks, with their mode and folders. Th
 - **Sync...** opens the selected task's window, as the task is in the list (no need to click Apply first). It only opens: **Preview** or **Sync Now** in the window starts it (or the preview starts at once with the option below). For a task that is running, it shows its progress.
 - Options: show the tasks in the search results; **Start the preview when a task's window opens** (off by default, `Features.Sync.AutoPreview`: the preview only reads the folders, but large or network folders take a while to compare, and a run is never started this way); the search keyword (`sync`), how many days logs are kept, and the log folder.
 
-The edit window, top to bottom:
+The edit window has two pages (**Ctrl+PgDn** / **Ctrl+PgUp** switch between them), so it fits on a 1366×768 screen. **General**, top to bottom:
 
 ![Editing a sync task](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/sync-editor.png)
 
@@ -21,9 +21,16 @@ The edit window, top to bottom:
 - **Mode**: **Mirror** (the destination becomes the same as the source; what the source doesn't have is deleted), **Update** (new and newer files only, never deletes), **Copy all** (everything that differs, never deletes), **Top folder only**. The line under it says what the mode does; mirror's is red.
 - **When**: only when you run it, or **Keep in sync** (robocopy keeps running and syncs again after changes). A mirror only runs when you run it (see below).
 - **Exclude files** / **Exclude folders**, separated by `;`.
-- **Advanced**: retries and wait, threads, which file and folder information to copy, the log file, other robocopy options.
+
+**Advanced**:
+
+![The Advanced page of a sync task](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/sync-editor-advanced.png)
+
+- Retries and wait, threads, which file and folder information to copy, the log file, other robocopy options.
 - **Command** shows the robocopy command line the task makes, updated as you type, with the log it runs with (the default one when **Log file** is empty). **Copy Command** copies it.
-- **Preview** shows what the task would change before you save it. **OK** checks the task: mistakes (no source, the same folder twice, mirroring into a drive...) must be fixed; a destination that overlaps another task's asks first.
+
+On both pages:
+- **Preview** shows what the task would change before you save it. **OK** checks the task: mistakes (no source, the same folder twice, mirroring into a drive...) must be fixed (the window switches to the page of the field to fix); a destination that overlaps another task's asks first.
 
 ## The sync window
 Each task has its own window, *<task> - Folder Sync*. Preview and Run open it at once, and it follows the task until it ends. Its buttons stay in place: **Preview**, **Sync Now**, **Stop** and **Open log** are only enabled when they can be used.

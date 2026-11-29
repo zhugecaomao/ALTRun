@@ -364,6 +364,31 @@ class Win {
         return {Left: left, Top: top, Right: right, Bottom: bottom}
     }
 
+    ; Shows a modal dialog where it fits: laid out hidden first (centered as usual), moved onto the work area if it sticks out, then
+    ; shown. A dialog taller than a small or scaled screen (1366x768, #692) otherwise opened with OK / Cancel below the taskbar
+    static ShowOnScreen(g) {
+        hwnd := g.Hwnd
+        g.Show("Hide")
+        Win.KeepOnScreen(hwnd)
+        try g.Show()                                                        ; closed meanwhile (a timer): nothing left to show
+    }
+
+    ; Moves a window (also a hidden one) onto the work area of its monitor when part of it is off it; true = moved
+    static KeepOnScreen(hwnd) {
+        rect := Buffer(16, 0)
+        if !DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rect)
+            return false
+        x := NumGet(rect, 0, "Int"), y := NumGet(rect, 4, "Int"), w := NumGet(rect, 8, "Int") - x, h := NumGet(rect, 12, "Int") - y
+        pos := Win.FitOnScreen(x, y, w, h, Win.WorkAreaAt(x + w // 2, y + h // 2))
+        if (pos.X = x && pos.Y = y)
+            return false
+        return DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", pos.X, "Int", pos.Y, "Int", 0, "Int", 0, "UInt", 0x15) != 0   ; SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+    }
+
+    ; Where a w x h window at (x, y) goes so it is on area {Left, Top, Right, Bottom}: moved in by what sticks out; when it is larger
+    ; than the area, its top-left (the title bar) stays on it
+    static FitOnScreen(x, y, w, h, area) => {X: Max(area.Left, Min(x, area.Right - w)), Y: Max(area.Top, Min(y, area.Bottom - h))}
+
     ; Dark title bar on Windows 10/11
     static SetDarkTitleBar(hwnd, dark := true) {
         static ATTR := 20

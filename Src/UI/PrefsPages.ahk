@@ -122,9 +122,10 @@ class PrefsPages {
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
         Fill(1)
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
         owner.Opt("+Disabled")
-        g.Show()
-        WinWaitClose(g.Hwnd)
+        Win.ShowOnScreen(g)
+        WinWaitClose("ahk_id " hwnd)
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
         return state.Result
@@ -683,9 +684,10 @@ class PrefsPages {
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
         owner.Opt("+Disabled")
-        g.Show()
-        WinWaitClose(g.Hwnd)
+        Win.ShowOnScreen(g)
+        WinWaitClose("ahk_id " hwnd)
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
         if (state.Message != "")
@@ -1289,9 +1291,10 @@ class PrefsPages {
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
         Update()
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
         owner.Opt("+Disabled")
-        g.Show()
-        WinWaitClose(g.Hwnd)
+        Win.ShowOnScreen(g)
+        WinWaitClose("ahk_id " hwnd)
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
         if (state.Text != "")

@@ -128,7 +128,7 @@ class ItemEditor {
 
         hwnd := g.Hwnd                                                      ; kept: closed while being shown (a timer), g has no window any more
         owner.Opt("+Disabled")
-        g.Show()
+        Win.ShowOnScreen(g)
         WinWaitClose("ahk_id " hwnd)
         HotkeyBox.CancelActive()                                            ; the dialog was closed while a hotkey was being recorded
         owner.Opt("-Disabled")
@@ -198,10 +198,11 @@ class ItemEditor {
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
         owner.Opt("+Disabled")
-        g.Show()
+        Win.ShowOnScreen(g)
         SendMessage(0xB1, 0, 0, box.Hwnd)                                   ; EM_SETSEL: caret at the start, nothing selected
-        WinWaitClose(g.Hwnd)
+        WinWaitClose("ahk_id " hwnd)
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
         return state.Result

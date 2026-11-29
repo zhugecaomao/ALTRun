@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.11.26.6]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置 → 文件夹同步: 任务编辑窗口分成 "常规" 和 "高级" 两页 (Ctrl+PgDn / Ctrl+PgUp 切换), 在 1366×768 的屏幕上 (125% 缩放也行) 能完整显示, 确定 / 取消不再被挡在屏幕外; 保存时发现的问题在另一页时, 会切到那一页 (#692)
+- ALTRun 的对话框 (编辑窗口, 热键, 选择命令等) 打开时如果超出屏幕, 会移回屏幕上的可用区域 (#692)
+
+### 新增
+- 
+
 ## [2026.11.26.5]
 
 测试版。
@@ -1739,7 +1752,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...HEAD
+[2026.11.26.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...2026.11.26.6
 [2026.11.26.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.4...2026.11.26.5
 [2026.11.26.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.3...2026.11.26.4
 [2026.11.26.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.2...2026.11.26.3

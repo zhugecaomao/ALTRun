@@ -620,6 +620,7 @@
   "Sync.Field.ExcludeFiles.Hint": "; で区切ります。例: ~$*.*; *.tmp; *.dwl; *.dwl2 (Office と AutoCAD の一時ファイル)",
   "Sync.Field.ExcludeDirs": "除外するフォルダー",
   "Sync.Field.ExcludeDirs.Hint": "フォルダー名またはフルパスを ; で区切ります",
+  "Sync.Section.General": "一般",
   "Sync.Section.Advanced": "詳細",
   "Sync.Field.Retries": "再試行回数",
   "Sync.Field.Wait": "待機 (秒)",

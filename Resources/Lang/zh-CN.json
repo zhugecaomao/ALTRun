@@ -620,6 +620,7 @@
   "Sync.Field.ExcludeFiles.Hint": "用 ; 分隔。例如: ~$*.*; *.tmp; *.dwl; *.dwl2 (Office 和 AutoCAD 的临时文件)",
   "Sync.Field.ExcludeDirs": "排除文件夹",
   "Sync.Field.ExcludeDirs.Hint": "文件夹名或完整路径, 用 ; 分隔",
+  "Sync.Section.General": "常规",
   "Sync.Section.Advanced": "高级",
   "Sync.Field.Retries": "重试次数",
   "Sync.Field.Wait": "等待 (秒)",

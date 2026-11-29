@@ -1,10 +1,10 @@
 ;===============================================================================
 ; SyncEditor.ahk - the edit window of a sync task (Preferences → Sync) (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; One window, top to bottom in the order people decide things: name, the two folders (with a button to swap them), how to
-; sync (a gray line under the choice says what it does; mirror's in red, as it deletes), when (only when run, or kept in
-; sync), what to leave out, then the advanced robocopy options. The robocopy command line the task makes is shown below,
-; updated while typing, so people who know robocopy can check it (and copy it).
+; Two pages, so the window fits a 1366x768 screen (#692). General, top to bottom in the order people decide things: name, the
+; two folders (with a button to swap them), how to sync (a gray line under the choice says what it does; mirror's in red, as it
+; deletes), when (only when run, or kept in sync), what to leave out. Advanced: the robocopy options, and the robocopy command
+; line the task makes, updated while typing, so people who know robocopy can check it (and copy it).
 ; OK checks the task (RoboSync.Check): errors must be fixed, warnings (another task's destination overlaps) can be accepted.
 ; Preview runs robocopy /L on what is in the window, before saving.
 ;
@@ -23,10 +23,16 @@ class SyncEditor {
         g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
-        labelW := SyncEditor.LabelW, inputW := SyncEditor.InputW, inputX := "xm+" (labelW + 8)
+        labelW := SyncEditor.LabelW, inputW := SyncEditor.InputW
         c := Map()
 
-        label(key, gap := 12) => g.AddText("xm y+" gap " w" labelW " Section", I18n.T(key))
+        ; Two pages (#692: in one the window was ~850 px tall, more than a 1366x768 screen): what to sync and when; the robocopy details
+        tab := g.AddTab3("xm ym", [I18n.T("Sync.Section.General"), I18n.T("Sync.Section.Advanced")])
+        nameLabel := g.AddText("Section w" labelW, I18n.T("Prefs.Col.Name"))  ; no position: the page's top-left, below the tabs
+        nameLabel.GetPos(&left, &top)
+        inputX := "x" (left + labelW + 8)
+
+        label(key, gap := 12) => g.AddText("x" left " y+" gap " w" labelW " Section", I18n.T(key))
         hint(text, color := "cGray", below := "") {                         ; below: the row's tallest control, when it isn't the last one added
             y := "y+3"
             if IsObject(below) {
@@ -38,12 +44,6 @@ class SyncEditor {
             g.SetFont("s9")
             return ctrl
         }
-        section(key) {
-            g.SetFont("bold")
-            g.AddText("xm y+18 w" (labelW + 8 + inputW), I18n.T(key))
-            g.SetFont("norm")
-            g.AddText("xm y+3 w" (labelW + 8 + inputW) " h1 0x10")          ; SS_ETCHEDHORZ
-        }
         folderRow(key, labelKey, extraW := 0) {
             label(labelKey)
             c[key] := g.AddEdit("xs+" (labelW + 8) " ys-3 w" (inputW - 34 - extraW) " r1 -Multi", task[key])
@@ -51,7 +51,6 @@ class SyncEditor {
             browse.OnEvent("Click", ItemEditor._Browser(c[key], "folder", g))
         }
 
-        label("Prefs.Col.Name", 0)
         c["Name"] := g.AddEdit("xs+" (labelW + 8) " ys-3 w240 r1 -Multi", task["Name"])
         hint(I18n.T("Sync.Field.Name.Hint", AppSettings.Feature("Sync")["Keyword"]))
         folderRow("Source", "Sync.Col.Source")
@@ -88,8 +87,8 @@ class SyncEditor {
         c["ExcludeDirs"] := g.AddEdit("xs+" (labelW + 8) " ys-3 w" inputW " r1 -Multi", RoboSync.JoinPatterns(task["ExcludeDirs"]))
         hint(I18n.T("Sync.Field.ExcludeDirs.Hint"))
 
-        section("Sync.Section.Advanced")
-        label("Sync.Field.Retries", 10)
+        tab.UseTab(2)
+        g.AddText("x" left " y" top " w" labelW " Section", I18n.T("Sync.Field.Retries"))
         c["Retries"] := g.AddEdit("xs+" (labelW + 8) " ys-3 w70 r1 -Multi Number", task["Retries"])
         waitLabel := g.AddText("x+16 ys", I18n.T("Sync.Field.Wait"))
         c["Wait"] := g.AddEdit("x+6 ys-3 w70 r1 -Multi Number", task["Wait"])
@@ -113,11 +112,13 @@ class SyncEditor {
 
         label("Sync.Field.Command")
         command := g.AddEdit("xs+" (labelW + 8) " ys-3 w" inputW " r4 +Multi ReadOnly -VScroll")   ; four lines: the log path at the end fits
-
-        copyButton := g.AddButton("xm y+18 w120", I18n.T("Sync.Field.CopyCommand"))
+        copyButton := g.AddButton(inputX " y+8 w120", I18n.T("Sync.Field.CopyCommand"))
         copyButton.OnEvent("Click", (*) => (A_Clipboard := command.Value, App.Notify(I18n.T("Sync.Field.CommandCopied"))))
-        right := 14 + labelW + 8 + inputW
-        g.AddButton("x" (right - 80 - 10 - 80 - 10 - 110) " yp w110", I18n.T("Sync.Button.Preview")).OnEvent("Click", OnPreview)
+
+        tab.UseTab()                                                        ; the tab control takes the size of its larger page
+        tab.GetPos(&tabX, &tabY, &tabW, &tabH)
+        right := tabX + tabW
+        g.AddButton("x" (right - 80 - 10 - 80 - 10 - 110) " y" (tabY + tabH + 12) " w110", I18n.T("Sync.Button.Preview")).OnEvent("Click", OnPreview)
         g.AddButton("x+10 yp w80 Default", "OK").OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
 
@@ -128,8 +129,9 @@ class SyncEditor {
         Update()
 
         owner.Opt("+Disabled")
-        g.Show()
-        WinWaitClose(g.Hwnd)
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
+        Win.ShowOnScreen(g)
+        WinWaitClose("ahk_id " hwnd)
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
         return state.Result
@@ -156,6 +158,10 @@ class SyncEditor {
             built := RoboSync.Build(SyncJobs.AsRun(edited))                 ; with the log it runs with (the default one when none is set)
             command.Value := "robocopy " built.Args
         }
+        FocusField(key) {                                                   ; on its page
+            tab.Value := SyncEditor.PageOf(key)
+            c[key].Focus()
+        }
         OnPreview(*) {
             g.Opt("+OwnDialogs")
             edited := SyncEditor.Read(task, Values())
@@ -168,7 +174,7 @@ class SyncEditor {
             edited := SyncEditor.Read(task, Values())
             if (edited["Name"] = "") {
                 MsgBox(I18n.T("Prefs.Required", I18n.T("Prefs.Col.Name")), title, 48)
-                return c["Name"].Focus()
+                return FocusField("Name")
             }
             rest := []                                                      ; the other tasks: the one being edited is left out
             for other in (others is Array ? others : [])
@@ -177,13 +183,13 @@ class SyncEditor {
             for other in rest
                 if (SyncJobs.Key(RoboSync._Get(other, "Name")) = SyncJobs.Key(edited["Name"])) {
                     MsgBox(I18n.T("Sync.Problem.SameName", edited["Name"]), title, 48)
-                    return c["Name"].Focus()
+                    return FocusField("Name")
                 }
             warnings := ""
             for problem in RoboSync.Check(edited, rest) {
                 if (problem.Level = "Error") {
                     MsgBox(I18n.T("Sync.Problem." problem.Code, edited["Name"]), title, 48)
-                    return c[SyncEditor.FieldOf(problem.Code)].Focus()
+                    return FocusField(SyncEditor.FieldOf(problem.Code))
                 }
                 warnings .= (warnings = "" ? "" : "`n") I18n.T("Sync.Warn." problem.Code, problem.Detail)
             }
@@ -203,6 +209,14 @@ class SyncEditor {
             case "Threads": return "Threads"
         }
         return "Name"
+    }
+
+    ; The page a field is on: 1 General, 2 Advanced
+    static PageOf(key) {
+        for advanced in ["Retries", "Wait", "Threads", "Copy", "DirCopy", "LogFile", "AppendLog", "Extra"]
+            if (key = advanced)
+                return 2
+        return 1
     }
 
     ; Retries and File info: the second boxes in one column, after the longer of the two labels (Wait, Folder info); Threads follows

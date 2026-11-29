@@ -43,7 +43,7 @@ class HotkeyEditor {
         ui.Choose.Enabled := !fixedAction
         hwnd := g.Hwnd                                                      ; kept: closed while being shown (a timer), g has no window any more
         owner.Opt("+Disabled")
-        g.Show()
+        Win.ShowOnScreen(g)
         WinWaitClose("ahk_id " hwnd)
         HotkeyBox.CancelActive()                                            ; the window was closed while a hotkey was being recorded
         owner.Opt("-Disabled")
