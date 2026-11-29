@@ -1268,13 +1268,18 @@ class SearchWindow {
         LargeType.Show(text)
     }
 
+    ; A click selects the row; with Window.SingleClick (#668, off by default) it also runs it, as Enter does. Not the release at the
+    ; end of dragging a result out (_dragTick): that isn't a click
     static _OnRowClick(row) {
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Repaint()
+            if (AppSettings.Window["SingleClick"] && A_TickCount - SearchWindow._dragTick > 500)
+                return SearchWindow._Execute()
         }
         SearchWindow.Input.Focus()
     }
+    static _dragTick := -1000
 
     ;---------------------------------------------------------------------------
     ; Dragging a result out (mouse)
@@ -1290,6 +1295,7 @@ class SearchWindow {
     ; LVN_BEGINDRAG: the drag starts from a timer right after, not inside the notification, so the list can still paint itself (its
     ; custom draw runs in AHK threads) while the drag waits for the drop
     static _OnBeginDrag(lParam) {
+        SearchWindow._dragTick := A_TickCount
         row := NumGet(lParam, 3 * A_PtrSize, "Int") + 1                      ; NMLISTVIEW.iItem (0-based) after NMHDR
         index := SearchWindow.Session.Offset + row
         if (row < 1 || index > SearchWindow.Session.Results.Length || SearchWindow.Session.Mode != "results")
@@ -1309,7 +1315,7 @@ class SearchWindow {
             return
         SearchWindow._keepOpen := true, effect := 0                         ; the program dropped on may take the focus: the window decides after
         try effect := FileDrag.Start(SearchWindow.Gui.Hwnd, paths)           ; dropped back on the window (it accepts no drops): nothing happens
-        finally SearchWindow._keepOpen := false
+        finally SearchWindow._keepOpen := false, SearchWindow._dragTick := A_TickCount
         if effect {
             SearchWindow.Hide("dragged out")
             return

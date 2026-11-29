@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.11.26.9]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 搜索窗口: 新选项 "单击打开结果" (默认关), 打开后单击搜索结果就执行, 和按 Enter 一样; 拖出文件不受影响. 习惯双击的话, 第二下会点到打开的那个窗口上, 所以默认仍是双击 (#668)
+
+### 新增
+- 
+
 ## [2026.11.26.8]
 
 测试版。
@@ -1776,7 +1788,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...HEAD
+[2026.11.26.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...2026.11.26.9
 [2026.11.26.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.7...2026.11.26.8
 [2026.11.26.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...2026.11.26.7
 [2026.11.26.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...2026.11.26.6

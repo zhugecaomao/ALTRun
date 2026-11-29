@@ -519,6 +519,7 @@
   "Prefs.Group.SpaceKey": "空格键",
   "Prefs.Help": "帮助",
   "Prefs.HideOnDeactivate": "失去焦点时隐藏窗口",
+  "Prefs.SingleClick": "单击打开结果",
   "Prefs.HideOnDeactivate.Desc": "点击别的窗口或切换程序时自动隐藏; 关闭后只能按 Esc 或热键隐藏",
   "Prefs.HistorySize": "搜索历史条数",
   "Prefs.HistorySize.Desc": "Ctrl+↑ / Ctrl+↓ 调出最近的搜索",

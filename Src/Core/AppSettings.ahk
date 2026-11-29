@@ -669,6 +669,7 @@ class AppSettings {
             ),
             "Window", Map(                                                  ; Preferences → Search Window
                 "HideOnDeactivate"    , 1,
+                "SingleClick"         , 0,                                  ; a click on a result runs it, as Enter does (#668); off: a click selects, a double-click runs
                 "KeepLastQuery"       , 0,                                  ; restore the last search when shown (text selected)
                 "KeepLastQueryMinutes", 5,                                  ; ... only within this many minutes after hiding (0 = no limit)
                 "ShowTips"            , 1,                                  ; rotate usage tips in the empty search box

@@ -520,6 +520,7 @@
   "Prefs.Group.SpaceKey": "空白鍵",
   "Prefs.Help": "說明",
   "Prefs.HideOnDeactivate": "失去焦點時隱藏視窗",
+  "Prefs.SingleClick": "按一下開啟結果",
   "Prefs.HideOnDeactivate.Desc": "按一下別的視窗或切換程式時自動隱藏; 關閉後只能按 Esc 或熱鍵隱藏",
   "Prefs.HistorySize": "搜尋歷史筆數",
   "Prefs.HistorySize.Desc": "Ctrl+↑ / Ctrl+↓ 調出最近的搜尋",

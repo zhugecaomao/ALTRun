@@ -98,6 +98,7 @@ Preferences → Search Window. Up to settings version 6 (ALTRun 2026.11.12) thes
 | Key | Default | Description |
 |---|---|---|
 | HideOnDeactivate | 1 | Hide the search window when it loses focus |
+| SingleClick | 0 | 1 = a click on a result runs it, as `Enter` does (Preferences → Search Window → "Open a result with a single click"); 0 = a click selects, a double-click runs |
 | KeepLastQuery | 0 | Keep the last search (input, file search mode and selected row) when the window opens, with the text selected: `Enter` runs it again; typing or `Backspace` starts a new search (and leaves file search); `Space` starts a new file search. Taken over from `KeepInput` when upgrading from 2.x |
 | KeepLastQueryMinutes | 5 | With `KeepLastQuery` on, keep the last search only for this many minutes after it was made; after that the window opens with an empty search box. `0` = no limit |
 | ShowTips | 1 | Show a usage tip, a different one each time, as gray text in the empty search box |
