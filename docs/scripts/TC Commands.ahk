@@ -18,6 +18,7 @@
 ; Enter runs it again with the command's name (ALTRUN_ACTION=run, A_Args[1]): cm_ commands are sent as their number
 ; (WM_USER+51), em_ commands by name (WM_COPYDATA, "EM"). Total Commander running as administrator doesn't accept them.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 tc := FindTotalCmd()

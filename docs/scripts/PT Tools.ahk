@@ -8,6 +8,7 @@
 ; (https://github.com/zhugecaomao/ALTRun/wiki/PT-Tools). The inputs and the window position are kept in "PT Tools.ini" next to this
 ; file. Expressions (Area expression, Calculator) take numbers, + - * / ^ and parentheses only: nothing else is run.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again while open: no AutoHotkey "already running" prompt, the open window comes to the front (Main)
 
 if (A_LineFile = A_ScriptFullPath)                                          ; run as a program; ALTRun's tests #Include this file instead
     PTToolsWindow.Main()

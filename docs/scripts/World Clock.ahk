@@ -10,6 +10,7 @@
 ; The times come from Windows' own time zone data, summer time included; nothing is downloaded.
 ; Add a city: a line in Cities below with its English and Chinese name and its Windows time zone (the names "tzutil /l" lists).
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 Cities := [

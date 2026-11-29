@@ -11,6 +11,7 @@
 ; Only programs in your own Windows session are listed, without the parts of Windows that the desktop needs (csrss, dwm...).
 ; A program running as administrator can only be ended when ALTRun runs as administrator too.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 ; Ending them would break the desktop or sign-in: never listed

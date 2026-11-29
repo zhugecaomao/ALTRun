@@ -10,6 +10,7 @@
 ;   ts 1794933000           a timestamp (10 digits: seconds, 13: milliseconds) as local time, UTC and ISO 8601
 ;   ts 2026-11-17 16:30     a date and time in your time zone (also 2026/11/17, seconds optional) as a timestamp
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 Chinese := RegExMatch(A_Language, "i)^(0804|0404|0C04|1004|1404)$") > 0

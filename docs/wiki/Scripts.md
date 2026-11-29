@@ -12,6 +12,8 @@ Put your own scripts into the `Scripts\` folder (beside the program when its fol
 
 ![Preferences → Scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
+An AutoHotkey script run again before its last run has ended stops at AutoHotkey's "An older instance of this script is already running. Replace it?" prompt, unless it says what to do: put `#SingleInstance Off` under `#Requires` in a script that does one thing and ends, so both runs go ahead. A script with a window: `#SingleInstance Force` closes the open window and opens a new one; to keep it and bring it to the front instead, use `Off` and look for the window yourself, as the library's PT Tools does.
+
 ## Settings in the script
 
 The optional script-library metadata in the first 30 lines can provide `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` and `@altrun.network`. The selected-script details show the description, requirements and declared hosts; set `@altrun.network none` to state that a script does not connect to the network. The `_zh` fields provide Chinese text when available. These fields describe the script; they do not change how it runs.

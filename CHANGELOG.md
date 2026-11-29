@@ -5,6 +5,9 @@
 
 ## [未发布]
 
+### 修复
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的脚本在上一次还没结束时又运行 (例如很快按两次热键), 不再弹出 AutoHotkey 的 "An older instance of this script is already running" 提示: 都加了 `#SingleInstance Off`. PT 工具箱, SPF2M 和延迟启动已经打开时再运行, 现在像原来设计的那样把打开的窗口调到前台. 已经下载的脚本要重新下载才有这个改动
+
 ## [2026.11.26.17]
 
 测试版。

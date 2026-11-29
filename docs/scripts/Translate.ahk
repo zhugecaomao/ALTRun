@@ -11,6 +11,7 @@
 ; Enter copies it, Ctrl+Enter pastes it into the window you came from. The text typed after "fy" is sent to DeepL.
 ; Needs your own DeepL API key (the free plan is enough) in the user environment variable DEEPL_AUTH_KEY.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 text := A_Args.Length ? Trim(A_Args[1]) : ""

@@ -10,6 +10,7 @@
 ; added at the end of the notes file, which is created when it doesn't exist yet. Open it like any other file (search "Notes.md").
 ; Another file: set NotesFile below, or the user environment variable QUICKNOTE_FILE to its full path.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 NotesFile := ""                                     ; e.g. "D:\OneDrive\Notes.md"; empty: QUICKNOTE_FILE, else Documents\Notes.md

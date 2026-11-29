@@ -9,6 +9,7 @@
 ; Type "envvar path" in ALTRun. While you type, ALTRun runs this script with the text (A_Args[1]) and shows what it
 ; prints: one result per line, title<Tab>subtitle<Tab>arg<Tab>type (or JSON, see the Scripts page in ALTRun's wiki).
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 query := A_Args.Length ? A_Args[1] : ""

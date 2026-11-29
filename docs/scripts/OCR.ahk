@@ -38,6 +38,7 @@
 ;   ALTRUN_OCR_IMAGE 设为一个 PNG 文件时识别这个文件, 不框选屏幕 (CI 检查用).
 ;
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 ; ALTRun (and AutoHotkey) are system DPI aware: on a monitor whose scale differs from the primary one, mouse and window

@@ -12,6 +12,8 @@
 
 ![偏好设置 → 脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
+AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An older instance of this script is already running. Replace it?" 提示上, 除非脚本写明怎么办: 做完一件事就结束的脚本, 在 `#Requires` 下面写 `#SingleInstance Off`, 两次都照常运行. 有窗口的脚本: `#SingleInstance Force` 会关掉已经打开的窗口再开一个新的; 想保留它、把它调到前台, 就用 `Off` 并自己找到那个窗口, 像脚本库里的 PT Tools 那样。
+
 ## 脚本里的设置
 
 脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式.
