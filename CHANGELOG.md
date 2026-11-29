@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.19]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 对话框面板: 新选项 "收藏菜单不展开子文件夹" (默认关). 打开后星形菜单里每个收藏只有一项, 点一下直接跳过去, 鼠标移上去不会弹出子菜单, 也不读子文件夹 (机械硬盘上点开菜单不用等) (#687)
+
 ## [2026.11.26.18]
 
 测试版。
@@ -1874,7 +1883,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.18...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.19...HEAD
+[2026.11.26.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.18...2026.11.26.19
 [2026.11.26.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.17...2026.11.26.18
 [2026.11.26.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...2026.11.26.17
 [2026.11.26.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...2026.11.26.16
