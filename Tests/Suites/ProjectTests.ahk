@@ -310,7 +310,8 @@ class ProjectTests {
 
     ; The script library (docs\scripts, listed on the website by site\build.py): each script has in its first 30 lines (where ALTRun reads
     ; @altrun.xxx) a title, a description in English and Chinese and @altrun.network (the hosts it connects to, or "none"); a script that
-    ; makes web requests names its hosts, each host named appears in the script, and no API key or token is written in it
+    ; makes web requests names its hosts, each host named appears in the script, and no API key or token is written in it; an .ahk script says
+    ; #SingleInstance (run again before the last run ended, AutoHotkey otherwise stops it at an "already running, replace?" prompt)
     static ScriptLibrary() {
         dir := A_ScriptDir "\..\docs\scripts\"
         count := 0, problems := ""
@@ -344,6 +345,8 @@ class ProjectTests {
         TestRunner.Equal("ScriptLibrary.check: author", ProjectTests._ScriptProblems("a", head "; @altrun.network none`n; @altrun.author some-user1`n"), "")
         TestRunner.Equal("ScriptLibrary.check: author not a user name", ProjectTests._ScriptProblems("a", head "; @altrun.network none`n; @altrun.author Some One`n"), "a: @altrun.author isn't a GitHub user name; ")
         TestRunner.Equal("ScriptLibrary.check: no description", ProjectTests._ScriptProblems("a", "# @altrun.title T`n# @altrun.network none`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: .ahk without #SingleInstance", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n"), "a.ahk: no #SingleInstance; ")
+        TestRunner.Equal("ScriptLibrary.check: .ahk with #SingleInstance Off", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n#SingleInstance Off  `; comment`n"), "")
         TestRunner.Equal("ScriptLibrary.check: description after line 30", ProjectTests._ScriptProblems("a", "; @altrun.title T`n; @altrun.network none`n" StrReplace(Format("{:30}", ""), " ", "`n") "; @altrun.description D`n; @altrun.description_zh 说明`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
     }
 
@@ -357,6 +360,8 @@ class ProjectTests {
             problems .= name ": description_zh isn't Chinese; "
         if (meta.Has("requires") != meta.Has("requires_zh"))
             problems .= name ": requires and requires_zh go together; "
+        if (RegExMatch(name, "i)\.ahk$") && !RegExMatch(text, "im)^\s*#SingleInstance\s+(Off|Force|Ignore)\b"))
+            problems .= name ": no #SingleInstance; "
         if (meta.Has("author") && !RegExMatch(meta["author"], "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"))   ; the website links it to github.com/<author>
             problems .= name ": @altrun.author isn't a GitHub user name; "
         network := meta.Has("network") ? Trim(meta["network"]) : ""

@@ -18,6 +18,7 @@
 ; If ALTRUN_SHOT_DIR is set, the file name is auto-generated as <prefix>_yyyyMMdd_HHmmss.png
 ; and the dialog opens there; otherwise it opens in the current Explorer folder (or the Desktop).
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 Chinese := RegExMatch(A_Language, "i)^(0804|0404|0C04|1004|1404)$") > 0

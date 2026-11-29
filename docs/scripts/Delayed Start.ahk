@@ -10,6 +10,7 @@
 ; (https://github.com/zhugecaomao/ALTRun/wiki/Delayed-Start). Up to ALTRun 2026.11.16.23 this was Preferences → Delayed Start:
 ; the tasks set up there are listed here as they are.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again while open: no AutoHotkey "already running" prompt, the open window comes to the front (Main)
 
 if (A_LineFile = A_ScriptFullPath)                                          ; run as a program; ALTRun's tests #Include this file instead
     DelayedStartWindow.Main()

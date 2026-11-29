@@ -31,6 +31,7 @@ Scripts from other people are welcome. Send a pull request that adds the script 
 - Keys are read from the user's environment variables only and aren't passed on a command line
 - What it needs besides Windows (Python, a module, a program) is in `@altrun.requires` / `requires_zh`, and no path from your own PC is written in it
 - It runs from a hotkey without surprises: `@altrun.selection` / `@altrun.argument` make a hotkey copy the selection first (Ctrl+C in the program in front), so leave them out when the script doesn't use a selection
+- `#SingleInstance Off` (an AutoHotkey script): run again before the last run has ended, it doesn't stop at AutoHotkey's "already running" prompt. A script with a window of its own brings the open window to the front itself (see `PT Tools.ahk`)
 - A new file name and keyword that don't clash with the scripts already here
 
 Put `@altrun.author` in it to be named on the website; once merged you are also listed among the [contributors](https://github.com/zhugecaomao/ALTRun/graphs/contributors). Scripts in the library are released under the [GPL-3.0](../../LICENSE) license, like the rest of ALTRun. Later fixes may be made to a contributed script, and a script that stops working and can't be fixed may be removed.
@@ -42,6 +43,7 @@ Put `@altrun.author` in it to be named on the website; once merged you are also 
 - 密钥只从用户环境变量读, 不放在命令行参数里
 - Windows 以外需要的东西 (Python、模块、程序) 写进 `@altrun.requires` / `requires_zh`, 脚本里不写死自己电脑上的路径
 - 用热键运行时不出意外: `@altrun.selection` / `@altrun.argument` 会让热键先复制选中内容 (对前台程序按 Ctrl+C), 不用选中内容的脚本就不要写
+- `#SingleInstance Off` (AutoHotkey 脚本): 上一次还没结束又运行时, 不会停在 AutoHotkey 的 "already running" 提示上. 有自己窗口的脚本自己把已经打开的窗口调到前台 (见 `PT Tools.ahk`)
 - 文件名和关键字是新的, 不和库里已有的脚本重复
 
 写上 `@altrun.author` 就会在网站上显示你的名字; 合并后你也会出现在 [Contributors](https://github.com/zhugecaomao/ALTRun/graphs/contributors) 里。库里的脚本和 ALTRun 其他部分一样以 [GPL-3.0](../../LICENSE) 许可发布。收录的脚本以后可能会被修改; 失效又修不好的脚本可能会被移除。

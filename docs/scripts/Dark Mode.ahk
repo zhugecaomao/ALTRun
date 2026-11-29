@@ -9,6 +9,7 @@
 ; With "light" or "dark" as its first argument (e.g. a custom command that runs this file) it sets that mode instead of switching.
 ; Changes only your own Windows settings (HKEY_CURRENT_USER); open windows follow at once, a few older programs only when restarted.
 #Requires AutoHotkey v2.0
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 key := "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
