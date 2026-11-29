@@ -9,7 +9,7 @@
 
 ### Summary
 
-**Frequently used items, and bulk import / export**: the empty search box can list the items you open most, and custom commands and web searches can be imported from a spreadsheet or a CSV / TSV file and exported, as snippets can. The built-in Windows tools (Command Prompt, PowerShell, Registry Editor, Services...) can run as administrator, the terminal can be any program with arguments (a portable pwsh, say), a single click can open a result, and the right-click menu has Explorer's access keys. Built with AutoHotkey v2.0.33: fewer antivirus false alarms and a smaller ALTRun.exe. The dialogs' folder panel no longer covers the title bar of a maximized dialog, and the folder sync editor fits on a 1366×768 screen.
+**Frequently used items, and bulk import / export**: the empty search box can list the items you open most, and custom commands and web searches can be imported from a spreadsheet or a CSV / TSV file and exported, as snippets can. The built-in Windows tools (Command Prompt, PowerShell, Registry Editor, Services...) can run as administrator, the terminal can be any program with arguments (a portable pwsh, say), a single click can open a result, and the right-click menu has Explorer's access keys. Built with AutoHotkey v2.0.33, which fixes its pattern-matching bug with fullwidth text: fewer antivirus false alarms and a smaller ALTRun.exe. The dialogs' folder panel no longer covers the title bar of a maximized dialog, and the folder sync editor fits on a 1366×768 screen.
 
 ### Upgrade
 - One-click upgrade: tray icon → Check for Updates → Install Update
@@ -27,10 +27,10 @@
 - Preferences → Custom Commands: right-click a command → "Duplicate...": the edit dialog opens with a copy (a number added to the name, no keyword, no hotkey), saved as a new command (#695)
 
 ### Improvements
-- Built with AutoHotkey v2.0.33: fewer antivirus false alarms (the same code built with v2.0.33 is 0 / 68 on VirusTotal, with v2.0.32 1 / 68), and ALTRun.exe is about 8% smaller (2.3 MB → 2.1 MB)
+- Built with AutoHotkey v2.0.33, which fixes bugs ALTRun ran into: its pattern matching failed on text that starts with a fullwidth character (`，（Ａ`) or ends with a compatibility ideograph such as `﨑` (the cause of the "PCRE execution error" worked around in 2026.11.26), and checking for administrator rights locked the Windows service manager for a moment. It also brings fewer antivirus false alarms (the same code built with v2.0.33 is 0 / 68 on VirusTotal, with v2.0.32 1 / 68), and ALTRun.exe is about 8% smaller (2.3 MB → 2.1 MB)
 - Preferences → Features → Terminal → Shell: besides picking from the list, enter a program's full path and arguments, e.g. `H:\Portable\pwsh\pwsh.exe -NoProfile`; cmd / powershell / pwsh / wt are recognized by the file name, and the `>` command and "Open Terminal Here" both use it. A portable pwsh that isn't in PATH works now; when the program doesn't start, the message names it and where to change it (#688)
 - Arke: reading the current folder no longer makes Arke send the files selected in every pane (needs Arke 0.9.1), so dialog jumps, the folder panel and Open Terminal Here stay fast with thousands of files selected; older Arke versions work as before (#564)
-- Text that starts with a fullwidth character (`，（Ａ`) or ends with a compatibility ideograph such as `﨑` no longer takes a detour in pattern matching (the v2.0.32 bug is fixed in v2.0.33), and rules that need such a character right at the start or end match now; an emoji cut in half is still handled as before, without an error
+- With that fix, text that starts with a fullwidth character (`，（Ａ`) or ends with a compatibility ideograph such as `﨑` no longer takes ALTRun's detour in pattern matching, and rules that need such a character right at the start or end match now; an emoji cut in half is still handled as before, without an error
 
 ### Fixes
 - Folder panel of file dialogs: on a maximized (or very tall) dialog, the panel's search box over the title bar no longer covers all of it: half the dialog's width, centered, so the title and the minimize / maximize / close buttons show, and the dialog can be dragged or restored with a double-click (#693)
@@ -51,7 +51,7 @@
 
 ### 中文说明
 
-**常用的项目, 批量导入 / 导出**: 空搜索框可以列出最常打开的项目; 自定义命令和网页搜索可以像文字片段一样从表格或 CSV / TSV 文件导入, 也可以导出. 内置的 Windows 工具 (命令提示符, PowerShell, 注册表编辑器, 服务等) 可以以管理员身份运行, 终端可以是任何程序加参数 (例如便携版 pwsh), 可以单击打开结果, 右键菜单有了和资源管理器一样的单键. 改用 AutoHotkey v2.0.33 编译: 杀毒软件误报更少, ALTRun.exe 更小. 对话框最大化时文件夹面板不再盖住标题栏, 文件夹同步的编辑窗口在 1366×768 的屏幕上能完整显示.
+**常用的项目, 批量导入 / 导出**: 空搜索框可以列出最常打开的项目; 自定义命令和网页搜索可以像文字片段一样从表格或 CSV / TSV 文件导入, 也可以导出. 内置的 Windows 工具 (命令提示符, PowerShell, 注册表编辑器, 服务等) 可以以管理员身份运行, 终端可以是任何程序加参数 (例如便携版 pwsh), 可以单击打开结果, 右键菜单有了和资源管理器一样的单键. 改用 AutoHotkey v2.0.33 编译, 它修好了全角文字的正则错误: 杀毒软件误报更少, ALTRun.exe 更小. 对话框最大化时文件夹面板不再盖住标题栏, 文件夹同步的编辑窗口在 1366×768 的屏幕上能完整显示.
 
 #### 升级
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
@@ -69,10 +69,10 @@
 - 偏好设置 → 自定义命令: 在命令上右键 → "复制一份...", 打开编辑对话框, 内容是这条命令的副本 (名称加编号, 关键字留空, 不带热键), 改好后保存为新命令 (#695)
 
 #### 改进
-- 改用 AutoHotkey v2.0.33: 被杀毒软件误报的情况更少 (同一份代码, 用 v2.0.33 编译在 VirusTotal 上 0 / 68, 用 v2.0.32 是 1 / 68), ALTRun.exe 小了约 8% (2.3 MB → 2.1 MB)
+- 改用 AutoHotkey v2.0.33, 它修好了 ALTRun 遇到的错误: 文字以全角字符 (`，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾时正则匹配出错 (2026.11.26 绕开的 "PCRE execution error" 的根源); 判断是否有管理员权限时会短暂锁住 Windows 的服务管理器. 另外被杀毒软件误报的情况更少 (同一份代码, 用 v2.0.33 编译在 VirusTotal 上 0 / 68, 用 v2.0.32 是 1 / 68), ALTRun.exe 小了约 8% (2.3 MB → 2.1 MB)
 - 偏好设置 → 功能 → 终端 → 终端程序: 除了从列表里选, 也可以直接填程序的完整路径和参数, 例如 `H:\Portable\pwsh\pwsh.exe -NoProfile`; 按文件名认 cmd / powershell / pwsh / wt, `>` 命令和 "在此处打开终端" 都用它. 不在 PATH 里的便携版 pwsh 也能用了; 程序启动不了时提示是哪个程序、在哪里改 (#688)
 - Arke: 读取当前文件夹时不再让 Arke 返回所有窗格选中的文件 (需要 Arke 0.9.1), 选中几千个文件时对话框跳转、文件夹面板、在此处打开终端也很快; 更早的 Arke 照旧可用 (#564)
-- 以全角字符 (如 `，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾的文字, 正则匹配不再绕路 (v2.0.32 的这个错误 v2.0.33 已修好), 要求开头 / 结尾正好是这类字符的规则也能匹配上; 被切成两半的 emoji 仍按原来的办法处理, 不会报错
+- 有了这个修复, 以全角字符 (如 `，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾的文字, 正则匹配不再绕路, 要求开头 / 结尾正好是这类字符的规则也能匹配上; 被切成两半的 emoji 仍按原来的办法处理, 不会报错
 
 #### 修复
 - 对话框跳转: 对话框最大化 (或很高) 时, 文件夹面板的搜索框盖在标题栏上, 不再占满整个标题栏: 只占对话框一半宽, 放在中间, 标题栏两端的标题和最小化 / 最大化 / 关闭按钮露出来, 可以拖动对话框、双击标题栏还原 (#693)

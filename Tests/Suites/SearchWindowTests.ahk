@@ -1816,9 +1816,12 @@ class SearchWindowTests {
             SearchWindow._WatchPaint(), paint(), SearchWindow._paints++     ; the callback ran
             SearchWindow._CheckPaint()
             eq("drawn: no repaint", pending() ? 1 : 0, 0)
+            Critical(1000)                                                  ; as below: a message check between these lines could paint the list first (#721 CI: 0|1)
             DllCall("InvalidateRect", "Ptr", list.Hwnd, "Ptr", 0, "Int", 0)
             SearchWindow._WatchPaint(), SearchWindow._CheckPaint()          ; nothing painted yet
-            eq("not painted yet: wait", SearchWindow._paintTries "|" SearchWindow._paintRetries, "1|0")
+            tries := SearchWindow._paintTries "|" SearchWindow._paintRetries
+            Critical("Off")
+            eq("not painted yet: wait", tries, "1|0")
             DllCall("UpdateWindow", "Ptr", list.Hwnd)
             Critical(1000)                                                  ; no messages handled while running (with a slow log write, the repaint request would be handled first)
             SearchWindow._WatchPaint(), paint(), SearchWindow._CheckPaint()  ; painted, callback didn't run
