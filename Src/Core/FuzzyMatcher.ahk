@@ -194,7 +194,7 @@ class FuzzyMatcher {
         return starts
     }
 
-    static _IsWordChar(char) => !TextTools.IsLoneSurrogate(char) && RegExMatch(" " char " ", "^ [\p{L}\p{N}] $") > 0   ; spaces around: Ａ or 﨑 alone would throw (TextTools.RegExUnsafe)
+    static _IsWordChar(char) => !TextTools.IsLoneSurrogate(char) && RegExMatch(" " char " ", "^ [\p{L}\p{N}] $") > 0   ; spaces around: Ａ or 﨑 alone threw on AutoHotkey v2.0.32
 
     static _Has(list, value) {
         for item in list

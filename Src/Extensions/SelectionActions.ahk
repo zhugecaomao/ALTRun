@@ -645,7 +645,7 @@ class SelectionActions {
         chars := "", seen := Map()
         Loop Parse, text {
             char := (A_LoopField = "`r" || A_LoopField = "`n") ? I18n.T("Selection.LineBreak") : A_LoopField
-            if (!seen.Has(char) && TextTools.Match(A_LoopField, pattern) > 0) {    ; one character alone: a fullwidth ， or half an emoji makes RegExMatch throw
+            if (!seen.Has(char) && TextTools.Match(A_LoopField, pattern) > 0) {    ; one character alone: half an emoji makes RegExMatch throw
                 seen[char] := true
                 chars .= (chars = "" ? "" : " ") char
             }

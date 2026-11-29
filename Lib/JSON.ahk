@@ -11,7 +11,7 @@
 ;===============================================================================
 
 #Include %A_LineFile%\..\SafeFile.ahk                                          ; JSON.WriteFile: included here so a script needs only JSON.ahk
-#Include %A_LineFile%\..\TextTools.ahk                                         ; TextTools.Match: strings starting with ， or ending with 﨑 (#675)
+#Include %A_LineFile%\..\TextTools.ahk                                         ; TextTools.Match: strings starting or ending with half an emoji (#675)
 
 class JSON {
 

@@ -337,7 +337,7 @@ GitHub → Actions → **Delayed start** 用 `Tests\Integration\DelayedStartChec
 - 要知道文件夹里的变化, 用 `FolderWatcher` (`Lib\FolderWatcher.ahk`, 定时 `Poll()` 不等待), 不要定时扫描整个文件夹; 关闭时它会等异步读取结束再放掉缓冲区
 - 嵌套函数修改外层变量时, 通过对象传回结果 (`state := {Result: ""}`)
 - 所有 `Edit` 控件都写明行数 (`r1 -Multi`), 否则长文字会让它自动变成多行 (有测试检查)
-- AutoHotkey v2.0.32 有个笔误 (论坛上已确认, v2.0.31 没有): 文字以 U+F800-U+FFFF 的字符 (全角 `，（Ａ１`、半角片假名、U+FFFD) 或半个 emoji 开头, 或以 U+F800-U+FBFF 的字符 (`﨑` 等 CJK 兼容汉字) 结尾时, 不管从哪里开始匹配, `RegExMatch` / `RegExReplace` 都会报 PCRE 错误 -10; 这些字符在中间没问题。几乎什么文字都可能这样 (文件名、路径、窗口标题、设置、剪贴板、保存的数据), 所以 `TextTools.ahk` 以外一律用 `TextTools.Match(text, pattern, &m, start)` / `TextTools.Replace(text, pattern, replacement)`, 只要模式不要求 `^` 之后或 `$` 之前正好是这种字符, 结果就和原来一样。不要对从文字里取出的单个字符跑正则 (`Loop Parse`、`SubStr(text, i, 1)`): 用 `Ord()` 判断范围, 或者两边加空格 (`RegExMatch(" " char " ", "^ [\p{L}] $")`) 项目测试 `RawRegex` 会找出文字不是字符串字面量的直接调用 (包括 `~=`)。
+- 文字以孤立的半个代理项开头, 或以代理对的前一半结尾时 (被切成两半的 emoji: 文件名, 窗口标题, 剪贴板, `SubStr` 截出来的文字里都可能有), 不管从哪里开始匹配, `RegExMatch` / `RegExReplace` 都会报 PCRE 错误 -10; 从这样的半个字符开始搜索 (StartingPos, 或紧跟在上一个匹配后面) 会报 -11 (AutoHotkey v2.0.32 还会在文字以 U+FC00-U+FFFF 的字符 (`，（Ａ` 等) 开头或以 U+F800-U+FBFF 的字符 (`﨑` 等) 结尾时报错, 是个笔误, v2.0.33 已修). 所以 `TextTools.ahk` 以外, 不是 ALTRun 自己写的文字一律用 `TextTools.Match(text, pattern, &m, start)` / `TextTools.Replace(text, pattern, replacement)`, 只要模式不要求 `^` 之后或 `$` 之前正好是这半个字符, 结果就和原来一样. 项目测试 `RawRegex` 会找出文字不是字符串字面量的直接调用 (包括 `~=`). 不要对从文字里取出的单个字符跑正则 (`Loop Parse`, `SubStr(text, i, 1)`): 它可能是半个 emoji; 先用 `Ord()` 判断范围或 `TextTools.IsLoneSurrogate`
 - `#Warn All` 的警告都当作错误处理
 
 ## 提交 Pull Request
