@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.16]
+
+测试版。
+
+Test build.
+
+### 修复
+- 文件对话框的文件夹面板: 对话框最大化后很快又还原, 面板偶尔留在标题栏上, 没有回到对话框下面. 原因: 摆放面板时会再调用自己 (宽度变了要重新列出文件夹), 外层随后又按它早先读到的最大化位置摆了一次; 而每 250 ms 的检查只看对话框的位置有没有变, 没看出来. 现在这样的内层调用只让外层按最新的位置再摆一次, 检查也和上次摆放时依据的边框比较
+
 ## [2026.11.26.15]
 
 测试版。
@@ -1842,7 +1851,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...HEAD
+[2026.11.26.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...2026.11.26.16
 [2026.11.26.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...2026.11.26.15
 [2026.11.26.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...2026.11.26.14
 [2026.11.26.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...2026.11.26.13

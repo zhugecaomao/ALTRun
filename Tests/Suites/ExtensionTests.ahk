@@ -1821,6 +1821,68 @@ class ExtensionTests {
         eq("closed: no windows", Arke.Windows().Length "|" Arke.Open("D:\x", true), "0|0")
     }
 
+    ; The panel follows the dialog by a comparison every PollMs too (maximized / restored, Win+arrows: no MOVESIZE events, #693). A placement
+    ; that read a stale frame used to stay: the poll placed the panel again only when the dialog's window rect changed (probe 11-29: a moment
+    ; after a restore the panel was placed by the maximized frame, then stayed over the title bar). Now compared with the frame it was placed by
+    static QuickSwitchPanelPollPlaces() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchPanelPollPlaces." n, a, e)
+        dialog := Gui(, "QuickSwitch poll test dialog")
+        saved := [QuickSwitch.Options, QuickSwitch._placeTimer, QuickSwitch._checkTimer, QuickSwitch._openDialog, QuickSwitch._checkedForeground, QuickSwitchPanel._panelFor]
+        try {
+            QuickSwitch.Options := Map("RecentFolders", 0, "Favorites", [])
+            QuickSwitch._placeTimer := () => 0, QuickSwitch._checkTimer := () => 0
+            dialog.Show("x150 y120 w500 h300"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            QuickSwitchPanel._BuildPanel(dialog.Hwnd)
+            QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+            panel := QuickSwitchPanel._panel.Hwnd
+            WinGetPos(&x, &y, , , panel)
+            QuickSwitch._openDialog := dialog.Hwnd, QuickSwitch._checkedForeground := DllCall("GetForegroundWindow", "Ptr")
+            QuickSwitch._CheckForeground()                                    ; the dialog as it is: nothing moves
+            WinGetPos(&x1, &y1, , , panel)
+            eq("poll, nothing changed: the panel stays", (x1 - x) "," (y1 - y), "0,0")
+            ; a placement by a stale frame: the panel elsewhere, by a frame the dialog no longer has; the dialog itself doesn't move
+            QuickSwitchPanel._panel.Show("NA x" (x + 200) " y" (y - 100)), QuickSwitchPanel._panelPos := "stale", QuickSwitchPanel._panelFrame := "8,8,1008,704"
+            QuickSwitch._CheckForeground()
+            WinGetPos(&x2, &y2, , , panel)
+            eq("poll after a stale placement: the panel back at the dialog", (x2 - x) "," (y2 - y), "0,0")
+        } finally {
+            QuickSwitchPanel.HidePanel()
+            QuickSwitch.Options := saved[1], QuickSwitch._placeTimer := saved[2], QuickSwitch._checkTimer := saved[3]
+            QuickSwitch._openDialog := saved[4], QuickSwitch._checkedForeground := saved[5], QuickSwitchPanel._panelFor := saved[6]
+            dialog.Destroy()
+        }
+    }
+
+    ; Placing calls itself (a new width lists the folders again, and that places the panel); the dialog may have moved by then (maximized or
+    ; restored). The outer call used to finish with the layout it read first, over the inner one's: the panel stayed where the dialog was
+    static QuickSwitchPanelNestedPlace() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchPanelNestedPlace." n, a, e)
+        dialog := Gui(, "QuickSwitch nested place dialog")
+        saved := [QuickSwitch.Options, QuickSwitch._placeTimer, QuickSwitchPanel.GetOwnPropDesc("_ResizePanel")]
+        try {
+            QuickSwitch.Options := Map("RecentFolders", 0, "Favorites", [])
+            QuickSwitch._placeTimer := () => 0
+            dialog.Show("x150 y120 w500 h300"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            QuickSwitchPanel._BuildPanel(dialog.Hwnd)
+            QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+            ; while the panel is resized the dialog moves (and gets wider): as a maximize or restore between reading the frame and placing
+            resize := saved[3].Call
+            QuickSwitchPanel.DefineProp("_ResizePanel", {Call: (this, width) => (WinMove(400, 200, 700, 350, "ahk_id " dialog.Hwnd), resize(this, width))})
+            QuickSwitchPanel._panelWidth := 1                                   ; a new width: _PlacePanel resizes the panel
+            QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+            QuickSwitchPanel.DefineProp("_ResizePanel", saved[3])
+            layout := QuickSwitchPanel._Layout(QuickSwitchPanel._FrameRect(dialog.Hwnd))
+            WinGetPos(&px, &py, , , QuickSwitchPanel._panel.Hwnd)
+            eq("the panel placed for where the dialog is now", px "," py, layout.X "," layout.Y)
+            eq("noted as placed by that frame", QuickSwitchPanel._panelFrame != "" && QuickSwitchPanel._panelPos = layout.X "," layout.Y "," layout.Rows "," layout.W, true)
+        } finally {
+            QuickSwitchPanel.DefineProp("_ResizePanel", saved[3])
+            QuickSwitchPanel.HidePanel()
+            QuickSwitch.Options := saved[1], QuickSwitch._placeTimer := saved[2]
+            dialog.Destroy()
+        }
+    }
+
     ; A panel menu (the star, a right-click on the list) puts ALTRun's hidden window in front, as the menu's owner. The check that the
     ; foreground event starts can run while the menu is still open (a timer, during the menu's loop): it closed the panel and forgot the
     ; dialog, so after Esc nothing brought the dialog back and typing went nowhere (QuickSwitchCheck "menu click + esc", now and then)

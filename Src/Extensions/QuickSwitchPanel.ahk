@@ -12,6 +12,7 @@
 
 class QuickSwitchPanel {
     static _panel := "", _panelFor := 0, _panelFolders := [], _panelPos := ""
+    static _panelFrame := ""                                                ; the dialog's frame the panel was last placed by ("x,y,w,h"; see QuickSwitch._CheckForeground)
 
     ;---------------------------------------------------------------------------
     ; The folder panel (like Listary's Quick Switch window): attached below the dialog, as wide as it;
@@ -32,7 +33,7 @@ class QuickSwitchPanel {
     static HidePanel() {
         if IsObject(QuickSwitchPanel._panel)
             try QuickSwitchPanel._panel.Destroy()
-        QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1
+        QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1, QuickSwitchPanel._panelFrame := ""
         QuickSwitchPanel._panelSearch := "", QuickSwitchPanel._panelList := "", QuickSwitchPanel._panelLine := "", QuickSwitchPanel._panelStar := "", QuickSwitchPanel._panelIcon := ""   ; the controls are destroyed: no more references
         QuickSwitchPanel._searchHwnd := 0, QuickSwitchPanel._listHwnd := 0
     }
@@ -452,14 +453,34 @@ class QuickSwitchPanel {
         }
     }
 
+    ; Placing can call itself (a new width or row count lists the folders again, and _ShowFolders places the panel), and another thread can
+    ; place it meanwhile; by then the dialog may be maximized or restored. Such a call only asks the running one to place once more, by the
+    ; frame as it is then: the outer call used to finish with the layout it had read before, over the inner one's (probe 11-29: a dialog
+    ; maximized for a moment between two polls, the panel left over the title bar of the restored dialog)
+    static _placing := false, _placeAgain := false
     static _PlacePanel(dialog) {
+        if QuickSwitchPanel._placing
+            return QuickSwitchPanel._placeAgain := true
+        QuickSwitchPanel._placing := true
+        try {
+            Loop 3 {                                                        ; at most: a pass that resizes asks for one more, which then doesn't
+                QuickSwitchPanel._placeAgain := false
+                QuickSwitchPanel._PlaceOnce(dialog)
+                if !QuickSwitchPanel._placeAgain
+                    break
+            }
+        } finally QuickSwitchPanel._placing := false
+    }
+
+    static _PlaceOnce(dialog) {
         if !IsObject(QuickSwitchPanel._panel)
             return
         rect := QuickSwitchPanel._FrameRect(dialog)
         if !IsObject(rect)
             return QuickSwitchPanel.HidePanel()
+        QuickSwitchPanel._panelFrame := rect.X "," rect.Y "," rect.W "," rect.H
         layout := QuickSwitchPanel._Layout(rect)
-        if (layout.W != QuickSwitchPanel._panelWidth)                            ; while shown, _ResizePanel places it already (then nothing changes below)
+        if (layout.W != QuickSwitchPanel._panelWidth)                            ; (its placing waits for this one, see above)
             QuickSwitchPanel._ResizePanel(layout.W)
         if (layout.Rows != QuickSwitchPanel._panelRows)                          ; more or less room (the dialog moved), or the caret came into / left the panel
             QuickSwitchPanel._SizeList(layout.Rows)
