@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.14]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置里快速切换页面 (按住 ↓ 或连续点击) 时, 一个页面还没建好就被下一次切换打断, 后半部分的控件会算到另一个页面上 (切回来时缺控件、显示在别的页面上), 偶尔报错 "This local variable has not been assigned a value". 现在一个页面建完才处理下一次切换
+
 ## [2026.11.26.13]
 
 测试版。
@@ -1824,7 +1833,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...HEAD
+[2026.11.26.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...2026.11.26.14
 [2026.11.26.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...2026.11.26.13
 [2026.11.26.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...2026.11.26.12
 [2026.11.26.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...2026.11.26.11

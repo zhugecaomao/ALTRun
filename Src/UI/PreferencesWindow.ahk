@@ -543,31 +543,39 @@ class PreferencesWindow {
 
     ; Builds a page (does nothing if already built). Each page has a fixed left column width (set for the Chinese / English labels); when another language's labels are longer and don't fit,
     ; the left column is widened to the actual text width and the page built again (the controls from the first build are hidden and unused; the width is remembered so later openings build once).
-    ; Building can be interrupted by another thread (Sleep, tray menu, Esc / close button); after the window closes Gui is "": add no more controls and return false
+    ; Building is Critical: PrefsForm keeps the page being built in static fields (_current, _y, Wider ...), and a page switch that interrupted a build (holding ↓)
+    ; started the next page there, so the rest of the first page went into the second page's control list. The other threads (switches, Esc / close button) run after it.
+    ; A builder can still close the window (or Sleep(-1) below lets a close through): then Gui is "", add no more controls and return false
     static _BuildPage(index) {
-        if !IsObject(PreferencesWindow.Gui)
-            return false
-        page := PreferencesWindow.Pages[index]
-        if page.Built
-            return false
-        wasReady := PreferencesWindow._ready
-        PreferencesWindow._ready := false                                   ; values the program fills in don't count as changes (as right after opening)
-        Loop 2 {
-            PrefsForm.Wider := Map(), binds := PreferencesWindow.Binds.Length
-            try PrefsPages.%page.Builder%()
-            catch as e {
-                if IsObject(PreferencesWindow.Gui)
-                    throw e
-                Logger.Debug("PreferencesWindow: closed while building " page.Key)
+        wasCritical := A_IsCritical
+        Critical
+        try {
+            if !IsObject(PreferencesWindow.Gui)
                 return false
+            page := PreferencesWindow.Pages[index]
+            if page.Built
+                return false
+            wasReady := PreferencesWindow._ready
+            PreferencesWindow._ready := false                               ; values the program fills in don't count as changes (as right after opening)
+            Loop 2 {
+                PrefsForm.Wider := Map(), binds := PreferencesWindow.Binds.Length
+                try PrefsPages.%page.Builder%()
+                catch as e {
+                    if IsObject(PreferencesWindow.Gui)
+                        throw e
+                    Logger.Debug("PreferencesWindow: closed while building " page.Key)
+                    return false
+                }
+                if (!PrefsForm.Wider.Has(page.Key) || A_Index = 2)
+                    break
+                PrefsForm.LabelWidths[I18n.Lang " " page.Key] := PrefsForm.Wider[page.Key]
+                for ctrl in page.Controls
+                    ctrl.Visible := false, ctrl.Enabled := false
+                if (PreferencesWindow.Binds.Length > binds)
+                    PreferencesWindow.Binds.RemoveAt(binds + 1, PreferencesWindow.Binds.Length - binds)
             }
-            if (!PrefsForm.Wider.Has(page.Key) || A_Index = 2)
-                break
-            PrefsForm.LabelWidths[I18n.Lang " " page.Key] := PrefsForm.Wider[page.Key]
-            for ctrl in page.Controls
-                ctrl.Visible := false, ctrl.Enabled := false
-            if (PreferencesWindow.Binds.Length > binds)
-                PreferencesWindow.Binds.RemoveAt(binds + 1, PreferencesWindow.Binds.Length - binds)
+        } finally {
+            Critical(wasCritical)
         }
         if !IsObject(PreferencesWindow.Gui)
             return false

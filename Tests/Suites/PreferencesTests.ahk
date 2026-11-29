@@ -1341,9 +1341,20 @@ class PreferencesTests {
     }
 
     ; Switching pages fast (holding ↓, quick clicks): a switch starts while another is still building or showing its page. Three timers select
-    ; rows so they interrupt each other as the user's clicks do; part of an interrupted page used to stay on screen under the next one
+    ; rows so they interrupt each other as the user's clicks do; part of an interrupted page used to stay on screen under the next one,
+    ; and a switch that interrupted a build started the next page in the middle of it: the rest of the first page went into the second page's controls
     static PreferencesFastSwitch() {
         eq := (n, a, e) => TestRunner.Equal("PreferencesFastSwitch." n, a, e)
+        counts() {
+            list := ""
+            for page in PreferencesWindow.Pages
+                list .= page.Key " " page.Controls.Length "`n"
+            return list
+        }
+        PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)         ; each page built once without interruption: how many controls it has
+        PreferencesWindow.BuildAll()
+        expected := counts()
+        PreferencesWindow.Close()
         PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
         count := PreferencesWindow.Pages.Length, stray := 0, wrongRow := 0
         tick() {
@@ -1367,6 +1378,8 @@ class PreferencesTests {
             }
             eq("only the current page is visible", stray, 0)
             eq("the page of the selected row", wrongRow, 0)
+            PreferencesWindow.BuildAll()                                    ; the pages the switches didn't reach
+            eq("each page has its own controls", counts(), expected)
         } finally {
             switching(false)
             PreferencesWindow._dirty := false
