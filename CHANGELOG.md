@@ -5,199 +5,89 @@
 
 ## [未发布]
 
-## [2026.11.26.19]
+## [2026.11.30]
 
-测试版。
+### Summary
 
-Test build.
+**Frequently used items, and bulk import / export**: the empty search box can list the items you open most, and custom commands and web searches can be imported from a spreadsheet or a CSV / TSV file and exported, as snippets can. The built-in Windows tools (Command Prompt, PowerShell, Registry Editor, Services...) can run as administrator, the terminal can be any program with arguments (a portable pwsh, say), a single click can open a result, and the right-click menu has Explorer's access keys. Built with AutoHotkey v2.0.33, which fixes its pattern-matching bug with fullwidth text: fewer antivirus false alarms and a smaller ALTRun.exe. The dialogs' folder panel no longer covers the title bar of a maximized dialog, and the folder sync editor fits on a 1366×768 screen.
 
-### 新增
-- 偏好设置 → 对话框面板: 新选项 "收藏菜单不展开子文件夹" (默认关). 打开后星形菜单里每个收藏只有一项, 点一下直接跳过去, 鼠标移上去不会弹出子菜单, 也不读子文件夹 (机械硬盘上点开菜单不用等) (#687)
+### Upgrade
+- One-click upgrade: tray icon → Check for Updates → Install Update
+- Installed with Scoop: `scoop update altrun`
+- Installed with winget: `winget upgrade zhugecaomao.ALTRun`
 
-## [2026.11.26.18]
+### New
+- The empty search box can list "Frequently used items": items opened at least twice, the most opened first, after the pinned ones and before the recent ones, each shown once. Turn it on in Preferences → Search Window → Empty search box → "Show frequently used items"; how many is settable (5 by default). Recent items now keep 50 entries, and the 20 most opened are never pushed out; "Clear..." starts the counts again (#670)
+- Custom commands and web searches can be imported and exported in bulk, as snippets can: "More ▾" on their Preferences page → "Import from a table..." (paste cells from Excel, or read a CSV / TSV file) / "Export to CSV...". A row with the name of an existing entry updates it, the others are added. Custom command columns: Name | Type | Target | Arguments | Keyword (an updated command keeps its hotkeys and content types); web search columns: Name | Keyword | URL | Id | Icon (a new engine without an Id gets one from its keyword). "Add Built-ins" on the Web Search page moved into "More ▾" (#691)
+- The built-in Windows tools that are programs or management consoles (Command Prompt, PowerShell, Task Manager, Registry Editor, Services, Device Manager, the Control Panel items...) can run as administrator: Ctrl+Shift+Enter, or "Run as Administrator" in the action panel. Not File Explorer, Windows Settings, the Recycle Bin, This PC, Devices and Printers (#158)
+- Preferences → Search Window: new option "Open a result with a single click" (off by default): a click on a result runs it, like Enter; dragging a file out still works. With a double-click habit, the second click would land on the window that opened, so a double-click stays the default (#668)
+- The search window's right-click menu has Explorer's access keys: Open O, Copy File C, Cut File T, Move to Recycle Bin D (Delete when there is no such item), Properties R; Chinese and Japanese show them as "属性(R)". The keys are fixed (#690)
+- Preferences → Dialog Panel: new option "Favorites menu: don't list subfolders" (off by default). On, each favorite in the star menu is one item: a click jumps there, nothing opens when the mouse moves over it, and no folder is read (no wait for a hard disk to spin up) (#687)
+- The scripts folder also takes `.ah2` files: AutoHotkey v2 scripts, run like `.ahk` with ALTRun's own AutoHotkey, with `@altrun.xxx` settings and live results (#689)
+- Preferences → Custom Commands: right-click a command → "Duplicate...": the edit dialog opens with a copy (a number added to the name, no keyword, no hotkey), saved as a new command (#695)
 
-测试版。
+### Improvements
+- Built with AutoHotkey v2.0.33, which fixes bugs ALTRun ran into: its pattern matching failed on text that starts with a fullwidth character (`，（Ａ`) or ends with a compatibility ideograph such as `﨑` (the cause of the "PCRE execution error" worked around in 2026.11.26), and checking for administrator rights locked the Windows service manager for a moment. It also brings fewer antivirus false alarms (the same code built with v2.0.33 is 0 / 68 on VirusTotal, with v2.0.32 1 / 68), and ALTRun.exe is about 8% smaller (2.3 MB → 2.1 MB)
+- Preferences → Features → Terminal → Shell: besides picking from the list, enter a program's full path and arguments, e.g. `H:\Portable\pwsh\pwsh.exe -NoProfile`; cmd / powershell / pwsh / wt are recognized by the file name, and the `>` command and "Open Terminal Here" both use it. A portable pwsh that isn't in PATH works now; when the program doesn't start, the message names it and where to change it (#688)
+- Arke: reading the current folder no longer makes Arke send the files selected in every pane (needs Arke 0.9.1), so dialog jumps, the folder panel and Open Terminal Here stay fast with thousands of files selected; older Arke versions work as before (#564)
+- With that fix, text that starts with a fullwidth character (`，（Ａ`) or ends with a compatibility ideograph such as `﨑` no longer takes ALTRun's detour in pattern matching, and rules that need such a character right at the start or end match now; an emoji cut in half is still handled as before, without an error
 
-Test build.
+### Fixes
+- Folder panel of file dialogs: on a maximized (or very tall) dialog, the panel's search box over the title bar no longer covers all of it: half the dialog's width, centered, so the title and the minimize / maximize / close buttons show, and the dialog can be dragged or restored with a double-click (#693)
+- Folder panel of file dialogs: after the dialog is maximized, restored or snapped (Win+arrow keys), the panel follows instead of staying behind over the file list (#693)
+- Preferences → Folder Sync: the task editor has two tabs, "General" and "Advanced" (Ctrl+PgDn / Ctrl+PgUp), and fits on a 1366×768 screen (at 125% scaling too), so OK / Cancel are no longer off the screen; when a problem found on saving is on the other tab, it switches there (#692)
+- ALTRun's dialogs (edit windows, hotkeys, command picker...) that open partly off the screen are moved back into the work area (#692)
+- Text with half an emoji or a rare character left on its own (half a surrogate pair, e.g. from cut text or some file names) could make search, highlighting and text tools show "PCRE execution error" (error -11, on every AutoHotkey version): handled as usual now
+- Selected or copied text that starts with a dash (`-`, also `–` `—` `―`) is no longer passed to PowerShell scripts run with `-File` (.ps1 files in the scripts folder, and custom commands with `-File ... {query}`): PowerShell takes it as a parameter name, e.g. `-Out:C:\x.txt` would set the script's `-Out` parameter, and `--` doesn't help. The action panel says why and how to change it (use `-Command` with `{query}` in single quotes); text typed after the keyword is passed as is
+- Folder panel of file dialogs: after closing the ☆ menu or the right-click menu with Esc (or by clicking elsewhere), now and then the dialog didn't get the focus back, typing did nothing and the panel was gone. While a menu is open the panel and dialog now stay as they are, and closing it returns to the dialog
+- Folder panel of file dialogs: when a dialog was maximized and quickly restored, the panel sometimes stayed on the title bar instead of going back below the dialog
+- Automatic switching (jumping when you switch from a file manager to a file dialog): switching to Explorer and back quickly right after a dialog opened (while ALTRun's first jump runs, which can take 1 to 2 seconds) sometimes didn't jump; the windows that came to the front meanwhile are noted and checked now
+- Preferences: switching pages quickly (holding ↓ or clicking fast) interrupted a page that was still being built, so some of its controls went to another page and "This local variable has not been assigned a value" could show. A page is now finished before the next switch
+- [Script library](https://zhugecaomao.github.io/ALTRun/#scripts) scripts run again before the last run ended (two quick hotkey presses) no longer show AutoHotkey's "An older instance of this script is already running" prompt: they all have `#SingleInstance Off`. PT Tools, SPF2M and Delayed Start, run again while open, now bring their window to the front as designed. Download the scripts again to get this
+- Scripts that show their output: when the text can't be written to a temporary file (disk full, the temporary folder not writable), a notification says "Can't write the output to a file" and why, instead of AutoHotkey's error dialog
+- Arke: while ALTRun waits for Arke's reply, a WM_COPYDATA message in the same format ("ARKE") from another program is no longer taken for the reply; only the Arke window asked is listened to
 
-### 新增
-- 搜索窗口的右键菜单有了单键, 和资源管理器一样: 打开 O, 复制文件 C, 剪切文件 T, 移到回收站 D (没有这一项时是删除), 属性 R, 菜单里显示成 "属性(R)" 这样. 按键是固定的 (#690)
+---
 
-### 修复
-- 显示输出的脚本: 输出写不进临时文件 (磁盘满, 临时文件夹不能写) 时, 不再弹出 AutoHotkey 的错误对话框, 改为通知 "无法把输出写到文件" 和原因
-- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的脚本在上一次还没结束时又运行 (例如很快按两次热键), 不再弹出 AutoHotkey 的 "An older instance of this script is already running" 提示: 都加了 `#SingleInstance Off`. PT 工具箱, SPF2M 和延迟启动已经打开时再运行, 现在像原来设计的那样把打开的窗口调到前台. 已经下载的脚本要重新下载才有这个改动
-- Arke: 等 Arke 回复时, 别的程序发来同样格式 ("ARKE") 的 WM_COPYDATA 消息不再被当成回复, 只收被问的那个 Arke 窗口发回的
+### 中文说明
 
-## [2026.11.26.17]
+**常用的项目, 批量导入 / 导出**: 空搜索框可以列出最常打开的项目; 自定义命令和网页搜索可以像文字片段一样从表格或 CSV / TSV 文件导入, 也可以导出. 内置的 Windows 工具 (命令提示符, PowerShell, 注册表编辑器, 服务等) 可以以管理员身份运行, 终端可以是任何程序加参数 (例如便携版 pwsh), 可以单击打开结果, 右键菜单有了和资源管理器一样的单键. 改用 AutoHotkey v2.0.33 编译, 它修好了全角文字的正则错误: 杀毒软件误报更少, ALTRun.exe 更小. 对话框最大化时文件夹面板不再盖住标题栏, 文件夹同步的编辑窗口在 1366×768 的屏幕上能完整显示.
 
-测试版。
+#### 升级
+- 一键升级: 托盘图标 → 检查更新 → 安装更新
+- 用 Scoop 安装的: `scoop update altrun`
+- 用 winget 安装的: `winget upgrade zhugecaomao.ALTRun`
 
-Test build.
-
-### 修复
-- 自动切换 (从文件管理器切到文件对话框时跳过去): 对话框刚打开时 (ALTRun 正在做第一次跳转, 这一步有时要 1 到 2 秒) 很快切到 Explorer 再切回来, 偶尔不跳. 那段时间里下一次检查要等前一次做完才能运行, 只看到对话框还在前台; 现在来过前台的窗口都记下来, 检查时补上
-
-## [2026.11.26.16]
-
-测试版。
-
-Test build.
-
-### 修复
-- 文件对话框的文件夹面板: 对话框最大化后很快又还原, 面板偶尔留在标题栏上, 没有回到对话框下面. 原因: 摆放面板时会再调用自己 (宽度变了要重新列出文件夹), 外层随后又按它早先读到的最大化位置摆了一次; 而每 250 ms 的检查只看对话框的位置有没有变, 没看出来. 现在这样的内层调用只让外层按最新的位置再摆一次, 检查也和上次摆放时依据的边框比较
-
-## [2026.11.26.15]
-
-测试版。
-
-Test build.
-
-### 修复
-- 文件对话框的文件夹面板: 用 Esc (或点别处) 关掉 ☆ 菜单或右键菜单后, 偶尔没有回到对话框, 打字没有反应, 面板也不见了. 原因是菜单打开时 ALTRun 偶尔把面板当成离开了对话框而关掉; 现在菜单打开期间面板和对话框保持不变, 关掉菜单后回到打开菜单时的对话框
-
-## [2026.11.26.14]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置里快速切换页面 (按住 ↓ 或连续点击) 时, 一个页面还没建好就被下一次切换打断, 后半部分的控件会算到另一个页面上 (切回来时缺控件、显示在别的页面上), 偶尔报错 "This local variable has not been assigned a value". 现在一个页面建完才处理下一次切换
-
-## [2026.11.26.13]
-
-测试版。
-
-Test build.
-
-### 修复
-- 选中的内容或剪贴板里的文字以短横线 (`-`, 也包括 `–` `—` `―`) 开头时, 不再传给用 `-File` 运行的 PowerShell 脚本 (脚本文件夹里的 .ps1, 以及写了 `-File ... {query}` 的自定义命令): PowerShell 会把它当成脚本的参数名, 例如 `-Out:C:\x.txt` 会改掉脚本 `-Out` 参数的值, 加 `--` 也没用. 动作面板里显示原因和改法 (改用 `-Command` 并把 `{query}` 放在单引号中); 在关键字后面自己输入的照原样传
-
-## [2026.11.26.12]
-
-测试版。
-
-Test build.
-
-### 新增
-- 自定义命令和网页搜索可以批量导入 / 导出, 和文字片段一样: 偏好设置里那一页的 "更多 ▾" → "从表格导入..." (粘贴 Excel 的单元格, 或读取 CSV / TSV 文件) / "导出为 CSV...". 名称相同的会更新, 其它的加在后面; 自定义命令的列是 名称 | 类型 | 目标 | 参数 | 关键字, 已有命令的热键和内容类型保留; 网页搜索的列是 名称 | 关键字 | 网址 | Id | 图标, 新的引擎没有 Id 时按关键字生成. 网页搜索页的 "添加内置项" 移到了 "更多 ▾" 里 (#691)
-
-## [2026.11.26.11]
-
-测试版。
-
-Test build.
-
-### 新增
+#### 新增
 - 空搜索框可以列出 "常用的项目": 打开过至少两次的项目按打开次数排, 排在置顶的后面、最近使用的前面, 重复的只显示一次; 在 偏好设置 → 搜索窗口 → 空搜索框 勾 "显示常用的项目", 条数可设 (默认 5). 最近使用改为保留 50 个, 打开次数最多的 20 个不会被挤掉; "清空..." 也会让次数重新计算 (#670)
-
-## [2026.11.26.10]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 功能 → 终端程序: 除了从列表里选, 也可以直接填程序的完整路径和参数, 例如 `H:\Portable\pwsh\pwsh.exe -NoProfile`; 按文件名认 cmd / powershell / pwsh / wt, `>` 命令和 "在此处打开终端" 都用它. 不在 PATH 里的便携版 pwsh 也能用了; 程序启动不了时提示是哪个程序、在哪里改 (#688)
-
-## [2026.11.26.9]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 搜索窗口: 新选项 "单击打开结果" (默认关), 打开后单击搜索结果就执行, 和按 Enter 一样; 拖出文件不受影响. 习惯双击的话, 第二下会点到打开的那个窗口上, 所以默认仍是双击 (#668)
-
-### 新增
-- 
-
-## [2026.11.26.8]
-
-测试版。
-
-Test build.
-
-### 新增
-- 脚本文件夹也认 `.ah2` 文件: 按 AutoHotkey v2 脚本处理, 和 `.ahk` 一样用 ALTRun 自带的 AutoHotkey 运行, 也支持 `@altrun.xxx` 设置和实时结果 (#689)
-
-### 新增
-- 
-
-## [2026.11.26.7]
-
-测试版。
-
-Test build.
-
-### 新增
+- 自定义命令和网页搜索可以批量导入 / 导出, 和文字片段一样: 偏好设置里那一页的 "更多 ▾" → "从表格导入..." (粘贴 Excel 的单元格, 或读取 CSV / TSV 文件) / "导出为 CSV...". 名称相同的会更新, 其它的加在后面; 自定义命令的列是 名称 | 类型 | 目标 | 参数 | 关键字, 已有命令的热键和内容类型保留; 网页搜索的列是 名称 | 关键字 | 网址 | Id | 图标, 新的引擎没有 Id 时按关键字生成. 网页搜索页的 "添加内置项" 移到了 "更多 ▾" 里 (#691)
 - 内置的 Windows 工具里是程序或管理控制台的 (命令提示符, PowerShell, 任务管理器, 注册表编辑器, 服务, 设备管理器, 控制面板各项等) 也可以以管理员身份运行: Ctrl+Shift+Enter, 或在操作面板里选 "以管理员身份运行"; 文件资源管理器, Windows 设置, 回收站, 此电脑, 设备和打印机除外 (#158)
-
-### 新增
-- 
-
-## [2026.11.26.6]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置 → 文件夹同步: 任务编辑窗口分成 "常规" 和 "高级" 两页 (Ctrl+PgDn / Ctrl+PgUp 切换), 在 1366×768 的屏幕上 (125% 缩放也行) 能完整显示, 确定 / 取消不再被挡在屏幕外; 保存时发现的问题在另一页时, 会切到那一页 (#692)
-- ALTRun 的对话框 (编辑窗口, 热键, 选择命令等) 打开时如果超出屏幕, 会移回屏幕上的可用区域 (#692)
-
-### 新增
-- 
-
-## [2026.11.26.5]
-
-测试版。
-
-Test build.
-
-### 改进
-- 改用 AutoHotkey v2.0.33: 被杀毒软件误报的情况更少 (同一份代码, 用 v2.0.33 编译在 VirusTotal 上 0 / 68, 用 v2.0.32 是 1 / 68), ALTRun.exe 小了约 8% (2.3 MB → 2.1 MB)
-- 以全角字符 (如 `，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾的文字, 正则匹配不再绕路 (v2.0.32 的这个错误 v2.0.33 已修好), 要求开头 / 结尾正好是这类字符的规则也能匹配上; 被切成两半的 emoji 仍按原来的办法处理, 不会报错
-
-### 新增
-- 
-
-## [2026.11.26.4]
-
-测试版。
-
-Test build.
-
-### 新增
+- 偏好设置 → 搜索窗口: 新选项 "单击打开结果" (默认关), 打开后单击搜索结果就执行, 和按 Enter 一样; 拖出文件不受影响. 习惯双击的话, 第二下会点到打开的那个窗口上, 所以默认仍是双击 (#668)
+- 搜索窗口的右键菜单有了单键, 和资源管理器一样: 打开 O, 复制文件 C, 剪切文件 T, 移到回收站 D (没有这一项时是删除), 属性 R, 菜单里显示成 "属性(R)" 这样. 按键是固定的 (#690)
+- 偏好设置 → 对话框面板: 新选项 "收藏菜单不展开子文件夹" (默认关). 打开后星形菜单里每个收藏只有一项, 点一下直接跳过去, 鼠标移上去不会弹出子菜单, 也不读子文件夹 (机械硬盘上点开菜单不用等) (#687)
+- 脚本文件夹也认 `.ah2` 文件: 按 AutoHotkey v2 脚本处理, 和 `.ahk` 一样用 ALTRun 自带的 AutoHotkey 运行, 也支持 `@altrun.xxx` 设置和实时结果 (#689)
 - 偏好设置 → 自定义命令: 在命令上右键 → "复制一份...", 打开编辑对话框, 内容是这条命令的副本 (名称加编号, 关键字留空, 不带热键), 改好后保存为新命令 (#695)
 
-## [2026.11.26.3]
+#### 改进
+- 改用 AutoHotkey v2.0.33, 它修好了 ALTRun 遇到的错误: 文字以全角字符 (`，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾时正则匹配出错 (2026.11.26 绕开的 "PCRE execution error" 的根源); 判断是否有管理员权限时会短暂锁住 Windows 的服务管理器. 另外被杀毒软件误报的情况更少 (同一份代码, 用 v2.0.33 编译在 VirusTotal 上 0 / 68, 用 v2.0.32 是 1 / 68), ALTRun.exe 小了约 8% (2.3 MB → 2.1 MB)
+- 偏好设置 → 功能 → 终端 → 终端程序: 除了从列表里选, 也可以直接填程序的完整路径和参数, 例如 `H:\Portable\pwsh\pwsh.exe -NoProfile`; 按文件名认 cmd / powershell / pwsh / wt, `>` 命令和 "在此处打开终端" 都用它. 不在 PATH 里的便携版 pwsh 也能用了; 程序启动不了时提示是哪个程序、在哪里改 (#688)
+- Arke: 读取当前文件夹时不再让 Arke 返回所有窗格选中的文件 (需要 Arke 0.9.1), 选中几千个文件时对话框跳转、文件夹面板、在此处打开终端也很快; 更早的 Arke 照旧可用 (#564)
+- 有了这个修复, 以全角字符 (如 `，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾的文字, 正则匹配不再绕路, 要求开头 / 结尾正好是这类字符的规则也能匹配上; 被切成两半的 emoji 仍按原来的办法处理, 不会报错
 
-测试版。
-
-Test build.
-
-### 修复
+#### 修复
 - 对话框跳转: 对话框最大化 (或很高) 时, 文件夹面板的搜索框盖在标题栏上, 不再占满整个标题栏: 只占对话框一半宽, 放在中间, 标题栏两端的标题和最小化 / 最大化 / 关闭按钮露出来, 可以拖动对话框、双击标题栏还原 (#693)
 - 对话框跳转: 对话框最大化、还原或贴边 (Win+方向键) 后, 文件夹面板会跟过去, 不再留在原处盖住文件列表 (#693)
-
-## [2026.11.26.2]
-
-测试版。
-
-Test build.
-
-### 改进
-- Arke: 读取当前文件夹时不再让 Arke 返回所有窗格选中的文件 (需要 Arke 0.9.1), 选中几千个文件时对话框跳转、文件夹面板、在此处打开终端也很快; 更早的 Arke 照旧可用 (#564)
-
-## [2026.11.26.1]
-
-测试版。
-
-Test build.
-
-### 修复
+- 偏好设置 → 文件夹同步: 任务编辑窗口分成 "常规" 和 "高级" 两页 (Ctrl+PgDn / Ctrl+PgUp 切换), 在 1366×768 的屏幕上 (125% 缩放也行) 能完整显示, 确定 / 取消不再被挡在屏幕外; 保存时发现的问题在另一页时, 会切到那一页 (#692)
+- ALTRun 的对话框 (编辑窗口, 热键, 选择命令等) 打开时如果超出屏幕, 会移回屏幕上的可用区域 (#692)
 - 文字里有孤立的半个 emoji 或罕用字 (代理项只剩一半, 例如来自截断的文字或个别文件名) 时, 搜索、高亮、文字处理等可能弹出 "PCRE execution error" (错误码 -11, AutoHotkey 各版本都会): 现在照常处理
+- 选中的内容或剪贴板里的文字以短横线 (`-`, 也包括 `–` `—` `―`) 开头时, 不再传给用 `-File` 运行的 PowerShell 脚本 (脚本文件夹里的 .ps1, 以及写了 `-File ... {query}` 的自定义命令): PowerShell 会把它当成脚本的参数名, 例如 `-Out:C:\x.txt` 会改掉脚本 `-Out` 参数的值, 加 `--` 也没用. 动作面板里显示原因和改法 (改用 `-Command` 并把 `{query}` 放在单引号中); 在关键字后面自己输入的照原样传
+- 文件对话框的文件夹面板: 用 Esc (或点别处) 关掉 ☆ 菜单或右键菜单后, 偶尔没有回到对话框, 打字没有反应, 面板也不见了. 现在菜单打开期间面板和对话框保持不变, 关掉菜单后回到对话框
+- 文件对话框的文件夹面板: 对话框最大化后很快又还原, 面板偶尔留在标题栏上, 没有回到对话框下面
+- 自动切换 (从文件管理器切到文件对话框时跳过去): 对话框刚打开时 (ALTRun 正在做第一次跳转, 这一步有时要 1 到 2 秒) 很快切到 Explorer 再切回来, 偶尔不跳; 现在这段时间里来过前台的窗口都记下来, 检查时补上
+- 偏好设置里快速切换页面 (按住 ↓ 或连续点击) 时, 一个页面还没建好就被下一次切换打断, 后半部分的控件会算到另一个页面上, 偶尔报错 "This local variable has not been assigned a value". 现在一个页面建完才处理下一次切换
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的脚本在上一次还没结束时又运行 (例如很快按两次热键), 不再弹出 AutoHotkey 的 "An older instance of this script is already running" 提示: 都加了 `#SingleInstance Off`. PT 工具箱, SPF2M 和延迟启动已经打开时再运行, 现在像原来设计的那样把打开的窗口调到前台. 已经下载的脚本要重新下载才有这个改动
+- 显示输出的脚本: 输出写不进临时文件 (磁盘满, 临时文件夹不能写) 时, 不再弹出 AutoHotkey 的错误对话框, 改为通知 "无法把输出写到文件" 和原因
+- Arke: 等 Arke 回复时, 别的程序发来同样格式 ("ARKE") 的 WM_COPYDATA 消息不再被当成回复, 只收被问的那个 Arke 窗口发回的
 
 ## [2026.11.26]
 
@@ -1883,26 +1773,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.19...HEAD
-[2026.11.26.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.18...2026.11.26.19
-[2026.11.26.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.17...2026.11.26.18
-[2026.11.26.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.16...2026.11.26.17
-[2026.11.26.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.15...2026.11.26.16
-[2026.11.26.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.14...2026.11.26.15
-[2026.11.26.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.13...2026.11.26.14
-[2026.11.26.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...2026.11.26.13
-[2026.11.26.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...2026.11.26.12
-[2026.11.26.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...2026.11.26.11
-[2026.11.26.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...2026.11.26.10
-[2026.11.26.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...2026.11.26.9
-[2026.11.26.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.7...2026.11.26.8
-[2026.11.26.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...2026.11.26.7
-[2026.11.26.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...2026.11.26.6
-[2026.11.26.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.4...2026.11.26.5
-[2026.11.26.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.3...2026.11.26.4
-[2026.11.26.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.2...2026.11.26.3
-[2026.11.26.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.1...2026.11.26.2
-[2026.11.26.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26...2026.11.26.1
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...HEAD
+[2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26
 [2026.11.25]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.25
 [2026.11.23]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.23
