@@ -2,8 +2,9 @@
 # are pinned, so the tests, the integration checks, the benchmarks and the release build all run on the same interpreter, and each
 # archive is checked against its SHA256 before it is used.
 # Moving to a new version: change the tag and the hash together. The weekly Tests run uses "latest" (the newest stable v2 release,
-# no hash check), so a problem with a new release shows there before it is pinned. Pin a release only after two weeks and the checks
-# in docs/wiki/Development.md (v2.0.32 broke regular expressions three days after it came out).
+# no hash check), so a problem with a new release shows there before it is pinned. Pin a release only after two weeks (sooner only for
+# a fix ALTRun needs) and the checks in docs/wiki/Development.md (v2.0.32 broke regular expressions three days after it came out;
+# v2.0.33 fixes that and was pinned a day after it came out, after those checks, the integration checks, Bench and VirusTotal).
 name: Set up AutoHotkey
 description: Download the pinned AutoHotkey v2 (and Ahk2Exe) and check their SHA256
 
@@ -22,8 +23,8 @@ runs:
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
-        AHK_TAG: v2.0.32
-        AHK_SHA256: 384a4c125e8d7b5b77ddbd5a593ec761d3e9e96e97a95931cf56e9a077fda114
+        AHK_TAG: v2.0.33
+        AHK_SHA256: 6764462eef507850500c372453841512da503d9bfdabe0130f8fb6ddc8af6b49
         AHK2EXE_TAG: Ahk2Exe1.1.37.02a2
         AHK2EXE_SHA256: c29b8c3a5124850d79fc9e66e2ca79677c377d7f31631ad3022ba159c5d9e3be
         WANT_AHK2EXE: ${{ inputs.ahk2exe }}

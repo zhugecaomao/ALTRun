@@ -4,6 +4,8 @@
 #   The work is split over several runners at the same time (runners, default 4: about 17 minutes instead of 50 on one). Each runs
 #   both versions alternating (A B B A, or B A A B on even runners) with its share of the operations, so the two are always compared
 #   on the same machine; the summary job pools the results and shows the candidate / baseline ratio on each runner (they should agree)
+#   baseline_ahk runs the baseline on another AutoHotkey release (e.g. v2.0.32): with baseline = candidate = one commit, only the
+#   interpreter differs (before pinning a new AutoHotkey, .github/actions/setup-ahk)
 #   When the test scripts change on a branch other than main: a short run with few iterations on 2 runners (smoke test, about 7 minutes)
 name: Bench
 
@@ -30,6 +32,10 @@ on:
         description: "Runners sharing the work (each runs both versions, A B B A)"
         required: false
         default: "4"
+      baseline_ahk:
+        description: "AutoHotkey release for the baseline, e.g. v2.0.32 (empty = the pinned one, as for the candidate)"
+        required: false
+        default: ""
   push:
     branches-ignore: [main]
     paths:
@@ -68,6 +74,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BASELINE: ${{ inputs.baseline }}
       CANDIDATE: ${{ inputs.candidate }}
+      BASELINE_AHK: ${{ inputs.baseline_ahk }}
       SEARCHES: ${{ inputs.searches || '20' }}
       OTHERS: ${{ inputs.others || '4' }}
       RUNNER_NO: ${{ matrix.runner }}
@@ -79,6 +86,17 @@ jobs:
 
       - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
         uses: ./.github/actions/setup-ahk
+
+      - name: Download the baseline's AutoHotkey                         # no pinned hash: only timed here, never built or shipped
+        if: ${{ inputs.baseline_ahk != '' }}
+        shell: pwsh
+        run: |
+          gh release download $env:BASELINE_AHK --repo AutoHotkey/AutoHotkey --pattern "AutoHotkey_*.zip" --dir tools/ahk-baseline-zip
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't download AutoHotkey $env:BASELINE_AHK" }
+          $zip = (Get-ChildItem tools/ahk-baseline-zip -Filter "AutoHotkey_*.zip")[0].FullName
+          Write-Host "AutoHotkey $env:BASELINE_AHK for the baseline (SHA256 $((Get-FileHash $zip -Algorithm SHA256).Hash))"
+          Expand-Archive $zip tools/ahk-baseline
+          if (-not (Test-Path tools/ahk-baseline/AutoHotkey64.exe)) { throw "AutoHotkey64.exe missing" }
 
       - name: Prepare
         shell: pwsh
@@ -110,6 +128,8 @@ jobs:
             Set-Content "$app\ALTRun.ahk" $text -Encoding utf8BOM
             if (-not (Select-String -Path "$app\ALTRun.ahk" -Pattern 'BenchProbe' -Quiet)) { throw "probe not included in $app" }
             $version = (Select-String -Path "$app\Src\Core\App.ahk" -Pattern 'static Version := "([^"]+)"').Matches[0].Groups[1].Value
+            $interpreter = if ($v.name -eq "baseline" -and $env:BASELINE_AHK) { "tools\ahk-baseline" } else { "tools\ahk" }
+            $version += " (AutoHotkey $((Get-Item "$root\$interpreter\AutoHotkey64.exe").VersionInfo.ProductVersion))"
             "$($v.name)=$version" | Add-Content versions.txt
             Write-Host "$($v.name): $version"
           }
@@ -138,7 +158,9 @@ jobs:
           foreach ($r in $rounds) {
             $label = "$($r[0])-r$($r[1])s$i"
             Write-Host "== $label $(Get-Date -Format HH:mm:ss)"
-            $p = Start-Process $ahk -ArgumentList @("`"$root\Tests\Bench\BenchDriver.ahk`"", "round", $label, "`"C:\Bench\$($r[0])`"", "`"$out`"", $r[2], $searches, $others) -PassThru
+            # BenchDriver starts ALTRun with the AutoHotkey that runs it (A_AhkPath)
+            $exe = if ($r[0] -eq "baseline" -and $env:BASELINE_AHK) { "$root\tools\ahk-baseline\AutoHotkey64.exe" } else { $ahk }
+            $p = Start-Process $exe -ArgumentList @("`"$root\Tests\Bench\BenchDriver.ahk`"", "round", $label, "`"C:\Bench\$($r[0])`"", "`"$out`"", $r[2], $searches, $others) -PassThru
             if (-not $p.WaitForExit(55 * 60 * 1000)) { $p.Kill(); Add-Content $out "$label|fatal|timeout" }
             Get-Process AutoHotkey64 -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep 5
