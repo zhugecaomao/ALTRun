@@ -519,6 +519,7 @@
   "Prefs.Group.SpaceKey": "スペースキー",
   "Prefs.Help": "ヘルプ",
   "Prefs.HideOnDeactivate": "フォーカスが外れたらウィンドウを隠す",
+  "Prefs.SingleClick": "シングルクリックで結果を開く",
   "Prefs.HideOnDeactivate.Desc": "他のウィンドウに切り替えると自動的に隠れます。オフなら Esc かホットキーで隠します。",
   "Prefs.HistorySize": "検索履歴の件数",
   "Prefs.HistorySize.Desc": "Ctrl+↑ / Ctrl+↓ で最近の検索履歴を呼び出せます。",

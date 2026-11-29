@@ -820,6 +820,7 @@ class I18n {
         s["Prefs.ShowTrayIcon"]        := "Show tray icon"
         s["Prefs.ShowTrayIcon.Desc"]   := "Without the icon, open Preferences with F2 in the search window or its status bar menu button."
         s["Prefs.HideOnDeactivate"]    := "Hide the window when it loses focus"
+        s["Prefs.SingleClick"]         := "Open a result with a single click"
         s["Prefs.HideOnDeactivate.Desc"] := "Hides when you click another window or switch programs. When off, press Esc or the hotkey to hide."
         s["Prefs.Density"]             := "Density"
         s["Prefs.Density.Comfortable"] := "Comfortable"

@@ -996,6 +996,40 @@ class SearchWindowTests {
         }
     }
 
+    ; A click on a result selects it; with Window.SingleClick (#668) it runs it as Enter does, but not the release after a drag
+    static SingleClick() {
+        eq := (n, a, e) => TestRunner.Equal("SingleClick." n, a, e)
+        saved := {Input: SearchWindow.Input, Gui: SearchWindow.Gui, Results: SearchWindow.Session.Results, Selected: SearchWindow.Session.Selected
+            , Offset: SearchWindow.Session.Offset, Mode: SearchWindow.Session.Mode, Option: AppSettings.Window["SingleClick"], Drag: SearchWindow._dragTick}
+        savedExecute := SearchWindow.GetOwnPropDesc("_Execute"), savedRepaint := SearchWindow.GetOwnPropDesc("_Repaint")
+        ran := {Count: 0}
+        SearchWindow.DefineProp("_Execute", {Call: (*) => ran.Count++}), SearchWindow.DefineProp("_Repaint", {Call: (*) => 0})
+        g := Gui()
+        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200")
+        try {
+            SearchWindow.Session.Mode := "results", SearchWindow.Session.Offset := 0
+            SearchWindow.Session.Results := [ResultItem("Notepad"), ResultItem("Notes"), ResultItem("Notion")], SearchWindow.Session.Selected := 1
+            eq("off by default", AppSettings.Defaults()["Window"]["SingleClick"], 0)
+            AppSettings.Window["SingleClick"] := 0
+            SearchWindow._OnRowClick(2)
+            eq("off: selects only", SearchWindow.Session.Selected "|" ran.Count, "2|0")
+            AppSettings.Window["SingleClick"] := 1
+            SearchWindow._OnRowClick(3)
+            eq("on: selects and runs", SearchWindow.Session.Selected "|" ran.Count, "3|1")
+            SearchWindow._OnRowClick(0)
+            eq("on: below the rows, nothing runs", ran.Count, 1)
+            SearchWindow._dragTick := A_TickCount                           ; a result was just dragged out: its release isn't a click
+            SearchWindow._OnRowClick(1)
+            eq("on: not right after a drag", SearchWindow.Session.Selected "|" ran.Count, "1|1")
+        } finally {
+            AppSettings.Window["SingleClick"] := saved.Option, SearchWindow._dragTick := saved.Drag
+            SearchWindow.DefineProp("_Execute", savedExecute), SearchWindow.DefineProp("_Repaint", savedRepaint)
+            SearchWindow.Input := saved.Input, SearchWindow.Gui := saved.Gui, SearchWindow.Session.Results := saved.Results
+            SearchWindow.Session.Selected := saved.Selected, SearchWindow.Session.Offset := saved.Offset, SearchWindow.Session.Mode := saved.Mode
+            g.Destroy()
+        }
+    }
+
     ; While ALTRun shows a system dialog, keys reach the search box through its window procedure (subclass),
     ; not OnMessage. A sent WM_KEYDOWN is not monitored either, so it stands in for the modal loop here
     static SystemDialogKeys() {
