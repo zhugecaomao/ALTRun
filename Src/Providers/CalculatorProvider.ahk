@@ -45,7 +45,7 @@ class CalculatorProvider {
         typed := Trim(expression)
         expression := StrReplace(StrReplace(StrReplace(expression, ","), "×", "*"), "÷", "/")
 
-        value := TextTools.RegExUnsafe(expression) ? "" : Calc.Eval(expression)   ; "=（1+2）": Calc.Eval (the same code as PT Tools) would throw (#653)
+        value := TextTools.RegExUnsafe(expression) ? "" : Calc.Eval(expression)   ; half an emoji first / last: Calc.Eval (the same code as PT Tools) would throw (#653)
         if !IsNumber(value)
             return results
         text := CalculatorProvider.Format(value)

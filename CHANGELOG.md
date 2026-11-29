@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.11.26.5]
+
+测试版。
+
+Test build.
+
+### 改进
+- 改用 AutoHotkey v2.0.33: 被杀毒软件误报的情况更少 (同一份代码, 用 v2.0.33 编译在 VirusTotal 上 0 / 68, 用 v2.0.32 是 1 / 68), ALTRun.exe 小了约 8% (2.3 MB → 2.1 MB)
+- 以全角字符 (如 `，（Ａ`) 开头或以 `﨑` 等兼容汉字结尾的文字, 正则匹配不再绕路 (v2.0.32 的这个错误 v2.0.33 已修好), 要求开头 / 结尾正好是这类字符的规则也能匹配上; 被切成两半的 emoji 仍按原来的办法处理, 不会报错
+
+### 新增
+- 
+
 ## [2026.11.26.4]
 
 测试版。
@@ -1726,7 +1739,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.4...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...HEAD
+[2026.11.26.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.4...2026.11.26.5
 [2026.11.26.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.3...2026.11.26.4
 [2026.11.26.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.2...2026.11.26.3
 [2026.11.26.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.1...2026.11.26.2

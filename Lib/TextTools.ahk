@@ -36,16 +36,15 @@ class TextTools {
     ; True for half of a surrogate pair standing alone (cut off, or so in the data): not a character RegExMatch accepts
     static IsLoneSurrogate(char) => StrLen(char) = 1 && Ord(char) >= 0xD800 && Ord(char) <= 0xDFFF
 
-    ; AutoHotkey's RegExMatch / RegExReplace throw (PCRE error -10) when the text STARTS with half a surrogate pair or a character in
-    ; U+F800-U+FFFF (fullwidth ，（）Ａ１, halfwidth katakana, U+FFFD), or ENDS with a first half or a character in U+F800-U+FBFF (CJK
-    ; compatibility ideographs like 﨑, the ﬁ ligature), wherever the match starts; the same characters in between are fine (#653).
+    ; AutoHotkey's RegExMatch / RegExReplace throw (PCRE error -10) when the text STARTS with half a surrogate pair standing alone or
+    ; ENDS with a first half (an emoji cut in two: in a file name, a window title, the clipboard, a SubStr), wherever the match starts;
+    ; in between is fine. (v2.0.32 also threw on ，（Ａ first / 﨑 last, U+F800-U+FFFF: a typo fixed in v2.0.33, #653.)
     ; Match / Replace put U+0001 at such an end and take it out of the result: the same result as RegExMatch / RegExReplace for patterns
-    ; that treat U+0001 like that character (".*", "\S+", "[^,]+", ...) or don't look at the very start / end; not for one that needs
-    ; that character itself right after ^ or before $ (e.g. "^\p{L}"). Match: m is then a TextTools.MatchInfo (m[n], m.Pos(n),
-    ; m.Len(n), m.Count, m.Name(n), named groups) without U+0001
+    ; that treat U+0001 like that half (".*", "\S+", "[^,]+", ...) or don't look at the very start / end. Match: m is then a
+    ; TextTools.MatchInfo (m[n], m.Pos(n), m.Len(n), m.Count, m.Name(n), named groups) without U+0001
     static RegExUnsafe(text) => TextTools._UnsafeStart(text) || TextTools._UnsafeEnd(text)
-    static _UnsafeStart(text) => ((cp := Ord(text)) >= 0xD800 && cp <= 0xDFFF) || (cp >= 0xF800 && cp <= 0xFFFF)   ; Ord: a whole pair is one code point
-    static _UnsafeEnd(text) => ((u := Ord(SubStr(text, -1))) >= 0xD800 && u <= 0xDBFF) || (u >= 0xF800 && u <= 0xFBFF)
+    static _UnsafeStart(text) => (cp := Ord(text)) >= 0xD800 && cp <= 0xDFFF                     ; Ord: a whole pair is one code point
+    static _UnsafeEnd(text) => (u := Ord(SubStr(text, -1))) >= 0xD800 && u <= 0xDBFF
 
     static Match(text, pattern, &m := "", start := 1) {
         try

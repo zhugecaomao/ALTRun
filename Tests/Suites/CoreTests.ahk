@@ -462,8 +462,10 @@ class CoreTests {
         eq("match from a lone half, no match", TextTools.Match("a" lone "b", "x", &m, 2) "|" m, "0|")
         TestRunner.True("TextTools.text holding the private-use character too: the error as before", threwReplace("a" lone mask, "a", "x"))
         TestRunner.True("TextTools.replacement holding it: the error as before", threwReplace("a" lone, "a", mask))
-        TestRunner.True("TextTools.unsafe: fullwidth first", TextTools.RegExUnsafe("（a）") && TextTools.RegExUnsafe("Ａ") && TextTools.RegExUnsafe(Chr(0xFFFD)))
-        TestRunner.True("TextTools.unsafe: compat last", TextTools.RegExUnsafe("a" compat) && !TextTools.RegExUnsafe("a" compat "b"))
+        TestRunner.True("TextTools.unsafe: lone half first, first half last", TextTools.RegExUnsafe(lone "a") && TextTools.RegExUnsafe(Chr(0xD800) "a") && TextTools.RegExUnsafe("a" Chr(0xDBFF)))
+        ; ，（Ａ first / 﨑 last go to RegExMatch as they are since AutoHotkey v2.0.33, so a pattern that needs them after ^ or before $ matches
+        TestRunner.True("TextTools.safe: fullwidth first, compat last", !TextTools.RegExUnsafe("（a）") && !TextTools.RegExUnsafe("Ａ") && !TextTools.RegExUnsafe(Chr(0xFFFD)) && !TextTools.RegExUnsafe("a" compat))
+        eq("match: fullwidth letter right after ^, compat ideograph right before $", TextTools.Match("Ａb", "^\p{L}") "|" TextTools.Match("a" compat, "\p{Han}$"), "1|2")
         TestRunner.True("TextTools.safe: in between, emoji, CJK", !TextTools.RegExUnsafe("a（b") && !TextTools.RegExUnsafe(emoji "x" emoji) && !TextTools.RegExUnsafe("中文，"))
         eq("match fullwidth first", TextTools.Match("（a）", "a"), 2)
         eq("match none", TextTools.Match("（a）", "x"), 0)
