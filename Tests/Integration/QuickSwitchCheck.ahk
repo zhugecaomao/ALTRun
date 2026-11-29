@@ -416,19 +416,20 @@ MaximizeRound(n) {
     before := WaitPanel((p) => true, 3000)
     if !IsObject(before)
         return Fail(name, n, "the folder panel isn't shown")
+    logSize := LogLength()
     try {
         WinMaximize(Dialog)
         start := A_TickCount
         WinGetPos(&dx, &dy, &dw, , Dialog)                                 ; with the invisible borders: a little outside the screen
         over := WaitPanel((p) => p.Y <= dy + 20 && p.X >= dx + 100 && p.X + p.W <= dx + dw - 100, 2000)
         if !IsObject(over)
-            return Fail(name, n, "maximized (" dx "," dy " " dw " wide), the panel isn't over the middle of the title bar: " PanelText(WaitPanel((p) => true, 0)))
+            return Fail(name, n, "maximized (" dx "," dy " " dw " wide), the panel isn't over the middle of the title bar: " PanelText(WaitPanel((p) => true, 0)), logSize)
         Say("PASS " name " " n ": over the middle of the title bar after " (A_TickCount - start) " ms (" PanelText(over) ")")
     } finally WinRestore(Dialog)
     start := A_TickCount
     back := WaitPanel((p) => Abs(p.X - before.X) <= 2 && Abs(p.Y - before.Y) <= 2 && Abs(p.W - before.W) <= 2, 2000)
     if !IsObject(back)
-        return Fail(name, n, "restored, the panel isn't back at " PanelText(before) ": " PanelText(WaitPanel((p) => true, 0)))
+        return Fail(name, n, "restored, the panel isn't back at " PanelText(before) ": " PanelText(WaitPanel((p) => true, 0)), logSize)
     Say("PASS " name " restore " n ": the panel back after " (A_TickCount - start) " ms")
 }
 

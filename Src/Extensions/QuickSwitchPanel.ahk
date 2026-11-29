@@ -12,6 +12,7 @@
 
 class QuickSwitchPanel {
     static _panel := "", _panelFor := 0, _panelFolders := [], _panelPos := ""
+    static _panelFrame := ""                                                ; the dialog's frame the panel was last placed by ("x,y,w,h"; see QuickSwitch._CheckForeground)
 
     ;---------------------------------------------------------------------------
     ; The folder panel (like Listary's Quick Switch window): attached below the dialog, as wide as it;
@@ -32,7 +33,7 @@ class QuickSwitchPanel {
     static HidePanel() {
         if IsObject(QuickSwitchPanel._panel)
             try QuickSwitchPanel._panel.Destroy()
-        QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1
+        QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1, QuickSwitchPanel._panelFrame := ""
         QuickSwitchPanel._panelSearch := "", QuickSwitchPanel._panelList := "", QuickSwitchPanel._panelLine := "", QuickSwitchPanel._panelStar := "", QuickSwitchPanel._panelIcon := ""   ; the controls are destroyed: no more references
         QuickSwitchPanel._searchHwnd := 0, QuickSwitchPanel._listHwnd := 0
     }
@@ -458,6 +459,7 @@ class QuickSwitchPanel {
         rect := QuickSwitchPanel._FrameRect(dialog)
         if !IsObject(rect)
             return QuickSwitchPanel.HidePanel()
+        QuickSwitchPanel._panelFrame := rect.X "," rect.Y "," rect.W "," rect.H
         layout := QuickSwitchPanel._Layout(rect)
         if (layout.W != QuickSwitchPanel._panelWidth)                            ; while shown, _ResizePanel places it already (then nothing changes below)
             QuickSwitchPanel._ResizePanel(layout.W)

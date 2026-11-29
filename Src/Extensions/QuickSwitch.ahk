@@ -112,8 +112,6 @@ class QuickSwitch {
     static _checkTimer := "", _settleTimer := "", _pollTimer := "", _placeTimer := "", _dragTimer := ""
     ; The foreground check while a file dialog is open (see above): the dialog, the window in front at the last check, the timer
     static _openDialog := 0, _checkedForeground := 0, _foregroundTimer := ""
-    ; The panel's dialog's window rectangle at the last check ("hwnd,left,top,right,bottom"), and a buffer for it
-    static _dialogRect := "", _rectBuffer := Buffer(16, 0)
 
     static _StartWatching() {
         QuickSwitch._checkTimer := Logger.Watch("quick switch check", () => QuickSwitch._Check())   ; one-shot (events), the end of settle
@@ -216,13 +214,13 @@ class QuickSwitch {
             QuickSwitch._checkedForeground := active                        ; once per change, also while the check is still to run
             SetTimer(QuickSwitch._checkTimer, -1)
         }
-        if ((dialog := QuickSwitchPanel._panelFor) && DllCall("GetWindowRect", "Ptr", dialog, "Ptr", rect := QuickSwitch._rectBuffer)) {
-            key := dialog "," NumGet(rect, 0, "Int") "," NumGet(rect, 4, "Int") "," NumGet(rect, 8, "Int") "," NumGet(rect, 12, "Int")
-            if (key != QuickSwitch._dialogRect) {                           ; the dialog was resized or moved without MOVESIZE events
-                QuickSwitch._dialogRect := key
-                QuickSwitchPanel._PlacePanel(dialog)                         ; nothing changes when the panel is already there (new dialog, drag)
-            }
-        }
+        ; The dialog resized or moved without MOVESIZE events: the panel follows. Compared with the frame the panel was last placed by, not with
+        ; the window rect at the last check: a placement that read a stale frame (a moment after a restore, still the maximized one; probe
+        ; 11-29) then stayed over the title bar, as the window rect didn't change any more. (Only the frame each time: the layout reads the
+        ; monitors, about 1 ms)
+        if ((dialog := QuickSwitchPanel._panelFor) && IsObject(frame := QuickSwitchPanel._FrameRect(dialog))
+            && frame.X "," frame.Y "," frame.W "," frame.H != QuickSwitchPanel._panelFrame)
+            QuickSwitchPanel._PlacePanel(dialog)
     }
 
     ; The window (default: the one in front) matches the dialog lists: it may be a dialog, or become one once it is shown and its controls or title are there
