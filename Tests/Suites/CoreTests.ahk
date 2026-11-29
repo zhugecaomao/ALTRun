@@ -2732,6 +2732,34 @@ Func | PTTools | PT Tools (AHK)=99
         TestRunner.Equal("Color", Win.ColorToBgr("#112233"), 0x332211)
     }
     ; The Windows context menu (Lib\ShellContextMenu.ahk) and the actions panel item for it: files / folders, several only in one folder
+    ; The right-click menu's access keys, Explorer's letters (#690)
+    static MenuAccessKeys() {
+        eq := (n, a, e) => TestRunner.Equal("MenuAccessKeys." n, a, e)
+        eq("in the title (any case) / added", ResultActions.WithAccessKey("Properties", "R") "|" ResultActions.WithAccessKey("Open", "O") "|"
+            . ResultActions.WithAccessKey("Cut File", "T") "|" ResultActions.WithAccessKey("Move to Recycle Bin", "D") "|"
+            . ResultActions.WithAccessKey("属性", "R"), "P&roperties|&Open|Cu&t File|Move to Recycle Bin (&D)|属性(&R)")
+        action := (key, hint := "") => ResultItem(I18n.T(key), hint)
+        labels := ResultActions.MenuLabels([action("Action.Open", "Enter"), ResultItem("Tom & Jerry", ""), action("Action.CopyFile"), action("Action.CutFile")
+            , action("Action.Properties"), action("Action.Recycle"), action("Action.Delete", "Ctrl+Del"), action("Action.Open")])
+        expected := [ResultActions.WithAccessKey(I18n.T("Action.Open"), "O") "`tEnter", "Tom && Jerry", ResultActions.WithAccessKey(I18n.T("Action.CopyFile"), "C")
+            , ResultActions.WithAccessKey(I18n.T("Action.CutFile"), "T"), ResultActions.WithAccessKey(I18n.T("Action.Properties"), "R")
+            , ResultActions.WithAccessKey(I18n.T("Action.Recycle"), "D"), I18n.T("Action.Delete") "`tCtrl+Del", I18n.T("Action.Open")]
+        for label in expected
+            eq("label " A_Index " (a letter once, the first item that has it)", labels.Length >= A_Index ? labels[A_Index] : "", label)
+        eq("Delete without Recycle: D", ResultActions.MenuLabels([action("Action.Delete", "Ctrl+Del")])[1], ResultActions.WithAccessKey(I18n.T("Action.Delete"), "D") "`tCtrl+Del")
+        ; the real menu of a file: Open, Properties and Move to Recycle Bin get their letters
+        tempFile := A_Temp "\ALTRun access keys.txt"
+        FileAppend("", tempFile)
+        try {
+            joined := ""
+            for label in ResultActions.MenuLabels(ResultActions.ListFor(ResultItem("a", "", {Kind: "file", Arg: tempFile})))
+                joined .= label "|"
+            for key, letter in Map("Action.Open", "O", "Action.Properties", "R", "Action.Recycle", "D")
+                eq("file menu: " key, InStr(joined, ResultActions.WithAccessKey(I18n.T(key), letter)) > 0, true)
+        } finally
+            FileDelete(tempFile)
+    }
+
     static ShellMenu() {
         eq := (n, a, e) => TestRunner.Equal("ShellMenu." n, a, e)
         root := A_Temp "\ALTRun-shell-menu-test"

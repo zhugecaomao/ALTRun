@@ -285,6 +285,33 @@ class ResultActions {
         list.Push(ResultItem(I18n.T("Action.MoveTo", manager.Tag), shown, {Icon: "folder:", OnRun: (*) => ActionCatalog.CopyTo(target, destination, true)}))
     }
 
+    ; The right-click menu's access keys, the letters Explorer uses (#690); fixed, not settable. A letter goes to the first item that
+    ; has it, so a file's "Move to Recycle Bin" takes D before "Delete" (the entry). Explorer has Rename (M); ALTRun has no rename
+    static AccessKeys := [["Action.Open", "O"], ["Action.CopyFile", "C"], ["Action.Copy", "C"], ["Action.CutFile", "T"]
+        , ["Action.Recycle", "D"], ["Action.Delete", "D"], ["Action.Properties", "R"]]
+
+    ; The menu labels for actions: & doubled (shown as is), the access key marked, then the hint after a tab
+    static MenuLabels(actions) {
+        letters := Map(), used := Map(), labels := []
+        for pair in ResultActions.AccessKeys
+            if !letters.Has(title := I18n.T(pair[1]))
+                letters[title] := pair[2]
+        for action in actions {
+            label := StrReplace(action.Title, "&", "&&")
+            if (letters.Has(action.Title) && !used.Has(letter := letters[action.Title]))
+                used[letter] := true, label := ResultActions.WithAccessKey(label, letter)
+            labels.Push(label (action.Subtitle != "" ? "`t" action.Subtitle : ""))
+        }
+        return labels
+    }
+
+    ; "P&roperties" when the title has the letter (any case), else "属性(&R)" as Windows writes it for Chinese and Japanese
+    static WithAccessKey(label, letter) {
+        if (at := InStr(label, letter)) > 0
+            return SubStr(label, 1, at - 1) "&" SubStr(label, at)
+        return label (Ord(SubStr(label, -1)) < 128 ? " " : "") "(&" letter ")"
+    }
+
     ; Copy / Cut File puts the files on the clipboard, so any file manager can paste them: name the one used last, if any
     static _PasteHint(manager) => IsObject(manager) ? I18n.T("Action.CopyFile.Hint", manager.Tag) : I18n.T("Action.CopyFile.HintFolder")
 }

@@ -1070,9 +1070,9 @@ class SearchWindow {
             return SearchWindow._Execute()
         if (GetKeyState("Shift") && SearchWindow.OpenShellMenu())                  ; Shift+right-click: the Windows context menu, as in Explorer
             return
-        contextMenu := Menu()
-        for action in ResultActions.ListFor(item) {
-            label := StrReplace(action.Title, "&", "&&") (action.Subtitle != "" ? "`t" action.Subtitle : "")
+        contextMenu := Menu(), actions := ResultActions.ListFor(item), labels := ResultActions.MenuLabels(actions)
+        for action in actions {
+            label := labels[A_Index]
             contextMenu.Add(label, SearchWindow._MenuHandler(action, item))
             if (A_Index = 1)
                 contextMenu.Default := label
