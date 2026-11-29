@@ -64,7 +64,8 @@ class SystemProvider {
                 continue
             results.Push(ResultItem(command["Title"], command["Subtitle"], {
                 Icon: command["Icon"], Uid: "system:" command["Id"], Score: score, Source: command,
-                OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload")
+                OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload"),
+                RunAsAdmin: command.Has("RunAsAdmin") ? SystemProvider._AdminRunner(command["Id"]) : ""
             }))
             if (command["Id"] = "CheckUpdate" && IsObject(update := UpdateChecker.PendingItem())) {
                 update.Score := score + 1                                   ; with a new version available, searching "update" puts "Update" before "Check for updates"
@@ -117,6 +118,17 @@ class SystemProvider {
         return (*) => SystemProvider.RunCommand(id)
     }
 
+    ; A Windows tool as administrator (#158): the command's RunAsAdmin (see tool() in Commands)
+    static _AdminRunner(id) {
+        return (*) => SystemProvider.RunCommandAsAdmin(id)
+    }
+    static RunCommandAsAdmin(id) {
+        for command in SystemProvider.Commands()
+            if (command["Id"] = id && command.Has("RunAsAdmin"))
+                return command["RunAsAdmin"].Call()
+        Logger.Error("SystemProvider: no administrator run for " id)
+    }
+
     static _PageOpener(pageKey) => () => App.OpenPreferences(pageKey)
 
     ; Pastes the clipboard without formatting (fonts, colors, tables...) and restores the clipboard afterwards. Can be set to Ctrl+Shift+V in custom hotkeys:
@@ -164,8 +176,12 @@ class SystemProvider {
             list.Push(Map("Id", id, "Title", title, "English", english, "Keys", keys,
                 "Subtitle", I18n.T(subtitleKey), "Icon", icon, "Run", fn, "Confirm", confirm))
         }
+        ; a tool that is a program or console (.exe, .msc) can also run as administrator (#158); not Explorer (a second, elevated
+        ; Explorer isn't allowed by default) or Printers (a shell folder through control.exe)
         tool(id, titleKey, target, arguments := "", icon := "") {
             add(id, titleKey, (icon != "") ? icon : target, () => Run(Trim(target " " arguments)), false, "Tool.Subtitle")
+            if (TextTools.Match(target, "i)\.(exe|msc)$") && id != "Explorer" && id != "Printers")
+                list[list.Length]["RunAsAdmin"] := () => ActionCatalog.RunAsAdmin(target, arguments)
         }
         system32 := A_WinDir "\System32\"
         text(id, titleKey, fn) => add(id, titleKey, ClipboardProvider.Icon, () => SystemProvider.TransformClipboard(fn))

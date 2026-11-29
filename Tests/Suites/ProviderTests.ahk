@@ -1556,6 +1556,51 @@ class ProviderTests {
         try FileDelete(A_Temp "\ALTRunTest.json")
     }
 
+    ; The built-in Windows tools that are programs or consoles run as administrator too (#158): Ctrl+Shift+Enter and the actions panel
+    static WindowsToolsAsAdmin() {
+        eq := (n, a, e) => TestRunner.Equal("WindowsToolsAsAdmin." n, a, e)
+        admin := Map(), admin.CaseSense := "Off"
+        for command in SystemProvider.Commands()
+            admin[command["Id"]] := command.Has("RunAsAdmin")
+        has(ids) {
+            out := ""
+            for id in ids
+                out .= admin[id] ? 1 : 0
+            return out
+        }
+        eq("programs and consoles", has(["CommandPrompt", "PowerShell", "TaskManager", "Registry", "Services", "ControlPanel", "Programs", "Notepad"]), "11111111")
+        eq("not shell folders, Settings, Explorer, Printers or system commands", has(["Settings", "RecycleBin", "ThisPC", "Explorer", "Printers", "Lock", "EmptyRecycle"]), "0000000")
+        item := ""
+        for found in SystemProvider.Search(SearchQuery(I18n.T("Tool.CommandPrompt")))
+            if (found.Uid = "system:CommandPrompt")
+                item := found
+        TestRunner.True("WindowsToolsAsAdmin.found", IsObject(item))
+        if !IsObject(item)
+            return
+        eq("Ctrl+Shift+Enter runs it elevated", ActionCatalog.CanRunElevated(item), true)
+        panel := ""
+        for row in ResultActions.ListFor(item)
+            if (row.Title = I18n.T("Action.RunAsAdmin"))
+                panel := row.Subtitle
+        eq("actions panel", panel, "Ctrl+Shift+Enter")
+        lock := ""
+        for found in SystemProvider.Search(SearchQuery(I18n.T("Sys.Lock")))
+            if (found.Uid = "system:Lock")
+                lock := found
+        eq("a system command: not elevated", IsObject(lock) ? ActionCatalog.CanRunElevated(lock) : "no Lock", false)
+        saved := ActionCatalog.GetOwnPropDesc("RunAsAdmin"), rec := {Got: ""}
+        ActionCatalog.DefineProp("RunAsAdmin", {Call: (this, target, arguments := "") => (rec.Got := target "|" arguments)})
+        try {
+            ActionCatalog.RunModifier(item, "admin")
+            eq("runs the program elevated", rec.Got, A_WinDir "\System32\cmd.exe|")
+            rec.Got := ""
+            for found in SystemProvider.Search(SearchQuery(I18n.T("Tool.Programs")))
+                if (found.Uid = "system:Programs")
+                    found.RunAsAdmin.Call(found)
+            eq("with its arguments", rec.Got, A_WinDir "\System32\control.exe|appwiz.cpl")
+        } finally ActionCatalog.DefineProp("RunAsAdmin", saved)
+    }
+
     ; Old command Ids (2.x names and removed commands) lead to an existing command: in hotkeys and in recent / pinned items
     static SystemCommandAliases() {
         eq := (n, a, e) => TestRunner.Equal("SystemCommandAliases." n, a, e)

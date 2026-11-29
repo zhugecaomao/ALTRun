@@ -30,8 +30,11 @@ class ActionCatalog {
     }
 
     static RunModifier(item, modifier) {
-        if (modifier = "admin")
+        if (modifier = "admin") {
+            if IsObject(item.RunAsAdmin)
+                return item.RunAsAdmin.Call(item)
             return ActionCatalog.CanRunElevated(item) ? ActionCatalog.RunAsAdmin((filled := ActionCatalog.ForWindow(item)).Arg, filled.Arguments) : ActionCatalog.RunDefault(item)
+        }
         if (modifier = "alt")
             return ActionCatalog.CopyText(item.CopyText())
         if (modifier = "ctrl") {
@@ -133,8 +136,9 @@ class ActionCatalog {
     }
 
     ; Whether Ctrl+Shift+Enter runs item as administrator: a file result (an app, a file found, a custom command for a program) whose
-    ; target fits "Run as administrator" (CanRunAsAdmin). A result with its own action (OnRun: snippets, system commands...) runs that
-    static CanRunElevated(item) => (item.Kind = "file" && !IsObject(item.OnRun) && ActionCatalog.CanRunAsAdmin(item.Arg))
+    ; target fits "Run as administrator" (CanRunAsAdmin), or a result with its own way to (RunAsAdmin: the Windows tools). Another result
+    ; with its own action (OnRun: snippets, system commands...) runs that
+    static CanRunElevated(item) => IsObject(item.RunAsAdmin) || (item.Kind = "file" && !IsObject(item.OnRun) && ActionCatalog.CanRunAsAdmin(item.Arg))
 
     static IsPackagedApp(target) => TextTools.Match(target, "i)^shell:AppsFolder\\[^\\]+$") ? true : false
 

@@ -110,6 +110,8 @@ class ResultActions {
                 add("Action.Copy", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             default:
                 add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
+                if IsObject(item.RunAsAdmin)                                ; the Windows tools (#158)
+                    add("Action.RunAsAdmin", "res:imageres.dll,-78", (*) => item.RunAsAdmin.Call(item), "Ctrl+Shift+Enter")
         }
 
         ; text in the clipboard history: after Copy / Paste, the commands and scripts for its content types, as for selected text

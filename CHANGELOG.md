@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.11.26.7]
+
+测试版。
+
+Test build.
+
+### 新增
+- 内置的 Windows 工具里是程序或管理控制台的 (命令提示符, PowerShell, 任务管理器, 注册表编辑器, 服务, 设备管理器, 控制面板各项等) 也可以以管理员身份运行: Ctrl+Shift+Enter, 或在操作面板里选 "以管理员身份运行"; 文件资源管理器, Windows 设置, 回收站, 此电脑, 设备和打印机除外 (#158)
+
+### 新增
+- 
+
 ## [2026.11.26.6]
 
 测试版。
@@ -1752,7 +1764,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.7...HEAD
+[2026.11.26.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.6...2026.11.26.7
 [2026.11.26.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.5...2026.11.26.6
 [2026.11.26.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.4...2026.11.26.5
 [2026.11.26.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.3...2026.11.26.4
