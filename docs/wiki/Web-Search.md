@@ -25,7 +25,7 @@ Type "keyword search terms" to search a website, for example `g autohotkey hotke
 - Select text in any program and press `Ctrl+Alt+\`: the action panel can search the selection on every site, see [Actions on selected content](Usage#actions-on-selected-content)
 
 ## Adding and editing
-Preferences → Web Search: double-click an engine in the list to edit it, or click "Add". **Add Built-ins** puts back the built-in engines you deleted (an engine with the same Id or keyword counts as already there) and tells you how many were added and skipped; saved when you press OK / Apply. Each engine has these fields:
+Preferences → Web Search: double-click an engine in the list to edit it, or click "Add". More ▾ → **Add Built-ins** puts back the built-in engines you deleted (an engine with the same Id or keyword counts as already there) and tells you how many were added and skipped; saved when you press OK / Apply. Each engine has these fields:
 
 ![Preferences → Web Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-websearch.png)
 
@@ -74,6 +74,19 @@ https://dictionary.cambridge.org/dictionary/english/{query}
 - Content copied from password managers (KeePass, 1Password, Bitwarden...) is not read, just like in the clipboard history; the full address is shown under the title before you press `Enter`, so you can see what will be sent
 - When you upgrade, built-in engines whose URL is still the old default (`{query}`) switch to `{query|clipboard}`; engines whose URL you changed and engines you added are left alone. To get this for them, change `{query}` to `{query|clipboard}` in the URL
 - In the clipboard history, select a text item and press `→` to search it with each site
+
+## Importing and exporting
+Preferences → Web Search → "More ▾":
+- **Import from a table**: paste cells copied from Excel, or click "Open File" to read a CSV / TSV file (UTF-8, or the system's default encoding). Columns: Name | Keyword | URL | Id (optional) | Icon (optional). A header row is skipped
+- Rows without a keyword or URL are skipped; a missing name is taken from the keyword. Several addresses ([Opening several pages at once](#opening-several-pages-at-once)) go in one cell, one per line (in Excel, `Alt+Enter` starts a new line in a cell)
+- A row whose name matches an existing engine (ignoring case) updates its keyword and URL, and its Id and icon when the row has them; other rows are added. A new engine without an Id gets one from its keyword (`gh` → `gh`; `gh2` if another engine already has it), which [fallback searches](#fallback-searches) use
+- Imported engines are saved when you click OK or Apply in Preferences; Cancel discards them
+- **Export to CSV**: the list as it is in Preferences now, with a header row, UTF-8 with BOM, so Excel opens it directly; edit it there and import it again
+
+| Name | Keyword | URL | Id | Icon |
+|---|---|---|---|---|
+| Google | g | https://www.google.com/search?q={query\|clipboard} | google | |
+| Jira | jira | https://jira.example.com/browse/{query} | | |
 
 ## Fallback searches
 When nothing matches, the list shows a few fallback items, by default "Search Google for '...'", "Search files" and "Search Bing for '...'". Change them in Preferences → Web Search → "Fallback searches": engine Ids or `files` (file search), separated by commas.

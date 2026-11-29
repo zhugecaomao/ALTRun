@@ -2249,6 +2249,74 @@ class ExtensionTests {
         eq("round trip", same, true)
     }
 
+    ; Custom command import / export (#691): merge by name, the type from any language or the target, round trip
+    static CommandImport() {
+        eq := (n, a, e) => TestRunner.Equal("CommandImport." n, a, e)
+        commands := [Map("Id", "cmdaaaa1", "Title", "Notepad", "Type", "File", "Target", "notepad.exe", "Arguments", "", "Keyword", "np", "ContentTypes", ["Text"])]
+        rows := [["名称", "类型", "目标", "参数", "关键字"]
+            , ["NOTEPAD", "file / program", "C:\Tools\notepad2.exe", "/b", "n2"]   ; same name (case-insensitive): updated, Id and content types kept
+            , ["Projects", "文件夹", "D:\Projects\", "", "proj"]              ; a type name in Chinese
+            , ["", "", "https://example.com/{query}", "", "ex"]               ; no type, an address: Url; no name: the address
+            , ["", "", "C:\Tools\Paint.NET\paint.exe"]                      ; no type: File; no name: the file name without its extension
+            , ["", "Folder", "D:\Music\"]                                      ; no name, a folder: its name
+            , ["Ping", "Command", "cmd.exe", "/k ping {query}", "ping"]
+            , ["Bad", "Strange", "www.example.org"]                            ; unknown type, an address: Url
+            , ["Empty", "File", "   "]]                                        ; no target: skipped
+        result := CustomCommandProvider.ImportRows(rows, commands)
+        eq("counts", result.Added "/" result.Updated "/" result.Skipped, "6/1/1")
+        first := commands[1]
+        eq("updated", first["Title"] "|" first["Target"] "|" first["Arguments"] "|" first["Keyword"] "|" first["Id"] "|" first["ContentTypes"][1]
+            , "NOTEPAD|C:\Tools\notepad2.exe|/b|n2|cmdaaaa1|Text")
+        kinds := ""
+        for command in commands
+            kinds .= command["Type"] ":" command["Title"] "|"
+        eq("types and names", kinds, "File:NOTEPAD|Folder:Projects|Url:https://example.com/{query}|File:paint|Folder:Music|Command:Ping|Url:Bad|")
+        eq("new: no Id yet", commands[2].Has("Id"), false)                   ; given when saved (AppSettings.EnsureIds)
+        eq("header english", CustomCommandProvider.IsHeaderRow(["Name", "Type", "Target"]), true)
+        eq("header japanese", CustomCommandProvider.IsHeaderRow(["名前", "種類", "対象", "引数"]), true)
+        eq("not header", CustomCommandProvider.IsHeaderRow(["Notepad", "File", "notepad.exe"]), false)
+        eq("header only on the first row", CustomCommandProvider.ImportRows([["Notepad", "", "a.exe"], ["Name", "Type", "Target"]], []).Added, 2)
+        exported := CustomCommandProvider.ExportRows(commands)
+        eq("export header", CustomCommandProvider.IsHeaderRow(exported[1]) "|" exported.Length, "1|8")
+        again := []                                                         ; export then import: content unchanged
+        CustomCommandProvider.ImportRows(DelimitedText.Parse(DelimitedText.ToCsv(exported)), again)
+        same := again.Length = commands.Length
+        for index, command in commands
+            for key in ["Title", "Type", "Target", "Arguments", "Keyword"]
+                same := same && again[index][key] == command[key]
+        eq("round trip", same, true)
+    }
+
+    ; Web search import / export (#691): merge by name, Ids for new engines, several addresses in one cell, round trip
+    static WebSearchImport() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchImport." n, a, e)
+        engines := [Map("Id", "google", "Keyword", "g", "Title", "Google", "Url", "https://www.google.com/search?q={query}", "Icon", "")
+            , Map("Id", "gh", "Keyword", "gh", "Title", "GitHub", "Url", "https://github.com/search?q={query}", "Icon", "")]
+        rows := DelimitedText.Parse('Name,Keyword,URL,Id,Icon`r`n'
+            . 'google,gg,https://www.google.com/search?q={query}&hl=en,,`r`n'                 ; same name: keyword and URL updated, Id kept
+            . 'Git Hub Code,gh,"https://github.com/search?q={query}&type=code",,`r`n'     ; keyword gh: Id gh is taken -> gh2
+            . ',jira,https://jira.example.com/browse/{query},,C:\Icons\jira.ico`r`n'    ; no name: the keyword
+            . 'Both,"b, 两","https://a.example/?q={query}`r`nhttps://b.example/?q={query}",,`r`n'   ; two addresses in one cell
+            . 'No URL,nu,,,`r`n'                                                       ; skipped
+            . 'Mine,my,https://my.example/{query},myid,')
+        result := WebSearchProvider.ImportRows(rows, engines)
+        eq("counts", result.Added "/" result.Updated "/" result.Skipped, "4/1/1")
+        eq("updated", engines[1]["Keyword"] "|" engines[1]["Url"] "|" engines[1]["Id"], "gg|https://www.google.com/search?q={query}&hl=en|google")
+        eq("new Ids", engines[3]["Id"] "|" engines[4]["Id"] "|" engines[5]["Id"] "|" engines[6]["Id"], "gh2|jira|b|myid")
+        eq("name from keyword, icon", engines[4]["Title"] "|" engines[4]["Icon"], "jira|C:\Icons\jira.ico")
+        eq("two addresses", StrSplit(engines[5]["Url"], "`n", "`r").Length, 2)
+        eq("an Id from no letters", WebSearchProvider.NewId("两", engines), "web")
+        eq("header", WebSearchProvider.IsHeaderRow(["名称", "关键字", "网址"]) "|" WebSearchProvider.IsHeaderRow(["Google", "g", "https://x"]), "1|0")
+        exported := WebSearchProvider.ExportRows(engines)
+        again := []                                                         ; export then import: content unchanged
+        WebSearchProvider.ImportRows(DelimitedText.Parse(DelimitedText.ToCsv(exported)), again)
+        same := again.Length = engines.Length
+        for index, engine in engines
+            for key in ["Id", "Keyword", "Title", "Url", "Icon"]
+                same := same && again[index][key] == engine[key]
+        eq("round trip", same, true)
+    }
+
     ; Actions for the selection: the source of the actions panel by content type
     static SelectionItems() {
         eq := (n, a, e) => TestRunner.Equal("Selection." n, a, e)

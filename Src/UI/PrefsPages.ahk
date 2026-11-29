@@ -503,7 +503,10 @@ class PrefsPages {
             , [["Prefs.Col.Title", "Title", 140], ["Prefs.Col.Type", "Type", 70], ["Prefs.Col.Target", "Target", 150], ["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Status", "Status", 70]]   ; Status takes the rest (about 125 px): "Unknown {date}"
             , (owner, title, item, original) => PrefsPages.EditCommand(owner, title, item), () => CustomCommandProvider.NewCommand()   ; the edit dialog with "Set Hotkey..." (the Hotkeys list being edited)
             , (item, roots) => CustomCommandProvider.CheckTarget(item, roots), "", true
-            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsPages.CommandKeys(item)}, ""
+            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsPages.CommandKeys(item)}
+            , PrefsPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Import / Export (#691)
+                , Skipped: "Cmd.Import.Skipped", Done: "Cmd.Export.Done", FileName: "Custom Commands.csv"
+                , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)})
             , {DeletePrompt: (item) => CustomCommandProvider.DeleteQuestion(item, PrefsPages._WorkingHotkeys())   ; the hotkeys that run it go too
              , AfterDelete: (item) => CustomCommandProvider.RemoveHotkeys(item, PrefsPages._WorkingHotkeys())   ; (the Hotkeys page redraws when shown)
              , Hint: (item) => CustomCommandProvider.PlaceholderStatus(item, PrefsPages._WorkingHotkeys())   ; e.g. "{query} empty"
@@ -644,8 +647,9 @@ class PrefsPages {
             , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Keyword", "Keyword", 90], ["Prefs.Col.Text", "Text", 300]]
             , SnippetProvider.EditorFields(), () => SnippetProvider.NewSnippet(), "", "", true
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsPages.SnippetKeys(item)}
-            , [{Label: I18n.T("Snippet.Import"), Click: (list, *) => PrefsPages._ImportSnippets(list)}   ; More ▾: Import / Export, then Add Examples
-             , {Label: I18n.T("Snippet.Export"), Click: (list, *) => PrefsPages._ExportSnippets(list)}])
+            , PrefsPages._TableMenu({Title: "Snippet.Import.Title", Columns: "Snippet.Import.Columns", None: "Snippet.Import.None"   ; More ▾: Import / Export, then Add Examples
+                , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
+                , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))}))
         PrefsForm.Section("Prefs.Section.Options")
         PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText", , , "Prefs.Group.Search")
         PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand", , , "Prefs.Group.AutoExpand")
@@ -683,19 +687,25 @@ class PrefsPages {
 
     static _Field(item, key) => (item is Map && item.Has(key)) ? Trim(item[key] "") : ""
 
+    ; "Import from a table..." / "Export to CSV..." in the More menu of a list (snippets, custom commands, web searches). kind: the list's own
+    ; texts (Title, Columns, None, Skipped, Done: I18n keys), FileName (suggested when exporting), Import: (rows, items) => {Added, Updated,
+    ; Skipped} merging the rows into the list's items in place, Export: (items) => rows (the first one the header)
+    static _TableMenu(kind) => [{Label: I18n.T("Table.Import"), Click: (list, *) => PrefsPages._ImportTable(list, kind)}
+                              , {Label: I18n.T("Table.Export"), Click: (list, *) => PrefsPages._ExportTable(list, kind)}]
+
     ; Import from a table: paste what was copied from Excel, or read a CSV / TSV file; merged into the list (closing Preferences with Cancel doesn't save it)
-    static _ImportSnippets(list) {
-        owner := PreferencesWindow.Gui, title := I18n.T("Snippet.Import.Title"), state := {Message: ""}
+    static _ImportTable(list, kind) {
+        owner := PreferencesWindow.Gui, title := I18n.T(kind.Title), state := {Message: ""}
         g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
-        g.AddText("xm w560", I18n.T("Snippet.Import.Help"))
+        g.AddText("xm w560", I18n.T("Table.Import.Help"))
         g.SetFont("s8")
-        g.AddText("xm y+4 w560 cGray", I18n.T("Snippet.Import.Columns"))
+        g.AddText("xm y+4 w560 cGray", I18n.T(kind.Columns))
         g.SetFont("s9")
         box := g.AddEdit("xm y+8 w560 r12 +Multi +WantTab")
-        g.AddButton("xm y+12 w100", I18n.T("Snippet.Import.File")).OnEvent("Click", ChooseFile)
-        g.AddButton("x" (14 + 560 - 170) " yp w80 Default", I18n.T("Snippet.Import.Ok")).OnEvent("Click", DoImport)
+        g.AddButton("xm y+12 w100", I18n.T("Table.Import.File")).OnEvent("Click", ChooseFile)
+        g.AddButton("x" (14 + 560 - 170) " yp w80 Default", I18n.T("Table.Import.Ok")).OnEvent("Click", DoImport)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
@@ -711,7 +721,7 @@ class PrefsPages {
 
         ChooseFile(*) {
             g.Opt("+OwnDialogs")
-            selected := FileSelect(1, , title, I18n.T("Snippet.Import.Filter"))
+            selected := FileSelect(1, , title, I18n.T("Table.Import.Filter"))
             if (selected = "")
                 return
             try box.Value := DelimitedText.ReadFile(selected)
@@ -719,30 +729,29 @@ class PrefsPages {
                 MsgBox(e.Message, title, "Icon! Owner" g.Hwnd)
         }
         DoImport(*) {
-            prefix := PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix")
-            result := SnippetProvider.ImportRows(DelimitedText.Parse(box.Value), list.Items, prefix)
+            result := kind.Import.Call(DelimitedText.Parse(box.Value), list.Items)
             if !(result.Added || result.Updated) {
-                MsgBox(I18n.T("Snippet.Import.None"), title, "Icon! Owner" g.Hwnd)
+                MsgBox(I18n.T(kind.None), title, "Icon! Owner" g.Hwnd)
                 return
             }
             PreferencesWindow.MarkDirty(true)
             list.Reload.Call()
-            state.Message := I18n.T("Snippet.Import.Done", result.Added, result.Updated)
-                . (result.Skipped ? "`n" I18n.T("Snippet.Import.Skipped", result.Skipped) : "")
+            state.Message := I18n.T("Table.Import.Done", result.Added, result.Updated)
+                . (result.Skipped ? "`n" I18n.T(kind.Skipped, result.Skipped) : "")
             g.Destroy()
         }
     }
 
     ; Export as CSV (UTF-8 with BOM, so Excel opens it without garbled text): the list in Preferences now, including unsaved changes
-    static _ExportSnippets(list) {
-        owner := PreferencesWindow.Gui, title := I18n.T("Snippet.Export")
+    static _ExportTable(list, kind) {
+        owner := PreferencesWindow.Gui, title := I18n.T("Table.Export")
         owner.Opt("+OwnDialogs")
-        target := FileSelect("S16", "Snippets.csv", title, I18n.T("Snippet.Export.Filter"))
+        target := FileSelect("S16", kind.FileName, title, I18n.T("Table.Export.Filter"))
         if (target = "")
             return
         if !TextTools.Match(target, "i)\.(csv|txt)$")
             target .= ".csv"
-        rows := SnippetProvider.ExportRows(list.Items)
+        rows := kind.Export.Call(list.Items)
         try {
             if FileExist(target)
                 FileDelete(target)
@@ -751,7 +760,7 @@ class PrefsPages {
             MsgBox(e.Message, title, "Icon! Owner" owner.Hwnd)
             return
         }
-        MsgBox(I18n.T("Snippet.Export.Done", rows.Length - 1, target), title, "Iconi Owner" owner.Hwnd)
+        MsgBox(I18n.T(kind.Done, rows.Length - 1, target), title, "Iconi Owner" owner.Hwnd)
     }
 
     ; Clipboard: groups History (kept after quitting, where) / Images / Copy; settings that don't apply are grayed out
@@ -795,7 +804,10 @@ class PrefsPages {
         PrefsForm.List("Features.WebSearch.Engines", 320
             , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
             , WebSearchProvider.EditorFields(), () => WebSearchProvider.NewEngine(), "", "", true
-            , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsPages.EngineKeys(item)})
+            , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsPages.EngineKeys(item)}
+            , PrefsPages._TableMenu({Title: "Web.Import.Title", Columns: "Web.Import.Columns", None: "Web.Import.None"   ; More ▾: Import / Export (#691)
+                , Skipped: "Web.Import.Skipped", Done: "Web.Export.Done", FileName: "Web Searches.csv"
+                , Import: (rows, items) => WebSearchProvider.ImportRows(rows, items), Export: (items) => WebSearchProvider.ExportRows(items)}))
         PrefsForm.Csv("Features.WebSearch.Fallbacks", "Prefs.Fallbacks", "L")
     }
 

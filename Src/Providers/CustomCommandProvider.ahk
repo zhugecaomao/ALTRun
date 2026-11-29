@@ -402,6 +402,77 @@ class CustomCommandProvider {
         return Map("Title", "", "Type", "File", "Target", "", "Arguments", "", "Keyword", "")   ; the Id is given when the edit dialog opens (EditDialog) or when saving (AppSettings.EnsureIds)
     }
 
+    ;---------------------------------------------------------------------------
+    ; Import / export (Preferences → Custom Commands → More, #691): table columns Name | Type | Target | Arguments (optional) | Keyword (optional)
+    ;---------------------------------------------------------------------------
+    ; Pure function: merges rows (the result of DelimitedText.Parse) into commands (in place). A row with the name of a command
+    ; (case-insensitive) updates its type, target, arguments and keyword; its Id stays, so the hotkeys and content types that run it
+    ; keep working. Other rows are appended (they get an Id when saved). A header first row is skipped; rows without a target are skipped.
+    ; Without a name: the target's file / folder name. Type: File / Folder / Command / Url or its name in any interface language;
+    ; blank or unknown: Url for an address (https://, www.), else File. Returns {Added, Updated, Skipped}
+    static ImportRows(rows, commands) {
+        result := {Added: 0, Updated: 0, Skipped: 0}
+        for index, row in rows {
+            if (index = 1 && CustomCommandProvider.IsHeaderRow(row))
+                continue
+            cell := DelimitedText.Cells(row, 5)
+            name := cell[1], target := cell[3]
+            if (target = "") {
+                result.Skipped++
+                continue
+            }
+            kind := CustomCommandProvider.ImportType(cell[2], target)
+            if (name = "") {
+                SplitPath(RTrim(target, "\/"), &fileName, , , &bareName)
+                name := (kind = "Url" || bareName = "") ? SubStr(target, 1, 40) : (kind = "Folder" ? fileName : bareName)
+            }
+            fields := Map("Title", name, "Type", kind, "Target", target, "Arguments", cell[4], "Keyword", cell[5])
+            existing := ""
+            for command in commands
+                if (command is Map && command.Has("Title") && Trim(command["Title"]) = name) {
+                    existing := command
+                    break
+                }
+            if IsObject(existing) {
+                for key, value in fields
+                    existing[key] := value
+                result.Updated++
+            } else {
+                commands.Push(fields)
+                result.Added++
+            }
+        }
+        return result
+    }
+
+    static ImportType(text, target) {
+        static Names := Map("file", "File", "program", "File", "file / program", "File", "文件 / 程序", "File", "檔案 / 程式", "File", "ファイル / プログラム", "File"
+            , "文件", "File", "程序", "File", "檔案", "File", "程式", "File", "ファイル", "File", "プログラム", "File"
+            , "folder", "Folder", "文件夹", "Folder", "資料夾", "Folder", "フォルダー", "Folder"
+            , "command", "Command", "command line", "Command", "命令行", "Command", "指令列", "Command", "コマンドライン", "Command"
+            , "url", "Url", "link", "Url", "web address / link", "Url", "网址 / 链接", "Url", "網址 / 連結", "Url", "web アドレス / リンク", "Url"
+            , "网址", "Url", "網址", "Url", "链接", "Url", "連結", "Url", "リンク", "Url")
+        key := StrLower(Trim(text))
+        if Names.Has(key)
+            return Names[key]
+        return TextTools.Match(target, "i)^([a-z][a-z0-9+.-]*://|www\.)") ? "Url" : "File"
+    }
+
+    ; The exported table: the header (column names in the current interface language), then the commands; Type as saved
+    ; (File / Folder / Command / Url), so the file imports the same in any language
+    static ExportRows(commands) {
+        rows := [[I18n.T("Prefs.Col.Title"), I18n.T("Prefs.Col.Type"), I18n.T("Prefs.Col.Target"), I18n.T("Prefs.Col.Arguments"), I18n.T("Prefs.Col.Keyword")]]
+        field := (command, key, fallback := "") => command.Has(key) ? command[key] : fallback
+        for command in commands
+            if (command is Map)
+                rows.Push([field(command, "Title"), field(command, "Type", "File"), field(command, "Target"), field(command, "Arguments"), field(command, "Keyword")])
+        return rows
+    }
+
+    ; a first column "Name" and a third column "Target" (in any interface language) make it a header
+    static IsHeaderRow(row) => DelimitedText.IsHeader(row, Map(1, "|name|title|名称|名稱|名前|标题|標題|" StrLower(I18n.T("Prefs.Col.Title")) "|"
+        , 3, "|target|path|目标|目標|対象|路径|路徑|パス|" StrLower(I18n.T("Prefs.Col.Target")) "|"))
+
     ; command: an entry of AppSettings.CustomCommands (changed in place), or "" for a new one (prefill = the prefilled fields).
     ; Hotkeys set in the dialog are saved with it; when they changed, ALTRun restarts so they work (only the command changed: no restart)
     static Edit(command := "", prefill := "") {

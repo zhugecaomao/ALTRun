@@ -26,6 +26,24 @@ Add the files, folders, programs or web addresses you use often to ALTRun and op
 
 Existing commands: find one and press `F3` to edit it or `Ctrl+Del` to delete it, or double-click it in Preferences. Its actions panel (`→`) also has **Set Hotkey...**, or **Change Hotkey Ctrl+Alt+N...** for each hotkey it has: the [hotkey window](Hotkeys) for this command; on OK ALTRun saves it and restarts if the hotkey changed, so it works at once (a second hotkey: **Set Hotkey...** in the edit window). With many commands, type a word from the name, path or keyword into the **Filter** box at the bottom right of the list to show only matching commands (the snippet, web search and custom hotkey lists have one too).
 
+## Importing and exporting
+Preferences → Custom Commands → "More ▾" (to move many commands in at once, e.g. from a spreadsheet, or to share them):
+- **Import from a table**: paste cells copied from Excel, or click "Open File" to read a CSV / TSV file (UTF-8, or the system's default encoding). Columns: Name | Type | Target | Arguments (optional) | Keyword (optional). A header row is skipped
+- **Type**: `File`, `Folder`, `Command` or `Url` (also the names shown in Preferences, in any interface language, e.g. "Folder" / "文件夹"). Blank or unknown: `Url` when the target is a web address (`https://...`, `www....`), otherwise `File`
+- Rows without a target are skipped; a missing name is taken from the target (the file name without its extension, the folder name, or the address)
+- A row whose name matches an existing command (ignoring case) updates its type, target, arguments and keyword; the command keeps its hotkeys and content types. Other rows are added
+- Imported commands are saved when you click OK or Apply in Preferences; Cancel discards them
+- **Export to CSV**: the list as it is in Preferences now (including changes not saved yet), with a header row, UTF-8 with BOM, so Excel opens it directly; edit it there and import it again. The type is written as `File` / `Folder` / `Command` / `Url`, so the file imports the same in any interface language. Hotkeys and content types aren't in the table (they stay with the commands in `ALTRun.json`)
+
+| Name | Type | Target | Arguments | Keyword |
+|---|---|---|---|---|
+| Notepad | File | notepad.exe | | np |
+| Projects | Folder | D:\Projects | | proj |
+| Ping | Command | cmd.exe | /k ping {query} | ping |
+| Jira | Url | https://jira.example.com/browse/{query} | | jira |
+
+Scripts (`.ahk`, `.ps1`...) don't need importing: copy them into the scripts folder (Preferences → Scripts → Open Scripts Folder) and they show up, see [Scripts](Scripts). To back up everything, copy `ALTRun.json` ([Data files](Data-Files)).
+
 ## Checking paths
 When a folder is renamed or a file is moved, the commands pointing to it stop working. Preferences → Custom Commands → **More ▾ → Check Paths** checks whether every command's target still exists, shows the result in the "Status" column and selects the first command with a problem; double-click it to fix the path:
 

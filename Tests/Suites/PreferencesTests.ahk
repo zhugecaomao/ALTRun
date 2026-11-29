@@ -939,7 +939,7 @@ class PreferencesTests {
                         TestRunner.Equal("PreferencesFit." lang " " page.Key " default marked once (" ControlGetItems(ctrl)[1] ")", marked, 1)
                         TestRunner.True("PreferencesFit." lang " " page.Key " drop-down fits (" ControlGetItems(ctrl)[1] ", " w " < " PrefsForm.ChoiceWidth(ctrl) ")", w >= PrefsForm.ChoiceWidth(ctrl))
                     }
-                listButtons := Map("Prefs.Page.Hotkeys", "Prefs.AddExamples", "Prefs.Page.WebSearch", "Prefs.AddBuiltins"   ; the list's extra button ends before its filter box
+                listButtons := Map("Prefs.Page.Hotkeys", "Prefs.AddExamples", "Prefs.Page.WebSearch", "Prefs.More"   ; the list's extra button ends before its filter box
                     , "Prefs.Page.Commands", "Prefs.More", "Prefs.Page.Snippets", "Prefs.More")
                 if listButtons.Has(page.Key) {
                     buttonRight := "", filterX := "", deleteRight := "", buttonLeft := "", buttonW := "", buttonStyle := 0

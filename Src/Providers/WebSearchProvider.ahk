@@ -374,6 +374,75 @@ class WebSearchProvider {
         return Map("Id", "", "Keyword", "", "Title", "", "Url", "https://", "Icon", "")
     }
 
+    ;---------------------------------------------------------------------------
+    ; Import / export (Preferences → Web Search → More, #691): table columns Name | Keyword | URL | Id (optional) | Icon (optional)
+    ;---------------------------------------------------------------------------
+    ; Pure function: merges rows (the result of DelimitedText.Parse) into engines (in place). A row with the name of an engine
+    ; (case-insensitive) updates its keyword, URL and, when given, Id and icon; other rows are appended. A header first row is skipped;
+    ; rows without a keyword or URL are skipped. Without a name: the keyword. Several addresses go in one cell, one per line, as in the
+    ; edit dialog. A new engine without an Id gets one from its keyword (letters, digits, - and _; "web" if none), made unique.
+    ; Returns {Added, Updated, Skipped}
+    static ImportRows(rows, engines) {
+        result := {Added: 0, Updated: 0, Skipped: 0}
+        for index, row in rows {
+            if (index = 1 && WebSearchProvider.IsHeaderRow(row))
+                continue
+            cell := DelimitedText.Cells(row, 5)
+            keyword := cell[2], address := cell[3]
+            if (keyword = "" || address = "") {
+                result.Skipped++
+                continue
+            }
+            name := (cell[1] != "") ? cell[1] : keyword, id := cell[4], icon := cell[5]
+            existing := ""
+            for engine in engines
+                if (engine is Map && engine.Has("Title") && Trim(engine["Title"]) = name) {
+                    existing := engine
+                    break
+                }
+            if IsObject(existing) {
+                existing["Keyword"] := keyword, existing["Url"] := address
+                if (id != "")
+                    existing["Id"] := id
+                if (icon != "")
+                    existing["Icon"] := icon
+                result.Updated++
+            } else {
+                engines.Push(Map("Id", (id != "") ? id : WebSearchProvider.NewId(keyword, engines), "Keyword", keyword, "Title", name, "Url", address, "Icon", icon))
+                result.Added++
+            }
+        }
+        return result
+    }
+
+    ; An Id for a new engine (Fallbacks and the built-in icons refer to engines by it): its keyword in lower case, without other
+    ; characters; a number is added when another engine has it
+    static NewId(keyword, engines) {
+        base := StrLower(TextTools.Replace(StrSplit(keyword, ",")[1], "[^\w-]")), base := (base = "") ? "web" : base
+        used := Map()
+        for engine in engines
+            if (engine is Map && engine.Has("Id"))
+                used[StrLower(engine["Id"])] := true
+        id := base, n := 1
+        while used.Has(id)
+            id := base (++n)
+        return id
+    }
+
+    ; The exported table: the header (column names in the current interface language), then the engines
+    static ExportRows(engines) {
+        rows := [[I18n.T("Prefs.Col.Title"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Url"), I18n.T("Prefs.Col.Id"), I18n.T("Prefs.Col.Icon")]]
+        field := (engine, key) => engine.Has(key) ? engine[key] : ""
+        for engine in engines
+            if (engine is Map)
+                rows.Push([field(engine, "Title"), field(engine, "Keyword"), field(engine, "Url"), field(engine, "Id"), field(engine, "Icon")])
+        return rows
+    }
+
+    ; a first column "Name" and a third column "URL" (in any interface language) make it a header
+    static IsHeaderRow(row) => DelimitedText.IsHeader(row, Map(1, "|name|title|名称|名稱|名前|标题|標題|" StrLower(I18n.T("Prefs.Col.Title")) "|"
+        , 3, "|url|address|网址|網址|アドレス|" StrLower(I18n.T("Prefs.Col.Url")) "|"))
+
     ; F3 / right-click "Edit" in the results: edit that search engine
     static EditItem(item) {
         engine := item.Source

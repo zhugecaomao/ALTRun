@@ -8,6 +8,8 @@
 ;   rows := DelimitedText.Parse(text)           [["Name", "Keyword"], ["Email", "em"]...], blank lines skipped
 ;   csv  := DelimitedText.ToCsv(rows)           comma-separated, quoted where needed, `r`n between rows
 ;   text := DelimitedText.ReadFile(path)        UTF-8 (with or without BOM); otherwise the system code page (e.g. GBK)
+;   DelimitedText.IsHeader(row, Map(1, "|name|title|", 3, "|text|"))   whether a row is a header: each given column holds one of its words
+;   cells := DelimitedText.Cells(row, 5)       the first 5 cells, trimmed ("" for the missing ones)
 ;===============================================================================
 
 class DelimitedText {
@@ -86,6 +88,21 @@ class DelimitedText {
     static ReadFile(path) {
         text := FileRead(path, "UTF-8")
         return InStr(text, Chr(0xFFFD)) ? FileRead(path, "CP0") : text   ; bytes that don't decode: not UTF-8
+    }
+
+    ; words: column index -> "|word|word|" (lower case); a header has one of them in each of those columns, compared without case and spaces
+    static IsHeader(row, words) {
+        for index, list in words
+            if (row.Length < index || !InStr(list, "|" StrLower(Trim(row[index])) "|"))
+                return false
+        return words.Count > 0
+    }
+
+    static Cells(row, count) {
+        cells := []
+        Loop count
+            cells.Push(row.Length >= A_Index ? Trim(row[A_Index], " `t`r`n") : "")
+        return cells
     }
 
     static _AddRow(rows, row) {

@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.26.12]
+
+测试版。
+
+Test build.
+
+### 新增
+- 自定义命令和网页搜索可以批量导入 / 导出, 和文字片段一样: 偏好设置里那一页的 "更多 ▾" → "从表格导入..." (粘贴 Excel 的单元格, 或读取 CSV / TSV 文件) / "导出为 CSV...". 名称相同的会更新, 其它的加在后面; 自定义命令的列是 名称 | 类型 | 目标 | 参数 | 关键字, 已有命令的热键和内容类型保留; 网页搜索的列是 名称 | 关键字 | 网址 | Id | 图标, 新的引擎没有 Id 时按关键字生成. 网页搜索页的 "添加内置项" 移到了 "更多 ▾" 里 (#691)
+
 ## [2026.11.26.11]
 
 测试版。
@@ -1806,7 +1815,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.12...HEAD
+[2026.11.26.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.11...2026.11.26.12
 [2026.11.26.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.10...2026.11.26.11
 [2026.11.26.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.9...2026.11.26.10
 [2026.11.26.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.26.8...2026.11.26.9
