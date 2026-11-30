@@ -1124,6 +1124,7 @@
   "Table.Import.Done": "{1} 件を追加、{2} 件を更新しました。\n\n環境設定で [OK] または [適用] を押すと保存されます。",
   "Snippet.Import.Skipped": "本文のない {1} 行を読み飛ばしました。",
   "Table.Export.Filter": "CSV (*.csv)",
+  "Table.Export.Exists": "{1} は既に存在します。上書きしますか?",
   "Snippet.Export.Done": "{1} 件のスニペットを書き出しました:\n{2}",
   "Cmd.Import.Title": "カスタムコマンドの取り込み",
   "Cmd.Import.Columns": "列の順序: 名前 | 種類 (File、Folder、Command、Url; 省略可) | 対象 | 引数 (省略可) | キーワード (省略可)。見出し行は読み飛ばし、同じ名前のコマンドは更新します。",

@@ -1223,6 +1223,27 @@ class PreferencesTests {
         }
     }
 
+    ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
+    static ExportCsv() {
+        eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
+        target := A_Temp "\ALTRunExportTest.csv"
+        try FileDelete(target)
+        FileAppend("an older export, longer than the new one`r`n" Format("{:200}", ""), target, "UTF-8")
+        rows := [["Name", "Keyword"], ["测试 report", "a,b"]]
+        try {
+            PrefsPages.WriteCsv(target, rows)
+            raw := FileRead(target, "RAW")
+            eq("BOM", NumGet(raw, 0, "UChar") "," NumGet(raw, 1, "UChar") "," NumGet(raw, 2, "UChar"), "239,187,191")
+            eq("content replaced", FileRead(target, "UTF-8"), DelimitedText.ToCsv(rows))
+            left := 0
+            Loop Files, target ".*.tmp"
+                left++
+            eq("no temporary file left", left, 0)
+        } finally {
+            try FileDelete(target)
+        }
+    }
+
     ; The first control of a page with this type and text ("" if none)
     static _Find(controls, type, text) {
         for ctrl in controls

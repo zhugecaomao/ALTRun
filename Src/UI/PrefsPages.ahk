@@ -796,19 +796,23 @@ class PrefsPages {
         target := FileSelect("S16", kind.FileName, title, I18n.T("Table.Export.Filter"))
         if (target = "")
             return
-        if !TextTools.Match(target, "i)\.(csv|txt)$")
-            target .= ".csv"
+        if !TextTools.Match(target, "i)\.(csv|txt)$") {
+            target .= ".csv"                                                ; the dialog asked about replacing the name without it, not this one
+            if (FileExist(target) && MsgBox(I18n.T("Table.Export.Exists", target), title, "YesNo Icon? Default2 Owner" owner.Hwnd) != "Yes")
+                return
+        }
         rows := kind.Export.Call(list.Items)
-        try {
-            if FileExist(target)
-                FileDelete(target)
-            FileAppend(DelimitedText.ToCsv(rows), target, "UTF-8")
-        } catch as e {
+        try PrefsPages.WriteCsv(target, rows)
+        catch as e {
             MsgBox(e.Message, title, "Icon! Owner" owner.Hwnd)
             return
         }
         MsgBox(I18n.T(kind.Done, rows.Length - 1, target), title, "Iconi Owner" owner.Hwnd)
     }
+
+    ; rows -> a CSV file, UTF-8 with a BOM (Excel reads it without garbled text); written whole before an old file is replaced (SafeFile),
+    ; so a write that fails halfway leaves the old one as it was
+    static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
 
     ; Clipboard: groups History (kept after quitting, where) / Images / Copy; settings that don't apply are grayed out.
     ; With clipboard history off (Features page) none of them applies, the hotkey isn't even registered (#751): all are grayed out and the
