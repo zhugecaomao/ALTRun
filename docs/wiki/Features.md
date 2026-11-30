@@ -162,7 +162,7 @@ For structural engineers: rebar and mesh areas, bars required, SPF2M post-tensio
 ## Appearance and settings
 
 ### Themes and languages
-22 built-in themes in three densities, optionally following the Windows light / dark mode, plus themes of your own; the interface is in English, Simplified Chinese, Traditional Chinese or Japanese. [More](Themes)
+22 built-in themes in three densities, optionally following the Windows light / dark mode, plus themes of your own (make one with the [online theme builder](https://zhugecaomao.github.io/ALTRun/theme.html)); the interface is in English, Simplified Chinese, Traditional Chinese or Japanese. [More](Themes)
 
 ![Themes and languages](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance.png)
 

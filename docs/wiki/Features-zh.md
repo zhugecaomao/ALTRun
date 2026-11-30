@@ -162,7 +162,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ## 外观和设置
 
 ### 主题和语言
-22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式, 也可以自己做; 简体中文、繁體中文、English、日本語界面。[详情](Themes-zh)
+22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式, 也可以自己做 (用[在线主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html)); 简体中文、繁體中文、English、日本語界面。[详情](Themes-zh)
 
 ![主题和语言](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance.png)
 
