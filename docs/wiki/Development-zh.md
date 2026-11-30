@@ -78,7 +78,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 2. 文字被解析成 `SearchQuery` (关键字、前缀、剩余文字)
 3. 每个启用的 Provider 的 `Search(query)` 返回 `ResultItem` 数组
 4. `ProviderRegistry` 合并结果, 加上 `Knowledge` 的学习加分, 按分数排序, 同一个 `Uid` 只保留一条; 有 `Exclusive` 结果时只显示这些; 一条都没有时显示 Provider 的兜底项 (`Fallbacks(query)`, 网页搜索)
-5. `SearchWindow` 用 NM_CUSTOMDRAW 自己画每一行
+5. `SearchWindow` 用 NM_CUSTOMDRAW 自己画每一行; ListView 自己不保留选中 (去掉 `LVS_SHOWSELALWAYS`, 每次鼠标操作后清掉): 选中的是 `Session.Selected`, 否则某一行没走自绘时, 列表自己的选中会显示成一条浅灰色空白条 (#744)
 6. 执行时 `ActionCatalog` 按 `Kind` 决定怎么打开 (操作面板、F3、Ctrl+Del 经过 `ResultActions`), `Knowledge.Record()` 记住这次选择
 
 ## 核心模块与运行生命周期

@@ -104,8 +104,10 @@ class SearchWindow {
         listTop := pad + SearchWindow.InputHeight + pad // 2
         separator := g.AddText("x0 y" listTop " w" w " h1 Hidden Background" ThemeManager.Get("Separator"))
 
-        ; 0x2000 = LVS_NOSCROLL; LV0x10000 = double buffering, against flicker
-        list := g.AddListView("x0 y" (listTop + 1) " w" w " h0 Hidden -Hdr -Multi -E0x200 -TabStop +0x2000 +LV0x10000 Background" background, ["Result"])
+        ; 0x2000 = LVS_NOSCROLL; LV0x10000 = double buffering, against flicker. -0x8 = no LVS_SHOWSELALWAYS (on by default in AutoHotkey): the rows are drawn
+        ; by ResultRows and the selection is Session.Selected, so the list's own selection is never wanted. With it, a row once clicked stayed selected in the
+        ; ListView, and whenever that row was painted without the custom-draw callback it came out as a light gray bar without text (#744)
+        list := g.AddListView("x0 y" (listTop + 1) " w" w " h0 Hidden -Hdr -Multi -E0x200 -TabStop -0x8 +0x2000 +LV0x10000 Background" background, ["Result"])
         list.ModifyCol(1, w)
         rowImageList := DllCall("comctl32\ImageList_Create", "Int", 1, "Int", SearchWindow.RowHeight, "UInt", 0x21, "Int", 1, "Int", 1, "Ptr")
         list.SetImageList(rowImageList, 1)                                  ; an empty small image list only to set the row height
@@ -1062,6 +1064,7 @@ class SearchWindow {
     }
 
     static _OnRowContextMenu(row, x, y) {
+        SearchWindow.ForgetListSelection()
         if (row < 1 || SearchWindow.Session.Offset + row > SearchWindow.Session.Results.Length)
             return
         if (SearchWindow.Session.Mode = "results") {
@@ -1275,7 +1278,15 @@ class SearchWindow {
 
     ; A click selects the row; with Window.SingleClick (#668, off by default) it also runs it, as Enter does. Not the release at the
     ; end of dragging a result out (_dragTick): that isn't a click
+    ; The ListView selects (and focuses) the row under the mouse by itself; ALTRun keeps its own selection (Session.Selected),
+    ; so the list's is cleared after each mouse action, or the row stays selected in the list (see the -0x8 in Create, #744)
+    static ForgetListSelection() {
+        if IsObject(SearchWindow.List)
+            SearchWindow.List.Modify(0, "-Select -Focus")
+    }
+
     static _OnRowClick(row) {
+        SearchWindow.ForgetListSelection()
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Repaint()
@@ -1301,6 +1312,7 @@ class SearchWindow {
     ; custom draw runs in AHK threads) while the drag waits for the drop
     static _OnBeginDrag(lParam) {
         SearchWindow._dragTick := A_TickCount
+        SearchWindow.ForgetListSelection()
         row := NumGet(lParam, 3 * A_PtrSize, "Int") + 1                      ; NMLISTVIEW.iItem (0-based) after NMHDR
         index := SearchWindow.Session.Offset + row
         if (row < 1 || index > SearchWindow.Session.Results.Length || SearchWindow.Session.Mode != "results")
@@ -1332,6 +1344,7 @@ class SearchWindow {
     }
 
     static _OnRowDoubleClick(row) {
+        SearchWindow.ForgetListSelection()
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Execute()

@@ -996,23 +996,30 @@ class SearchWindowTests {
         }
     }
 
-    ; A click on a result selects it; with Window.SingleClick (#668) it runs it as Enter does, but not the release after a drag
+    ; A click on a result selects it; with Window.SingleClick (#668) it runs it as Enter does, but not the release after a drag.
+    ; The ListView's own selection of the clicked row is cleared (#744: a row painted without ALTRun's drawing showed it as a light gray bar)
     static SingleClick() {
         eq := (n, a, e) => TestRunner.Equal("SingleClick." n, a, e)
-        saved := {Input: SearchWindow.Input, Gui: SearchWindow.Gui, Results: SearchWindow.Session.Results, Selected: SearchWindow.Session.Selected
+        saved := {Input: SearchWindow.Input, List: SearchWindow.List, Gui: SearchWindow.Gui, Results: SearchWindow.Session.Results, Selected: SearchWindow.Session.Selected
             , Offset: SearchWindow.Session.Offset, Mode: SearchWindow.Session.Mode, Option: AppSettings.Window["SingleClick"], Drag: SearchWindow._dragTick}
         savedExecute := SearchWindow.GetOwnPropDesc("_Execute"), savedRepaint := SearchWindow.GetOwnPropDesc("_Repaint")
         ran := {Count: 0}
         SearchWindow.DefineProp("_Execute", {Call: (*) => ran.Count++}), SearchWindow.DefineProp("_Repaint", {Call: (*) => 0})
         g := Gui()
-        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200")
+        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200"), SearchWindow.List := g.AddListView("w200 r3", ["Title"])
+        listState := (row) => SendMessage(0x102C, row - 1, 0x3, SearchWindow.List.Hwnd)   ; LVM_GETITEMSTATE: LVIS_FOCUSED | LVIS_SELECTED
         try {
+            Loop 3
+                SearchWindow.List.Add("", "")
             SearchWindow.Session.Mode := "results", SearchWindow.Session.Offset := 0
             SearchWindow.Session.Results := [ResultItem("Notepad"), ResultItem("Notes"), ResultItem("Notion")], SearchWindow.Session.Selected := 1
             eq("off by default", AppSettings.Defaults()["Window"]["SingleClick"], 0)
             AppSettings.Window["SingleClick"] := 0
+            SearchWindow.List.Modify(2, "Select Focus")                     ; as the ListView does by itself under the mouse
+            eq("the list selected the row itself", listState(2), 3)
             SearchWindow._OnRowClick(2)
             eq("off: selects only", SearchWindow.Session.Selected "|" ran.Count, "2|0")
+            eq("the list's own selection is cleared", listState(2), 0)
             AppSettings.Window["SingleClick"] := 1
             SearchWindow._OnRowClick(3)
             eq("on: selects and runs", SearchWindow.Session.Selected "|" ran.Count, "3|1")
@@ -1024,7 +1031,7 @@ class SearchWindowTests {
         } finally {
             AppSettings.Window["SingleClick"] := saved.Option, SearchWindow._dragTick := saved.Drag
             SearchWindow.DefineProp("_Execute", savedExecute), SearchWindow.DefineProp("_Repaint", savedRepaint)
-            SearchWindow.Input := saved.Input, SearchWindow.Gui := saved.Gui, SearchWindow.Session.Results := saved.Results
+            SearchWindow.Input := saved.Input, SearchWindow.List := saved.List, SearchWindow.Gui := saved.Gui, SearchWindow.Session.Results := saved.Results
             SearchWindow.Session.Selected := saved.Selected, SearchWindow.Session.Offset := saved.Offset, SearchWindow.Session.Mode := saved.Mode
             g.Destroy()
         }

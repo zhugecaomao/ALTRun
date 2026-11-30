@@ -5,8 +5,17 @@
 
 ## [未发布]
 
+## [2026.11.30.6]
+
+测试版。
+
+Test build.
+
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **Translate** 脚本 (`fy`) 不用 key 也能翻译: 没有 DeepL key 时用免费的 MyMemory (每个网络每天有额度, 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高), DeepL 本月额度用完时也自动改用它; 想用 DeepL, 输入 `fy` 选 "设置 DeepL API key" 按回车, 粘贴 key 即可 (先向 DeepL 检查, 再存进用户环境变量, ALTRun 不保存), 不用再自己设环境变量。有假名的文字按日文处理, 不再当成中文。不用 key 的想法来自 sfcboy 投稿的 #585, 谢谢
+
+### 修复
+- 搜索窗口: 用鼠标点过某一行结果 (例如第一行的 "发现新版本" 提示) 后, 这一行偶尔变成一条没有文字的浅灰色空白条 (深色主题下很显眼)。结果列表不再保留自己的选中状态 (#744)
 
 ## [2026.11.30.5]
 
@@ -1833,7 +1842,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...HEAD
+[2026.11.30.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...2026.11.30.6
 [2026.11.30.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...2026.11.30.5
 [2026.11.30.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...2026.11.30.4
 [2026.11.30.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...2026.11.30.3
