@@ -1683,7 +1683,7 @@ class ProviderTests {
             ids[command["Id"]] := true
         missing := ""
         for old, id in SystemProvider.Aliases {
-            if (id != "Show" && !ids.Has(id))                               ; Show: only for hotkeys, handled in RunCommand
+            if (id != "Show" && !ids.Has(id) && !SystemProvider.MovedToScript.Has(id))   ; Show: only for hotkeys, handled in RunCommand; moved: run by a script
                 missing .= old " -> " id "|"
             if ids.Has(old)
                 missing .= old " is still a command|"
@@ -3595,11 +3595,57 @@ class ProviderTests {
         EnvSet("LOCALAPPDATA", savedLocal)
         try DirDelete(root, true)
         BookmarkProvider.Items := savedItems, BookmarkProvider._checked := savedChecked, BookmarkProvider._stamp := savedStamp
-        ids := ""
+    }
+
+    ; T22: the media and volume commands moved to the script library (docs\scripts\Media Keys.ahk). Not listed any more; a hotkey
+    ; with one of their Ids (or an old name) runs the script's item when the script is there, and otherwise says where it went
+    static SystemMovedToScript() {
+        eq := (n, a, e) => TestRunner.Equal("SystemMovedToScript." n, a, e)
+        ids := "|"
         for command in SystemProvider.Commands()
             ids .= command["Id"] "|"
-        ok("media commands", InStr(ids, "MediaPlayPause|MediaNext|MediaPrev|MediaStop|"))
+        for id in SystemProvider.MovedToScript
+            eq("not listed: " id, InStr(ids, "|" id "|"), 0)
+        eq("moved Id, old name, other", SystemProvider.MovedId("VolumeUp") "|" SystemProvider.MovedId("IncreaseVolume") "|" SystemProvider.MovedId("Lock"), "VolumeUp|VolumeUp|")
+        ; the library script lists exactly the items the moved Ids run (a real run of it, as ALTRun does on its keyword)
+        library := A_ScriptDir "\..\docs\scripts\" SystemProvider.MediaScript
+        out := A_Temp "\ALTRunMediaKeys.json"
+        try FileDelete(out)
+        RunWait(A_ComSpec ' /c ""' A_AhkPath '" /ErrorStdOut "' library '" > "' out '""', , "Hide")
+        args := ""
+        for item in ScriptFilter.Parse(FileExist(out) ? FileRead(out, "UTF-8") : "")
+            args .= item.Arg "|"
+        try FileDelete(out)
+        expected := ""
+        for , arg in SystemProvider.MovedToScript
+            expected .= arg "|"
+        eq("the script's items", ProviderTests._SortedBars(args), ProviderTests._SortedBars(expected))
+        root := A_Temp "\ALTRunMovedToScript"
+        try DirDelete(root, true)
+        DirCreate(root)
+        saved := [ScriptProvider.Folder, ScriptProvider.Scripts, ScriptProvider.NotifyFn, ScriptFilter.StartFn]
+        notices := [], starts := []
+        ScriptProvider.NotifyFn := (text, ms) => notices.Push(text)
+        ScriptFilter.StartFn := (line, done, options) => (starts.Push({Line: line, Options: options}), {Id: starts.Length})
+        try {
+            ScriptProvider.Folder := root, ScriptProvider.Load()
+            SystemProvider.RunCommand("MediaNext")
+            eq("without the script: says where it went", notices.Length "|" starts.Length "|" (notices.Length ? notices[1] : ""), "1|0|" I18n.T("Sys.MovedToScript", "MediaNext", "Media Keys"))
+            eq("hotkey list without the script", HotkeyEditor.ActionName("Mute") "|" HotkeyEditor.ActionDetail("Mute").Missing, I18n.T("HotkeyEditor.Moved", "Mute", "Media Keys") "|1")
+            FileCopy(library, root "\" SystemProvider.MediaScript)
+            ScriptProvider._checked := 0
+            SystemProvider.RunCommand("IncreaseVolume")                    ; an old name too
+            eq("with the script: runs its item", starts.Length "|" (starts.Length ? InStr(starts[1].Line, SystemProvider.MediaScript '" "up"') > 0 : "")
+                . "|" (starts.Length ? starts[1].Options.Env["ALTRUN_ACTION"] : ""), "1|1|run")
+            eq("hotkey list with the script", HotkeyEditor.ActionDetail("MediaStop").Missing "|" HotkeyEditor.ActionDetail("MediaStop").Text, "0|" I18n.T("HotkeyEditor.Detail.Moved", "Media Keys"))
+        } finally {
+            ScriptProvider.Folder := saved[1], ScriptProvider.Scripts := saved[2], ScriptProvider.NotifyFn := saved[3], ScriptFilter.StartFn := saved[4]
+            ScriptProvider._checked := 0
+            try DirDelete(root, true)
+        }
     }
+
+    static _SortedBars(text) => Sort(Trim(text, "|"), "D|")
 
     ; Other browsers (#492): Features.Bookmarks.BrowserFolders adds the profiles of portable browsers to bookmarks and history,
     ; a User Data folder (profiles inside) or one profile folder, relative to the program folder or with variables; each file once

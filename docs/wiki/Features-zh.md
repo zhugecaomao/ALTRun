@@ -53,7 +53,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ![计算器](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-calculator.png)
 
 ### 系统命令和终端
-锁屏、睡眠、关机、清空回收站、音量和媒体控制、Windows 工具和 40 多个设置页面; 文字转换; `>ipconfig /all` 在终端里运行命令。[详情](System-Commands-zh)
+锁屏、睡眠、关机、清空回收站、Windows 工具和 40 多个设置页面; 文字转换; `>ipconfig /all` 在终端里运行命令。[详情](System-Commands-zh)
 
 ![系统命令和终端](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/system.png)
 

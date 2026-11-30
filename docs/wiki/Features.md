@@ -53,7 +53,7 @@ Type an expression: `12*(3+4)`, `10 km in mi`, `255 in hex`, `today + 30 days`, 
 ![Calculator](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-calculator.png)
 
 ### System commands and terminal
-Lock, sleep, shut down, empty the Recycle Bin, volume and media control, Windows tools and 40+ Settings pages; text conversions; `>ipconfig /all` runs a command in a terminal. [More](System-Commands)
+Lock, sleep, shut down, empty the Recycle Bin, Windows tools and 40+ Settings pages; text conversions; `>ipconfig /all` runs a command in a terminal. [More](System-Commands)
 
 ![System commands and terminal](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/system.png)
 

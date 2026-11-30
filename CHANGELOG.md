@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.11.30.5]
+
+测试版。
+
+Test build.
+
+### 新增
+- 脚本库新增 **Media Keys** 脚本 (`media`): 输入 `media` 列出播放 / 暂停、下一首、上一首、停止、静音 / 取消静音、音量加 / 减 (每次 10) 七项, 选中按 `Enter` 执行; 音量的三项显示当前音量, 执行后提示新的音量
+
+### 移除
+- 系统命令里的媒体和音量命令 (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`): 很少用到, 也不属于搜索和启动, 移到上面的 Media Keys 脚本。为这些命令设的自定义热键, 把脚本放进脚本文件夹后照常可用 (运行脚本里同样的操作); 没有脚本时提示命令去了哪里, 偏好设置 → 热键里显示为红色。置顶和最近使用里的这几项不再列出
+
 ## [2026.11.30.4]
 
 测试版。
@@ -1818,7 +1830,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...HEAD
+[2026.11.30.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...2026.11.30.5
 [2026.11.30.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...2026.11.30.4
 [2026.11.30.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...2026.11.30.3
 [2026.11.30.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...2026.11.30.2
