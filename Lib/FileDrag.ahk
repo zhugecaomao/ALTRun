@@ -38,12 +38,12 @@ class FileDrag {
             ComCall(3, items, "Ptr", 0, "Ptr", BHID_DataObject, "Ptr", IID_IDataObject, "Ptr*", &dataObject)   ; IShellItemArray::BindToHandler
             effect := 0
             ; Tests\Integration\FileDragCheck.ahk waits for this line: Esc before the drag loop isn't the drag's. The times and the left button's
-            ; physical state are for a drop that was never seen (once on Windows CI, 2026-11-30: the loop went on for 10 s after the release)
-            Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton", "P") ? "down" : "up"))
+            ; state are for a drop that was never seen (once on Windows CI, 2026-11-30: the loop went on for 10 s after the release)
+            Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             loopStart := A_TickCount
             hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
             Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect ", after " (A_TickCount - loopStart)
-                . " ms, left button " (GetKeyState("LButton", "P") ? "down" : "up"))
+                . " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             return (hr = FileDrag.DRAGDROP_S_DROP) ? effect : 0
         } catch as e {
             Logger.Warn("FileDrag: " e.Message)
