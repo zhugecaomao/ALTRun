@@ -26,7 +26,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.11.30.9"
+    static Version := "2026.11.30.10"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -557,11 +557,13 @@ class App {
         HotIf()
     }
 
-    ; Reinstalls the keyboard hook after waking from sleep, unlocking or plugging in / unplugging a monitor (the same effect as reloading). With the PC on for days,
+    ; Reinstalls the keyboard hook after waking from sleep, unlocking, plugging in / unplugging a monitor or a background task that ran a second
+    ; or more (Logger.OnStall) (the same effect as reloading). With the PC on for days,
     ; the key states the hook remembers can drift from reality (keys released while locked never reach it), and Windows may silently remove a slow hook;
     ; after that hotkeys, hotstrings (snippet expansion), double-tap Ctrl and CapsLock fail or misbehave (e.g. Ctrl+D replacing a file name with "d")
     static WakeDelay := 1500, _wakeTimer := "", _wakeReason := ""
     static _WatchWake() {
+        Logger.OnStall := (label, ms) => (label != "reinstall hooks") ? App._AfterWake(label " took " Round(ms) " ms") : ""   ; a background task kept the thread busy
         OnMessage(0x218, (wParam, *) => (wParam = 7 || wParam = 0x12) ? App._AfterWake("resume") : "")   ; WM_POWERBROADCAST: PBT_APMRESUMESUSPEND / AUTOMATIC
         OnMessage(0x2B1, (wParam, *) => (wParam = 8) ? App._AfterWake("unlock") : "")                  ; WM_WTSSESSION_CHANGE: WTS_SESSION_UNLOCK
         OnMessage(0x7E, (*) => App._AfterWake("display change"))                                        ; WM_DISPLAYCHANGE

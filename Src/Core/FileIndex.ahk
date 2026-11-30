@@ -171,7 +171,7 @@ class FileIndex {
         FileIndex._stack := []
         for folder in options["ScopeFolders"] {
             resolved := RTrim(Path.Resolve(folder), "\")
-            if (resolved != "" && DirExist(resolved))
+            if (resolved != "" && FolderWatcher.IsThere(resolved))           ; an offline network folder isn't waited for (its watch reports "*" once it is back)
                 FileIndex._stack.Push([resolved, 0])
         }
         FileIndex._new := FileIndex.Entries(), FileIndex._newInitials := Map(), FileIndex._unreadable := 0, FileIndex._truncated := false

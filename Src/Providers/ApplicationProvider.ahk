@@ -282,7 +282,7 @@ class ApplicationProvider {
         roots := [], isRoot := Map(), isRoot.CaseSense := "Off"
         for folder in options["Folders"] {
             folder := RTrim(Path.Resolve(folder), "\")
-            if (folder != "" && DirExist(folder) && !isRoot.Has(key := ApplicationProvider._LongPath(folder)))
+            if (folder != "" && FolderWatcher.IsThere(folder) && !isRoot.Has(key := ApplicationProvider._LongPath(folder)))   ; (an offline network folder isn't waited for)
                 roots.Push(folder), isRoot[key] := true
         }
         found := Map()

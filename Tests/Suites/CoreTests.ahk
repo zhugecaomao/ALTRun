@@ -2025,8 +2025,10 @@ class CoreTests {
     ; A background task run over SlowMs logs "Perf: slow"; fast ones don't; return values and parameters as usual
     static SlowTaskLog() {
         eq := (n, a, e) => TestRunner.Equal("SlowTaskLog." n, a, e)
-        saved := [Logger.Enabled, Logger.File, Logger.Immediate, Logger.SlowMs]
+        saved := [Logger.Enabled, Logger.File, Logger.Immediate, Logger.SlowMs, Logger.StallMs, Logger.OnStall]
         Logger.Enabled := true, Logger.Immediate := true, Logger.File := A_Temp "\ALTRunSlowTaskTest.log", Logger.SlowMs := 30
+        stalls := ""
+        Logger.StallMs := 50, Logger.OnStall := (label, ms) => stalls .= label ","     ; a run of StallMs or more: OnStall (App reinstalls the hooks)
         try FileDelete(Logger.File)
         try {
             fast := Logger.Watch("fast task", (a, b) => a + b)
@@ -2043,11 +2045,13 @@ class CoreTests {
             eq("fast not logged", InStr(logText, "fast task") > 0, false)
             eq("slow logged", RegExMatch(logText, "Perf: slow slow task \d+ ms") > 0, true)
             eq("failing logged too", InStr(logText, "Perf: slow failing task") > 0, true)
+            eq("stalls reported", stalls, "slow task,failing task,")
         } finally {
             try FileDelete(Logger.File)
             Logger.Enabled := saved[1], Logger.File := saved[2], Logger.Immediate := saved[3], Logger.SlowMs := saved[4]
+            Logger.StallMs := saved[5], Logger.OnStall := saved[6]
         }
-        eq("default threshold", Logger.SlowMs, 50)
+        eq("default threshold", Logger.SlowMs "|" Logger.StallMs, "50|1000")
         for source, label in Map("Core\Usage", "save usage", "Core\Knowledge", "save knowledge", "Providers\ClipboardProvider", "save clipboard"
                              , "Extensions\QuickSwitch", "quick switch watch", "Core\FileIndex", "file index scan", "UI\IconCache", "save icon cache")
             eq("watched: " label, InStr(FileRead(A_ScriptDir "\..\Src\" source ".ahk", "UTF-8"), 'Logger.Watch("' label '"') > 0, true)

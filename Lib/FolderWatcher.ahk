@@ -5,17 +5,25 @@
 ; the last time (files / folders added, deleted, renamed; files modified). "*" when it isn't known which: the buffer overflowed (too many at once),
 ; a read failed, or a folder couldn't be watched for a while and is back (e.g. deleted and created again; retried every RetryMs).
 ; Uses almost no resources while idle; Wine doesn't support subfolders (only the first level is reported).
+; A network folder (UNC or a mapped drive) must answer within ExplorerTabs.NetworkTimeout before it is opened (ReachableFn): asking an
+; offline server waits about 21 s on this thread, at start-up and again at every retry. One that doesn't answer is kept as a stopped
+; watch and tried again every RetryMs, so it is watched (and "*" reported) once the server is back. IsThere(folder) is the same check
+; for scanning a folder.
 ;
 ; Usage:
 ;   watcher := FolderWatcher(["C:\Users\me\Desktop", "D:\Docs"])   folders that can't be opened are skipped, so are those inside another one
 ;   FolderWatcher(folders, FolderWatcher.NameChanges)              only additions, deletions and renames, no modifications
-;   watcher.Count                                                  how many folders are watched (watcher.Inside: left out, inside another)
+;   watcher.Count                                                  how many folders are watched or waited for (watcher.Inside: left out, inside another)
 ;   for fullPath in watcher.Poll()                                 "C:\Users\me\Desktop\a.lnk" or "*"
 ;   watcher.Stop()                                                 (also stops when the object is released)
 ;===============================================================================
 
 class FolderWatcher {
     static RetryMs := 30000
+    static ReachableFn := (folder) => ExplorerTabs.Reachable(folder)       ; replaced in tests
+
+    ; The folder is there; a network folder only when it answers within ExplorerTabs.NetworkTimeout (no waiting on an offline server)
+    static IsThere(folder) => FolderWatcher.ReachableFn.Call(folder) && DirExist(folder) != ""
     static NameChanges := 0x1 | 0x2, AllChanges := 0x1 | 0x2 | 0x10    ; file names, folder names (| modified time)
 
     __New(folders, filter := FolderWatcher.AllChanges) {
@@ -27,7 +35,10 @@ class FolderWatcher {
                 this.Inside++
                 continue
             }
-            if IsObject(watch := FolderWatcher.Create(folder, filter))
+            if !FolderWatcher.ReachableFn.Call(RTrim(folder, "\"))          ; a network folder that doesn't answer: tried again later (Poll)
+                this.Watches.Push({Folder: RTrim(folder, "\"), Filter: filter, Handle: 0, Event: 0, Pending: false, Disabled: true
+                    , RetryAt: A_TickCount + FolderWatcher.RetryMs})
+            else if IsObject(watch := FolderWatcher.Create(folder, filter))
                 this.Watches.Push(watch)
         }
     }
@@ -105,7 +116,7 @@ class FolderWatcher {
     static Create(folder, filter := FolderWatcher.AllChanges) {
         static FILE_LIST_DIRECTORY := 0x1, SHARE_ALL := 0x7, OPEN_EXISTING := 3, BACKUP_SEMANTICS := 0x02000000, OVERLAPPED := 0x40000000
         folder := RTrim(folder, "\")
-        if (folder = "" || !DirExist(folder))
+        if (folder = "" || !FolderWatcher.IsThere(folder))
             return ""
         handle := DllCall("CreateFileW", "Str", folder, "UInt", FILE_LIST_DIRECTORY, "UInt", SHARE_ALL, "Ptr", 0, "UInt", OPEN_EXISTING
             , "UInt", BACKUP_SEMANTICS | OVERLAPPED, "Ptr", 0, "Ptr")
