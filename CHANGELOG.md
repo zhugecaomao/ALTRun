@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.7]
+
+测试版。
+
+Test build.
+
+### 修复
+- 搜索窗口: 用鼠标点过某一行结果 (例如第一行的 "发现新版本" 提示) 后, 这一行偶尔变成一条没有文字的浅灰色空白条 (深色主题下很显眼)。结果列表不再保留自己的选中状态 (#744)
+
 ## [2026.11.30.6]
 
 测试版。
@@ -1842,7 +1851,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...HEAD
+[2026.11.30.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...2026.11.30.7
 [2026.11.30.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...2026.11.30.6
 [2026.11.30.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...2026.11.30.5
 [2026.11.30.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...2026.11.30.4

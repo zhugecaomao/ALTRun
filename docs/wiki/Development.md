@@ -78,7 +78,7 @@ When it runs, ALTRun creates `Data\` in its folder (the settings file `ALTRun.js
 2. The text is parsed into a `SearchQuery` (keyword, prefix, remaining text)
 3. Each enabled provider's `Search(query)` returns an array of `ResultItem`s
 4. `ProviderRegistry` merges the results, adds the learned bonus from `Knowledge`, sorts by score and keeps one result per `Uid`; if there are `Exclusive` results only those are shown; if there are none at all, the providers' fallback items are shown (`Fallbacks(query)`, WebSearch)
-5. `SearchWindow` draws every row itself with NM_CUSTOMDRAW
+5. `SearchWindow` draws every row itself with NM_CUSTOMDRAW; the ListView keeps no selection of its own (no `LVS_SHOWSELALWAYS`, cleared after each mouse action): the selected row is `Session.Selected`, and a row painted without the callback would otherwise show the list's selection as a light gray bar (#744)
 6. When a result runs, `ActionCatalog` decides how to open it from its `Kind` (the actions panel, F3 and Ctrl+Del go through `ResultActions`), and `Knowledge.Record()` remembers the choice
 
 ## Core modules and runtime lifecycle
