@@ -315,8 +315,8 @@ class ClipboardProvider {
         imageFile := ClipboardProvider.Folder "\" name
         size := ClipboardData.SaveImage(imageFile, &busy)
         if !IsObject(size) {
-            if (!busy && ClipboardData.HasImage())                          ; there was an image, but it couldn't be read or written (folder not writable, disk full)
-                Logger.Warn("ClipboardProvider: could not save the clipboard image to " ClipboardProvider.Folder)
+            if (!busy && ClipboardData.HasImage())                          ; there was an image, but it couldn't be read (data that doesn't match its header) or written (folder not writable, disk full)
+                Logger.Warn("ClipboardProvider: could not read the clipboard image or save it to " ClipboardProvider.Folder)
             return false
         }
         return ClipboardProvider.AddImageFile(name, size.Width, size.Height, source)

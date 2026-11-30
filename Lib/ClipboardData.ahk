@@ -124,17 +124,33 @@ class ClipboardData {
         return dib
     }
 
-    ; CF_DIB contents (BITMAPINFO + pixels) -> a GDI+ bitmap, 0 on failure
+    ; Where the pixels of CF_DIB contents (BITMAPINFO + pixels) start, 0 when the header doesn't match the data: GDI+ reads as many
+    ; pixels as the header says, so a header (from another program) claiming more than the data holds would make it read past the end.
+    ; Only uncompressed pixels (BI_RGB, BI_BITFIELDS), as programs put them on the clipboard; a size from width x height x bits that the data has
+    static DibPixels(dib) {
+        if (dib.Size < 40)
+            return 0
+        headerSize := NumGet(dib, 0, "UInt"), width := NumGet(dib, 4, "Int"), height := NumGet(dib, 8, "Int")
+        bitCount := NumGet(dib, 14, "UShort"), compression := NumGet(dib, 16, "UInt"), colorsUsed := NumGet(dib, 32, "UInt")
+        if (headerSize < 40 || headerSize > dib.Size || width <= 0 || height = 0 || !(compression = 0 || compression = 3)
+            || !(bitCount = 1 || bitCount = 4 || bitCount = 8 || bitCount = 16 || bitCount = 24 || bitCount = 32))
+            return 0
+        colors := colorsUsed ? colorsUsed : (bitCount <= 8) ? (1 << bitCount) : 0
+        masks := (compression = 3 && headerSize = 40) ? 12 : 0              ; BI_BITFIELDS: three color masks follow the header
+        pixels := headerSize + masks + colors * 4
+        stride := ((width * bitCount + 31) // 32) * 4                       ; each row padded to 4 bytes
+        return (colors <= 65536 && pixels + stride * Abs(height) <= dib.Size) ? pixels : 0   ; (Abs: a negative height is top-down)
+    }
+
+    ; CF_DIB contents (BITMAPINFO + pixels) -> a GDI+ bitmap, 0 on failure (or when DibPixels finds the header doesn't match the data)
     static _FromDib(dib) {
         info := dib.Ptr
         copy := 0
+        if !(offset := ClipboardData.DibPixels(dib))
+            return 0
         try {
-            headerSize := NumGet(info, 0, "UInt"), bitCount := NumGet(info, 14, "UShort")
-            compression := NumGet(info, 16, "UInt"), colorsUsed := NumGet(info, 32, "UInt")
-            colors := colorsUsed ? colorsUsed : (bitCount <= 8) ? (1 << bitCount) : 0
-            masks := (compression = 3 && headerSize = 40) ? 12 : 0          ; BI_BITFIELDS: three color masks follow the header
             source := 0
-            if (!DllCall("gdiplus\GdipCreateBitmapFromGdiDib", "Ptr", info, "Ptr", info + headerSize + masks + colors * 4, "Ptr*", &source) && source) {
+            if (!DllCall("gdiplus\GdipCreateBitmapFromGdiDib", "Ptr", info, "Ptr", info + offset, "Ptr*", &source) && source) {
                 width := 0, height := 0
                 DllCall("gdiplus\GdipGetImageWidth", "Ptr", source, "UInt*", &width)
                 DllCall("gdiplus\GdipGetImageHeight", "Ptr", source, "UInt*", &height)

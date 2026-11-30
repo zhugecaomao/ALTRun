@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.14]
+
+测试版。
+
+Test build.
+
+### 修复
+- 剪贴板历史: 别的程序放到剪贴板上的图片, 如果图片头写的尺寸比实际数据大 (格式有问题), 不再照着头去读 (可能读到数据外面), 这张图片不记录
+
 ## [2026.11.30.13]
 
 测试版。
@@ -1907,7 +1916,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...HEAD
+[2026.11.30.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...2026.11.30.14
 [2026.11.30.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...2026.11.30.13
 [2026.11.30.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...2026.11.30.12
 [2026.11.30.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...2026.11.30.11
