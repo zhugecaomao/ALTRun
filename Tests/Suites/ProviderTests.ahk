@@ -333,6 +333,10 @@ class ProviderTests {
         DllCall("CloseClipboard")
     }
 
+    static _DiskFull() {
+        throw OSError(112)                                                  ; ERROR_DISK_FULL
+    }
+
     static Clipboard() {
         eq := (n, a, e) => TestRunner.Equal("Clipboard." n, a, e)
         ; saving: very long entries are stored as separate files and read back the same; files not in the history are deleted
@@ -357,6 +361,19 @@ class ProviderTests {
         eq("store: reload count", ClipboardProvider.Entries.Length, 2)
         eq("store: long text exact", ClipboardProvider.Entries[2]["Text"] == long ? 1 : 0, 1)
         eq("store: short text", ClipboardProvider.Entries[1]["Text"], "short one")
+        ; a new long entry whose file can't be written (disk full) gets no file name: nothing cut short is kept and read back later;
+        ; the next save writes it whole
+        another := long "and more"
+        ClipboardProvider.Entries.Push(Map("Text", another, "Time", "20260929010103", "App", "c.exe"))
+        realWrite := SafeFile.GetOwnPropDesc("WriteText")
+        SafeFile.DefineProp("WriteText", {Call: (*) => ProviderTests._DiskFull()})
+        try ClipboardProvider.Save()
+        finally SafeFile.DefineProp("WriteText", realWrite)
+        eq("store: a failed write leaves no file name", ClipboardProvider.Entries[3].Has("File"), false)
+        ClipboardProvider.Save()
+        eq("store: written whole at the next save", ClipboardProvider.Entries[3].Has("File")
+            && FileRead(root "\Clipboard\" ClipboardProvider.Entries[3]["File"], "UTF-8") == another, true)
+        ClipboardProvider.Entries.Pop()
         ClipboardProvider.Entries.RemoveAt(2)
         ClipboardProvider.Save()
         files := 0

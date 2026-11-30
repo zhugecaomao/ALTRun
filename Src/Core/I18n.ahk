@@ -1093,6 +1093,7 @@ class I18n {
         s["Table.Import.Done"]        := "Added {1}, updated {2}.`n`nClick OK or Apply in Preferences to save them."
         s["Snippet.Import.Skipped"]     := "Skipped {1} rows without text."
         s["Table.Export.Filter"]      := "CSV (*.csv)"
+        s["Table.Export.Exists"]      := "{1} already exists. Replace it?"
         s["Snippet.Export.Done"]        := "Exported {1} snippets to:`n{2}"
         s["Cmd.Import.Title"] := "Import Custom Commands"
         s["Cmd.Import.Columns"] := "Columns: Name | Type (File, Folder, Command, Url; optional) | Target | Arguments (optional) | Keyword (optional). A header row is skipped; commands with the same name are updated."

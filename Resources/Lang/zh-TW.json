@@ -1125,6 +1125,7 @@
   "Table.Import.Done": "新增 {1} 條, 更新 {2} 條。\n\n在偏好設定裡點 \"確定\" 或 \"套用\" 後儲存。",
   "Snippet.Import.Skipped": "略過了 {1} 列 (沒有正文)。",
   "Table.Export.Filter": "CSV (*.csv)",
+  "Table.Export.Exists": "{1} 已經存在, 要覆蓋嗎?",
   "Snippet.Export.Done": "已匯出 {1} 條片段:\n{2}",
   "Cmd.Import.Title": "匯入自訂指令",
   "Cmd.Import.Columns": "欄的順序: 名稱 | 類型 (File、Folder、Command、Url; 可選) | 目標 | 參數 (可選) | 關鍵字 (可選)。第一列是表頭時略過; 名稱相同的指令會被更新。",

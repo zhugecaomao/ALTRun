@@ -1124,6 +1124,7 @@
   "Table.Import.Done": "新增 {1} 条, 更新 {2} 条。\n\n在偏好设置里点 \"确定\" 或 \"应用\" 后保存。",
   "Snippet.Import.Skipped": "跳过了 {1} 行 (没有正文)。",
   "Table.Export.Filter": "CSV (*.csv)",
+  "Table.Export.Exists": "{1} 已经存在, 要覆盖吗?",
   "Snippet.Export.Done": "已导出 {1} 条片段:\n{2}",
   "Cmd.Import.Title": "导入自定义命令",
   "Cmd.Import.Columns": "列的顺序: 名称 | 类型 (File、Folder、Command、Url; 可选) | 目标 | 参数 (可选) | 关键字 (可选)。第一行是表头时跳过; 名称相同的命令会被更新。",

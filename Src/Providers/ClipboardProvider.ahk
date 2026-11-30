@@ -692,8 +692,9 @@ class ClipboardProvider {
                 }
                 if (!entry.Has("File") || !FileExist(ClipboardProvider.Folder "\" entry["File"])) {   ; a new long entry: written only this once
                     DirCreate(ClipboardProvider.Folder)
-                    entry["File"] := stamp "-" Random(100000, 999999) ".txt"
-                    FileAppend(text, ClipboardProvider.Folder "\" entry["File"], "UTF-8")
+                    name := stamp "-" Random(100000, 999999) ".txt"
+                    SafeFile.WriteText(ClipboardProvider.Folder "\" name, text)   ; whole or not at all: a file cut short (disk full) would be kept
+                    entry["File"] := name                                   ; as it is and read back cut short; only once it is there
                 }
                 keep[StrLower(entry["File"])] := true
                 list.Push(ClipboardProvider._WithPin(entry, Map("File", entry["File"], "Time", stamp, "App", source)))

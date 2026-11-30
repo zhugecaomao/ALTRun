@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.11.30.13]
+
+测试版。
+
+Test build.
+
+### 修复
+- 剪贴板历史: 很长的条目 (超过 4000 字, 单独存成文件) 写到一半失败时 (例如磁盘满), 不再留下截断的文件、以后读回来少一截; 这次没写成的下次保存时完整写入
+- 偏好设置 → 自定义命令 / 文字片段 / 网页搜索 → 导出到 CSV: 文件名没写扩展名、自动补上 `.csv` 后和已有文件同名时, 先问是否覆盖; 导出先写完整的新文件再替换, 写失败时原来的文件保持不变
+
 ## [2026.11.30.12]
 
 测试版。
@@ -1897,7 +1907,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...HEAD
+[2026.11.30.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...2026.11.30.13
 [2026.11.30.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...2026.11.30.12
 [2026.11.30.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...2026.11.30.11
 [2026.11.30.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...2026.11.30.10
