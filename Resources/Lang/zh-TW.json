@@ -939,7 +939,6 @@
   "Prefs.Status.Unknown": "不認識 {1}",
   "Prefs.Status.Unavailable": "無法存取",
   "Prefs.MenuIcon": "顯示選單圖示",
-  "Prefs.MenuIcon.Desc": "搜尋框右邊的 ALTRun 圖示; 系統匣選單裡也有同樣的項目",
   "Prefs.StatusBar": "顯示狀態列",
   "Prefs.StatusBar.Desc": "有結果時視窗底部的一行: 選單按鈕, 以及 Enter、Ctrl+Enter、F3 和 → 做什麼",
   "Prefs.StoreApps": "包含 Microsoft Store 應用程式",
