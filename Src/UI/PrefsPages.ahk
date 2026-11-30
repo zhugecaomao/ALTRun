@@ -244,7 +244,7 @@ class PrefsPages {
         }
         PrefsForm.Section("Prefs.Section.Theme")
         themes := ThemeManager.Names()
-        gallery := PrefsPages._ThemeGallery("Appearance.Theme", themes, 164)          ; one and a half rows of thumbnails (shows it can scroll), leaving room for "Compact" below
+        gallery := PrefsPages._ThemeGallery("Appearance.Theme", themes, 142)          ; a row and a third of thumbnails (shows it can scroll), leaving room for the two rows of buttons and the rest below
         themeButtons := PrefsForm.Buttons("Prefs.Group.CustomThemes"          ; two rows: three buttons in one would cut "Copy as Custom Theme..." (and its Japanese)
             , ["Prefs.CopyTheme", (*) => PrefsPages._CopyTheme(gallery, themes)]
             , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themes)])
