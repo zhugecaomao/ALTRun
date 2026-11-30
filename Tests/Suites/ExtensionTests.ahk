@@ -1634,9 +1634,18 @@ class ExtensionTests {
                     jumped := FileDialogs.SetDialogPath(target "\", dialog)
                     typed := FileDialogs.LastTyped
                     Sleep(800)
-                    ; for the CI investigation (once on Windows CI, 2026-11-30, the dialog still showed C:\Windows here; the later jumps went)
-                    FileAppend("INFO FolderMenu address bar jump: dialog " activeBefore " before, jump returned [" jumped "], shows ["
-                        . (WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "closed") "] after 800 ms`n", "*")
+                    ; for the CI investigation (twice on Windows CI, 2026-11-30 and 12-01, the dialog still showed C:\Windows here; the later
+                    ; jumps went): which box Alt+D left the focus in and got the folder, where the focus is now, and every edit box's text
+                    ; (the address bar's shows whether it still holds the folder, i.e. Enter didn't reach it)
+                    focusNow := 0
+                    try focusNow := ControlGetFocus("ahk_id " dialog)
+                    edits := ""
+                    try for hwnd in WinGetControlsHwnd("ahk_id " dialog)
+                        if (QuickSwitch.ClassOf(hwnd) = "Edit")
+                            edits .= " | " FileDialogs.ControlInfo(hwnd) ": [" ControlGetText(hwnd) "]"
+                    FileAppend("INFO FolderMenu address bar jump: dialog " activeBefore " before, jump returned [" jumped "], filled ["
+                        . FileDialogs.LastFilled "], focus now [" FileDialogs.ControlInfo(focusNow) "], shows ["
+                        . (WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "closed") "] after 800 ms; edit boxes" edits "`n", "*")
                     open := WinExist("ahk_id " dialog) ? "open" : "closed"
                     shown := (open = "open") ? FileDialogs.DialogFolder(dialog) : ""
                     ; a second jump (a timer, like a second click in the panel) is due while the first one waits after Alt+D. Without

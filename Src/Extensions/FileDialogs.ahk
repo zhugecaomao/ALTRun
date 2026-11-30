@@ -254,9 +254,10 @@ class FileDialogs {
     }
 
     static LastTyped := false                                               ; whether the last jump typed the folder (for the tests)
+    static LastFilled := ""                                                 ; the box the last address bar jump filled, as ControlInfo gives it (for the tests)
 
     static _Jump(folder, dialog) {
-        FileDialogs.LastTyped := false
+        FileDialogs.LastTyped := false, FileDialogs.LastFilled := ""
         method := FileDialogs.DialogJumpMethod(dialog)
         if (method = "fill")                                                ; an extract window: Enter there would extract
             return FileDialogs.FillExtractPath(folder, dialog)
@@ -327,12 +328,24 @@ class FileDialogs {
     static _FillFocusedBox(folder, dialog) {
         try {
             box := ControlGetFocus("ahk_id " dialog)
+            FileDialogs.LastFilled := FileDialogs.ControlInfo(box)
             if !(box && WinGetClass("ahk_id " box) = "Edit")
                 return false
             ControlSetText(folder, box)
             return ControlGetText(box) = folder
         }
         return false
+    }
+
+    ; A control for a diagnostic line: "Edit2 in ComboBoxEx32 < Address Band Root" (its ClassNN, then the classes of its parent and
+    ; grandparent), "none" for 0
+    static ControlInfo(hwnd) {
+        if !hwnd
+            return "none"
+        info := "?"
+        try info := ControlGetClassNN(hwnd)
+        parent := DllCall("GetParent", "Ptr", hwnd, "Ptr"), grand := parent ? DllCall("GetParent", "Ptr", parent, "Ptr") : 0
+        return info " in " (parent ? QuickSwitch.ClassOf(parent) : "-") " < " (grand ? QuickSwitch.ClassOf(grand) : "-")
     }
 
     ; A system dialog's file name box gets the folder and the dialog its OK command, all as messages, no keys: the jump works while Alt or a
