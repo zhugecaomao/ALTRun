@@ -93,8 +93,20 @@ jobs:
           path: C:\QuickSwitchCheck\shots
           if-no-files-found: ignore
 
+  # A job of its own, side by side with the one above (it needs neither WinRAR nor the Explorer setting)
+  admin:
+    name: Administrator dialog
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
+        uses: ./.github/actions/setup-ahk
+
       - name: A dialog of a program running as administrator                # the ALTRun side as a standard user (medium integrity), the dialog and the helper as administrator
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           # A copy the test user can read, outside the runner's work folder
