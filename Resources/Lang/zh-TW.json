@@ -940,7 +940,7 @@
   "Prefs.Status.Unavailable": "無法存取",
   "Prefs.MenuIcon": "顯示選單圖示",
   "Prefs.StatusBar": "顯示狀態列",
-  "Prefs.StatusBar.Desc": "有結果時視窗底部的一行: 選單按鈕, 以及 Enter、Ctrl+Enter、F3 和 → 做什麼",
+  "Prefs.StatusBar.Desc": "有結果時視窗底部的一行: Enter、Ctrl+Enter、F3 和 → 做什麼",
   "Prefs.StoreApps": "包含 Microsoft Store 應用程式",
   "Prefs.StoreApps.Desc": "從 Microsoft Store 安裝的應用程式, 例如小算盤、相片",
   "Prefs.StructuralCalc": "附帶結構計算 (梁主筋 / 配筋面積)",
