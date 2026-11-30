@@ -1626,9 +1626,17 @@ class ExtensionTests {
                 if dialog {
                     jumpMethod := FileDialogs.DialogJumpMethod(dialog)
                     WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(300)
-                    FileDialogs.SetDialogPath(target "\", dialog)
+                    activeBefore := "active"
+                    if !WinActive("ahk_id " dialog) {
+                        activeBefore := "not active (in front: none)"
+                        try activeBefore := "not active (in front: " WinGetClass("A") " of " WinGetProcessName("A") ")"
+                    }
+                    jumped := FileDialogs.SetDialogPath(target "\", dialog)
                     typed := FileDialogs.LastTyped
                     Sleep(800)
+                    ; for the CI investigation (once on Windows CI, 2026-11-30, the dialog still showed C:\Windows here; the later jumps went)
+                    FileAppend("INFO FolderMenu address bar jump: dialog " activeBefore " before, jump returned [" jumped "], shows ["
+                        . (WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "closed") "] after 800 ms`n", "*")
                     open := WinExist("ahk_id " dialog) ? "open" : "closed"
                     shown := (open = "open") ? FileDialogs.DialogFolder(dialog) : ""
                     ; a second jump (a timer, like a second click in the panel) is due while the first one waits after Alt+D. Without

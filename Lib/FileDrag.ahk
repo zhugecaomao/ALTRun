@@ -22,7 +22,7 @@ class FileDrag {
         static IID_IDataObject := FileDrag._Guid("{0000010E-0000-0000-C000-000000000046}")
         if (!IsObject(paths) || !paths.Length)
             return 0
-        pidls := Buffer(A_PtrSize * paths.Length, 0), count := 0, items := 0, dataObject := 0
+        pidls := Buffer(A_PtrSize * paths.Length, 0), count := 0, items := 0, dataObject := 0, started := A_TickCount
         try {
             for filePath in paths {
                 pidl := 0
@@ -37,9 +37,13 @@ class FileDrag {
                 return 0
             ComCall(3, items, "Ptr", 0, "Ptr", BHID_DataObject, "Ptr", IID_IDataObject, "Ptr*", &dataObject)   ; IShellItemArray::BindToHandler
             effect := 0
-            Logger.Debug("FileDrag: dragging " count " item(s)")              ; Tests\Integration\FileDragCheck.ahk waits for this line: Esc before the drag loop isn't the drag's
+            ; Tests\Integration\FileDragCheck.ahk waits for this line: Esc before the drag loop isn't the drag's. The times and the left button's
+            ; state are for a drop that was never seen (once on Windows CI, 2026-11-30: the loop went on for 10 s after the release)
+            Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
+            loopStart := A_TickCount
             hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
-            Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect)
+            Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect ", after " (A_TickCount - loopStart)
+                . " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             return (hr = FileDrag.DRAGDROP_S_DROP) ? effect : 0
         } catch as e {
             Logger.Warn("FileDrag: " e.Message)

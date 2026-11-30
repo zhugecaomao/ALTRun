@@ -135,11 +135,13 @@ DragOut(n) {
         return (Click("Up"), Result("drag-out", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(300)
+    before := Diagnose(drop)                                                ; what is under the drop point, and how fast Explorer answers (CI investigation)
     Click("Up")
     start := A_TickCount
     while (!FileExist(copied) && A_TickCount - start < 5000)
         Sleep(100)
     there := FileExist(copied) != "", kept := FileExist(DragFile) != ""
+    Say("INFO drag-out " n ": before the drop " before (there ? "" : "; 5 s after it " Diagnose(drop)) LogLines(offset, "FileDrag: "))
     hidden := WinWaitClose(win, , 3)
     if !hidden
         SendEvent("{Esc}"), WinWaitClose(win, , 2)
@@ -179,15 +181,20 @@ ClickRow(n) {
     row := RowOne(win)
     MouseMove(row.X, row.Y, 0), Sleep(150)
     Click()                                                                 ; selects the row (single click to run is off)
-    Sleep(500)
     list := ControlGetHwnd("SysListView321", win)
     showSel := (ControlGetStyle(list) & 0x8) != 0                           ; LVS_SHOWSELALWAYS
-    state := SendMessage(0x102C, 0, 0x3, list)                              ; LVM_GETITEMSTATE of row 1: LVIS_FOCUSED | LVIS_SELECTED
+    ; ALTRun clears the list's own selection in its Click event, a thread of its own that may start late on a busy runner (once,
+    ; 2026-11-30, the state was still 3 after 500 ms; the next two rounds 0): wait up to 3 s and print how long it took
+    start := A_TickCount
+    while ((state := SendMessage(0x102C, 0, 0x3, list)) != 0 && A_TickCount - start < 3000)   ; LVM_GETITEMSTATE of row 1: LVIS_FOCUSED | LVIS_SELECTED
+        Sleep(50)
+    waited := A_TickCount - start
+    Say("INFO click " n ": focus in " FocusedClass(win) ", state " state " after " waited " ms" LogLines(offset, "list selection cleared"))
     shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
     if shown
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
     Result("click", n, shown && !showSel && state = 0, !shown ? "the search window hid after the click"
-        : "LVS_SHOWSELALWAYS " (showSel ? "on" : "off") ", list state of row 1 " state, offset)
+        : "LVS_SHOWSELALWAYS " (showSel ? "on" : "off") ", list state of row 1 " state " after " waited " ms", offset)
 }
 
 Result(name, n, ok, detail, offset := 0) {
@@ -204,6 +211,36 @@ LogLength() => FileExist(LogFile) ? FileGetSize(LogFile) : 0
 ; The drag starts from a timer and first builds its data object: an Esc sent before its loop runs goes to the search window,
 ; which hides, and the drag still drops on release (cancel 3, PR 726). So wait for ALTRun's "FileDrag: dragging" line, then a
 ; little for the loop itself (the line is written just before it)
+; For the CI investigation: the window under the drop point (class, and its top window's class), whether the left button is down,
+; and how long Explorer's window takes to answer WM_NULL (a busy Explorer holds up the drag loop's calls to its drop target)
+Diagnose(drop) {
+    under := DllCall("WindowFromPoint", "Int64", (drop.Y << 32) | (drop.X & 0xFFFFFFFF), "Ptr")
+    top := under ? DllCall("GetAncestor", "Ptr", under, "UInt", 2, "Ptr") : 0      ; GA_ROOT
+    start := A_TickCount, reply := 0
+    answered := DllCall("SendMessageTimeout", "Ptr", Explorer, "UInt", 0, "Ptr", 0, "Ptr", 0, "UInt", 0x2, "UInt", 3000, "Ptr*", &reply, "Ptr")   ; WM_NULL, SMTO_ABORTIFHUNG
+    return "under " (under ? WinGetClass(under) : "none") " in " (top ? WinGetClass(top) : "none") (top = Explorer ? " (Explorer)" : "")
+        . ", left button " (GetKeyState("LButton") ? "down" : "up") ", Explorer answers " (answered ? "in " (A_TickCount - start) " ms" : "no (" (A_TickCount - start) " ms)")
+}
+
+; The class of the control with the keyboard focus in the search window's thread (Edit = the search box, SysListView32 = the list)
+FocusedClass(win) {
+    info := Buffer(A_PtrSize = 8 ? 72 : 48, 0)
+    NumPut("UInt", info.Size, info)
+    if !DllCall("GetGUIThreadInfo", "UInt", DllCall("GetWindowThreadProcessId", "Ptr", win, "Ptr", 0, "UInt"), "Ptr", info)
+        return "?"
+    focus := NumGet(info, A_PtrSize = 8 ? 16 : 12, "Ptr")                   ; hwndFocus
+    return focus ? WinGetClass(focus) : "none"
+}
+
+; ALTRun's log lines since offset that contain text, each on a line of its own after " | "
+LogLines(offset, text) {
+    found := ""
+    for line in StrSplit(LogSince(offset), "`n", "`r")
+        if InStr(line, text) > 0
+            found .= " | " line
+    return found
+}
+
 DragStarted(offset) {
     start := A_TickCount
     while (A_TickCount - start < 3000) {

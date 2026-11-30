@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.9]
+
+测试版。
+
+Test build.
+
+### 改进
+- 调试日志多记几项, 方便查偶发的问题: 鼠标单击 / 右键 / 拖动结果时列表的选中状态和焦点, 拖出文件时准备和拖放各用了多久、鼠标左键的状态, 以及对话框不在最前面而没有跳转
+
 ## [2026.11.30.8]
 
 测试版。
@@ -1860,7 +1869,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...HEAD
+[2026.11.30.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...2026.11.30.9
 [2026.11.30.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...2026.11.30.8
 [2026.11.30.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...2026.11.30.7
 [2026.11.30.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...2026.11.30.6
