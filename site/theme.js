@@ -262,45 +262,63 @@
 
   function openFile(file) {
     var reader = new FileReader();
-    reader.onload = function () {
-      var parsed;
-      try {
-        parsed = JSON.parse(String(reader.result).replace(/^\uFEFF/, ""));
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
-      } catch (e) {
-        showStartNote("This file isn't a theme (JSON) file: " + e.message, "这个文件不是主题 (JSON) 文件: " + e.message, true);
-        return;
-      }
-      var baseName = parsed.Base === undefined || parsed.Base === "" || parsed.Base === "System" ? "Light" : String(parsed.Base);
-      var base = findTheme(baseName), notes = [[], []];
-      if (!base) {
-        notes[0].push("Its Base \"" + baseName + "\" isn't a built-in theme: started from Light.");
-        notes[1].push("它的 Base \"" + baseName + "\" 不是内置主题, 改从 浅色 开始。");
-        base = "Light";
-      }
-      state.start = base;
-      state.base = resolve(base);
-      state.values = Object.assign({}, state.base);
-      state.extra = {};
-      Object.keys(parsed).forEach(function (key) {
-        if (key === "Base") return;
-        if (Object.prototype.hasOwnProperty.call(defaults, key)) state.values[key] = normalize(key, parsed[key]);
-        else state.extra[key] = parsed[key];                           // kept in the download as it was
-      });
-      var extra = Object.keys(state.extra);
-      if (extra.length) {
-        notes[0].push("Kept as they are (not shown here): " + extra.join(", ") + ".");
-        notes[1].push("保留原样 (这里不显示): " + extra.join(", ") + "。");
-      }
-      state.origin = Object.assign({}, state.values);
-      var name = file.name.replace(/\.json$/i, "");
-      if (name) $("theme-name").value = name;
-      buildStart();
-      syncControls();
-      showStartNote("Opened " + file.name + " (Base: " + base + "). " + notes[0].join(" "), "已打开 " + file.name + " (Base: " + base + ")。" + notes[1].join(""), false);
-      refresh();
-    };
+    reader.onload = function () { loadTheme(String(reader.result), file.name.replace(/\.json$/i, ""), file.name); };
     reader.readAsText(file);
+  }
+
+  // A theme's JSON (a file, or what ALTRun's "Edit Online..." put in the address) -> the start theme, its keys and the name
+  function loadTheme(text, name, source) {
+    var parsed;
+    try {
+      parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    } catch (e) {
+      showStartNote(source + " isn't a theme (JSON): " + e.message, source + " 不是主题 (JSON): " + e.message, true);
+      return;
+    }
+    var baseName = parsed.Base === undefined || parsed.Base === "" || parsed.Base === "System" ? "Light" : String(parsed.Base);
+    var base = findTheme(baseName), notes = [[], []];
+    if (!base) {
+      notes[0].push("Its Base \"" + baseName + "\" isn't a built-in theme: started from Light.");
+      notes[1].push("它的 Base \"" + baseName + "\" 不是内置主题, 改从 浅色 开始。");
+      base = "Light";
+    }
+    state.start = base;
+    state.base = resolve(base);
+    state.values = Object.assign({}, state.base);
+    state.extra = {};
+    Object.keys(parsed).forEach(function (key) {
+      if (key === "Base") return;
+      if (Object.prototype.hasOwnProperty.call(defaults, key)) state.values[key] = normalize(key, parsed[key]);
+      else state.extra[key] = parsed[key];                             // kept in the download as it was
+    });
+    var extra = Object.keys(state.extra);
+    if (extra.length) {
+      notes[0].push("Kept as they are (not shown here): " + extra.join(", ") + ".");
+      notes[1].push("保留原样 (这里不显示): " + extra.join(", ") + "。");
+    }
+    state.origin = Object.assign({}, state.values);
+    if (name) $("theme-name").value = name;
+    buildStart();
+    syncControls();
+    showStartNote("Opened " + source + " (Base: " + base + "). " + notes[0].join(" "), "已打开 " + source + " (Base: " + base + ")。" + notes[1].join(""), false);
+    refresh();
+  }
+
+  // ALTRun's Preferences -> Appearance -> "Edit Online..." opens theme.html#theme=<JSON>&name=<name>, both percent-encoded.
+  // The part after # stays in the browser: it isn't sent to the server. Returns whether a theme was loaded
+  function fromAddress() {
+    var params = {};
+    location.hash.replace(/^#/, "").split("&").forEach(function (pair) {
+      var at = pair.indexOf("=");
+      if (at > 0) {
+        try { params[pair.slice(0, at)] = decodeURIComponent(pair.slice(at + 1)); } catch (e) { /* not valid percent-encoding: ignored */ }
+      }
+    });
+    if (!params.theme) return false;
+    var name = params.name || "";
+    loadTheme(params.theme, name, name ? name + " (ALTRun)" : "ALTRun");
+    return true;
   }
 
   function showStartNote(en, zh, warn) {
@@ -512,6 +530,8 @@
   });
   document.addEventListener("altrun-lang", function () { buildStart(); renderPreview(); refresh(); });
   window.addEventListener("resize", fitPreview);
+  window.addEventListener("hashchange", fromAddress);                  // "Edit Online..." again while the page is open in this tab
 
   startFrom("Light");
+  fromAddress();
 })();
