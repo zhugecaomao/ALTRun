@@ -10,7 +10,7 @@
 AutoHotkey64.exe ALTRun.ahk                                  run
 AutoHotkey64.exe /ErrorStdOut /validate ALTRun.ahk           check syntax and warnings only, don't run
 AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk             unit tests; exit code = number of failures
-AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/4  one of the four groups of suites (as CI runs them)
+AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/5  one of the five groups of tests (as CI runs them)
 ```
 
 ## Project structure
@@ -303,7 +303,7 @@ GitHub → Actions → **Delayed start** checks the script library's `Delayed St
 
 - `Tests\RunTests.ahk` covers pure logic such as matching, query parsing, settings migration, ranking, clipboard and indexes; it is not a full manual UI test.
 - A test is a static method of a class in `Tests\Suites\` whose name doesn't start with `_` (those are helpers); it runs without being registered anywhere. A test must put back the settings, UI language and logging switches it changes, or it fails, so tests don't depend on their order. Every setting the code reads must have a default in `AppSettings.Defaults()` (checked by `SettingsKeys`).
-- The Tests workflow runs the suites in four groups side by side (one job each, `RunTests.ahk -Shard N/4`), next to a job with the other checks. A new suite class goes into `TestRunner.Suites` and into one group of `TestRunner.Shards` (a suite in no group fails the run). A test that takes 2 s or more prints a `SLOW` line, and each group prints its time: when one group gets much longer than the others, move a suite.
+- The Tests workflow runs the tests in five groups side by side (one job each, `RunTests.ahk -Shard N/5`), next to a job with the other checks. A new suite class goes into `TestRunner.Suites` and into one group of `TestRunner.Shards` (a suite in no group fails the run); a single slow test can run in another group than its suite through `TestRunner.MovedTests` (a name there that isn't a test fails the run). A test that takes 2 s or more prints a `SLOW` line, and each group prints its time: when one group gets much longer than the others, move a suite or a slow test.
 - A script library script with code worth testing (`docs\scripts\PT Tools.ahk`, `SPF2M.ahk`, `Delayed Start.ahk`) stays one self-contained file and starts its window only `if (A_LineFile = A_ScriptFullPath)`, so `Tests\RunTests.ahk` can `#Include` it and test its classes (`PTToolsTests`, `DelayedStartTests`). Its class names must not clash with ALTRun's (`PTCalc`, not `Calc`); what it copies from ALTRun is compared with the original by a test.
 - Windows CI runs unit tests, syntax checks and the name check (`Tests\Tools\NameCheck.ahk`, see "Avoid name clashes" below), and checks Preferences layout, Wiki page pairs and documentation links.
 - CI runs AutoHotkey scripts through `Tests\Tools\RunAhk.ps1`, which gives each one a time limit (unit tests 10 minutes, each syntax check 2 minutes, screenshots 25 minutes). A script stuck on a dialog nobody closes (for example an error shown in a window while a class is set up) is stopped, and the title and text of its windows are printed in the log, so the dialog's message shows what went wrong. The jobs also have `timeout-minutes` as a last resort.

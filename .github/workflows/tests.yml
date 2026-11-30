@@ -1,5 +1,5 @@
 # Every PR and commit on main: unit tests and /validate (syntax check + #Warn warnings) on Windows; on Mondays also with the newest AutoHotkey v2 release.
-# The checks and the four groups of unit tests (Tests/RunTests.ahk -Shard) run as separate jobs side by side
+# The checks and the five groups of unit tests (Tests/RunTests.ahk -Shard) run as separate jobs side by side
 name: Tests
 
 on:
@@ -205,13 +205,13 @@ jobs:
           if ($hasOcr -and $r.Clip -notmatch 'Hello\s*ALTRun\s*2026') { throw "Fallback OCR recognized: $($r.Clip)" }
 
   unit:
-    name: Unit tests (${{ matrix.shard }}/4)
+    name: Unit tests (${{ matrix.shard }}/5)
     runs-on: windows-latest
     timeout-minutes: 15                                    # a group takes about a minute; the step has its own limit (Tests/Tools/RunAhk.ps1)
     strategy:
       fail-fast: false                                     # one failing group doesn't hide the results of the others
       matrix:
-        shard: [1, 2, 3, 4]                                # the groups are TestRunner.Shards in Tests/RunTests.ahk: the count goes with it
+        shard: [1, 2, 3, 4, 5]                             # the groups are TestRunner.Shards in Tests/RunTests.ahk: the count goes with it
     steps:
       - uses: actions/checkout@v7
 
@@ -223,7 +223,7 @@ jobs:
       - name: Unit tests
         shell: pwsh
         run: |
-          & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunTests.ahk', '-Shard', '${{ matrix.shard }}/4' `
+          & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunTests.ahk', '-Shard', '${{ matrix.shard }}/5' `
             -Out test.log -Err test.err -TimeoutSeconds 600
           $code = $LASTEXITCODE
           Get-Content test.log | Where-Object { $_ -notmatch '^PASS' }

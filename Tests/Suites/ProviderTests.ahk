@@ -2718,7 +2718,8 @@ class ProviderTests {
 
     ; Text with line breaks, double quotes, backslashes and cmd's characters reaches a script started directly exactly as it was
     ; (#653): each kind of script writes its first argument to the file named by the second, run with the command lines ALTRun uses
-    ; (BackgroundLine for silent / output, CommandLine for window). PowerShell and Python only where they are installed (not in Wine)
+    ; (BackgroundLine for silent / output, CommandLine for window). PowerShell and Python only where they are installed (not in Wine:
+    ; its powershell.exe is a stand-in that runs nothing)
     static ScriptArgumentRoundTrip() {
         eq := (n, a, e) => TestRunner.Equal("ScriptArgumentRoundTrip." n, a, e)
         note := (text) => FileAppend("NOTE ScriptArgumentRoundTrip: " text "`n", "*")
@@ -2739,10 +2740,11 @@ class ProviderTests {
             }
             eq(".ahk, background", received("echo.ahk", true), sent)
             eq(".ahk, window", received("echo.ahk", false), sent)
-            if FileExist(A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe")
+            wine := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            if (FileExist(A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe") && !wine)
                 eq(".ps1", received("echo.ps1", true), sent)
             else
-                note("no powershell.exe, .ps1 not run")
+                note("no powershell.exe" (wine ? " (Wine)" : "") ", .ps1 not run")
             if FileExist(A_WinDir "\py.exe")
                 eq(".py", received("echo.py", true), sent)
             else
