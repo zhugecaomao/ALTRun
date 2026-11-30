@@ -130,6 +130,7 @@
 OnError((err, mode) => TestRunner.OnUncaught(err, mode))                                             ; on a runtime error, print it and exit instead of hanging on a dialog
 Logger.Enabled := false
 I18n.LangDir := A_ScriptDir "\..\Resources\Lang"
+ThemeManager.BuiltinDir := A_ScriptDir "\..\Resources\Themes"                 ; the built-in themes for every suite (each group of -Shard runs on its own)
 I18n.Init("en")
 AppSettings.Data := AppSettings.Defaults()                                  ; default settings in memory; no file is read or written
 AppSettings.EnsureIds(AppSettings.Data)                                     ; as after loading: the default commands get their Ids (saving would add them otherwise)
