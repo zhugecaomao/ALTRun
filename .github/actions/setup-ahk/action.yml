@@ -19,26 +19,56 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Download AutoHotkey v2
+    - name: AutoHotkey version
+      id: pin
       shell: pwsh
       env:
-        GH_TOKEN: ${{ github.token }}
         AHK_TAG: v2.0.33
         AHK_SHA256: 6764462eef507850500c372453841512da503d9bfdabe0130f8fb6ddc8af6b49
         AHK2EXE_TAG: Ahk2Exe1.1.37.02a2
         AHK2EXE_SHA256: c29b8c3a5124850d79fc9e66e2ca79677c377d7f31631ad3022ba159c5d9e3be
         WANT_AHK2EXE: ${{ inputs.ahk2exe }}
-        WANT_LATEST: ${{ inputs.latest }}
       run: |
-        New-Item -ItemType Directory tools -Force | Out-Null
+        $key = "ahk-$env:AHK_TAG-$env:AHK_SHA256"
+        if ($env:WANT_AHK2EXE -eq 'true') { $key += "-$env:AHK2EXE_TAG-$env:AHK2EXE_SHA256" }
+        "key=$key", "ahk_tag=$env:AHK_TAG", "ahk_sha256=$env:AHK_SHA256", "ahk2exe_tag=$env:AHK2EXE_TAG", "ahk2exe_sha256=$env:AHK2EXE_SHA256" |
+          Add-Content $env:GITHUB_OUTPUT
+
+    # The archives a run with the same pinned versions downloaded before: GitHub's download took 4-15 s per job, the cache takes a
+    # second or two. Their SHA256 is checked below all the same, and a job that fails doesn't save them. Not for the newest release
+    - name: Restore the AutoHotkey download
+      if: inputs.latest != 'true'
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/ahk-downloads
+        key: ${{ steps.pin.outputs.key }}
+
+    - name: Download AutoHotkey v2
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        AHK_TAG: ${{ steps.pin.outputs.ahk_tag }}
+        AHK_SHA256: ${{ steps.pin.outputs.ahk_sha256 }}
+        AHK2EXE_TAG: ${{ steps.pin.outputs.ahk2exe_tag }}
+        AHK2EXE_SHA256: ${{ steps.pin.outputs.ahk2exe_sha256 }}
+        WANT_AHK2EXE: ${{ inputs.ahk2exe }}
+        WANT_LATEST: ${{ inputs.latest }}
+        DOWNLOADS: ${{ runner.temp }}/ahk-downloads
+      run: |
+        New-Item -ItemType Directory tools, $env:DOWNLOADS -Force | Out-Null
         function Get-Release($repo, $tag, $pattern, $sha256, $dir) {
-          gh release download $tag --repo $repo --pattern $pattern --dir tools
-          if ($LASTEXITCODE -ne 0) { throw "Couldn't download $pattern of $repo $tag" }
-          $zip = (Get-ChildItem tools -Filter $pattern)[0].FullName
-          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+          $zip = Get-ChildItem $env:DOWNLOADS -Filter $pattern | Select-Object -First 1
+          if ($zip) {
+            Write-Host "$repo $tag from the cache"
+          } else {
+            gh release download $tag --repo $repo --pattern $pattern --dir $env:DOWNLOADS
+            if ($LASTEXITCODE -ne 0) { throw "Couldn't download $pattern of $repo $tag" }
+            $zip = Get-ChildItem $env:DOWNLOADS -Filter $pattern | Select-Object -First 1
+          }
+          $actual = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash
           if ($sha256 -and $actual -ne $sha256) { throw "$repo $tag`: SHA256 is $actual, expected $sha256" }
           Write-Host "$repo $tag (SHA256 $actual)"
-          Expand-Archive $zip $dir
+          Expand-Archive $zip.FullName $dir
         }
         $tag = $env:AHK_TAG; $hash = $env:AHK_SHA256
         if ($env:WANT_LATEST -eq 'true') {

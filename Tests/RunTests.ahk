@@ -4,7 +4,7 @@
 ; The tests are in Tests\Suites (one class per area); this file loads the code,
 ; sets up in-memory settings and runs every suite. Run:
 ;   AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk
-;   AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/4      (one group of suites: CI runs the groups side by side)
+;   AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/5      (one group of tests: CI runs the groups side by side)
 ; Results go to standard output; the exit code is the number of failures (0 = all passed).
 ;===============================================================================
 #Requires AutoHotkey v2.0
@@ -159,10 +159,14 @@ class TestRunner {
 
     static Suites := [CoreTests, EverythingTests, ProviderTests, SearchWindowTests, SearchSessionTests, PreferencesTests, ExtensionTests, PTToolsTests, DelayedStartTests, ProjectTests]
 
-    ; The groups for -Shard N/4, about the same running time each (the slowest tests are printed as SLOW: move a suite when one group
-    ; gets much longer). Tests.yml runs one job per group, so the count here and its matrix go together
+    ; The groups for -Shard N/5, about the same running time each (the slowest tests are printed as SLOW: when one group gets much
+    ; longer, move a suite, or a single slow test with MovedTests). Tests.yml runs one job per group, so the count here and its matrix go together
     static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, ProjectTests],
-                      [ProviderTests], [CoreTests, SearchWindowTests]]
+                      [ProviderTests], [CoreTests, SearchWindowTests], []]
+    ; Single tests that run in another group than their suite: the slowest of ExtensionTests (8.7 / 5.1 / 2.9 / 2.4 s on Windows),
+    ; which alone took 44 s as one group
+    static MovedTests := Map("ExtensionTests.SyncWindowReal", 5, "ExtensionTests.QuickSwitchFavorites", 5,
+                             "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5)
     static SlowMs := 2000
 
     ; Runs every test of every suite (or of one group): a test is a static method whose name doesn't start with "_".
@@ -170,20 +174,21 @@ class TestRunner {
     static Run(shard := "") {
         started := A_TickCount
         TestRunner._CheckShards()
-        only := ""
+        only := 0
         if (shard != "") {
             if !(RegExMatch(shard, "^(\d+)/(\d+)$", &m) && m[2] = TestRunner.Shards.Length && m[1] >= 1 && m[1] <= m[2]) {
                 TestRunner.Fail("Shard", "-Shard " shard ": expected N/" TestRunner.Shards.Length)
                 FileAppend("`n" TestRunner.Passed " passed, " TestRunner.Failed " failed`n", "*")
                 ExitApp(TestRunner.Failed)
             }
-            only := TestRunner.Shards[Integer(m[1])]
+            only := Integer(m[1])
         }
         for suite in TestRunner.Suites {
-            if (only && !TestRunner._Has(only, suite))
-                continue
+            home := TestRunner._GroupOf(suite)
             for name in suite.OwnProps() {
-                if (SubStr(name, 1, 1) = "_" || name = "Prototype" || !suite.GetOwnPropDesc(name).HasOwnProp("Call"))
+                if !TestRunner._IsTest(suite, name)
+                    continue
+                if (only && TestRunner.MovedTests.Get(suite.Prototype.__Class "." name, home) != only)
                     continue
                 TestRunner.RunTest(suite, name)
             }
@@ -193,7 +198,17 @@ class TestRunner {
         ExitApp(TestRunner.Failed)
     }
 
-    ; Every suite is in exactly one group: a new suite left out would never run on CI
+    static _IsTest(suite, name) => !(SubStr(name, 1, 1) = "_" || name = "Prototype" || !suite.GetOwnPropDesc(name).HasOwnProp("Call"))
+
+    static _GroupOf(suite) {
+        for group in TestRunner.Shards
+            if TestRunner._Has(group, suite)
+                return A_Index
+        return 0
+    }
+
+    ; Every suite is in exactly one group, and every moved test exists and goes to another group: a new suite left out, or a moved
+    ; test renamed, would never run on CI
     static _CheckShards() {
         for suite in TestRunner.Suites {
             count := 0
@@ -206,6 +221,16 @@ class TestRunner {
             for suite in group
                 if !TestRunner._Has(TestRunner.Suites, suite)
                     TestRunner.Fail("Shards", suite.Prototype.__Class " is in TestRunner.Shards but not in TestRunner.Suites")
+        for test, group in TestRunner.MovedTests {
+            parts := StrSplit(test, "."), found := false
+            for suite in TestRunner.Suites
+                if (parts.Length = 2 && suite.Prototype.__Class == parts[1])
+                    for name in suite.OwnProps()                                ; the exact name: the run looks it up case-sensitively
+                        if (name == parts[2] && TestRunner._IsTest(suite, name))
+                            found := (group != TestRunner._GroupOf(suite))
+            if !(found && IsInteger(group) && group >= 1 && group <= TestRunner.Shards.Length)
+                TestRunner.Fail("Shards", "TestRunner.MovedTests: " test " -> " group " isn't a test moved to another group")
+        }
     }
 
     static _Has(list, suite) {
