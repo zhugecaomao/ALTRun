@@ -127,7 +127,8 @@ DragOut(n) {
     MouseMove(row.X, row.Y, 0), Sleep(150)
     Click("Down")
     Glide(row.X + 30, row.Y + 30, 6)                                        ; past the drag threshold: the list's LVN_BEGINDRAG
-    Sleep(300)                                                              ; the drag starts from a timer
+    if !DragStarted(offset)
+        return (Click("Up"), Result("drag-out", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(300)
     Click("Up")
@@ -153,10 +154,11 @@ DragCancel(n) {
     MouseMove(row.X, row.Y, 0), Sleep(150)
     Click("Down")
     Glide(row.X + 30, row.Y + 30, 6)
-    Sleep(300)
+    if !DragStarted(offset)
+        return (Click("Up"), Result("cancel", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(200)
-    SendEvent("{Esc}")                                                      ; cancels the drag
+    SendEvent("{Esc}")                                                      ; cancels the drag (its loop runs now, so the Esc is the drag's)
     Sleep(300)
     Click("Up")
     Sleep(1500)
@@ -176,6 +178,19 @@ Result(name, n, ok, detail, offset := 0) {
 }
 
 LogLength() => FileExist(LogFile) ? FileGetSize(LogFile) : 0
+
+; The drag starts from a timer and first builds its data object: an Esc sent before its loop runs goes to the search window,
+; which hides, and the drag still drops on release (cancel 3, PR 726). So wait for ALTRun's "FileDrag: dragging" line, then a
+; little for the loop itself (the line is written just before it)
+DragStarted(offset) {
+    start := A_TickCount
+    while (A_TickCount - start < 3000) {
+        if InStr(LogSince(offset), "FileDrag: dragging") > 0
+            return (Sleep(100), true)
+        Sleep(50)
+    }
+    return false
+}
 
 LogSince(offset) {
     try {
