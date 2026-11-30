@@ -1,9 +1,9 @@
-// ALTRun 官网: 中英文切换、截图切换、复制命令
+// ALTRun 官网: 中英文切换、截图切换、复制命令 (also loaded by theme.html, which has no screenshots)
 (function () {
   var root = document.documentElement;
-  var titles = {
-    zh: "ALTRun — 轻量的 Windows 启动器",
-    en: "ALTRun — A lightweight launcher for Windows"
+  var titles = {                                                     // a page can name its own titles: <html data-title-zh=".." data-title-en="..">
+    zh: root.getAttribute("data-title-zh") || "ALTRun — 轻量的 Windows 启动器",
+    en: root.getAttribute("data-title-en") || "ALTRun — A lightweight launcher for Windows"
   };
   var captions = {                                                   // screenshots and animations (demo-*.png): [Chinese caption, English caption, file name]
     quickswitch: ["在打开 / 保存对话框里按 Ctrl+G 跳到文件管理器当前的文件夹; 下面的文件夹面板列出已经打开和最近用过的文件夹, 输入几个字回车就跳过去", "In an Open / Save dialog, Ctrl+G jumps to the folder open in your file manager; the folder panel below lists the folders you have open or used recently: type a few letters and press Enter to jump", "demo-quickswitch.png"],
@@ -31,6 +31,7 @@
     document.getElementById("lang-toggle").textContent = lang === "zh" ? "EN" : "中文";
     updateCaption();
     try { localStorage.setItem("altrun-lang", lang); } catch (e) { /* 隐私模式等: 不记住也能用 */ }
+    document.dispatchEvent(new CustomEvent("altrun-lang", { detail: lang }));   // theme.js rebuilds the texts it can't show in both languages
   }
 
   var saved = null;
@@ -46,8 +47,8 @@
   var tabs = document.querySelectorAll(".tabs button");
   var selected = "actions";
   function updateCaption() {
-    var text = captions[selected];
-    document.getElementById("shot-caption").textContent = text ? text[current() === "zh" ? 0 : 1] : "";
+    var caption = document.getElementById("shot-caption"), text = captions[selected];
+    if (caption) caption.textContent = text ? text[current() === "zh" ? 0 : 1] : "";
   }
   tabs.forEach(function (tab) {
     tab.addEventListener("click", function () {

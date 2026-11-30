@@ -2,7 +2,8 @@
 # Needs Source set to "GitHub Actions" in the repository's Settings -> Pages (once).
 #
 # When it updates:
-#   - when the site, screenshots, script library, changelog or theme list change on main
+#   - when the site, screenshots, script library, changelog or themes change on main (the theme builder reads ThemeManager.ahk,
+#     Resources/Themes and the default window width in AppSettings.ahk)
 #   - after the Release workflow succeeds (new version, download links, file size, release notes)
 #   - once a day (download counts)
 # The site's content comes from site/ and the data in the repository; each deployment leaves a record under Deployments on the repository's home page.
@@ -19,6 +20,8 @@ on:
       - Src/Core/I18n.ahk
       - Resources/Lang/zh-CN.json
       - Src/UI/ThemeManager.ahk
+      - Src/Core/AppSettings.ahk
+      - Resources/Themes/**
       - .github/workflows/pages.yml
   workflow_run:
     workflows: [Release]

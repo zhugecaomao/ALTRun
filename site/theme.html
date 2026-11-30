@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-title-zh="ALTRun 主题生成器" data-title-en="ALTRun Theme Builder">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALTRun Theme Builder</title>
+<meta name="description" content="Make your own ALTRun theme: start from a built-in theme, change the font, sizes and colors with a live preview, and download the theme file. 在线制作 ALTRun 主题: 改字体、字号和颜色, 实时预览, 下载主题文件。">
+<link rel="canonical" href="{{SITE_URL}}theme.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ALTRun">
+<meta property="og:url" content="{{SITE_URL}}theme.html">
+<meta property="og:title" content="ALTRun Theme Builder">
+<meta property="og:description" content="Change the font, sizes and colors of the ALTRun search window with a live preview, then download the theme file.">
+<meta property="og:image" content="{{SITE_URL}}images/search.png">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="images/logo.png" alt="" width="28" height="28">ALTRun</a>
+    <nav class="links">
+      <a href="index.html#features"><span lang="zh">功能</span><span lang="en">Features</span></a>
+      <a href="index.html#themes"><span lang="zh">主题</span><span lang="en">Themes</span></a>
+      <a href="index.html#scripts"><span lang="zh">脚本库</span><span lang="en">Scripts</span></a>
+      <a href="index.html#download"><span lang="zh">下载</span><span lang="en">Download</span></a>
+      <a lang="zh" href="https://github.com/{{REPO}}/wiki/Themes-zh">主题文档</a>
+      <a lang="en" href="https://github.com/{{REPO}}/wiki/Themes">Theme docs</a>
+      <a href="https://github.com/{{REPO}}">GitHub</a>
+    </nav>
+    <button class="lang" type="button" id="lang-toggle" aria-label="切换语言 / Switch language">EN</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="section builder">
+  <div class="wrap">
+    <h1><span lang="zh">主题生成器</span><span lang="en">Theme Builder</span></h1>
+    <p class="sub"><span lang="zh">从一套内置主题 (或自己的主题文件) 开始, 改字体、字号、尺寸和颜色, 右边实时预览, 改好后下载主题文件。全部在浏览器里完成, 不上传任何东西。</span>
+       <span lang="en">Start from a built-in theme (or your own theme file), change the font, sizes and colors with a live preview, then download the theme file. Everything happens in your browser; nothing is uploaded.</span></p>
+
+    <div class="builder-grid">
+      <div class="builder-preview">
+        <div class="stage" id="stage" data-backdrop="light">
+          <div class="stage-fit" id="stage-fit"></div>
+        </div>
+        <div class="preview-bar">
+          <div class="segmented" id="density" role="radiogroup" aria-label="Density"></div>
+          <div class="segmented" id="backdrop" role="radiogroup" aria-label="Backdrop"></div>
+        </div>
+        <p class="note"><span lang="zh">近似预览: 浏览器和 Windows 画字的方式不同, 实际效果以 ALTRun 里为准; 只有本机装了的字体才能预览出来。可以在预览的搜索框里输入文字, 看匹配的字怎么高亮。</span>
+           <span lang="en">An approximate preview: browsers draw text a little differently from Windows, so check the result in ALTRun; only fonts installed on this computer show here. Type in the preview's search box to see how matched letters are highlighted.</span></p>
+      </div>
+
+      <div class="builder-controls">
+        <fieldset class="panel">
+          <legend><span lang="zh">起点</span><span lang="en">Start from</span></legend>
+          <label class="field"><span class="label"><span lang="zh">主题</span><span lang="en">Theme</span></span>
+            <select id="start"></select></label>
+          <div class="row-buttons">
+            <label class="button-like"><input type="file" id="import" accept=".json,application/json" hidden>
+              <span lang="zh">打开主题文件...</span><span lang="en">Open a theme file...</span></label>
+            <button type="button" id="reset-all"><span lang="zh">全部还原</span><span lang="en">Reset all</span></button>
+          </div>
+          <p class="note" id="start-note" hidden></p>
+        </fieldset>
+        <div id="groups"></div>
+      </div>
+    </div>
+
+    <div class="panel export" id="export">
+      <h2><span lang="zh">下载</span><span lang="en">Download</span></h2>
+      <div class="export-grid">
+        <div>
+          <label class="field"><span class="label"><span lang="zh">主题名称</span><span lang="en">Theme name</span></span>
+            <input type="text" id="theme-name" value="MyTheme" maxlength="64" spellcheck="false" autocomplete="off"></label>
+          <p class="note warn" id="name-note" hidden></p>
+          <div class="row-buttons">
+            <button type="button" class="primary" id="download"></button>
+            <button type="button" id="copy-json"><span lang="zh">复制 JSON</span><span lang="en">Copy JSON</span></button>
+          </div>
+          <ol class="steps">
+            <li><span lang="zh">在 ALTRun 里打开 偏好设置 → 外观, 点 <b>打开主题文件夹</b>, 把下载的文件放进去</span>
+                <span lang="en">In ALTRun, open Preferences → Appearance, click <b>Open Themes Folder</b> and put the downloaded file there</span></li>
+            <li><span lang="zh">关掉偏好设置再打开, 在主题列表里选它, 点 <b>确定</b></span>
+                <span lang="en">Close and reopen Preferences, pick the theme in the list and click <b>OK</b></span></li>
+            <li><span lang="zh">改了正在用的主题文件: 托盘菜单 → <b>重新载入</b></span>
+                <span lang="en">Changed the theme file you are using: tray menu → <b>Reload</b></span></li>
+          </ol>
+          <p class="note"><span lang="zh">文件里只写起点主题 (<code>Base</code>) 和改过的键, 起点主题以后更新时会跟着变。各个键的说明见 <a href="https://github.com/{{REPO}}/wiki/Themes-zh">主题文档</a>。</span>
+             <span lang="en">The file holds the theme you started from (<code>Base</code>) and the keys you changed, so later updates of that theme carry over. Every key is explained in the <a href="https://github.com/{{REPO}}/wiki/Themes">theme docs</a>.</span></p>
+        </div>
+        <pre class="json" id="json" aria-label="JSON"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <a class="brand" href="index.html"><img src="images/logo.png" alt="" width="22" height="22">ALTRun</a>
+      <p><span lang="zh">GPL-3.0 开源许可</span><span lang="en">Licensed under GPL-3.0</span> · © zhugecaomao</p>
+    </div>
+    <nav>
+      <a href="https://github.com/{{REPO}}">GitHub</a>
+      <a lang="zh" href="https://github.com/{{REPO}}/wiki">使用文档</a>
+      <a lang="en" href="https://github.com/{{REPO}}/wiki/Home">Docs</a>
+      <a href="https://github.com/{{REPO}}/issues"><span lang="zh">反馈问题</span><span lang="en">Issues</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script type="application/json" id="theme-data">{{THEME_DATA}}</script>
+<script src="script.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>
