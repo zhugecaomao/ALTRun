@@ -1457,47 +1457,52 @@ class ExtensionTests {
             ; front is compared, see _CheckForeground), and the panel closes with it
             QuickSwitch.Options := AppSettings.Extension("QuickSwitch")
             GroupAdd("ALTRunDialogs", "ahk_class #32770")
-            QuickSwitch._StartWatching()
-            helper := A_Temp "\ALTRunTestOpenDialog.ahk"
-            try FileDelete(helper)
-            FileAppend('#NoTrayIcon`nFileSelect(, A_WinDir, "Open")`n', helper, "UTF-8")
-            Run('"' A_AhkPath '" "' helper '"', , , &dialogPid)
-            waited := A_TickCount
-            dialog := WinWait("Open ahk_class #32770 ahk_pid " dialogPid, , 30)   ; a busy runner has taken more than 10 s to show it
-            waited := A_TickCount - waited, inFront := dialog && WinWaitActive("ahk_id " dialog, , 2)
-            if (dialog && !inFront) {                                       ; (a new process's window may not get the front): as a user clicks it
-                FileAppend("NOTE QuickSwitch: the Open dialog of another process wasn't in front (in front: " ExtensionTests._WindowText(WinExist("A")) "), activated`n", "*")
-                try WinActivate("ahk_id " dialog)
-            }
-            panelShown := false
-            Loop 50 {
-                if (panelShown := IsObject(QuickSwitchPanel._panel) && DllCall("IsWindowVisible", "Ptr", QuickSwitchPanel._panel.Hwnd))
-                    break
-                Sleep(100)
-            }
-            Sleep(QuickSwitch.SettleMs + 300)
-            pollingWhileOpen := QuickSwitch._polling, phaseWhileOpen := QuickSwitch._phase, comparedWhileOpen := QuickSwitch._openDialog = dialog
-            if !(dialog && panelShown && comparedWhileOpen)                 ; what tells the causes apart (a failure seen once, #621)
-                FileAppend("NOTE QuickSwitch: Open dialog " ExtensionTests._WindowText(dialog) " found in " waited " ms (helper pid " dialogPid
-                    . ", running " (ProcessExist(dialogPid) ? 1 : 0) "), in front at first " (inFront ? 1 : 0)
-                    . "; compared " ExtensionTests._WindowText(QuickSwitch._openDialog) "; in front " ExtensionTests._WindowText(WinExist("A"))
-                    . "; panel " (IsObject(QuickSwitchPanel._panel) ? Format("0x{:X} visible {}", QuickSwitchPanel._panel.Hwnd, DllCall("IsWindowVisible", "Ptr", QuickSwitchPanel._panel.Hwnd)) : "none") "`n", "*")
-            dialogSeen := dialog
-            if !dialog                                                      ; shown too late: closed all the same, not left open for the checks after
-                dialog := WinExist("ahk_class #32770 ahk_pid " dialogPid)
-            if dialog
-                try WinClose("ahk_id " dialog)
-            if ProcessWaitClose(dialogPid, 3)                               ; the PID: still running
-                try ProcessClose(dialogPid)
-            Sleep(300)
-            panelGone := !IsObject(QuickSwitchPanel._panel)
-            Sleep(QuickSwitch.SettleMs + 300)                               ; the window in front afterwards: watched for its title only for SettleMs
-            idleAfter := QuickSwitch._polling " " (QuickSwitch._phase = "settle") " " QuickSwitch._openDialog
-            DllCall("UnhookWinEvent", "Ptr", QuickSwitch._foregroundHook), QuickSwitch._foregroundHook := 0
-            QuickSwitch._UnwatchWindow()
-            SetTimer(QuickSwitch._pollTimer, 0), SetTimer(QuickSwitch._checkTimer, 0), QuickSwitch._polling := false
-            SetTimer(QuickSwitch._foregroundTimer, 0), QuickSwitch._openDialog := 0
-            QuickSwitchPanel.HidePanel()
+            ; SettleMs (1.5 s) waited for twice below: shorter here, the same phases (3.6 s of the 17 s this test took on CI)
+            savedSettle := QuickSwitch.SettleMs, QuickSwitch.SettleMs := 500
+            try {
+                QuickSwitch._StartWatching()
+                helper := A_Temp "\ALTRunTestOpenDialog.ahk"
+                try FileDelete(helper)
+                FileAppend('#NoTrayIcon`nFileSelect(, A_WinDir, "Open")`n', helper, "UTF-8")
+                Run('"' A_AhkPath '" "' helper '"', , , &dialogPid)
+                waited := A_TickCount
+                dialog := WinWait("Open ahk_class #32770 ahk_pid " dialogPid, , 30)   ; a busy runner has taken more than 10 s to show it
+                waited := A_TickCount - waited, inFront := dialog && WinWaitActive("ahk_id " dialog, , 2)
+                if (dialog && !inFront) {                                       ; (a new process's window may not get the front): as a user clicks it
+                    FileAppend("NOTE QuickSwitch: the Open dialog of another process wasn't in front (in front: " ExtensionTests._WindowText(WinExist("A")) "), activated`n", "*")
+                    try WinActivate("ahk_id " dialog)
+                }
+                panelShown := false
+                Loop 50 {
+                    if (panelShown := IsObject(QuickSwitchPanel._panel) && DllCall("IsWindowVisible", "Ptr", QuickSwitchPanel._panel.Hwnd))
+                        break
+                    Sleep(100)
+                }
+                Sleep(QuickSwitch.SettleMs + 300)
+                pollingWhileOpen := QuickSwitch._polling, phaseWhileOpen := QuickSwitch._phase, comparedWhileOpen := QuickSwitch._openDialog = dialog
+                if !(dialog && panelShown && comparedWhileOpen)                 ; what tells the causes apart (a failure seen once, #621)
+                    FileAppend("NOTE QuickSwitch: Open dialog " ExtensionTests._WindowText(dialog) " found in " waited " ms (helper pid " dialogPid
+                        . ", running " (ProcessExist(dialogPid) ? 1 : 0) "), in front at first " (inFront ? 1 : 0)
+                        . "; compared " ExtensionTests._WindowText(QuickSwitch._openDialog) "; in front " ExtensionTests._WindowText(WinExist("A"))
+                        . "; panel " (IsObject(QuickSwitchPanel._panel) ? Format("0x{:X} visible {}", QuickSwitchPanel._panel.Hwnd, DllCall("IsWindowVisible", "Ptr", QuickSwitchPanel._panel.Hwnd)) : "none") "`n", "*")
+                dialogSeen := dialog
+                if !dialog                                                      ; shown too late: closed all the same, not left open for the checks after
+                    dialog := WinExist("ahk_class #32770 ahk_pid " dialogPid)
+                if dialog
+                    try WinClose("ahk_id " dialog)
+                if ProcessWaitClose(dialogPid, 3)                               ; the PID: still running
+                    try ProcessClose(dialogPid)
+                Sleep(300)
+                panelGone := !IsObject(QuickSwitchPanel._panel)
+                Sleep(QuickSwitch.SettleMs + 300)                               ; the window in front afterwards: watched for its title only for SettleMs
+                idleAfter := QuickSwitch._polling " " (QuickSwitch._phase = "settle") " " QuickSwitch._openDialog
+                DllCall("UnhookWinEvent", "Ptr", QuickSwitch._foregroundHook), QuickSwitch._foregroundHook := 0
+                QuickSwitch._UnwatchWindow()
+                SetTimer(QuickSwitch._pollTimer, 0), SetTimer(QuickSwitch._checkTimer, 0), QuickSwitch._polling := false
+                SetTimer(QuickSwitch._foregroundTimer, 0), QuickSwitch._openDialog := 0
+                QuickSwitchPanel.HidePanel()
+            } finally
+                QuickSwitch.SettleMs := savedSettle
             if !dialogSeen                                                  ; the checks below need the dialog: one failure, not four
                 TestRunner.True("QuickSwitch.another process's Open dialog shown within 30 s", false)
             else {
