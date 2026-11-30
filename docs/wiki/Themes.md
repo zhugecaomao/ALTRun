@@ -67,7 +67,10 @@ Built-in themes all share the same sizes and differ only in colors; custom theme
 The former built-in themes Dark Compact (`DarkCompact`), Light Compact (`LightCompact`) and Midnight Compact (`MidnightCompact`) are gone: use Dark / Light / Midnight with Normal density instead (same sizes as before). If the settings still name one of them, it shows as "that theme + Normal"; opening Preferences → Appearance selects them for you, and **OK** saves the new form. Custom themes whose `Base` names one of them keep working.
 
 ## Custom themes
-The easiest way: Preferences → Appearance → select a theme close to what you want → **Copy as Custom Theme...** → give it a name. ALTRun creates `Themes\<name>.json` with every key, selects it and opens it in Notepad. Change the colors, save, then click **Apply** in Preferences (or tray menu → Reload) to see the result.
+The easiest way: Preferences → Appearance → select a theme close to what you want → **Edit Online...**. Your browser opens the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website with that theme loaded: a custom theme with its file and its name; a built-in theme as the starting point, named "<name> Custom". When you're done, download it, click **Import Theme...** in Preferences, pick the downloaded file, then **OK** (or **Apply**).
+
+- The theme goes in the address after `#`, which stays in the browser: it isn't sent to the website's server
+- The former **Copy as Custom Theme...** is gone (test build 2026.11.30.3); theme files made with it still work
 
 You can also write only the keys you want to change and use `Base` to say which theme to start from (Light by default):
 ```json

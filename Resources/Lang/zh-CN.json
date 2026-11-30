@@ -1,7 +1,9 @@
 {
+  "Prefs.EditThemeOnline": "在线编辑...",
   "Prefs.ImportTheme": "导入主题...",
   "Prefs.ThemeFileFilter": "主题文件",
   "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能读取的主题文件。\n\n{2}",
+  "Prefs.ThemeNamePrompt": "主题的名称 (保存在 Themes 文件夹):",
   "Prefs.ThemeReplacesBuiltin": "'{1}' 是内置主题的名称, 导入后会代替内置主题。继续吗?",
   "_name": "简体中文",
   "_font": "Microsoft YaHei UI",
@@ -387,8 +389,6 @@
   "Prefs.Hotkey.Search": "搜索: {1}",
   "Prefs.Hotkey.Run": "运行: {1}",
   "Prefs.CopySystemInfo": "复制系统信息",
-  "Prefs.CopyTheme": "复制为自定义主题...",
-  "Prefs.CopyThemePrompt": "新主题的名称 (保存在 Themes 文件夹):",
   "Prefs.Currency": "货币换算",
   "Prefs.Currency.Desc": "100 usd to sgd。每天从 frankfurter.dev 下载一次央行汇率, 这是 GitHub 之外唯一会自己访问的网站",
   "Prefs.Section.CalcHistory": "计算历史",

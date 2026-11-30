@@ -1,7 +1,9 @@
 {
+  "Prefs.EditThemeOnline": "線上編輯...",
   "Prefs.ImportTheme": "匯入主題...",
   "Prefs.ThemeFileFilter": "主題檔案",
   "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能讀取的主題檔案。\n\n{2}",
+  "Prefs.ThemeNamePrompt": "主題的名稱 (儲存在 Themes 資料夾):",
   "Prefs.ThemeReplacesBuiltin": "'{1}' 是內建主題的名稱, 匯入後會取代內建主題。繼續嗎?",
   "_name": "繁體中文",
   "_font": "Microsoft JhengHei UI",
@@ -388,8 +390,6 @@
   "Prefs.Hotkey.Search": "搜尋: {1}",
   "Prefs.Hotkey.Run": "執行: {1}",
   "Prefs.CopySystemInfo": "複製系統資訊",
-  "Prefs.CopyTheme": "複製為自訂主題...",
-  "Prefs.CopyThemePrompt": "新主題的名稱 (儲存在 Themes 資料夾):",
   "Prefs.Currency": "貨幣換算",
   "Prefs.Currency.Desc": "100 usd to sgd。每天從 frankfurter.dev 下載一次央行匯率, 這是 GitHub 之外唯一會自己連線的網站",
   "Prefs.Section.CalcHistory": "計算歷史",

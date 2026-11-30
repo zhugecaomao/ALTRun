@@ -18,7 +18,8 @@
 ; A theme file only lists the keys it changes; "Base" says which theme it starts from (default Light), e.g. Themes\MyBlue.json:
 ;   { "Base": "Dark", "SelectedBackground": "1D4ED8", "Opacity": 240 }
 ; A user theme with the name of a built-in one whose "Base" is itself (e.g. "Base": "Dark" in Themes\Dark.json)
-; changes the built-in one. Preferences -> Appearance -> "Copy as custom theme" writes a complete file.
+; changes the built-in one. Preferences -> Appearance -> "Edit Online..." opens the selected theme in the website's theme builder,
+; "Import Theme..." copies a theme file into the user's Themes folder.
 ;
 ; Available keys (colors always "RRGGBB"; font sizes in pt; sizes in pixels at 96 DPI, scaled with the DPI):
 ;   FontName  InputFontSize  TitleFontSize  SubtitleFontSize  ShortcutFontSize

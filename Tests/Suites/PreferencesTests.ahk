@@ -479,6 +479,20 @@ class PreferencesTests {
             eq("existing theme not added again", list.GetCount() "|" themes.Length, "3|3")
             eq("existing theme selected", list.GetNext() "|" list.GetNext(list.GetNext()), "2|0")
             eq("existing theme gets a new picture", image(2) > first, true)
+
+            savedDir := ThemeManager.UserDir                                ; Edit Online: the address for the website's theme builder
+            ThemeManager.UserDir := dir
+            try {
+                eq("address: built-in", PrefsPages.ThemeAddress("Dark"), "theme=%7B%22Base%22%3A%22Dark%22%7D&name=Dark%20Custom")
+                eq("address: user theme, compact", PrefsPages.ThemeAddress("Good")
+                    , "theme=" Url.Encode('{"Base": "Dark","Opacity": 240,"SelectedBackground": "1D4ED8"}') "&name=Good")
+                eq("address: user theme has no line breaks or BOM", RegExMatch(PrefsPages.ThemeAddress("Good"), "%0A|%0D|%EF%BB%BF") > 0, false)
+                eq("address: unreadable file as it is", PrefsPages.ThemeAddress("Comma"), "theme=" Url.Encode(FileRead(dir "\Comma.json", "UTF-8")) "&name=Comma")
+                FileAppend('{"Base": "Dark", "Title": "FFFFFF"}', dir "\Dark.json", "UTF-8")
+                eq("address: user theme named like a built-in one", InStr(PrefsPages.ThemeAddress("Dark"), "Title") > 0 && InStr(PrefsPages.ThemeAddress("Dark"), "&name=Dark") > 0, true)
+            } finally {
+                ThemeManager.UserDir := savedDir
+            }
         } finally {
             if IsObject(g)
                 g.Destroy()
@@ -978,6 +992,12 @@ class PreferencesTests {
                         ctrl.GetPos(, , &w)
                         TestRunner.Equal("PreferencesFit." lang " " page.Key " default marked once (" ControlGetItems(ctrl)[1] ")", marked, 1)
                         TestRunner.True("PreferencesFit." lang " " page.Key " drop-down fits (" ControlGetItems(ctrl)[1] ", " w " < " PrefsForm.ChoiceWidth(ctrl) ")", w >= PrefsForm.ChoiceWidth(ctrl))
+                    }
+                for ctrl in page.Controls                                   ; push buttons show their whole text (Edit Online / Import Theme / Open Themes Folder share a row)
+                    if (ctrl.Type = "Button" && ctrl.Text != "" && (ControlGetStyle(ctrl) & 0xF) <= 1) {     ; BS_PUSHBUTTON / BS_DEFPUSHBUTTON, not split buttons
+                        ctrl.GetPos(, , &w)
+                        textW := Win.TextExtent(ctrl.Hwnd, StrReplace(ctrl.Text, "&"))
+                        TestRunner.True("PreferencesFit." lang " " page.Key " button text fits (" ctrl.Text ": " textW " + 8 <= " w ")", textW + 8 <= w)   ; 8: the border and focus rectangle
                     }
                 listButtons := Map("Prefs.Page.Hotkeys", "Prefs.AddExamples", "Prefs.Page.WebSearch", "Prefs.More"   ; the list's extra button ends before its filter box
                     , "Prefs.Page.Commands", "Prefs.More", "Prefs.Page.Snippets", "Prefs.More")
