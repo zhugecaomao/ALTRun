@@ -18,7 +18,7 @@
 ;                     panel of such a selection (Ctrl+Alt+\, after the custom commands), which is passed to it as its first argument
 ;                     (several files: one argument each), with the panel's command-line checks (SelectionActions.SafeArgument)
 ;   @altrun.types     Text, PDF         another name for @altrun.selection (both can be written; their types add up)
-; Read again when the folder changes (modified time), without reloading ALTRun. F3 edits the script in Notepad.
+; Read again when the folder changes (modified time), without reloading ALTRun. F3 edits the script (EditScript).
 ; A custom hotkey with Action "script:<file name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences).
 ; A filter script isn't offered for a selection; its hotkey opens the search window with "keyword " and the selected line of text.
 ; Background runs (silent / output) start the script itself with ChildProcess (no cmd.exe, so & | > " in an argument are just text;
@@ -365,10 +365,14 @@ class ScriptProvider {
         return message
     }
 
-    ; F3: edit the script in Notepad (also on a filter script's results)
+    ; F3: edit the script (also on a filter script's results)
     static EditItem(item) => ScriptProvider.EditScript(item.Source)
 
+    ; F3, Enter on a filter script's error row and Preferences → Scripts all edit the same way: with the program Windows has for "Edit"
+    ; on the script's type (as Edit in a file's actions panel), else Notepad
     static EditScript(script) {
+        if IsObject(ActionCatalog.EditorFor(script.Path))
+            try return (ActionCatalog.EditFile(script.Path), false)
         Run('notepad.exe "' script.Path '"')
         return false
     }

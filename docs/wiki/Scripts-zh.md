@@ -72,7 +72,7 @@ FileAppend(FormatTime(, "dddd, d MMMM yyyy") ", week " SubStr(FormatTime(, "YWee
 
 ## 输出、编辑和重新加载
 
-`.ahk` 脚本里用 `FileAppend("文字", "*")` 输出。增删、修改脚本后马上生效, 不用重新载入; 选中脚本按 `F3` 用记事本编辑。
+`.ahk` 脚本里用 `FileAppend("文字", "*")` 输出。增删、修改脚本后马上生效, 不用重新载入; 选中脚本按 `F3` 编辑, 和在 偏好设置 → 脚本 里双击一样: 用 Windows 为该文件类型登记的 **Edit** 编辑程序, 没有登记时用记事本.
 
 ## 后台脚本
 后台脚本 (`silent` / `output`) 直接启动, 不经过 cmd, 所以参数里的 `&`、`|`、`>`、引号都只是文字 (`.bat` / `.cmd` 仍经过 cmd, 参数里有双引号时不运行)。它们和[运行脚本的结果](#实时结果)拿到同样的环境变量: `ALTRUN_ACTION` (`run`)、`ALTRUN_ARG` (第一个参数)、`ALTRUN_KEYWORD`、`ALTRUN_VERSION` 和之前在前面的窗口 (`ALTRUN_HWND`、`ALTRUN_PID`、`ALTRUN_PROCESS`); 正常运行 (`window`) 的脚本没有。后台脚本最多运行 2 分钟, 到时被结束 (它启动的程序照常运行)。输出是 UTF-8 就按 UTF-8 读; 否则 `.ahk` 脚本按系统的 ANSI 代码页读 (`FileAppend("文字", "*")` 写的就是它), 其他脚本按控制台代码页读。

@@ -72,7 +72,7 @@ In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Act
 
 ## Output, editing and reloading
 
-In `.ahk` scripts, write output with `FileAppend("text", "*")`. Adding, removing or changing scripts takes effect right away without reloading; select a script and press `F3` to edit it in Notepad.
+In `.ahk` scripts, write output with `FileAppend("text", "*")`. Adding, removing or changing scripts takes effect right away without reloading; select a script and press `F3` to edit it, as with a double-click in Preferences → Scripts: with the program registered for the file type's **Edit** action, else Notepad.
 
 ## Background scripts
 Background scripts (`silent` / `output`) are started directly, not through cmd, so `&`, `|`, `>` or quotes in the argument are just text (`.bat` / `.cmd` still run through cmd, so a double quote in their argument is refused). They get the same variables as [results that run the script](#live-results): `ALTRUN_ACTION` (`run`), `ALTRUN_ARG` (the first argument), `ALTRUN_KEYWORD`, `ALTRUN_VERSION` and the window in front before (`ALTRUN_HWND`, `ALTRUN_PID`, `ALTRUN_PROCESS`); scripts that run normally (`window`) don't. A background script may run for at most 2 minutes, then it is stopped (what it started keeps running). Its output is read as UTF-8 when it is; otherwise an `.ahk` script's as the system's ANSI code page (what `FileAppend("text", "*")` writes) and the others' as the console's code page.
