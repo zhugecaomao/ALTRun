@@ -89,7 +89,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 - `PreferencesWindow` 在设置副本上编辑, 保存后由程序重新载入, 避免控件直接修改运行中的设置对象。
 - `FileSearchProvider` (`recent 报告`) 和 `QuickSwitch` (最近的文件夹) 通过 `Lib\WindowsRecent.ahk` 读 Windows 的 "最近使用的项目"。
 - `FileManagers` (Extensions) 读 Total Commander、Directory Opus、Arke 和资源管理器当前的文件夹。Arke 的接口客户端是 `Lib\Arke.ahk`, 放在 Core 下面, 因为 `ActionCatalog.OpenFolder` / `Reveal` (Core) 也要请 Arke 开新标签页, 和资源管理器用 `Lib\ExplorerTabs.ahk` 一样; 单元测试用 `Tests\FakeArke.ahk` (带 Arke 窗口类名的小窗口) 模拟 Arke 回复。
-- `ApplicationProvider` 与 `FileIndex` 共用 `Lib\FolderWatcher.ahk` 监视索引目录; 索引重建在后台进行, 新索引完成前继续使用旧索引。
+- `ApplicationProvider` 与 `FileIndex` 共用 `Lib\FolderWatcher.ahk` 监视索引目录; 索引重建在后台进行, 新索引完成前继续使用旧索引。检查要索引或监视的文件夹在不在用 `FolderWatcher.IsThere(folder)`, 不用 `DirExist`: 网络文件夹要在 `ExplorerTabs.NetworkTimeout` 内回应 (服务器不在线时会让线程等约 21 秒); 不回应的, 监视器先留作停止的监视, 回来后报 `"*"`。用 `Logger.Watch` 包的后台任务一次运行到 `Logger.StallMs` 以上时, App 重新安装键盘钩子 (`Logger.OnStall`)。
 
 一次典型的生命周期是: 启动并加载设置 → 初始化 Provider 和窗口 → 接收搜索输入 → 解析查询并收集结果 → 排序和显示 → 执行选中项的操作。设置变更会保存后重新载入; 退出时停止文件夹监视和后台任务, 并完成待保存的缓存处理。
 

@@ -1598,6 +1598,42 @@ class ProviderTests {
         }
     }
 
+    ; A network folder that doesn't answer (ReachableFn, ExplorerTabs.NetworkTimeout) isn't waited for: it is kept as a stopped watch,
+    ; tried again every RetryMs and watched once it answers ("*"); the application scan leaves it out meanwhile
+    static WatcherOfflineFolder() {
+        eq := (n, a, e) => TestRunner.Equal("WatcherOfflineFolder." n, a, e)
+        root := A_Temp "\ALTRunWatcherOfflineTest"
+        try DirDelete(root, true)
+        DirCreate(root)
+        saved := FolderWatcher.ReachableFn, online := false
+        FolderWatcher.ReachableFn := (folder) => online || folder != root
+        options := AppSettings.Feature("Applications"), savedFolders := options["Folders"]
+        watcher := ""
+        try {
+            watcher := FolderWatcher([root "\"])
+            watch := watcher.Watches.Length ? watcher.Watches[1] : {Disabled: "", Handle: ""}
+            eq("kept, waiting", watcher.Count "|" watch.Disabled "|" watch.Handle, "1|1|0")
+            eq("nothing while it waits", watcher.Poll().Length, 0)
+            watch.RetryAt := 0
+            eq("still offline: tried again later", watcher.Poll().Length "|" watch.Disabled "|" (watch.RetryAt > A_TickCount), "0|1|1")
+            eq("IsThere offline", FolderWatcher.IsThere(root), false)
+            options["Folders"] := [root]
+            eq("app scan leaves it out", ApplicationProvider._NewJob().Roots.Length, 0)
+            online := true, watch.RetryAt := 0
+            changes := watcher.Poll()
+            eq("back: watched, unknown changes", changes.Length "|" (changes.Length ? changes[1] : "") "|" watcher.Watches[1].Pending, "1|*|1")
+            eq("IsThere online", FolderWatcher.IsThere(root), true)
+            eq("app scan includes it", ApplicationProvider._NewJob().Roots.Length, 1)
+        } finally {
+            FolderWatcher.ReachableFn := saved
+            options["Folders"] := savedFolders
+            if IsObject(watcher)
+                watcher.Stop()
+            try DirDelete(root, true)
+        }
+        eq("a local folder counts as reachable", FolderWatcher.ReachableFn.Call(A_Temp), true)
+    }
+
     ; A folder inside another one in the list (the Start Menu and its Programs folder) isn't watched again: the outer one watches
     ; its subfolders, so each change would be reported twice. Kept when the outer one can't be opened
     static WatcherNestedFolders() {

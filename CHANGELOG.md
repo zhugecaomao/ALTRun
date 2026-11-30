@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.11.30.10]
+
+测试版。
+
+Test build.
+
+### 修复
+- 应用文件夹或文件搜索范围里有网络文件夹 (`\\服务器\共享` 或映射的网络驱动器) 时, 服务器不在线 (NAS 关机、离开公司网络) 不再让 ALTRun 卡住约 20 秒: 启动、监视文件夹和重新扫描时, 网络文件夹最多等 0.5 秒, 不回应就先跳过, 每 30 秒再试一次, 回来后自动重新扫描
+- 后台任务一次占用超过 1 秒后, 重新安装键盘钩子 (和睡眠唤醒后一样), 免得 Windows 移除了钩子导致热键、片段展开、CapsLock 失效
+
 ## [2026.11.30.9]
 
 测试版。
@@ -1869,7 +1879,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...HEAD
+[2026.11.30.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...2026.11.30.10
 [2026.11.30.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...2026.11.30.9
 [2026.11.30.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...2026.11.30.8
 [2026.11.30.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...2026.11.30.7
