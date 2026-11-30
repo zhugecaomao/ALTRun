@@ -10,6 +10,7 @@
 AutoHotkey64.exe ALTRun.ahk                                  运行
 AutoHotkey64.exe /ErrorStdOut /validate ALTRun.ahk           只检查语法和警告, 不运行
 AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk             单元测试, 退出码 = 失败的数量
+AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/4  只跑四组测试类中的一组 (和 CI 一样)
 ```
 
 ## 项目结构
@@ -301,6 +302,7 @@ GitHub → Actions → **Delayed start** 用 `Tests\Integration\DelayedStartChec
 
 - `Tests\RunTests.ahk`: 覆盖匹配、查询解析、设置迁移、排序、剪贴板和索引等纯逻辑; 不等于完整的手动 UI 测试。
 - 测试就是 `Tests\Suites\` 里各个类的静态方法, 名字不以 `_` 开头 (`_` 开头的是辅助函数); 不用另外登记就会运行。测试改了设置、界面语言或日志开关要改回去, 否则算失败, 所以测试之间不依赖先后顺序。程序读到的每个设置都要在 `AppSettings.Defaults()` 里有默认值 (`SettingsKeys` 检查)。
+- Tests workflow 把测试类分成四组同时运行 (每组一个 job, `RunTests.ahk -Shard N/4`), 旁边另一个 job 做其他检查。新的测试类要加到 `TestRunner.Suites`, 并放进 `TestRunner.Shards` 的某一组 (哪组都不在会报失败)。耗时 2 s 以上的测试会打印一行 `SLOW`, 每组也打印总时间: 某一组明显比其他组长时, 挪一个测试类过去。
 - 脚本库里有值得测试的代码的脚本 (`docs\scripts\PT Tools.ahk`、`SPF2M.ahk`、`Delayed Start.ahk`) 仍是一个独立文件, 只在 `if (A_LineFile = A_ScriptFullPath)` 时打开窗口, 这样 `Tests\RunTests.ahk` 可以 `#Include` 它、测试里面的类 (`PTToolsTests`、`DelayedStartTests`)。类名不能和 ALTRun 的重名 (用 `PTCalc`, 不用 `Calc`); 从 ALTRun 复制过去的代码由测试和原来的对比。
 - Windows CI: 运行单元测试、语法检查和重名检查 (`Tests\Tools\NameCheck.ahk`, 见下面的 "避免重名"), 并检查偏好设置布局、Wiki 页面配对和文档链接。
 - CI 通过 `Tests\Tools\RunAhk.ps1` 运行 AutoHotkey 脚本, 每个脚本都有时间上限 (单元测试 10 分钟, 每个语法检查 2 分钟, 截图 25 分钟)。脚本卡在没人关的对话框上时 (例如类初始化时出错, 弹出了错误窗口) 会被停止, 日志里打出它的窗口标题和文字, 从对话框的内容就能看出哪里出错。每个任务另外还有 `timeout-minutes` 兜底。

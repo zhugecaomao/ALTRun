@@ -1,4 +1,5 @@
-# Every PR and commit on main: unit tests and /validate (syntax check + #Warn warnings) on Windows; on Mondays also with the newest AutoHotkey v2 release
+# Every PR and commit on main: unit tests and /validate (syntax check + #Warn warnings) on Windows; on Mondays also with the newest AutoHotkey v2 release.
+# The checks and the four groups of unit tests (Tests/RunTests.ahk -Shard) run as separate jobs side by side
 name: Tests
 
 on:
@@ -17,9 +18,10 @@ concurrency:                                                            # a new 
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  checks:
+    name: Checks
     runs-on: windows-latest
-    timeout-minutes: 20                                    # a normal run takes about 2 minutes; the steps have their own limits (Tests/Tools/RunAhk.ps1)
+    timeout-minutes: 15                                    # a normal run takes under a minute; the steps have their own limits (Tests/Tools/RunAhk.ps1)
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -201,13 +203,34 @@ jobs:
           $r = Invoke-Ocr @{ VOLC_AK = 'AKLTtest'; VOLC_SK = 'test' }
           if ($r.Out -notmatch '\(online failed: .+\)$' -and $r.Out -notmatch '\(offline - online failed: .+\)$') { throw "No fallback reason: $($r.Out)" }
           if ($hasOcr -and $r.Clip -notmatch 'Hello\s*ALTRun\s*2026') { throw "Fallback OCR recognized: $($r.Clip)" }
+
+  unit:
+    name: Unit tests (${{ matrix.shard }}/4)
+    runs-on: windows-latest
+    timeout-minutes: 15                                    # a group takes about a minute; the step has its own limit (Tests/Tools/RunAhk.ps1)
+    strategy:
+      fail-fast: false                                     # one failing group doesn't hide the results of the others
+      matrix:
+        shard: [1, 2, 3, 4]                                # the groups are TestRunner.Shards in Tests/RunTests.ahk: the count goes with it
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2
+        uses: ./.github/actions/setup-ahk
+        with:
+          latest: ${{ github.event_name == 'schedule' }}
+
       - name: Unit tests
         shell: pwsh
         run: |
-          & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunTests.ahk' `
-            -Out test.log -Err test.err -TimeoutSeconds 600                 # about 70 s on GitHub's runners
+          & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunTests.ahk', '-Shard', '${{ matrix.shard }}/4' `
+            -Out test.log -Err test.err -TimeoutSeconds 600
           $code = $LASTEXITCODE
           Get-Content test.log | Where-Object { $_ -notmatch '^PASS' }
           Get-Content test.log | Where-Object { $_ -match '^(FAIL|UNCAUGHT)' } | ForEach-Object { Write-Host "::error::$_" }   # failed tests show in the annotations of the check results
           Get-Content test.err
+          # #Warn warnings (a local named like a global, such as a class) go to stdout while the tests load: they fail the run too
+          $warnings = @(Get-Content test.log | Where-Object { $_ -match '==> Warning' })
+          $warnings | ForEach-Object { Write-Host "::error::$_" }
           if ($code -ne 0) { throw "Unit tests failed (exit code $code)" }
+          if ($warnings) { throw "#Warn warnings in the unit tests (see above)" }

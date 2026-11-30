@@ -4,6 +4,7 @@
 ; The tests are in Tests\Suites (one class per area); this file loads the code,
 ; sets up in-memory settings and runs every suite. Run:
 ;   AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk
+;   AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/4      (one group of suites: CI runs the groups side by side)
 ; Results go to standard output; the exit code is the number of failures (0 = all passed).
 ;===============================================================================
 #Requires AutoHotkey v2.0
@@ -144,7 +145,7 @@ if (A_Args.Length && A_Args[1] = "DelayedStartCheck")                  ; RunTest
     ExitApp(DelayedStartCheck.Run())
 if (A_Args.Length && A_Args[1] = "AdminDialogCheck")                   ; RunTests.ahk AdminDialogCheck: Quick Switch in an administrator dialog through the helper (see the file)
     ExitApp(AdminDialogCheck.Run(A_Args))
-TestRunner.Run()
+TestRunner.Run(A_Args.Length && A_Args[1] = "-Shard" ? (A_Args.Length >= 2 ? A_Args[2] : "?") : "")
 
 class TestRunner {
     static Passed := 0, Failed := 0
@@ -157,22 +158,65 @@ class TestRunner {
 
     static Suites := [CoreTests, EverythingTests, ProviderTests, SearchWindowTests, SearchSessionTests, PreferencesTests, ExtensionTests, PTToolsTests, DelayedStartTests, ProjectTests]
 
-    ; Runs every test of every suite: a test is a static method whose name doesn't start with "_".
-    ; Within a suite the tests run in name order (OwnProps lists them that way).
-    static Run() {
+    ; The groups for -Shard N/4, about the same running time each (the slowest tests are printed as SLOW: move a suite when one group
+    ; gets much longer). Tests.yml runs one job per group, so the count here and its matrix go together
+    static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, ProjectTests],
+                      [ProviderTests], [CoreTests, SearchWindowTests]]
+    static SlowMs := 2000
+
+    ; Runs every test of every suite (or of one group): a test is a static method whose name doesn't start with "_".
+    ; Within a suite the tests run in name order (OwnProps lists them that way); the suites run in the order of Suites either way.
+    static Run(shard := "") {
+        started := A_TickCount
+        TestRunner._CheckShards()
+        only := ""
+        if (shard != "") {
+            if !(RegExMatch(shard, "^(\d+)/(\d+)$", &m) && m[2] = TestRunner.Shards.Length && m[1] >= 1 && m[1] <= m[2]) {
+                TestRunner.Fail("Shard", "-Shard " shard ": expected N/" TestRunner.Shards.Length)
+                FileAppend("`n" TestRunner.Passed " passed, " TestRunner.Failed " failed`n", "*")
+                ExitApp(TestRunner.Failed)
+            }
+            only := TestRunner.Shards[Integer(m[1])]
+        }
         for suite in TestRunner.Suites {
+            if (only && !TestRunner._Has(only, suite))
+                continue
             for name in suite.OwnProps() {
                 if (SubStr(name, 1, 1) = "_" || name = "Prototype" || !suite.GetOwnPropDesc(name).HasOwnProp("Call"))
                     continue
                 TestRunner.RunTest(suite, name)
             }
         }
+        FileAppend("NOTE tests" (shard != "" ? " of shard " shard : "") " took " Round((A_TickCount - started) / 1000, 1) " s`n", "*")
         FileAppend("`n" TestRunner.Passed " passed, " TestRunner.Failed " failed`n", "*")
         ExitApp(TestRunner.Failed)
     }
 
+    ; Every suite is in exactly one group: a new suite left out would never run on CI
+    static _CheckShards() {
+        for suite in TestRunner.Suites {
+            count := 0
+            for group in TestRunner.Shards
+                count += TestRunner._Has(group, suite)
+            if (count != 1)
+                TestRunner.Fail("Shards", suite.Prototype.__Class " is in " count " groups of TestRunner.Shards, expected 1")
+        }
+        for group in TestRunner.Shards
+            for suite in group
+                if !TestRunner._Has(TestRunner.Suites, suite)
+                    TestRunner.Fail("Shards", suite.Prototype.__Class " is in TestRunner.Shards but not in TestRunner.Suites")
+    }
+
+    static _Has(list, suite) {
+        for item in list
+            if (item = suite)
+                return true
+        return false
+    }
+
     static RunTest(suite, name) {
         state := TestRunner._State()
+        started := A_TickCount
         try {
             suite.%name%()
         } catch as e {
@@ -180,6 +224,8 @@ class TestRunner {
             stack := RegExReplace(Trim(e.Stack, "`r`n"), "\R", " <- ")
             TestRunner.Fail(name, "exception: " e.Message " (" fileName ":" e.Line ") " SubStr(stack, 1, 600))
         }
+        if ((ms := A_TickCount - started) >= TestRunner.SlowMs)
+            FileAppend("SLOW " Round(ms / 1000, 1) " s " suite.Prototype.__Class "." name "`n", "*")
         if ((after := TestRunner._State()) != state)                    ; each test puts back what it changed, so the order doesn't matter
             TestRunner.Fail(name, "left shared state changed (settings, language or logging): " TestRunner._Changed(state, after))
     }
