@@ -92,7 +92,7 @@
 </tr>
 <tr>
 <td width="50%" align="center"><b>脚本</b>: <code>.ahk</code>、<code>.ps1</code>、<code>.py</code> 脚本变成命令, 还能在你打字时列出实时结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts-zh#实时结果">详情</a>)</td>
-<td width="50%" align="center"><b>主题</b>: 22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes-zh">详情</a>)</td>
+<td width="50%" align="center"><b>主题</b>: 22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式; 也可以用<a href="https://zhugecaomao.github.io/ALTRun/theme.html">在线主题生成器</a>做自己的主题 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes-zh">详情</a>)</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/screenshots/script-filter.png" alt="脚本的实时结果"></td>

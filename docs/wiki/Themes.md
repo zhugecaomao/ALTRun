@@ -72,6 +72,21 @@ The easiest way: Preferences → Appearance → select a theme close to what you
 - The theme goes in the address after `#`, which stays in the browser: it isn't sent to the website's server
 - The former **Copy as Custom Theme...** is gone (test build 2026.11.30.3); theme files made with it still work
 
+### Online theme builder
+To skip editing the file by hand, open the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website.
+
+1. Under **Start from**, pick a built-in theme, or click **Open a theme file...** to go on with a theme file you already have
+2. Change the font, text sizes, sizes and colors; the preview follows. You can switch the density (Comfortable / Normal / Compact) and a light or dark desktop behind the window (to see the opacity), and type in the preview's search box to see how matched letters are highlighted. Changed items are in bold; the ↺ next to one resets it
+3. Fill in **Theme name** and click **Download <name>.json**. The file holds only `Base` (the theme you started from) and the keys you changed, the same format as the hand-written one below
+4. Preferences → Appearance → **Open Themes Folder** and put the file there; close and reopen Preferences, pick the theme in the list and click **OK**. If you changed the theme file you are using: tray menu → **Reload**
+
+Notes:
+- The preview is approximate: browsers draw text a little differently from Windows (line spacing, weight), so check the result in ALTRun
+- Only fonts installed on your computer show in the preview; a font missing on the computer that runs ALTRun is replaced by Windows
+- Everything happens in the browser; the file isn't uploaded
+- Keys the builder doesn't know in an opened theme file are kept as they are in the download
+
+### Writing a theme file
 You can also write only the keys you want to change and use `Base` to say which theme to start from (Light by default):
 ```json
 {

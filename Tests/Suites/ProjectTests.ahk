@@ -394,6 +394,16 @@ class ProjectTests {
         return meta
     }
 
+    ; The website's theme builder (site\theme.js) gets its keys from ThemeManager.Defaults() through site\build.py, so a new key shows up
+    ; there by itself; this checks it also has a name in English and Chinese (LABELS), not just the bare key
+    static ThemeBuilder() {
+        script := FileRead(A_ScriptDir "\..\site\theme.js", "UTF-8"), missing := ""
+        for key in ThemeManager.Defaults()
+            if !RegExMatch(script, "m)^\s+" key ":\s+\[`"[^`"]+`", `"[^`"]+`"")
+                missing .= key " "
+        TestRunner.Equal("ThemeBuilder.every theme key has a label", missing, "")
+    }
+
     ; Every version heading in CHANGELOG.md has a link ([version]: URL at the end of the file), and "未发布" compares against the latest release
     static ChangelogLinks() {
         text := FileRead(A_ScriptDir "\..\CHANGELOG.md", "UTF-8")

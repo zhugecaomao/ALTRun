@@ -8,6 +8,8 @@ Filled in automatically:
     summary, with the English and Chinese details in a section that can be expanded)
   - the width and height of the front page animation demo.png (APNG)
   - the script library (docs/scripts: the @altrun.xxx lines at the top of each script, see docs/scripts/README.md)
+  - the theme builder page theme.html: the keys and defaults of ThemeManager.Defaults(), the density factors, the built-in themes
+    (Resources/Themes) and their names, so the page always offers the keys this version of ALTRun reads
 
 Python standard library only. Local preview:
   python3 site/build.py && python3 -m http.server -d _site
@@ -141,20 +143,26 @@ def png_size(path):
         return struct.unpack(">II", f.read(24)[16:24])
 
 
-def theme_gallery():
-    """theme-*.png (Light 用 search.png), 按主题列表里的顺序, 显示中英文名称"""
+def theme_names():
+    """Built-in themes in the list's order (Light first; files not in BuiltinOrder after it) and their names: {key: (English, Chinese)}"""
     english = {m.group(1).lower(): m.group(2)
                for m in re.finditer(r's\["Theme\.(\w+)"\]\s*:=\s*"([^"]*)"', read("Src", "Core", "I18n.ahk"))}
     chinese = {key[6:].lower(): text for key, text in json.loads(read("Resources", "Lang", "zh-CN.json")).items()
                if key.startswith("Theme.")}
     names = {key: (en, chinese.get(key, en)) for key, en in english.items()}
     order = re.findall(r'"(\w+)"', re.search(r"BuiltinOrder\s*:=\s*\[(.*?)\]", read("Src", "UI", "ThemeManager.ahk"), re.S).group(1))
+    return names, ["Light"] + order
+
+
+def theme_gallery():
+    """theme-*.png (Light 用 search.png), 按主题列表里的顺序, 显示中英文名称"""
+    names, order = theme_names()
     files = {"light": "search.png"}
     for name in os.listdir(SHOTS):
         # theme-compact.png shows Dark in Compact density, not a separate theme, so it is not counted or shown
         if name.startswith("theme-") and name.endswith(".png") and name != "theme-compact.png":
             files[name[6:-4]] = name
-    keys = ["light"] + [k.lower() for k in order]
+    keys = [k.lower() for k in order]
     keys += sorted(k for k in files if k not in keys)                    # screenshots that exist but aren't in the list are shown too
     cards = []
     for key in keys:
@@ -166,6 +174,28 @@ def theme_gallery():
             f'<figure class="theme"><img src="images/{files[key]}" alt="{html.escape(en)}" loading="lazy" width="{width}" height="{height}">'
             f'<figcaption><span lang="zh">{html.escape(zh)}</span><span lang="en">{html.escape(en)}</span></figcaption></figure>')
     return len(cards), "\n".join(cards)
+
+
+def theme_builder_data():
+    """What the theme builder page needs, read from the source ALTRun uses (JSON for a <script type="application/json">):
+    keys = ThemeManager.Defaults() in order (the Light theme, the complete set), density = DensityScale, themes = the built-in theme files"""
+    source = read("Src", "UI", "ThemeManager.ahk")
+    body = re.search(r"static Defaults\(\) \{(.*?)\n    \}", source, re.S).group(1)
+    defaults = {}
+    for key, text, number in re.findall(r'"(\w+)"\s*,\s*(?:"([^"]*)"|(-?\d+(?:\.\d+)?))', body):
+        defaults[key] = text if number == "" else (float(number) if "." in number else int(number))
+    density = {}
+    for name, factors in re.findall(r'"(\w+)"\s*,\s*Map\(([^)]*)\)', re.search(r"static DensityScale := Map\((.*?)\)\)", source, re.S).group(0)):
+        density[name] = {key: float(value) for key, value in re.findall(r'"(\w+)"\s*,\s*([\d.]+)', factors)}
+    names, order = theme_names()
+    folder = os.path.join(ROOT, "Resources", "Themes")
+    files = {os.path.splitext(name)[0]: name for name in os.listdir(folder) if name.lower().endswith(".json")}
+    order = [name for name in order if name == "Light" or name in files] + sorted((n for n in files if n not in order), key=str.lower)
+    themes = {name: json.loads(read("Resources", "Themes", files[name])) for name in order if name in files}
+    data = {"defaults": defaults, "density": density, "order": order, "themes": themes,
+            "names": {name: list(names.get(name.lower(), (name, name))) for name in order},
+            "width": int(re.search(r'^\s*"Width"\s*,\s*(\d+),', read("Src", "Core", "AppSettings.ahk"), re.M).group(1))}   # default Appearance.Width
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 HEADER = re.compile(r"^\s*(?:;|#|//|::|rem\b)\s*@altrun\.(\w+)\s+(.*?)\s*$", re.I)
@@ -236,15 +266,15 @@ def main():
         "CHANGES": changes,
         "REPO": REPO,
         "SITE_URL": SITE_URL,
+        "THEME_DATA": theme_builder_data(),
     }
-    page = read("site", "index.html")
-    page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], page)
-
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, "images"))
-    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page)
-    for name in ("style.css", "script.js"):
+    for name in ("index.html", "theme.html"):
+        page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], read("site", name))
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+            f.write(page)
+    for name in ("style.css", "script.js", "theme.js"):
         shutil.copy(os.path.join(SITE, name), OUT)
     for name in os.listdir(SHOTS):
         if name.endswith((".png", ".gif")):
