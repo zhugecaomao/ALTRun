@@ -68,13 +68,31 @@ Case-insensitive, scored in this order:
 | Beginning of a word | `code` → Visual Studio Code |
 | Word initials | `vsc` → Visual Studio Code |
 | Pinyin initials (simplified and traditional, uncommon characters too) | `wx` → 微信 (WeChat), `ql` → 琪璐 |
+| Full pinyin, see [below](#full-pinyin) | `weixin`, `wxin`, `weix`, `w xin` → 微信 |
 | Contains | `pad` → Notepad |
 | Several keywords | `st co` → Visual Studio Code |
 | Letters in order (at least 3, same first letter) | `ntpd` → Notepad |
 
 ![Pinyin initials: jsb → 记事本 (Notepad)](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/pinyin.png)
 
-The characters in a result title that match your input are highlighted (consecutive characters, word initials, several keywords, letters in order and pinyin initials are all marked); the colors come from the theme's `Highlight` / `SelectedHighlight`, see [Themes](Themes). Results matched on something other than the title (a keyword, the path, a snippet's text and so on) have no highlighted title.
+#### Full pinyin
+Besides the initials, a Chinese name can be typed in pinyin, each character with its whole reading or only its first letters, mixed as you like:
+
+| You type | Finds 微信 (WeChat)? | Why |
+|---|---|---|
+| `weixin` | Yes, as an exact match | both characters in full |
+| `wxin` / `weix` / `wexin` | Yes | 微 by `w` / `we`, 信 by `xin` / `x` |
+| `w xin`, `wei xin` | Yes | spaces are left out |
+| `xin` | Yes, lower (contains) | the run may start at a later character |
+| `win`, `w in`, `wiexin` | No | no error tolerance: typos would bring in many unrelated results |
+
+- The characters must be next to each other in the name, in order: `dakaiweixin` finds 打开微信, `dakaixin` doesn't (微 is skipped). Spaces and punctuation in the name don't count as characters (`weixin` also finds 微 信).
+- Every reading of a character with several counts: 长城 is found by `changcheng` and `zhangcheng`. ü is typed `v` as in input methods (`nv` → 女).
+- Only letters (two or more) and spaces are taken as pinyin; with a digit or a Chinese character in the input only the other rules apply.
+- For each name its text and its initials are tried first, full pinyin only when they don't match; a full pinyin match ranks by the same tiers (the whole name, from its first character, from a later one). Highlighting marks the characters typed.
+- Where: applications (with "Match Chinese names by pinyin" on, Preferences → Applications), custom commands, scripts and script results, windows, browser bookmarks, system commands, the actions panel, and the built-in file index (spelled in the background after a scan or start-up; until then files match by initials only). Files found through Everything are matched by Everything.
+
+The characters in a result title that match your input are highlighted (consecutive characters, word initials, several keywords, letters in order, pinyin initials and full pinyin are all marked); the colors come from the theme's `Highlight` / `SelectedHighlight`, see [Themes](Themes). Results matched on something other than the title (a keyword, the path, a snippet's text and so on) have no highlighted title.
 
 Custom commands are also matched on the folder / file name of their target: if the Target is `D:\Demo\Projects\P1001 - Riverside Park`, typing `riverside` finds it.
 

@@ -34,7 +34,7 @@ Src\Extensions\     搜索窗口以外的功能: SnippetExpander, QuickSwitch (�
                     FileDialogs、FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker,
                     RoboSync + SyncJobs + SyncProgress (用 robocopy 同步文件夹)
-Resources\          随程序发布的数据 (Kanji.txt, Pinyin.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
+Resources\          随程序发布的数据 (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
 Tests\RunTests.ahk  单元测试的入口: 载入程序代码 (设置只在内存里), 运行所有测试类
 Tests\Suites\       单元测试, 每个方面一个类 (Core, Provider, SearchWindow, Preferences, Extension, PTTools, DelayedStart, Project)
 Tests\Fixtures\     测试数据: 旧版本的 ALTRun.ini, SPF2M 对照数据 (脚本库的 SPF2M.ahk 用)
@@ -278,7 +278,7 @@ GitHub → Actions → **Bench** → Run workflow: 在 GitHub 的 Windows 虚拟
 发布的程序里没有它。改了测试脚本推到 main 以外的分支时会自动用很少的次数跑一遍。
 
 ### 文件索引性能测试
-GitHub → Actions → **File index benchmark** 在 Windows 上运行 `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`): 创建 64000 个空文件 (400 个文件夹, 十分之一是中文名), 测量和 ALTRun 一样在后台完整扫描一遍、写入和读取缓存、匹配少和匹配多的搜索各要多久, 数字在运行摘要里。改到文件索引、文件搜索或 `FuzzyMatcher` 的 PR 也会自动运行, 和 `main` 上最近一次的数字比较。
+GitHub → Actions → **File index benchmark** 在 Windows 上运行 `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`): 创建 64000 个空文件 (400 个文件夹, 十分之一是中文名), 测量和 ALTRun 一样在后台完整扫描一遍、写入和读取缓存、给中文名准备全拼、匹配少和匹配多的搜索 (也有拼音) 各要多久, 数字在运行摘要里。改到文件索引、文件搜索或 `FuzzyMatcher` 的 PR 也会自动运行, 和 `main` 上最近一次的数字比较。
 
 ### Everything
 GitHub → Actions → **Everything** 在 Windows 上用真实的 Everything 检查 ALTRun 的 Everything IPC (`Lib\Everything.ahk`): 1.4 (稳定版) 和 1.5 (beta), 都从 voidtools.com 下载固定的版本并校验 SHA256 (更新时在 `.github/workflows/everything.yml` 里两个一起改)。`Tests\Integration\EverythingCheck.ahk` 搜索一个名字唯一的测试文件和文件夹, 检查路径和是否文件夹; 1.5 还会以命名实例 "1.5a" 运行一次, 和 1.5 alpha 一样。那里 Everything 只索引测试文件夹 (用 `-config` 设成文件夹索引, 不索引 NTFS 卷), 检查不用等它把运行机器的磁盘建完索引。改到 `Lib\Everything.ahk` 或这个检查的 PR 会自动运行; 脚本也可以在自己的电脑上 Everything 运行时使用 (`EverythingCheck.ahk <文件夹> <名字>`)。单元测试 (`Tests\Suites\EverythingTests.ahk`) 用的是 `Tests\FakeEverything.ahk`: 一个和 Everything 同类名的隐藏窗口, 像 Everything 一样回复, 可以马上回复、晚一点回复、不回复, 或者先发一个过期的回复。

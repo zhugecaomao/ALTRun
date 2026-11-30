@@ -181,7 +181,7 @@ class ApplicationProvider {
                 continue
             pinyinText := entry.Has("Search") ? entry["Search"] : ""
             entries.Push(entry)
-            keys.Push([FuzzyMatcher.Key(entry["Title"]), (pinyinText != "") ? FuzzyMatcher.Key(pinyinText) : ""])
+            keys.Push([FuzzyMatcher.Key(entry["Title"]), (pinyinText != "") ? FuzzyMatcher.PinyinKey(entry["Title"]) : ""])   ; Search: initials, only with MatchPinyin
         }
         ApplicationProvider._entries := entries, ApplicationProvider._keys := keys
         ApplicationProvider._keysFor := version

@@ -200,8 +200,8 @@ class SystemProvider {
         list := []
         add(id, titleKey, icon, fn, confirm := false, subtitleKey := "Sys.Subtitle", title := "", english := "") {
             title := (title != "") ? title : I18n.T(titleKey)
-            english := (english != "") ? english : I18n.Strings[titleKey], pinyinText := Pinyin.Initials(title)
-            keys := [FuzzyMatcher.Key(title), FuzzyMatcher.Key(id), (english != title) ? FuzzyMatcher.Key(english) : "", (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]
+            english := (english != "") ? english : I18n.Strings[titleKey]
+            keys := [FuzzyMatcher.Key(title), FuzzyMatcher.Key(id), (english != title) ? FuzzyMatcher.Key(english) : "", FuzzyMatcher.PinyinKey(title)]
             list.Push(Map("Id", id, "Title", title, "English", english, "Keys", keys,
                 "Subtitle", I18n.T(subtitleKey), "Icon", icon, "Run", fn, "Confirm", confirm))
         }

@@ -675,7 +675,8 @@ class Arr {
 
 
 ;===============================================================================
-; Pinyin - initials of Chinese characters (Resources\Pinyin.txt, GB2312 ranges as fallback)
+; Pinyin - initials of Chinese characters (Resources\Pinyin.txt, GB2312 ranges as fallback), and full pinyin with every reading
+; (Resources\PinyinReadings.txt) for matching "weixin" / "wxin" / "weix" with 微信 (#667, see Spell)
 ;===============================================================================
 class Pinyin {
     static _ranges := [
@@ -729,6 +730,115 @@ class Pinyin {
     static _Load() {
         Pinyin._tried := true
         try Pinyin._letters := FileRead(Pinyin.DataFile, "RAW")
+    }
+
+    ;---------------------------------------------------------------------------
+    ; Full pinyin (#667). Each character can be typed with a whole reading or its first letters, mixed freely, spaces left out, any
+    ; reading of a polyphone: "weixin", "wxin", "weix", "wx" and "w xin" all find 微信. There is no error tolerance ("win" doesn't):
+    ; it would bring in many unrelated results and spoil the order.
+    ; A text is spelled once (Spell): Chr(1) before each character's readings, Chr(2) between the readings of a polyphone
+    ; ("长" -> Chr(1) "zhang" Chr(2) "chang"); a letter or digit is itself in lower case; a Chinese character without a reading is an
+    ; empty Chr(1) (no run goes past it); anything else (spaces, punctuation) is left out, so "微 信" is spelled as 微信. The input becomes
+    ; one regular expression (Pattern): its first letter at the start of a reading, then each next letter either the next one of that
+    ; reading or the start of one of the next character's readings. So a match is a run of adjacent characters, each giving the first
+    ; one or more letters of one of its readings, and one expression serves a whole list (FileIndex runs it over all names in one text)
+    ;---------------------------------------------------------------------------
+    static ReadingsFile := A_ScriptDir "\Resources\PinyinReadings.txt", MinLetters := 2, MaxLetters := 40
+    static _readings := Buffer(0), _readingsAt := Buffer(0), _readingsTried := false, _readingCache := Map()
+
+    ; A character's readings: "zhang" Chr(2) "chang" for 长, "" for one without (or outside U+3400 - U+9FFF, or without the file)
+    static Readings(ch) {
+        cache := Pinyin._readingCache
+        if cache.Has(ch)
+            return cache[ch]
+        if !Pinyin._readingsTried
+            Pinyin._LoadReadings()
+        index := Ord(ch) - Pinyin.TableStart, found := ""
+        if (index >= 0 && index * 4 + 8 <= Pinyin._readingsAt.Size) {
+            start := NumGet(Pinyin._readingsAt, index * 4, "UInt"), stop := NumGet(Pinyin._readingsAt, index * 4 + 4, "UInt")
+            found := StrReplace(StrGet(Pinyin._readings.Ptr + start - 1, stop - start - 1, "CP0"), ",", Chr(2))   ; (stop - 1: without the ";")
+        }
+        return cache[ch] := found
+    }
+
+    ; One line of ASCII, "readings;" per code point from TableStart; _readingsAt: where each one starts (UInt, one more for the end).
+    ; Kept as a Buffer (read with StrGet): a string in a property is copied each time it is read. Read the first time a text is
+    ; spelled; empty when the file is missing (then nothing matches by full pinyin)
+    static _LoadReadings() {
+        Pinyin._readingsTried := true
+        try {
+            raw := FileRead(Pinyin.ReadingsFile, "RAW"), text := StrGet(raw, raw.Size, "CP0")
+            count := StrLen(text) - StrLen(StrReplace(text, ";"))
+            at := Buffer((count + 1) * 4), pos := 1
+            Loop count {
+                NumPut("UInt", pos, at, (A_Index - 1) * 4)
+                pos := InStr(text, ";", true, pos) + 1
+            }
+            NumPut("UInt", pos, at, count * 4)
+            Pinyin._readings := raw, Pinyin._readingsAt := at
+        }
+    }
+
+    ; text -> {Text: spelled (see above), Firsts: the letters a run can start with, Count: the number of characters spelled,
+    ; Positions: where each one is in text (only with positions = true, for highlighting)}; "" when text has no Chinese character
+    static Spell(text, positions := false) {
+        if !TextTools.Match(text, "[\x{3400}-\x{9FFF}]")
+            return ""
+        spelled := "", firsts := "", count := 0, places := positions ? [] : ""
+        Loop Parse, text {
+            ch := A_LoopField, code := Ord(ch), at := A_Index                ; (A_Index before the inner loop below)
+            if (code >= 0x3400 && code <= 0x9FFF) {
+                readings := Pinyin.Readings(ch)
+                Loop Parse, readings, Chr(2)
+                    firsts .= SubStr(A_LoopField, 1, 1)
+            } else if ((code >= 0x30 && code <= 0x39) || (code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A)) {
+                readings := StrLower(ch), firsts .= readings
+            } else {
+                continue                                                    ; a space, punctuation, another script: left out
+            }
+            spelled .= Chr(1) readings, count++
+            if positions
+                places.Push(at)
+        }
+        return {Text: spelled, Firsts: firsts, Count: count, Positions: places}
+    }
+
+    ; The regular expression for an input full pinyin can match: letters (and spaces, left out), MinLetters to MaxLetters of them;
+    ; "" for any other input (digits, other characters, one letter: the initials match that). Cached for the last input
+    ; PatternLetters: the letters of that input, each once (for a quick check before the expression runs)
+    static _patternFor := "", _pattern := "", _whole := "", PatternLetters := []
+    static Pattern(needle) {
+        if (needle == Pinyin._patternFor)
+            return Pinyin._pattern
+        letters := StrLower(StrReplace(needle, " ")), pattern := "", Pinyin.PatternLetters := []
+        if (StrLen(letters) >= Pinyin.MinLetters && StrLen(letters) <= Pinyin.MaxLetters && TextTools.Match(letters, "^[a-z]+$")) {
+            seen := ""
+            Loop Parse, letters
+                if !InStr(seen, A_LoopField, true)
+                    seen .= A_LoopField, Pinyin.PatternLetters.Push(A_LoopField)
+            ; Then a letter either goes on in the same reading or, after the rest of it and the polyphone's other readings (possessive:
+            ; nothing to give back), starts one of the next character's readings. The first letter starts a reading (the look-behind
+            ; leaves the expression starting with that letter, so a long text is scanned for it quickly instead of trying each character)
+            next := "(?:[^\x01\x02\n]*+(?:\x02[^\x01\x02\n]*+)*+\x01(?:[^\x01\x02\n]*\x02)*)?"
+            Loop Parse, letters
+                pattern .= (A_Index > 1 ? next : "") A_LoopField
+            Pinyin._whole := "^\x01(?:[^\x01\x02\n]*\x02)*" pattern "[^\x01\n]*$"   ; from the first character to the last
+            pattern := "(?<=[\x01\x02])" pattern
+        }
+        Pinyin._patternFor := needle, Pinyin._pattern := pattern
+        return pattern
+    }
+
+    ; The first run of pattern (Pattern) in spelled text: {Start: its first character (1-based), Count: how many characters, Whole:
+    ; whether it can take the whole text (from the first character to the last)}; "" when there is none
+    static MatchSpelled(pattern, spelled) {
+        if (pattern = "" || spelled = "" || !TextTools.Match(spelled, pattern, &m))
+            return ""
+        before := SubStr(spelled, 1, m.Pos)
+        start := StrLen(before) - StrLen(StrReplace(before, Chr(1)))       ; the characters up to the run's first one
+        count := 1 + StrLen(m[0]) - StrLen(StrReplace(m[0], Chr(1)))       ; it and each one it moved on to
+        whole := (start = 1) && pattern == Pinyin._pattern && TextTools.Match(spelled, Pinyin._whole)
+        return {Start: start, Count: count, Whole: whole ? true : false}
     }
 }
 

@@ -177,4 +177,4 @@ Thanks to these projects:
 - [RunZ](https://github.com/goreliu/runz) (goreliu, AutoHotkey): the idea of writing a launcher in AutoHotkey
 - [Alfred](https://www.alfredapp.com/): the interaction model
 - [Listary](https://www.listary.com/): its Quick Switch is the model for ALTRun's
-- [pypinyin](https://github.com/mozillazg/python-pinyin) (Copyright (c) 2016 mozillazg, 闲耘; [MIT](https://github.com/mozillazg/python-pinyin/blob/master/LICENSE.txt)): pinyin initials of rare and Traditional characters
+- [pypinyin](https://github.com/mozillazg/python-pinyin) (Copyright (c) 2016 mozillazg, 闲耘; [MIT](https://github.com/mozillazg/python-pinyin/blob/master/LICENSE.txt)): pinyin initials of rare and Traditional characters, and every reading of each character for full pinyin (Resources\PinyinReadings.txt)

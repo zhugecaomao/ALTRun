@@ -422,11 +422,10 @@ class ScriptProvider {
         for each in StrSplit(meta["selection"] (meta.Has("types") ? "," meta["types"] : ""), [",", ";"])
             if ((each := Trim(each)) != "")
                 types.Push(each)
-        pinyinText := Pinyin.Initials(title)
         ext := StrLower(ext)
         return {Path: path, Name: name, Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: Trim(meta["argument"]), Mode: mode, Selection: types
               , FilterBy: (StrLower(Trim(meta["filter"])) = "altrun") ? "altrun" : "script"
-              , Keys: [FuzzyMatcher.Key(title), (keyword != "") ? FuzzyMatcher.Key(keyword) : "", (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]
+              , Keys: [FuzzyMatcher.Key(title), (keyword != "") ? FuzzyMatcher.Key(keyword) : "", FuzzyMatcher.PinyinKey(title)]
               , Meta: meta}                                                 ; every @altrun.xxx line, e.g. the script library's description (Preferences → Scripts)
     }
 

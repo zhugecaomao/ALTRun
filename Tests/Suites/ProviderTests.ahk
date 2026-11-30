@@ -1820,7 +1820,13 @@ class ProviderTests {
         eq("index: initials", names("zjsm"), "证件扫描文件.zip")
         eq("index: typing on keeps pinyin", (names("c"), names("cs")), "cs_report.bat|测试.bat|项目测试报告.docx")
         eq("index: chinese input", names("测试"), "测试.bat|项目测试报告.docx")
-        eq("index: several words", names("zj sm"), "")
+        eq("index: several words (spaces left out: full pinyin)", names("zj sm"), "证件扫描文件.zip")
+        ; full pinyin (#667): whole readings or their first letters, mixed, spaces left out; 5 below a direct match like the initials
+        eq("index: full pinyin", names("ceshi"), "测试.bat|项目测试报告.docx")
+        eq("index: full pinyin, mixed", names("zhengjsmiao"), "证件扫描文件.zip")
+        eq("index: full pinyin, from a later character", names("baogao"), "项目测试报告.docx")
+        eq("index: full pinyin, no error tolerance", names("cehsi"), "")
+        eq("index: full pinyin score", Round(FileIndex.Search("ceshi", 1)[1].Score, 1), Round(FuzzyMatcher.SpelledScore({Whole: false, Start: 1, Count: 2}, 5) - 5, 1))   ; 测 试 b a t
         ; many Chinese names, matches far apart: the packed initials find the same as checking each one
         many := []
         Loop 400
@@ -1832,6 +1838,9 @@ class ProviderTests {
         scores := Map(), matches := []
         FileIndex._FindInitials("zjsm", scores, matches)
         eq("index: packed initials, far apart", matches.Length "|" expected "|" FileIndex.Search("zjsm", 10)[1].Path, "4|4|C:\D\证件扫描97.txt")
+        scores := Map(), matches := []
+        FileIndex._FindSpelled(Pinyin.Pattern("zhengjian"), scores, matches)
+        eq("index: packed full pinyin, far apart", matches.Length "|" FileIndex.Search("zhengjian", 10).Length, "4|4")
         FileIndex.SetEntries(paths)
         FileIndex._initialsFor := ""                                          ; initials of another index: no pinyin
         eq("index: initials for another index", names("zjsm"), "")

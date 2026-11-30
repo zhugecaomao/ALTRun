@@ -271,7 +271,7 @@ class I18n {
         s["Help.Files.Key"]            := "Space + name"
         s["Help.Files.Text"]           := "search files and folders"
         s["Help.Pinyin.Key"]           := "cs"
-        s["Help.Pinyin.Text"]          := "pinyin initials find apps and files, e.g. 测试文件.zip"
+        s["Help.Pinyin.Text"]          := "pinyin finds apps and files, initials or full (ceshi), e.g. 测试文件.zip"
         s["Help.Folders.Key"]          := "{1} + name"
         s["Help.Folders.Text"]         := "search folders only"
         s["Help.Recent.Key"]           := "{1} + name"
@@ -1046,8 +1046,8 @@ class I18n {
         s["App.ConfirmHide"]           := "Remove '{1}' from search results?`n`nThe program is not uninstalled. You can restore it in Preferences > Applications."
         s["Prefs.StoreApps"]           := "Include Microsoft Store apps"
         s["Prefs.StoreApps.Desc"]      := "Apps installed from the Microsoft Store, e.g. Calculator, Photos."
-        s["Prefs.MatchPinyin"]         := "Match Chinese names by pinyin initials"
-        s["Prefs.MatchPinyin.Desc"]    := 'e.g. "wx" finds 微信 (WeChat). File names always match pinyin.'
+        s["Prefs.MatchPinyin"]         := "Match Chinese names by pinyin"
+        s["Prefs.MatchPinyin.Desc"]    := 'e.g. "wx", "weixin" or "wxin" finds 微信 (WeChat). File names always match pinyin.'
         s["Prefs.RefreshMinutes"]       := "Refresh every (min)"
         s["Prefs.RebuildIndex"]        := "Rebuild Index"
         s["Prefs.RebuildUnsaved"]      := "Changes you haven't applied yet are not included; click Apply and the index is rescanned automatically."

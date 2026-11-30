@@ -10,6 +10,9 @@
 ;    45  several words all match       "st co"    -> Visual Studio Code
 ;    30  letters in order (at least 3, same first letter)  "ntpd" -> Notepad
 ; Within a tier, shorter text scores higher (more exact). All case-insensitive.
+; A pinyin key (PinyinKey) scores the pinyin initials of a Chinese text the same way ("jsb" -> 记事本), and when they don't match, full
+; pinyin (#667, Pinyin.Spell): each character by a whole reading or its first letters, spaces left out ("jishiben", "jsben", "ji shi"):
+;   100  from the first character to the last           90  from the first character     60  from a later one (lower further in)
 ;
 ; Performance: thousands of candidates are scored on each key press, so each candidate's SearchKey (lower case,
 ; word boundaries, initials) is computed in advance and scoring is just a few InStr calls, no regex. Candidates that don't match (most of them)
@@ -18,7 +21,8 @@
 ; Usage:
 ;   key := FuzzyMatcher.Key("Visual Studio Code")          build once per candidate and cache it
 ;   FuzzyMatcher.ScoreKey("vsc", key)                      needle must already be lower case
-;   FuzzyMatcher.BestKey("wx", [titleKey, pinyinKey])      the best score of several
+;   FuzzyMatcher.PinyinKey("微信")                          the pinyin key of a Chinese text ("" without one): initials and full pinyin
+;   FuzzyMatcher.BestKey("wx", [titleKey, pinyinKey])      the best score of several ("weixin", "wxin" too)
 ;   FuzzyMatcher.Score("vsc", "Visual Studio Code")        one-off scoring (builds the key itself)
 ;   FuzzyMatcher.TopIndexes(scores, limit)                 scores -> the indexes of the limit best
 ;   FuzzyMatcher.MatchRanges("vsc", "Visual Studio Code")  the positions to highlight -> [[1, 1], [8, 1], [15, 1]]
@@ -54,6 +58,18 @@ class FuzzyMatcher {
         return {Lower: lower, Words: words, Initials: FuzzyMatcher.Initials(text), Length: StrLen(lower)}
     }
 
+    ; The key for matching a text by pinyin: the initials ("微信" -> "wx", scored like any text) and the text spelled in full pinyin
+    ; (Spelled, Firsts, Chars; see Pinyin.Spell), used when the initials don't match. "" when the text has no Chinese character
+    static PinyinKey(text) {
+        initials := Pinyin.Initials(text)
+        if (initials == text)                                               ; nothing Chinese in it
+            return ""
+        key := FuzzyMatcher.Key(initials)
+        if IsObject(spelled := Pinyin.Spell(text))
+            key.Spelled := spelled.Text, key.Firsts := spelled.Firsts, key.Chars := spelled.Count
+        return key
+    }
+
     static BestKey(needle, keys) {
         best := 0
         for key in keys {
@@ -68,6 +84,34 @@ class FuzzyMatcher {
 
     ; needle: already trimmed and lower case
     static ScoreKey(needle, key) {
+        score := FuzzyMatcher._ScoreText(needle, key)
+        if ((!score || InStr(needle, " ")) && key.HasOwnProp("Spelled"))  ; with spaces: "wei xin" as several words scores about 45, as full pinyin 100
+            score := Max(score, FuzzyMatcher.FullPinyinScore(needle, key))
+        return score
+    }
+
+    ; Full pinyin of a pinyin key (PinyinKey): 100 the whole text, 90 from its first character, 60 from a later one (less the further
+    ; in); shorter texts higher, as in _ScoreText. 0 when it doesn't match or the input isn't for full pinyin (Pinyin.Pattern)
+    static FullPinyinScore(needle, key) {
+        if ((pattern := Pinyin.Pattern(needle)) = "" || !InStr(key.Firsts, SubStr(needle, 1, 1), true))
+            return 0
+        for letter in Pinyin.PatternLetters                                 ; a quick no for most texts: a letter none of its readings has
+            if !InStr(key.Spelled, letter, true)
+                return 0
+        return FuzzyMatcher.SpelledScore(Pinyin.MatchSpelled(pattern, key.Spelled), key.Chars)
+    }
+
+    ; The score of a full pinyin match (Pinyin.MatchSpelled) in a text of chars characters (0 for none)
+    static SpelledScore(match, chars) {
+        if !IsObject(match)
+            return 0
+        if match.Whole
+            return 100
+        lengthPenalty := Min(Max(chars - match.Count, 0), 40) * 0.1
+        return (match.Start = 1) ? 90 - lengthPenalty : 60 - Min(match.Start, 20) * 0.25 - lengthPenalty
+    }
+
+    static _ScoreText(needle, key) {
         if (needle = "")
             return 1
         h := key.Lower
@@ -93,7 +137,7 @@ class FuzzyMatcher {
             for token in StrSplit(needle, " ") {
                 if (token = "")
                     continue
-                tokenScore := FuzzyMatcher.ScoreKey(token, key)
+                tokenScore := FuzzyMatcher._ScoreText(token, key)            ; (full pinyin takes the words together, see ScoreKey)
                 if (tokenScore <= 1)
                     return 0
                 total += tokenScore, count++
@@ -126,8 +170,20 @@ class FuzzyMatcher {
             initials := Pinyin.Initials(text)
             if (initials != text && StrLen(initials) = StrLen(text))
                 ranges := FuzzyMatcher._Ranges(needle, initials, true)
+            if !ranges.Length                                               ; full pinyin: the characters of the run
+                ranges := FuzzyMatcher.SpelledRanges(needle, text)
         }
         return FuzzyMatcher._MergeRanges(ranges)
+    }
+
+    ; The characters full pinyin matches in text (Pinyin.MatchSpelled), one range each: "weixin" in "打开微信" -> [[3, 1], [4, 1]]; [] for none
+    static SpelledRanges(needle, text) {
+        ranges := []
+        if ((pattern := Pinyin.Pattern(needle)) != "" && IsObject(spelled := Pinyin.Spell(text, true))
+            && IsObject(match := Pinyin.MatchSpelled(pattern, spelled.Text)))
+            Loop match.Count
+                ranges.Push([spelled.Positions[match.Start + A_Index - 1], 1])
+        return ranges
     }
 
     static _Ranges(needle, text, allowSubsequence) {
