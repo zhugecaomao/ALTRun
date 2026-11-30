@@ -363,8 +363,16 @@ class ActionCatalog {
     static IsShellItem(target) => TextTools.Match(target, "i)^shell:") ? true : false
 
     static CopyText(text) {
-        A_Clipboard := text
-        App.Notify(I18n.T("Search.Copied", ActionCatalog._Preview(text)))
+        if ActionCatalog.SetClipboard(text)
+            App.Notify(I18n.T("Search.Copied", ActionCatalog._Preview(text)))
+    }
+
+    ; Text onto the clipboard for a command the user ran; false, with a notice, when another program keeps the clipboard open (#730)
+    static SetClipboard(text) {
+        if ClipboardData.Write(text)
+            return true
+        App.Notify(I18n.T("Clipboard.Busy"), 3000)
+        return false
     }
 
     ; Pastes text into the window that was active before ALTRun was shown (focusPrevious = false: into the current window).
@@ -387,10 +395,12 @@ class ActionCatalog {
             return true
         }
         ClipboardData.Borrow(delay + 1000)
-        savedClipboard := ClipboardAll(), restore := true
+        savedClipboard := ClipboardData.Save(&ok), restore := true
+        if !ok
+            return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
         try {                                                               ; the user's clipboard comes back even when this fails half way
-            A_Clipboard := ""
-            A_Clipboard := text
+            if !(ClipboardData.Write("") && ClipboardData.Write(text))
+                return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
             if !ClipWait(1)
                 return false
             if typed
@@ -404,7 +414,7 @@ class ActionCatalog {
             Sleep(delay)
         } finally {
             if restore
-                A_Clipboard := savedClipboard
+                ClipboardData.Write(savedClipboard)
         }
         return true
     }

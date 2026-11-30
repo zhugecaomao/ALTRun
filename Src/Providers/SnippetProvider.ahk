@@ -275,11 +275,12 @@ class SnippetProvider {
         pos := 1                                                            ; {clipboard:N}: the Nth entry back in the clipboard history
         while (pos := TextTools.Match(text, "\{clipboard:(\d+)\}", &m, pos)) {
             index := Integer(m[1]) + 1                                      ; only text counts (copied files and images are skipped)
-            value := (index = 1) ? A_Clipboard : ClipboardProvider.TextAt(index)
+            value := (index = 1) ? ClipboardData.ReadText() : ClipboardProvider.TextAt(index)   ; busy: empty (logged)
             text := SubStr(text, 1, pos - 1) value SubStr(text, pos + m.Len)
             pos += StrLen(value)
         }
-        text := StrReplace(text, "{clipboard}", A_Clipboard)
+        if InStr(text, "{clipboard}")
+            text := StrReplace(text, "{clipboard}", ClipboardData.ReadText())
         return text
     }
 

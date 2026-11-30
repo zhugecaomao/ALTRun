@@ -113,7 +113,7 @@ class SyncEditor {
         label("Sync.Field.Command")
         command := g.AddEdit("xs+" (labelW + 8) " ys-3 w" inputW " r4 +Multi ReadOnly -VScroll")   ; four lines: the log path at the end fits
         copyButton := g.AddButton(inputX " y+8 w120", I18n.T("Sync.Field.CopyCommand"))
-        copyButton.OnEvent("Click", (*) => (A_Clipboard := command.Value, App.Notify(I18n.T("Sync.Field.CommandCopied"))))
+        copyButton.OnEvent("Click", (*) => (ActionCatalog.SetClipboard(command.Value) && App.Notify(I18n.T("Sync.Field.CommandCopied"))))
 
         tab.UseTab()                                                        ; the tab control takes the size of its larger page
         tab.GetPos(&tabX, &tabY, &tabW, &tabH)

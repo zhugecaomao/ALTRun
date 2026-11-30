@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.4]
+
+测试版。
+
+Test build.
+
+### 修复
+- 在微信等程序里复制图片时, 不再弹出 "ALTRun 遇到意外错误: Can't open clipboard for reading": 复制的程序还占着剪贴板时, 剪贴板历史过一会儿再读 (最多 3 次, 还读不到就不记录这一次); 复制、粘贴、转换剪贴板文字等命令遇到剪贴板被占用时, 提示 "剪贴板正被其他程序占用, 请稍后再试" (#730)
+
 ## [2026.11.30.3]
 
 测试版。
@@ -1809,7 +1818,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...HEAD
+[2026.11.30.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...2026.11.30.4
 [2026.11.30.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...2026.11.30.3
 [2026.11.30.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...2026.11.30.2
 [2026.11.30.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...2026.11.30.1

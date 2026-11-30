@@ -202,8 +202,8 @@ class UpdateChecker {
             case "source", "page": ActionCatalog.OpenUrl(release.Page)
             default:
                 command := UpdateChecker.UpgradeCommands[release.Mode]
-                A_Clipboard := command
-                App.Notify(I18n.T("Update.CommandCopied", command), 4000)
+                if ActionCatalog.SetClipboard(command)
+                    App.Notify(I18n.T("Update.CommandCopied", command), 4000)
         }
     }
 

@@ -7,7 +7,10 @@
 ;   ClipboardData.HasImage() / HasFiles()
 ;   size := ClipboardData.SaveImage("C:\x.png")      -> {Width, Height}, "" when there is no image or it fails
 ;   ClipboardData.SetImage("C:\x.png")                 puts the PNG on the clipboard (CF_DIB), true on success
-;   ClipboardData.Files()                               -> [paths...] (files copied to the clipboard)
+;   ClipboardData.ReadText(&ok)                         -> the clipboard's text; "" and ok = false when another program keeps it open
+;   ClipboardData.Save(&ok)                             -> ClipboardAll() to put back with Write; ok = false (nothing saved) when it is busy
+;   ClipboardData.Write(value)                          text or a saved ClipboardAll onto the clipboard; false when it is busy
+;   ClipboardData.Files(&ok)                            -> [paths...] (files copied to the clipboard)
 ;   ClipboardData.SetFiles(["C:\a.txt", "C:\b"])       puts files on the clipboard (Ctrl+V in Explorer pastes the files)
 ;   ClipboardData.SetFiles(paths, true)                cut: pasting moves the files
 ;   ClipboardData.StartGdiplus()                       starts GDI+ (only once)
@@ -26,11 +29,48 @@ class ClipboardData {
     static HasImage() => (DllCall("IsClipboardFormatAvailable", "UInt", ClipboardData.CF_DIB) || DllCall("IsClipboardFormatAvailable", "UInt", ClipboardData.CF_BITMAP)) ? true : false
     static HasFiles() => DllCall("IsClipboardFormatAvailable", "UInt", ClipboardData.CF_HDROP) ? true : false
 
-    static Files() {
-        files := []
+    ; A_Clipboard and ClipboardAll() throw "Can't open clipboard for reading / writing" when another program keeps the clipboard open longer
+    ; than AutoHotkey waits for it (1 s): WeChat, for one, while it puts a copied picture there (#730). All of ALTRun reads and writes the
+    ; clipboard through these three (ProjectTests.ClipboardAccess), which log that and return instead of throwing
+    static ReadText(&ok := false) {
+        try {
+            text := A_Clipboard, ok := true
+            return text
+        } catch as e {
+            ok := false
+            ClipboardData._Busy("read", e)
+            return ""
+        }
+    }
+
+    static Save(&ok := false) {
+        try {
+            saved := ClipboardAll(), ok := true
+            return saved
+        } catch as e {
+            ok := false
+            ClipboardData._Busy("save", e)
+            return ""
+        }
+    }
+
+    static Write(value) {
+        try {
+            A_Clipboard := value
+            return true
+        } catch as e {
+            ClipboardData._Busy("write", e)
+            return false
+        }
+    }
+
+    static _Busy(what, e) => Logger.Warn("Clipboard: can't " what " it, another program keeps it open (" e.Message ")")
+
+    static Files(&ok := false) {
+        files := [], ok := true
         if !ClipboardData.HasFiles()
             return files
-        for line in StrSplit(A_Clipboard, "`n", "`r")                     ; for copied files A_Clipboard has one path per line
+        for line in StrSplit(ClipboardData.ReadText(&ok), "`n", "`r")      ; for copied files A_Clipboard has one path per line
             if (line != "")
                 files.Push(line)
         return files
