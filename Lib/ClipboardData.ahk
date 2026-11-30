@@ -5,7 +5,8 @@
 ;
 ; Usage:
 ;   ClipboardData.HasImage() / HasFiles()
-;   size := ClipboardData.SaveImage("C:\x.png")      -> {Width, Height}, "" when there is no image or it fails
+;   size := ClipboardData.SaveImage("C:\x.png", &busy)   -> {Width, Height}, "" when there is no image or it fails; busy = true when
+;                                                       another program keeps the clipboard open (worth trying again)
 ;   ClipboardData.SetImage("C:\x.png")                 puts the PNG on the clipboard (CF_DIB), true on success
 ;   ClipboardData.ReadText(&ok)                         -> the clipboard's text; "" and ok = false when another program keeps it open
 ;   ClipboardData.Save(&ok)                             -> ClipboardAll() to put back with Write; ok = false (nothing saved) when it is busy
@@ -78,9 +79,15 @@ class ClipboardData {
 
     ; Reads CF_DIB first (device-independent bitmap, so images put there by other programs work too), then CF_BITMAP.
     ; The clipboard is open only while the raw data is copied out; converting and saving the PNG happen after it is closed, so other programs don't wait
-    static SaveImage(file) {
-        if !ClipboardData.HasImage() || !ClipboardData.StartGdiplus() || !ClipboardData._Open()
+    static SaveImage(file, &busy := false) {
+        busy := false
+        if !ClipboardData.HasImage() || !ClipboardData.StartGdiplus()
             return ""
+        if !ClipboardData._Open() {
+            busy := true
+            Logger.Warn("Clipboard: can't read the image, another program keeps the clipboard open")
+            return ""
+        }
         bitmap := 0, dib := ""
         try {
             dib := ClipboardData._CopyDib()
