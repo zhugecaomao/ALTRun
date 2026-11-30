@@ -179,15 +179,19 @@ ClickRow(n) {
     row := RowOne(win)
     MouseMove(row.X, row.Y, 0), Sleep(150)
     Click()                                                                 ; selects the row (single click to run is off)
-    Sleep(500)
     list := ControlGetHwnd("SysListView321", win)
     showSel := (ControlGetStyle(list) & 0x8) != 0                           ; LVS_SHOWSELALWAYS
-    state := SendMessage(0x102C, 0, 0x3, list)                              ; LVM_GETITEMSTATE of row 1: LVIS_FOCUSED | LVIS_SELECTED
+    ; ALTRun clears the list's own selection in its Click event, a thread of its own that may start late on a busy runner (once,
+    ; 2026-11-30, the state was still 3 after 500 ms; the next two rounds 0): wait up to 3 s and print how long it took
+    start := A_TickCount
+    while ((state := SendMessage(0x102C, 0, 0x3, list)) != 0 && A_TickCount - start < 3000)   ; LVM_GETITEMSTATE of row 1: LVIS_FOCUSED | LVIS_SELECTED
+        Sleep(50)
+    waited := A_TickCount - start
     shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
     if shown
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
     Result("click", n, shown && !showSel && state = 0, !shown ? "the search window hid after the click"
-        : "LVS_SHOWSELALWAYS " (showSel ? "on" : "off") ", list state of row 1 " state, offset)
+        : "LVS_SHOWSELALWAYS " (showSel ? "on" : "off") ", list state of row 1 " state " after " waited " ms", offset)
 }
 
 Result(name, n, ok, detail, offset := 0) {
