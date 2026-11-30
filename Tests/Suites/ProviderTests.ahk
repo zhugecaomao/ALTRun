@@ -333,6 +333,36 @@ class ProviderTests {
         DllCall("CloseClipboard")
     }
 
+    ; An image another program put on the clipboard (CF_DIB) is only handed to GDI+ when its header matches the data: GDI+ reads as many
+    ; pixels as the header says, past the end of shorter data (health check 2026.11.30 C07)
+    static ClipboardDib() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardDib." n, a, e)
+        dib(width, height, bits, compression := 0) {
+            colors := (bits <= 8) ? (1 << bits) : 0, stride := ((width * bits + 31) // 32) * 4
+            buf := Buffer(40 + (compression = 3 ? 12 : 0) + colors * 4 + stride * Abs(height), 0)
+            NumPut("UInt", 40, "Int", width, "Int", height, "UShort", 1, "UShort", bits, "UInt", compression, buf)   ; BITMAPINFOHEADER
+            return buf
+        }
+        good := dib(2, 2, 32)
+        eq("32-bit: pixels right after the header", ClipboardData.DibPixels(good), 40)
+        eq("8-bit: after the palette", ClipboardData.DibPixels(dib(3, 2, 8)), 40 + 256 * 4)
+        eq("bit fields: after the masks", ClipboardData.DibPixels(dib(2, 2, 32, 3)), 52)
+        eq("top-down (negative height)", ClipboardData.DibPixels(dib(5, -3, 24)), 40)
+        wide := dib(2, 2, 32), NumPut("Int", 10000, wide, 4)                ; the header claims 10000 pixels a row, the data has 2
+        tall := dib(2, 2, 32), NumPut("Int", -10000, tall, 8)
+        eq("header wider than the data", ClipboardData.DibPixels(wide), 0)
+        eq("header taller than the data", ClipboardData.DibPixels(tall), 0)
+        eq("compressed (BI_PNG)", ClipboardData.DibPixels(dib(2, 2, 32, 5)), 0)
+        eq("odd bit count", ClipboardData.DibPixels((odd := dib(2, 2, 32), NumPut("UShort", 7, odd, 14), odd)), 0)
+        eq("shorter than a header", ClipboardData.DibPixels(Buffer(20, 0)), 0)
+        ClipboardData.StartGdiplus()
+        bitmap := ClipboardData._FromDib(good)
+        eq("a good one becomes a bitmap", bitmap != 0, true)
+        if bitmap
+            DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
+        eq("a bad one isn't read", ClipboardData._FromDib(wide), 0)
+    }
+
     static _DiskFull() {
         throw OSError(112)                                                  ; ERROR_DISK_FULL
     }
