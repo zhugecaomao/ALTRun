@@ -57,6 +57,8 @@ Images and files in the history don't get these rows.
 ## Settings
 Preferences → Clipboard, or `Features.Clipboard` in `ALTRun.json`; every key with its default is in the [settings reference](Configuration#clipboard).
 
+Clipboard history itself is turned on and off in Preferences → Features → "Clipboard history" (`Enabled`, on by default). While it is off nothing is recorded and none of these settings takes effect, the hotkey included: the Clipboard page grays them out and says so under the hotkey. "Clear History Now" still works, for a history saved before.
+
 | Setting | Default | What it does |
 |---|---|---|
 | `Hotkey` | `^!c` (`Ctrl+Alt+C`) | Opens the history directly |

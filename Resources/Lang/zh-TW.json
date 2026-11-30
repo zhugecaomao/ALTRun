@@ -340,6 +340,7 @@
   "Prefs.ClipClear.Nothing": "沒有可清除的項目。釘選的項目保留 ({1} 條)。",
   "Prefs.ClipHotkey": "熱鍵",
   "Prefs.ClipHotkey.Desc": "直接開啟剪貼簿歷史; 也可以輸入關鍵字, 例如 \"clip 發票\" 在歷史裡搜尋",
+  "Prefs.ClipOff": "剪貼簿歷史沒有啟用 (在 功能 頁勾選), 這一頁的設定都不起作用",
   "Prefs.ClipIgnoreApps": "不記錄的程式",
   "Prefs.ClipIgnoreApps.Desc": "在這些程式裡複製的內容不記錄 (預設是幾個密碼管理器)",
   "Prefs.ClipIgnoreApps.Help": "每行一個處理程序名稱, 例如 KeePass.exe。這些程式在前景時複製的內容, 一律不記錄到剪貼簿歷史。\n\n程式標記為私密的內容 (大多數密碼管理器都會這樣做) 本來就不記錄; 這個清單是給不做標記的程式用的。處理程序名稱可以在 工作管理員 → 詳細資料 裡看到。",

@@ -339,6 +339,7 @@
   "Prefs.ClipClear.Nothing": "没有可清空的条目。置顶的条目保留 ({1} 条)。",
   "Prefs.ClipHotkey": "热键",
   "Prefs.ClipHotkey.Desc": "直接打开剪贴板历史; 也可以输入关键字, 例如 \"clip 发票\" 在历史里搜索",
+  "Prefs.ClipOff": "剪贴板历史没有启用 (在 功能 页勾选), 这一页的设置都不起作用",
   "Prefs.ClipIgnoreApps": "不记录的程序",
   "Prefs.ClipIgnoreApps.Desc": "在这些程序里复制的内容不记录 (默认是几个密码管理器)",
   "Prefs.ClipIgnoreApps.Help": "每行一个进程名, 例如 KeePass.exe。这些程序在前台时复制的内容, 一律不记录到剪贴板历史。\n\n程序标记为私密的内容 (大多数密码管理器都会这样做) 本来就不记录; 这个列表是给不做标记的程序用的。进程名可以在 任务管理器 → 详细信息 里看到。",

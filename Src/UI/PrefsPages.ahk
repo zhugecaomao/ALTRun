@@ -810,10 +810,13 @@ class PrefsPages {
         MsgBox(I18n.T(kind.Done, rows.Length - 1, target), title, "Iconi Owner" owner.Hwnd)
     }
 
-    ; Clipboard: groups History (kept after quitting, where) / Images / Copy; settings that don't apply are grayed out
+    ; Clipboard: groups History (kept after quitting, where) / Images / Copy; settings that don't apply are grayed out.
+    ; With clipboard history off (Features page) none of them applies, the hotkey isn't even registered (#751): all are grayed out and the
+    ; hotkey's description says so, checked each time the page is shown. "Clear History Now" stays: what was saved is still on the disk
     static BuildClipboard() {
-        PrefsForm.BeginPage("Prefs.Page.Clipboard", 120)
+        PrefsForm.BeginPage("Prefs.Page.Clipboard", 120), page := PrefsForm._current
         PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", "K", "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", "S"])
+        hotkeyDesc := page.Controls[page.Controls.Length]                  ; the description Pair just added below the hotkey
         sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", "S", "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", "S", "number"])
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
         persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist", , , "Prefs.Group.History")
@@ -825,13 +828,38 @@ class PrefsPages {
         PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge", , , "Prefs.Group.Copy")
         PrefsForm.Gap()
         PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps")
+        before := page.Controls.Length
         PrefsForm.Button("Prefs.ClipClear", (*) => PrefsPages.ClearClipboard())
+        keep := Map(hotkeyDesc.Hwnd, true)                                  ; stay enabled: the hotkey's description, the Clear button and its description
+        Loop page.Controls.Length - before
+            keep[page.Controls[before + A_Index].Hwnd] := true
         ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
         update := (*) => (storage.Enabled := images.Enabled := persist.Value = 1
             , maxImages.Enabled := persist.Value = 1 && images.Value = 1)
-        update()
         persist.OnEvent("Click", update)
         images.OnEvent("Click", update)
+        grayed := []
+        for ctrl in page.Controls
+            if !keep.Has(ctrl.Hwnd)
+                grayed.Push(ctrl)
+        PrefsPages._clipboardPage := {Grayed: grayed, HotkeyDesc: hotkeyDesc, Update: update}
+        PrefsPages.ShowClipboardOn()
+        page.OnShow := () => PrefsPages.ShowClipboardOn()                  ; it may have been turned on or off on the Features page meanwhile
+    }
+
+    static _clipboardPage := ""
+
+    ; Grays out the Clipboard page when clipboard history is off (see BuildClipboard); returns whether it is on
+    static ShowClipboardOn() {
+        ui := PrefsPages._clipboardPage
+        on := PreferencesWindow.BoundValue("Features.Clipboard.Enabled") ? true : false
+        for ctrl in ui.Grayed
+            ctrl.Enabled := on
+        ui.HotkeyDesc.Text := I18n.T(on ? "Prefs.ClipHotkey.Desc" : "Prefs.ClipOff")
+        ui.HotkeyDesc.SetFont(on ? "cGray" : "cDefault")                    ; the note in the usual text color: it stands out from the grayed-out page
+        if on
+            ui.Update.Call()
+        return on
     }
 
     ; "Clear History Now": asks first, with the number of items it deletes (pinned ones are kept)

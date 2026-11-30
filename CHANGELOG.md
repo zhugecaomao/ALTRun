@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.11]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 剪贴板历史: 剪贴板历史在 功能 页关着时, 这一页的设置 (包括热键) 都不起作用, 现在会变灰, 并在热键下面写明原因; "立即清空历史" 仍可使用 (#751)
+
 ## [2026.11.30.10]
 
 测试版。
@@ -1879,7 +1888,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...HEAD
+[2026.11.30.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...2026.11.30.11
 [2026.11.30.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...2026.11.30.10
 [2026.11.30.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...2026.11.30.9
 [2026.11.30.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...2026.11.30.8

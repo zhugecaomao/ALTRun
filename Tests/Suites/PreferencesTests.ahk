@@ -1185,6 +1185,44 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Clipboard with clipboard history off (Features page): every setting grayed out (its hotkey isn't even registered,
+    ; #751) and the hotkey's description says why; "Clear History Now" stays. Turned on on the Features page, the page is back as usual
+    static ClipboardPageWhenOff() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardPageWhenOff." n, a, e)
+        options := AppSettings.Feature("Clipboard")
+        saved := options["Enabled"]
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        state := () => (
+            controls := PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Clipboard")].Controls
+            , persist := find(controls, "CheckBox", "Prefs.ClipPersist"), clear := find(controls, "Button", "Prefs.ClipClear")
+            , hotkeyDesc := find(controls, "Text", "Prefs.ClipOff") || find(controls, "Text", "Prefs.ClipHotkey.Desc")
+            , (IsObject(hotkeyDesc) ? (hotkeyDesc.Text = I18n.T("Prefs.ClipOff") ? "off note" : "usual") : "no description")
+                . " | persist " (IsObject(persist) ? persist.Enabled : "?") " | clear " (IsObject(clear) ? clear.Enabled : "?"))
+        try {
+            options["Enabled"] := 0
+            PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
+            try {
+                eq("off", state(), "off note | persist 0 | clear 1")
+                PreferencesWindow.Show("Prefs.Page.Features")
+                features := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                check := find(features, "CheckBox", "Prefs.Feature.Clipboard")
+                eq("Features check box", IsObject(check) ? check.Value : "?", 0)
+                if IsObject(check)
+                    check.Value := 1
+                PreferencesWindow.Show("Prefs.Page.Clipboard")
+                eq("turned on meanwhile", state(), "usual | persist 1 | clear 1")
+            } finally {
+                PreferencesWindow.Close()
+            }
+            options["Enabled"] := 1
+            PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
+            try eq("on", state(), "usual | persist 1 | clear 1")
+            finally PreferencesWindow.Close()
+        } finally {
+            options["Enabled"] := saved
+        }
+    }
+
     ; The first control of a page with this type and text ("" if none)
     static _Find(controls, type, text) {
         for ctrl in controls
