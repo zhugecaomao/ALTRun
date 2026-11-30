@@ -2073,7 +2073,9 @@ class CoreTests {
         saved := [Logger.Enabled, Logger.File, Logger.Immediate, Logger.SlowMs, Logger.StallMs, Logger.OnStall]
         Logger.Enabled := true, Logger.Immediate := true, Logger.File := A_Temp "\ALTRunSlowTaskTest.log", Logger.SlowMs := 30
         stalls := ""
-        Logger.StallMs := 50, Logger.OnStall := (label, ms) => stalls .= label ","     ; a run of StallMs or more: OnStall (App reinstalls the hooks)
+        ; a run of StallMs or more: OnStall (App reinstalls the hooks). 30 like SlowMs: Sleep(60) below can end some 16 ms early (AutoHotkey
+        ; counts it in system ticks), and with 50 the failing task once came out under it on Windows CI (2026-12-01, main df0c114)
+        Logger.StallMs := 30, Logger.OnStall := (label, ms) => stalls .= label ","
         try FileDelete(Logger.File)
         try {
             fast := Logger.Watch("fast task", (a, b) => a + b)
