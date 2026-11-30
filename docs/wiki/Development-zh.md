@@ -328,13 +328,14 @@ GitHub → Actions → **Delayed start** 用 `Tests\Integration\DelayedStartChec
   - 存函数的属性 (计时器回调、传进来的回调) 加后缀, 就不会和方法重名: `_tickTimer`、`_pollTimer`、`onDoneFn`。类里写 `static _tick := ...`, 旁边又有方法 `_Tick()`, 会在类初始化时出错, 这时 ALTRun 还接不住错误, ALTRun (和单元测试) 启动时就停在一个对话框上; `this._tick := ...` 在运行到这一行时出错。CI 用 `Tests\Tools\NameCheck.ahk` 检查这两种 (也会看项目里从别的类继承来的方法); 自己运行: `AutoHotkey64.exe /ErrorStdOut Tests\Tools\NameCheck.ahk`
   - 局部变量不要和类或内置函数同名: `pinyin` 会遮住 `Pinyin` 类, `path` 遮住 `Path` 类, `file` 遮住 AutoHotkey 的 `File` 类, `log` 遮住它的 `Log()` 函数; 用 `filePath`、`handle`、`logFile`。这种情况 `#Warn` 会报
 - **注释**: 每个文件开头说明用途和用法; 代码里的注释说明 "为什么", 一律用英文写。`.git-blame-ignore-revs` 里列出的提交 (例如注释的一次性翻译) 在 `git blame` 里跳过: 本地运行一次 `git config blame.ignoreRevsFile .git-blame-ignore-revs`, GitHub 会自动使用
+- **错误处理**: 新写或改到的逻辑里, 能预料的失败按类型捕获 (`catch OSError as e`、`catch TargetError`、`catch ValueError`) 并处理: 记日志并写明当时在做什么 (`Logger.Warn` / `Logger.Error`), 是用户的操作就告诉用户, 或者退回别的做法。只有 "失败就跳过" 本身是正确行为时 (窗口可能已经关了、可有可无的清理比如删临时文件), 才用不带 `catch` 的 `try`, 并在行尾注明原因。没人捕获的错误会到 `ErrorHandler` (弹 "意外错误" 提示并写日志), 这适合程序缺陷, 不适合正常使用中会发生的失败。已有的不带 catch 的 `try` 不批量改, 改到周围代码时再看
 - **设置**: 新的设置项加到 `AppSettings.Defaults()`; 改变已有设置的结构见上面的 "修改设置结构"
 - **界面文字**: 英文原文写在 `I18n.ahk`, 翻译写在 `Resources\Lang\` 的每个语言文件里, 见上面的 "界面翻译"
 - **编码**: UTF-8; `ALTRun.ahk` 保持 UTF-8 BOM + CRLF, 其它文件 UTF-8 + LF
 
 几个 AutoHotkey v2 的坑:
 - 很大的 `static X := Map(...)` 会报 "Declaration too long", 改成在方法里构造
-- 字符串按值传给函数时会整段复制: 在循环里反复把一个大字符串 (整个文件) 传给函数, 耗时会随长度平方增长, 要按引用传 (`&text`), 见 `Lib\JSON.ahk`
+- 字符串按值传给函数时会整段复制: 在循环里反复把一个大字符串 (整个文件) 传给函数, 耗时会随长度平方增长, 要按引用传 (`&text`), 见 `Lib\JSON.ahk`; 在长文本上跑正则用 `TextTools.MatchLong(&text, ...)`
 - 调试日志 (`General.SaveLog`) 里 `Perf:` 开头的行是启动各阶段、慢搜索和慢的后台任务的耗时; 用 `Logger.Ms()` / `Logger.Time(label, start)` 记录新的, 计时器的回调用 `Logger.Watch(label, fn)` 包一层 (超过 50 ms 才记)
 - 不要在主线程里用 `Download()` 下载 (下载完之前整个程序都停着), 用 `HttpGet.Start(url, done, fail)` 在后台下载
 - 要运行一个程序并读它的输出, 用 `ChildProcess.Start(commandLine, done, options)` (`Lib\ChildProcess.ahk`), 不用 `RunWait` 或 `cmd /c ... > 文件`: 它直接启动程序 (不经 cmd.exe, 参数里的 `& | > %` 只是文字; 每个参数用 `Win.QuoteArg` 加引号), 用短定时器读输出、不等待, 程序放在作业对象里, 所以 `ChildProcess.Kill`、超时和 ALTRun 退出都会结束它启动的所有程序。它启动的程序会随它结束, 除非用 `KeepStarted` (这时只结束程序本身; 脚本扩展的后台运行用它)。不是 UTF-8 的输出按 OEM 代码页读, 或按给的 `Codepage` (0 = ANSI, AutoHotkey 默认写的就是它)。批处理仍由 cmd 读参数 (直接启动时 Windows 也经过 cmd), 所以参数里的 `& | > "` 不安全
