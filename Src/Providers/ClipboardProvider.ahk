@@ -307,14 +307,15 @@ class ClipboardProvider {
         return true
     }
 
-    ; Saves the image on the clipboard as a PNG and adds it to the history; if it is identical to an existing one, that one just moves to the top
-    static AddImage(source := "") {
+    ; Saves the image on the clipboard as a PNG and adds it to the history; if it is identical to an existing one, that one just moves to the top.
+    ; busy: another program kept the clipboard open, nothing was read (_Record tries again later)
+    static AddImage(source := "", &busy := false) {
         try DirCreate(ClipboardProvider.Folder)
         name := "img-" A_Now "-" Random(100000, 999999) ".png"
         imageFile := ClipboardProvider.Folder "\" name
-        size := ClipboardData.SaveImage(imageFile)
+        size := ClipboardData.SaveImage(imageFile, &busy)
         if !IsObject(size) {
-            if ClipboardData.HasImage()                                     ; there was an image, but it couldn't be written (folder not writable, disk full)
+            if (!busy && ClipboardData.HasImage())                          ; there was an image, but it couldn't be read or written (folder not writable, disk full)
                 Logger.Warn("ClipboardProvider: could not save the clipboard image to " ClipboardProvider.Folder)
             return false
         }
@@ -505,8 +506,10 @@ class ClipboardProvider {
                 ClipboardProvider.Add(text, processName)
             return true
         }
-        if (options["Images"] && options["Persist"] && ClipboardData.HasImage())   ; 2 = other formats; images are only recorded when the history is saved
-            ClipboardProvider.AddImage(processName)
+        if (options["Images"] && options["Persist"] && ClipboardData.HasImage()) {   ; 2 = other formats; images are only recorded when the history is saved
+            ClipboardProvider.AddImage(processName, &busy)
+            return !busy
+        }
         return true
     }
 
