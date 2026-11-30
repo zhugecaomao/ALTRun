@@ -1588,7 +1588,8 @@ class CoreTests {
                 try FileDelete(each)
             called := []
             child := ChildProcess.Start(CoreTests._AhkLine(parent, grand, pidFiles[1], pidFiles[2], how = "ends" ? "end" : "stay")
-                , (result) => called.Push(result), {TimeoutMs: (how = "timeout") ? 8000 : 30000})
+                , (result) => called.Push(result), {TimeoutMs: (how = "timeout") ? 3000 : 30000})   ; both start in well under 1 s (CI and Wine;
+                                                                                                ; with 8000 the test took 8.4 / 8.9 s)
             TestRunner.True("ChildProcessKill." how ": both started", TestUtil.WaitFor(() => CoreTests._PidsIn(pidFiles).Length = 2, 20000))
             pids := CoreTests._PidsIn(pidFiles)
             if (how = "kill") {
