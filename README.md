@@ -92,7 +92,7 @@
 </tr>
 <tr>
 <td width="50%" align="center"><b>Scripts</b>: <code>.ahk</code>, <code>.ps1</code> and <code>.py</code> scripts become commands, and can show live results while you type (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts#live-results">more</a>)</td>
-<td width="50%" align="center"><b>Themes</b>: 22 built-in themes in three densities, optionally following the Windows light / dark mode (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes">more</a>)</td>
+<td width="50%" align="center"><b>Themes</b>: 22 built-in themes in three densities, optionally following the Windows light / dark mode; make your own with the <a href="https://zhugecaomao.github.io/ALTRun/theme.html">online theme builder</a> (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes">more</a>)</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/screenshots/script-filter.png" alt="Live results of a script"></td>
