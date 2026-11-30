@@ -153,6 +153,13 @@ jobs:
           $out = Invoke-Library 'Kill Process.ahk' 'PING.EXE' @{ ALTRUN_ACTION = 'run' }
           Start-Sleep -Milliseconds 500
           if (-not $ping.HasExited -or $out -notmatch '^Ended PING.EXE') { throw "Kill Process didn't end ping: $out" }
+          # Media Keys: the seven actions, in the order the moved system commands map to; a player key prints nothing (the volume isn't
+          # changed here: a runner may have no sound device)
+          $items = Get-Items (Invoke-Library 'Media Keys.ahk' '') 'Media Keys' 7
+          $args7 = ($items | ForEach-Object { $_.arg }) -join ','
+          if ($args7 -ne 'play,next,prev,stop,mute,up,down') { throw "Media Keys listed: $args7" }
+          $out = Invoke-Library 'Media Keys.ahk' 'stop' @{ ALTRUN_ACTION = 'run' }
+          if ($out.Trim()) { throw "Media Keys printed after Stop: $out" }
           # Quick Note: Chinese text and quotes reach the file as they were typed
           $notes = Join-Path $env:RUNNER_TEMP 'Notes.md'
           $out = Invoke-Library 'Quick Note.ahk' '给客户回电 "tomorrow"' @{ QUICKNOTE_FILE = $notes }

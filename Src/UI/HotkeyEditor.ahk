@@ -231,6 +231,8 @@ class HotkeyEditor {
             script := ScriptProvider.FindByName(SubStr(id, 8))
             return IsObject(script) ? script.Title : I18n.T("HotkeyEditor.ScriptMissing", id)
         }
+        if ((moved := SystemProvider.MovedId(id)) != "")                  ; moved to the script library (T22)
+            return I18n.T("HotkeyEditor.Moved", moved, SystemProvider.MediaTitle())
         command := HotkeyEditor._System(id)
         return IsObject(command) ? command["Title"] : id
     }
@@ -259,6 +261,10 @@ class HotkeyEditor {
                 return {Text: I18n.T("HotkeyEditor.Detail.ScriptMissing"), Missing: true}
             rule := (script.Argument != "" || script.Selection.Length) ? "HotkeyEditor.Detail.ScriptArgument" : "HotkeyEditor.Detail.Plain"
             return {Text: I18n.T("CommandPicker.Kind.Script") " · " script.Name " · " I18n.T(rule), Missing: false}
+        }
+        if (SystemProvider.MovedId(id) != "") {                            ; runs the script's item, or says it needs the script (in red)
+            missing := !IsObject(ScriptProvider.FindByName(SystemProvider.MediaScript))
+            return {Text: I18n.T(missing ? "HotkeyEditor.Detail.MovedMissing" : "HotkeyEditor.Detail.Moved", SystemProvider.MediaTitle()), Missing: missing}
         }
         command := HotkeyEditor._System(id)
         return {Text: IsObject(command) ? command["Subtitle"] : I18n.T("HotkeyEditor.Detail.Unknown"), Missing: false}

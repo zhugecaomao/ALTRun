@@ -23,8 +23,6 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `Shutdown` `Restart` `Logoff` | Shut Down / Restart / Log Off (confirmed first) |
 | `EmptyRecycle` | Empty Recycle Bin (confirmed first) |
 | `MonitorOff` | Turn Off Monitor |
-| `Mute` `VolumeUp` `VolumeDown` | Toggle Mute / Volume +10 / Volume -10 |
-| `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` | Play / Pause, Next Track, Previous Track, Stop Media (music and video players) |
 | `ShowIP` | Show IP Address |
 | `TerminalHere` | Open a terminal in the current folder of the window in front (File Explorer, Total Commander, Directory Opus, Arke; see [File managers](File-Managers)) |
 | **Clipboard text** (converted and put back on the clipboard) | |
@@ -42,6 +40,8 @@ Windows tools that are programs or consoles (Command Prompt, PowerShell, Task Ma
 The confirmation for shut down, restart and similar commands can be turned off with `Features.System.ConfirmActions = 0`.
 
 `ListProcesses` and `ListServices` (a text list of running processes / services) were removed in 2026.11: custom hotkeys that use them now open Task Manager / Services. For a searchable list of running programs that can also end them, use the Kill Process script (`kill`) from the [script library](https://zhugecaomao.github.io/ALTRun/#scripts).
+
+The media and volume commands (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`) moved to the Media Keys script (`media`) of the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) in 2026.12: type `media` to list the seven actions (play / pause, next and previous track, stop, mute / unmute, volume up / down in steps of 10) and press `Enter` on one. Custom hotkeys made for these commands keep working once the script is in the Scripts folder (each runs the same action of the script); without it, they say where the command went, and Preferences → Hotkeys shows them in red.
 
 ## Terminal
 Type `>command` to run it in a terminal that stays open, for example `>ipconfig /all` or `>ping 8.8.8.8`. "Open Terminal Here" in the action panel opens a terminal in the file's folder.

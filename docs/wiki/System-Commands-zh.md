@@ -23,8 +23,6 @@
 | `Shutdown` `Restart` `Logoff` | 关机 / 重启 / 注销 (执行前确认) |
 | `EmptyRecycle` | 清空回收站 (执行前确认) |
 | `MonitorOff` | 关闭显示器 |
-| `Mute` `VolumeUp` `VolumeDown` | 静音 / 音量 +10 / 音量 -10 |
-| `MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` | 播放 / 暂停、下一首、上一首、停止播放 (音乐和视频播放器) |
 | `ShowIP` | 显示 IP 地址 |
 | `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke; 见 [文件管理器](File-Managers-zh)) |
 | **剪贴板文字** (处理后放回剪贴板) | |
@@ -42,6 +40,8 @@
 关机、重启等命令的确认可以用 `Features.System.ConfirmActions = 0` 关闭。
 
 `ListProcesses` 和 `ListServices` (把运行中的进程 / 服务列成文本) 从 2026.11 起去掉了: 用到它们的自定义热键改为打开任务管理器 / 服务。想搜索正在运行的程序并结束它, 用 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 里的 Kill Process 脚本 (`kill`)。
+
+媒体和音量命令 (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`) 从 2026.12 起移到 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 Media Keys 脚本 (`media`): 输入 `media` 列出这七项 (播放 / 暂停、下一首、上一首、停止、静音 / 取消静音、音量加 / 减, 每次 10), 选中一项按 `Enter`。为这些命令设的自定义热键, 把脚本放进脚本文件夹后照常可用 (各自运行脚本里同样的操作); 没有脚本时会提示命令去了哪里, 偏好设置 → 热键里显示为红色。
 
 ## 终端
 输入 `>命令` 在终端里运行, 窗口保持打开, 例如 `>ipconfig /all`、`>ping 8.8.8.8`。操作面板里的 "在此处打开终端" 在文件所在文件夹打开终端。

@@ -31,6 +31,19 @@ class SystemProvider {
         "ListProcesses", "TaskManager", "ListServices", "Services"                ; removed in 2026.11 (a text dump of tasklist / net start)
     )
 
+    ; Moved to the script library in 2026.12 (T22: hardly ever used, and not about searching and launching): Id -> the item of
+    ; MediaScript that does the same. A custom hotkey with one of these Ids (or an old name in Aliases) runs that item when the script
+    ; is in the Scripts folder, and otherwise says where the command went; pinned or recent ones are simply no longer listed
+    static MovedToScript := Map("MediaPlayPause", "play", "MediaNext", "next", "MediaPrev", "prev", "MediaStop", "stop",
+        "Mute", "mute", "VolumeUp", "up", "VolumeDown", "down")
+    static MediaScript := "Media Keys.ahk"
+
+    ; The Id a moved command has (an old name too), "" for any other
+    static MovedId(id) {
+        id := SystemProvider.Aliases.Has(id) ? SystemProvider.Aliases[id] : id
+        return SystemProvider.MovedToScript.Has(id) ? id : ""
+    }
+
     ; A custom hotkey's search text with {selection} (any case) replaced by the text selected in the program in front: on one line
     ; (line breaks and runs of spaces as one space), at most 100 characters; nothing selected, or files: left out ("folder ").
     ; The selection is copied only when the text asks for it: with nothing selected, waiting for the copy takes up to 2 s (SelectionActions.WaitMs).
@@ -147,6 +160,8 @@ class SystemProvider {
     static RunCommand(id, searchText := "") {
         if SystemProvider.Aliases.Has(id)
             id := SystemProvider.Aliases[id]
+        if SystemProvider.MovedToScript.Has(id)
+            return SystemProvider._RunMoved(id)
         if (id = "ToggleWindow")
             return SearchWindow.Toggle()
         if (id = "Search")
@@ -165,6 +180,18 @@ class SystemProvider {
         }
         Logger.Error("SystemProvider: unknown command " id)
     }
+
+    ; A moved command: its item in MediaScript, run as Enter on it in the search window would; without the script, where it went
+    static _RunMoved(id) {
+        ScriptProvider._RefreshIfChanged()                                  ; just added to the Scripts folder: found at once
+        script := ScriptProvider.FindByName(SystemProvider.MediaScript)
+        if IsObject(script)
+            return ScriptFilter.RunItem(script, SystemProvider.MovedToScript[id], "")
+        Logger.Warn("SystemProvider: " id " is in the script library now, and " SystemProvider.MediaScript " isn't in the Scripts folder")
+        ScriptProvider.NotifyFn.Call(I18n.T("Sys.MovedToScript", id, SystemProvider.MediaTitle()), 5000)
+    }
+
+    static MediaTitle() => StrReplace(SystemProvider.MediaScript, ".ahk")
 
     ; the command table is built once (titles follow the current language)
     static Commands() {
@@ -210,13 +237,6 @@ class SystemProvider {
         add("Logoff"      , "Sys.Logoff"      , "res:shell32.dll,-45"   , () => Shutdown(0), true)
         add("EmptyRecycle", "Sys.EmptyRecycle", "res:shell32.dll,-32"   , () => FileRecycleEmpty(), true)
         add("MonitorOff"  , "Sys.MonitorOff"  , system32 "DisplaySwitch.exe", () => SendMessage(0x112, 0xF170, 2, , "Program Manager"))
-        add("Mute"        , "Sys.Mute"        , system32 "SndVol.exe" , () => SoundSetMute(-1))
-        add("VolumeUp"    , "Sys.VolumeUp"    , system32 "SndVol.exe" , () => SoundSetVolume("+10"))
-        add("VolumeDown"  , "Sys.VolumeDown"  , system32 "SndVol.exe" , () => SoundSetVolume("-10"))
-        add("MediaPlayPause", "Sys.MediaPlayPause", system32 "SndVol.exe", () => Send("{Media_Play_Pause}"))
-        add("MediaNext"   , "Sys.MediaNext"   , system32 "SndVol.exe" , () => Send("{Media_Next}"))
-        add("MediaPrev"   , "Sys.MediaPrev"   , system32 "SndVol.exe" , () => Send("{Media_Prev}"))
-        add("MediaStop"   , "Sys.MediaStop"   , system32 "SndVol.exe" , () => Send("{Media_Stop}"))
         add("ShowIP"      , "Sys.ShowIP"      , "res:imageres.dll,-25"  , () => SystemProvider.ShowIP())
         add("PastePlain"  , "Sys.PastePlain"  , ClipboardProvider.Icon, () => SystemProvider.PastePlainText())
         add("ScriptsFolder", "Sys.ScriptsFolder", "res:imageres.dll,-5323", () => ScriptProvider.OpenFolder())
