@@ -174,13 +174,13 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 `.ahk` 和 `.py` 脚本启动很快; Windows PowerShell 启动明显慢, 所以 `.ps1` 脚本会感觉慢一些: 能用 `@altrun.filter altrun` 就用。给实时结果脚本设的热键会打开搜索窗口, 填好关键字和选中的那一行文字。实时结果脚本不出现在选中内容的操作面板里。
 
 ### 例子: 实时翻译
-输入 `fy` 和文字, 边打字边显示译文 (中文 → 英文, 其他语言 → 中文); `Enter` 复制, `Ctrl+Enter` 粘贴到原来的窗口。用的是 [DeepL](https://www.deepl.com/pro-api) 和你自己的 API key (免费版每月 50 万字符, 够用)。**`fy` 后面输入的文字会在打字时发给 DeepL**; ALTRun 自己不发送任何东西。DeepL 按每次请求的字符数计费, 打字时每停顿一下就会把整段文字再发一次, 所以逐个字母打一句英文, 计费可能是它长度的好几倍; 用下面的热键只发一次。
+输入 `fy` 和文字, 边打字边显示译文 (中文 → 英文, 其他语言 → 中文; 有假名的按日文处理, 不会当成中文); `Enter` 复制, `Ctrl+Enter` 粘贴到原来的窗口。不用任何设置就能用免费的 [MyMemory](https://mymemory.translated.net/doc/spec.php), 它按网络地址限制每天的字数 (公司、学校等多人共用的网络更快用完; 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高额度)。想翻译得更好, 设置你自己的 [DeepL](https://www.deepl.com/pro-api) API key (免费版每月 50 万字符, 够用); DeepL 本月额度用完时, 自动改用 MyMemory。**`fy` 后面输入的文字会在打字时发给 MyMemory 或 DeepL**; ALTRun 自己不发送任何东西。打字时每停顿一下就会把整段文字再发一次, 所以逐个字母打一句话, 计入额度的字数可能是它长度的好几倍; 用下面的热键只发一次。
 
-1. 在 DeepL 申请 API key (Account → API Keys), 加成用户环境变量 `DEEPL_AUTH_KEY` (Windows 搜索 "编辑账户的环境变量")。脚本会去那里读, 不用重启 ALTRun。
-2. 下载 [Translate.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Translate.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Translate.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹)。
+1. 下载 [Translate.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Translate.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Translate.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹)。放好就能用 MyMemory 翻译。
+2. 可选, 用 DeepL: 输入 `fy`, 选中 **设置 DeepL API key (可选)** 按 `Enter`, 粘贴你的 key (在 deepl.com: Account → API Keys)。它会先发给 DeepL 检查, 然后保存在用户环境变量 `DEEPL_AUTH_KEY` 里; ALTRun 不保存它。想改回 MyMemory, 删掉这个变量 (Windows 搜索 "编辑账户的环境变量")。
 3. 可以给它设热键: 偏好设置 → 热键 里加一个, 动作选 "在 ALTRun 中搜索", 搜索内容填 `fy {selection}`: 在任何程序里选中文字, 按热键就能看到译文。选中的文字会合成一行, 最多取前 100 个字。
 
-没有 key 或还没输入时, 那一行会提示该做什么; key 不被接受、本月额度用完、连不上 DeepL 时显示一行错误。要译成别的语言, 改脚本里的 `target` (DeepL 的代码, 例如 `JA`、`DE`、`EN-GB`)。
+还没输入时, 那一行会说明用的是哪个服务。MyMemory 当天额度用完、或者 DeepL 不接受 key 时, 显示一行说明, 下面是设置 key 的那一行; 连不上时显示一行错误。MyMemory 返回的是它翻译记忆库里最匹配的一条: 脚本优先用其中的机器翻译, 但短语有时仍会得到不合适的人工记录; 需要可靠的翻译时用 DeepL。要译成别的语言, 改脚本里 `DeepL` 和 `MyMemory` 两部分的 `target` (DeepL 的代码, 例如 `JA`、`DE`、`EN-GB`; MyMemory 的, 例如 `ja`、`de`、`en-GB`)。
 
 ### 例子: Total Commander 命令面板
 [Total Commander](https://www.ghisler.com) 的命令面板: 输入 `tc` 和命令名的一部分 (英文或 TC 界面用的语言, 也认拼音首字母), `Enter` 就在 TC 里执行。列出 TC 的内部命令 (`cm_...`, 读 `TOTALCMD.INC`, 有语言文件时用译名, 例如中文) 和你自己的命令 (`em_...`, 读 `usercmd.ini`, 用菜单文字)。作用于打开 ALTRun 之前的那个 TC 窗口, 没有就用最近用过的 TC 窗口。需要 ALTRun 2026.11.16.4 或更新的版本。

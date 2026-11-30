@@ -5,6 +5,9 @@
 
 ## [未发布]
 
+### 改进
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **Translate** 脚本 (`fy`) 不用 key 也能翻译: 没有 DeepL key 时用免费的 MyMemory (每个网络每天有额度, 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高), DeepL 本月额度用完时也自动改用它; 想用 DeepL, 输入 `fy` 选 "设置 DeepL API key" 按回车, 粘贴 key 即可 (先向 DeepL 检查, 再存进用户环境变量, ALTRun 不保存), 不用再自己设环境变量。有假名的文字按日文处理, 不再当成中文。不用 key 的想法来自 sfcboy 投稿的 #585, 谢谢
+
 ## [2026.11.30.5]
 
 测试版。
