@@ -38,6 +38,7 @@ class ScriptProvider {
     static TimeoutMs := 120000                                              ; how long a background script may run at most
     static MaxOutput := 16777216                                            ; the most an "output" script's text can be (16 MB; more is cut)
     static StartFn := (line, done, options) => ChildProcess.Start(line, done, options)   ; replaced in tests
+    static EditsElsewhere := true                                           ; F3 opens the script in another program (EditScript), not in a dialog of ALTRun's
     static NotifyFn := (text, ms) => App.Notify(text, ms)
     static OpenFn := (file) => Path.OpenText(file)
 

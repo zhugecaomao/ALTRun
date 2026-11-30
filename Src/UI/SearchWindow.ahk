@@ -1008,8 +1008,13 @@ class SearchWindow {
         App.Notify(I18n.T("Search.NotEditable"))
     }
 
-    ; after the edit dialog closes, back to the same search, so the change shows right away
+    ; after the edit dialog closes, back to the same search, so the change shows right away; a script is edited in another program,
+    ; so the window hides as for running something (the editor may take the foreground) and stays hidden, as with Ctrl+E
     static EditItem(item) {
+        if ResultActions.EditsElsewhere(item) {
+            SearchWindow.Hide("run")
+            return SearchWindow._SafeRun(() => ResultActions.EditItem(item))
+        }
         query := SearchWindow._CurrentQuery()
         SearchWindow.Hide()
         SearchWindow._SafeRun(() => ResultActions.EditItem(item))

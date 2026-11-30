@@ -212,6 +212,15 @@ class ResultActions {
         return ResultActions._ProviderCan(item, "DeleteItem")
     }
 
+    ; The result's provider edits it in another program (scripts: the registered editor) instead of a dialog of ALTRun's, which
+    ; returns at once: the search window must not come back after it (it would show and then hide as the editor takes the focus)
+    static EditsElsewhere(item) {
+        if (item.Provider = "")
+            return false
+        provider := ProviderRegistry.ById(item.Provider)
+        return IsObject(provider) && HasProp(provider, "EditsElsewhere") && provider.EditsElsewhere
+    }
+
     ; true = the change was saved
     static EditItem(item) {
         if ResultActions._ProviderCan(item, "EditItem")

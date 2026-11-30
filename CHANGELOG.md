@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.2]
+
+测试版。
+
+Test build.
+
+### 修复
+- 在搜索窗口里对脚本按 `F3` 后, 搜索窗口不再消失一下又出现再消失: 脚本在外部编辑器里编辑, 搜索窗口隐藏后不再重新显示 (和 `Ctrl+E` 一样)
+
 ## [2026.11.30.1]
 
 测试版。
@@ -1786,7 +1795,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...HEAD
+[2026.11.30.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...2026.11.30.2
 [2026.11.30.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...2026.11.30.1
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26

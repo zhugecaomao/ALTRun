@@ -155,7 +155,7 @@ ALTRun 空闲时应该不占 CPU。只要设置了**任何一个** `SetTimer` �
 5. 在 `Tests\Suites\` 里对应的类加测试
 
 可选:
-- `EditItem(item)` / `DeleteItem(item)`: 支持在结果里 `F3` 编辑、`Ctrl+Del` 删除; 结果的 `Source` 要指向设置里对应的那一条
+- `EditItem(item)` / `DeleteItem(item)`: 支持在结果里 `F3` 编辑, `Ctrl+Del` 删除; 结果的 `Source` 要指向设置里对应的那一条. `EditItem` 返回后搜索窗口会带着原来的搜索重新出现 (为 ALTRun 自己的对话框设计); `EditItem` 打开的是别的程序时, provider 写 `static EditsElsewhere := true` (像 `ScriptProvider`), 窗口就保持隐藏
 - `DeletePrompt(item)`: 删除前的确认文字
 
 ### ResultItem 字段

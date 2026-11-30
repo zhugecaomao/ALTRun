@@ -155,7 +155,7 @@ While ALTRun sits idle it should use no CPU. AutoHotkey keeps an internal 10 ms 
 5. Add tests to the matching class in `Tests\Suites\`
 
 Optional:
-- `EditItem(item)` / `DeleteItem(item)`: support `F3` editing and `Ctrl+Del` deleting in the results; the result's `Source` must point to the matching entry in the settings
+- `EditItem(item)` / `DeleteItem(item)`: support `F3` editing and `Ctrl+Del` deleting in the results; the result's `Source` must point to the matching entry in the settings. After `EditItem` returns, the search window comes back with the same search (it is meant for a dialog of ALTRun's); a provider whose `EditItem` opens another program instead sets `static EditsElsewhere := true` (like `ScriptProvider`), and the window stays hidden
 - `DeletePrompt(item)`: the confirmation text before deleting
 
 ### ResultItem fields
