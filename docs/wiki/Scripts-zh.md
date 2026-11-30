@@ -8,15 +8,17 @@
 
 ## 自己的脚本
 
-把自己的脚本放进 `Scripts\` 文件夹 (程序目录可写时在程序旁边; 否则使用 `%APPDATA%\ALTRun\Scripts`; 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹"; 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts), 偏好设置 → 脚本 → "浏览脚本库"), 就能在搜索窗口里按名称或关键字找到并运行, 和 Raycast 的 Script Commands 一样。只想看脚本时, 输入 **`script `** (列出全部) 或 **`script 名称`** (只输入 `script` 不带空格时, 显示一行提示 (名字以 script 开头的排在它前面), 在提示上按 `Enter` 补全成 `script `; 还没输完整时, 例如 `scr`, 提示在列表最后); 关键字在 偏好设置 → 脚本 → "搜索关键字" 修改。支持 `.ahk` 和 `.ah2` (AutoHotkey v2, 用 ALTRun 自带的 AutoHotkey 运行, 不用另外安装; AutoHotkey v1 的脚本请改用打开这个文件的 [自定义命令](Custom-Commands-zh), 这样会用 Windows 打开 `.ahk` 文件的程序运行)、`.ps1`、`.bat` / `.cmd`、`.py` (需要装 Python)。偏好设置 → 脚本会列出找到的脚本. 选中脚本后, 下方会显示说明 (如果有), 运行所需条件, 声明的联网情况和完整路径. 双击脚本会调用 Windows 为该文件类型登记的 **Edit** 编辑程序; 如果没有登记编辑程序, 才使用记事本. 右键单击脚本, 或按键盘菜单键 / `Shift+F10`, 可以选择 **编辑**、**运行**、**在文件管理器中显示**和**复制路径**:
+把自己的脚本放进 `Scripts\` 文件夹, 就能在搜索窗口里按名称或关键字找到并运行, 和 Raycast 的 Script Commands 一样.
+- **在哪里**: 程序目录可写时在程序旁边, 否则在 `%APPDATA%\ALTRun\Scripts`. 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹". 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) (偏好设置 → 脚本 → "浏览脚本库")
+- **支持的脚本**: `.ahk` 和 `.ah2` (AutoHotkey v2, 用 ALTRun 自带的 AutoHotkey 运行, 不用另外安装; AutoHotkey v1 的脚本请改用打开这个文件的 [自定义命令](Custom-Commands-zh), 这样会用 Windows 打开 `.ahk` 文件的程序运行), `.ps1`, `.bat` / `.cmd`, `.py` (需要装 Python)
+- **只看脚本**: 输入 **`script `** (列出全部) 或 **`script 名称`**. 只输入 `script` 不带空格时, 显示一行提示 (名字以 script 开头的排在它前面), 在提示上按 `Enter` 补全成 `script `; 还没输完整时, 例如 `scr`, 提示在列表最后. 关键字在 偏好设置 → 脚本 → "搜索关键字" 修改
+- **偏好设置 → 脚本** 列出找到的脚本. 选中脚本后, 下方显示说明 (如果有), 运行所需条件, 声明的联网情况和完整路径. 双击脚本会调用 Windows 为该文件类型登记的 **Edit** 编辑程序; 没有登记编辑程序时才用记事本. 右键单击脚本, 或按键盘菜单键 / `Shift+F10`, 可以选择 **编辑**, **运行**, **在文件管理器中显示** 和 **复制路径**:
 
 ![偏好设置 → 脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
 AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An older instance of this script is already running. Replace it?" 提示上, 除非脚本写明怎么办: 做完一件事就结束的脚本, 在 `#Requires` 下面写 `#SingleInstance Off`, 两次都照常运行. 有窗口的脚本: `#SingleInstance Force` 会关掉已经打开的窗口再开一个新的; 想保留它、把它调到前台, 就用 `Off` 并自己找到那个窗口, 像脚本库里的 PT Tools 那样。
 
 ## 脚本里的设置
-
-脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式.
 
 脚本开头的注释里可以写这些设置 (注释符 `;` `#` `REM` `::` `//` 都行, 都可以不写):
 
@@ -32,6 +34,8 @@ AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An
 | `@altrun.filter altrun` | 和 `filter` 一起用: 输入关键字时只运行一次脚本, 之后输入时由 ALTRun 过滤它的输出 (见下面) |
 | `@altrun.selection Text, PDF` | [内容类型](Content-Types-zh) (内置的或自己的, 用逗号分开): 选中这些类型的内容按 `Ctrl+Alt+\` 时, 操作面板里出现这个脚本 (排在自定义命令后面), 选中的内容作为第一个参数传给它 (多个文件: 每个一个参数) |
 | `@altrun.types Text, PDF` | `@altrun.selection` 的另一个写法 (设置里叫 `ContentTypes`); 两行都写时, 两行的类型都算 |
+
+脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式.
 
 ### 例子
 
@@ -65,10 +69,22 @@ FileAppend(FormatTime(, "dddd, d MMMM yyyy") ", week " SubStr(FormatTime(, "YWee
 
 不传时脚本仍在列表里, 灰字说明原因, 按了也不会运行. Windows 的命令行最长 32767 个字符: 很长的文字 (例如整篇文章) 请让脚本自己读剪贴板 (AutoHotkey 用 `A_Clipboard`, PowerShell 用 `Get-Clipboard`).
 
-偏好设置 → 脚本 的 "类型" 列写出每个脚本的类型。
+偏好设置 → 脚本 的 "类型" 列写出每个脚本的类型.
+
+例子 (`Scripts\Hash selected.ps1`): 在资源管理器里选中一个或几个文件, 按 `Ctrl+Alt+\` 选它, 用文本编辑器显示它们的 SHA256. `File, Files` 包括一个文件和几个文件:
+```powershell
+# @altrun.title     选中文件的 SHA256
+# @altrun.selection File, Files
+# @altrun.mode      output
+Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileHash -Algorithm SHA256 | Format-List Path, Hash
+```
 
 ## 给脚本设热键
-偏好设置 → 自定义热键 里 **选择...** 也列出脚本 (存成 `"Action": "script:<文件名>"`, 例如 `script:hash.ps1`)。写了 `@altrun.argument` 或 `@altrun.selection` 的脚本把选中的内容作为参数, 检查同上; 没有选中时, 有参数又有关键字的脚本打开搜索窗口并填好关键字。改了文件名热键就失效: 显示成红字 `(脚本不存在) script:<文件名>`, 重新选一次脚本就好。
+偏好设置 → 自定义热键 里 **选择...** 也列出脚本 (存成 `"Action": "script:<文件名>"`, 例如 `script:hash.ps1`). 写了 `@altrun.argument` 或 `@altrun.selection` 的脚本把选中的内容作为参数, 检查同上; 没有选中时, 有参数又有关键字的脚本打开搜索窗口并填好关键字. 改了文件名热键就失效: 显示成红字 `(脚本不存在) script:<文件名>`, 重新选一次脚本就好.
+
+![选择... 里输入 .ps1: 只列出脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
+
+![运行脚本的热键窗口: 选中的文字或文件作为参数传给它](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-script.png)
 
 ## 输出、编辑和重新加载
 
@@ -150,7 +166,9 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 列表和输入的文字无关时 (自己的项目、服务器、某个工具的书签), 加一行 `@altrun.filter altrun`。这样输入关键字和空格时脚本只运行一次 (文字为空), ALTRun 把输出留到搜索窗口关闭, 边输入边过滤, 匹配方式和其他结果一样 (模糊匹配, 也认拼音首字母), 用 `match`, 没有就用标题, 最匹配的排前面。输入时不再运行脚本, 所以适合 PowerShell 这种启动慢的。 这样的列表最多 2000 条结果 (其他实时结果只取前 200 条)。
 
 ### 出错时
-显示一行原因 (脚本写到错误输出的第一行、退出码、JSON 的问题或超时)。在这一行上 `Enter` 编辑脚本, `Ctrl+L` 显示全部错误输出。什么都没输出时显示 "没有结果"。
+显示一行原因 (脚本写到错误输出的第一行, 退出码, JSON 的问题或超时). 在这一行上 `Enter` 编辑脚本, `Ctrl+L` 显示全部错误输出. 什么都没输出时显示 "没有结果".
+
+![实时结果的脚本出错: 显示原因的一行](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/script-filter-error.png)
 
 ### 速度
 `.ahk` 和 `.py` 脚本启动很快; Windows PowerShell 启动明显慢, 所以 `.ps1` 脚本会感觉慢一些: 能用 `@altrun.filter altrun` 就用。给实时结果脚本设的热键会打开搜索窗口, 填好关键字和选中的那一行文字。实时结果脚本不出现在选中内容的操作面板里。
