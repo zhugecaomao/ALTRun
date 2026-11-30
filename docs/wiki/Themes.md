@@ -67,15 +67,18 @@ Built-in themes all share the same sizes and differ only in colors; custom theme
 The former built-in themes Dark Compact (`DarkCompact`), Light Compact (`LightCompact`) and Midnight Compact (`MidnightCompact`) are gone: use Dark / Light / Midnight with Normal density instead (same sizes as before). If the settings still name one of them, it shows as "that theme + Normal"; opening Preferences → Appearance selects them for you, and **OK** saves the new form. Custom themes whose `Base` names one of them keep working.
 
 ## Custom themes
-The easiest way: Preferences → Appearance → select a theme close to what you want → **Copy as Custom Theme...** → give it a name. ALTRun creates `Themes\<name>.json` with every key, selects it and opens it in Notepad. Change the colors, save, then click **Apply** in Preferences (or tray menu → Reload) to see the result.
+The easiest way: Preferences → Appearance → select a theme close to what you want → **Edit Online...**. Your browser opens the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website with that theme loaded: a custom theme with its file and its name; a built-in theme as the starting point, named "<name> Custom". When you're done, download it, click **Import Theme...** in Preferences, pick the downloaded file, then **OK** (or **Apply**).
+
+- The theme goes in the address after `#`, which stays in the browser: it isn't sent to the website's server
+- The former **Copy as Custom Theme...** is gone (test build 2026.11.30.3); theme files made with it still work
 
 ### Online theme builder
-To skip editing the file by hand, open the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website.
+To skip editing the file by hand, click Preferences → Appearance → **Edit Online...** in ALTRun (it loads the selected theme), or open the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website.
 
-1. Under **Start from**, pick a built-in theme, or click **Open a theme file...** to go on with a theme file you already have
+1. Under **Start from**, pick a built-in theme, or click **Open a theme file...** to go on with a theme file you already have (already loaded when you came from **Edit Online...**)
 2. Change the font, text sizes, sizes and colors; the preview follows. You can switch the density (Comfortable / Normal / Compact) and a light or dark desktop behind the window (to see the opacity), and type in the preview's search box to see how matched letters are highlighted. Changed items are in bold; the ↺ next to one resets it
 3. Fill in **Theme name** and click **Download <name>.json**. The file holds only `Base` (the theme you started from) and the keys you changed, the same format as the hand-written one below
-4. Preferences → Appearance → **Open Themes Folder** and put the file there; close and reopen Preferences, pick the theme in the list and click **OK**. If you changed the theme file you are using: tray menu → **Reload**
+4. Preferences → Appearance → **Import Theme...** → pick the downloaded file → confirm the name, then **OK** (see "Custom themes" above). Older versions without **Import Theme...** (before test build 2026.11.30.3): **Open Themes Folder**, put the file there, close and reopen Preferences, pick the theme in the list and click **OK**
 
 Notes:
 - The preview is approximate: browsers draw text a little differently from Windows (line spacing, weight), so check the result in ALTRun
@@ -96,6 +99,7 @@ You can also write only the keys you want to change and use `Base` to say which 
 
 - A theme in `Themes\` with the same name as a built-in theme wins. For example, `Themes\Dark.json` with `"Base": "Dark"` and a few changed colors modifies the built-in Dark theme
 - Theme files go in the `Themes\` folder (Preferences → Appearance → Open Themes Folder) and appear in the theme list
+- A theme file from elsewhere (shared by someone, downloaded from the website's theme builder): Preferences → Appearance → **Import Theme...** → pick the file → give it a name (the file name by default). ALTRun reads the file first: with a JSON error it names the line and doesn't import it; otherwise it copies it to `Themes\<name>.json` and selects it in the theme list, and **OK** (or **Apply**) uses it. If `Themes\` already has a theme of that name it asks before replacing it; a built-in theme's name gets a note that the import takes its place (see above); the name can't be `System` (that is the "System (Light / Dark)" choice)
 - If a theme file has a syntax error (a missing comma, say), ALTRun shows a notice at startup with the file name and line, and uses Light in its place (also when it is only the `Base` of the chosen theme)
 
 ## Available keys

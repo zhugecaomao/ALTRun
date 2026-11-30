@@ -5,6 +5,20 @@
 
 ## [未发布]
 
+## [2026.11.30.3]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 外观 → 自定义主题 加 **在线编辑...**: 用浏览器打开网站的 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html) 并载入选中的主题 (自定义主题载入它的文件内容, 内置主题作为起点); 主题内容放在网址 `#` 后面, 不发给网站服务器 (#727)
+- 偏好设置 → 外观 → 自定义主题 加 **导入主题...**: 选一个主题文件 (例如网站 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html) 下载的), 起个名字, 复制到 `Themes` 文件夹并在主题列表里选中, 点 **确定** 生效; 读不了的文件 (JSON 有错误) 当场提示出错的行, 不导入; 同名主题先问要不要覆盖, 和内置主题同名时提示会代替它 (#727)
+- 网站加 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html): 从内置主题或自己的主题文件开始, 改字体、字号、尺寸和颜色, 实时预览, 下载主题文件 (#727)
+
+### 移除
+- 偏好设置 → 外观 的 **复制为自定义主题...**: 改用 **在线编辑...** (从任何主题开始改, 有实时预览), 改好后 **导入主题...**; 想手写主题文件见 Wiki 主题页。用它生成的主题文件照常能用
+
 ## [2026.11.30.2]
 
 测试版。
@@ -1795,7 +1809,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...HEAD
+[2026.11.30.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...2026.11.30.3
 [2026.11.30.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...2026.11.30.2
 [2026.11.30.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...2026.11.30.1
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30

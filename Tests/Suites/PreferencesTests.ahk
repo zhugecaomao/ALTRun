@@ -446,6 +446,60 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences -> Appearance -> Import Theme: which files are refused, and the theme list after a file was written (a new thumbnail,
+    ; or the old one's picture replaced when a theme of that name was there) with it selected
+    static ThemeImport() {
+        eq := (n, a, e) => TestRunner.Equal("ThemeImport." n, a, e)
+        dir := A_Temp "\ALTRunThemeImport" A_TickCount
+        DirCreate(dir)
+        g := ""
+        try {
+            FileAppend('{"Base": "Dark", "SelectedBackground": "1D4ED8", "Opacity": 240}', dir "\Good.json", "UTF-8")
+            FileAppend('{"Base": "Dark", "Opacity": 240,}', dir "\Comma.json", "UTF-8")
+            FileAppend('[1, 2]', dir "\List.json", "UTF-8")
+            eq("good file", PrefsPages.ThemeFileProblem(dir "\Good.json"), "")
+            eq("JSON error names the line", RegExMatch(PrefsPages.ThemeFileProblem(dir "\Comma.json"), "^JSON: line 1\b") > 0, true)
+            eq("not an object", PrefsPages.ThemeFileProblem(dir "\List.json"), "JSON: not an object")
+            eq("missing file", PrefsPages.ThemeFileProblem(dir "\None.json") != "", true)
+
+            themes := ["Light", "Dark"]
+            g := Gui()
+            list := g.AddListView("w400 h200 Icon -Multi", ["Theme"])
+            list.SetImageList(ThemePreview.ImageList(themes, 56, 38), 0)
+            for index, themeName in themes
+                list.Add("Icon" index, themeName)
+            list.Modify(1, "Select")
+            image := (row) => (item := Buffer(A_PtrSize = 8 ? 88 : 60, 0), NumPut("UInt", 0x2, "Int", row - 1, item)        ; LVM_GETITEMW, LVIF_IMAGE
+                , SendMessage(0x104B, 0, item.Ptr, list), NumGet(item, (A_PtrSize = 8 ? 24 : 20) + A_PtrSize + 4, "Int"))
+            PrefsPages._ShowTheme(list, themes, "Good")
+            eq("new theme added", list.GetCount() "|" themes.Length "|" themes[3], "3|3|Good")
+            eq("new theme selected", list.GetNext() "|" list.GetNext(list.GetNext()), "3|0")
+            first := image(3)
+            PrefsPages._ShowTheme(list, themes, "Dark")                     ; a theme of that name was there: no second row, a new picture
+            eq("existing theme not added again", list.GetCount() "|" themes.Length, "3|3")
+            eq("existing theme selected", list.GetNext() "|" list.GetNext(list.GetNext()), "2|0")
+            eq("existing theme gets a new picture", image(2) > first, true)
+
+            savedDir := ThemeManager.UserDir                                ; Edit Online: the address for the website's theme builder
+            ThemeManager.UserDir := dir
+            try {
+                eq("address: built-in", PrefsPages.ThemeAddress("Dark"), "theme=%7B%22Base%22%3A%22Dark%22%7D&name=Dark%20Custom")
+                eq("address: user theme, compact", PrefsPages.ThemeAddress("Good")
+                    , "theme=" Url.Encode('{"Base": "Dark","Opacity": 240,"SelectedBackground": "1D4ED8"}') "&name=Good")
+                eq("address: user theme has no line breaks or BOM", RegExMatch(PrefsPages.ThemeAddress("Good"), "%0A|%0D|%EF%BB%BF") > 0, false)
+                eq("address: unreadable file as it is", PrefsPages.ThemeAddress("Comma"), "theme=" Url.Encode(FileRead(dir "\Comma.json", "UTF-8")) "&name=Comma")
+                FileAppend('{"Base": "Dark", "Title": "FFFFFF"}', dir "\Dark.json", "UTF-8")
+                eq("address: user theme named like a built-in one", InStr(PrefsPages.ThemeAddress("Dark"), "Title") > 0 && InStr(PrefsPages.ThemeAddress("Dark"), "&name=Dark") > 0, true)
+            } finally {
+                ThemeManager.UserDir := savedDir
+            }
+        } finally {
+            if IsObject(g)
+                g.Destroy()
+            try DirDelete(dir, true)
+        }
+    }
+
     static ThemeGallery() {
         eq := (n, a, e) => TestRunner.Equal("ThemeGallery." n, a, e)
         pixel(hbm, x, y) {
@@ -938,6 +992,12 @@ class PreferencesTests {
                         ctrl.GetPos(, , &w)
                         TestRunner.Equal("PreferencesFit." lang " " page.Key " default marked once (" ControlGetItems(ctrl)[1] ")", marked, 1)
                         TestRunner.True("PreferencesFit." lang " " page.Key " drop-down fits (" ControlGetItems(ctrl)[1] ", " w " < " PrefsForm.ChoiceWidth(ctrl) ")", w >= PrefsForm.ChoiceWidth(ctrl))
+                    }
+                for ctrl in page.Controls                                   ; push buttons show their whole text (Edit Online / Import Theme / Open Themes Folder share a row)
+                    if (ctrl.Type = "Button" && ctrl.Text != "" && (ControlGetStyle(ctrl) & 0xF) <= 1) {     ; BS_PUSHBUTTON / BS_DEFPUSHBUTTON, not split buttons
+                        ctrl.GetPos(, , &w)
+                        textW := Win.TextExtent(ctrl.Hwnd, StrReplace(ctrl.Text, "&"))
+                        TestRunner.True("PreferencesFit." lang " " page.Key " button text fits (" ctrl.Text ": " textW " + 8 <= " w ")", textW + 8 <= w)   ; 8: the border and focus rectangle
                     }
                 listButtons := Map("Prefs.Page.Hotkeys", "Prefs.AddExamples", "Prefs.Page.WebSearch", "Prefs.More"   ; the list's extra button ends before its filter box
                     , "Prefs.Page.Commands", "Prefs.More", "Prefs.Page.Snippets", "Prefs.More")
