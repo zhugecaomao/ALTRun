@@ -1,8 +1,9 @@
 # ALTRun's Everything IPC (Lib/Everything.ahk) against a real Everything on Windows: 1.4 (stable, what winget and Scoop
 # install) and 1.5 (beta), each downloaded from voidtools.com with a fixed version and SHA256 (to update: change both).
 # Tests/Integration/EverythingCheck.ahk searches a uniquely named test file and folder and checks the results; with 1.5
-# it also runs Everything as the named instance "1.5a", as the 1.5 alphas did. The runner is an administrator, so
-# Everything indexes the NTFS volumes itself (no service needed)
+# it also runs Everything as the named instance "1.5a", as the 1.5 alphas did. Everything indexes only the test folder
+# (-config with a folder index, no NTFS volumes): building the index of the runner's disks took 1.4 about 90 s, and the
+# check needs only the two test items
 name: Everything
 
 on:
@@ -66,12 +67,18 @@ jobs:
           New-Item -ItemType Directory "$folder\$env:CHECK_NAME`_dir" -Force | Out-Null
           Set-Content "$folder\$env:CHECK_NAME.txt" "ALTRun Everything check"
           "CHECK_FOLDER=$folder" | Add-Content $env:GITHUB_ENV
+          # Settings for each instance: no NTFS / ReFS volumes, only the test folder as a folder index
+          foreach ($ini in "everything-default.ini", "everything-1.5a.ini") {
+            "[Everything]", "auto_include_fixed_volumes=0", "auto_include_removable_volumes=0", "auto_include_fixed_refs_volumes=0",
+              "auto_include_removable_refs_volumes=0", "folders=$folder" | Set-Content (Join-Path $env:RUNNER_TEMP $ini)
+          }
 
       - name: Default instance
         shell: pwsh
         run: |
           $everything = (Get-ChildItem tools/everything -Filter "everything.exe").FullName
-          Start-Process $everything -ArgumentList "-startup"
+          $config = Join-Path $env:RUNNER_TEMP "everything-default.ini"
+          Start-Process $everything -ArgumentList "-startup", "-config", "`"$config`""
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\EverythingCheck.ahk', "`"$env:CHECK_FOLDER`"", $env:CHECK_NAME `
                   -Wait -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           Get-Content check.log, check.err
@@ -88,6 +95,8 @@ jobs:
           }
           & $everything -exit
           Wait-Process -Name everything -Timeout 30 -ErrorAction SilentlyContinue
+          Write-Host "--- index settings Everything saved:"
+          Select-String '^(folders|auto_include_fixed_volumes)=' $config | ForEach-Object { $_.Line }
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
 
       - name: Named instance 1.5a (the 1.5 alphas)
@@ -95,7 +104,8 @@ jobs:
         shell: pwsh
         run: |
           $everything = (Get-ChildItem tools/everything -Filter "everything.exe").FullName
-          Start-Process $everything -ArgumentList "-startup", "-instance", "1.5a"
+          $config = Join-Path $env:RUNNER_TEMP "everything-1.5a.ini"
+          Start-Process $everything -ArgumentList "-startup", "-instance", "1.5a", "-config", "`"$config`""
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\EverythingCheck.ahk', "`"$env:CHECK_FOLDER`"", $env:CHECK_NAME `
                   -Wait -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           Get-Content check.log, check.err
