@@ -24,6 +24,7 @@
     <nav class="links">
       <a href="index.html#features"><span lang="zh">功能</span><span lang="en">Features</span></a>
       <a href="index.html#themes"><span lang="zh">主题</span><span lang="en">Themes</span></a>
+      <a href="theme.html" aria-current="page"><span lang="zh">主题生成器</span><span lang="en">Theme Builder</span></a>
       <a href="index.html#scripts"><span lang="zh">脚本库</span><span lang="en">Scripts</span></a>
       <a href="index.html#download"><span lang="zh">下载</span><span lang="en">Download</span></a>
       <a lang="zh" href="https://github.com/{{REPO}}/wiki/Themes-zh">主题文档</a>
@@ -42,18 +43,6 @@
        <span lang="en">Start from a built-in theme (or your own theme file), change the font, sizes and colors with a live preview, then download the theme file. Everything happens in your browser; nothing is uploaded.</span></p>
 
     <div class="builder-grid">
-      <div class="builder-preview">
-        <div class="stage" id="stage" data-backdrop="light">
-          <div class="stage-fit" id="stage-fit"></div>
-        </div>
-        <div class="preview-bar">
-          <div class="segmented" id="density" role="radiogroup" aria-label="Density"></div>
-          <div class="segmented" id="backdrop" role="radiogroup" aria-label="Backdrop"></div>
-        </div>
-        <p class="note"><span lang="zh">近似预览: 浏览器和 Windows 画字的方式不同, 实际效果以 ALTRun 里为准; 只有本机装了的字体才能预览出来。可以在预览的搜索框里输入文字, 看匹配的字怎么高亮。</span>
-           <span lang="en">An approximate preview: browsers draw text a little differently from Windows, so check the result in ALTRun; only fonts installed on this computer show here. Type in the preview's search box to see how matched letters are highlighted.</span></p>
-      </div>
-
       <div class="builder-controls">
         <fieldset class="panel">
           <legend><span lang="zh">起点</span><span lang="en">Start from</span></legend>
@@ -67,6 +56,18 @@
           <p class="note" id="start-note" hidden></p>
         </fieldset>
         <div id="groups"></div>
+      </div>
+
+      <div class="builder-preview">
+        <div class="stage" id="stage" data-backdrop="light">
+          <div class="stage-fit" id="stage-fit"></div>
+        </div>
+        <div class="preview-bar">
+          <div class="segmented" id="density" role="radiogroup" aria-label="Density"></div>
+          <div class="segmented" id="backdrop" role="radiogroup" aria-label="Backdrop"></div>
+        </div>
+        <p class="note"><span lang="zh">近似预览: 浏览器和 Windows 画字的方式不同, 实际效果以 ALTRun 里为准; 只有本机装了的字体才能预览出来。可以在预览的搜索框里输入文字, 看匹配的字怎么高亮。</span>
+           <span lang="en">An approximate preview: browsers draw text a little differently from Windows, so check the result in ALTRun; only fonts installed on this computer show here. Type in the preview's search box to see how matched letters are highlighted.</span></p>
       </div>
     </div>
 
