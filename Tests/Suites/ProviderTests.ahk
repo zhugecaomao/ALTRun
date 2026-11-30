@@ -2784,6 +2784,13 @@ class ProviderTests {
         eq("by keyword", titles("rex"), "Restart Explorer")
         items := ScriptProvider.Search(SearchQuery("ping 10.0.0.1"))
         eq("argument", items.Length "|" items[1].Title "|" items[1].Exclusive, "1|Ping Host: 10.0.0.1|1")
+        items[1].Provider := ScriptProvider.Id                              ; as ProviderRegistry sets it when it gathers the results
+        savedProviders := ProviderRegistry.Providers, ProviderRegistry.Providers := [ScriptProvider, CustomCommandProvider]   ; found by Id
+        try eq("F3 edits in another program: the search window doesn't come back", ResultActions.EditsElsewhere(items[1]) "|"
+            ResultActions.EditsElsewhere(ResultItem("Notepad", "", {Provider: CustomCommandProvider.Id, Source: Map()})) "|"
+            ResultActions.EditsElsewhere(ResultItem("Fallback")), "1|0|0")
+        finally
+            ProviderRegistry.Providers := savedProviders
         item := ""
         for found in ScriptProvider.Search(SearchQuery("pin"))
             if (found.Source.Title = "Ping Host")
