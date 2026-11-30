@@ -115,6 +115,8 @@ class ProjectTests {
     ; reading language files: code forms, _fallback, _font, falling back when a file or key is missing
     static I18nLanguages() {
         eq := (n, a, e) => TestRunner.Equal("I18nLanguages." n, a, e)
+        Loop Files, A_ScriptDir "\..\Resources\Lang\*.json"                ; the "_name" / "_font" / "_comment" header first, the strings after it
+            eq("header first in " A_LoopFileName, TextTools.Match(FileRead(A_LoopFileFullPath, "UTF-8"), "^\{\s*`"_name`"") > 0, true)
         for key, text in I18n.Strings
             TestRunner.True("I18nLanguages.english " key, Type(text) = "String" && Trim(text) != "")
         languages := I18n.Languages()
@@ -483,6 +485,21 @@ class ProjectTests {
                 }
             }
         TestRunner.Equal("RawRegex.RegExMatch / RegExReplace / ~= on text (use TextTools.Match / Replace)", found, "")
+    }
+
+    ; A_Clipboard and ClipboardAll() throw when another program keeps the clipboard open (#730): the rest of ALTRun reads and writes it
+    ; through ClipboardData.ReadText / Save / Write / Files, which don't
+    static ClipboardAccess() {
+        found := ""
+        for folder in ["Src", "Lib"]
+            Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R" {
+                if (A_LoopFileName = "ClipboardData.ahk")
+                    continue
+                Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r"
+                    if TextTools.Match(TextTools.Replace(A_LoopField, "(^|\s);.*$"), "i)\bA_Clipboard\b|\bClipboardAll\(")
+                        found .= A_LoopFileName ":" A_Index " "
+            }
+        TestRunner.Equal("ClipboardAccess.A_Clipboard / ClipboardAll only in ClipboardData", found, "")
     }
 
     ; ProcessWaitClose returns the PID while the process is still running at the timeout and 0 once it has ended, so ProcessClose under

@@ -134,7 +134,9 @@ class SystemProvider {
     ; Pastes the clipboard without formatting (fonts, colors, tables...) and restores the clipboard afterwards. Can be set to Ctrl+Shift+V in custom hotkeys:
     ; with a hotkey it pastes into the current window; run from the search window it pastes into the window active before showing
     static PastePlainText() {
-        text := A_Clipboard
+        text := ClipboardData.ReadText(&ok)
+        if !ok
+            return App.Notify(I18n.T("Clipboard.Busy"), 3000)
         if (text = "")
             return App.Notify(I18n.T("Sys.PastePlainEmpty"))
         active := WinExist("A")
@@ -322,18 +324,20 @@ class SystemProvider {
     ; Command implementations
     ;---------------------------------------------------------------------------
     static TransformClipboard(fn) {
-        text := A_Clipboard
+        text := ClipboardData.ReadText(&ok)
+        if !ok
+            return App.Notify(I18n.T("Clipboard.Busy"), 3000)
         if (text = "")
             return App.Notify(I18n.T("Text.Empty"))
-        A_Clipboard := fn(text)
-        App.Notify(I18n.T("Text.Done"))
+        if ActionCatalog.SetClipboard(fn(text))
+            App.Notify(I18n.T("Text.Done"))
     }
 
     static ShowIP() {
         addresses := TextTools.JoinList(SysGetIPAddresses(), "`n")
         if (addresses = "")
             return MsgBox(I18n.T("Sys.NoIP"), App.Name, 48)
-        A_Clipboard := StrSplit(addresses, "`n")[1]
-        MsgBox(addresses, I18n.T("Sys.IPCopied"), 64)
+        copied := ClipboardData.Write(StrSplit(addresses, "`n")[1])
+        MsgBox(addresses, copied ? I18n.T("Sys.IPCopied") : App.Name, 64)   ; the addresses are shown either way
     }
 }

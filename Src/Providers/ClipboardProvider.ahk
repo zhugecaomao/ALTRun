@@ -263,7 +263,9 @@ class ClipboardProvider {
         App.FocusPreviousWindow()
         Win.WaitModifiersUp()
         ClipboardData.Borrow(AppSettings.Feature("Snippets")["PasteDelay"] + 1000)
-        saved := ClipboardAll(), pasted := false
+        saved := ClipboardData.Save(&ok), pasted := false
+        if !ok
+            return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
         try {                                                               ; the user's clipboard comes back unless the paste went out
             if !setter()
                 return false
@@ -271,7 +273,7 @@ class ClipboardProvider {
             pasted := true
         } finally {
             if !pasted
-                A_Clipboard := saved
+                ClipboardData.Write(saved)
         }
         return true
     }
@@ -463,28 +465,49 @@ class ClipboardProvider {
         ClipboardProvider._pending := ""
         if IsObject(ClipboardProvider._readTimer)
             SetTimer(ClipboardProvider._readTimer, 0)
-        if (IsObject(pending) && !ClipboardData.Borrowed())                 ; ALTRun borrowed the clipboard meanwhile: it now holds temporary content, not recorded
-            ClipboardProvider._Record(pending.Type, pending.App)
+        if (IsObject(pending) && !ClipboardData.Borrowed()                  ; ALTRun borrowed the clipboard meanwhile: it now holds temporary content, not recorded
+            && !ClipboardProvider._Record(pending.Type, pending.App))
+            ClipboardProvider._ReadLater(pending)
     }
 
+    ; The copying program still keeps the clipboard open (WeChat while it puts a copied picture there, #730): read again in BusyRetryMs,
+    ; BusyTries times in all; then this copy isn't recorded (the reads logged why). A newer copy meanwhile reads this one first, as usual
+    static BusyRetryMs := 300, BusyTries := 3
+    static _ReadLater(pending) {
+        tries := pending.HasOwnProp("Tries") ? pending.Tries + 1 : 2
+        if (tries > ClipboardProvider.BusyTries)
+            return Logger.Warn("Clipboard history: the clipboard stayed busy, this copy isn't recorded")
+        ClipboardProvider._pending := {Type: pending.Type, App: pending.App, Tries: tries}
+        if !IsObject(ClipboardProvider._readTimer)
+            ClipboardProvider._readTimer := ObjBindMethod(ClipboardProvider, "_ReadPending")
+        SetTimer(ClipboardProvider._readTimer, -ClipboardProvider.BusyRetryMs)
+    }
+
+    ; false: the clipboard couldn't be read (another program keeps it open), try again later
     static _Record(dataType, processName) {
         if ClipboardProvider.IsPrivate()
-            return
+            return true
         options := AppSettings.Feature("Clipboard")
         for ignored in options["IgnoreApps"]
             if (processName = ignored)
-                return
+                return true
         if (dataType = 1) {                                                 ; 1 = text (copied files too; the content is their paths)
-            if ClipboardData.HasFiles()
-                return ClipboardProvider.AddFiles(ClipboardData.Files(), processName)
-            text := ""
-            try text := A_Clipboard
-            if (A_TickCount < ClipboardProvider._mergeUntil && ClipboardProvider._Merge(text, processName))
-                return
-            return ClipboardProvider.Add(text, processName)
+            if ClipboardData.HasFiles() {
+                files := ClipboardData.Files(&ok)
+                if ok
+                    ClipboardProvider.AddFiles(files, processName)
+                return ok
+            }
+            text := ClipboardData.ReadText(&ok)
+            if !ok
+                return false
+            if !(A_TickCount < ClipboardProvider._mergeUntil && ClipboardProvider._Merge(text, processName))
+                ClipboardProvider.Add(text, processName)
+            return true
         }
         if (options["Images"] && options["Persist"] && ClipboardData.HasImage())   ; 2 = other formats; images are only recorded when the history is saved
             ClipboardProvider.AddImage(processName)
+        return true
     }
 
     ; Double Ctrl+C: the text of the first copy is already the newest entry; when the second copy has the same text it is appended to the previous entry,
@@ -506,8 +529,8 @@ class ClipboardProvider {
         entries.RemoveAt(1, 2)
         ClipboardProvider.Add(merged, source)
         ClipboardData.Borrow(500)
-        A_Clipboard := merged
-        App.Notify(I18n.T("Clipboard.Merged"))
+        if ClipboardData.Write(merged)
+            App.Notify(I18n.T("Clipboard.Merged"))
         return true
     }
 

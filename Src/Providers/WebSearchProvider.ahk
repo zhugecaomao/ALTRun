@@ -142,8 +142,7 @@ class WebSearchProvider {
     static ClipboardText() {
         if (ClipboardData.HasFiles() || ClipboardProvider.IsPrivate())
             return ""
-        text := ""
-        try text := A_Clipboard
+        text := ClipboardData.ReadText()
         return WebSearchProvider.Term(text)
     }
 

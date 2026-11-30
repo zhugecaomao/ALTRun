@@ -953,7 +953,7 @@ class PrefsPages {
             ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script))
         popup.Add()
         popup.Add(I18n.T("Action.Reveal"), (*) => ActionCatalog.Reveal(script.Path))
-        popup.Add(I18n.T("Action.CopyPath"), (*) => (A_Clipboard := script.Path))
+        popup.Add(I18n.T("Action.CopyPath"), (*) => ActionCatalog.SetClipboard(script.Path))
         popup.Show(x, y)
     }
 
@@ -1207,7 +1207,7 @@ class PrefsPages {
         PrefsForm._y += 4
         PrefsForm.Buttons(""
             , ["Prefs.OpenLog", (*) => PrefsPages._OpenLog()]
-            , ["Prefs.CopySystemInfo", (*) => (A_Clipboard := App.SystemInfo(), App.Notify(I18n.T("Prefs.SystemInfoCopied")))])
+            , ["Prefs.CopySystemInfo", (*) => (ActionCatalog.SetClipboard(App.SystemInfo()) && App.Notify(I18n.T("Prefs.SystemInfoCopied")))])
 
         PrefsForm.Section("Prefs.Section.Reset")
         PrefsForm.Buttons(""

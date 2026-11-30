@@ -54,13 +54,16 @@ class SelectionActions {
         try className := WinGetClass("A")
         Win.WaitModifiersUp()                                               ; with the hotkey's Ctrl+Alt still held, Ctrl+C would become Ctrl+Alt+C
         ClipboardData.Borrow(SelectionActions.WaitMs + SelectionActions.RetryMs + 500)
-        saved := ClipboardAll(), result := ""
+        saved := ClipboardData.Save(&ok), result := ""
+        if !ok                                                              ; another program keeps the clipboard open: as if nothing were selected (logged)
+            return ""
         try {                                                               ; the user's clipboard comes back even when this fails half way
-            A_Clipboard := ""
-            Send(TextTools.Match(className, SelectionActions.ConsoleClasses) ? "^{Insert}" : "^c")
-            result := SelectionActions.ReadCopied(className)
+            if ClipboardData.Write("") {                                    ; not emptied: the old content would be taken for the selection
+                Send(TextTools.Match(className, SelectionActions.ConsoleClasses) ? "^{Insert}" : "^c")
+                result := SelectionActions.ReadCopied(className)
+            }
         } finally
-            A_Clipboard := saved
+            ClipboardData.Write(saved)
         return result
     }
 
@@ -78,15 +81,12 @@ class SelectionActions {
             Sleep(20)
         }
         if hasFiles {
-            files := []
-            for line in StrSplit(A_Clipboard, "`n", "`r")
-                if (line != "")
-                    files.Push(line)
+            files := ClipboardData.Files()
             return files.Length ? {Files: files} : SelectionActions._LogNothing(className, start, "no file paths")
         }
         retryUntil := A_TickCount + SelectionActions.RetryMs
         Loop {
-            text := A_Clipboard
+            text := ClipboardData.ReadText()                                ; busy reads as empty: read again
             if (Trim(text, " `t`r`n") != "")
                 return {Text: text}
             if (A_TickCount >= retryUntil)

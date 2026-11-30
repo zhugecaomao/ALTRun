@@ -256,6 +256,50 @@ class ProviderTests {
         }
     }
 
+    ; Another program keeps the clipboard open (WeChat while it puts a copied picture there, #730): reads and writes return instead of throwing
+    ; ("ALTRun ran into an unexpected error"), the clipboard history tries the copy again later, and gives up after BusyTries
+    static ClipboardBusy() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardBusy." n, a, e)
+        dir := A_Temp "\ALTRunClipboardBusy" A_TickCount
+        DirCreate(dir)
+        holder := dir "\Hold.ahk", opened := dir "\opened", pid := 0
+        savedPending := ClipboardProvider._pending
+        ClipboardData.Write("before")
+        try {
+            FileAppend('#NoTrayIcon`nDllCall("OpenClipboard", "Ptr", A_ScriptHwnd)`nFileAppend("1", A_Args[1])`nSleep(15000)`n', holder, "UTF-8")
+            Run('"' A_AhkPath '" /ErrorStdOut "' holder '" "' opened '"', , , &pid)
+            start := A_TickCount
+            while !FileExist(opened) && A_TickCount - start < 10000
+                Sleep(50)
+            eq("the other process holds the clipboard", FileExist(opened) != "", true)   ; each refused read or write below waits about 1 s (#ClipboardTimeout)
+            text := ClipboardData.ReadText(&ok)
+            eq("read refused", ok "|" text, "0|")
+            ClipboardData.Save(&ok)
+            eq("save refused", ok, 0)
+            eq("write refused", ClipboardData.Write("x"), false)
+            ClipboardData.Files(&ok)                                        ; no files on it: nothing to read, so nothing refused
+            eq("files when there are none", ok, 1)
+            eq("history: not recorded yet, try again", ClipboardProvider._Record(1, "test.exe"), false)
+            ClipboardProvider._ReadLater({Type: 1, App: "test.exe"})
+            eq("history: second try planned", ClipboardProvider._pending.Tries, 2)
+            ClipboardProvider._ReadLater(ClipboardProvider._pending)
+            eq("history: third try planned", ClipboardProvider._pending.Tries, 3)
+            last := ClipboardProvider._pending
+            ClipboardProvider._pending := ""
+            ClipboardProvider._ReadLater(last)
+            eq("history: gives up after BusyTries", ClipboardProvider._pending, "")
+            eq("command: refused with a notice", ActionCatalog.SetClipboard("x"), false)
+        } finally {
+            if IsObject(ClipboardProvider._readTimer)
+                SetTimer(ClipboardProvider._readTimer, 0)
+            ClipboardProvider._pending := savedPending
+            if pid
+                ProcessClose(pid), ProcessWaitClose(pid, 5)
+            try DirDelete(dir, true)
+        }
+        eq("free again: write and read", ClipboardData.Write("after") "|" ClipboardData.ReadText(), "1|after")
+    }
+
     static Clipboard() {
         eq := (n, a, e) => TestRunner.Equal("Clipboard." n, a, e)
         ; saving: very long entries are stored as separate files and read back the same; files not in the history are deleted
