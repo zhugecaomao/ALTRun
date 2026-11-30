@@ -1128,7 +1128,10 @@ class ExtensionTests {
                     if (WinGetClass(ctrl) = "SysTabControl32")
                         seen.Pages := SendMessage(0x1304, 0, 0, ctrl)       ; TCM_GETITEMCOUNT
                 }
-                ControlClick("OK", hwnd)
+                ; WM_COMMAND BN_CLICKED from the button runs its Click event in one message. ControlClick posts a button-down and a
+                ; button-up, and on CI the click was once lost right after the window came up (main e09245e: read, but OK never ran)
+                ok := ControlGetHwnd("OK", hwnd)
+                PostMessage(0x111, DllCall("GetDlgCtrlID", "Ptr", ok, "Int"), ok, hwnd)
             } catch as e {
                 seen.Error := e.Message
                 try WinClose(hwnd)
