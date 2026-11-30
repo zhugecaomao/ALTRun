@@ -160,6 +160,13 @@ jobs:
           if ($args7 -ne 'play,next,prev,stop,mute,up,down') { throw "Media Keys listed: $args7" }
           $out = Invoke-Library 'Media Keys.ahk' 'stop' @{ ALTRUN_ACTION = 'run' }
           if ($out.Trim()) { throw "Media Keys printed after Stop: $out" }
+          # Translate without a key: the hint and the row that sets a DeepL key. The services themselves are only printed (MyMemory's daily
+          # limit is per network, and a runner may not reach a service): a made-up DeepL key gets the hint and the row again
+          $items = Get-Items (Invoke-Library 'Translate.ahk' '') 'Translate' 2                                  # the runner has no DEEPL_AUTH_KEY
+          if ($items[0].valid -ne $false -or $items[1].arg -ne '--set-deepl-key' -or $items[1].type -ne 'script') { throw "Translate without a key: $($items | ConvertTo-Json -Compress)" }
+          foreach ($case in @(@{ Text = 'The meeting is moved to Friday'; Vars = @{} }, @{ Text = 'hello'; Vars = @{ DEEPL_AUTH_KEY = '00000000-0000-0000-0000-000000000000:fx' } })) {
+            try { $null = Invoke-Library 'Translate.ahk' $case.Text $case.Vars } catch { Write-Host "INFO: Translate [$($case.Text)]: $_" }
+          }
           # Quick Note: Chinese text and quotes reach the file as they were typed
           $notes = Join-Path $env:RUNNER_TEMP 'Notes.md'
           $out = Invoke-Library 'Quick Note.ahk' '给客户回电 "tomorrow"' @{ QUICKNOTE_FILE = $notes }
