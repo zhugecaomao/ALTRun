@@ -65,6 +65,7 @@ html[data-lang="zh"] [lang="en"], html[data-lang="en"] [lang="zh"] { display: no
 .links { display: flex; gap: 22px; margin-left: auto; }
 .links a { color: var(--muted); font-size: 0.95rem; }
 .links a:hover { color: var(--text); text-decoration: none; }
+.links a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .lang {
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
   border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 0.85rem; cursor: pointer;
@@ -188,7 +189,7 @@ html[data-lang="zh"] [lang="en"], html[data-lang="en"] [lang="zh"] { display: no
 
 /* 主题生成器 (theme.html) */
 .builder h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 3.4vw, 2.4rem); text-align: center; }
-.builder-grid { display: grid; grid-template-columns: minmax(0, 760px) minmax(300px, 1fr); gap: 24px; align-items: start; }   /* room for the 700 px window at full size */
+.builder-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 760px); gap: 24px; align-items: start; }   /* changes on the left, the preview on the right with room for the 700 px window at full size */
 .builder-preview { position: sticky; top: 76px; }
 .stage {
   padding: 28px; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden;
@@ -247,7 +248,7 @@ html[data-lang="zh"] [lang="en"], html[data-lang="en"] [lang="zh"] { display: no
 .json { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px; overflow: auto; max-height: 360px; font-size: 0.85rem; }
 @media (max-width: 900px) {
   .builder-grid, .export-grid { grid-template-columns: minmax(0, 1fr); }
-  .builder-preview { position: static; }
+  .builder-preview { position: static; order: -1; }            /* one column: the preview above the changes */
 }
 @media (max-width: 560px) {
   .stage { padding: 12px; }

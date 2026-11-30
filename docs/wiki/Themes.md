@@ -76,7 +76,7 @@ The easiest way: Preferences → Appearance → select a theme close to what you
 To skip editing the file by hand, click Preferences → Appearance → **Edit Online...** in ALTRun (it loads the selected theme), or open the [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website.
 
 1. Under **Start from**, pick a built-in theme, or click **Open a theme file...** to go on with a theme file you already have (already loaded when you came from **Edit Online...**)
-2. Change the font, text sizes, sizes and colors; the preview follows. You can switch the density (Comfortable / Normal / Compact) and a light or dark desktop behind the window (to see the opacity), and type in the preview's search box to see how matched letters are highlighted. Changed items are in bold; the ↺ next to one resets it
+2. Change the font, text sizes, sizes and colors on the left; the preview on the right follows (above them on a narrow screen such as a phone). You can switch the density (Comfortable / Normal / Compact) and a light or dark desktop behind the window (to see the opacity), and type in the preview's search box to see how matched letters are highlighted. Changed items are in bold; the ↺ next to one resets it
 3. Fill in **Theme name** and click **Download <name>.json**. The file holds only `Base` (the theme you started from) and the keys you changed, the same format as the hand-written one below
 4. Preferences → Appearance → **Import Theme...** → pick the downloaded file → confirm the name, then **OK** (see "Custom themes" above). Older versions without **Import Theme...** (before test build 2026.11.30.3): **Open Themes Folder**, put the file there, close and reopen Preferences, pick the theme in the list and click **OK**
 
