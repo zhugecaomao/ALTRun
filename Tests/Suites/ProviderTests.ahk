@@ -257,14 +257,23 @@ class ProviderTests {
     }
 
     ; Another program keeps the clipboard open (WeChat while it puts a copied picture there, #730): reads and writes return instead of throwing
-    ; ("ALTRun ran into an unexpected error"), the clipboard history tries the copy again later, and gives up after BusyTries
+    ; ("ALTRun ran into an unexpected error"), the clipboard history tries the copy again later, and gives up after BusyTries.
+    ; A copied image is tried again too (not taken for a folder that can't be written), and recorded once the clipboard is free
     static ClipboardBusy() {
         eq := (n, a, e) => TestRunner.Equal("ClipboardBusy." n, a, e)
         dir := A_Temp "\ALTRunClipboardBusy" A_TickCount
         DirCreate(dir)
         holder := dir "\Hold.ahk", opened := dir "\opened", pid := 0
         savedPending := ClipboardProvider._pending
+        options := AppSettings.Feature("Clipboard")
+        saved := [options["Images"], options["Persist"], ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardProvider.File]
+        options["Images"] := 1, options["Persist"] := 1
+        ClipboardProvider.Folder := dir "\Clipboard", ClipboardProvider.File := dir "\Clipboard.json", ClipboardProvider.Entries := []
+        ClipboardData.Borrow(3000)                                          ; (the history's own clipboard watch leaves these alone)
+        sample := A_ScriptDir "\..\docs\images\screenshots\clipboard.png"
         ClipboardData.Write("before")
+        if (hasImage := FileExist(sample) && ClipboardData.SetImage(sample))   ; the image and text "before" too (A_Clipboard doesn't open a clipboard without text)
+            ProviderTests._AddClipboardText("before")
         try {
             FileAppend('#NoTrayIcon`nDllCall("OpenClipboard", "Ptr", A_ScriptHwnd)`nFileAppend("1", A_Args[1])`nSleep(15000)`n', holder, "UTF-8")
             Run('"' A_AhkPath '" /ErrorStdOut "' holder '" "' opened '"', , , &pid)
@@ -289,15 +298,39 @@ class ProviderTests {
             ClipboardProvider._ReadLater(last)
             eq("history: gives up after BusyTries", ClipboardProvider._pending, "")
             eq("command: refused with a notice", ActionCatalog.SetClipboard("x"), false)
+            if hasImage {
+                eq("image: not recorded yet, try again", ClipboardProvider._Record(2, "test.exe"), false)
+                eq("image: nothing kept", ClipboardProvider.Entries.Length "|" FileExist(ClipboardProvider.Folder "\*.png"), "0|")
+                if pid
+                    ProcessClose(pid), ProcessWaitClose(pid, 5), pid := 0
+                eq("image: recorded once free", ClipboardProvider._Record(2, "test.exe"), true)
+                eq("image: in the history", ClipboardProvider.Entries.Length ? ClipboardProvider.TypeOf(ClipboardProvider.Entries[1]) : "", "image")
+            }
         } finally {
             if IsObject(ClipboardProvider._readTimer)
                 SetTimer(ClipboardProvider._readTimer, 0)
+            if IsObject(ClipboardProvider._saveTimer)
+                SetTimer(ClipboardProvider._saveTimer, 0)
             ClipboardProvider._pending := savedPending
+            options["Images"] := saved[1], options["Persist"] := saved[2]
+            ClipboardProvider.Folder := saved[3], ClipboardProvider.Entries := saved[4], ClipboardProvider.File := saved[5]
             if pid
                 ProcessClose(pid), ProcessWaitClose(pid, 5)
             try DirDelete(dir, true)
         }
         eq("free again: write and read", ClipboardData.Write("after") "|" ClipboardData.ReadText(), "1|after")
+    }
+
+    ; Adds CF_UNICODETEXT to what is on the clipboard (without emptying it first, unlike A_Clipboard)
+    static _AddClipboardText(text) {
+        hMem := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", StrPut(text, "UTF-16"), "Ptr")
+        StrPut(text, DllCall("GlobalLock", "Ptr", hMem, "Ptr"), "UTF-16")
+        DllCall("GlobalUnlock", "Ptr", hMem)
+        if !DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+            return DllCall("GlobalFree", "Ptr", hMem)
+        if !DllCall("SetClipboardData", "UInt", 13, "Ptr", hMem, "Ptr")   ; CF_UNICODETEXT; on success the memory belongs to the clipboard
+            DllCall("GlobalFree", "Ptr", hMem)
+        DllCall("CloseClipboard")
     }
 
     static Clipboard() {
