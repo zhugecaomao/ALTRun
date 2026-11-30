@@ -5,24 +5,39 @@ Add the files, folders, programs or web addresses you use often to ALTRun and op
 
 ![Custom commands in Preferences](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands.png)
 
+## Common examples
+| You want to | Type | Target | Arguments | Keyword | Then |
+|---|---|---|---|---|---|
+| Open a folder | Folder | `D:\Projects` | | `proj` | `proj` `Enter` |
+| Run a program with options | Command line | `cmd.exe` | `/k ipconfig /all` | `ip` | `ip` `Enter` |
+| Open a web page | Web address / link | `https://mail.example.com` | | `mail` | `mail` `Enter` |
+| Open a Windows Settings page | Web address / link | `ms-settings:windowsupdate` | | `wu` | `wu` `Enter` |
+| Look up what you type | Web address / link | `https://jira.example.com/browse/{query}` | | `jira` | `jira ABC-123` `Enter` ([commands with an argument](#commands-with-an-argument-query)) |
+| Open selected files with a program | File | `C:\Program Files\Typora\Typora.exe` | | | Content types `Markdown`; select `.md` files and press `Ctrl+Alt+\` ([example](Content-Types#example-one-type-of-file-several-programs)) |
+| Run it with a hotkey | any | | | | **Set Hotkey...** in the edit dialog ([custom hotkeys](Hotkeys)) |
+
 ## Adding commands
 - In the search results, select an app / file / folder / URL and press `F3` (or `→` → "Add to Custom Commands...")
 - When nothing is found, press `F3` to create one from the text you typed
 - In Explorer, right-click → Send to → ALTRun. With **one** file / folder selected, the edit dialog opens with the name, type and target already filled in; adjust the name or add a keyword and press `Enter` (Cancel adds nothing). With **several** selected, they're all added at once (no dialog for each one), and commands that already exist aren't added twice. Sending a file / folder that already has a command opens that command for editing. If Preferences is open, the new commands are added to the list in Preferences → Custom Commands and saved when you press OK / Apply
-  - Sending a shortcut (`.lnk`) adds the program it points to, unless the shortcut starts it differently: then the shortcut itself is added, so its settings are kept (since 2026.11.25):
-
-    | The shortcut has | The command's target |
-    |---|---|
-    | only a target (the working folder empty or the target's own folder) | the program it points to |
-    | arguments, e.g. `--profile Work` | the shortcut |
-    | another working folder ("Start in") | the shortcut |
-    | Properties → Shortcut → Advanced → "Run as administrator" | the shortcut |
-
+  - Sending a shortcut (`.lnk`) usually adds the program it points to ([see below](#sending-shortcuts-lnk))
 - Preferences → Custom Commands → Add...
 - Preferences → Custom Commands → right-click a command → **Duplicate...**: the edit dialog opens with a copy of it, to change into a new command. The copy is named after it with the next free number (`Notepad (2)`; duplicating `Notepad (2)` gives `Notepad (3)`, not `Notepad (2) (2)`), its keyword is left empty (two commands with one keyword would both match it), and it doesn't take the original's hotkeys. OK adds it to the list (saved with OK / Apply in Preferences); Cancel adds nothing and the original stays as it was
 - Preferences → Custom Commands → More ▾ → **Add Examples**: adds the default commands you don't have yet (a command with the same title or keyword counts as already there) and tells you how many were added and skipped; saved when you press OK / Apply
 
 ![Explorer: right-click → Send to → ALTRun](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/sendto.png)
+
+### Sending shortcuts (.lnk)
+Sending a shortcut adds the program it points to, unless the shortcut starts it differently: then the shortcut itself is added, so its settings are kept (since 2026.11.25):
+
+| The shortcut has | The command's target |
+|---|---|
+| only a target (the working folder empty or the target's own folder) | the program it points to |
+| arguments, e.g. `--profile Work` | the shortcut |
+| another working folder ("Start in") | the shortcut |
+| Properties → Shortcut → Advanced → "Run as administrator" | the shortcut |
+
+### Editing and deleting
 
 Existing commands: find one and press `F3` to edit it or `Ctrl+Del` to delete it, or double-click it in Preferences. Its actions panel (`→`) also has **Set Hotkey...**, or **Change Hotkey Ctrl+Alt+N...** for each hotkey it has: the [hotkey window](Hotkeys) for this command; on OK ALTRun saves it and restarts if the hotkey changed, so it works at once (a second hotkey: **Set Hotkey...** in the edit window). With many commands, type a word from the name, path or keyword into the **Filter** box at the bottom right of the list to show only matching commands (the snippet, web search and custom hotkey lists have one too).
 
@@ -66,8 +81,12 @@ The Status column also points out placeholders that won't work, without checking
 
 ![Placeholder hints in the Status column](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands-placeholders.png)
 
+![OK on a command whose {query} gets nothing: why, and Save anyway?](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-editor-placeholders.png)
+
 ## Fields
 Each field in the edit dialog has a line of gray help text below it.
+
+![The edit dialog of the default Ping command: {query} in the arguments, the keyword ping, the content type IP and a hotkey](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-editor.png)
 
 | Field | Description |
 |---|---|
@@ -76,8 +95,8 @@ Each field in the edit dialog has a line of gray help text below it.
 | Target | Path, program or web address. Can contain `{query}`, the text typed after the keyword (see [Commands with an argument](#commands-with-an-argument-query)), for example `https://jira.example.com/browse/{query}` |
 | Arguments | Command-line arguments passed to the program, for example `/k ipconfig /all`. Can contain `{query}` too, also with a default for when nothing is typed after the keyword: `{query\|127.0.0.1}`, `{query\|clipboard}` (the text on the clipboard) or `{query\|}` (run without it); see [Commands with an argument](#commands-with-an-argument-query) |
 | Keyword | Optional. Typing exactly this keyword puts the command first. Several keywords: separate with commas, for example `np, ㅜㅔ` (handy when you switch keyboard layouts: any of them works) |
-| Content types (Selection) | Optional. Content types from Preferences → Content Types (for example `IP, Text files`; pick them from the **Types** menu) the command comes first for when you select something and press `Ctrl+Alt+\` (and in the action panel of such files in the search results; a file type's **Open (Enter)** can also name it), see [Content types](Content-Types#opening-a-type-of-file-with-a-program-of-your-choice) |
-| Triggers | Not saved: one line saying how the command runs besides finding it by name, for example `Keyword ping · Selection IP · Hotkey Ctrl+Alt+P`. **Set Hotkey...** opens the [hotkey window](Hotkeys) for this command (a new command can have one before it is saved); with hotkeys already set it shows a menu to edit or delete each one or add another. The hotkeys are saved with the command when you click **OK** (Cancel drops them too). In Preferences they are saved on **Apply**; from the search window (`F3`) ALTRun restarts if a hotkey changed, so it works at once |
+| Content types (ContentTypes) | Optional. Content types from Preferences → Content Types (for example `IP, Text files`; pick them from the **Types** menu) the command comes first for when you select something and press `Ctrl+Alt+\` (and in the action panel of such files in the search results; a file type's **Open (Enter)** can also name it), see [Content types](Content-Types#opening-a-type-of-file-with-a-program-of-your-choice) |
+| Triggers | Not saved: one line saying how the command runs besides finding it by name, for example `Keyword ping · Content types IP · Hotkey Ctrl+Alt+P`. **Set Hotkey...** opens the [hotkey window](Hotkeys) for this command (a new command can have one before it is saved); with hotkeys already set it shows a menu to edit or delete each one or add another. The hotkeys are saved with the command when you click **OK** (Cancel drops them too). In Preferences they are saved on **Apply**; from the search window (`F3`) ALTRun restarts if a hotkey changed, so it works at once |
 
 Besides the title and keyword, `File` / `Folder` commands also match the target's file name (without the extension) or folder name: with the Target `D:\Demo\Projects\P1001 - Riverside Park` and the title `Tower A, B, C`, typing `riverside` or `1001` finds it too. At the same match quality, a title match ranks first.
 

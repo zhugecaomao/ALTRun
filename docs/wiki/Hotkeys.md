@@ -2,7 +2,7 @@
 
 # Custom Hotkeys
 
-Preferences → Hotkeys: assign a [system command](System-Commands#system-commands) to any hotkey, optionally only inside a certain window, or open ALTRun with a search already typed, for example the selected text in one scope.
+Preferences → Hotkeys: give any hotkey one of your [custom commands](Custom-Commands), one of your [scripts](Scripts) or a [system command](System-Commands#system-commands), optionally only inside a certain window, or have it open ALTRun with a search already typed, for example the selected text in one scope. Custom commands and scripts can take the selected text or files.
 
 ## Adding a hotkey
 
@@ -15,6 +15,10 @@ Preferences → Hotkeys: assign a [system command](System-Commands#system-comman
 | Search text | `SearchText`, e.g. `folder {selection}` | Only for Search: the search box starts with this text. `{selection}` is replaced by the text selected in the program you are in (on one line, at most 100 characters); when nothing is selected, or files are, it is left out and only `folder ` is typed. **Insert ▾** adds `{selection}` at the cursor or puts a scope first: `folder` (folders), `file`, `doc` (documents), `pic` (pictures), `recent`, `g` (Google); see [Usage](Usage) for the prefixes. Empty = an empty search box. The list shows it after the action, like `Search: folder {selection}` |
 | Works in | `WinTitle` | **All programs** (empty), or **only in windows matching** a window: `ahk_exe WINWORD.EXE`, `ahk_class CabinetWClass` (File Explorer); `ALTRun` = only in ALTRun's search window |
 
+![Choose... lists ALTRun's own actions, your custom commands, your scripts and the system commands; type to filter](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker.png)
+
+![Keys another hotkey already uses: the red line names it](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-clash.png)
+
 ### The selected text (`{selection}`)
 
 To copy the selected text ALTRun presses `Ctrl+C` in that program: with nothing selected it waits up to 2 s before the window opens (programs such as Excel put the text there late), so only use `{selection}` where you want it. The clipboard is put back afterwards.
@@ -22,10 +26,22 @@ To copy the selected text ALTRun presses `Ctrl+C` in that program: with nothing 
 ### Running a custom command
 Choose it with **Choose...** (stored as `"Action": "custom:<Id>"`, the command's `Id` in `ALTRun.json`). A command with `{query}` or content types gets the selection as from [Content types](Content-Types): `{query}` becomes the selected text or path, and a file or command line without `{query}` gets it as its last argument; selected text with a line break, a double quote or characters a command line treats specially is not passed (a notice says why). With nothing selected, a command with a default (`{query|default}`, `{query|}`) runs with the default (`{query|clipboard}`: the text on the clipboard, with the same checks as selected text; see [Commands with an argument](Custom-Commands#commands-with-an-argument-query)), a plain `{query}` command with a keyword opens the search window with the keyword typed, so you type the rest, and one without a keyword says that nothing is selected. Other commands run directly, without copying the selection. The list shows such a hotkey as `Run: <command name>`. Deleting the command (on the Custom Commands page, or `Ctrl+Del` in the results) deletes the hotkeys that run it too; the question before deleting names them. A hotkey whose command is missing anyway (the settings file edited by hand, or synced from another PC) is shown in red as `(deleted command) custom:<Id>`, and says so when pressed.
 
+![The list: red entries run a command that was deleted or a script that isn't in the Scripts folder](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-hotkeys-commands.png)
+
 ### Running a script
 The same rules apply to a script with `@altrun.argument` or `@altrun.selection` (stored as `"Action": "script:<file name>"`); see [Scripts](Scripts). Renaming the file breaks the hotkey (shown in red as `(script not found) script:<file name>`).
 
 ![Preferences → Hotkeys → Edit...](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor.png)
+
+## Example: open the selected file in Notepad with Ctrl+Alt+N
+1. Preferences → Custom Commands → Add...: name `Edit in Notepad`, type File, target `notepad.exe`, Arguments empty, **Types** → `Text files` (a type new installs have: `txt, log, ini...`). The content type is what makes the command take the selection; `{query}` in the arguments would do the same. New installs already have a `Notepad` command like this: you can just give it the hotkey
+2. Still in the edit dialog, click **Set Hotkey...** and press `Ctrl+Alt+N` in the hotkey box, or later: Preferences → Hotkeys → **Add...** → **Choose...** → `Edit in Notepad`
+3. Click OK, then OK / Apply in Preferences
+4. Select a text file in Explorer and press `Ctrl+Alt+N`: Notepad opens it. The gray line under Action says what the command gets
+
+![The hotkey window for a custom command: what it runs and what it gets](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-command.png)
+
+The same command also comes first when you select such a file and press `Ctrl+Alt+\` ([content types](Content-Types)). A command found in the search results can get a hotkey too: `→` → **Set Hotkey...**.
 
 ## Built-in examples
 

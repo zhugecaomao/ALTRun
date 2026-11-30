@@ -8,15 +8,17 @@
 
 ## Your own scripts
 
-Put your own scripts into the `Scripts\` folder (beside the program when its folder is writable; otherwise `%APPDATA%\ALTRun\Scripts`; Preferences → Scripts → "Open Scripts Folder", or search for "Open Scripts Folder"; it starts empty: ready-made scripts are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts), Preferences → Scripts → "Browse Script Library") and you can find and run them by name or keyword in the search window, like Raycast's Script Commands. To see only scripts, type **`script `** (all of them) or **`script name`** (typing just `script`, without the space, shows a hint after the names that start with "script"; `Enter` on it completes `script `; while typing, e.g. `scr`, the hint is at the end of the list); change the keyword in Preferences → Scripts → "Search keyword". Supported: `.ahk` and `.ah2` (AutoHotkey v2, run with the AutoHotkey inside ALTRun, nothing else to install; for an AutoHotkey v1 script, make a [custom command](Custom-Commands) that opens the file instead: it runs with the program Windows opens `.ahk` files with), `.ps1`, `.bat` / `.cmd`, `.py` (needs Python). Preferences → Scripts lists the scripts found. Select a script to see its description (when provided), requirements, declared network access and full path. Double-click a script to edit it with the program registered for the file type's **Edit** action; if no editor is registered, ALTRun opens it in Notepad. Right-click a script, or press the Menu key / `Shift+F10`, for **Edit**, **Run**, **Reveal in File Manager** and **Copy Path**:
+Put your own scripts into the `Scripts\` folder and you can find and run them by name or keyword in the search window, like Raycast's Script Commands.
+- **Where**: beside the program when its folder is writable, otherwise `%APPDATA%\ALTRun\Scripts`. Preferences → Scripts → "Open Scripts Folder", or search for "Open Scripts Folder". It starts empty: ready-made scripts are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) (Preferences → Scripts → "Browse Script Library")
+- **Kinds**: `.ahk` and `.ah2` (AutoHotkey v2, run with the AutoHotkey inside ALTRun, nothing else to install; for an AutoHotkey v1 script, make a [custom command](Custom-Commands) that opens the file instead: it runs with the program Windows opens `.ahk` files with), `.ps1`, `.bat` / `.cmd`, `.py` (needs Python)
+- **Only scripts in the results**: type **`script `** (all of them) or **`script name`**. Typing just `script`, without the space, shows a hint after the names that start with "script"; `Enter` on it completes `script `; while typing, e.g. `scr`, the hint is at the end of the list. Change the keyword in Preferences → Scripts → "Search keyword"
+- **Preferences → Scripts** lists the scripts found. Select a script to see its description (when provided), requirements, declared network access and full path. Double-click a script to edit it with the program registered for the file type's **Edit** action; if no editor is registered, ALTRun opens it in Notepad. Right-click a script, or press the Menu key / `Shift+F10`, for **Edit**, **Run**, **Reveal in File Manager** and **Copy Path**:
 
 ![Preferences → Scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
 An AutoHotkey script run again before its last run has ended stops at AutoHotkey's "An older instance of this script is already running. Replace it?" prompt, unless it says what to do: put `#SingleInstance Off` under `#Requires` in a script that does one thing and ends, so both runs go ahead. A script with a window: `#SingleInstance Force` closes the open window and opens a new one; to keep it and bring it to the front instead, use `Off` and look for the window yourself, as the library's PT Tools does.
 
 ## Settings in the script
-
-The optional script-library metadata in the first 30 lines can provide `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` and `@altrun.network`. The selected-script details show the description, requirements and declared hosts; set `@altrun.network none` to state that a script does not connect to the network. The `_zh` fields provide Chinese text when available. These fields describe the script; they do not change how it runs.
 
 Comments at the top of a script can hold these settings (the comment markers `;` `#` `REM` `::` `//` all work; all are optional):
 
@@ -32,6 +34,8 @@ Comments at the top of a script can hold these settings (the comment markers `;`
 | `@altrun.filter altrun` | With `filter`: run the script once when you type the keyword, then let ALTRun filter what it printed while you type (see below) |
 | `@altrun.selection Text, PDF` | [Content types](Content-Types) (built-in or your own, separated by commas): the script is offered in the actions panel (`Ctrl+Alt+\`) of such a selection, after the custom commands, and the selection is passed to it as its first argument (several files: one argument each) |
 | `@altrun.types Text, PDF` | Another name for `@altrun.selection` (the settings call them `ContentTypes`); with both lines, the types of both count |
+
+The optional script-library metadata in the first 30 lines can provide `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` and `@altrun.network`. The selected-script details show the description, requirements and declared hosts; set `@altrun.network none` to state that a script does not connect to the network. The `_zh` fields provide Chinese text when available. These fields describe the script; they do not change how it runs.
 
 ### Examples
 
@@ -67,8 +71,20 @@ A refused script stays in the list with the reason in gray and doesn't run. Wind
 
 The "Types" column of Preferences → Scripts shows each script's types.
 
+Example (`Scripts\Hash selected.ps1`): select one or more files in Explorer, press `Ctrl+Alt+\` and pick it; their SHA256 hashes open in the text editor. `File, Files` covers one file and several:
+```powershell
+# @altrun.title     SHA256 of the selected files
+# @altrun.selection File, Files
+# @altrun.mode      output
+Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileHash -Algorithm SHA256 | Format-List Path, Hash
+```
+
 ## A hotkey for a script
 In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Action": "script:<file name>"`, for example `script:hash.ps1`). A script with `@altrun.argument` or `@altrun.selection` gets the selection as its argument, with the same checks; with nothing selected, one with an argument and a keyword opens the search window with the keyword typed. Renaming the file breaks the hotkey: it is shown in red as `(script not found) script:<file name>` until you choose the script again.
+
+![Choose... filtered by .ps1: only the scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
+
+![The hotkey window for a script: the selected text or file is passed as its argument](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-script.png)
 
 ## Output, editing and reloading
 
@@ -151,6 +167,8 @@ When the list doesn't depend on what you type (your projects, servers, bookmarks
 
 ### When something goes wrong
 One row says what went wrong (the first line the script wrote to its error output, its exit code, the JSON problem, or the time-out). `Enter` on it edits the script, `Ctrl+L` shows all of the error output. A script that prints nothing shows "No results".
+
+![A live-results script that failed: the error row](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/script-filter-error.png)
 
 ### Speed
 An `.ahk` or `.py` script starts in a fraction of a second; Windows PowerShell takes noticeably longer to start, so a `.ps1` script feels slower: use `@altrun.filter altrun` when you can. A hotkey for a live results script opens the search window with its keyword and the selected line of text. Live results scripts aren't offered for selected content.
