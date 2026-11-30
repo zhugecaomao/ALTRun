@@ -46,6 +46,16 @@ class TextTools {
     static _UnsafeStart(text) => (cp := Ord(text)) >= 0xD800 && cp <= 0xDFFF                     ; Ord: a whole pair is one code point
     static _UnsafeEnd(text) => (u := Ord(SubStr(text, -1))) >= 0xD800 && u <= 0xDBFF
 
+    ; Match on a long text (the built-in file index's names in one text, a megabyte or more), taken by reference: passing a string copies
+    ; it, and Match passes it on several times, which made each call over 20,000 names take milliseconds. The same results as Match
+    static MatchLong(&text, pattern, &m := "", start := 1) {
+        if (((cp := Ord(text)) >= 0xD800 && cp <= 0xDFFF) || ((u := Ord(SubStr(text, -1))) >= 0xD800 && u <= 0xDBFF))
+            return TextTools.Match(text, pattern, &m, start)               ; (as _UnsafeStart / _UnsafeEnd, without copying the text)
+        try
+            return RegExMatch(text, pattern, &m, start)
+        return TextTools.Match(text, pattern, &m, start)                   ; it threw: Match handles that
+    }
+
     static Match(text, pattern, &m := "", start := 1) {
         try
             return TextTools._Match(text, pattern, &m, start)

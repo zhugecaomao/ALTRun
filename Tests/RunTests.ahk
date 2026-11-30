@@ -139,6 +139,7 @@ ActionCatalog.AppVerbs := (target) => ["open"]                             ; Sto
 SyncPreview.storePlacementFn := (saved) => 0                              ; closing a sync window doesn't change the settings
 IconCache.DiskDir := ""                                                     ; icons don't use the disk cache (switched on for the IconDiskCache test only)
 Pinyin.DataFile := A_ScriptDir "\..\Resources\Pinyin.txt"                   ; the scripts run from Tests\
+Pinyin.ReadingsFile := A_ScriptDir "\..\Resources\PinyinReadings.txt"
 
 if (A_Args.Length && A_Args[1] = "FileIndexBench")                      ; RunTests.ahk FileIndexBench: time the built-in file index (see the file)
     FileIndexBench.Run(), ExitApp(0)

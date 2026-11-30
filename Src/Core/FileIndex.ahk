@@ -18,7 +18,8 @@
 ; Usage:
 ;   FileIndex.Start()                      at start-up (reads the cache, starts a background scan if needed)
 ;   FileIndex.Search("report", 20)         -> [{Path, IsFolder, Score}] sorted by score
-;   FileIndex.Search("cs", 20)             Chinese file names also match by pinyin initials ("测试.bat"), 5 points below a direct match of the same tier
+;   FileIndex.Search("cs", 20)             Chinese file names also match by pinyin initials ("测试.bat"), 5 points below a direct match of the same tier,
+;                                          and by full pinyin ("ceshi", "cshi", #667) once it is spelled in the background (_SpellSome)
 ;   FileIndex.Count                        entries in the index
 ;   FileIndex.SetEntries(paths, folders)   replaces the index (tests); folders: 1 / 0 per path
 ;
@@ -229,6 +230,7 @@ class FileIndex {
         SetTimer(FileIndex._timer, 0)
         FileIndex.Data := found.Seal()
         FileIndex.Initials := initials, FileIndex._initialsFor := found
+        FileIndex._SpellLater()
         FileIndex._new := "", FileIndex._newInitials := "", FileIndex.Scanning := false
         FileIndex._SaveWhenIdle()
         Logger.Debug("FileIndex: " found.Count " entries" (FileIndex._unreadable ? ", " FileIndex._unreadable " folders could not be read" : ""))
@@ -253,6 +255,9 @@ class FileIndex {
         data.Find(needle, scores, matches)
         if (FileIndex._initialsFor == data && FileIndex.UsePinyin(needle))  ; pinyin: the initials are ready and the input is one English word
             FileIndex._FindInitials(needle, scores, matches)
+        if (FileIndex._initialsFor == data && IsObject(FileIndex._spelled) && FileIndex._spelled.For == FileIndex.Initials
+            && (pattern := Pinyin.Pattern(needle)) != "")                   ; full pinyin: spelled and the input is letters (spaces left out)
+            FileIndex._FindSpelled(pattern, scores, matches)
         if (foldersOnly || IsObject(extensions))
             for index in matches
                 if (foldersOnly ? !data.IsFolderAt(index) : data.IsFolderAt(index) || !extensions.Has(StrLower(FileIndex._Ext(data.NameAt(index)))))
@@ -288,6 +293,70 @@ class FileIndex {
             index := indexes[lo]
             if (!scores.Has(index) && (score := FileIndex.PinyinScore(needle, SubStr(text, starts[lo] + 1, starts[lo + 1] - starts[lo] - 1))))
                 scores[index] := score, matches.Push(index)
+            at := starts[lo + 1] + 1                                        ; on to the next line
+        }
+    }
+
+    ; Full pinyin of the Chinese file names (#667): their Pinyin.Spell texts in one text, "`n" before each, the same layout as _pinyin, so
+    ; one regular expression (Pinyin.Pattern) runs over all of them. Spelled in the background after the initials change, SpellSliceMs
+    ; at a time (spelling every name at once would hold up the first search), also while the search window is open: until it is ready,
+    ; file names match by their initials only
+    static SpellSliceMs := 15, _spelled := "", _spellJob := "", _spellTimer := ""
+    static _SpellLater() {
+        indexes := []
+        for index in FileIndex.Initials
+            indexes.Push(index)
+        FileIndex._spellJob := {For: FileIndex.Initials, Data: FileIndex._initialsFor, Pending: indexes, Next: 1, Pieces: [], Starts: [], Indexes: [], Length: 1}
+        if (FileIndex._spellTimer = "")
+            FileIndex._spellTimer := Logger.Watch("file index pinyin", () => FileIndex._SpellSome())
+        SetTimer(FileIndex._spellTimer, 10)
+    }
+
+    ; One slice of spelling; true when there is nothing left to do (all spelled: _spelled holds them)
+    static _SpellSome() {
+        job := FileIndex._spellJob
+        if !(IsObject(job) && job.For == FileIndex.Initials) {              ; none, or the initials changed without a new job
+            FileIndex._spellJob := ""
+            SetTimer(FileIndex._spellTimer, 0)
+            return true
+        }
+        start := A_TickCount
+        while (job.Next <= job.Pending.Length && A_TickCount - start < FileIndex.SpellSliceMs) {
+            index := job.Pending[job.Next++]
+            if !IsObject(spelled := Pinyin.Spell(job.Data.NameAt(index)))
+                continue
+            job.Starts.Push(job.Length), job.Indexes.Push(index), job.Pieces.Push(spelled.Text), job.Length += StrLen(spelled.Text) + 1
+        }
+        if (job.Next <= job.Pending.Length)
+            return false
+        text := "`n"                                                        ; joined once in a local variable (see the top of the file)
+        for piece in job.Pieces
+            text .= piece "`n"
+        job.Starts.Push(job.Length)                                         ; and the closing one
+        FileIndex._spelled := {For: job.For, Text: text, Starts: job.Starts, Indexes: job.Indexes}
+        FileIndex._spellJob := ""
+        SetTimer(FileIndex._spellTimer, 0)
+        Logger.Debug("FileIndex: " job.Indexes.Length " Chinese names spelled for full pinyin")
+        return true
+    }
+
+    static _FindSpelled(pattern, scores, matches) {
+        packed := FileIndex._spelled, text := packed.Text, starts := packed.Starts, indexes := packed.Indexes, at := 1
+        while (at := TextTools.MatchLong(&text, pattern, , at)) {
+            lo := 1, hi := indexes.Length                                   ; the last line starting before at
+            while (lo < hi) {
+                mid := (lo + hi + 1) >> 1
+                if (starts[mid] < at)
+                    lo := mid
+                else
+                    hi := mid - 1
+            }
+            index := indexes[lo]
+            if !scores.Has(index) {
+                line := SubStr(text, starts[lo] + 1, starts[lo + 1] - starts[lo] - 1)
+                if (score := FuzzyMatcher.SpelledScore(Pinyin.MatchSpelled(pattern, line), StrLen(line) - StrLen(StrReplace(line, Chr(1)))))
+                    scores[index] := Max(score - 5, 50), matches.Push(index)   ; 5 lower, as PinyinScore
+            }
             at := starts[lo + 1] + 1                                        ; on to the next line
         }
     }
@@ -330,6 +399,7 @@ class FileIndex {
             if !IsObject(loaded := FileIndex.Entries.Load(FileIndex.File))
                 return false
             FileIndex.Data := loaded.Data, FileIndex.Initials := loaded.Initials, FileIndex._initialsFor := loaded.Data
+            FileIndex._SpellLater()
             return true
         } catch as e {
             Logger.Error("FileIndex: cannot read cache - " e.Message)
@@ -337,7 +407,8 @@ class FileIndex {
         }
     }
 
-    ; Replaces the index with these full paths (folders: 1 for a folder, 0 for a file, per path; all files when omitted), with their pinyin initials. For tests
+    ; Replaces the index with these full paths (folders: 1 for a folder, 0 for a file, per path; all files when omitted), with their pinyin initials
+    ; and full pinyin (spelled at once, not in the background). For tests
     static SetEntries(paths, folders := "") {
         data := FileIndex.Entries(), initials := Map()
         for index, fullPath in paths {
@@ -347,6 +418,9 @@ class FileIndex {
                 initials[data.Count] := text
         }
         FileIndex.Data := data.Seal(), FileIndex.Initials := initials, FileIndex._initialsFor := data
+        FileIndex._SpellLater()
+        while !FileIndex._SpellSome()                                      ; at once: tests search right after
+            continue
     }
 
     ; Whether the cache is older than RefreshMinutes (at least 5); no cache file counts as out of date

@@ -137,8 +137,7 @@ class BookmarkProvider {
         if (node.Has("type") && node["type"] = "url" && node.Has("url") && TextTools.Match(node["url"], "i)^https?://")) {
             title := (node.Has("name") && node["name"] != "") ? node["name"] : node["url"]
             host := TextTools.Replace(node["url"], "i)^https?://(www\.)?([^/:?#]+).*$", "$2")
-            pinyinText := Pinyin.Initials(title)
-            list.Push({Title: title, Url: node["url"], Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(host), (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]})
+            list.Push({Title: title, Url: node["url"], Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(host), FuzzyMatcher.PinyinKey(title)]})
             return
         }
         if (node.Has("children") && node["children"] is Array)

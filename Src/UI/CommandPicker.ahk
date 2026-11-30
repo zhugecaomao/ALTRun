@@ -100,8 +100,8 @@ class CommandPicker {
         scriptKind := I18n.T("CommandPicker.Kind.Script")
         choices := []
         add(id, title, kind, keyword := "", english := "") {
-            keys := [FuzzyMatcher.Key(title)]
-            for text in [keyword, english, Pinyin.Initials(title)]
+            keys := [FuzzyMatcher.Key(title), FuzzyMatcher.PinyinKey(title)]
+            for text in [keyword, english]
                 if (text != "" && text != title)
                     keys.Push(FuzzyMatcher.Key(text))
             choices.Push({Id: id, Title: title, Kind: kind, Keyword: keyword, Keys: keys})

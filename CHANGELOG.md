@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.12]
+
+测试版。
+
+Test build.
+
+### 新增
+- 中文名称可以用全拼找: 每个字打完整拼音或只打前几个字母, 随意混用, 空格忽略, 多音字的每个读音都算, 例如 `weixin`、`wxin`、`weix`、`w xin` 都能找到 微信, `zhangcheng` 也能找到 长城; ü 打 `v`。不做容错 (`win` 找不到), 打的字要在名称里挨着。范围: 应用、自定义命令、脚本和脚本结果、窗口、书签、系统命令、操作面板和内置文件索引 (Everything 找到的文件仍由 Everything 匹配); 高亮标出打到的字。详见 Wiki [怎样匹配](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#全拼) (#667)
+
 ## [2026.11.30.11]
 
 测试版。
@@ -1888,7 +1897,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...HEAD
+[2026.11.30.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...2026.11.30.12
 [2026.11.30.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...2026.11.30.11
 [2026.11.30.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...2026.11.30.10
 [2026.11.30.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...2026.11.30.9

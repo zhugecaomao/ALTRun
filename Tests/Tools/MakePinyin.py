@@ -1,7 +1,13 @@
-"""Makes Resources/Pinyin.txt: the pinyin initial of every CJK character U+3400 - U+9FFF.
+"""Makes Resources/Pinyin.txt and Resources/PinyinReadings.txt for every CJK character U+3400 - U+9FFF.
 
-One line of 27648 characters, one per code point from U+3400: "A" ... "Z", or "-" when the
+Pinyin.txt: one line of 27648 characters, one per code point from U+3400: "A" ... "Z", or "-" when the
 character has no reading. Pinyin.Initials (Lib/Util.ahk) reads it to match "jsb" with 记事本.
+
+PinyinReadings.txt: one line, the readings of each code point from U+3400 followed by ";" (27648 in all):
+without tones, lower case, ü written v (as in input methods: 女 "nv"), every reading of a polyphone
+separated by "," with the most common first (长 "zhang,chang"), nothing for a character without one.
+Pinyin.Spell (Lib/Util.ahk) reads it to match "weixin", "wxin" or "weix" with 微信. One line, so no line
+endings can be converted on a checkout. Readings: pypinyin with heteronym=True.
 
 Which letter a character gets:
   1. GB2312 level-1 characters (the 3755 common ones, sorted by pinyin in GB2312) keep the
@@ -16,7 +22,7 @@ Which letter a character gets:
     python Tests/Tools/MakePinyin.py
 """
 import os
-from pypinyin import Style, lazy_pinyin
+from pypinyin import Style, lazy_pinyin, pinyin
 
 FIRST, LAST = 0x3400, 0x9FFF
 REPO = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -49,6 +55,16 @@ def pypinyin_initial(ch):
     return letter.upper() if len(letter) == 1 and "a" <= letter.lower() <= "z" else ""
 
 
+def readings(ch):
+    found = []
+    result = pinyin(ch, style=Style.NORMAL, heteronym=True, errors="ignore")   # [] for a character without a reading
+    for reading in (result[0] if result else []):
+        reading = reading.lower()
+        if reading.isascii() and reading.isalpha() and reading not in found:
+            found.append(reading)
+    return found
+
+
 def main():
     simplified = {}
     with open(os.path.join(REPO, "Resources", "Kanji.txt"), encoding="utf-8") as f:
@@ -63,6 +79,10 @@ def main():
     with open(os.path.join(REPO, "Resources", "Pinyin.txt"), "w", encoding="ascii", newline="") as f:
         f.write("".join(letters))
     print(f"{len(letters)} characters, {sum(c != '-' for c in letters)} with an initial")
+    spelled = [",".join(readings(chr(code))) for code in range(FIRST, LAST + 1)]
+    with open(os.path.join(REPO, "Resources", "PinyinReadings.txt"), "w", encoding="ascii", newline="") as f:
+        f.write("".join(each + ";" for each in spelled))
+    print(f"{len(spelled)} characters, {sum(each != '' for each in spelled)} with readings, {sum(',' in each for each in spelled)} with several")
 
 
 if __name__ == "__main__":

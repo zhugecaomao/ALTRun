@@ -34,7 +34,7 @@ Src\Extensions\     Features outside the search window: SnippetExpander, QuickSw
                     FileDialogs, FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), ContentTypes (what a selection or file is), SelectionActions, CurrencyRates, UpdateChecker,
                     RoboSync + SyncJobs + SyncProgress (folder sync with robocopy)
-Resources\          Data shipped with the program (Kanji.txt, Pinyin.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
+Resources\          Data shipped with the program (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
 Tests\RunTests.ahk  Unit test runner: loads the code with in-memory settings and runs every suite
 Tests\Suites\       Unit tests, one class per area (Core, Provider, SearchWindow, Preferences, Extension, PTTools, DelayedStart, Project)
 Tests\Fixtures\     Test data: an old ALTRun.ini, SPF2M reference data (for the script library's SPF2M.ahk)
@@ -279,7 +279,7 @@ The test copies #Include one extra file, `Tests\Bench\BenchProbe.ahk`, which tel
 the released program doesn't contain it. Pushing changes to the benchmark scripts to a branch other than main runs a short smoke test automatically.
 
 ### File index benchmark
-GitHub → Actions → **File index benchmark** runs `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`) on Windows: it creates 64,000 empty files in 400 folders (one in ten with a Chinese name) and times a full rescan as ALTRun does it, writing and reading the cache, and searches with few and many matches; the numbers are in the run summary. It also runs on pull requests that change the file index, file search or `FuzzyMatcher`, so compare those numbers with the last run on `main`.
+GitHub → Actions → **File index benchmark** runs `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`) on Windows: it creates 64,000 empty files in 400 folders (one in ten with a Chinese name) and times a full rescan as ALTRun does it, writing and reading the cache, spelling the Chinese names for full pinyin, and searches with few and many matches (pinyin too); the numbers are in the run summary. It also runs on pull requests that change the file index, file search or `FuzzyMatcher`, so compare those numbers with the last run on `main`.
 
 ### Everything
 GitHub → Actions → **Everything** checks ALTRun's Everything IPC (`Lib\Everything.ahk`) against a real Everything on Windows: 1.4 (stable) and 1.5 (beta), each downloaded from voidtools.com with a fixed version and SHA256 (to update, change both in `.github/workflows/everything.yml`). `Tests\Integration\EverythingCheck.ahk` searches a uniquely named test file and folder and checks the paths and the folder flag; with 1.5 it also runs Everything as the named instance "1.5a", as the 1.5 alphas did. Everything indexes only the test folder there (a folder index set with `-config`, no NTFS volumes), so the check doesn't wait for the runner's disks to be indexed. It runs on pull requests that change `Lib\Everything.ahk` or the check; the script also works on your own PC while Everything runs (`EverythingCheck.ahk <folder> <name>`). The unit tests (`Tests\Suites\EverythingTests.ahk`) use `Tests\FakeEverything.ahk` instead: a hidden window with Everything's class that answers like Everything, at once, late, never, or first with a stale reply.

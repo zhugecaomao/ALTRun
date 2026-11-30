@@ -40,6 +40,46 @@ class CoreTests {
         DetectHiddenWindows(hidden)
     }
 
+    ; Full pinyin (#667): each character by a whole reading or its first letters, mixed, spaces left out, any reading of a polyphone;
+    ; no error tolerance. Scored on a pinyin key only when its initials don't match; the characters of the run are highlighted
+    static FullPinyin() {
+        eq := (n, a, e) => TestRunner.Equal("FullPinyin." n, a, e)
+        eq("readings: polyphone, most common first", StrReplace(Pinyin.Readings("长"), Chr(2), ","), "zhang,chang")
+        eq("readings: ü is v", StrReplace(Pinyin.Readings("女"), Chr(2), ",") ~= "^nv(,|$)", 1)
+        eq("readings: not Chinese", Pinyin.Readings("A") Pinyin.Readings("。"), "")
+        eq("readings: traditional", InStr(Pinyin.Readings("長"), "chang") > 0, true)
+        spelled := Pinyin.Spell("微 信A-1", true)
+        eq("spell: spaces and punctuation left out, letters and digits as they are"
+            , StrReplace(StrReplace(spelled.Text, Chr(1), "|"), Chr(2), ",") " " spelled.Count " " spelled.Firsts, "|wei|xin,shen|a|1 4 wxsa1")
+        eq("spell: positions", spelled.Positions[1] "," spelled.Positions[2] "," spelled.Positions[3] "," spelled.Positions[4], "1,3,4,6")
+        eq("spell: no Chinese", Pinyin.Spell("Notepad 2"), "")
+        eq("pattern: letters and spaces only, at least 2", (Pinyin.Pattern("w") = "") (Pinyin.Pattern("wx1") = "") (Pinyin.Pattern("微x") = "")
+            (Pinyin.Pattern("w x") != ""), "1111")
+        key := FuzzyMatcher.PinyinKey("微信")
+        for needle in ["weixin", "wxin", "weix", "wexin", "w xin", "wei xin"]
+            eq("whole: " needle, FuzzyMatcher.ScoreKey(needle, key), 100)
+        eq("initials still first", FuzzyMatcher.ScoreKey("wx", key), 100)
+        eq("polyphone: another reading", FuzzyMatcher.ScoreKey("weishen", key), 100)
+        for needle in ["win", "w in", "weixinx", "xinwei", "wiexin"]
+            eq("no match: " needle, FuzzyMatcher.ScoreKey(needle, key), 0)
+        long := FuzzyMatcher.PinyinKey("打开微信设置")
+        eq("from the first character", Round(FuzzyMatcher.ScoreKey("dakaiwx", long), 1), 89.8)
+        eq("from a later character", Round(FuzzyMatcher.ScoreKey("weixin", long), 2), 58.85)
+        eq("a gap breaks the run", FuzzyMatcher.ScoreKey("dakaishezhi", long), 0)
+        eq("no key without Chinese", FuzzyMatcher.PinyinKey("Notepad"), "")
+        eq("mixed text", FuzzyMatcher.ScoreKey("qqyinyue", FuzzyMatcher.PinyinKey("QQ音乐")), 100)
+        eq("a character without a reading stops a run", FuzzyMatcher.ScoreKey("aba", FuzzyMatcher.PinyinKey("阿" Chr(0x9FFF) "爸")), 0)
+        ranges(needle, text) {
+            list := ""
+            for range in FuzzyMatcher.MatchRanges(needle, text)
+                list .= range[1] "," range[2] " "
+            return RTrim(list)
+        }
+        eq("highlight: the run", ranges("weixin", "打开微信设置"), "3,2")
+        eq("highlight: across a space", ranges("weixin", "微 信"), "1,1 3,1")
+        eq("highlight: initials as before", ranges("dkwx", "打开微信设置"), "1,4")
+    }
+
     static FuzzyMatcher() {
         eq := (n, a, e) => TestRunner.Equal("FuzzyMatcher." n, a, e)
         ok := (n, c) => TestRunner.True("FuzzyMatcher." n, c)
@@ -399,6 +439,11 @@ class CoreTests {
         eq("reverse", TextTools.Reverse("abc"), "cba")
         emoji := Chr(0x1F600)                                               ; two UTF-16 units (#653)
         eq("reverse emoji", TextTools.Reverse("a" emoji "b"), "b" emoji "a")
+        ; MatchLong (the text by reference): the same as Match, also for a text starting or ending with half a pair (#653)
+        for text in ["xx ab ab", Chr(0xDE00) "ab", "xab" Chr(0xD83D)] {
+            long := text, m1 := "", m2 := ""
+            eq("match long " A_Index, TextTools.MatchLong(&long, "ab", &m1, 2) "|" m1[0], TextTools.Match(text, "ab", &m2, 2) "|" m2[0])
+        }
         eq("char at pair", TextTools.CharAt("a" emoji, 2), emoji)
         eq("char at plain", TextTools.CharAt("ab", 2), "b")
         eq("head keeps pair", TextTools.Head("ab" emoji, 4), "ab" emoji)

@@ -72,9 +72,8 @@ class WindowProvider {
             exePath := ""
             try exePath := WinGetProcessPath("ahk_id " hwnd)
             name := TextTools.Replace(process, "i)\.exe$")
-            pinyinText := Pinyin.Initials(title)
             list.Push({Hwnd: hwnd, Title: title, Process: process, Path: exePath
-                , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(name), (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]})
+                , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(title)]})
         }
         WindowProvider._list := list, WindowProvider._listTime := A_TickCount
         return list

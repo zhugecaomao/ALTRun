@@ -139,8 +139,7 @@ class CustomCommandProvider {
         static cache := Map()
         cacheKey := title "|" keyword
         if !cache.Has(cacheKey) {
-            pinyinText := Pinyin.Initials(title)
-            keys := [FuzzyMatcher.Key(title), (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]
+            keys := [FuzzyMatcher.Key(title), FuzzyMatcher.PinyinKey(title)]
             for each in SearchQuery.Keywords(keyword)
                 keys.Push(FuzzyMatcher.Key(each))
             cache[cacheKey] := keys
@@ -164,8 +163,7 @@ class CustomCommandProvider {
         name := (commandType = "File") ? nameNoExt : fileName
         if (name = "" || InStr(name, ":"))                                  ; a drive root "Q:" isn't a name
             return []
-        pinyinText := Pinyin.Initials(name)
-        return [FuzzyMatcher.Key(name), (pinyinText != name) ? FuzzyMatcher.Key(pinyinText) : ""]
+        return [FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(name)]
     }
 
     ; The text for {query} in a URL: encoded; right after "mailto:" an address keeps its @ (mail programs don't all decode %40 there)

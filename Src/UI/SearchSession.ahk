@@ -162,8 +162,7 @@ class SearchSession {
         if !cache.Has(cacheKey) {
             if (cache.Count > 500)
                 cache := Map()
-            pinyinText := Pinyin.Initials(title)
-            keys := [FuzzyMatcher.Key(title), (pinyinText != title) ? FuzzyMatcher.Key(pinyinText) : ""]
+            keys := [FuzzyMatcher.Key(title), FuzzyMatcher.PinyinKey(title)]
             for each in SearchQuery.Keywords(keyword)
                 keys.Push(FuzzyMatcher.Key(each))
             cache[cacheKey] := keys

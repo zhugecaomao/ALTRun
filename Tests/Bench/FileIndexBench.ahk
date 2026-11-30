@@ -3,7 +3,8 @@
 ;-------------------------------------------------------------------------------
 ; Run by Tests\RunTests.ahk FileIndexBench (on Windows CI: the File index benchmark workflow, also on pull requests that change the
 ; index). Creates 64,000 empty files in 400 folders under %TEMP% (one in ten with a Chinese name), then times a full rescan as ALTRun
-; does it (in the background, in time slices), writing and reading the cache, and searches with few and many matches. Prints one
+; does it (in the background, in time slices), writing and reading the cache, spelling the Chinese names for full pinyin, and searches
+; with few and many matches (pinyin initials and full pinyin too). Prints one
 ; line per measurement and deletes the files again
 ;===============================================================================
 class FileIndexBench {
@@ -28,7 +29,12 @@ class FileIndexBench {
             start := Logger.Ms()
             loaded := FileIndex._LoadCache()
             out(Format("cache read: {:.0f} ms (read {}, {} entries, {} with pinyin initials)", Logger.Ms() - start, loaded, FileIndex.Count, FileIndex.Initials.Count))
-            for needle in ["re", "report", "udge", "1234", "plan 12", "xyz", "bg"] {
+            start := Logger.Ms()                                            ; full pinyin (#667): ALTRun spells in the background after reading the cache
+            while !FileIndex._SpellSome()
+                continue
+            out(Format("full pinyin spelled: {:.0f} ms ({} Chinese names; in the background in ALTRun)", Logger.Ms() - start
+                , IsObject(FileIndex._spelled) ? FileIndex._spelled.Indexes.Length : 0))
+            for needle in ["re", "report", "udge", "1234", "plan 12", "xyz", "bg", "baogao", "ceshibg", "c shi"] {
                 count := 0, start := Logger.Ms()
                 Loop 5
                     count := FileIndex.Search(needle, 30).Length

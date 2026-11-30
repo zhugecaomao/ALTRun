@@ -252,8 +252,8 @@ class ScriptFilter {
         needle := StrLower(text), found := [], scores := []
         for each in items {
             if !each.HasOwnProp("Keys") {
-                name := (each.Match != "") ? each.Match : each.Title, initials := Pinyin.Initials(name)
-                each.Keys := [FuzzyMatcher.Key(name), (initials != name) ? FuzzyMatcher.Key(initials) : ""]
+                name := (each.Match != "") ? each.Match : each.Title
+                each.Keys := [FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(name)]
             }
             if ((score := FuzzyMatcher.BestKey(needle, each.Keys)) > 0)
                 found.Push(each), scores.Push(score)
