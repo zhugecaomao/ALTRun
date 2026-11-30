@@ -1130,6 +1130,7 @@ class I18n {
         s["Prefs.ClipKeyword"]         := "Keyword"
         s["Prefs.ClipHotkey"]          := "Hotkey"
         s["Prefs.ClipHotkey.Desc"]     := 'Opens clipboard history directly. Or type the keyword, e.g. "clip invoice" searches the history.'
+        s["Prefs.ClipOff"]             := "Clipboard history is off (Features page): nothing on this page takes effect."
         s["Prefs.ClipMaxItems"]        := "Keep items"
         s["Prefs.ClipMaxItems.Desc"]    := "The oldest items are removed first. Texts longer than the max length are not recorded."
         s["Prefs.ClipMaxLength"]        := "Max length"
