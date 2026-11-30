@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.8]
+
+测试版。
+
+Test build.
+
+### 新增
+- 搜索框右边的 ALTRun 菜单图标可以不显示: 偏好设置 → 搜索窗口 → "显示菜单图标" (默认显示); 不显示时搜索框伸到右边, 菜单里的偏好设置、重新载入、退出在托盘菜单里也有, 也可以在搜索框里输入命令 (#747)
+
 ## [2026.11.30.7]
 
 测试版。
@@ -1851,7 +1860,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...HEAD
+[2026.11.30.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...2026.11.30.8
 [2026.11.30.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...2026.11.30.7
 [2026.11.30.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...2026.11.30.6
 [2026.11.30.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...2026.11.30.5

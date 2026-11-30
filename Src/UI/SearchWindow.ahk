@@ -86,18 +86,22 @@ class SearchWindow {
         g.MarginX := 0, g.MarginY := 0
         g.SetFont("s" ThemeManager.Get("InputFontSize") " c" ThemeManager.Get("InputText"), ThemeManager.FontName())
 
-        iconSize := SearchWindow.MenuIconSize()
-        searchBox := g.AddEdit("x" pad " y" pad " w" SearchWindow.InputWidth(w, pad) " r1 -Multi -E0x200 -VScroll -WantReturn Background" background)
+        iconSize := SearchWindow.MenuIconSize(), withIcon := SearchWindow.ShowsMenuIcon()
+        searchBox := g.AddEdit("x" pad " y" pad " w" SearchWindow.InputWidth(w, pad, withIcon) " r1 -Multi -E0x200 -VScroll -WantReturn Background" background)
         searchBox.GetPos(, , , &editH)
         SearchWindow.InputHeight := Max(editH, Win.Scale(40))
         metrics := Win.CapMetrics(searchBox.Hwnd)
         searchBox.Move(pad, pad + SearchWindow.InputTop(SearchWindow.InputHeight, editH, pad, metrics.Ascent, metrics.Cap))
-        ; The ALTRun icon right of the box opens the menu (like Alfred / Listary): always there, also before there are results
-        ; and with the status bar off. A static control: clicking it doesn't take the focus from the box
-        menuIcon := g.AddPicture("x" SearchWindow.MenuIconX(w, pad) " y" (pad + (SearchWindow.InputHeight - iconSize) // 2) " w" iconSize " h" iconSize
-            , SearchWindow._MenuIconFile())
-        menuIcon.OnEvent("Click", (*) => SearchWindow.ShowMenu())
-        Win.AddTooltip(menuIcon.Hwnd, I18n.T("Search.Menu"))
+        ; The ALTRun icon right of the box opens the menu (like Alfred / Listary): there also before there are results and with the
+        ; status bar off. A static control: clicking it doesn't take the focus from the box. Can be turned off (Window.MenuIcon, #747):
+        ; the menu's items are in the tray menu too, and the box then reaches the right edge
+        menuIcon := ""
+        if withIcon {
+            menuIcon := g.AddPicture("x" SearchWindow.MenuIconX(w, pad) " y" (pad + (SearchWindow.InputHeight - iconSize) // 2) " w" iconSize " h" iconSize
+                , SearchWindow._MenuIconFile())
+            menuIcon.OnEvent("Click", (*) => SearchWindow.ShowMenu())
+            Win.AddTooltip(menuIcon.Hwnd, I18n.T("Search.Menu"))
+        }
         searchBox.OnEvent("Change", (*) => SearchWindow._OnInputChange())
         Win.SetCueBanner(searchBox.Hwnd, SearchWindow.Placeholder())
 
@@ -946,7 +950,8 @@ class SearchWindow {
     ; The search box and, right of it, the menu icon (about the size of the box's text) inside the window's padding
     static MenuIconSize() => Win.Scale(28)
     static MenuIconX(w, pad) => w - pad - SearchWindow.MenuIconSize()
-    static InputWidth(w, pad) => SearchWindow.MenuIconX(w, pad) - Win.Scale(10) - pad
+    static InputWidth(w, pad, withIcon := true) => withIcon ? SearchWindow.MenuIconX(w, pad) - Win.Scale(10) - pad : w - 2 * pad
+    static ShowsMenuIcon() => AppSettings.Window.Get("MenuIcon", 1) ? true : false
 
     ; ALTRun's icon (the compiled exe has the same); running the source without Resources: the AutoHotkey icon
     static _MenuIconFile() => FileExist(App.IconFile) ? App.IconFile : A_IsCompiled ? A_ScriptFullPath : A_AhkPath
@@ -969,7 +974,7 @@ class SearchWindow {
         mainMenu := Menu()
         for entry in SearchWindow.MenuItems()
             IsObject(entry) ? mainMenu.Add(entry[1], entry[2]) : mainMenu.Add()
-        SearchWindow.MenuIcon.GetPos(&x, &y, , &h)
+        (IsObject(SearchWindow.MenuIcon) ? SearchWindow.MenuIcon : SearchWindow.Input).GetPos(&x, &y, , &h)   ; without the icon (#747): below the box
         SearchWindow._keepOpen := true
         CoordMode("Menu", "Client")
         mainMenu.Show(x, y + h + Win.Scale(4))

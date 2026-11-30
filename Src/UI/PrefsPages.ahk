@@ -41,6 +41,7 @@ class PrefsPages {
         keepFor := PrefsForm.InlineField("Window.KeepLastQueryMinutes", "Prefs.KeepLastQueryMinutes", "S", "number", true)
         keepFor.Enabled := keepLast.Value                                   ; only matters while the last search is kept
         keepLast.OnEvent("Click", (*) => keepFor.Enabled := keepLast.Value)
+        PrefsForm.Check("Window.MenuIcon", "Prefs.MenuIcon")
         PrefsForm.Check("Window.StatusBar", "Prefs.StatusBar")                ; the usage tips are in the status bar (in the empty search box when the status bar is off): kept together
         PrefsForm.Check("Window.ShowTips", "Prefs.ShowTips")
         PrefsForm.Section("Prefs.Section.EmptyBox")

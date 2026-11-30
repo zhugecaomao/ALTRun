@@ -851,6 +851,8 @@ class I18n {
         s["Prefs.ShowTips"]            := "Show a usage tip"
         s["Prefs.ShowTips.Desc"]       := "In the empty search box, a different one each time. Type `"?`" to see all."
         s["Prefs.StatusBar"]           := "Show the status bar"
+        s["Prefs.MenuIcon"]            := "Show the menu icon"
+        s["Prefs.MenuIcon.Desc"]       := "The ALTRun icon right of the search box; the tray menu has the same items"
         s["Prefs.StatusBar.Desc"]      := "At the bottom when there are results: a menu button and what Enter, Ctrl+Enter, F3 and → do."
         s["Prefs.SendToMenu"]          := "Add to Explorer 'Send to' menu"
         s["Prefs.SendToMenu.Desc"]     := "Explorer → right-click → Send to → ALTRun adds custom commands: one item opens the editor, several are added at once."

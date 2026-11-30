@@ -675,6 +675,7 @@ class AppSettings {
                 "KeepLastQueryMinutes", 5,                                  ; ... only within this many minutes after hiding (0 = no limit)
                 "ShowTips"            , 1,                                  ; rotate usage tips in the empty search box
                 "StatusBar"           , 1,                                  ; status bar at the bottom of the search window (the mode, the selected result's Enter action and →)
+                "MenuIcon"            , 1,                                  ; the ALTRun icon right of the search box that opens the menu (#747); off: the box reaches the right edge
                 "Placeholder"         , "",                                 ; gray text in the empty search box, empty = the default ("ALTRun Search")
                 "ShowPinned"          , 1,                                  ; the empty search box lists the pinned items (Features.Recent.Pinned) first
                 "ShowFrequent"        , 0,                                  ; ... then the most often opened items (#670), at most FrequentCount of them

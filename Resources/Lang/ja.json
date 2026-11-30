@@ -937,6 +937,8 @@
   "Prefs.Status.UseQuery": "{query} を使用",
   "Prefs.Status.Unknown": "不明 {1}",
   "Prefs.Status.Unavailable": "アクセス不可",
+  "Prefs.MenuIcon": "メニューアイコンを表示",
+  "Prefs.MenuIcon.Desc": "検索ボックス右の ALTRun アイコン。同じ項目はタスクトレイのメニューにもあります",
   "Prefs.StatusBar": "ステータスバーを表示",
   "Prefs.StatusBar.Desc": "結果があるときの下部の 1 行: メニューボタンと、Enter、Ctrl+Enter、F3、→ の操作",
   "Prefs.StoreApps": "Microsoft Store アプリを含める",

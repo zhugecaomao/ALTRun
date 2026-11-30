@@ -937,6 +937,8 @@
   "Prefs.Status.UseQuery": "改用 {query}",
   "Prefs.Status.Unknown": "不认识 {1}",
   "Prefs.Status.Unavailable": "无法访问",
+  "Prefs.MenuIcon": "显示菜单图标",
+  "Prefs.MenuIcon.Desc": "搜索框右边的 ALTRun 图标; 托盘菜单里也有同样的菜单项",
   "Prefs.StatusBar": "显示状态栏",
   "Prefs.StatusBar.Desc": "有结果时窗口底部的一行: 菜单按钮, 以及 Enter、Ctrl+Enter、F3 和 → 做什么",
   "Prefs.StoreApps": "包含应用商店应用",
