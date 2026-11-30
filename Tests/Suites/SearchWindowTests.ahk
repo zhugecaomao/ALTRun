@@ -1131,6 +1131,14 @@ class SearchWindowTests {
             eq("menu icon size", SearchWindow.MenuIconSize(), Win.Scale(28))
             eq("menu icon at the right", SearchWindow.MenuIconX(w, pad) + SearchWindow.MenuIconSize(), w - pad)
             eq("box ends before the icon", SearchWindow.MenuIconX(w, pad) - (pad + SearchWindow.InputWidth(w, pad)), Win.Scale(10))
+            ; the icon can be turned off (#747): on by default; without it the box reaches the right padding
+            eq("menu icon on by default", AppSettings.Defaults()["Window"]["MenuIcon"], 1)
+            eq("no icon: box to the right padding", pad + SearchWindow.InputWidth(w, pad, false), w - pad)
+            savedIcon := AppSettings.Window.Get("MenuIcon", 1)
+            AppSettings.Window["MenuIcon"] := 0
+            eq("setting off", SearchWindow.ShowsMenuIcon(), false)
+            AppSettings.Window["MenuIcon"] := savedIcon
+            eq("setting back", SearchWindow.ShowsMenuIcon(), savedIcon ? true : false)
             SearchWindow.Session.FileMode := true, SearchWindow.Input.Value := ""
             eq("fileItem mode", SearchStatusBar.Texts().Left, I18n.T("Status.FileMode"))
             SearchWindow.Session.FileMode := false, SearchWindow.Session.Mode := "actions"

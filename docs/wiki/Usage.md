@@ -30,7 +30,7 @@ Each time you open the search window, the empty search box shows another usage t
 ## Status bar
 The line at the bottom of the search window (like Listary and Raycast), shown when there are results: on the left "Searching files" in file search mode; on the right what the keys do with the selected result, drawn as key caps: `Enter` (Open, Copy, Paste, Run...) and `→` for its action panel, for example "Open ↵ | Actions →". The other actions and their keys (`Ctrl+Enter` to reveal a file in its folder or paste text, `F3` to edit...) are listed in the action panel. With no result rows (an empty search box without pinned items) only the search box shows. Turn it off in Preferences → Search Window → "Show the status bar" (`Appearance.StatusBar`).
 
-The ALTRun icon at the right of the search box opens the menu: Preferences, shortcuts and syntax, rebuild index, check for updates, reload, quit. It's always there, also with the status bar off.
+The ALTRun icon at the right of the search box opens the menu: Preferences, shortcuts and syntax, rebuild index, check for updates, reload, quit. It's there also with the status bar off. To hide it, untick "Show the menu icon" in Preferences → Search Window (the search box then reaches the right edge); the tray icon's menu has Preferences, Reload and Quit too, and you can type these commands in the search box (for example `Preferences`; `Ctrl+,` opens Preferences from the search window).
 
 ## Search syntax
 | Input | Result |
