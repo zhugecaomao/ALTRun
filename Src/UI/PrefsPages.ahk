@@ -854,7 +854,7 @@ class PrefsPages {
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
         for index, width in [105, 60, 80, 80, 130, 80]   ; the last one (File) fills the rest
             listView.ModifyCol(index, width)
-        listView.OnEvent("DoubleClick", (ctrl, row) => (row && row <= ScriptProvider.Scripts.Length) ? PrefsPages.EditScript(ScriptProvider.Scripts[row].Path)
+        listView.OnEvent("DoubleClick", (ctrl, row) => (row && row <= ScriptProvider.Scripts.Length) ? ScriptProvider.EditScript(ScriptProvider.Scripts[row])
             : (row && !ScriptProvider.Scripts.Length) ? ActionCatalog.OpenUrl(App.Website "#scripts") : "")   ; the "no scripts yet" row: the script library
         listView.OnEvent("ItemSelect", (ctrl, row, selected) => PrefsPages._ShowScriptDetail(selected ? row : 0))
         listView.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => PrefsPages._ScriptMenu(row, x, y))
@@ -893,13 +893,6 @@ class PrefsPages {
             PrefsPages._scriptDetail.Value := (row && row <= ScriptProvider.Scripts.Length) ? PrefsPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
     }
 
-    ; Edits a script like F3 in the search window: with the program Windows has for "Edit" on its file type, else Notepad
-    static EditScript(path) {
-        if IsObject(ActionCatalog.EditorFor(path))
-            try return ActionCatalog.EditFile(path)
-        Run('notepad.exe "' path '"')
-    }
-
     ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click), Run, Reveal in File Manager, Copy Path.
     ; Run: one that takes text after its keyword opens the search window with the keyword typed, as from the search box
     static _ScriptMenu(row, x, y) {
@@ -908,7 +901,7 @@ class PrefsPages {
         script := ScriptProvider.Scripts[row]
         PrefsPages._scriptList.Modify(row, "Select Focus")
         popup := Menu()
-        popup.Add(I18n.T("Action.EditFile"), (*) => PrefsPages.EditScript(script.Path))
+        popup.Add(I18n.T("Action.EditFile"), (*) => ScriptProvider.EditScript(script))
         popup.Default := I18n.T("Action.EditFile")
         popup.Add(I18n.T("Action.Run"), (*) => (script.Argument != "" && script.Keyword != "" && script.Mode != "filter")
             ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script))

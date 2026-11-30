@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.1]
+
+测试版。
+
+Test build.
+
+### 改进
+- 搜索窗口里在脚本上按 `F3` (以及实时结果脚本出错那一行上按 `Enter`) 编辑脚本, 和在 偏好设置 → 脚本 里双击一样: 用 Windows 为这种文件登记的编辑程序 (右键菜单里的 "编辑"), 没有登记时才用记事本. 以前总是用记事本
+
 ## [2026.11.30]
 
 ### Summary
@@ -1777,7 +1786,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...HEAD
+[2026.11.30.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...2026.11.30.1
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26
 [2026.11.25]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.25
