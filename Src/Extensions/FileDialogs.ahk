@@ -286,8 +286,10 @@ class FileDialogs {
             }
             method := (className = "#32770") ? "address" : "type"           ; the box refused: as if there were none
         }
-        if !WinActive("ahk_id " dialog)                                     ; typing goes to the foreground window: only into the dialog
+        if !WinActive("ahk_id " dialog) {                                   ; typing goes to the foreground window: only into the dialog
+            Logger.Debug("QuickSwitch: no jump, the dialog isn't in front (" method ")")
             return false
+        }
         if (method = "address") {                                           ; a system dialog without the box: its address bar
             SendInput("!d")
             Sleep(60)

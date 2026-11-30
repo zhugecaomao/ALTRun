@@ -141,7 +141,7 @@ DragOut(n) {
     while (!FileExist(copied) && A_TickCount - start < 5000)
         Sleep(100)
     there := FileExist(copied) != "", kept := FileExist(DragFile) != ""
-    Say("INFO drag-out " n ": before the drop " before (there ? "" : "; 5 s after it " Diagnose(drop)))
+    Say("INFO drag-out " n ": before the drop " before (there ? "" : "; 5 s after it " Diagnose(drop)) LogLines(offset, "FileDrag: "))
     hidden := WinWaitClose(win, , 3)
     if !hidden
         SendEvent("{Esc}"), WinWaitClose(win, , 2)
@@ -189,7 +189,7 @@ ClickRow(n) {
     while ((state := SendMessage(0x102C, 0, 0x3, list)) != 0 && A_TickCount - start < 3000)   ; LVM_GETITEMSTATE of row 1: LVIS_FOCUSED | LVIS_SELECTED
         Sleep(50)
     waited := A_TickCount - start
-    Say("INFO click " n ": focus in " FocusedClass(win) ", state " state " after " waited " ms")
+    Say("INFO click " n ": focus in " FocusedClass(win) ", state " state " after " waited " ms" LogLines(offset, "list selection cleared"))
     shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
     if shown
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
@@ -230,6 +230,15 @@ FocusedClass(win) {
         return "?"
     focus := NumGet(info, A_PtrSize = 8 ? 16 : 12, "Ptr")                   ; hwndFocus
     return focus ? WinGetClass(focus) : "none"
+}
+
+; ALTRun's log lines since offset that contain text, each on a line of its own after " | "
+LogLines(offset, text) {
+    found := ""
+    for line in StrSplit(LogSince(offset), "`n", "`r")
+        if InStr(line, text) > 0
+            found .= " | " line
+    return found
 }
 
 DragStarted(offset) {

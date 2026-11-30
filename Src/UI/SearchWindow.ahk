@@ -1069,7 +1069,7 @@ class SearchWindow {
     }
 
     static _OnRowContextMenu(row, x, y) {
-        SearchWindow.ForgetListSelection()
+        SearchWindow.ForgetListSelection("right-click " row)
         if (row < 1 || SearchWindow.Session.Offset + row > SearchWindow.Session.Results.Length)
             return
         if (SearchWindow.Session.Mode = "results") {
@@ -1281,17 +1281,29 @@ class SearchWindow {
         LargeType.Show(text)
     }
 
-    ; A click selects the row; with Window.SingleClick (#668, off by default) it also runs it, as Enter does. Not the release at the
-    ; end of dragging a result out (_dragTick): that isn't a click
     ; The ListView selects (and focuses) the row under the mouse by itself; ALTRun keeps its own selection (Session.Selected),
     ; so the list's is cleared after each mouse action, or the row stays selected in the list (see the -0x8 in Create, #744)
-    static ForgetListSelection() {
-        if IsObject(SearchWindow.List)
-            SearchWindow.List.Modify(0, "-Select -Focus")
+    ; how: what the mouse did, for the debug log. With the state before and after and where the focus is, the log tells a Click event that
+    ; never ran from a selection made again afterwards (once on Windows CI, 2026-11-30, row 1 was still selected 500 ms after a click)
+    static ForgetListSelection(how := "") {
+        if !IsObject(SearchWindow.List)
+            return
+        list := SearchWindow.List
+        before := Logger.Enabled ? SearchWindow._ListState() : ""
+        list.Modify(0, "-Select -Focus")
+        if Logger.Enabled
+            Logger.Debug("SearchWindow: list selection cleared (" how "): before " before ", after " SearchWindow._ListState() ", focus on " SearchWindow._FocusName())
+    }
+    static _ListState() => "selected " (SearchWindow.List.GetNext(0) || "none") " focused " (SearchWindow.List.GetNext(0, "F") || "none")
+    static _FocusName() {
+        focus := DllCall("GetFocus", "Ptr")
+        return !focus ? "none" : focus = SearchWindow.Input.Hwnd ? "box" : focus = SearchWindow.List.Hwnd ? "list" : "other"
     }
 
+    ; A click selects the row; with Window.SingleClick (#668, off by default) it also runs it, as Enter does. Not the release at the
+    ; end of dragging a result out (_dragTick): that isn't a click
     static _OnRowClick(row) {
-        SearchWindow.ForgetListSelection()
+        SearchWindow.ForgetListSelection("click " row)
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Repaint()
@@ -1317,7 +1329,7 @@ class SearchWindow {
     ; custom draw runs in AHK threads) while the drag waits for the drop
     static _OnBeginDrag(lParam) {
         SearchWindow._dragTick := A_TickCount
-        SearchWindow.ForgetListSelection()
+        SearchWindow.ForgetListSelection("drag")
         row := NumGet(lParam, 3 * A_PtrSize, "Int") + 1                      ; NMLISTVIEW.iItem (0-based) after NMHDR
         index := SearchWindow.Session.Offset + row
         if (row < 1 || index > SearchWindow.Session.Results.Length || SearchWindow.Session.Mode != "results")
@@ -1349,7 +1361,7 @@ class SearchWindow {
     }
 
     static _OnRowDoubleClick(row) {
-        SearchWindow.ForgetListSelection()
+        SearchWindow.ForgetListSelection("double-click " row)
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Execute()
