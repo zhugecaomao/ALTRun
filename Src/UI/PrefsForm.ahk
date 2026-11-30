@@ -382,7 +382,7 @@ class PrefsForm {
         return ctrl
     }
 
-    ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
+    ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc". Returns the buttons
     static Buttons(group, specs*) {
         if (group != "")
             PrefsForm.GroupLabel(group, 5)
@@ -396,6 +396,7 @@ class PrefsForm {
         }
         PrefsForm.Below(PrefsForm.HasDesc(specs[1][1]) ? 2 : 6, controls*)
         PrefsForm.Desc(specs[1][1], PrefsForm.InputX())
+        return controls
     }
 
     ; Two settings on one row: the left one's label in the left column, the right one's label right after the left input box.

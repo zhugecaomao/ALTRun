@@ -1,4 +1,8 @@
 {
+  "Prefs.ImportTheme": "テーマをインポート...",
+  "Prefs.ThemeFileFilter": "テーマ ファイル",
+  "Prefs.ThemeInvalid": "{1} は ALTRun が読み込めるテーマ ファイルではありません。\n\n{2}",
+  "Prefs.ThemeReplacesBuiltin": "'{1}' は組み込みテーマの名前です。インポートしたテーマが代わりに使われます。続けますか?",
   "_name": "日本語",
   "_font": "Yu Gothic UI",
   "_comment": "ALTRun の日本語の表示テキスト。キー名と英語の原文は Src/Core/I18n.ahk にあります。ファイルにないキーは英語で表示されます。",

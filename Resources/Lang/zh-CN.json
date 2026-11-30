@@ -1,4 +1,8 @@
 {
+  "Prefs.ImportTheme": "导入主题...",
+  "Prefs.ThemeFileFilter": "主题文件",
+  "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能读取的主题文件。\n\n{2}",
+  "Prefs.ThemeReplacesBuiltin": "'{1}' 是内置主题的名称, 导入后会代替内置主题。继续吗?",
   "_name": "简体中文",
   "_font": "Microsoft YaHei UI",
   "_comment": "ALTRun 简体中文界面文字。键名和英文原文见 Src/Core/I18n.ahk; 文件里没有的键显示英文。",

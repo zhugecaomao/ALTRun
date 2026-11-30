@@ -446,6 +446,46 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences -> Appearance -> Import Theme: which files are refused, and the theme list after a file was written (a new thumbnail,
+    ; or the old one's picture replaced when a theme of that name was there) with it selected
+    static ThemeImport() {
+        eq := (n, a, e) => TestRunner.Equal("ThemeImport." n, a, e)
+        dir := A_Temp "\ALTRunThemeImport" A_TickCount
+        DirCreate(dir)
+        g := ""
+        try {
+            FileAppend('{"Base": "Dark", "SelectedBackground": "1D4ED8", "Opacity": 240}', dir "\Good.json", "UTF-8")
+            FileAppend('{"Base": "Dark", "Opacity": 240,}', dir "\Comma.json", "UTF-8")
+            FileAppend('[1, 2]', dir "\List.json", "UTF-8")
+            eq("good file", PrefsPages.ThemeFileProblem(dir "\Good.json"), "")
+            eq("JSON error names the line", RegExMatch(PrefsPages.ThemeFileProblem(dir "\Comma.json"), "^JSON: line 1\b") > 0, true)
+            eq("not an object", PrefsPages.ThemeFileProblem(dir "\List.json"), "JSON: not an object")
+            eq("missing file", PrefsPages.ThemeFileProblem(dir "\None.json") != "", true)
+
+            themes := ["Light", "Dark"]
+            g := Gui()
+            list := g.AddListView("w400 h200 Icon -Multi", ["Theme"])
+            list.SetImageList(ThemePreview.ImageList(themes, 56, 38), 0)
+            for index, themeName in themes
+                list.Add("Icon" index, themeName)
+            list.Modify(1, "Select")
+            image := (row) => (item := Buffer(A_PtrSize = 8 ? 88 : 60, 0), NumPut("UInt", 0x2, "Int", row - 1, item)        ; LVM_GETITEMW, LVIF_IMAGE
+                , SendMessage(0x104B, 0, item.Ptr, list), NumGet(item, (A_PtrSize = 8 ? 24 : 20) + A_PtrSize + 4, "Int"))
+            PrefsPages._ShowTheme(list, themes, "Good")
+            eq("new theme added", list.GetCount() "|" themes.Length "|" themes[3], "3|3|Good")
+            eq("new theme selected", list.GetNext() "|" list.GetNext(list.GetNext()), "3|0")
+            first := image(3)
+            PrefsPages._ShowTheme(list, themes, "Dark")                     ; a theme of that name was there: no second row, a new picture
+            eq("existing theme not added again", list.GetCount() "|" themes.Length, "3|3")
+            eq("existing theme selected", list.GetNext() "|" list.GetNext(list.GetNext()), "2|0")
+            eq("existing theme gets a new picture", image(2) > first, true)
+        } finally {
+            if IsObject(g)
+                g.Destroy()
+            try DirDelete(dir, true)
+        }
+    }
+
     static ThemeGallery() {
         eq := (n, a, e) => TestRunner.Equal("ThemeGallery." n, a, e)
         pixel(hbm, x, y) {

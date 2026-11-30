@@ -1,4 +1,8 @@
 {
+  "Prefs.ImportTheme": "匯入主題...",
+  "Prefs.ThemeFileFilter": "主題檔案",
+  "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能讀取的主題檔案。\n\n{2}",
+  "Prefs.ThemeReplacesBuiltin": "'{1}' 是內建主題的名稱, 匯入後會取代內建主題。繼續嗎?",
   "_name": "繁體中文",
   "_font": "Microsoft JhengHei UI",
   "_fallback": "zh-CN",

@@ -245,9 +245,12 @@ class PrefsPages {
         PrefsForm.Section("Prefs.Section.Theme")
         themes := ThemeManager.Names()
         gallery := PrefsPages._ThemeGallery("Appearance.Theme", themes, 164)          ; one and a half rows of thumbnails (shows it can scroll), leaving room for "Compact" below
-        PrefsForm.Buttons("Prefs.Group.CustomThemes"
+        themeButtons := PrefsForm.Buttons("Prefs.Group.CustomThemes"          ; two rows: three buttons in one would cut "Copy as Custom Theme..." (and its Japanese)
             , ["Prefs.CopyTheme", (*) => PrefsPages._CopyTheme(gallery, themes)]
-            , ["Prefs.OpenThemes", (*) => PrefsPages._OpenFolder(ThemeManager.UserDir)])
+            , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themes)])
+        folderButton := PrefsForm.Buttons("", ["Prefs.OpenThemes", (*) => PrefsPages._OpenFolder(ThemeManager.UserDir)])
+        themeButtons[1].GetPos(, , &buttonW)
+        folderButton[1].Move(, , buttonW)
         PrefsForm.Section("Prefs.Section.Size")
         PrefsForm.Pair(["Appearance.Width", "Prefs.Width", "S", "number"]
             , ["Appearance.VisibleRows", "Prefs.VisibleRows", "S", "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]])   ; a list: nothing out of range to type
@@ -364,20 +367,71 @@ class PrefsPages {
         } catch as e {
             return MsgBox(e.Message, App.Name, 48)
         }
+        PrefsPages._ShowTheme(gallery, themes, themeName)
+        Run('notepad.exe "' themeFile '"')
+    }
+
+    ; Copies a theme file the user picks (e.g. one made with the website's theme builder) to Themes\<name>.json and selects it in the list.
+    ; It is read first, so a file ALTRun can't use is refused here instead of falling back to Light after the restart
+    static _ImportTheme(gallery, themes) {
+        PreferencesWindow.Gui.Opt("+OwnDialogs")
+        source := FileSelect(3, , I18n.T("Prefs.ImportTheme"), I18n.T("Prefs.ThemeFileFilter") " (*.json)")
+        if (source = "")
+            return
+        SplitPath(source, &fileName, , , &themeName)
+        if ((problem := PrefsPages.ThemeFileProblem(source)) != "")
+            return MsgBox(I18n.T("Prefs.ThemeInvalid", fileName, problem), App.Name, 48)
+        Loop {                                                              ; the name: e.g. "MyTheme (1)" after a second download can be fixed here
+            answer := InputBox(I18n.T("Prefs.CopyThemePrompt"), I18n.T("Prefs.ImportTheme"), "w340 h130", themeName)
+            themeName := Trim(TextTools.Replace(answer.Value, '[\\/:*?"<>|]'))
+            if (answer.Result != "OK" || themeName = "")
+                return
+        } until (themeName != "System")                                     ; System = follow Windows, not a theme file: ask again
+        themeFile := ThemeManager.UserDir "\" themeName ".json"
+        if FileExist(themeFile) {
+            if (MsgBox(I18n.T("Prefs.ThemeExists", themeName), App.Name, "YesNo Icon! Default2") != "Yes")
+                return
+        } else if (ThemeManager.IsBuiltin(themeName) && MsgBox(I18n.T("Prefs.ThemeReplacesBuiltin", themeName), App.Name, "YesNo Icon! Default2") != "Yes")
+            return
+        try {
+            DirCreate(ThemeManager.UserDir)
+            if (source != themeFile)
+                FileCopy(source, themeFile, true)
+        } catch as e {
+            return MsgBox(e.Message, App.Name, 48)
+        }
+        PrefsPages._ShowTheme(gallery, themes, themeName)
+        PreferencesWindow.MarkDirty()                                       ; also when it replaced the theme in use (already selected): OK / Apply restarts with it
+    }
+
+    ; Why a file can't be used as a theme ("" = it can): read as ThemeManager.Resolve reads it
+    static ThemeFileProblem(themeFile) {
+        try {
+            data := JSON.Parse(FileRead(themeFile, "UTF-8"))
+        } catch as e {
+            return e.Message
+        }
+        return (data is Map) ? "" : "JSON: not an object"
+    }
+
+    ; A theme file was just written: a new thumbnail (added to the list, or replacing the old one's picture) and selected
+    static _ShowTheme(gallery, themes, themeName) {
         index := 0
         for existing, value in themes
             if (value = themeName)
                 index := existing
-        if !index {
+        imageList := SendMessage(0x1002, 0, 0, gallery.Hwnd)               ; LVM_GETIMAGELIST (LVSIL_NORMAL)
+        DllCall("comctl32\ImageList_GetIconSize", "Ptr", imageList, "Int*", &thumbW := 0, "Int*", &thumbH := 0)
+        icon := "Icon" (ThemePreview.AddTo(imageList, themeName, thumbW, thumbH) + 1)
+        if index {
+            gallery.Modify(index, icon)
+        } else {
             themes.Push(themeName)
-            imageList := SendMessage(0x1002, 0, 0, gallery.Hwnd)           ; LVM_GETIMAGELIST (LVSIL_NORMAL)
-            DllCall("comctl32\ImageList_GetIconSize", "Ptr", imageList, "Int*", &thumbW := 0, "Int*", &thumbH := 0)
-            gallery.Add("Icon" (ThemePreview.AddTo(imageList, themeName, thumbW, thumbH) + 1), themeName)
+            gallery.Add(icon, PrefsPages._ThemeLabel(themeName))
             index := themes.Length
         }
         gallery.Modify(0, "-Select")
         gallery.Modify(index, "Select Focus Vis")
-        Run('notepad.exe "' themeFile '"')
     }
 
     static BuildFeatures() {

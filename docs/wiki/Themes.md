@@ -81,6 +81,7 @@ You can also write only the keys you want to change and use `Base` to say which 
 
 - A theme in `Themes\` with the same name as a built-in theme wins. For example, `Themes\Dark.json` with `"Base": "Dark"` and a few changed colors modifies the built-in Dark theme
 - Theme files go in the `Themes\` folder (Preferences → Appearance → Open Themes Folder) and appear in the theme list
+- A theme file from elsewhere (shared by someone, downloaded from the website's theme builder): Preferences → Appearance → **Import Theme...** → pick the file → give it a name (the file name by default). ALTRun reads the file first: with a JSON error it names the line and doesn't import it; otherwise it copies it to `Themes\<name>.json` and selects it in the theme list, and **OK** (or **Apply**) uses it. If `Themes\` already has a theme of that name it asks before replacing it; a built-in theme's name gets a note that the import takes its place (see above); the name can't be `System` (that is the "System (Light / Dark)" choice)
 - If a theme file has a syntax error (a missing comma, say), ALTRun shows a notice at startup with the file name and line, and uses Light in its place (also when it is only the `Base` of the chosen theme)
 
 ## Available keys
