@@ -37,6 +37,7 @@ class FileDrag {
                 return 0
             ComCall(3, items, "Ptr", 0, "Ptr", BHID_DataObject, "Ptr", IID_IDataObject, "Ptr*", &dataObject)   ; IShellItemArray::BindToHandler
             effect := 0
+            Logger.Debug("FileDrag: dragging " count " item(s)")              ; Tests\Integration\FileDragCheck.ahk waits for this line: Esc before the drag loop isn't the drag's
             hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
             Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect)
             return (hr = FileDrag.DRAGDROP_S_DROP) ? effect : 0
