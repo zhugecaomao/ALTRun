@@ -737,7 +737,6 @@ class I18n {
         s["Prefs.Group.InputMethod"]      := "Input method"
         s["Prefs.Group.SearchKeys"]       := "Keys in the search box"
         s["Prefs.Group.CustomThemes"]     := "Custom themes"
-        s["Prefs.Group.SearchFeatures"]   := "Search features"
         s["Prefs.Group.Options"]          := "Options"
         s["Prefs.Group.StartFileSearch"]  := "Start with"
         s["Prefs.Group.NormalSearch"]     := "Normal search"
