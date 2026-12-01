@@ -126,6 +126,25 @@ class PrefsForm {
         PrefsForm.Below(10, ctrl)
     }
 
+    ; Changes a description's text on a built page: its height follows the new text and the rows below it move with it
+    ; (a description sized for the longest text leaves an empty line under a shorter one)
+    static SetDesc(page, ctrl, text) {
+        if (ctrl.Text == text)
+            return
+        ctrl.GetPos(, &y, &w, &h)
+        width := Round(w * A_ScreenDPI / 96)
+        delta := Round((Win.TextHeight(ctrl.Hwnd, text, width) - Win.TextHeight(ctrl.Hwnd, ctrl.Text, width)) * 96 / A_ScreenDPI)
+        ctrl.Text := text
+        if !delta
+            return
+        for other in page.Controls {                                        ; only the rows below: the UAC shield added after it sits beside the check box above
+            other.GetPos(, &top)
+            if (top >= y + h)
+                other.Move(, top + delta)
+        }
+        ctrl.Move(, , , h + delta)
+    }
+
     static DescLink(labelKey) {
         if !PrefsForm.DescLinks.Has(labelKey)
             return ""

@@ -262,6 +262,19 @@ class Win {
         return NumGet(size, 0, "Int")
     }
 
+    ; Height of text wrapped at width (both in pixels), measured the way a Text control draws it (DrawText with DT_WORDBREAK)
+    static TextHeight(hwnd, text, width) {
+        hdc := DllCall("GetDC", "Ptr", hwnd, "Ptr")
+        font := SendMessage(0x31, 0, 0, hwnd)                               ; WM_GETFONT
+        old := DllCall("SelectObject", "Ptr", hdc, "Ptr", font, "Ptr")
+        rect := Buffer(16, 0)
+        NumPut("Int", width, rect, 8)
+        DllCall("DrawTextW", "Ptr", hdc, "WStr", text, "Int", -1, "Ptr", rect, "UInt", 0x450)   ; DT_CALCRECT | DT_EXPANDTABS | DT_WORDBREAK
+        DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
+        DllCall("ReleaseDC", "Ptr", hwnd, "Ptr", hdc)
+        return NumGet(rect, 12, "Int")
+    }
+
     ; Windows 11 window border color, color as "RRGGBB"
     static SetBorderColor(hwnd, color) {
         static ATTR := 34
