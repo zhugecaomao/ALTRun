@@ -736,7 +736,6 @@ class I18n {
         s["Prefs.Group.Window"]           := "Window"
         s["Prefs.Group.InputMethod"]      := "Input method"
         s["Prefs.Group.SearchKeys"]       := "Keys in the search box"
-        s["Prefs.Group.SpaceKey"]         := "Space key"
         s["Prefs.Group.CustomThemes"]     := "Custom themes"
         s["Prefs.Group.Dragging"]         := "Dragging"
         s["Prefs.Group.Animation"]        := "Animation"

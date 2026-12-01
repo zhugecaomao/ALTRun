@@ -510,7 +510,6 @@
   "Prefs.Group.Window": "ウィンドウ",
   "Prefs.Group.InputMethod": "入力方式",
   "Prefs.Group.SearchKeys": "検索ボックスのキー",
-  "Prefs.Group.SpaceKey": "スペースキー",
   "Prefs.Help": "ヘルプ",
   "Prefs.HideOnDeactivate": "フォーカスが外れたらウィンドウを隠す",
   "Prefs.Section.ClipHistory": "クリップボード履歴",

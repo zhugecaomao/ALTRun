@@ -1501,6 +1501,30 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Keyboard in sections: the labels and the check boxes (sub-options too) share one left edge, no group label for Space
+    static KeyboardPage() {
+        eq := (n, a, e) => TestRunner.Equal("KeyboardPage." n, a, e)
+        PreferencesWindow.Show("Prefs.Page.Keyboard", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            lefts := ""
+            for key in ["Prefs.CapsLock", "Prefs.CapsLockNotify", "Prefs.EnglishInput", "Prefs.RestoreInput", "Prefs.SpaceToRun", "Prefs.TabKey", "Prefs.HistorySize"] {
+                ctrl := PreferencesTests._Find(controls, InStr(key, "Notify") || InStr(key, "Restore") || InStr(key, "SpaceToRun") ? "Checkbox" : "Text", I18n.T(key))
+                x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.InputMethod"))
+            title.GetPos(&titleX)
+            edge := titleX + PrefsForm.Indent
+            eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1} {1}", edge))
+            eq("no Space key group label", IsObject(PreferencesTests._Find(controls, "Text", "Space key")), false)
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
