@@ -1093,7 +1093,7 @@ class PrefsPages {
     ; Quick switch for dialogs (Listary's Quick Switch), in sections; with it off (the check box at the top) the rest is grayed out
     static BuildQuickSwitch() {
         base := "Extensions.QuickSwitch."
-        PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 120, true), page := PrefsForm._current
+        PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.QuickSwitch")
         toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.QuickSwitch")
         after := page.Controls.Length
