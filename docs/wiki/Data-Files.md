@@ -28,7 +28,7 @@ Preferences → Advanced → Data → "Open Data Folder" opens it.
 | `Knowledge.v1.backup.json` | `Knowledge.json` before it was converted to the format of settings version 7 (custom commands, snippets and sync tasks by their `Id`) | No effect; use it with `ALTRun.v6.backup.json` to go back to an older version, see [FAQ](FAQ#how-do-i-go-back-to-an-older-version) |
 | `Usage.json` | Usage statistics (how often each feature was used each day) | Statistics start from zero |
 | `ClipboardHistory.json` | Clipboard history (text; only here when Preferences → Clipboard → "Save in" isn't "Everything on this PC only"). When it can't be opened at startup it is left alone and read again before anything is saved; one with a format error is kept as `ClipboardHistory.json.bad` | History is cleared |
-| `Clipboard\` | Images and very long items of the clipboard history (only here when "Save in" is "The Data folder") | Those items no longer show in the history |
+| `Clipboard\` | Images and very long items of the clipboard history (only here when "Save in" is "ALTRun Data folder") | Those items no longer show in the history |
 | `Currency.json` | Exchange rates for currency conversion (only once it is turned on) | Downloaded again at the next start |
 | `Update.json` | Time of the last update check, skipped versions | Checked again at the next start |
 | `Icons\` | Web search icons saved by "Download Site Icon" | Those engines use the default icon |

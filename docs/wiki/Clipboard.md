@@ -36,7 +36,7 @@ Press `Ctrl+Alt+C` or type `clip` to list the text, files and images you copied 
 Images and files in the history don't get these rows.
 
 ## Images
-- Images are saved as PNG files in the `Clipboard\` folder (by default on this PC in `%LOCALAPPDATA%\ALTRun\Clipboard`, so they aren't uploaded every time when `Data\` is in a synced folder), at most 50 by default (`MaxImages`), and only recorded while "Save the history to disk, so it is kept after ALTRun quits" is on; to stop recording images, turn off "Also record images" in Preferences → Clipboard
+- Images are saved as PNG files in the `Clipboard\` folder (by default on this PC in `%LOCALAPPDATA%\ALTRun\Clipboard`, so they aren't uploaded every time when `Data\` is in a synced folder), at most 50 by default (`MaxImages`), and only recorded while "Keep history after ALTRun quits" is on; to stop recording images, turn off "Also record images" in Preferences → Clipboard
 - Type `clip image` to see only images
 - Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
 ## Search, pin, paste as plain text, merge

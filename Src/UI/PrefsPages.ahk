@@ -822,18 +822,19 @@ class PrefsPages {
     ; The hotkey box and the number boxes below it share one width, and the boxes of the right-hand column line up
     static BuildClipboard() {
         PrefsForm.BeginPage("Prefs.Page.Clipboard", 120, true), page := PrefsForm._current
-        boxW := 140
+        boxW := 130, rightW := PrefsForm.WidthS + 10                      ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
         PrefsForm.Section("Prefs.Section.ClipHistory")
         PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsPages.ShowClipboardOn())
         before := page.Controls.Length                                      ; the check box stays enabled
-        opening := PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", "S"])
-        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", "S", "number"])
+        opening := PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", rightW])
+        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", rightW, "number"])
         PrefsForm.AlignPairRows(opening, sizes)                              ; "Max length" is wider than "Keyword"
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
         PrefsForm.Section("Prefs.Section.ClipSaving")
         persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
+        sizes.Second.GetPos(&maxX, , &maxW)                                 ; Save in ends where the Max length box ends (wider only if an option needs it)
         storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
-            , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], "L")   ; long options: full width
+            , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], maxX + maxW - PrefsForm.InputX())
         images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
         maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
         PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
