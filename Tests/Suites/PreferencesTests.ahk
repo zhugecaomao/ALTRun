@@ -1141,7 +1141,7 @@ class PreferencesTests {
     }
 
     ; Preferences → Clipboard: settings that don't apply are grayed out (no saved history -> where / images; no images -> how many),
-    ; the unit after "Max length" on its row, and the groups History / Images / Copy in that order
+    ; the unit after "Max length" on its row, the sections in order, and the hotkey box and the number boxes below it lined up
     static ClipboardPage() {
         eq := (n, a, e) => TestRunner.Equal("ClipboardPage." n, a, e)
         options := AppSettings.Feature("Clipboard")
@@ -1170,11 +1170,36 @@ class PreferencesTests {
                         eq("unit after the box", ux - (bx + bw), 6)
                         eq("unit on the box's row", uy - by, 3)
                         order := ""
+                        keys := ["Prefs.Section.ClipHistory", "Prefs.Toggle.Clipboard", "Prefs.ClipHotkey", "Prefs.Section.ClipSaving", "Prefs.ClipStorage"
+                            , "Prefs.ClipImages", "Prefs.ClipMaxImages", "Prefs.ClipFillThumbs", "Prefs.Section.ClipRecording", "Prefs.ClipIgnoreApps"]
                         for ctrl in controls
-                            for key in ["Prefs.Group.History", "Prefs.ClipStorage", "Prefs.Group.Images", "Prefs.ClipMaxImages", "Prefs.ClipFillThumbs", "Prefs.Group.Copy"]
+                            for key in keys
                                 if (ctrl.Text = I18n.T(key))
                                     order .= key " "
-                        eq("groups", order, "Prefs.Group.History Prefs.ClipStorage Prefs.Group.Images Prefs.ClipMaxImages Prefs.ClipFillThumbs Prefs.Group.Copy ")
+                        eq("sections", order, TextTools.JoinList(keys, " ") " ")
+                        boxes := ""                                                 ; the boxes right after these labels: x and width
+                        for key in ["Prefs.ClipHotkey", "Prefs.ClipMaxItems", "Prefs.ClipMaxImages"]
+                            for index, ctrl in controls
+                                if (ctrl.Type = "Text" && ctrl.Text = I18n.T(key)) {
+                                    controls[index + 1].GetPos(&x, , &w)
+                                    boxes .= x " " w " | "
+                                }
+                        firstBox := StrSplit(boxes, " | ")[1]
+                        eq("boxes lined up", boxes, firstBox " | " firstBox " | " firstBox " | ")
+                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(130))
+                        right := ""                                                 ; the right-hand boxes: Keyword and Max length
+                        for key in ["Prefs.ClipKeyword", "Prefs.ClipMaxLength"]
+                            for index, ctrl in controls
+                                if (ctrl.Type = "Text" && ctrl.Text = I18n.T(key))
+                                    controls[index + 1].GetPos(&x), right .= x " "
+                        eq("right-hand boxes lined up", StrSplit(right, " ")[1], StrSplit(right, " ")[2])
+                        maxBox := ""
+                        for index, ctrl in controls
+                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipMaxLength"))
+                                maxBox := controls[index + 1]
+                        maxBox.GetPos(&mx, , &mw), storage.GetPos(&sx, , &sw)
+                        eq("right-hand box width", mw, Win.Scale(PrefsForm.WidthS + 10))
+                        eq("Save in ends with Max length", sx + sw, mx + mw)
                     }
                 } finally {
                     PreferencesWindow.Close()
@@ -1185,38 +1210,55 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Clipboard with clipboard history off (Features page): every setting grayed out (its hotkey isn't even registered,
-    ; #751) and the hotkey's description says why; "Clear History Now" stays. Turned on on the Features page, the page is back as usual
+    ; Preferences → Clipboard with clipboard history off: every setting grayed out (its hotkey isn't even registered, #751) but the
+    ; check box at the top and "Clear History Now". It is the Features page's check box too: clicking either sets the other
     static ClipboardPageWhenOff() {
         eq := (n, a, e) => TestRunner.Equal("ClipboardPageWhenOff." n, a, e)
         options := AppSettings.Feature("Clipboard")
         saved := options["Enabled"]
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
+        press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
         state := () => (
-            controls := PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Clipboard")].Controls
+            controls := page("Prefs.Page.Clipboard")
+            , toggle := find(controls, "CheckBox", "Prefs.Toggle.Clipboard")
             , persist := find(controls, "CheckBox", "Prefs.ClipPersist"), clear := find(controls, "Button", "Prefs.ClipClear")
-            , hotkeyDesc := find(controls, "Text", "Prefs.ClipOff") || find(controls, "Text", "Prefs.ClipHotkey.Desc")
-            , (IsObject(hotkeyDesc) ? (hotkeyDesc.Text = I18n.T("Prefs.ClipOff") ? "off note" : "usual") : "no description")
+            , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?")
                 . " | persist " (IsObject(persist) ? persist.Enabled : "?") " | clear " (IsObject(clear) ? clear.Enabled : "?"))
         try {
             options["Enabled"] := 0
             PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
             try {
-                eq("off", state(), "off note | persist 0 | clear 1")
+                eq("off", state(), "toggle 01 | persist 0 | clear 1")
                 PreferencesWindow.Show("Prefs.Page.Features")
-                features := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-                check := find(features, "CheckBox", "Prefs.Feature.Clipboard")
+                check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Clipboard")
                 eq("Features check box", IsObject(check) ? check.Value : "?", 0)
                 if IsObject(check)
-                    check.Value := 1
+                    press(check)
+                eq("on via Features", state(), "toggle 11 | persist 1 | clear 1")
                 PreferencesWindow.Show("Prefs.Page.Clipboard")
-                eq("turned on meanwhile", state(), "usual | persist 1 | clear 1")
+                toggle := find(page("Prefs.Page.Clipboard"), "CheckBox", "Prefs.Toggle.Clipboard")
+                if IsObject(toggle)
+                    press(toggle)
+                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | persist 0 | clear 1 | Features 0")
+                eq("saved value", PreferencesWindow.BoundValue("Features.Clipboard.Enabled"), 0)
+            } finally {
+                PreferencesWindow.Close()
+            }
+            options["Enabled"] := 0                                         ; the Features page first: the Clipboard page starts from its value
+            PreferencesWindow.Show("Prefs.Page.Features", -3000, -3000)
+            try {
+                check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Clipboard")
+                if IsObject(check)
+                    press(check)
+                PreferencesWindow.Show("Prefs.Page.Clipboard")
+                eq("built after a click on Features", state(), "toggle 11 | persist 1 | clear 1")
             } finally {
                 PreferencesWindow.Close()
             }
             options["Enabled"] := 1
             PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
-            try eq("on", state(), "usual | persist 1 | clear 1")
+            try eq("on", state(), "toggle 11 | persist 1 | clear 1")
             finally PreferencesWindow.Close()
         } finally {
             options["Enabled"] := saved

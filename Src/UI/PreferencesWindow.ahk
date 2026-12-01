@@ -53,7 +53,7 @@ class PreferencesWindow {
         PreferencesWindow.Working := PreferencesWindow.DeepCopy(AppSettings.Data)
         PreferencesWindow.ShowActualStartup(PreferencesWindow.Working)
         HotkeyBox.Sides := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.HotkeySides") ? true : false
-        PreferencesWindow.Binds := [], PrefsForm.Wider := Map(), PreferencesWindow._lists := Map(), PreferencesWindow._helpButton := ""
+        PreferencesWindow.Binds := [], PrefsForm.Wider := Map(), PrefsForm.Links := Map(), PreferencesWindow._lists := Map(), PreferencesWindow._helpButton := ""
         PrefsForm.ForgetMoveKeys()
         PreferencesWindow._dirty := false, PreferencesWindow._ready := false, PreferencesWindow._positionReset := false, PreferencesWindow._page := 0
         ; Pages are built when needed (_BuildPage): opening builds only the page shown, the others when first clicked. Opening used to build all 19 pages,

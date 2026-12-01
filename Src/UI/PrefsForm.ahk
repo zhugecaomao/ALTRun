@@ -1,13 +1,15 @@
 ;===============================================================================
 ; PrefsForm.ahk - the form helpers and layout constants of the Preferences pages (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; A page is a two-column form: right-aligned labels on the left (LabelW wide), every control starting at InputX(),
+; A page is a two-column form: labels on the left (LabelW wide), every control starting at InputX(),
 ; and a gray description below a setting when I18n has "<label key>.Desc". Each setting takes one line, e.g.
 ;   PrefsForm.BeginPage("Prefs.Page.General", 120)
 ;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin", , , "Prefs.Group.Startup")
 ;   PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "M")      widths "S" / "M" / "K" / "L"
 ;   PrefsForm.Pair([...], [...]) / Choice(...) / LinesButton(...) / List(...) / Button(...)
 ; Paths are keys in ALTRun.json joined with "."; values are read from and written back to PreferencesWindow.Working.
+; Two layouts: group labels right-aligned in the left column (BeginPage without sectioned), or sections
+; (BeginPage(key, labelW, true)): Section titles, the content indented under them, labels left-aligned, check boxes at the labels' edge
 ; The pages themselves are in PrefsPages; the window, page list and buttons in PreferencesWindow.
 ;===============================================================================
 
@@ -20,6 +22,7 @@ class PrefsForm {
     ; buttons share one size, and gray descriptions align with the controls
     static ContentX := 190, ContentW := 560, LabelW := 190
     static CheckIndent := 18                                                ; a check box's text (its description and sub-options start there)
+    static Indent := 16                                                     ; on a page in sections: the content under a section title
     static WidthS := 70, WidthM := 220, ButtonW := 200, ButtonH := 26       ; WidthL = the whole control column (InputW)
     static WidthK := 150                                                    ; hotkey box ("K")
     static ButtonY := 619                                                   ; where the bottom buttons are; page content must stay above (y < ButtonY - 10)
@@ -29,19 +32,23 @@ class PrefsForm {
     static _current := "", _y := 0                                          ; the page and the y of its next row
     static _pairX := 0, _pairFirstW := 0, _pairSecondW := 0, _pairSizes := ["", ""]
     static _pageKey := "", Wider := Map()                                   ; the page being built; pages whose labels don't fit -> the left column width they need
+    static Sectioned := false                                               ; the page being built is in sections (see BeginPage)
+    static Links := Map()                                                   ; setting path -> {Value, Controls}: check boxes on several pages for one setting, see LinkCheck
     static LabelWidths := Map()                                             ; "language page" -> the widened left column (remembered once opened)
 
     ;---------------------------------------------------------------------------
     ; Rows
     ;---------------------------------------------------------------------------
-    ; labelW: width of this page's left-column labels (set by its longest label, so the content isn't pushed right as a whole)
-    static BeginPage(nameKey, labelW := 190) {
+    ; labelW: width of this page's left-column labels (set by its longest label, so the content isn't pushed right as a whole);
+    ; sectioned: the page is arranged in sections (Section titles, no group labels in the left column)
+    static BeginPage(nameKey, labelW := 190, sectioned := false) {
         page := PreferencesWindow.Pages[PreferencesWindow._PageIndex(nameKey)]
         page.Controls := [], page.Built := true
         PrefsForm._current := page
         PrefsForm._y := 14
         PrefsForm._pageKey := nameKey
         PrefsForm._pairX := 0                                               ; right-column position of this page's paired settings, see Pair
+        PrefsForm.Sectioned := sectioned
         PrefsForm.LabelW := Max(labelW, PrefsForm.LabelWidths.Get(I18n.Lang " " nameKey, 0))
     }
 
@@ -101,8 +108,9 @@ class PrefsForm {
         , "Prefs.FileManager", ["File-Managers", "#选择文件管理器", "#choosing-the-file-manager"]
         , "Prefs.Section.ContentTypes", ["Usage", "#自己的操作-内容类型", "#your-own-actions-for-a-selection"])
 
-    ; The small gray description below a setting ("<labelKey>.Desc" in I18n); nothing if there is none. x: aligned with the left of the control above
-    static Desc(labelKey, x, text := "", controlType := "Text") {
+    ; The small gray description below a setting ("<labelKey>.Desc" in I18n); nothing if there is none. x: aligned with the left of the control above;
+    ; right: where it ends (0 = the right edge of the page)
+    static Desc(labelKey, x, text := "", controlType := "Text", right := 0) {
         if (text = "") {
             if !PrefsForm.HasDesc(labelKey)
                 return
@@ -111,7 +119,7 @@ class PrefsForm {
                 controlType := "Link"                                              ; <a href="...">...</a>, opens the web page when clicked
         }
         PreferencesWindow.Gui.SetFont("s8")
-        ctrl := PrefsForm.Add(controlType, "x" x " w" (PrefsForm.ContentX + PrefsForm.ContentW - x) " cGray", text)
+        ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " cGray", text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
     }
@@ -149,23 +157,30 @@ class PrefsForm {
     ; A label and an input box on the same row: the label moves down 3 pixels to align with the box's text
     static Label(labelKey) {
         PrefsForm._y += 3
-        ctrl := PrefsForm.Add("Text", "w" (PrefsForm.LabelW - 12) " Right", I18n.T(labelKey))
+        ctrl := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12) (PrefsForm.Sectioned ? "" : " Right"), I18n.T(labelKey))
         PrefsForm._y -= 3
         PrefsForm.FitLabel(ctrl, I18n.T(labelKey))
         return ctrl
     }
 
+    ; where the left column starts: indented under the section titles on a page in sections
+    static LabelX() {
+        return PrefsForm.ContentX + (PrefsForm.Sectioned ? PrefsForm.Indent : 0)
+    }
+
     static InputX() {
-        return PrefsForm.ContentX + PrefsForm.LabelW
+        return PrefsForm.LabelX() + PrefsForm.LabelW
     }
 
     ; width of the control column (the width of a long "L" input box)
     static InputW() {
-        return PrefsForm.ContentW - PrefsForm.LabelW
+        return PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.InputX()
     }
 
     ; Input box width: "S" numbers / "M" hotkeys, keywords / "L" paths, filters (the whole control column; leaves room for a browse button if there is one)
     static Width(size, withBrowse := false) {
+        if IsInteger(size)                                                  ; a width of its own (e.g. boxes of one page lined up with its hotkey box)
+            return size
         switch size {
             case "S": return PrefsForm.WidthS
             case "M": return PrefsForm.WidthM
@@ -174,10 +189,11 @@ class PrefsForm {
         return PrefsForm.InputW() - (withBrowse ? 34 : 0)
     }
 
-    ; Check box in the control column; group: the group label in the left column (only on the first check box of a group).
+    ; Check box in the control column (on a page in sections: at the labels' left edge); group: the group label in the left column
+    ; (only on the first check box of a group; not on a page in sections).
     ; desc: a description shown instead of "<labelKey>.Desc" (e.g. text that changes with a state); width: to the right edge of the page by default
     static Check(path, labelKey, x := 0, desc := "", group := "", width := 0) {
-        x := x ? x : PrefsForm.InputX()
+        x := x ? x : PrefsForm.Sectioned ? PrefsForm.LabelX() : PrefsForm.InputX()
         if (group != "")
             PrefsForm.GroupLabel(group)
         ctrl := PrefsForm.Add("Checkbox", "x" x " w" (width ? width : PrefsForm.ContentX + PrefsForm.ContentW - x), I18n.T(labelKey))
@@ -185,12 +201,14 @@ class PrefsForm {
         PrefsForm.Bind(path, () => ctrl.Value)
         hasDesc := (desc != "" || PrefsForm.HasDesc(labelKey))
         PrefsForm.Below(hasDesc ? 0 : 6, ctrl)
-        PrefsForm.Desc(labelKey, x + PrefsForm.CheckIndent, desc)           ; aligned with the check box's text
+        PrefsForm.Desc(labelKey, x + PrefsForm.CheckIndent, desc, , width ? x + width : 0)   ; aligned with the check box's text, no wider than it
         return ctrl
     }
 
     ; A group label in the left column, on the same row as the first control on the right
     static GroupLabel(labelKey, dy := 1) {
+        if PrefsForm.Sectioned                                              ; the check box would be drawn over it: a page in sections uses Section titles
+            throw ValueError("PrefsForm: no group labels on a page in sections", -1, labelKey)
         PrefsForm._y += dy
         ctrl := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" (PrefsForm.LabelW - 12) " Right", I18n.T(labelKey))
         PrefsForm._y -= dy
@@ -204,6 +222,37 @@ class PrefsForm {
         ctrl := PrefsForm.Add(type, "x" PrefsForm.InputX() " w" PrefsForm.InputW() options, text)
         PrefsForm.Below(6, label, ctrl)
         return ctrl
+    }
+
+    ; The check box that turns a feature on or off, at the top of its own page (labelKey: "Prefs.Toggle.<feature>"): the same setting as
+    ; its check box on the Features page, the two kept in step (LinkCheck); onChange (optional) runs after either is clicked
+    static FeatureToggle(feature, labelKey, onChange := "") {
+        setting := "Features." feature ".Enabled"
+        ctrl := PrefsForm.Check(setting, labelKey)
+        PrefsForm.LinkCheck(setting, ctrl, onChange)
+        return ctrl
+    }
+
+    ; Check boxes on several pages for one setting: clicking one sets the others (pages are built when first shown, so a later one
+    ; starts from the value clicked so far, not from the saved settings); each is bound to the path, all with the same value
+    static LinkCheck(path, ctrl, onChange := "") {
+        if !PrefsForm.Links.Has(path)
+            PrefsForm.Links[path] := {Value: ctrl.Value, Controls: []}
+        link := PrefsForm.Links[path]
+        ctrl.Value := link.Value
+        link.Controls.Push({Ctrl: ctrl, OnChange: onChange})
+        ctrl.OnEvent("Click", (clicked, *) => PrefsForm._LinkClicked(link, clicked))
+    }
+
+    static _LinkClicked(link, clicked) {
+        link.Value := clicked.Value
+        for entry in link.Controls {
+            if (entry.Ctrl != clicked)
+                entry.Ctrl.Value := link.Value                              ; also the hidden first build of a page built again (wider labels): harmless
+        }
+        for entry in link.Controls
+            if IsObject(entry.OnChange)
+                entry.OnChange.Call()
     }
 
     ; A label directly followed by an input box (for pages arranged in sections, without the left column): "Search history entries [30]".
@@ -243,7 +292,7 @@ class PrefsForm {
     static Field(path, labelKey, size, kind := "text") {
         label := PrefsForm.Label(labelKey)
         if (kind = "hotkey")
-            return PrefsForm.BelowInput(labelKey, label, PrefsForm.HotkeyField(PrefsForm.InputX(), path))
+            return PrefsForm.BelowInput(labelKey, label, PrefsForm.HotkeyField(PrefsForm.InputX(), path, IsInteger(size) ? size : 0))
         value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         browseKind := (kind = "file" || kind = "folder")
         ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.Width(size, browseKind) " r1 -Multi" (kind = "number" ? " Number" : ""), value)
@@ -260,11 +309,12 @@ class PrefsForm {
         return ctrl
     }
 
-    ; After a label + input box row: a description goes right below the box
+    ; After a label + input box row: a description goes right below the box (on a page in sections below the label, as on the
+    ; Search Window page: the whole width, fewer lines)
     static BelowInput(labelKey, controls*) {
         hasDesc := PrefsForm.HasDesc(labelKey)
         PrefsForm.Below(hasDesc ? 3 : 8, controls*)
-        PrefsForm.Desc(labelKey, PrefsForm.InputX())
+        PrefsForm.Desc(labelKey, PrefsForm.Sectioned ? PrefsForm.LabelX() : PrefsForm.InputX())
     }
 
     static Choice(path, labelKey, values, labels, size := "M") {
@@ -481,7 +531,7 @@ class PrefsForm {
     static Input(x, path, labelKey, size, kind := "text", values := "", labels := "") {
         current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         if (kind = "hotkey")
-            return PrefsForm.HotkeyField(x, path)
+            return PrefsForm.HotkeyField(x, path, IsInteger(size) ? size : 0)
         if (kind = "choice")
             return PrefsForm.DropDown(x, path, values, labels, size)
         if (kind = "combo")
@@ -497,8 +547,8 @@ class PrefsForm {
     }
 
     ; The hotkey recording box: not through Add (the program changing its text isn't a change); marked as changed only when a new hotkey is recorded
-    static HotkeyField(x, path) {
-        ctrl := HotkeyBox.Add(PreferencesWindow.Gui, "x" x " y" PrefsForm._y " w" PrefsForm.WidthK " Hidden"
+    static HotkeyField(x, path, width := 0) {
+        ctrl := HotkeyBox.Add(PreferencesWindow.Gui, "x" x " y" PrefsForm._y " w" (width ? width : PrefsForm.WidthK) " Hidden"
             , PreferencesWindow.GetPath(PreferencesWindow.Working, path), false, () => PreferencesWindow.MarkDirty())
         PrefsForm._current.Controls.Push(ctrl)
         PrefsForm.Bind(path, () => HotkeyBox.Value(ctrl))

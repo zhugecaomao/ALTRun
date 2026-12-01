@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.16]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 剪贴板历史: 改成分节 (剪贴板历史 / 保存 / 记录), 和搜索窗口页一样; 页顶加 "记录剪贴板历史" 勾选框, 和 功能 页的 "剪贴板历史" 是同一个设置, 勾选一个另一个也跟着变; 热键框和数字框同宽、上下对齐; "退出后保留历史" 下面的说明去掉; "保存位置" 的 "Data 文件夹" 改名为 "ALTRun Data 文件夹", 说明精简为一行
+
 ## [2026.11.30.15]
 
 测试版。
@@ -1925,7 +1934,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...HEAD
+[2026.11.30.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...2026.11.30.16
 [2026.11.30.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...2026.11.30.15
 [2026.11.30.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...2026.11.30.14
 [2026.11.30.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...2026.11.30.13

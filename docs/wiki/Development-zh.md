@@ -191,7 +191,7 @@ ALTRun 空闲时应该不占 CPU。只要设置了**任何一个** `SetTimer` �
 | **已有设置的结构** (改名、移动、改格式) | 见 "修改设置结构": `CurrentVersion + 1` 和 `SchemaMigration` 里的 `_FromN`, 加上从旧文件升级的测试; 攒到下次升级设置版本时一起做 |
 | **界面文字** (新加、修改、删除) | `I18n.ahk` 和 `Resources\Lang\` 的三个文件 (`I18nLanguages`、`I18nUnused`); 偏好设置里检查日文是否还放得下 (`PreferencesFit`、`PreferencesSpacing`) |
 | **主题的键** | `ThemeManager.Defaults()` 里的默认值 (网站的主题生成器从这里读到它); `site\theme.js` 的 `LABELS` 里的中英文名称 (没有的话 `ThemeBuilder` 失败); 影响搜索窗口外观的, 也改 `theme.js` 里生成器的预览; 主题页 "可用的键" 表里的一行 (英文和 `-zh`) |
-| **偏好设置页面** | 排版规则: 短框两列对齐, 长内容伸到右边; 这一页的截图场景 (加新页面时, 后面场景的 `-Preferences N` 编号要跟着改); 要显示别的页面改动的页面, 在构建函数里设 `page.OnShow` (每次显示这一页时调用, 见 选中内容 页); 界面改动先用截图确认再合并 |
+| **偏好设置页面** | 排版规则: 短框两列对齐, 长内容伸到右边; 页面正在一页一页改成分节 (`PrefsForm.BeginPage(key, labelW, true)` + `Section`, 左列不放组标签; 剪贴板历史页是第一个); 有自己页面的功能, 开关放在这一页顶部 (`PrefsForm.FeatureToggle`, 和 功能 页同步); 这一页的截图场景 (加新页面时, 后面场景的 `-Preferences N` 编号要跟着改); 要显示别的页面改动的页面, 在构建函数里设 `page.OnShow` (每次显示这一页时调用, 见 选中内容 页); 界面改动先用截图确认再合并 |
 | **对话框** (从偏好设置打开的编辑窗口) | 用 `Win.ShowOnScreen(g)` 显示 (超出可用区域时移回); 96 DPI 下高度不超过约 560 px, 这样 1366×768 在 125% 缩放下也放得下 (任务栏以上 718 px) (字段多就像同步任务编辑窗口那样用 `Tab3` 分页, #692); 显示前先保存 `g.Hwnd`, 用 `WinWaitClose("ahk_id " hwnd)` 等待 (窗口销毁后再读 `g.Hwnd` 会抛错) |
 | **列表的默认条目** (自定义热键、命令、文字片段、网页搜索引擎) | 只写在 `AppSettings.Defaults()` 里: 列表的 "添加示例" 按钮从那里读。新的列表页要有默认条目时, 给 `PrefsForm.List` 传 `examples` 和 `Keys` 函数 (怎样算同一个条目, 见 `PrefsPages.HotkeyKeys`), 在 `ListExamples` 里测试。列表的额外命令多于一个时放进 "更多 ▾" 菜单 (`menu`), 按钮行给筛选框留出位置 (`PreferencesFit`)。列表的右键菜单由同样的按钮和命令生成 (`PrefsForm.ListMenuEntries`, 在 `ListMenu` 里测试): 新列表不用另外加 |
 | **新的搜索功能** | 见 "新增一个搜索功能" |
