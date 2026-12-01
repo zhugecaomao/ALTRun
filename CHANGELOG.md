@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.32]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置: 按住 ↓ 快速切换页面时, 一页还没建完又切到下一页, 前一页剩下的控件 (例如 脚本 页的 "找到的脚本") 跑到了后一页 (例如 使用统计 页) 上, 原来那页反而少了。现在建页时来的切换只记下最新的页, 当前页建完后再建并显示它
+
 ## [2026.11.30.31]
 
 测试版。
@@ -2071,7 +2080,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.32...HEAD
+[2026.11.30.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...2026.11.30.32
 [2026.11.30.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.30...2026.11.30.31
 [2026.11.30.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.29...2026.11.30.30
 [2026.11.30.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.28...2026.11.30.29
