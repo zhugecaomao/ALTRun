@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.40]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 文件夹同步: 改成分节页面, 列表上面加标题; "搜索关键字" 只在 "在搜索结果里显示文件夹同步任务" 勾选时有用, 缩进到它下面并跟着变灰, "日志保留天数" 单独一行
+
 ## [2026.11.30.39]
 
 测试版。
@@ -2143,7 +2152,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...HEAD
+[2026.11.30.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...2026.11.30.40
 [2026.11.30.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...2026.11.30.39
 [2026.11.30.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...2026.11.30.38
 [2026.11.30.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...2026.11.30.37

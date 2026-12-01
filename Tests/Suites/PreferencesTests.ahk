@@ -1761,6 +1761,45 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Folder Sync in sections: a title above the list; Search keyword one step in under "Show folder sync tasks in the search
+    ; results" and grayed out with it, Keep logs back at the left edge
+    static SyncPage() {
+        eq := (n, a, e) => TestRunner.Equal("SyncPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.Sync", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            lefts := ""
+            for spec in [["CheckBox", "Sync.Prefs.Enabled"], ["Text", "Sync.Prefs.Keyword"], ["CheckBox", "Sync.Prefs.AutoPreview"], ["Text", "Sync.Prefs.KeepLogDays"]
+                       , ["Text", "Sync.Prefs.LogFolder"]] {
+                ctrl := find(controls, spec[1], spec[2]), x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
+            eq("keyword one step in", lefts, Format("{1} {2} {1} {1} {1}", p0, step))
+            title := find(controls, "Text", "Prefs.Section.SyncTasks"), list := ""
+            for ctrl in controls
+                if (ctrl.Type = "ListView")
+                    list := ctrl
+            title.GetPos(, &ty), list.GetPos(, &ly)
+            eq("title above the list", ty < ly, true)
+            ui := PrefsPages._syncPage, saved := ui.InSearch.Value
+            days := PreferencesTests._Next(controls, find(controls, "Text", "Sync.Prefs.KeepLogDays"))
+            try {
+                for value in [1, 0] {
+                    ui.InSearch.Value := value, ui.Update.Call()
+                    eq("keyword grayed with the check box (" value ")", ui.Keyword.Enabled " " days.Enabled, value " 1")
+                }
+            } finally {
+                ui.InSearch.Value := saved, ui.Update.Call()
+            }
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

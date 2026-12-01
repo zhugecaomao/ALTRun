@@ -514,6 +514,7 @@
   "Prefs.Section.SelectionHotkey": "热键",
   "Prefs.Section.Snippets": "文字片段",
   "Prefs.Section.Startup": "启动和 Windows",
+  "Prefs.Section.SyncTasks": "同步任务",
   "Prefs.SingleClick": "单击打开结果",
   "Prefs.HideOnDeactivate.Desc": "点击别的窗口或切换程序时自动隐藏; 关闭后只能按 Esc 或热键隐藏",
   "Prefs.HistorySize": "搜索历史条数",
