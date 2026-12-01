@@ -1676,6 +1676,18 @@ class PreferencesTests {
             ui.View.GetPos(, &y, , &h)
             eq("above the bottom buttons", y + h <= PrefsForm.ButtonY - 10, true)
             eq("room for all seven without scrolling", SendMessage(0x1028, 0, 0, ui.View) >= 7, true)   ; LVM_GETCOUNTPERPAGE
+            ; in sections: a title above each list, both lists at the page's left edge
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Section.CustomHotkeys")), mine := ""
+            for ctrl in controls
+                if (ctrl.Type = "ListView" && !IsObject(mine))
+                    mine := ctrl
+            eq("title and list found", IsObject(title) " " IsObject(mine), "1 1")
+            if (IsObject(title) && IsObject(mine)) {
+                title.GetPos(&tx, &ty), mine.GetPos(&mx, &my), ui.View.GetPos(&ox)
+                eq("title above the custom hotkeys", ty < my, true)
+                eq("lists at the title's left edge", mx " " ox, tx " " tx)
+            }
             selection := 0
             for index, each in ui.Items
                 if (each.Page = "Prefs.Page.Selection")

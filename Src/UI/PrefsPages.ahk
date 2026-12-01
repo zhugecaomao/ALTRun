@@ -1049,8 +1049,9 @@ class PrefsPages {
     }
 
     static BuildHotkeys() {
-        PrefsForm.BeginPage("Prefs.Page.Hotkeys", 100)                         ; narrow label column: the list starts at the left edge (Caps Lock is on the Keyboard page)
-        list := PrefsForm.List("Hotkeys", 330
+        PrefsForm.BeginPage("Prefs.Page.Hotkeys", 100, true)                   ; in sections: the lists start at the page's left edge (Caps Lock is on the Keyboard page)
+        PrefsForm.Section("Prefs.Section.CustomHotkeys")
+        list := PrefsForm.List("Hotkeys", 300                               ; 30 px less for the section title: Other hotkeys keeps room for all seven rows
             , [["Prefs.Col.Key", "Key", 150], ["Prefs.Col.Action", "Action", 200], ["Prefs.Col.WinTitle", "WinTitle", 190]]
             , (owner, title, item, original) => HotkeyEditor.Edit(owner, item, original, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
                 , PreferencesWindow.AllHotkeys(PreferencesWindow.Working, (path) => PreferencesWindow.BoundValue(path)))   ; its own window: groups with descriptions, a summary line; the commands and hotkeys being edited (one just added can be chosen; a clash shows at once)

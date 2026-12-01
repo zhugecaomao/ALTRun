@@ -1158,6 +1158,7 @@ class I18n {
         s["Prefs.Fallbacks"]            := "Fallback searches"
         s["Prefs.Fallbacks.Desc"]       := "Shown when nothing matches: engine Ids (google, bing, baidu...) or files. Separate with commas."
         s["Prefs.HotkeysNote"]          := "Double-click to edit. A hotkey runs an ALTRun command, or opens ALTRun with a search: folder {selection} searches folders named like the selected text."
+        s["Prefs.Section.CustomHotkeys"] := "Custom hotkeys"
         s["Prefs.OtherHotkeys"]         := "Other hotkeys"
         s["Prefs.OtherHotkeys.Desc"]    := "Set on their own pages. Double-click to go there."
         s["Prefs.Col.UsedFor"]          := "Used for"
