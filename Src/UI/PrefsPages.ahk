@@ -209,7 +209,7 @@ class PrefsPages {
     ; Keyboard: input method switching (Caps Lock, English when shown) and the keys in the search box.
     ; A two-column form like the General page: labels right-aligned on the left, every control starting on one line
     static BuildKeyboard() {
-        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150)
+        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150, true)                ; in sections: labels, check boxes and descriptions at one left edge (as on Clipboard)
         PrefsForm.Section("Prefs.Group.InputMethod")
         capsLabels := [I18n.T("Prefs.CapsLock.Off"), I18n.T("Prefs.CapsLock.Layout"), I18n.T("Prefs.CapsLock.Mode")]
         capsLock := PrefsForm.Choice("Keyboard.CapsLock", "Prefs.CapsLock", ["", "Layout", "Mode"], capsLabels)            ; Caps Lock switches the input method (CapsLockSwitch)
@@ -228,7 +228,7 @@ class PrefsPages {
         restore.Enabled := english.Value > 1
         english.OnEvent("Change", (*) => restore.Enabled := english.Value > 1)
         PrefsForm.Section("Prefs.Group.SearchKeys")
-        PrefsForm.Check("Keyboard.SpaceToRun", "Prefs.SpaceToRun", , , "Prefs.Group.SpaceKey")
+        PrefsForm.Check("Keyboard.SpaceToRun", "Prefs.SpaceToRun")
         tabLabels := [I18n.T("Prefs.TabKey.Complete"), I18n.T("Prefs.TabKey.Next")]
         tab := PrefsForm.Choice("Keyboard.TabKey", "Prefs.TabKey", ["Complete", "Next"], tabLabels)
         PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", "S", "number")            ; Ctrl+↑ / ↓ recall earlier searches

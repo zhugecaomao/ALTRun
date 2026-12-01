@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.29]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 键盘: 改成分节页面, 标签、勾选框和说明都从同一条左边开始 (和 剪贴板 页一样), 去掉左列的 "空格键" 组标签
+
 ## [2026.11.30.28]
 
 测试版。
@@ -2043,7 +2052,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.28...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.29...HEAD
+[2026.11.30.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.28...2026.11.30.29
 [2026.11.30.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.27...2026.11.30.28
 [2026.11.30.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.26...2026.11.30.27
 [2026.11.30.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.25...2026.11.30.26
