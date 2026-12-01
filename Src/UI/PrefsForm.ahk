@@ -3,8 +3,9 @@
 ;-------------------------------------------------------------------------------
 ; A page is a two-column form: labels on the left (LabelW wide), every control starting at InputX(),
 ; and a gray description below a setting when I18n has "<label key>.Desc". Each setting takes one line, e.g.
-;   PrefsForm.BeginPage("Prefs.Page.General", 120)
-;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin", , , "Prefs.Group.Startup")
+;   PrefsForm.BeginPage("Prefs.Page.General", 120, true)                         true: in sections (Section titles, no group labels)
+;   PrefsForm.Section("Prefs.Section.Startup")
+;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
 ;   PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "M")      widths "S" / "M" / "K" / "L"
 ;   PrefsForm.Pair([...], [...]) / Choice(...) / LinesButton(...) / List(...) / Button(...)
 ; Paths are keys in ALTRun.json joined with "."; values are read from and written back to PreferencesWindow.Working.

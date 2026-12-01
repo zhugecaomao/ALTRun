@@ -1495,7 +1495,7 @@ class PreferencesTests {
                     ctrl.GetPos(&generalHotkeyX, , &generalHotkeyW)
             }
             eq("hotkey no longer on General", onGeneral, false)
-            eq("same label column as General", hotkeyX + hotkeyW, generalHotkeyX + generalHotkeyW)
+            eq("same label column width as General", hotkeyW, generalHotkeyW)   ; General is in sections (indented), Selection not yet
             ; the page list: every page visible, and only a little space below the last row (with the icon font, i.e. on Windows)
             pageList := PreferencesWindow.PageList
             eq("page list: no scrolling", SendMessage(0x1028, 0, 0, pageList) >= pageList.GetCount(), true)   ; LVM_GETCOUNTPERPAGE

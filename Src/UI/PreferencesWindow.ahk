@@ -11,7 +11,7 @@
 ;
 ; The pages are built in PrefsPages (one BuildXxx per page, the first time it is shown) with the form helpers in
 ; PrefsForm, which also holds the layout constants. Each setting takes one line there, e.g.
-;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin", , , "Prefs.Group.Startup")
+;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
 ; Paths are keys in ALTRun.json joined with "."; like Alfred, a setting has a gray description below it when I18n
 ; has "<label key>.Desc".
 ;
