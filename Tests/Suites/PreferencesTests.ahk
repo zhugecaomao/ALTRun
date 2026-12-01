@@ -876,12 +876,12 @@ class PreferencesTests {
                         TestRunner.True("PreferencesFit." lang " shield centered on the row", Abs((sy + sh / 2) - (cy + ch / 2)) <= 1)
                     }
                 }
-                if (page.Key = "Prefs.Page.Appearance") {                 ; "Visible results" and the column below it end on one line
+                if (page.Key = "Prefs.Page.Appearance") {                 ; "Visible results" and the drop-downs below it end on one line
                     rights := ""
                     for ctrl in page.Controls
-                        if (ctrl.Type = "DDL" || ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.ResetPosition"))
+                        if (ctrl.Type = "DDL")
                             ctrl.GetPos(&x, , &w), rights .= (rights = "" ? "" : " ") (x + w)
-                    parts := StrSplit(rights, " "), same := parts.Length = 4
+                    parts := StrSplit(rights, " "), same := parts.Length = 3
                     for value in parts
                         same := same && value = parts[1]
                     TestRunner.True("PreferencesFit." lang " appearance right edges (" rights ")", same)
@@ -1520,6 +1520,57 @@ class PreferencesTests {
             edge := titleX + PrefsForm.Indent
             eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1} {1}", edge))
             eq("no Space key group label", IsObject(PreferencesTests._Find(controls, "Text", "Space key")), false)
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
+    ; Preferences → Appearance in sections: labels and check boxes at one left edge, no group labels for Animation / Dragging;
+    ; "Custom themes" a label on its buttons' row, at the height of their text
+    static AppearancePage() {
+        eq := (n, a, e) => TestRunner.Equal("AppearancePage." n, a, e)
+        PreferencesWindow.Show("Prefs.Page.Appearance", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            lefts := ""
+            for spec in [["Text", "Prefs.Group.CustomThemes"], ["Text", "Prefs.Width"], ["Text", "Prefs.Density"], ["Checkbox", "Prefs.Fade"]
+                       , ["Text", "Prefs.ShowOn"], ["Checkbox", "Prefs.RememberPosition"]] {
+                ctrl := PreferencesTests._Find(controls, spec[1], I18n.T(spec[2]))
+                x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Section.Theme"))
+            title.GetPos(&titleX)
+            edge := titleX + PrefsForm.Indent
+            eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1}", edge))
+            eq("no Animation / Dragging labels", IsObject(PreferencesTests._Find(controls, "Text", "Animation")) " " IsObject(PreferencesTests._Find(controls, "Text", "Dragging")), "0 0")
+            label := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.CustomThemes"))
+            online := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.EditThemeOnline"))
+            if (IsObject(label) && IsObject(online)) {
+                label.GetPos(, &ly), online.GetPos(, &by)
+                eq("custom themes label on the buttons' row", ly - by, 5)
+            }
+            ; Reset Window Position belongs to "Remember the position": below it at its text, the standard button width,
+            ; clickable only while the position is remembered and isn't the default one
+            remember := PreferencesTests._Find(controls, "Checkbox", I18n.T("Prefs.RememberPosition"))
+            reset := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ResetPosition"))
+            remember.GetPos(&rx, &ry), reset.GetPos(&bx, &by, &bw)
+            eq("reset at the check box's text, below it", (bx - rx) " " (by > ry), PrefsForm.CheckIndent " 1")
+            eq("reset: standard width", bw, PrefsForm.ButtonW)
+            working := PreferencesWindow.Working["Appearance"]
+            saved := [working["RememberPosition"], working["Position"]]
+            try {
+                for row in [[1, Map("X", 300, "Y", 100), true], [0, Map("X", 300, "Y", 100), false], [1, Map("X", 500, "Y", 200), false]] {
+                    working["Position"] := row[2], remember.Value := row[1]
+                    PrefsPages._appearance.Update.Call()                    ; what a click on the check box runs
+                    eq("reset enabled (remember " row[1] ", " row[2]["X"] ")", reset.Enabled, row[3])
+                }
+                eq("default position", PrefsPages.DefaultPosition(Map("X", 500, "Y", 200)) " " PrefsPages.DefaultPosition(Map("X", 500, "Y", 201)), "1 0")
+            } finally {
+                working["RememberPosition"] := saved[1], working["Position"] := saved[2]
+            }
         } finally {
             PreferencesWindow.Close()
         }

@@ -236,7 +236,8 @@ class PrefsPages {
     }
 
     static BuildAppearance() {
-        PrefsForm.BeginPage("Prefs.Page.Appearance", 150)
+        PrefsForm.BeginPage("Prefs.Page.Appearance", 134, true)              ; in sections: labels and check boxes at one left edge; 134 + the indent: the controls start where
+                                                                            ; they did, so the three theme buttons keep their width
         appearance := PreferencesWindow.Working["Appearance"]
         if ((base := ThemeManager.LegacyCompact(appearance["Theme"])) != "") {  ; a former compact theme: select the matching theme, density at least Normal (takes effect after saving)
             appearance["Theme"] := base
@@ -258,22 +259,36 @@ class PrefsPages {
                 visible := ctrl
         density := PrefsForm.Choice("Appearance.Density", "Prefs.Density", ThemeManager.Densities            ; any theme can be scaled (ThemeManager.Scaled)
             , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")])
-        PrefsForm.Check("Appearance.Fade", "Prefs.Fade", , , "Prefs.Group.Animation")
+        PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
         PrefsForm.Section("Prefs.WindowPosition")
         showOn := PrefsForm.Choice("Appearance.ShowOn", "Prefs.ShowOn", ["Mouse", "Primary", "Active"]
             , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
-        PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition", , , "Prefs.Group.Dragging")
-        reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button))
-        PrefsForm.SameWidth(density, showOn, reset)                         ; one column: the two drop-downs and the button below them
+        remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
+        ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
+        ; and can be clicked only when there is a saved position to reset
+        reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button), , PrefsForm.LabelX() + PrefsForm.CheckIndent)
+        update := (*) => reset.Enabled := remember.Value && !PrefsPages.DefaultPosition(PreferencesWindow.Working["Appearance"]["Position"])
+        update()
+        remember.OnEvent("Click", update)
+        PrefsPages._appearance := {Remember: remember, Reset: reset, Update: update}
+        PrefsForm.SameWidth(density, showOn)                                ; one column: the two drop-downs
         ; "Visible results" a little wider than its longest option, and that column ends on the same line as it
         visible.GetPos(&vx, , &vw), density.GetPos(&dx, , &dw)
         right := Min(Max(vx + vw + 16, dx + dw), PrefsForm.ContentX + PrefsForm.ContentW)
         visible.Move(, , right - vx)
-        for ctrl in [density, showOn, reset]
+        for ctrl in [density, showOn]
             ctrl.Move(, , right - dx)
     }
 
     ; the remembered position goes back to the default (takes effect when saved)
+    static _appearance := ""
+
+    ; The window's saved position (per mille of the screen) is the default one: nothing to reset
+    static DefaultPosition(position) {
+        default := AppSettings.Defaults()["Appearance"]["Position"]
+        return !(position is Map) || (position.Get("X", "") = default["X"] && position.Get("Y", "") = default["Y"])
+    }
+
     static _ResetPosition(button) {
         PreferencesWindow.Working["Appearance"]["Position"] := AppSettings.Defaults()["Appearance"]["Position"]
         PreferencesWindow._positionReset := true
