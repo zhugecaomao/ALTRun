@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.17]
+
+测试版。
+
+Test build.
+
+### 修复
+- 对话框跳转: 用地址栏跳转的对话框 (例如企业微信), 按 Alt+D 后等焦点真正进入地址栏再填入文件夹 (最多 1 秒), 不再偶尔把文件夹填进文件名框 (这类对话框会把它当作选中的项目)、对话框停在原文件夹
+
 ## [2026.11.30.16]
 
 测试版。
@@ -1934,7 +1943,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...HEAD
+[2026.11.30.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...2026.11.30.17
 [2026.11.30.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...2026.11.30.16
 [2026.11.30.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...2026.11.30.15
 [2026.11.30.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...2026.11.30.14
