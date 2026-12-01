@@ -1581,7 +1581,14 @@ class PreferencesTests {
                 if (ctrl.Type = "Text" && ctrl.Text = "Test")
                     ctrl.GetPos(&testX, , &testW)
             }
-            eq("test label under the hotkey label", testX + testW = hotkeyX + hotkeyW && hotkeyW > 0, true)   ; right-aligned labels: the same right edge
+            eq("test label under the hotkey label", testX = hotkeyX && hotkeyW > 0, true)   ; in sections: labels at the same left edge
+            boxX := ""
+            for ctrl in PreferencesWindow.Pages[index].Controls
+                if (ctrl.Type = "Edit" && HotkeyBox.Boxes.Has(ctrl.Hwnd))
+                    ctrl.GetPos(&boxX)
+            eq("test box under the hotkey box", sampleX, boxX)
+            ui.Result.GetPos(&resultX)
+            eq("test result below the label", resultX, hotkeyX)
             generalHotkeyX := generalHotkeyW := 0
             eq("testing is not a change", PreferencesWindow._dirty, false)
             ; a type added on this page (not saved yet) is used by the test box at once
@@ -1598,7 +1605,7 @@ class PreferencesTests {
                     ctrl.GetPos(&generalHotkeyX, , &generalHotkeyW)
             }
             eq("hotkey no longer on General", onGeneral, false)
-            eq("same label column width as General", hotkeyW, generalHotkeyW)   ; General is in sections (indented), Selection not yet
+            eq("hotkey label where General's is", hotkeyX " " hotkeyW, generalHotkeyX " " generalHotkeyW)   ; both in sections: the hotkey boxes line up
             ; the page list: every page visible, and only a little space below the last row (with the icon font, i.e. on Windows)
             pageList := PreferencesWindow.PageList
             eq("page list: no scrolling", SendMessage(0x1028, 0, 0, pageList) >= pageList.GetCount(), true)   ; LVM_GETCOUNTPERPAGE

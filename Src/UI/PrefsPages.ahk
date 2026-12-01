@@ -602,9 +602,10 @@ class PrefsPages {
     }
 
     ; Actions on selected content: the hotkey, the user's content types (a list), and a test box that shows the types and commands of a sample.
-    ; The label column is as narrow as on General, so the hotkey box is in the same place there and here
+    ; In sections, with the label column as narrow as on General, so the hotkey box is in the same place there and here
     static BuildSelection() {
-        PrefsForm.BeginPage("Prefs.Page.Selection", 120)
+        PrefsForm.BeginPage("Prefs.Page.Selection", 120, true)
+        PrefsForm.Section("Prefs.Section.SelectionHotkey")
         PrefsForm.Field("General.SelectionHotkey", "Prefs.SelectionHotkey", "K", "hotkey")
         PrefsForm.Section("Prefs.Section.ContentTypes")                     ; its description: how to use it, in three steps
         commands := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
@@ -632,9 +633,9 @@ class PrefsPages {
         browse := window.Add("Button", "x+4 yp-1 w30 h" (PrefsForm.ButtonH - 2) " Hidden", "...")
         PrefsForm._current.Controls.Push(sample, browse)
         PrefsForm.Below(4, sample, browse)
-        PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.InputX())          ; how to use the test box
+        PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.LabelX())          ; how to use the test box: below the label, as other descriptions on a page in sections
         PrefsForm._y -= 6
-        result := window.Add("Text", "x" PrefsForm.InputX() " y" PrefsForm._y " w" PrefsForm.InputW() " r2 Hidden")
+        result := window.Add("Text", "x" PrefsForm.LabelX() " y" PrefsForm._y " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) " r2 Hidden")
         PrefsForm._current.Controls.Push(result)
         PrefsForm.Below(4, result)
         update(*) {

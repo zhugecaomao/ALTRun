@@ -686,6 +686,7 @@ class I18n {
         s["Prefs.NotRunning"]          := "Everything is not running - using the built-in index"
         s["Prefs.Page.Commands"]       := "Custom Commands"
         s["Prefs.Page.Selection"]       := "Content Types"
+        s["Prefs.Section.SelectionHotkey"] := "Hotkey"
         s["Prefs.Section.ContentTypes"] := "Content types"
         s["Prefs.Section.ContentTypes.Desc"] := '1. Add a content type: Text matches the selected text with a regular expression, File matches selected files by extension.`n2. In a custom command, choose the types it is for ("Content types"); {query} becomes the selected text or path.`n3. Select something in any program and press the hotkey: the commands for its types come first. <a href="{1}">More</a>'
         s["Prefs.Col.Kind"]             := "Kind"
