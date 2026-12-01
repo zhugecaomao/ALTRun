@@ -36,6 +36,7 @@ class PreferencesWindow {
     ; the page list has a gap with a line above each of them
     static GroupStarts := ["Prefs.Page.Applications", "Prefs.Page.Commands", "Prefs.Page.QuickSwitch", "Prefs.Page.Sync", "Prefs.Page.Usage"]
     static _page := 0
+    static _building := false                                               ; a page is being built (see SelectPage)
     static _dirty := false, _ready := false, ApplyButton := ""
     static MinWindowWidth := 450                                            ; the search window: room for the status bar's four parts
     static _positionReset := false
@@ -55,7 +56,7 @@ class PreferencesWindow {
         HotkeyBox.Sides := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.HotkeySides") ? true : false
         PreferencesWindow.Binds := [], PrefsForm.Wider := Map(), PrefsForm.Links := Map(), PreferencesWindow._lists := Map(), PreferencesWindow._helpButton := ""
         PrefsForm.ForgetMoveKeys()
-        PreferencesWindow._dirty := false, PreferencesWindow._ready := false, PreferencesWindow._positionReset := false, PreferencesWindow._page := 0
+        PreferencesWindow._dirty := false, PreferencesWindow._ready := false, PreferencesWindow._positionReset := false, PreferencesWindow._page := 0, PreferencesWindow._building := false
         ; Pages are built when needed (_BuildPage): opening builds only the page shown, the others when first clicked. Opening used to build all 19 pages,
         ; over 300 ms each time (a second or two on old PCs), and most pages are never looked at
         PreferencesWindow.Pages := []
@@ -285,12 +286,23 @@ class PreferencesWindow {
     ; Switching pages only hides the old page's controls, shows the new one's and repaints just the page area on the right:
     ; the page list and bottom buttons aren't repainted, so switching doesn't flicker (no WM_SETREDRAW on the whole window: a top-level window that stops redrawing leaves its child controls unpainted)
     ; Switching fast (holding ↓, quick clicks) starts a switch while another is still building or showing its page. The newest switch wins (_page),
-    ; and showing is Critical and checks every control: a switch interrupted halfway used to leave part of a page on screen under the next one
+    ; and showing is Critical and checks every control: a switch interrupted halfway used to leave part of a page on screen under the next one.
+    ; A switch that arrives while a page is being built only notes the page: Critical (_BuildPage) didn't keep every switch out on Windows
+    ; (holding ↓, Scripts found and Snippets' boxes ended up on the Usage page; which message got through is not known), and building the next
+    ; page there put the rest of the first page into it (PrefsForm keeps the page being built in static fields). The build that is running
+    ; builds and shows the newest page when it is done
     static SelectPage(pageIndex) {
         PreferencesWindow._page := pageIndex
-        PreferencesWindow._BuildPage(pageIndex)
-        if !IsObject(PreferencesWindow.Gui)
+        if PreferencesWindow._building
             return
+        Loop {
+            building := PreferencesWindow._page
+            PreferencesWindow._BuildPage(building)
+            if !IsObject(PreferencesWindow.Gui)
+                return
+            if PreferencesWindow.Pages[PreferencesWindow._page].Built       ; no newer switch while building, or one to a page already built
+                break
+        }
         wasCritical := A_IsCritical
         Critical
         pageIndex := PreferencesWindow._page                                ; a newer switch that ran while this page was being built
@@ -547,7 +559,7 @@ class PreferencesWindow {
     ; started the next page there, so the rest of the first page went into the second page's control list. The other threads (switches, Esc / close button) run after it.
     ; A builder can still close the window (or Sleep(-1) below lets a close through): then Gui is "", add no more controls and return false
     static _BuildPage(index) {
-        wasCritical := A_IsCritical
+        wasCritical := A_IsCritical, wasBuilding := PreferencesWindow._building
         Critical
         try {
             if !IsObject(PreferencesWindow.Gui)
@@ -557,6 +569,7 @@ class PreferencesWindow {
                 return false
             wasReady := PreferencesWindow._ready
             PreferencesWindow._ready := false                               ; values the program fills in don't count as changes (as right after opening)
+            PreferencesWindow._building := true
             Loop 2 {
                 PrefsForm.Wider := Map(), binds := PreferencesWindow.Binds.Length
                 try PrefsPages.%page.Builder%()
@@ -575,6 +588,7 @@ class PreferencesWindow {
                     PreferencesWindow.Binds.RemoveAt(binds + 1, PreferencesWindow.Binds.Length - binds)
             }
         } finally {
+            PreferencesWindow._building := wasBuilding
             Critical(wasCritical)
         }
         if !IsObject(PreferencesWindow.Gui)

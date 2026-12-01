@@ -1850,6 +1850,49 @@ class PreferencesTests {
         }
     }
 
+    ; A switch handled in the middle of a build (on Windows the page list's LVN_ITEMCHANGED came through although the build was Critical):
+    ; it only notes the page, the build finishes on its own page, and then the newest page is built and shown. Building the next page
+    ; there used to put the rest of the first page into it (Scripts found and Snippets' boxes on the Usage page)
+    static PreferencesSwitchDuringBuild() {
+        eq := (n, a, e) => TestRunner.Equal("PreferencesSwitchDuringBuild." n, a, e)
+        PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
+        scripts := PreferencesWindow._PageIndex("Prefs.Page.Scripts"), usagePage := PreferencesWindow._PageIndex("Prefs.Page.Usage")
+        page := PreferencesWindow.Pages[scripts], builder := page.Builder
+        midBuild(*) {                                                       ; two sections, a switch to Usage between them
+            PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true)
+            PrefsForm.Section("Prefs.Section.Scripts")
+            PreferencesWindow.SelectPage(usagePage)
+            PrefsForm.Section("Prefs.Section.ScriptList")
+        }
+        PrefsPages.DefineProp("_TestMidBuild", {Call: midBuild})
+        try {
+            page.Builder := "_TestMidBuild"
+            PreferencesWindow.SelectPage(scripts)
+            texts := ""
+            for ctrl in page.Controls
+                if (ctrl.Type = "Text" && ctrl.Text != "")
+                    texts .= ctrl.Text "|"
+            eq("both sections on the page being built", texts, I18n.T("Prefs.Section.Scripts") "|" I18n.T("Prefs.Section.ScriptList") "|")
+            eq("the newest page shown", PreferencesWindow._page, usagePage)
+            eq("and built", PreferencesWindow.Pages[usagePage].Built, true)
+            stray := 0
+            for ctrl in PreferencesWindow.Pages[usagePage].Controls
+                stray += (ctrl.Text = I18n.T("Prefs.Section.ScriptList"))
+            eq("nothing of the first page on it", stray, 0)
+            others := 0
+            for index, each in PreferencesWindow.Pages
+                if (index != usagePage)
+                    for ctrl in each.Controls
+                        others += ctrl.Visible
+            eq("no other page's controls visible", others, 0)
+            eq("not building any more", PreferencesWindow._building, false)
+        } finally {
+            page.Builder := builder
+            PrefsPages.DeleteProp("_TestMidBuild")
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Switching pages fast (holding ↓, quick clicks): a switch starts while another is still building or showing its page. Three timers select
     ; rows so they interrupt each other as the user's clicks do; part of an interrupted page used to stay on screen under the next one,
     ; and a switch that interrupted a build started the next page in the middle of it: the rest of the first page went into the second page's controls
