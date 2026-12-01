@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.20]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 对话框面板: 改成完整的分节排版 (和 Quick Switch 页一样, 左列不再放 "状态" 标签, 勾选框和左列文字靠左对齐)
+
 ## [2026.11.30.19]
 
 测试版。
@@ -1962,7 +1971,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...HEAD
+[2026.11.30.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...2026.11.30.20
 [2026.11.30.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.18...2026.11.30.19
 [2026.11.30.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...2026.11.30.18
 [2026.11.30.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...2026.11.30.17

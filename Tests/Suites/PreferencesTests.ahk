@@ -1298,6 +1298,29 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Dialog Panel in sections: no group labels in the left column; check boxes and the left-column labels at one left edge,
+    ; the boxes after the labels in one column
+    static DialogPanelPage() {
+        eq := (n, a, e) => TestRunner.Equal("DialogPanelPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.QSPanel", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            eq("no group labels", IsObject(find(controls, "Text", "Prefs.Group.Status")), false)
+            show := find(controls, "CheckBox", "Prefs.QSPanel"), flat := find(controls, "CheckBox", "Prefs.QSFavoritesFlat")
+            search := find(controls, "Text", "Prefs.QSPanelSearch"), recent := find(controls, "Text", "Prefs.QSRecent")
+            found := IsObject(show) " " IsObject(flat) " " IsObject(search) " " IsObject(recent)
+            eq("controls found", found, "1 1 1 1")
+            if (found != "1 1 1 1")
+                return
+            show.GetPos(&showX), flat.GetPos(&flatX), search.GetPos(&searchX), recent.GetPos(&recentX)
+            eq("left edges", flatX " " searchX " " recentX, showX " " showX " " showX)
+            eq("labels left-aligned", ControlGetStyle(search) & 0x2, 0)        ; SS_RIGHT
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
