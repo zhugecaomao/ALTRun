@@ -1619,7 +1619,7 @@ class ExtensionTests {
             dialog := WinWait("ALTRun pick probe ahk_class #32770 ahk_pid " dialogPid, , 10)
             hadAddressBar := QuickSwitch._hasAddressBar
             GroupAdd("ALTRunAddressBarDialogs", "ALTRun pick probe ahk_class #32770"), QuickSwitch._hasAddressBar := true
-            jumpMethod := "", open := "no dialog", shown := "", typed := "", last := "", jumpOrder := "", firstTyped := ""
+            jumpMethod := "", open := "no dialog", shown := "", typed := "", last := "", jumpOrder := "", firstTyped := "", filled := "", fileBoxIsBar := ""
             first := target "\One", second := target "\Two"
             DirCreate(first), DirCreate(second)
             try {
@@ -1632,7 +1632,8 @@ class ExtensionTests {
                         try activeBefore := "not active (in front: " WinGetClass("A") " of " WinGetProcessName("A") ")"
                     }
                     jumped := FileDialogs.SetDialogPath(target "\", dialog)
-                    typed := FileDialogs.LastTyped
+                    typed := FileDialogs.LastTyped, filled := FileDialogs.LastFilled
+                    try fileBoxIsBar := FileDialogs.IsAddressBar(ControlGetHwnd("Edit1", "ahk_id " dialog))
                     Sleep(800)
                     ; for the CI investigation (twice on Windows CI, 2026-11-30 and 12-01, the dialog still showed C:\Windows here; the later
                     ; jumps went): which box Alt+D left the focus in and got the folder, where the focus is now, and every edit box's text
@@ -1672,6 +1673,8 @@ class ExtensionTests {
             eq("address bar jump: the dialog stays open", open, "open")
             eq("address bar jump: the dialog shows the folder", shown, target)
             eq("address bar jump: the folder is put in, not typed", typed, false)
+            eq("address bar jump: into the address bar (waits for Alt+D)", RegExReplace(filled, "^Edit\d+"), " in ComboBox < ComboBoxEx32")
+            eq("address bar jump: the file name box isn't the address bar", fileBoxIsBar, false)
             eq("address bar jump: a second jump waits for the first", Trim(jumpOrder), "first-done second")
             eq("address bar jump: the first one isn't typed either", firstTyped, false)
             eq("address bar jump: the dialog ends in the second folder", last, second)

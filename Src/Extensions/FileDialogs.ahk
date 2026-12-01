@@ -293,8 +293,11 @@ class FileDialogs {
         }
         if (method = "address") {                                           ; a system dialog without the box: its address bar
             SendInput("!d")
-            Sleep(60)
-            if FileDialogs._FillFocusedBox(folder, dialog) {                ; the whole folder at once, nothing typed
+            if !(box := FileDialogs._WaitForAddressBar(dialog)) {           ; not there: the folder must not go into the file name box,
+                Logger.Debug("QuickSwitch: no jump, Alt+D didn't put the focus into the address bar (" FileDialogs.LastFilled ")")
+                return false                                                ; which some of these dialogs take as the item chosen (#600)
+            }
+            if FileDialogs._FillBox(folder, box) {                          ; the whole folder at once, nothing typed
                 SendInput("{Enter}")
                 return FileDialogs._WaitForFolder(folder, dialog)
             }
@@ -323,14 +326,39 @@ class FileDialogs {
         Logger.Debug("QuickSwitch: the dialog didn't show [" folder "] within " FileDialogs.WaitForFolderMs " ms after Enter in the address bar")
     }
 
-    ; Puts the folder into the dialog's focused edit box (the address bar after Alt+D) with WM_SETTEXT; false if the focus isn't on an
-    ; edit box or it doesn't hold exactly the folder afterwards (then the folder is typed)
-    static _FillFocusedBox(folder, dialog) {
-        try {
-            box := ControlGetFocus("ahk_id " dialog)
+    ; After Alt+D: the address bar's edit box once the focus is in it (at most AddressBarWaitMs), else 0. A fixed 60 ms wasn't always
+    ; enough on Windows CI: the focus was still in the file name box (Edit1), the folder went there, and the dialog stayed where it was.
+    ; LastFilled: the box found, or where the focus was when it gave up
+    static AddressBarWaitMs := 1000
+
+    static _WaitForAddressBar(dialog) {
+        started := A_TickCount
+        loop {
+            box := 0
+            try box := ControlGetFocus("ahk_id " dialog)
             FileDialogs.LastFilled := FileDialogs.ControlInfo(box)
-            if !(box && WinGetClass("ahk_id " box) = "Edit")
-                return false
+            if (box && FileDialogs.IsAddressBar(box))
+                return box
+            if (A_TickCount - started >= FileDialogs.AddressBarWaitMs || !WinExist("ahk_id " dialog))
+                return 0
+            Sleep(20)
+        }
+    }
+
+    ; The edit box of an Explorer-style address bar: an Edit in a ComboBox in a ComboBoxEx32 (not the file name box, whose ComboBox
+    ; sits in the dialog itself)
+    static IsAddressBar(hwnd) {
+        try {
+            parent := DllCall("GetParent", "Ptr", hwnd, "Ptr"), grand := parent ? DllCall("GetParent", "Ptr", parent, "Ptr") : 0
+            return QuickSwitch.ClassOf(hwnd) = "Edit" && parent && QuickSwitch.ClassOf(parent) = "ComboBox"
+                && grand && QuickSwitch.ClassOf(grand) = "ComboBoxEx32"
+        }
+        return false
+    }
+
+    ; Puts the folder into the box with WM_SETTEXT; false if it doesn't hold exactly the folder afterwards (then the folder is typed)
+    static _FillBox(folder, box) {
+        try {
             ControlSetText(folder, box)
             return ControlGetText(box) = folder
         }
