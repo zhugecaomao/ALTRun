@@ -621,6 +621,16 @@ class Win {
         return tip
     }
 
+    ; Changes the text of a tooltip made by AddTooltip; empty: it doesn't show
+    static SetTooltipText(tip, ctrlHwnd, text) {
+        static TTF_IDISHWND := 0x1, TTF_SUBCLASS := 0x10, TTM_UPDATETIPTEXTW := 0x439
+        info := Buffer(24 + 6 * A_PtrSize, 0)                               ; TOOLINFOW, the same tool as in AddTooltip
+        NumPut("UInt", info.Size, "UInt", TTF_IDISHWND | TTF_SUBCLASS, info)
+        NumPut("Ptr", DllCall("GetAncestor", "Ptr", ctrlHwnd, "UInt", 2, "Ptr"), "Ptr", ctrlHwnd, info, 8)
+        NumPut("Ptr", StrPtr(text), info, 24 + 3 * A_PtrSize)
+        DllCall("SendMessageW", "Ptr", tip, "UInt", TTM_UPDATETIPTEXTW, "Ptr", 0, "Ptr", info)
+    }
+
     static SetCueBanner(hwnd, text) {
         static EM_SETCUEBANNER := 0x1501
         try DllCall("User32\SendMessageW", "Ptr", hwnd, "UInt", EM_SETCUEBANNER, "Ptr", 1, "WStr", text)

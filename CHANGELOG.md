@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.44]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置 → 脚本: 列表下面选中脚本的说明不再截在第 3 行; 说明长时往下长 (下面的注释跟着下移), 最多到底部按钮上方, 还放不下时鼠标停在上面显示全文
+
 ## [2026.11.30.43]
 
 测试版。
@@ -2179,7 +2188,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.43...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.44...HEAD
+[2026.11.30.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.43...2026.11.30.44
 [2026.11.30.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.42...2026.11.30.43
 [2026.11.30.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...2026.11.30.42
 [2026.11.30.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...2026.11.30.41
