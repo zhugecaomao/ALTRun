@@ -1480,6 +1480,27 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Usage in sections: Clear Usage Statistics below the table, at its left edge
+    static UsagePage() {
+        eq := (n, a, e) => TestRunner.Equal("UsagePage." n, a, e)
+        PreferencesWindow.Show("Prefs.Page.Usage", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            list := "", clear := PreferencesTests._Find(controls, "Button", I18n.T("Usage.Clear"))
+            for ctrl in controls
+                if (ctrl.Type = "ListView")
+                    list := ctrl
+            eq("controls found", IsObject(list) " " IsObject(clear), "1 1")
+            if !(IsObject(list) && IsObject(clear))
+                return
+            list.GetPos(&lx, &ly, , &lh), clear.GetPos(&cx, &cy)
+            eq("button at the table's left edge", cx, lx)
+            eq("button below the table", cy >= ly + lh, true)
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
