@@ -28,8 +28,9 @@ class PreferencesTests {
         eq("text csv stays text", TextTools.SplitList("10")[1] is String ? 1 : 0, 1)
     }
 
-    ; A description whose text changes on a built page (Keyboard: "also in administrator windows" says why it is grayed out):
-    ; its height follows the text, like one added with that text, and only the rows below it move
+    ; A description whose text changes on a built page (Keyboard: "also in administrator windows" says why it is grayed out;
+    ; Scripts: the selected script): its height follows the text, like one added with that text, and only the rows below it move;
+    ; never shorter than minH, and the rows below stay above maxBottom (the text is cut off, SetDesc says so)
     static SetDesc() {
         eq := (n, a, e) => TestRunner.Equal("SetDesc." n, a, e)
         g := Gui()
@@ -53,6 +54,16 @@ class PreferencesTests {
             desc.GetPos(, , , &h), below.GetPos(, &belowY)
             eq("longer text again", h, longH)
             eq("rows below move back", belowY, 10 + longH + 10)
+            below.GetPos(, , , &belowH)
+            eq("fits", PrefsForm.SetDesc(page, desc, "Short", longH) ? 1 : 0, 1)
+            desc.GetPos(, , , &h), below.GetPos(, &belowY)
+            eq("minimum height kept", h "|" belowY, longH "|" (10 + longH + 10))
+            PrefsForm.SetDesc(page, desc, "Short")
+            limit := 10 + shortH + 10 + belowH + 5                      ; room for 5 more pixels only
+            eq("cut off", PrefsForm.SetDesc(page, desc, long, shortH, limit) ? 1 : 0, 0)
+            desc.GetPos(, , , &h), below.GetPos(, &belowY)
+            eq("grows as far as the limit", h "|" (belowY + belowH), (shortH + 5) "|" limit)
+            eq("text when cut off", desc.Text, long)
         } finally
             g.Destroy()
     }
@@ -175,14 +186,20 @@ class PreferencesTests {
         } finally
             I18n.Init(saved)
         ; refilling the list ("Open Scripts Folder") leaves no row selected: the details of the one selected before are cleared
-        savedControls := [PrefsPages._scriptList, PrefsPages._scriptDetail], window := Gui()
+        savedControls := [PrefsPages._scriptList, PrefsPages._scriptDetail, PrefsPages._scriptPage, PrefsPages._scriptDetailMinH, PrefsPages._scriptTip]
+        window := Gui()
         try {
             PrefsPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
-            PrefsPages._scriptDetail := window.AddText("w300 r3", "Live translation")
+            PrefsPages._scriptDetail := window.AddText("w300 r3 0x180", "Live translation")
+            PrefsPages._scriptDetail.GetPos(, , , &minH)
+            PrefsPages._scriptPage := {Controls: [PrefsPages._scriptList, PrefsPages._scriptDetail]}, PrefsPages._scriptDetailMinH := minH
+            PrefsPages._scriptTip := Win.AddTooltip(PrefsPages._scriptDetail.Hwnd, "")
             PrefsPages._FillScripts()
-            eq("cleared on refill", PrefsPages._scriptDetail.Value, "")
+            PrefsPages._scriptDetail.GetPos(, , , &h)
+            eq("cleared on refill", PrefsPages._scriptDetail.Value "|" h, "|" minH)
         } finally {
-            PrefsPages._scriptList := savedControls[1], PrefsPages._scriptDetail := savedControls[2]
+            PrefsPages._scriptList := savedControls[1], PrefsPages._scriptDetail := savedControls[2], PrefsPages._scriptPage := savedControls[3]
+            PrefsPages._scriptDetailMinH := savedControls[4], PrefsPages._scriptTip := savedControls[5]
             window.Destroy()
         }
     }

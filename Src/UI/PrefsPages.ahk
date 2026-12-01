@@ -1040,13 +1040,17 @@ class PrefsPages {
         PrefsPages._scriptList := listView, PrefsPages._scriptDetail := ""   ; created below: not the control of a window closed before
         PrefsPages._FillScripts()
         PrefsForm.Below(6, listView)
-        PrefsPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 cGray 0x80")   ; three lines: a long "Needs" wraps; SS_NOPREFIX: & shows as it is
+        PrefsPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 cGray 0x180")   ; at least three lines, taller for a longer text (_ShowScriptDetail);
+                                                                            ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: the tooltip of a text cut off gets the mouse
+        PrefsPages._scriptDetail.GetPos(, , , &minH)
+        PrefsPages._scriptPage := page, PrefsPages._scriptDetailMinH := minH
+        PrefsPages._scriptTip := Win.AddTooltip(PrefsPages._scriptDetail.Hwnd, "")   ; the whole text when it is cut off (empty: no tooltip)
         PrefsForm.Below(6, PrefsPages._scriptDetail)
         PrefsForm.Note("Prefs.ScriptsNote")
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    static _scriptList := "", _scriptDetail := ""
+    static _scriptList := "", _scriptDetail := "", _scriptPage := "", _scriptDetailMinH := 0, _scriptTip := 0
 
     ; Below the list: what the selected script is (the script library's @altrun.description, in Chinese for a Chinese UI), what it
     ; needs and where it connects, then its path; nothing selected: empty
@@ -1067,9 +1071,13 @@ class PrefsPages {
         return (description != "") ? description "`n" line : line
     }
 
+    ; The note below moves down for a long text, as far as the bottom buttons allow; a text still cut off is shown whole in a tooltip
     static _ShowScriptDetail(row) {
-        if IsObject(PrefsPages._scriptDetail)
-            PrefsPages._scriptDetail.Value := (row && row <= ScriptProvider.Scripts.Length) ? PrefsPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
+        if !IsObject(detail := PrefsPages._scriptDetail)
+            return
+        text := (row && row <= ScriptProvider.Scripts.Length) ? PrefsPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
+        fits := PrefsForm.SetDesc(PrefsPages._scriptPage, detail, text, PrefsPages._scriptDetailMinH, PrefsForm.ButtonY - 10)
+        Win.SetTooltipText(PrefsPages._scriptTip, detail.Hwnd, fits ? "" : text)
     }
 
     ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click), Run, Reveal in File Manager, Copy Path.
