@@ -1309,6 +1309,7 @@ class I18n {
         s["Sync.Preview.DeleteFolder"]      := "Delete folder"
         ; Extensions
         s["Prefs.QuickSwitch"]         := "File dialog quick switch"
+        s["Prefs.Toggle.QuickSwitch"]  := "Turn on file dialog quick switch"
         s["Prefs.QSHotkey"]             := "Hotkey"
         s["Prefs.QSHotkey.Desc"]        := "Jumps to the folder of the Total Commander, Directory Opus, Arke or File Explorer window you used last."
         s["Prefs.QSMenu"]              := "Hotkey"
@@ -1331,7 +1332,6 @@ class I18n {
         s["Prefs.QSAutoOpen"]          := "Also jump when a dialog opens, to the file manager used last"
         s["Prefs.Section.QSDialogs"]    := "Dialogs"
         s["Prefs.Section.QSAuto"]       := "When a dialog opens"
-        s["Prefs.Group.DialogWindows"]  := "Works in"
         s["Prefs.QSStandard"]           := "Standard Open / Save dialogs (ahk_class #32770)"
         s["Prefs.QSBrowse"]             := "Browse for Folder dialogs (folder tree only)"
         s["Prefs.QSExtract"]            := "WinRAR / 7-Zip extract windows (fills in the folder only)"
