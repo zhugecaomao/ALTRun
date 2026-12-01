@@ -1301,7 +1301,7 @@ class PrefsPages {
 
     ; "About" at the top (icon, name, version, home page, check for updates), the settings and data file locations and actions below
     static BuildAdvanced() {
-        PrefsForm.BeginPage("Prefs.Page.Advanced", 110)
+        PrefsForm.BeginPage("Prefs.Page.Advanced", 94, true)               ; in sections; 94 + the indent: the control column (the about text, the buttons) stays where it was
         textX := PrefsForm.InputX(), textW := PrefsForm.InputW(), top := PrefsForm._y + 6
         PrefsForm._y := top                                                 ; the icon in the left column; text and buttons aligned with the control column below
         if FileExist(App.IconFile)                                         ; without the icon file (e.g. only the exe was copied) use the icon in the exe
