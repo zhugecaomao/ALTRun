@@ -67,7 +67,9 @@ class FileIndexBench {
                 DirCreate(dir)
                 Loop 160 {
                     k := a * 10000 + b * 200 + A_Index
-                    name := Mod(k, 10) = 0 ? chinese[Mod(k, 8) + 1] chinese[Mod(k * 3, 8) + 1] " " k : words[Mod(k, 20) + 1] "_" words[Mod(k * 7, 20) + 1] " " k
+                    ; every tenth file a Chinese name: two neighboring words picked by k // 10, so all eight words come up (测试报告, 报告图纸...);
+                    ; picked by k itself, a multiple of 10 only ever gave the even ones and 报告 never (bg / baogao / ceshibg found nothing)
+                    name := Mod(k, 10) = 0 ? chinese[Mod(k // 10, 8) + 1] chinese[Mod(k // 10 + 1, 8) + 1] " " k : words[Mod(k, 20) + 1] "_" words[Mod(k * 7, 20) + 1] " " k
                     handle := DllCall("CreateFileW", "Str", dir "\" name exts[Mod(k, 8) + 1], "UInt", 0x40000000, "UInt", 0, "Ptr", 0, "UInt", 1, "UInt", 0x80, "Ptr", 0, "Ptr")   ; GENERIC_WRITE, CREATE_NEW
                     if (handle != -1)
                         DllCall("CloseHandle", "Ptr", handle), made++
