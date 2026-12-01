@@ -1353,6 +1353,58 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Scripts in sections: the check box at the top first (the same setting as on the Features page, the two in step),
+    ; the labels left-aligned at its left edge; with it off the rest of the page is grayed out
+    static ScriptsPage() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptsPage." n, a, e)
+        options := AppSettings.Feature("Scripts")
+        saved := options["Enabled"]
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
+        press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
+        state := () => (
+            controls := page("Prefs.Page.Scripts")
+            , toggle := find(controls, "CheckBox", "Prefs.Toggle.Scripts"), folder := find(controls, "Button", "Prefs.ScriptsFolder")
+            , keyword := find(controls, "Text", "Prefs.ScriptKeyword")
+            , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?")
+                . " | folder " (IsObject(folder) ? folder.Enabled : "?") " | keyword " (IsObject(keyword) ? keyword.Enabled : "?"))
+        try {
+            options["Enabled"] := 0
+            PreferencesWindow.Show("Prefs.Page.Scripts", -3000, -3000)
+            try {
+                eq("off", state(), "toggle 01 | folder 0 | keyword 0")
+                controls := page("Prefs.Page.Scripts")
+                toggle := find(controls, "CheckBox", "Prefs.Toggle.Scripts")
+                folderLabel := find(controls, "Text", "Prefs.Group.ScriptsFolder"), keyword := find(controls, "Text", "Prefs.ScriptKeyword")
+                found := IsObject(toggle) " " IsObject(folderLabel) " " IsObject(keyword)
+                eq("controls found", found, "1 1 1")
+                if (found = "1 1 1") {
+                    toggle.GetPos(&tx), folderLabel.GetPos(&fx), keyword.GetPos(&kx)
+                    eq("labels at the check box's left edge", fx " " kx, tx " " tx)
+                    eq("labels left-aligned", (ControlGetStyle(folderLabel) & 0x2) " " (ControlGetStyle(keyword) & 0x2), "0 0")   ; SS_RIGHT
+                }
+                PreferencesWindow.Show("Prefs.Page.Features")
+                check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Scripts")
+                if IsObject(check)
+                    press(check)
+                eq("on via Features", state(), "toggle 11 | folder 1 | keyword 1")
+                PreferencesWindow.Show("Prefs.Page.Scripts")
+                if IsObject(toggle)
+                    press(toggle)
+                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | folder 0 | keyword 0 | Features 0")
+                eq("saved value", PreferencesWindow.BoundValue("Features.Scripts.Enabled"), 0)
+            } finally {
+                PreferencesWindow.Close()
+            }
+            options["Enabled"] := 1
+            PreferencesWindow.Show("Prefs.Page.Scripts", -3000, -3000)
+            try eq("on", state(), "toggle 11 | folder 1 | keyword 1")
+            finally PreferencesWindow.Close()
+        } finally {
+            options["Enabled"] := saved
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

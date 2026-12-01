@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.22]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 脚本: 改成完整的分节排版 ("文件夹" "搜索关键字" 左对齐, 和剪贴板页一样); 页顶加 "启用脚本命令", 和 功能 页的 "脚本扩展" 是同一个设置、两边同步, 关掉时下面的设置变灰
+
 ## [2026.11.30.21]
 
 测试版。
@@ -1980,7 +1989,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...HEAD
+[2026.11.30.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...2026.11.30.22
 [2026.11.30.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...2026.11.30.21
 [2026.11.30.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...2026.11.30.20
 [2026.11.30.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.18...2026.11.30.19

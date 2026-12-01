@@ -216,9 +216,14 @@ class PrefsForm {
         return ctrl
     }
 
-    ; Left-column label + some text (or a link) on the right, e.g. "Version: 2026.09.26"
+    ; Left-column label + some text (or a link) on the right, e.g. "Version: 2026.09.26"; on a page in sections the label is
+    ; left-aligned like the other labels there
     static Info(labelKey, text, options := "", type := "Text") {
-        label := PrefsForm.GroupLabel(labelKey)
+        if PrefsForm.Sectioned {
+            label := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12), I18n.T(labelKey))
+            PrefsForm.FitLabel(label, I18n.T(labelKey))
+        } else
+            label := PrefsForm.GroupLabel(labelKey)
         ctrl := PrefsForm.Add(type, "x" PrefsForm.InputX() " w" PrefsForm.InputW() options, text)
         PrefsForm.Below(6, label, ctrl)
         return ctrl
@@ -233,7 +238,8 @@ class PrefsForm {
         return ctrl
     }
 
-    ; Grays out controls[from..] while the check box toggle is off, now and whenever it is clicked (a page's on / off check box at its top)
+    ; Grays out controls[from..] while the check box toggle is off, now and whenever it is clicked (a page's on / off check box at its top);
+    ; returns the function that does it, for a FeatureToggle's onChange (a click on the Features page changes the toggle too)
     static EnableWith(toggle, controls, from) {
         dependent := []
         Loop controls.Length - from + 1
@@ -241,6 +247,7 @@ class PrefsForm {
         apply := (*) => PrefsForm._EnableAll(dependent, toggle.Value)
         toggle.OnEvent("Click", apply)
         apply()
+        return apply
     }
 
     static _EnableAll(controls, on) {

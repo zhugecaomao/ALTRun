@@ -924,10 +924,14 @@ class PrefsPages {
         PrefsForm.Field(base "BarPrefix", "Prefs.BarPrefix", "S")
     }
 
-    ; Scripts extension: description, the Scripts folder, the scripts found (double-click edits in Notepad); the switch is on the Features page
+    ; Scripts extension in sections: the Scripts folder, the scripts found (double-click edits in Notepad). The check box at the top is
+    ; the one on the Features page too (FeatureToggle); with it off the rest is grayed out
     static BuildScripts() {
-        PrefsForm.BeginPage("Prefs.Page.Scripts", 110)
+        PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.Section.Scripts")
+        grayOut := ""
+        toggle := PrefsForm.FeatureToggle("Scripts", "Prefs.Toggle.Scripts", () => grayOut.Call())   ; also after a click on the Features page
+        after := page.Controls.Length
         folder := PrefsForm.Info("Prefs.Group.ScriptsFolder", ScriptProvider.Dir, " r1 cGray 0x8100")            ; like the data folder on the Advanced page: an ellipsis in the middle when too long
         Win.AddTooltip(folder.Hwnd, ScriptProvider.Dir)
         PrefsForm._y += 4
@@ -951,6 +955,7 @@ class PrefsPages {
         PrefsPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 cGray 0x80")   ; three lines: a long "Needs" wraps; SS_NOPREFIX: & shows as it is
         PrefsForm.Below(6, PrefsPages._scriptDetail)
         PrefsForm.Note("Prefs.ScriptsNote")
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
     static _scriptList := "", _scriptDetail := ""
