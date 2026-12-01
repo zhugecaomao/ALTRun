@@ -499,7 +499,6 @@
   "Prefs.Group.DataFolder": "Data 資料夾",
   "Prefs.Group.Diagnostics": "診斷",
   "Prefs.Group.NormalSearch": "一般搜尋",
-  "Prefs.Group.Options": "選項",
   "Prefs.Group.ScriptsFolder": "資料夾",
   "Prefs.ScriptKeyword": "搜尋關鍵字",
   "Prefs.ScriptKeyword.Desc": "輸入 \"script 備份\" 只搜腳本; 只輸入 \"script \" 列出全部腳本",

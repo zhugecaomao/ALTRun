@@ -498,7 +498,6 @@
   "Prefs.Group.DataFolder": "数据文件夹",
   "Prefs.Group.Diagnostics": "诊断",
   "Prefs.Group.NormalSearch": "普通搜索",
-  "Prefs.Group.Options": "选项",
   "Prefs.Group.ScriptsFolder": "文件夹",
   "Prefs.ScriptKeyword": "搜索关键字",
   "Prefs.ScriptKeyword.Desc": "输入 \"script 备份\" 只搜脚本; 只输入 \"script \" 列出全部脚本",

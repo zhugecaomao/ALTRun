@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.37]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 应用: 改成分节页面, 标签和勾选框都从同一条左边开始, 去掉左列的 "选项" 组标签
+
 ## [2026.11.30.36]
 
 测试版。
@@ -2116,7 +2125,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...HEAD
+[2026.11.30.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...2026.11.30.37
 [2026.11.30.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...2026.11.30.36
 [2026.11.30.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...2026.11.30.35
 [2026.11.30.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...2026.11.30.34

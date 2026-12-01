@@ -546,7 +546,7 @@ class PrefsPages {
     }
 
     static BuildApplications() {
-        PrefsForm.BeginPage("Prefs.Page.Applications", 130)
+        PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.AppIndex")
         PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
         PrefsForm.Csv("Features.Applications.FileTypes", "Prefs.AppFileTypes", "L")
@@ -554,7 +554,7 @@ class PrefsPages {
         PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsPages._RebuildApps(button))                   ; no refresh interval: the folders are watched and updated on changes
         PrefsForm.Section("Prefs.Section.AppResults")
         PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsPages.NameSummary(lines)})
-        PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps", , , "Prefs.Group.Options")
+        PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps")
         PrefsForm.Check("Features.Applications.MatchPinyin", "Prefs.MatchPinyin")
     }
 
