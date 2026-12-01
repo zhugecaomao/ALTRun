@@ -1459,6 +1459,27 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Search Sources in sections: the check box and the left-column labels at one left edge, labels left-aligned
+    static SearchSourcesPage() {
+        eq := (n, a, e) => TestRunner.Equal("SearchSourcesPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.FileIndex", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            use := find(controls, "CheckBox", "Prefs.UseEverything"), filter := find(controls, "Text", "Prefs.EverythingFilter")
+            folders := find(controls, "Text", "Prefs.ScopeFolders")
+            found := IsObject(use) " " IsObject(filter) " " IsObject(folders)
+            eq("controls found", found, "1 1 1")
+            if (found != "1 1 1")
+                return
+            use.GetPos(&ux), filter.GetPos(&fx), folders.GetPos(&sx)
+            eq("left edges", fx " " sx, ux " " ux)
+            eq("labels left-aligned", (ControlGetStyle(filter) & 0x2) " " (ControlGetStyle(folders) & 0x2), "0 0")   ; SS_RIGHT
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

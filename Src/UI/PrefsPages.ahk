@@ -531,7 +531,7 @@ class PrefsPages {
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
     static BuildFileIndex() {
-        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130)
+        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true)
         PrefsForm.Section("Prefs.Section.Everything")
         pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
         PrefsForm.LinkDesc(I18n.T("Prefs.EverythingPinyin", pinyinHelp), PrefsForm.ContentX)                    ; the section's description: how to make Everything support pinyin (to compare with the pinyin note in the built-in index section)
