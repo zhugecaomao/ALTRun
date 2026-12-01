@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.25]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 搜索来源: 改成完整的分节排版, "Everything 运行时用它搜索" 和左列文字左对齐 (和其他页一样)
+
 ## [2026.11.30.24]
 
 测试版。
@@ -2007,7 +2016,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.24...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.25...HEAD
+[2026.11.30.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.24...2026.11.30.25
 [2026.11.30.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...2026.11.30.24
 [2026.11.30.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...2026.11.30.23
 [2026.11.30.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...2026.11.30.22
