@@ -1200,6 +1200,18 @@ class PreferencesTests {
                         maxBox.GetPos(&mx, , &mw), storage.GetPos(&sx, , &sw)
                         eq("right-hand box width", mw, Win.Scale(PrefsForm.WidthS + 10))
                         eq("Save in ends with Max length", sx + sw, mx + mw)
+                        ; dependent rows (Decisions 12-01): Save in and Also record images at Keep history's text, Keep images one more step;
+                        ; Crop thumbnails back at the left edge (it also shows images already recorded)
+                        lefts := ""
+                        for spec in [["CheckBox", "Prefs.ClipPersist"], ["Text", "Prefs.ClipStorage"], ["CheckBox", "Prefs.ClipImages"]
+                                   , ["Text", "Prefs.ClipMaxImages"], ["CheckBox", "Prefs.ClipFillThumbs"]] {
+                            ctrl := find(controls, spec[1], spec[2]), x := "none"
+                            if IsObject(ctrl)
+                                ctrl.GetPos(&x)
+                            lefts .= (lefts = "" ? "" : " ") x
+                        }
+                        p0 := StrSplit(lefts, " ")[1], step := Win.Scale(PrefsForm.CheckIndent)
+                        eq("dependent rows indented", lefts, p0 " " (p0 + step) " " (p0 + step) " " (p0 + 2 * step) " " p0)
                     }
                 } finally {
                     PreferencesWindow.Close()
