@@ -35,6 +35,8 @@ For example `300*2` (600) shows `Beam width 600 mm: 3 main bars @ 260 c/c` and `
 | Bar sizes (mm) | `BarSizes` | `[13, 16, 20, 25, 32]` | Diameters (mm) listed in the rebar area line |
 | Bar prefix | `BarPrefix` | `H` | Bar designation, for example `T`, `Y`, `Φ` |
 
+**Turn on the calculator** at the top of Preferences → Calculator (on by default) is the same setting as "Calculator" on the Features page; the two stay in step. While it is off, the search window doesn't calculate or convert anything, and the rest of the page is grayed out except **Clear...** (the saved history can still be cleared).
+
 ![Preferences → Calculator](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
 
 ## Calculation history

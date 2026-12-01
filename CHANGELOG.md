@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.24]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 计算器: 改成完整的分节排版 (勾选框和左列文字左对齐); 页顶加 "启用计算器", 和 功能 页的 "计算器" 是同一个设置、两边同步, 关掉时下面的设置变灰, 只有 "清空..." 还能点 (已保存的历史照样能清空)
+
 ## [2026.11.30.23]
 
 测试版。
@@ -1998,7 +2007,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.24...HEAD
+[2026.11.30.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...2026.11.30.24
 [2026.11.30.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...2026.11.30.23
 [2026.11.30.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...2026.11.30.22
 [2026.11.30.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...2026.11.30.21

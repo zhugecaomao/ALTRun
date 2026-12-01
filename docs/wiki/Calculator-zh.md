@@ -35,6 +35,8 @@
 | 钢筋直径 | `BarSizes` | `[13, 16, 20, 25, 32]` | 配筋面积那一行列出的直径 (mm) |
 | 钢筋代号 | `BarPrefix` | `H` | 钢筋代号, 例如 `T`、`Y`、`Φ` |
 
+偏好设置 → 计算器 页顶的 **启用计算器** (默认开) 和 功能 页的 "计算器" 是同一个设置, 两边同步。关掉时搜索窗口不再计算和换算, 页面其余设置变灰, 只有 **清空...** 还能点 (已保存的历史照样可以清空)。
+
 ![偏好设置 → 计算器](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
 
 ## 计算历史

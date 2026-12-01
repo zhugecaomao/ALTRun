@@ -1405,6 +1405,60 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Calculator in sections: the check box at the top first (the same setting as on the Features page, the two in step),
+    ; check boxes and labels at its left edge; with it off the rest is grayed out except Clear..., and turning it on again leaves
+    ; "Rows shown" grayed out while "Remember calculations" is off
+    static CalculatorPage() {
+        eq := (n, a, e) => TestRunner.Equal("CalculatorPage." n, a, e)
+        options := AppSettings.Feature("Calculator")
+        saved := [options["Enabled"], options["History"]]
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
+        press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
+        state := () => (
+            controls := page("Prefs.Page.Calculator")
+            , toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), currency := find(controls, "CheckBox", "Prefs.Currency")
+            , clear := find(controls, "Button", "Prefs.ClearRecent"), count := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.CalcHistoryCount"))   ; its number box
+            , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | currency " (IsObject(currency) ? currency.Enabled : "?")
+                . " | clear " (IsObject(clear) ? clear.Enabled : "?") " | rows " (IsObject(count) ? count.Enabled : "?"))
+        try {
+            options["Enabled"] := 0, options["History"] := 0
+            PreferencesWindow.Show("Prefs.Page.Calculator", -3000, -3000)
+            try {
+                eq("off", state(), "toggle 01 | currency 0 | clear 1 | rows 0")
+                controls := page("Prefs.Page.Calculator")
+                toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), remember := find(controls, "CheckBox", "Prefs.CalcHistory")
+                cover := find(controls, "Text", "Prefs.RebarCover")
+                found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover)
+                eq("controls found", found, "1 1 1")
+                if (found = "1 1 1") {
+                    toggle.GetPos(&tx), remember.GetPos(&rx), cover.GetPos(&cx)
+                    eq("check boxes and labels at the toggle's left edge", rx " " cx, tx " " tx)
+                    eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
+                }
+                PreferencesWindow.Show("Prefs.Page.Features")
+                check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Calculator")
+                if IsObject(check)
+                    press(check)
+                eq("on via Features: rows still follow Remember", state(), "toggle 11 | currency 1 | clear 1 | rows 0")
+                PreferencesWindow.Show("Prefs.Page.Calculator")
+                if IsObject(remember)
+                    press(remember)
+                eq("remember checked", state(), "toggle 11 | currency 1 | clear 1 | rows 1")
+                if IsObject(toggle)
+                    press(toggle)
+                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | currency 0 | clear 1 | rows 0 | Features 0")
+                if IsObject(toggle)
+                    press(toggle)
+                eq("on again", state(), "toggle 11 | currency 1 | clear 1 | rows 1")
+            } finally {
+                PreferencesWindow.Close()
+            }
+        } finally {
+            options["Enabled"] := saved[1], options["History"] := saved[2]
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
@@ -1427,6 +1481,13 @@ class PreferencesTests {
     }
 
     ; The first control of a page with this type and text ("" if none)
+    static _Next(controls, ctrl) {                                         ; the control added right after ctrl (a label's input box)
+        for index, each in controls
+            if (IsObject(ctrl) && each = ctrl && index < controls.Length)
+                return controls[index + 1]
+        return ""
+    }
+
     static _Find(controls, type, text) {
         for ctrl in controls
             if (ctrl.Type = type && ctrl.Text = text)

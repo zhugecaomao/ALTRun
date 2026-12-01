@@ -897,15 +897,20 @@ class PrefsPages {
         PrefsForm.Csv("Features.WebSearch.Fallbacks", "Prefs.Fallbacks", "L")
     }
 
-    ; Calculator: currency conversion, structural calculation (beam main bars / steel area) and its parameters
+    ; Calculator in sections: currency conversion, the history, structural calculation (beam main bars / steel area) and its parameters.
+    ; The check box at the top is the one on the Features page too (FeatureToggle); with it off the rest is grayed out, except
+    ; Clear... (the history is still saved)
     static BuildCalculator() {
         base := "Features.Calculator."
-        PrefsForm.BeginPage("Prefs.Page.Calculator", 150)
+        PrefsForm.BeginPage("Prefs.Page.Calculator", 150, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.Section.Calculator")
+        grayOut := ""
+        toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
+        after := page.Controls.Length
         PrefsForm.Check(base "Currency", "Prefs.Currency")
         ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row
         PrefsForm.Section("Prefs.Section.CalcHistory")
-        x := PrefsForm.InputX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
+        x := PrefsForm.LabelX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
         remember := PrefsForm.Add("Checkbox", "x" x " w" (clearX - 8 - x), I18n.T("Prefs.CalcHistory"))
         remember.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, base "History") ? 1 : 0
         PrefsForm.Bind(base "History", () => remember.Value)
@@ -922,6 +927,7 @@ class PrefsPages {
         PrefsForm.Field(base "MaxBarSpacing", "Prefs.MaxBarSpacing", "S", "number")
         PrefsForm.Csv(base "BarSizes", "Prefs.BarSizes", "M", true)
         PrefsForm.Field(base "BarPrefix", "Prefs.BarPrefix", "S")
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [clear], update)
     }
 
     ; Scripts extension in sections: the Scripts folder, the scripts found (double-click edits in Notepad). The check box at the top is

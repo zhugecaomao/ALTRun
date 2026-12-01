@@ -240,12 +240,18 @@ class PrefsForm {
     }
 
     ; Grays out controls[from..] while the check box toggle is off, now and whenever it is clicked (a page's on / off check box at its top);
-    ; returns the function that does it, for a FeatureToggle's onChange (a click on the Features page changes the toggle too)
-    static EnableWith(toggle, controls, from) {
+    ; returns the function that does it, for a FeatureToggle's onChange (a click on the Features page changes the toggle too).
+    ; keep: controls that stay enabled (e.g. clearing what is saved); refresh: run after turning on, for controls that also depend
+    ; on another check box on the page
+    static EnableWith(toggle, controls, from, keep := [], refresh := "") {
+        kept := Map()
+        for ctrl in keep
+            kept[ctrl.Hwnd] := true
         dependent := []
         Loop controls.Length - from + 1
-            dependent.Push(controls[from + A_Index - 1])
-        apply := (*) => PrefsForm._EnableAll(dependent, toggle.Value)
+            if !kept.Has(controls[from + A_Index - 1].Hwnd)
+                dependent.Push(controls[from + A_Index - 1])
+        apply := (*) => (PrefsForm._EnableAll(dependent, toggle.Value), (toggle.Value && IsObject(refresh)) ? refresh() : 0)
         toggle.OnEvent("Click", apply)
         apply()
         return apply

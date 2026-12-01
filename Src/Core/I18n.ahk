@@ -970,7 +970,8 @@ class I18n {
         s["Prefs.BrowserFolders.NotFound"] := "no profile found"
         s["Prefs.TerminalShell"]        := "Shell"
         s["Prefs.Section.Calculator"]   := "Calculator"
-        s["Prefs.Section.Calculator.Desc"] := 'Type a calculation such as "12*(3+4)" or "=2^10", Enter copies the result. Also units ("10 km in mi"), number bases ("255 in hex") and dates ("today + 30 days").'
+        s["Prefs.Toggle.Calculator"]    := "Turn on the calculator"
+        s["Prefs.Toggle.Calculator.Desc"] := 'Type a calculation such as "12*(3+4)" or "=2^10", Enter copies the result. Also units ("10 km in mi"), number bases ("255 in hex") and dates ("today + 30 days").'
         s["Prefs.Section.Structural"]   := "Structural results"
         s["Prefs.RebarCover"]           := "Rebar cover (mm)"
         s["Prefs.RebarCover.Desc"]      := "Each side, from the beam edge."
