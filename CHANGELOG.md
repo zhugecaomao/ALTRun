@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.42]
+
+测试版。
+
+Test build.
+
+### 改进
+- 剪贴板历史保存更快: 每次复制后只重新转换有变化的条目, 保存大的 JSON 文件时先一次留够空间; 历史有 10000 条时每次保存从约 1 秒降到约 0.2 秒, 1000 条从约 65 毫秒降到约 15 毫秒 (保存时界面卡住的时间相应变短)
+
 ## [2026.11.30.41]
 
 测试版。
@@ -2161,7 +2170,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.42...HEAD
+[2026.11.30.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...2026.11.30.42
 [2026.11.30.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...2026.11.30.41
 [2026.11.30.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...2026.11.30.40
 [2026.11.30.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...2026.11.30.39

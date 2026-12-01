@@ -2773,6 +2773,65 @@ class ProviderTests {
         try DirDelete(root, true)
     }
 
+    ; Save reuses the JSON of entries that didn't change (_Line): what is written stays what the entries are after a pin, a move to the
+    ; top, a removal and a long entry getting its file; the file keeps the format JSON.Stringify writes
+    static ClipboardSaveCache() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardSaveCache." n, a, e)
+        root := A_Temp "\ALTRun-clip-cache-test"
+        try DirDelete(root, true)
+        DirCreate(root)
+        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries]
+        options := AppSettings.Feature("Clipboard"), savedPersist := options["Persist"]
+        ClipboardProvider.File := root "\ClipboardHistory.json", ClipboardProvider.Folder := root "\Clipboard"
+        options["Persist"] := 1
+        long := ""
+        Loop 400
+            long .= "long `"line`" " A_Index "`r`n"
+        files := ["C:\a b\one.txt", "D:\two.txt"]
+        written() => FileRead(ClipboardProvider.File, "UTF-8")
+        stored() {                                                           ; the history as read back: one line per entry
+            list := ""
+            for entry in ClipboardProvider._ParseHistory(written())
+                list .= ClipboardProvider.TypeOf(entry) " " SubStr(entry["Text"], 1, 9) " " entry["Time"] (ClipboardProvider.IsPinned(entry) ? " pinned" : "") "|"
+            return RTrim(list, "|")
+        }
+        try {
+            ClipboardProvider.Entries := [Map("Text", "plain \ `"quoted`"`ttab", "Time", "20261201010101", "App", "a.exe")
+                , Map("Type", "files", "Files", files, "Text", TextTools.Join(files), "Time", "20261201010102", "App", "explorer.exe")
+                , Map("Text", long, "Time", "20261201010103", "App", "b.exe")]
+            ClipboardProvider.Save()
+            eq("format as JSON.Stringify writes it", written() == JSON.Stringify(JSON.Parse(written())), true)
+            eq("long entry in its own file", ClipboardProvider.Entries[3].Has("File") && !InStr(written(), "long ") ? 1 : 0, 1)
+            eq("first save", stored(), "text plain \ `" 20261201010101|files C:\a b\on 20261201010102|text long `"lin 20261201010103")
+            ClipboardProvider.Entries[2]["Pinned"] := 1                          ; as SetPinned does (without its notice)
+            ClipboardProvider.Save()
+            eq("pinned", stored(), "text plain \ `" 20261201010101|files C:\a b\on 20261201010102 pinned|text long `"lin 20261201010103")
+            ClipboardProvider._MoveToTop(ClipboardProvider.Entries[1])
+            stamp := ClipboardProvider.Entries[1]["Time"]
+            ClipboardProvider.Entries[2].Delete("Pinned")                   ; changed in place, not through SetPinned
+            ClipboardProvider.Save()
+            eq("moved to the top, unpinned", stored(), "text plain \ `" " stamp "|files C:\a b\on 20261201010102|text long `"lin 20261201010103")
+            ClipboardProvider.Entries.RemoveAt(3)
+            ClipboardProvider.Add("new one", "c.exe")
+            ClipboardProvider.Save()
+            eq("removed and added", stored(), "text new one " ClipboardProvider.Entries[1]["Time"] "|text plain \ `" " stamp "|files C:\a b\on 20261201010102")
+            eq("format after changes", written() == JSON.Stringify(JSON.Parse(written())), true)
+            eq("only current entries cached", ClipboardProvider._lines.Count, 3)
+            n := 0
+            Loop Files, root "\Clipboard\*.txt"
+                n++
+            eq("file of the removed long entry deleted", n, 0)
+            ClipboardProvider.Entries := []
+            ClipboardProvider.Save()
+            eq("empty", written(), "{`r`n  `"Entries`": []`r`n}")
+            eq("empty: same as JSON.Stringify", written() == JSON.Stringify(Map("Entries", [])), true)
+        } finally {
+            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3]
+            options["Persist"] := savedPersist
+            try DirDelete(root, true)
+        }
+    }
+
     ; A background run's end (ScriptProvider.Finished, with made-up ChildProcess results): the notification of a silent script, the
     ; text an output script opens; and the real thing once (silent .ahk printing ANSI, with the variables of a background run)
     static _ScriptFinished(eq, silent, output, root) {

@@ -8,6 +8,7 @@
 ;   data := JSON.Parse(FileRead("x.json", "UTF-8"))
 ;   text := JSON.Stringify(data)
 ;   JSON.WriteFile("x.json", data)      writes a temporary file first and then replaces the file; UTF-8 without BOM
+;   JSON.Join(parts, sep)               joins already serialized parts (fast for large texts)
 ;===============================================================================
 
 #Include %A_LineFile%\..\SafeFile.ahk                                          ; JSON.WriteFile: included here so a script needs only JSON.ahk
@@ -36,7 +37,7 @@ class JSON {
             parts := []
             for key, val in obj
                 parts.Push(padIn '"' JSON.Escape(key) '": ' JSON.Stringify(val, indent + 1))
-            return "{`r`n" JSON._Join(parts, ",`r`n") "`r`n" pad "}"
+            return "{`r`n" JSON.Join(parts, ",`r`n") "`r`n" pad "}"
         }
 
         if (obj is Array) {
@@ -45,7 +46,7 @@ class JSON {
             parts := []
             for val in obj
                 parts.Push(padIn JSON.Stringify(val, indent + 1))
-            return "[`r`n" JSON._Join(parts, ",`r`n") "`r`n" pad "]"
+            return "[`r`n" JSON.Join(parts, ",`r`n") "`r`n" pad "]"
         }
 
         ; integers / floats as they are; everything else as a string
@@ -84,8 +85,14 @@ class JSON {
         return pad
     }
 
-    static _Join(parts, sep) {
+    ; parts joined with sep between them. The whole size is reserved first: a string appended to piece by piece is enlarged (and
+    ; copied) again and again, which grows faster than its size (10,000 pieces, 6.9 MB: 358 ms; reserved first: 7 ms, in Wine)
+    static Join(parts, sep) {
+        size := 0
+        for p in parts
+            size += StrLen(p) + StrLen(sep)
         out := ""
+        VarSetStrCapacity(&out, size)
         for i, p in parts
             out .= (i = 1 ? "" : sep) p
         return out
