@@ -1291,10 +1291,7 @@ class PreferencesTests {
                 controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
                 toggle := find(controls, "CheckBox", "Prefs.Toggle.QuickSwitch"), standard := find(controls, "CheckBox", "Prefs.QSStandard")
                 auto := find(controls, "CheckBox", "Prefs.QSAuto")
-                labels := ""
-                for key in ["Prefs.Group.Options"]
-                    labels .= IsObject(find(controls, "Text", key)) ? key " " : ""
-                eq("no group labels", labels, "")
+                eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Options")), false)
                 state := () => (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | " (IsObject(standard) ? standard.Enabled : "?") " | " (IsObject(auto) ? auto.Enabled : "?")
                 eq("off", state(), "01 | 0 | 0")
                 if IsObject(toggle)
@@ -1656,6 +1653,31 @@ class PreferencesTests {
                     ui.Checks[feature].Value := value
                 ui.Update.Call()
             }
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
+    ; Preferences → Applications in sections: the labels and the check boxes at one left edge, labels left-aligned, no Options group label
+    static ApplicationsPage() {
+        eq := (n, a, e) => TestRunner.Equal("ApplicationsPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.Applications", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            title := find(controls, "Text", "Prefs.Section.AppIndex")
+            lefts := ""
+            for spec in [["Text", "Prefs.AppFolders"], ["Text", "Prefs.AppDepth"], ["Text", "Prefs.AppHidden"], ["CheckBox", "Prefs.StoreApps"], ["CheckBox", "Prefs.MatchPinyin"]] {
+                ctrl := find(controls, spec[1], spec[2]), x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            title.GetPos(&tx)
+            edge := tx + PrefsForm.Indent
+            eq("one left edge", lefts, Format("{1} {1} {1} {1} {1}", edge))
+            eq("labels left-aligned", ControlGetStyle(find(controls, "Text", "Prefs.AppDepth")) & 0x2, 0)   ; SS_RIGHT
+            eq("no Options group label", IsObject(PreferencesTests._Find(controls, "Text", "Options")), false)
         } finally {
             PreferencesWindow.Close()
         }

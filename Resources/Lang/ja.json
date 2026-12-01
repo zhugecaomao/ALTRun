@@ -498,7 +498,6 @@
   "Prefs.Group.DataFolder": "データフォルダー",
   "Prefs.Group.Diagnostics": "トラブルシューティング",
   "Prefs.Group.NormalSearch": "通常検索",
-  "Prefs.Group.Options": "オプション",
   "Prefs.Group.ScriptsFolder": "フォルダー",
   "Prefs.ScriptKeyword": "検索キーワード",
   "Prefs.ScriptKeyword.Desc": "\"script バックアップ\" でスクリプトのみ検索します。\"script \" ですべて一覧表示します。",
