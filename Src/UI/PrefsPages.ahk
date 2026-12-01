@@ -1243,8 +1243,9 @@ class PrefsPages {
     ; Folder sync tasks: the list with its buttons (Duplicate, and Sync... for the task's window: previewing, running and stopping are
     ; there, this page only sets tasks up), then the options. The window uses the task as it is in the list, before Apply or OK
     static BuildSync() {
-        PrefsForm.BeginPage("Prefs.Page.Sync", 150)
-        list := PrefsForm.List("SyncTasks", 270
+        PrefsForm.BeginPage("Prefs.Page.Sync", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.Section("Prefs.Section.SyncTasks")
+        list := PrefsForm.List("SyncTasks", 230                             ; 40 px less: the section title, and Search keyword on its own row below
             , [["Prefs.Col.Name", "Name", 120], ["Sync.Col.Mode", "Mode", 80, (v) => RoboSync.ModeText(v)], ["Sync.Col.Source", "Source", 180]
              , ["Sync.Col.Destination", "Destination", 180]]
             , (owner, title, item, original) => SyncEditor.Edit(owner, I18n.T("Sync.Editor.Title"), item, original, PreferencesWindow.Working["SyncTasks"])
@@ -1254,15 +1255,25 @@ class PrefsPages {
         PrefsForm.Note("Sync.PageNote")
 
         PrefsForm.Section("Prefs.Section.SyncOptions")
-        PrefsForm.Check("Features.Sync.Enabled", "Sync.Prefs.Enabled")
+        inSearch := PrefsForm.Check("Features.Sync.Enabled", "Sync.Prefs.Enabled")
+        PrefsForm.Sub(1)                                                    ; the keyword only matters while the tasks are in the search results (Decisions 12-01)
+        keyword := PrefsForm.Field("Features.Sync.Keyword", "Sync.Prefs.Keyword", "S")
+        PrefsForm.Sub(0)
+        keywordLabel := page.Controls[page.Controls.Length - 1]             ; the label added just before the box
+        update := (*) => (keywordLabel.Enabled := keyword.Enabled := inSearch.Value = 1)
+        update()
+        inSearch.OnEvent("Click", update)
+        PrefsPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
         PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
-        PrefsForm.Pair(["Features.Sync.Keyword", "Sync.Prefs.Keyword", "S"], ["Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", "S", "number"])
+        PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", "S", "number")
         folder := PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 cGray 0x8100")
         Win.AddTooltip(folder.Hwnd, SyncJobs.LogDir)
         PrefsForm._y += 4
         PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
         PrefsForm.Desc("", PrefsForm.InputX(), I18n.T("Sync.Prefs.LogNote"))
     }
+
+    static _syncPage := ""
 
     ; Duplicate: a copy of the selected task in the edit dialog, named "<name> (2)"
     static _SyncDuplicate(list) {
