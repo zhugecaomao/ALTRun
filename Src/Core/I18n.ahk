@@ -987,7 +987,8 @@ class I18n {
         s["Prefs.ScriptsFolder.Desc"]   := "Ready-made scripts to download are in the script library."
         s["Prefs.ScriptLibrary"]        := "Browse Script Library"
         s["Prefs.Section.Scripts"]      := "Script commands"
-        s["Prefs.Section.Scripts.Desc"] := "Put .ahk, .ps1, .bat, .cmd or .py files in the Scripts folder and they become commands: search for the name or keyword and press Enter to run (like Raycast Script Commands). .ahk scripts run with ALTRun itself, .py needs Python. Changes take effect right away; turn the feature on or off in Features."
+        s["Prefs.Toggle.Scripts"]       := "Turn on script commands"
+        s["Prefs.Toggle.Scripts.Desc"]  := "Put .ahk, .ps1, .bat, .cmd or .py files in the Scripts folder and they become commands: search for the name or keyword and press Enter to run (like Raycast Script Commands). .ahk scripts run with ALTRun itself, .py needs Python. Changes take effect right away."
         s["Prefs.Group.ScriptsFolder"]  := "Folder"
         s["Prefs.ScriptKeyword"]        := "Search keyword"
         s["Prefs.ScriptKeyword.Desc"]   := '"script backup" searches only your scripts; "script " lists them all.'
