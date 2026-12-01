@@ -1622,6 +1622,40 @@ class PreferencesTests {
                     ctrl.GetPos(&kx), keywords .= kx " "
             eq("keywords in line with the right column", keywords, cx " " cx " " cx " ")
             eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
+            ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off
+            ui := PrefsPages._features
+            shell := "", others := ""
+            for index, ctrl in controls {
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.TerminalShell"))
+                    shell := controls[index + 1]
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.BrowserFolders"))
+                    others := controls[index + 1]
+            }
+            showBookmarks := "", showWindows := ""
+            for ctrl in controls
+                if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.ShowInNormal")) {
+                    if (showBookmarks = "")
+                        showBookmarks := ctrl
+                    else
+                        showWindows := ctrl
+                }
+            state := () => confirm.Enabled " " shell.Enabled " " showBookmarks.Enabled " " showWindows.Enabled " " others.Enabled
+            saved := Map()
+            for feature in ["System", "Terminal", "Bookmarks", "Windows", "BrowserHistory"]
+                saved[feature] := ui.Checks[feature].Value
+            try {
+                for row in [[[1, 1, 1, 1, 1], "1 1 1 1 1"], [[0, 1, 1, 1, 1], "0 1 1 1 1"], [[1, 0, 1, 1, 1], "1 0 1 1 1"]
+                          , [[1, 1, 0, 1, 1], "1 1 0 1 1"], [[1, 1, 0, 1, 0], "1 1 0 1 0"], [[1, 1, 1, 0, 0], "1 1 1 0 1"]] {
+                    for i, feature in ["System", "Terminal", "Bookmarks", "Windows", "BrowserHistory"]
+                        ui.Checks[feature].Value := row[1][i]
+                    ui.Update.Call()
+                    eq("grayed (System Terminal Bookmarks Windows History " TextTools.JoinList(row[1], " ") ")", state(), row[2])
+                }
+            } finally {
+                for feature, value in saved
+                    ui.Checks[feature].Value := value
+                ui.Update.Call()
+            }
         } finally {
             PreferencesWindow.Close()
         }
