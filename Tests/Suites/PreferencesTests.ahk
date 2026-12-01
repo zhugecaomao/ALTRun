@@ -1800,6 +1800,26 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Advanced in sections: Data folder and Write a debug log at the left edge under the section titles, labels left-aligned
+    static AdvancedPageSections() {
+        eq := (n, a, e) => TestRunner.Equal("AdvancedPageSections." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.Advanced", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            title := find(controls, "Text", "Prefs.Section.Data"), label := find(controls, "Text", "Prefs.Group.DataFolder"), logBox := find(controls, "CheckBox", "Prefs.SaveLog")
+            found := IsObject(title) IsObject(label) IsObject(logBox)
+            eq("controls found", found, "111")
+            if (found != "111")
+                return
+            title.GetPos(&tx), label.GetPos(&lx), logBox.GetPos(&cx)
+            eq("one left edge", lx " " cx, (tx + PrefsForm.Indent) " " (tx + PrefsForm.Indent))
+            eq("labels left-aligned", ControlGetStyle(label) & 0x2, 0)       ; SS_RIGHT
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

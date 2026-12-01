@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.41]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 高级: 改成分节页面, "数据文件夹" 标签和 "写调试日志" 勾选框从页面左边开始, 关于信息和按钮的位置不变; 偏好设置的所有页面都已统一成分节样式
+
 ## [2026.11.30.40]
 
 测试版。
@@ -2152,7 +2161,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...HEAD
+[2026.11.30.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...2026.11.30.41
 [2026.11.30.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...2026.11.30.40
 [2026.11.30.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...2026.11.30.39
 [2026.11.30.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...2026.11.30.38
