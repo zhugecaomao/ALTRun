@@ -519,6 +519,7 @@
   "Prefs.Section.ClipSaving": "儲存",
   "Prefs.Section.Opening": "開啟搜尋視窗",
   "Prefs.Section.Programs": "外部程式",
+  "Prefs.Section.SelectionHotkey": "熱鍵",
   "Prefs.Section.Startup": "啟動和 Windows",
   "Prefs.SingleClick": "按一下開啟結果",
   "Prefs.HideOnDeactivate.Desc": "按一下別的視窗或切換程式時自動隱藏; 關閉後只能按 Esc 或熱鍵隱藏",

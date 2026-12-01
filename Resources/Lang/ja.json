@@ -518,6 +518,7 @@
   "Prefs.Section.ClipSaving": "保存",
   "Prefs.Section.Opening": "検索ウィンドウを開く",
   "Prefs.Section.Programs": "外部プログラム",
+  "Prefs.Section.SelectionHotkey": "ホットキー",
   "Prefs.Section.Startup": "起動と Windows",
   "Prefs.SingleClick": "シングルクリックで結果を開く",
   "Prefs.HideOnDeactivate.Desc": "他のウィンドウに切り替えると自動的に隠れます。オフなら Esc かホットキーで隠します。",
