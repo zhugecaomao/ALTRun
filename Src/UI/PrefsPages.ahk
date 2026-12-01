@@ -8,23 +8,23 @@
 
 class PrefsPages {
     static BuildGeneral() {
-        PrefsForm.BeginPage("Prefs.Page.General", 120)
+        PrefsForm.BeginPage("Prefs.Page.General", 120, true)
+        PrefsForm.Section("Prefs.Section.Opening")
         PrefsForm.Pair(["General.Hotkey", "Prefs.Hotkey", "K", "hotkey"], ["General.SecondaryHotkey", "Prefs.SecondaryHotkey", "K", "hotkey"])
         sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")    ; how the hotkey boxes record, on every page: takes effect at once
         sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
         PrefsForm.Pair(["General.DoubleTap", "Prefs.DoubleTap", "K", "choice", ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
                 , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]]
             , ["General.Language", "Prefs.Language", "K", "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels()])
-        PrefsForm.Gap()
-        for row in [["LaunchAtLogin", "Prefs.LaunchAtLogin", "Prefs.Group.Startup"], ["ShowTrayIcon", "Prefs.ShowTrayIcon", ""]
-                   , ["SendToMenu", "Prefs.SendToMenu", "Prefs.Group.Integration"], ["StartMenuShortcut", "Prefs.StartMenu", ""]
-                   , ["CheckForUpdates", "Prefs.CheckUpdates", "Prefs.Group.Updates"]] {  ; writing the debug log is under Advanced → Diagnostics
+        PrefsForm.Section("Prefs.Section.Startup")
+        for row in [["LaunchAtLogin", "Prefs.LaunchAtLogin"], ["ShowTrayIcon", "Prefs.ShowTrayIcon"], ["SendToMenu", "Prefs.SendToMenu"]
+                   , ["StartMenuShortcut", "Prefs.StartMenu"], ["CheckForUpdates", "Prefs.CheckUpdates"]] {  ; writing the debug log is under Advanced → Diagnostics
             scoop := (row[1] = "StartMenuShortcut" && App.ScoopShortcut() != "")   ; Scoop's shortcut is used instead (App.ScoopShortcut): the setting is kept for other installs
-            ctrl := PrefsForm.Check("General." row[1], row[2], , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "", row[3])
+            ctrl := PrefsForm.Check("General." row[1], row[2], , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
             if scoop
                 ctrl.Enabled := false
         }
-        PrefsForm.Gap()
+        PrefsForm.Section("Prefs.Section.Programs")
         PrefsForm.Field("General.FileManager", "Prefs.FileManager", "L", "file")
         PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab")
         browser := PrefsForm.Field("General.Browser", "Prefs.Browser", "L", "file")

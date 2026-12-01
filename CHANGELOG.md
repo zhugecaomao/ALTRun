@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.23]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 通用: 改成分节排版 (打开搜索窗口 / 启动和 Windows / 外部程序), 不再用左列的组标签; 为了放得下, "开机自动启动" "添加到开始菜单" 去掉只是重复选项名的说明, 热键和自动检查更新的说明缩短 (检查更新的细节在 Wiki)
+
 ## [2026.11.30.22]
 
 测试版。
@@ -1989,7 +1998,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...HEAD
+[2026.11.30.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...2026.11.30.23
 [2026.11.30.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...2026.11.30.22
 [2026.11.30.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...2026.11.30.21
 [2026.11.30.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...2026.11.30.20
