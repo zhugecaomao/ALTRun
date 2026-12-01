@@ -503,7 +503,6 @@
   "Prefs.ScriptKeyword": "検索キーワード",
   "Prefs.ScriptKeyword.Desc": "\"script バックアップ\" でスクリプトのみ検索します。\"script \" ですべて一覧表示します。",
   "Prefs.Group.Search": "検索",
-  "Prefs.Group.SearchFeatures": "検索機能",
   "Prefs.Group.StartFileSearch": "開始方法",
   "Prefs.Group.Window": "ウィンドウ",
   "Prefs.Group.InputMethod": "入力方式",

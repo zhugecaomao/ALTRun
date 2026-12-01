@@ -1595,6 +1595,36 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Features in sections: no group labels; the features in two columns across the page from the left edge, Confirm system
+    ; actions there too; the bookmarks / windows / history rows: their name at the left edge, the keyword in line with the right column
+    static FeaturesPage() {
+        eq := (n, a, e) => TestRunner.Equal("FeaturesPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.Features", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            title := find(controls, "Text", "Prefs.EnabledFeatures"), apps := find(controls, "CheckBox", "Prefs.Feature.Applications")
+            commands := find(controls, "CheckBox", "Prefs.Feature.CustomCommands"), confirm := find(controls, "CheckBox", "Prefs.ConfirmActions")
+            bookmarks := find(controls, "Text", "Prefs.Feature.Bookmarks"), history := find(controls, "Text", "Prefs.Feature.BrowserHistory")
+            found := IsObject(title) IsObject(apps) IsObject(commands) IsObject(confirm) IsObject(bookmarks) IsObject(history)
+            eq("controls found", found, "111111")
+            if (found != "111111")
+                return
+            title.GetPos(&tx), apps.GetPos(&ax), commands.GetPos(&cx), confirm.GetPos(&fx), bookmarks.GetPos(&bx), history.GetPos(&hx)
+            edge := tx + PrefsForm.Indent
+            eq("left edge", ax " " fx " " bx " " hx, edge " " edge " " edge " " edge)
+            eq("labels left-aligned", ControlGetStyle(bookmarks) & 0x2, 0)                  ; SS_RIGHT
+            keywords := ""
+            for ctrl in controls
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword"))
+                    ctrl.GetPos(&kx), keywords .= kx " "
+            eq("keywords in line with the right column", keywords, cx " " cx " " cx " ")
+            eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

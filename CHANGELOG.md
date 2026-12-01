@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.34]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 功能: 改成分节页面, 去掉 "搜索功能" "系统命令" 组标签; 功能勾选框两列从页面左边开始, 列更宽; 书签 / 窗口切换 / 浏览历史 三行的名字左对齐
+
 ## [2026.11.30.33]
 
 测试版。
@@ -2089,7 +2098,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...HEAD
+[2026.11.30.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...2026.11.30.34
 [2026.11.30.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.32...2026.11.30.33
 [2026.11.30.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...2026.11.30.32
 [2026.11.30.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.30...2026.11.30.31

@@ -504,7 +504,6 @@
   "Prefs.ScriptKeyword": "搜尋關鍵字",
   "Prefs.ScriptKeyword.Desc": "輸入 \"script 備份\" 只搜腳本; 只輸入 \"script \" 列出全部腳本",
   "Prefs.Group.Search": "搜尋",
-  "Prefs.Group.SearchFeatures": "搜尋功能",
   "Prefs.Group.StartFileSearch": "觸發方式",
   "Prefs.Group.Window": "視窗",
   "Prefs.Group.InputMethod": "輸入法",
