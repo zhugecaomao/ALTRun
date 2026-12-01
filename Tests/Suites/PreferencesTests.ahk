@@ -1171,7 +1171,7 @@ class PreferencesTests {
                         eq("unit on the box's row", uy - by, 3)
                         order := ""
                         keys := ["Prefs.Section.ClipHistory", "Prefs.Toggle.Clipboard", "Prefs.ClipHotkey", "Prefs.Section.ClipSaving", "Prefs.ClipStorage"
-                            , "Prefs.Section.ClipImages", "Prefs.ClipMaxImages", "Prefs.ClipFillThumbs", "Prefs.Section.ClipRecording", "Prefs.ClipIgnoreApps"]
+                            , "Prefs.ClipImages", "Prefs.ClipMaxImages", "Prefs.ClipFillThumbs", "Prefs.Section.ClipRecording", "Prefs.ClipIgnoreApps"]
                         for ctrl in controls
                             for key in keys
                                 if (ctrl.Text = I18n.T(key))
@@ -1208,26 +1208,26 @@ class PreferencesTests {
         press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
         state := () => (
             controls := page("Prefs.Page.Clipboard")
-            , toggle := find(controls, "CheckBox", "Prefs.Toggle.Clipboard"), toggleDesc := find(controls, "Text", "Prefs.Toggle.Clipboard.Desc")
+            , toggle := find(controls, "CheckBox", "Prefs.Toggle.Clipboard")
             , persist := find(controls, "CheckBox", "Prefs.ClipPersist"), clear := find(controls, "Button", "Prefs.ClipClear")
-            , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled (IsObject(toggleDesc) ? toggleDesc.Enabled : "?") : "?")
+            , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?")
                 . " | persist " (IsObject(persist) ? persist.Enabled : "?") " | clear " (IsObject(clear) ? clear.Enabled : "?"))
         try {
             options["Enabled"] := 0
             PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
             try {
-                eq("off", state(), "toggle 011 | persist 0 | clear 1")
+                eq("off", state(), "toggle 01 | persist 0 | clear 1")
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Clipboard")
                 eq("Features check box", IsObject(check) ? check.Value : "?", 0)
                 if IsObject(check)
                     press(check)
-                eq("on via Features", state(), "toggle 111 | persist 1 | clear 1")
+                eq("on via Features", state(), "toggle 11 | persist 1 | clear 1")
                 PreferencesWindow.Show("Prefs.Page.Clipboard")
                 toggle := find(page("Prefs.Page.Clipboard"), "CheckBox", "Prefs.Toggle.Clipboard")
                 if IsObject(toggle)
                     press(toggle)
-                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 011 | persist 0 | clear 1 | Features 0")
+                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | persist 0 | clear 1 | Features 0")
                 eq("saved value", PreferencesWindow.BoundValue("Features.Clipboard.Enabled"), 0)
             } finally {
                 PreferencesWindow.Close()
@@ -1239,13 +1239,13 @@ class PreferencesTests {
                 if IsObject(check)
                     press(check)
                 PreferencesWindow.Show("Prefs.Page.Clipboard")
-                eq("built after a click on Features", state(), "toggle 111 | persist 1 | clear 1")
+                eq("built after a click on Features", state(), "toggle 11 | persist 1 | clear 1")
             } finally {
                 PreferencesWindow.Close()
             }
             options["Enabled"] := 1
             PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
-            try eq("on", state(), "toggle 111 | persist 1 | clear 1")
+            try eq("on", state(), "toggle 11 | persist 1 | clear 1")
             finally PreferencesWindow.Close()
         } finally {
             options["Enabled"] := saved

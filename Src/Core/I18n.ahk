@@ -1127,10 +1127,8 @@ class I18n {
         s["Prefs.SnippetSearchText.Desc"] := "With 3+ characters, text matches are listed too, after name and keyword matches."
         s["Prefs.Section.ClipHistory"]   := "Clipboard history"
         s["Prefs.Section.ClipSaving"]    := "Saving"
-        s["Prefs.Section.ClipImages"]    := "Images"
         s["Prefs.Section.ClipRecording"] := "Recording"
         s["Prefs.Toggle.Clipboard"]      := "Record the clipboard history"
-        s["Prefs.Toggle.Clipboard.Desc"] := "Same switch as on the Features page. Off: nothing is recorded."
         s["Prefs.ClipKeyword"]         := "Keyword"
         s["Prefs.ClipHotkey"]          := "Hotkey"
         s["Prefs.ClipHotkey.Desc"]     := 'Opens clipboard history directly. Or type the keyword, e.g. "clip invoice" searches the history.'

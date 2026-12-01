@@ -815,7 +815,8 @@ class PrefsPages {
     ; so a write that fails halfway leaves the old one as it was
     static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
 
-    ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving / Images / Recording; settings that don't apply are grayed out.
+    ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
+    ; Recording; settings that don't apply are grayed out.
     ; With clipboard history off (the check box at the top, the same one as on the Features page) none of them applies, the hotkey isn't
     ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk; it is on the row of
     ; that check box, the two that stay enabled together (and the page fits in Japanese too).
@@ -831,7 +832,7 @@ class PrefsPages {
         clear.Move(, toggleY - 5)                                           ; centered on the check box
         clear.OnEvent("Click", (*) => PrefsPages.ClearClipboard())
         PrefsForm.Below(6, clear)
-        before := page.Controls.Length                                      ; the check box, its description and the Clear button stay enabled
+        before := page.Controls.Length                                      ; the check box and the Clear button stay enabled
         PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", "S"])
         sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", "S", "number"])
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
@@ -839,7 +840,6 @@ class PrefsPages {
         persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
         storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
             , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], "L")   ; long options: full width
-        PrefsForm.Section("Prefs.Section.ClipImages")
         images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
         maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
         PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
