@@ -940,7 +940,6 @@
   "Prefs.Status.Unknown": "不認識 {1}",
   "Prefs.Status.Unavailable": "無法存取",
   "Prefs.MenuIcon": "在搜尋框右邊顯示選單圖示",
-  "Prefs.MenuIcon.Desc": "點它開啟偏好設定、重新載入、結束等",
   "Prefs.StatusBar": "顯示狀態列",
   "Prefs.StatusBar.Desc": "有結果時視窗底部的一行: Enter、Ctrl+Enter、F3 和 → 做什麼",
   "Prefs.StoreApps": "包含 Microsoft Store 應用程式",

@@ -939,7 +939,6 @@
   "Prefs.Status.Unknown": "不明 {1}",
   "Prefs.Status.Unavailable": "アクセス不可",
   "Prefs.MenuIcon": "検索ボックスの右にメニューアイコンを表示",
-  "Prefs.MenuIcon.Desc": "クリックすると環境設定、再読み込み、終了などのメニューを開きます",
   "Prefs.StatusBar": "ステータスバーを表示",
   "Prefs.StatusBar.Desc": "結果があるときの下部の 1 行: Enter、Ctrl+Enter、F3、→ の操作",
   "Prefs.StoreApps": "Microsoft Store アプリを含める",
