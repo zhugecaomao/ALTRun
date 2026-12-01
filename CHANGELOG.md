@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.21]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 一键加日期: 改成完整的分节排版 (和 Quick Switch 页一样, 左列不再放 "状态" 标签); 页顶 "启用一键加日期" 关掉时, 下面的设置变灰
+
 ## [2026.11.30.20]
 
 测试版。
@@ -1971,7 +1980,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...HEAD
+[2026.11.30.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...2026.11.30.21
 [2026.11.30.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...2026.11.30.20
 [2026.11.30.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.18...2026.11.30.19
 [2026.11.30.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...2026.11.30.18

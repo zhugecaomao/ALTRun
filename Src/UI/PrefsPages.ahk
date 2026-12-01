@@ -1130,18 +1130,21 @@ class PrefsPages {
         PrefsForm.Field(base "MenuHotkey", "Prefs.QSMenu", "K", "hotkey")
     }
 
-    ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes
+    ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
+    ; at the top) the rest is grayed out
     static BuildDateStamp() {
         base := "Extensions.AutoDate."
-        PrefsForm.BeginPage("Prefs.Page.DateStamp", 150)
+        PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.AutoDate")
-        PrefsForm.Check(base "Enabled", "Prefs.EnableExtension", , , "Prefs.Group.Status")
+        toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.AutoDate")
+        after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.RenameHotkey", "K", "hotkey")            ; one hotkey: the window decides between the two below
         PrefsForm.Field(base "DateFormat", "Prefs.DateFormat", "K")            ; as wide as the hotkey box above
         PrefsForm.Section("Prefs.Section.DateRename")
         PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows")
         PrefsForm.Section("Prefs.Section.DateAppend")
         PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows")
+        PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
     ; Folder sync tasks: the list with its buttons (Duplicate, and Sync... for the task's window: previewing, running and stopping are

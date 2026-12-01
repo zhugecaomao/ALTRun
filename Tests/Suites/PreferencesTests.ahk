@@ -1280,7 +1280,7 @@ class PreferencesTests {
                 toggle := find(controls, "CheckBox", "Prefs.Toggle.QuickSwitch"), standard := find(controls, "CheckBox", "Prefs.QSStandard")
                 auto := find(controls, "CheckBox", "Prefs.QSAuto")
                 labels := ""
-                for key in ["Prefs.Group.Status", "Prefs.Group.Options"]
+                for key in ["Prefs.Group.Options"]
                     labels .= IsObject(find(controls, "Text", key)) ? key " " : ""
                 eq("no group labels", labels, "")
                 state := () => (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | " (IsObject(standard) ? standard.Enabled : "?") " | " (IsObject(auto) ? auto.Enabled : "?")
@@ -1298,7 +1298,7 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Dialog Panel in sections: no group labels in the left column; check boxes and the left-column labels at one left edge,
+    ; Preferences → Dialog Panel in sections: check boxes and the left-column labels at one left edge,
     ; the boxes after the labels in one column
     static DialogPanelPage() {
         eq := (n, a, e) => TestRunner.Equal("DialogPanelPage." n, a, e)
@@ -1306,7 +1306,6 @@ class PreferencesTests {
         PreferencesWindow.Show("Prefs.Page.QSPanel", -3000, -3000)
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            eq("no group labels", IsObject(find(controls, "Text", "Prefs.Group.Status")), false)
             show := find(controls, "CheckBox", "Prefs.QSPanel"), flat := find(controls, "CheckBox", "Prefs.QSFavoritesFlat")
             search := find(controls, "Text", "Prefs.QSPanelSearch"), recent := find(controls, "Text", "Prefs.QSRecent")
             found := IsObject(show) " " IsObject(flat) " " IsObject(search) " " IsObject(recent)
@@ -1318,6 +1317,39 @@ class PreferencesTests {
             eq("labels left-aligned", ControlGetStyle(search) & 0x2, 0)        ; SS_RIGHT
         } finally {
             PreferencesWindow.Close()
+        }
+    }
+
+    ; Preferences → Date Stamp in sections: the check box at the top first, the labels left-aligned at its left edge; with it off the
+    ; rest of the page is grayed out, and clicking it brings it back
+    static DateStampPage() {
+        eq := (n, a, e) => TestRunner.Equal("DateStampPage." n, a, e)
+        options := AppSettings.Data["Extensions"]["AutoDate"]
+        saved := options["Enabled"]
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        try {
+            options["Enabled"] := 0
+            PreferencesWindow.Show("Prefs.Page.DateStamp", -3000, -3000)
+            try {
+                controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                toggle := find(controls, "CheckBox", "Prefs.Toggle.AutoDate"), dateLabel := find(controls, "Text", "Prefs.DateFormat")
+                listButton := find(controls, "Button", "Prefs.EditList")
+                found := IsObject(toggle) " " IsObject(dateLabel) " " IsObject(listButton)
+                eq("controls found", found, "1 1 1")
+                if (found != "1 1 1")
+                    return
+                state := () => toggle.Value toggle.Enabled " | " dateLabel.Enabled " | " listButton.Enabled
+                eq("off", state(), "01 | 0 | 0")
+                SendMessage(0xF5, 0, 0, toggle), Sleep(50)                      ; BM_CLICK
+                eq("turned on", state(), "11 | 1 | 1")
+                toggle.GetPos(&tx), dateLabel.GetPos(&fx)
+                eq("labels at the check box's left edge", fx, tx)
+                eq("labels left-aligned", ControlGetStyle(dateLabel) & 0x2, 0)    ; SS_RIGHT
+            } finally {
+                PreferencesWindow.Close()
+            }
+        } finally {
+            options["Enabled"] := saved
         }
     }
 
