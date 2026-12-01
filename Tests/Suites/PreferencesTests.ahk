@@ -1186,7 +1186,13 @@ class PreferencesTests {
                                 }
                         firstBox := StrSplit(boxes, " | ")[1]
                         eq("boxes lined up", boxes, firstBox " | " firstBox " | " firstBox " | ")
-                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(PrefsForm.WidthK - 3))
+                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(140))
+                        right := ""                                                 ; the right-hand boxes: Keyword and Max length
+                        for key in ["Prefs.ClipKeyword", "Prefs.ClipMaxLength"]
+                            for index, ctrl in controls
+                                if (ctrl.Type = "Text" && ctrl.Text = I18n.T(key))
+                                    controls[index + 1].GetPos(&x), right .= x " "
+                        eq("right-hand boxes lined up", StrSplit(right, " ")[1], StrSplit(right, " ")[2])
                     }
                 } finally {
                     PreferencesWindow.Close()

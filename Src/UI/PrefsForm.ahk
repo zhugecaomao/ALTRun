@@ -225,11 +225,10 @@ class PrefsForm {
     }
 
     ; The check box that turns a feature on or off, at the top of its own page (labelKey: "Prefs.Toggle.<feature>"): the same setting as
-    ; its check box on the Features page, the two kept in step (LinkCheck); onChange (optional) runs after either is clicked;
-    ; width: of the check box and its description (0 = to the right edge of the page)
-    static FeatureToggle(feature, labelKey, onChange := "", width := 0) {
+    ; its check box on the Features page, the two kept in step (LinkCheck); onChange (optional) runs after either is clicked
+    static FeatureToggle(feature, labelKey, onChange := "") {
         setting := "Features." feature ".Enabled"
-        ctrl := PrefsForm.Check(setting, labelKey, , , , width)
+        ctrl := PrefsForm.Check(setting, labelKey)
         PrefsForm.LinkCheck(setting, ctrl, onChange)
         return ctrl
     }
