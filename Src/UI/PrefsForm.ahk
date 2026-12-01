@@ -34,6 +34,7 @@ class PrefsForm {
     static _pairX := 0, _pairFirstW := 0, _pairSecondW := 0, _pairSizes := ["", ""]
     static _pageKey := "", Wider := Map()                                   ; the page being built; pages whose labels don't fit -> the left column width they need
     static Sectioned := false                                               ; the page being built is in sections (see BeginPage)
+    static SubIndent := 0                                                   ; on a page in sections: rows that depend on a check box above (see Sub)
     static Links := Map()                                                   ; setting path -> {Value, Controls}: check boxes on several pages for one setting, see LinkCheck
     static LabelWidths := Map()                                             ; "language page" -> the widened left column (remembered once opened)
 
@@ -49,13 +50,13 @@ class PrefsForm {
         PrefsForm._y := 14
         PrefsForm._pageKey := nameKey
         PrefsForm._pairX := 0                                               ; right-column position of this page's paired settings, see Pair
-        PrefsForm.Sectioned := sectioned
+        PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0
         PrefsForm.LabelW := Max(labelW, PrefsForm.LabelWidths.Get(I18n.Lang " " nameKey, 0))
     }
 
     ; when a left-column label doesn't fit (it would wrap), note the width this page needs, see Show
     static FitLabel(ctrl, text) {
-        need := Ceil(Win.TextExtent(ctrl.Hwnd, text) * 96 / A_ScreenDPI) + 12 + 2
+        need := Ceil(Win.TextExtent(ctrl.Hwnd, text) * 96 / A_ScreenDPI) + 12 + 2 + PrefsForm.SubIndent
         if (need > PrefsForm.LabelW && PrefsForm.LabelW < PrefsForm.LabelMax) {
             key := PrefsForm._pageKey
             PrefsForm.Wider[key] := Min(PrefsForm.LabelMax, Max(need, PrefsForm.Wider.Get(key, 0)))
@@ -158,19 +159,26 @@ class PrefsForm {
     ; A label and an input box on the same row: the label moves down 3 pixels to align with the box's text (dy 5: with a button's text)
     static Label(labelKey, dy := 3) {
         PrefsForm._y += dy
-        ctrl := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12) (PrefsForm.Sectioned ? "" : " Right"), I18n.T(labelKey))
+        ctrl := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12 - PrefsForm.SubIndent) (PrefsForm.Sectioned ? "" : " Right"), I18n.T(labelKey))
         PrefsForm._y -= dy
         PrefsForm.FitLabel(ctrl, I18n.T(labelKey))
         return ctrl
     }
 
-    ; where the left column starts: indented under the section titles on a page in sections
+    ; where the left column starts: indented under the section titles on a page in sections (and further for a dependent row, see Sub)
     static LabelX() {
-        return PrefsForm.ContentX + (PrefsForm.Sectioned ? PrefsForm.Indent : 0)
+        return PrefsForm.ContentX + (PrefsForm.Sectioned ? PrefsForm.Indent + PrefsForm.SubIndent : 0)
     }
 
+    ; the control column: the same for dependent rows, so their boxes stay in line with the others
     static InputX() {
-        return PrefsForm.LabelX() + PrefsForm.LabelW
+        return PrefsForm.ContentX + (PrefsForm.Sectioned ? PrefsForm.Indent : 0) + PrefsForm.LabelW
+    }
+
+    ; On a page in sections, the rows that follow depend on the check box above them (they only matter while it is checked):
+    ; their labels, check boxes and descriptions start at its text, one more step per level (Windows' dependent controls); 0 = back
+    static Sub(level) {
+        PrefsForm.SubIndent := level * PrefsForm.CheckIndent
     }
 
     ; width of the control column (the width of a long "L" input box)
@@ -221,7 +229,7 @@ class PrefsForm {
     ; left-aligned like the other labels there
     static Info(labelKey, text, options := "", type := "Text") {
         if PrefsForm.Sectioned {
-            label := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12), I18n.T(labelKey))
+            label := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12 - PrefsForm.SubIndent), I18n.T(labelKey))
             PrefsForm.FitLabel(label, I18n.T(labelKey))
         } else
             label := PrefsForm.GroupLabel(labelKey)

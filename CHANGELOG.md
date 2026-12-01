@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.31]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 剪贴板: 只在 "退出后保留历史" 时才有用的 "保存位置" 和 "也记录图片" 缩进到它的文字下面, "保留图片数" 再缩进一层, 一眼看出谁跟着谁
+
 ## [2026.11.30.30]
 
 测试版。
@@ -2062,7 +2071,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.30...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...HEAD
+[2026.11.30.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.30...2026.11.30.31
 [2026.11.30.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.29...2026.11.30.30
 [2026.11.30.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.28...2026.11.30.29
 [2026.11.30.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.27...2026.11.30.28

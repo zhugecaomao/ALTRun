@@ -837,7 +837,7 @@ class PrefsPages {
     ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk.
     ; The hotkey box and the number boxes below it share one width, and the boxes of the right-hand column line up
     static BuildClipboard() {
-        PrefsForm.BeginPage("Prefs.Page.Clipboard", 120, true), page := PrefsForm._current
+        PrefsForm.BeginPage("Prefs.Page.Clipboard", 130, true), page := PrefsForm._current   ; 130: room for "Keep images" two steps in (a dependent row of a dependent row)
         boxW := 130, rightW := PrefsForm.WidthS + 10                      ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
         PrefsForm.Section("Prefs.Section.ClipHistory")
         PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsPages.ShowClipboardOn())
@@ -848,11 +848,14 @@ class PrefsPages {
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
         PrefsForm.Section("Prefs.Section.ClipSaving")
         persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
+        PrefsForm.Sub(1)                                                    ; where and images: only while the history is kept after quitting
         sizes.Second.GetPos(&maxX, , &maxW)                                 ; Save in ends where the Max length box ends (wider only if an option needs it)
         storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
             , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], maxX + maxW - PrefsForm.InputX())
         images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
+        PrefsForm.Sub(2)
         maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
+        PrefsForm.Sub(0)                                                    ; how image thumbnails look: also for images already in the history
         PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
         PrefsForm.Section("Prefs.Section.ClipRecording")
         PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge")
