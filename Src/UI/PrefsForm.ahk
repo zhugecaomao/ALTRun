@@ -457,14 +457,16 @@ class PrefsForm {
         return PrefsForm.GroupLabel(labelKey, 5)
     }
 
-    ; Button in the control column, one size for all; group: the group label in the left column
-    static Button(labelKey, fn, group := "") {
+    ; Button in the control column, one size for all; group: the group label in the left column;
+    ; x: elsewhere, e.g. below a check box at its text (a button that only matters while the check box is on)
+    static Button(labelKey, fn, group := "", x := 0) {
         if (group != "")
             PrefsForm.ButtonLabel(group)
-        ctrl := PrefsForm.Add("Button", "x" PrefsForm.InputX() " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(labelKey))
+        x := x ? x : PrefsForm.InputX()
+        ctrl := PrefsForm.Add("Button", "x" x " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(labelKey))
         ctrl.OnEvent("Click", fn)
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 2 : 6, ctrl)
-        PrefsForm.Desc(labelKey, PrefsForm.InputX())
+        PrefsForm.Desc(labelKey, x)
         return ctrl
     }
 
