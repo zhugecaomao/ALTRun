@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.36]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 功能: 功能关掉时它的选项变灰 (系统命令: 确认系统操作、隐藏的命令; 终端: 前缀、Shell; 书签 / 窗口切换 / 浏览历史 各自那一行; 其他浏览器: 书签和浏览历史都关掉时), 在功能自己的页面上开关时也跟着变
+
 ## [2026.11.30.35]
 
 测试版。
@@ -2107,7 +2116,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...HEAD
+[2026.11.30.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...2026.11.30.36
 [2026.11.30.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...2026.11.30.35
 [2026.11.30.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...2026.11.30.34
 [2026.11.30.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.32...2026.11.30.33
