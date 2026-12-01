@@ -1683,6 +1683,43 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → File Search in sections: no group labels; File search results before the check box, the rows that only matter with
+    ; files in normal results (Match, Min. letters with Files in normal results) one step in and grayed out with it
+    static FileSearchPage() {
+        eq := (n, a, e) => TestRunner.Equal("FileSearchPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        options := AppSettings.Feature("FileSearch"), saved := options["InDefaultResults"]
+        try {
+            for value in [1, 0] {
+                options["InDefaultResults"] := value
+                PreferencesWindow.Show("Prefs.Page.FileSearch", -3000, -3000)
+                try {
+                    controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                    lefts := ""
+                    for spec in [["CheckBox", "Prefs.SpacePrefix"], ["Text", "Prefs.FileMaxResults"], ["CheckBox", "Prefs.FileInDefault"]
+                               , ["Text", "Prefs.FileDefaultMatch"], ["Text", "Prefs.FileMinLength"]] {
+                        ctrl := find(controls, spec[1], spec[2]), x := "none"
+                        if IsObject(ctrl)
+                            ctrl.GetPos(&x)
+                        lefts .= (lefts = "" ? "" : " ") x
+                    }
+                    p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
+                    if (value = 1)
+                        eq("dependent rows one step in", lefts, Format("{1} {1} {1} {2} {2}", p0, step))
+                    enabled := ""
+                    for key in ["Prefs.FileDefaultMatch", "Prefs.FileMinLength", "Prefs.FileDefaultLimit", "Prefs.FileMaxResults"]
+                        enabled .= PreferencesTests._Next(controls, find(controls, "Text", key)).Enabled
+                    eq("grayed with the check box (" value ")", enabled, value ? "1111" : "0001")
+                    eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Start with")) " " IsObject(PreferencesTests._Find(controls, "Text", "Normal search")), "0 0")
+                } finally {
+                    PreferencesWindow.Close()
+                }
+            }
+        } finally {
+            options["InDefaultResults"] := saved
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
