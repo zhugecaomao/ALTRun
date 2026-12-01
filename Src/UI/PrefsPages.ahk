@@ -1114,12 +1114,14 @@ class PrefsPages {
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard
+    ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard.
+    ; In sections like Quick Switch; no on / off check box at the top: ShowPanel only stops the panel showing by itself, the hotkey still
+    ; opens it with all the settings below
     static BuildQuickSwitchPanel() {
         base := "Extensions.QuickSwitch."
-        PrefsForm.BeginPage("Prefs.Page.QSPanel", 150)
+        PrefsForm.BeginPage("Prefs.Page.QSPanel", 140, true)
         PrefsForm.Section("Prefs.QSPanelSection")
-        PrefsForm.Check(base "ShowPanel", "Prefs.QSPanel", , , "Prefs.Group.Status")
+        PrefsForm.Check(base "ShowPanel", "Prefs.QSPanel")
         PrefsForm.Choice(base "PanelSearch", "Prefs.QSPanelSearch", ["folders", "all"], [I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")], "K")
         PrefsForm.Field(base "RecentFolders", "Prefs.QSRecent", "S", "number")
         PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites")      ; long paths: the box reaches the right edge
