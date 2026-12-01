@@ -419,7 +419,10 @@ class FileIndex {
         }
         FileIndex.Data := data.Seal(), FileIndex.Initials := initials, FileIndex._initialsFor := data
         FileIndex._SpellLater()
-        while !FileIndex._SpellSome()                                      ; at once: tests search right after
+        ; spelled at once (tests search right after), here only: left running, the timer could run a slice between this loop's check
+        ; and its next name and finish the job, and the loop then read past the end (Invalid index, Wine 2026-12-01)
+        SetTimer(FileIndex._spellTimer, 0)
+        while !FileIndex._SpellSome()
             continue
     }
 
