@@ -155,11 +155,11 @@ class PrefsForm {
         PrefsForm._y += 10
     }
 
-    ; A label and an input box on the same row: the label moves down 3 pixels to align with the box's text
-    static Label(labelKey) {
-        PrefsForm._y += 3
+    ; A label and an input box on the same row: the label moves down 3 pixels to align with the box's text (dy 5: with a button's text)
+    static Label(labelKey, dy := 3) {
+        PrefsForm._y += dy
         ctrl := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12) (PrefsForm.Sectioned ? "" : " Right"), I18n.T(labelKey))
-        PrefsForm._y -= 3
+        PrefsForm._y -= dy
         PrefsForm.FitLabel(ctrl, I18n.T(labelKey))
         return ctrl
     }
@@ -450,10 +450,17 @@ class PrefsForm {
         PrefsForm.BelowInput(labelKey, label, ctrl)
     }
 
+    ; The label of a row of buttons, aligned with their text: a group label, or on a page in sections a label like the others there
+    static ButtonLabel(labelKey) {
+        if PrefsForm.Sectioned
+            return PrefsForm.Label(labelKey, 5)
+        return PrefsForm.GroupLabel(labelKey, 5)
+    }
+
     ; Button in the control column, one size for all; group: the group label in the left column
     static Button(labelKey, fn, group := "") {
         if (group != "")
-            PrefsForm.GroupLabel(group, 5)                                  ; aligned with the button's text
+            PrefsForm.ButtonLabel(group)
         ctrl := PrefsForm.Add("Button", "x" PrefsForm.InputX() " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(labelKey))
         ctrl.OnEvent("Click", fn)
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 2 : 6, ctrl)
@@ -464,7 +471,7 @@ class PrefsForm {
     ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
     static Buttons(group, specs*) {
         if (group != "")
-            PrefsForm.GroupLabel(group, 5)
+            PrefsForm.ButtonLabel(group)
         x := PrefsForm.InputX(), controls := []
         buttonW := Min(PrefsForm.ButtonW, (PrefsForm.InputW() - 10 * (specs.Length - 1)) // specs.Length)                    ; narrower buttons when they don't fit after the left column was widened
         for spec in specs {

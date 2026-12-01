@@ -236,7 +236,8 @@ class PrefsPages {
     }
 
     static BuildAppearance() {
-        PrefsForm.BeginPage("Prefs.Page.Appearance", 150)
+        PrefsForm.BeginPage("Prefs.Page.Appearance", 134, true)              ; in sections: labels and check boxes at one left edge; 134 + the indent: the controls start where
+                                                                            ; they did, so the three theme buttons keep their width
         appearance := PreferencesWindow.Working["Appearance"]
         if ((base := ThemeManager.LegacyCompact(appearance["Theme"])) != "") {  ; a former compact theme: select the matching theme, density at least Normal (takes effect after saving)
             appearance["Theme"] := base
@@ -258,11 +259,11 @@ class PrefsPages {
                 visible := ctrl
         density := PrefsForm.Choice("Appearance.Density", "Prefs.Density", ThemeManager.Densities            ; any theme can be scaled (ThemeManager.Scaled)
             , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")])
-        PrefsForm.Check("Appearance.Fade", "Prefs.Fade", , , "Prefs.Group.Animation")
+        PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
         PrefsForm.Section("Prefs.WindowPosition")
         showOn := PrefsForm.Choice("Appearance.ShowOn", "Prefs.ShowOn", ["Mouse", "Primary", "Active"]
             , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
-        PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition", , , "Prefs.Group.Dragging")
+        PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
         reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button))
         PrefsForm.SameWidth(density, showOn, reset)                         ; one column: the two drop-downs and the button below them
         ; "Visible results" a little wider than its longest option, and that column ends on the same line as it

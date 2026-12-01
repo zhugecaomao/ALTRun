@@ -1525,6 +1525,38 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Appearance in sections: labels and check boxes at one left edge, no group labels for Animation / Dragging;
+    ; "Custom themes" a label on its buttons' row, at the height of their text
+    static AppearancePage() {
+        eq := (n, a, e) => TestRunner.Equal("AppearancePage." n, a, e)
+        PreferencesWindow.Show("Prefs.Page.Appearance", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            lefts := ""
+            for spec in [["Text", "Prefs.Group.CustomThemes"], ["Text", "Prefs.Width"], ["Text", "Prefs.Density"], ["Checkbox", "Prefs.Fade"]
+                       , ["Text", "Prefs.ShowOn"], ["Checkbox", "Prefs.RememberPosition"]] {
+                ctrl := PreferencesTests._Find(controls, spec[1], I18n.T(spec[2]))
+                x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Section.Theme"))
+            title.GetPos(&titleX)
+            edge := titleX + PrefsForm.Indent
+            eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1}", edge))
+            eq("no Animation / Dragging labels", IsObject(PreferencesTests._Find(controls, "Text", "Animation")) " " IsObject(PreferencesTests._Find(controls, "Text", "Dragging")), "0 0")
+            label := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.CustomThemes"))
+            online := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.EditThemeOnline"))
+            if (IsObject(label) && IsObject(online)) {
+                label.GetPos(, &ly), online.GetPos(, &by)
+                eq("custom themes label on the buttons' row", ly - by, 5)
+            }
+        } finally {
+            PreferencesWindow.Close()
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)
