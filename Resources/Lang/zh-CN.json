@@ -938,7 +938,7 @@
   "Prefs.Status.UseQuery": "改用 {query}",
   "Prefs.Status.Unknown": "不认识 {1}",
   "Prefs.Status.Unavailable": "无法访问",
-  "Prefs.MenuIcon": "显示菜单图标",
+  "Prefs.MenuIcon": "在搜索框右边显示菜单图标",
   "Prefs.StatusBar": "显示状态栏",
   "Prefs.StatusBar.Desc": "有结果时窗口底部的一行: Enter、Ctrl+Enter、F3 和 → 做什么",
   "Prefs.StoreApps": "包含应用商店应用",
