@@ -897,7 +897,7 @@ class PreferencesTests {
                 }
                 for right in editButtons
                     TestRunner.True("PreferencesFit." lang " " page.Key " Edit... aligned (" right ")", rights.Has(right))
-                if (page.Key = "Prefs.Page.Snippets") {                   ; Search keyword / Keyword prefix over Paste by / Delay: four boxes alike, two columns
+                if (page.Key = "Prefs.Page.Snippets") {                   ; Search keyword, Paste by + Delay, Keyword prefix: four boxes alike, the three left ones in one column
                     boxes := []
                     for ctrl in page.Controls {
                         if !((ctrl.Type = "Edit" && !(ControlGetStyle(ctrl) & 0x804)) || ctrl.Type = "DDL")   ; not read-only, not multi-line
@@ -907,7 +907,7 @@ class PreferencesTests {
                     }
                     grid := (boxes.Length >= 4) ? [boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
                     TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 4 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W
-                        && grid[1].X = grid[3].X && grid[2].X = grid[4].X && grid[1].Y = grid[2].Y && grid[3].Y = grid[4].Y)
+                        && grid[1].X = grid[2].X && grid[2].X = grid[4].X && grid[3].X > grid[2].X && grid[2].Y = grid[3].Y)
                 }
                 if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." ends where the right column of the pairs ends
                     lineEnd := 0, editRights := Map()
@@ -1717,6 +1717,47 @@ class PreferencesTests {
             }
         } finally {
             options["InDefaultResults"] := saved
+        }
+    }
+
+    ; Preferences → Snippets in sections: a title above the list, no group labels; Keyword prefix and Don't expand in one step in under
+    ; auto-expansion and grayed out with it
+    static SnippetsPage() {
+        eq := (n, a, e) => TestRunner.Equal("SnippetsPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        PreferencesWindow.Show("Prefs.Page.Snippets", -3000, -3000)
+        try {
+            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            lefts := ""
+            for spec in [["CheckBox", "Prefs.SnippetSearchText"], ["Text", "Prefs.SnippetKeyword"], ["Text", "Prefs.PasteMode"], ["CheckBox", "Prefs.SnippetAutoExpand"]
+                       , ["Text", "Prefs.ExpandPrefix"], ["Text", "Prefs.ExpandExclude"]] {
+                ctrl := find(controls, spec[1], spec[2]), x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                lefts .= (lefts = "" ? "" : " ") x
+            }
+            p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
+            eq("auto-expansion's rows one step in", lefts, Format("{1} {1} {1} {1} {2} {2}", p0, step))
+            title := find(controls, "Text", "Prefs.Section.Snippets"), list := ""
+            for ctrl in controls
+                if (ctrl.Type = "ListView")
+                    list := ctrl
+            title.GetPos(, &ty), list.GetPos(, &ly)
+            eq("title above the list", ty < ly, true)
+            ui := PrefsPages._snippetsPage, saved := ui.Expand.Value
+            prefix := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.ExpandPrefix"))
+            keyword := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword"))
+            try {
+                for value in [1, 0] {
+                    ui.Expand.Value := value, ui.Update.Call()
+                    eq("grayed with auto-expansion (" value ")", prefix.Enabled " " keyword.Enabled, value " 1")
+                }
+            } finally {
+                ui.Expand.Value := saved, ui.Update.Call()
+            }
+            eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Auto-expansion")), false)
+        } finally {
+            PreferencesWindow.Close()
         }
     }
 

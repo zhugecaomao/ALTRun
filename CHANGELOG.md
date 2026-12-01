@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.39]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 文字片段: 改成分节页面, 列表上面加标题, 去掉 "搜索" "自动展开" 组标签; 只在自动展开时才有用的 关键字前缀 / 不在这些窗口展开 缩进到 "自动展开" 下面, 没勾时变灰
+
 ## [2026.11.30.38]
 
 测试版。
@@ -2134,7 +2143,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...HEAD
+[2026.11.30.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...2026.11.30.39
 [2026.11.30.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...2026.11.30.38
 [2026.11.30.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...2026.11.30.37
 [2026.11.30.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...2026.11.30.36
