@@ -1520,7 +1520,8 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Keyboard in sections: the labels and the check boxes (sub-options too) share one left edge, no group label for Space
+    ; Preferences → Keyboard in sections: the labels and the check boxes share one left edge, the ones that depend on the drop-down above
+    ; (Caps Lock notice, Switch back) one step in (Decisions 12-01); no group label for Space
     static KeyboardPage() {
         eq := (n, a, e) => TestRunner.Equal("KeyboardPage." n, a, e)
         PreferencesWindow.Show("Prefs.Page.Keyboard", -3000, -3000)
@@ -1537,7 +1538,8 @@ class PreferencesTests {
             title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.InputMethod"))
             title.GetPos(&titleX)
             edge := titleX + PrefsForm.Indent
-            eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1} {1}", edge))
+            step := edge + Win.Scale(PrefsForm.CheckIndent)
+            eq("one left edge, dependent rows one step in", lefts, Format("{1} {2} {1} {2} {1} {1} {1}", edge, step))
             eq("no Space key group label", IsObject(PreferencesTests._Find(controls, "Text", "Space key")), false)
         } finally {
             PreferencesWindow.Close()

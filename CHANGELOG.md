@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.35]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 键盘: 依赖上面下拉框的选项 (大写锁定提示、在管理员窗口里也生效、切换回来) 缩进一层, 和其他页面的从属选项一样
+
 ## [2026.11.30.34]
 
 测试版。
@@ -2098,7 +2107,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...HEAD
+[2026.11.30.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...2026.11.30.35
 [2026.11.30.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...2026.11.30.34
 [2026.11.30.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.32...2026.11.30.33
 [2026.11.30.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...2026.11.30.32

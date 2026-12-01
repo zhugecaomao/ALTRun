@@ -209,12 +209,14 @@ class PrefsPages {
     ; Keyboard: input method switching (Caps Lock, English when shown) and the keys in the search box.
     ; A two-column form like the General page: labels right-aligned on the left, every control starting on one line
     static BuildKeyboard() {
-        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150, true)                ; in sections: labels, check boxes and descriptions at one left edge (as on Clipboard)
+        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150, true)                ; in sections: labels, check boxes and descriptions at one left edge (as on Clipboard), dependent rows one step in
         PrefsForm.Section("Prefs.Group.InputMethod")
         capsLabels := [I18n.T("Prefs.CapsLock.Off"), I18n.T("Prefs.CapsLock.Layout"), I18n.T("Prefs.CapsLock.Mode")]
         capsLock := PrefsForm.Choice("Keyboard.CapsLock", "Prefs.CapsLock", ["", "Layout", "Mode"], capsLabels)            ; Caps Lock switches the input method (CapsLockSwitch)
+        PrefsForm.Sub(1)                                                    ; only while Caps Lock switches the input method: one step in from the row they depend on
         notice := PrefsForm.Check("Keyboard.CapsLockNotify", "Prefs.CapsLockNotify")            ; hint when Caps Lock turns on / off
         elevated := PrefsForm.Check("Keyboard.CapsLockElevated", "Prefs.CapsLockElevated")            ; also in administrator windows (AdminHelper)
+        PrefsForm.Sub(0)
         controls := PrefsForm._current.Controls
         elevatedDesc := controls[controls.Length]                           ; the description just added (sized for two lines, so the shorter text fits too)
         PreferencesWindow._ShieldAfter(elevated)                            ; turning it on / off asks for UAC
@@ -224,7 +226,9 @@ class PrefsPages {
         capsLock.OnEvent("Change", update)
         englishLabels := [I18n.T("Prefs.EnglishInput.Off"), I18n.T("Prefs.EnglishInput.Keyboard"), I18n.T("Prefs.EnglishInput.Mode")]
         english := PrefsForm.Choice("Keyboard.SwitchToEnglishInput", "Prefs.EnglishInput", [0, 1, 2], englishLabels)            ; switch to English when shown
+        PrefsForm.Sub(1)                                                    ; only while switching to English by mode
         restore := PrefsForm.Check("Keyboard.RestoreInput", "Prefs.RestoreInput")
+        PrefsForm.Sub(0)
         restore.Enabled := english.Value > 1
         english.OnEvent("Change", (*) => restore.Enabled := english.Value > 1)
         PrefsForm.Section("Prefs.Group.SearchKeys")
