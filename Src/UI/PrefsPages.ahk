@@ -1302,7 +1302,7 @@ class PrefsPages {
     static _usage := ""
 
     static BuildUsage() {
-        PrefsForm.BeginPage("Prefs.Page.Usage")
+        PrefsForm.BeginPage("Prefs.Page.Usage", , true)                     ; in sections: no left column; the chart, the table and the button share the page's left edge
         PrefsForm.Section("Usage.Title")
         w := PrefsForm.ContentW, x := PrefsForm.ContentX
         totals := PrefsForm.Add("Text", "w" w)
@@ -1329,7 +1329,9 @@ class PrefsPages {
         for index, width in [178, 66, 66, 66, 80, 80]
             list.ModifyCol(index, width (index > 1 ? " Right" : ""))
         PrefsForm.Below(8, list)
-        PrefsForm.Button("Usage.Clear", (*) => PrefsPages._ClearUsage())
+        clear := PrefsForm.Add("Button", "x" x " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T("Usage.Clear"))   ; below the table, at its left edge
+        clear.OnEvent("Click", (*) => PrefsPages._ClearUsage())
+        PrefsForm.Below(6, clear)
         PrefsPages._usage := {Totals: totals, Since: since, Bars: bars, First: first, Chart: chart, List: list}
         PrefsPages._RefreshUsage()
     }

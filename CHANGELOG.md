@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.26]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 使用统计: 改成分节页面, "清除使用统计" 按钮放到表格下面、和表格左边对齐 (原来在页面中间)
+
 ## [2026.11.30.25]
 
 测试版。
@@ -2016,7 +2025,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.25...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.26...HEAD
+[2026.11.30.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.25...2026.11.30.26
 [2026.11.30.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.24...2026.11.30.25
 [2026.11.30.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...2026.11.30.24
 [2026.11.30.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...2026.11.30.23
