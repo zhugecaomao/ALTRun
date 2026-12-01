@@ -30,6 +30,7 @@ class FileIndexBench {
             loaded := FileIndex._LoadCache()
             out(Format("cache read: {:.0f} ms (read {}, {} entries, {} with pinyin initials)", Logger.Ms() - start, loaded, FileIndex.Count, FileIndex.Initials.Count))
             start := Logger.Ms()                                            ; full pinyin (#667): ALTRun spells in the background after reading the cache
+            SetTimer(FileIndex._spellTimer, 0)                              ; spelled by this loop only (see FileIndex.SetEntries)
             while !FileIndex._SpellSome()
                 continue
             out(Format("full pinyin spelled: {:.0f} ms ({} Chinese names; in the background in ALTRun)", Logger.Ms() - start
