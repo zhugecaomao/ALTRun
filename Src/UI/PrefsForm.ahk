@@ -233,6 +233,21 @@ class PrefsForm {
         return ctrl
     }
 
+    ; Grays out controls[from..] while the check box toggle is off, now and whenever it is clicked (a page's on / off check box at its top)
+    static EnableWith(toggle, controls, from) {
+        dependent := []
+        Loop controls.Length - from + 1
+            dependent.Push(controls[from + A_Index - 1])
+        apply := (*) => PrefsForm._EnableAll(dependent, toggle.Value)
+        toggle.OnEvent("Click", apply)
+        apply()
+    }
+
+    static _EnableAll(controls, on) {
+        for ctrl in controls
+            ctrl.Enabled := on ? true : false
+    }
+
     ; Check boxes on several pages for one setting: clicking one sets the others (pages are built when first shown, so a later one
     ; starts from the value clicked so far, not from the saved settings); each is bound to the path, all with the same value
     static LinkCheck(path, ctrl, onChange := "") {

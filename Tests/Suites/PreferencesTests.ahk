@@ -1265,6 +1265,39 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Quick Switch in sections: no group labels in the left column, the check box at the top first; with it off the
+    ; rest of the page is grayed out, and clicking it brings it back
+    static QuickSwitchPage() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchPage." n, a, e)
+        options := AppSettings.Data["Extensions"]["QuickSwitch"]
+        saved := options["Enabled"]
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        try {
+            options["Enabled"] := 0
+            PreferencesWindow.Show("Prefs.Page.QuickSwitch", -3000, -3000)
+            try {
+                controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                toggle := find(controls, "CheckBox", "Prefs.Toggle.QuickSwitch"), standard := find(controls, "CheckBox", "Prefs.QSStandard")
+                auto := find(controls, "CheckBox", "Prefs.QSAuto")
+                labels := ""
+                for key in ["Prefs.Group.Status", "Prefs.Group.Options"]
+                    labels .= IsObject(find(controls, "Text", key)) ? key " " : ""
+                eq("no group labels", labels, "")
+                state := () => (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | " (IsObject(standard) ? standard.Enabled : "?") " | " (IsObject(auto) ? auto.Enabled : "?")
+                eq("off", state(), "01 | 0 | 0")
+                if IsObject(toggle)
+                    SendMessage(0xF5, 0, 0, toggle), Sleep(50)                  ; BM_CLICK
+                eq("turned on", state(), "11 | 1 | 1")
+                toggle.GetPos(&tx), standard.GetPos(&sx)
+                eq("check boxes at one left edge", tx, sx)
+            } finally {
+                PreferencesWindow.Close()
+            }
+        } finally {
+            options["Enabled"] := saved
+        }
+    }
+
     ; Export to CSV: UTF-8 with a BOM (Excel), replacing an older file whole (written to a temporary file first, nothing left behind)
     static ExportCsv() {
         eq := (n, a, e) => TestRunner.Equal("ExportCsv." n, a, e)

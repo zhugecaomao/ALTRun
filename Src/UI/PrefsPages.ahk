@@ -1090,16 +1090,17 @@ class PrefsPages {
 
     static _WorkingHotkeys() => PreferencesWindow.GetPath(PreferencesWindow.Working, "Hotkeys")
 
-    ; Quick switch for dialogs (Listary's Quick Switch)
+    ; Quick switch for dialogs (Listary's Quick Switch), in sections; with it off (the check box at the top) the rest is grayed out
     static BuildQuickSwitch() {
         base := "Extensions.QuickSwitch."
-        PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 150)
+        PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 120, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.QuickSwitch")
-        PrefsForm.Check(base "Enabled", "Prefs.EnableExtension", , , "Prefs.Group.Status")
+        toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.QuickSwitch")
+        after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.QSHotkey", "K", "hotkey")            ; one hotkey for TC / Opus / Explorer: the one used last
 
         PrefsForm.Section("Prefs.Section.QSDialogs")
-        PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard", , , "Prefs.Group.DialogWindows")            ; ahk_class #32770
+        PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard")       ; ahk_class #32770
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
@@ -1107,9 +1108,10 @@ class PrefsPages {
         PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude")
 
         PrefsForm.Section("Prefs.Section.QSAuto")
-        PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto", , , "Prefs.Group.Options")
+        PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
         PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude")
+        PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
     ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard
