@@ -1245,7 +1245,7 @@ class PrefsPages {
     static BuildSync() {
         PrefsForm.BeginPage("Prefs.Page.Sync", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.SyncTasks")
-        list := PrefsForm.List("SyncTasks", 230                             ; 40 px less: the section title, and Search keyword on its own row below
+        list := PrefsForm.List("SyncTasks", 220                             ; 50 px less: the section title, and Search keyword on its own row below (Chinese fits on Windows)
             , [["Prefs.Col.Name", "Name", 120], ["Sync.Col.Mode", "Mode", 80, (v) => RoboSync.ModeText(v)], ["Sync.Col.Source", "Source", 180]
              , ["Sync.Col.Destination", "Destination", 180]]
             , (owner, title, item, original) => SyncEditor.Edit(owner, I18n.T("Sync.Editor.Title"), item, original, PreferencesWindow.Working["SyncTasks"])
