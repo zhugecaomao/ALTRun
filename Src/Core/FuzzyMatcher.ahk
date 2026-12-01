@@ -85,15 +85,44 @@ class FuzzyMatcher {
     ; needle: already trimmed and lower case
     static ScoreKey(needle, key) {
         score := FuzzyMatcher._ScoreText(needle, key)
-        if ((!score || InStr(needle, " ")) && key.HasOwnProp("Spelled"))  ; with spaces: "wei xin" as several words scores about 45, as full pinyin 100
+        if ((!score || InStr(needle, " ")) && key.HasOwnProp("Spelled")) { ; with spaces: "wei xin" as several words scores about 45, as full pinyin 100
             score := Max(score, FuzzyMatcher.FullPinyinScore(needle, key))
+            if (!score && InStr(needle, " "))                               ; neither: each word by its initials or full pinyin, anywhere
+                score := FuzzyMatcher._PinyinWordsScore(needle, key)
+        }
         return score
+    }
+
+    ; Several words, each found by the pinyin initials or by full pinyin anywhere in the text, as "st co" finds Visual Studio Code:
+    ; "zj jia" -> 中交路建 (zj the initials of 中交, jia the start of jiao / jian). Scored like several words in _ScoreText
+    static _wordsFor := "", _words := []
+    static _PinyinWordsScore(needle, key) {
+        if !(needle == FuzzyMatcher._wordsFor) {                           ; the words of the input, split once per search, not per item
+            FuzzyMatcher._words := []
+            for token in StrSplit(needle, " ")
+                if (token != "")
+                    FuzzyMatcher._words.Push(token)
+            FuzzyMatcher._wordsFor := needle
+        }
+        for token in FuzzyMatcher._words                                    ; a quick no for most items: each word must start like one of
+            if !InStr(key.Firsts, SubStr(token, 1, 1), true)                ; the characters (initials and full pinyin both do)
+                return 0
+        total := 0, count := 0
+        for token in FuzzyMatcher._words {
+            tokenScore := FuzzyMatcher._ScoreText(token, key)
+            if (tokenScore <= 1)
+                tokenScore := FuzzyMatcher.FullPinyinScore(token, key)
+            if (tokenScore <= 1)
+                return 0
+            total += tokenScore, count++
+        }
+        return count ? Min(total / count, 90) * 0.5 : 0
     }
 
     ; Full pinyin of a pinyin key (PinyinKey): 100 the whole text, 90 from its first character, 60 from a later one (less the further
     ; in); shorter texts higher, as in _ScoreText. 0 when it doesn't match or the input isn't for full pinyin (Pinyin.Pattern)
     static FullPinyinScore(needle, key) {
-        if ((pattern := Pinyin.Pattern(needle)) = "" || !InStr(key.Firsts, SubStr(needle, 1, 1), true))
+        if (!InStr(key.Firsts, SubStr(needle, 1, 1), true) || (pattern := Pinyin.Pattern(needle)) = "")   ; the cheap check first
             return 0
         for letter in Pinyin.PatternLetters                                 ; a quick no for most texts: a letter none of its readings has
             if !InStr(key.Spelled, letter, true)
@@ -172,8 +201,26 @@ class FuzzyMatcher {
                 ranges := FuzzyMatcher._Ranges(needle, initials, true)
             if !ranges.Length                                               ; full pinyin: the characters of the run
                 ranges := FuzzyMatcher.SpelledRanges(needle, text)
+            if (!ranges.Length && InStr(needle, " "))                       ; several words, each by initials or full pinyin (_PinyinWordsScore)
+                ranges := FuzzyMatcher._PinyinWordRanges(needle, text, initials)
         }
         return FuzzyMatcher._MergeRanges(ranges)
+    }
+
+    static _PinyinWordRanges(needle, text, initials) {
+        ranges := []
+        for token in StrSplit(needle, " ") {
+            if (token = "")
+                continue
+            found := (StrLen(initials) = StrLen(text)) ? FuzzyMatcher._Ranges(token, initials, false) : []
+            if !found.Length
+                found := FuzzyMatcher.SpelledRanges(token, text)
+            if !found.Length
+                return []
+            for range in found
+                ranges.Push(range)
+        }
+        return ranges
     }
 
     ; The characters full pinyin matches in text (Pinyin.MatchSpelled), one range each: "weixin" in "打开微信" -> [[3, 1], [4, 1]]; [] for none

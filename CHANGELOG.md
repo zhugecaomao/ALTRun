@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.11.30.18]
+
+测试版。
+
+Test build.
+
+### 改进
+- 全拼: 几个词连不成一串时, 每个词也可以按首字母或名称里任意位置的全拼找 (和 `st co` 找到 Visual Studio Code 一样), 例如 `zj jia` 能找到 中交路建; 排在连成一串的结果后面, 高亮标出找到的字; 内置文件索引不变
+- 全拼: 每次搜索的拼音正则按输入缓存 (原来只缓存上一次的输入, 多个词时每个条目都要重新生成)
+
 ## [2026.11.30.17]
 
 测试版。
@@ -1943,7 +1953,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.18...HEAD
+[2026.11.30.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...2026.11.30.18
 [2026.11.30.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...2026.11.30.17
 [2026.11.30.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...2026.11.30.16
 [2026.11.30.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...2026.11.30.15

@@ -69,6 +69,16 @@ class CoreTests {
         eq("no key without Chinese", FuzzyMatcher.PinyinKey("Notepad"), "")
         eq("mixed text", FuzzyMatcher.ScoreKey("qqyinyue", FuzzyMatcher.PinyinKey("QQ音乐")), 100)
         eq("a character without a reading stops a run", FuzzyMatcher.ScoreKey("aba", FuzzyMatcher.PinyinKey("阿" Chr(0x9FFF) "爸")), 0)
+        ; several words, each by initials or full pinyin anywhere (scored like "st co"): "zj jia" -> 中交路建
+        road := FuzzyMatcher.PinyinKey("中交路建")
+        eq("words: initials + full pinyin later", Round(FuzzyMatcher.ScoreKey("zj jia", road), 2), Round(Min((FuzzyMatcher.ScoreKey("zj", road) + FuzzyMatcher.ScoreKey("jia", road)) / 2, 90) * 0.5, 2))
+        eq("words: full pinyin of both", FuzzyMatcher.ScoreKey("lu zhong", road) > 0, true)
+        eq("words: the run still wins", FuzzyMatcher.ScoreKey("zj lu", road) > FuzzyMatcher.ScoreKey("zj jia", road), true)
+        eq("words: each must be found", FuzzyMatcher.ScoreKey("zj xin", road), 0)
+        eq("words: a gap is fine with a space", FuzzyMatcher.ScoreKey("dakai shezhi", long) > 0, true)
+        eq("pattern cache: inputs taken in turn keep their own pattern"
+            , FuzzyMatcher.ScoreKey("weixin", key) " " FuzzyMatcher.ScoreKey("zj jia", road) " " FuzzyMatcher.ScoreKey("weixin", key) " " FuzzyMatcher.ScoreKey("wei xin", key)
+            , "100 " FuzzyMatcher.ScoreKey("zj jia", road) " 100 100")
         ranges(needle, text) {
             list := ""
             for range in FuzzyMatcher.MatchRanges(needle, text)
@@ -78,6 +88,8 @@ class CoreTests {
         eq("highlight: the run", ranges("weixin", "打开微信设置"), "3,2")
         eq("highlight: across a space", ranges("weixin", "微 信"), "1,1 3,1")
         eq("highlight: initials as before", ranges("dkwx", "打开微信设置"), "1,4")
+        eq("highlight: several words", ranges("zj jia", "中交路建"), "1,2")
+        eq("highlight: several words apart", ranges("zhong jian", "中交路建"), "1,1 4,1")
     }
 
     static FuzzyMatcher() {
