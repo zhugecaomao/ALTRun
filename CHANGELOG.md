@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.15]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 搜索窗口: "显示菜单图标" 改为 "在搜索框右边显示菜单图标", 下面加一行说明: 点它打开偏好设置、重新载入、退出等
+
 ## [2026.11.30.14]
 
 测试版。
@@ -1916,7 +1925,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...HEAD
+[2026.11.30.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...2026.11.30.15
 [2026.11.30.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...2026.11.30.14
 [2026.11.30.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...2026.11.30.13
 [2026.11.30.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...2026.11.30.12
