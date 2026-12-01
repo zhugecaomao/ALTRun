@@ -1423,7 +1423,7 @@ class PreferencesTests {
     static CalculatorPage() {
         eq := (n, a, e) => TestRunner.Equal("CalculatorPage." n, a, e)
         options := AppSettings.Feature("Calculator")
-        saved := [options["Enabled"], options["History"]]
+        saved := [options["Enabled"], options["History"], options["StructuralCalc"]]
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
         page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
         press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
@@ -1431,43 +1431,50 @@ class PreferencesTests {
             controls := page("Prefs.Page.Calculator")
             , toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), currency := find(controls, "CheckBox", "Prefs.Currency")
             , clear := find(controls, "Button", "Prefs.ClearRecent"), count := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.CalcHistoryCount"))   ; its number box
+            , coverBox := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RebarCover"))
             , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | currency " (IsObject(currency) ? currency.Enabled : "?")
-                . " | clear " (IsObject(clear) ? clear.Enabled : "?") " | rows " (IsObject(count) ? count.Enabled : "?"))
+                . " | clear " (IsObject(clear) ? clear.Enabled : "?") " | rows " (IsObject(count) ? count.Enabled : "?") " | cover " (IsObject(coverBox) ? coverBox.Enabled : "?"))
         try {
-            options["Enabled"] := 0, options["History"] := 0
+            options["Enabled"] := 0, options["History"] := 0, options["StructuralCalc"] := 1
             PreferencesWindow.Show("Prefs.Page.Calculator", -3000, -3000)
             try {
-                eq("off", state(), "toggle 01 | currency 0 | clear 1 | rows 0")
+                eq("off", state(), "toggle 01 | currency 0 | clear 1 | rows 0 | cover 0")
                 controls := page("Prefs.Page.Calculator")
                 toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), remember := find(controls, "CheckBox", "Prefs.CalcHistory")
-                cover := find(controls, "Text", "Prefs.RebarCover")
-                found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover)
-                eq("controls found", found, "1 1 1")
-                if (found = "1 1 1") {
-                    toggle.GetPos(&tx), remember.GetPos(&rx), cover.GetPos(&cx)
-                    eq("check boxes and labels at the toggle's left edge", rx " " cx, tx " " tx)
+                cover := find(controls, "Text", "Prefs.RebarCover"), rows := find(controls, "Text", "Prefs.CalcHistoryCount")
+                structural := find(controls, "CheckBox", "Prefs.StructuralCalc")
+                found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover) " " IsObject(rows) " " IsObject(structural)
+                eq("controls found", found, "1 1 1 1 1")
+                if (found = "1 1 1 1 1") {
+                    toggle.GetPos(&tx), remember.GetPos(&rx), structural.GetPos(&sx), cover.GetPos(&cx), rows.GetPos(&nx)
+                    eq("check boxes at the toggle's left edge", rx " " sx, tx " " tx)
+                    step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
+                    eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Calculator")
                 if IsObject(check)
                     press(check)
-                eq("on via Features: rows still follow Remember", state(), "toggle 11 | currency 1 | clear 1 | rows 0")
+                eq("on via Features: rows still follow Remember", state(), "toggle 11 | currency 1 | clear 1 | rows 0 | cover 1")
                 PreferencesWindow.Show("Prefs.Page.Calculator")
                 if IsObject(remember)
                     press(remember)
-                eq("remember checked", state(), "toggle 11 | currency 1 | clear 1 | rows 1")
+                eq("remember checked", state(), "toggle 11 | currency 1 | clear 1 | rows 1 | cover 1")
+                if IsObject(structural)
+                    press(structural)
+                eq("structural results off: the beam values grayed out", state(), "toggle 11 | currency 1 | clear 1 | rows 1 | cover 0")
                 if IsObject(toggle)
                     press(toggle)
-                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | currency 0 | clear 1 | rows 0 | Features 0")
+                eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | currency 0 | clear 1 | rows 0 | cover 0 | Features 0")
                 if IsObject(toggle)
                     press(toggle)
-                eq("on again", state(), "toggle 11 | currency 1 | clear 1 | rows 1")
+                eq("on again: the beam values still follow Structural results", state(), "toggle 11 | currency 1 | clear 1 | rows 1 | cover 0")
             } finally {
                 PreferencesWindow.Close()
             }
         } finally {
-            options["Enabled"] := saved[1], options["History"] := saved[2]
+            options["Enabled"] := saved[1], options["History"] := saved[2], options["StructuralCalc"] := saved[3]
         }
     }
 

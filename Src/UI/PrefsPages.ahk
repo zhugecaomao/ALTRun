@@ -935,17 +935,26 @@ class PrefsPages {
         PrefsForm.Bind(base "History", () => remember.Value)
         clear := PrefsPages._RowButton(remember, clearX, "Prefs.ClearRecent", (*) => PrefsPages.ClearCalcHistory())
         PrefsForm.Below(6, remember, clear)
+        PrefsForm.Sub(1)                                                    ; the number only matters while the box is checked: a dependent row
         count := PrefsForm.Field(base "HistoryCount", "Prefs.CalcHistoryCount", "S", "number")
-        update := (*) => (count.Enabled := remember.Value = 1)              ; the number only matters while the box is checked
-        update()
+        PrefsForm.Sub(0)
+        update := ""
         remember.OnEvent("Click", (*) => ((remember.Value && !(IsInteger(count.Value) && count.Value > 0))
             ? (count.Value := AppSettings.Defaults()["Features"]["Calculator"]["HistoryCount"]) : 0, update()))   ; checked with no number: the default
         PrefsForm.Section("Prefs.Section.Structural")
-        PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
+        structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
+        PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
+        first := page.Controls.Length + 1
         PrefsForm.Field(base "RebarCover", "Prefs.RebarCover", "S", "number")               ; one row per item: labels and input boxes each aligned
         PrefsForm.Field(base "MaxBarSpacing", "Prefs.MaxBarSpacing", "S", "number")
         PrefsForm.Csv(base "BarSizes", "Prefs.BarSizes", "M", true)
         PrefsForm.Field(base "BarPrefix", "Prefs.BarPrefix", "S")
+        PrefsForm.Sub(0)
+        beam := []
+        Loop page.Controls.Length - first + 1
+            beam.Push(page.Controls[first + A_Index - 1])
+        update := (*) => (count.Enabled := remember.Value = 1, PrefsForm._EnableAll(beam, structural.Value = 1))
+        structural.OnEvent("Click", update)
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [clear], update)
     }
 
