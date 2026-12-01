@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.38]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 文件搜索: 改成分节页面, 去掉 "开始方式" "普通搜索" 组标签; "文件搜索结果数" 放到 "普通结果中也显示文件" 上面, 只在勾选它时才有用的 匹配方式 / 最少字数 / 普通结果中的文件数 缩进到它下面
+
 ## [2026.11.30.37]
 
 测试版。
@@ -2125,7 +2134,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...HEAD
+[2026.11.30.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...2026.11.30.38
 [2026.11.30.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...2026.11.30.37
 [2026.11.30.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...2026.11.30.36
 [2026.11.30.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...2026.11.30.35

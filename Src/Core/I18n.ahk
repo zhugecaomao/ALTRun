@@ -666,7 +666,7 @@ class I18n {
         s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do; best when only your own folders are indexed, as with Everything short words can bring in many unrelated files. Files are searched once at least "Min. letters" are typed.'
         s["Prefs.FileDefaultLimit"]     := "Files in normal results"
         s["Prefs.FileMaxResults"]       := "File search results"
-        s["Prefs.FileMaxResults.Desc"]  := "At most this many results in file search (Space first, or a keyword), and this many files in normal results."
+        s["Prefs.FileMaxResults.Desc"]  := "At most this many results in file search (Space first, or a keyword)."
         s["Prefs.UseEverything"]       := "Use Everything when it is running"
         s["Prefs.EverythingFilter"]     := "Filter"
         s["Prefs.EverythingFilter.Desc"] := "Added to every Everything search. ! excludes, e.g. !C:\Windows\"
@@ -737,8 +737,6 @@ class I18n {
         s["Prefs.Group.InputMethod"]      := "Input method"
         s["Prefs.Group.SearchKeys"]       := "Keys in the search box"
         s["Prefs.Group.CustomThemes"]     := "Custom themes"
-        s["Prefs.Group.StartFileSearch"]  := "Start with"
-        s["Prefs.Group.NormalSearch"]     := "Normal search"
         s["Prefs.Group.Search"]           := "Search"
         s["Prefs.Group.AutoExpand"]       := "Auto-expansion"
         s["Prefs.Group.DataFolder"]       := "Data folder"

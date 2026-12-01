@@ -559,20 +559,24 @@ class PrefsPages {
     }
 
     static BuildFileSearch() {
-        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130)
+        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true)            ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.FileStart")
-        PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix", , , "Prefs.Group.StartFileSearch")
+        PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
         PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
         PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", "M", "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", "S", "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", "M")
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsPages.TypeFilterSummary(lines), AlignPairs: true})
         PrefsForm.Section("Prefs.Section.FileResults")
-        inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault", , , "Prefs.Group.NormalSearch")
-        ; two rows, aligned with the keyword boxes above: when files show in normal results (match, letters), then how many (file search, normal results)
-        when := PrefsForm.Pair(["Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", "M", "choice", ["Start", "Contains"]
-            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")]], ["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"])
-        counts := PrefsForm.Pair(["Features.FileSearch.MaxResults", "Prefs.FileMaxResults", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", "S", "number"])
-        update := (*) => (when.First.Enabled := when.Second.Enabled := counts.Second.Enabled := inNormal.Value = 1)   ; only used with files in normal results
+        PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", "S", "number")
+        inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
+        ; only used with files in normal results: one step in (Decisions 12-01); how they match, then from how many letters and how many
+        ; (that row aligned with the keyword boxes above)
+        PrefsForm.Sub(1)
+        match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
+            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")])
+        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", "S", "number"])
+        PrefsForm.Sub(0)
+        update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
         inNormal.OnEvent("Click", update)
         PrefsForm.Section("Prefs.Section.Browse")                           ; browsing folders is always available: one line and a link to the Wiki section
