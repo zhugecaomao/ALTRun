@@ -447,16 +447,21 @@ class PrefsPages {
         PrefsForm.Section("Prefs.EnabledFeatures")
         features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "Windows", "FileSearch", "Scripts", "Terminal", "System", "Help"]
         x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // 2   ; two columns across the page: the English names are long, three would wrap
-        startY := PrefsForm._y
+        startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW
         rowH := 20                                                          ; row spacing: at least 4 more than a check box (Chinese and Japanese check boxes are taller)
         for index, feature in features {
             column := Mod(index - 1, 2), row := (index - 1) // 2
             PrefsForm._y := startY + row * rowH
-            check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature, x0 + column * columnW, , "", columnW)
+            check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature, x0 + column * columnW, , "", column ? right - x0 - columnW : columnW)
             PrefsForm.LinkCheck("Features." feature ".Enabled", check)      ; a feature's own page may have the same check box at its top (FeatureToggle)
             if (index = 1) {
                 check.GetPos(, , , &checkH)
                 rowH := Max(rowH, checkH + 4)
+                ; the right column (and the keywords below, in line with it) starts after "Show in normal search" in the control column,
+                ; measured in this check box's font: on Windows it wrapped at half the page
+                need := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.ShowInNormal")) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6
+                columnW := Max(columnW, PrefsForm.InputX() + need + 8 - x0)
+                check.Move(, , columnW)
             }
         }
         ; then, in the same two columns, the action panel's extras (not search features): Large Type, the Windows context menu,
@@ -466,7 +471,7 @@ class PrefsPages {
         for extra in extras {
             index := features.Length + A_Index
             PrefsForm._y := startY + ((index - 1) // 2) * rowH
-            PrefsForm.Check(extra[1], extra[2], x0 + Mod(index - 1, 2) * columnW, , "", columnW)
+            PrefsForm.Check(extra[1], extra[2], x0 + Mod(index - 1, 2) * columnW, , "", Mod(index - 1, 2) ? right - x0 - columnW : columnW)
         }
         PrefsForm._y := startY + Ceil((features.Length + extras.Length) / 2) * rowH
         PrefsForm.Section("Prefs.Section.FeatureOptions")
