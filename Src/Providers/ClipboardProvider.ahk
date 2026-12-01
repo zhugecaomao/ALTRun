@@ -45,6 +45,7 @@ class ClipboardProvider {
     static Entries := []              ; newest first, see the top of the file
     static ReadDelay := 150                                                 ; how long to wait after the clipboard changed before reading it (milliseconds)
     static _saveTimer := "", _mergeUntil := 0, _pending := "", _readTimer := ""
+    static _lines := Map()                                                  ; entry -> [what it depends on, its JSON] from the last save (see _Line)
     static _unread := false                                                 ; the saved history is there but couldn't be read yet (see _Load)
 
     static Init() {
@@ -663,6 +664,7 @@ class ClipboardProvider {
         for saved in [ClipboardProvider.File, ClipboardProvider.File ".bad"]
             try FileDelete(saved)
         try DirDelete(ClipboardProvider.Folder, true)
+        ClipboardProvider._lines := Map()                                   ; nothing is saved from now on: don't keep the entries' JSON
         return !FileExist(ClipboardProvider.File) && !InStr(FileExist(ClipboardProvider.Folder), "D")
     }
 
@@ -673,33 +675,26 @@ class ClipboardProvider {
             return                                                          ; over it (tried again at the next save)
         try {
             DirCreate(AppSettings.DataDir)
-            list := [], keep := Map()
+            lines := [], keep := Map(), cache := Map()
             for entry in ClipboardProvider.Entries {
-                stamp := entry.Has("Time") ? entry["Time"] : A_Now, source := entry.Has("App") ? entry["App"] : ""
                 switch ClipboardProvider.TypeOf(entry) {
-                    case "files":
-                        list.Push(ClipboardProvider._WithPin(entry, Map("Type", "files", "Files", entry["Files"], "Time", stamp, "App", source)))
-                        continue
                     case "image":
                         keep[StrLower(entry["Image"])] := true
-                        list.Push(ClipboardProvider._WithPin(entry, Map("Type", "image", "Image", entry["Image"], "Width", entry["Width"], "Height", entry["Height"], "Time", stamp, "App", source)))
-                        continue
+                    case "text":
+                        if (StrLen(entry["Text"]) > ClipboardProvider.LargeText) {
+                            if (!entry.Has("File") || !FileExist(ClipboardProvider.Folder "\" entry["File"])) {   ; a new long entry: written only this once
+                                DirCreate(ClipboardProvider.Folder)
+                                name := (entry.Has("Time") ? entry["Time"] : A_Now) "-" Random(100000, 999999) ".txt"
+                                SafeFile.WriteText(ClipboardProvider.Folder "\" name, entry["Text"])   ; whole or not at all: a file cut short (disk full) would be kept
+                                entry["File"] := name                       ; as it is and read back cut short; only once it is there
+                            }
+                            keep[StrLower(entry["File"])] := true
+                        }
                 }
-                text := entry["Text"]
-                if (StrLen(text) <= ClipboardProvider.LargeText) {
-                    list.Push(ClipboardProvider._WithPin(entry, Map("Text", text, "Time", stamp, "App", source)))
-                    continue
-                }
-                if (!entry.Has("File") || !FileExist(ClipboardProvider.Folder "\" entry["File"])) {   ; a new long entry: written only this once
-                    DirCreate(ClipboardProvider.Folder)
-                    name := stamp "-" Random(100000, 999999) ".txt"
-                    SafeFile.WriteText(ClipboardProvider.Folder "\" name, text)   ; whole or not at all: a file cut short (disk full) would be kept
-                    entry["File"] := name                                   ; as it is and read back cut short; only once it is there
-                }
-                keep[StrLower(entry["File"])] := true
-                list.Push(ClipboardProvider._WithPin(entry, Map("File", entry["File"], "Time", stamp, "App", source)))
+                lines.Push(ClipboardProvider._Line(entry, cache))
             }
-            JSON.WriteFile(ClipboardProvider.File, Map("Entries", list))
+            ClipboardProvider._lines := cache                               ; entries no longer in the history drop out
+            SafeFile.WriteText(ClipboardProvider.File, "{`r`n  `"Entries`": " (lines.Length ? "[`r`n" JSON.Join(lines, ",`r`n") "`r`n  ]" : "[]") "`r`n}")
             Loop Files, ClipboardProvider.Folder "\*.*" {                  ; Deletes long entries and images that are no longer in the history
                 if (TextTools.Match(A_LoopFileName, "i)\.(txt|png)$") && !keep.Has(StrLower(A_LoopFileName)))
                     try FileDelete(A_LoopFileFullPath)
@@ -709,10 +704,24 @@ class ClipboardProvider {
         }
     }
 
-    static _WithPin(entry, saved) {
+    ; The JSON of one entry as Save writes it (an item of the Entries array). Converting every entry on every copy took about 1 s with
+    ; 10,000 entries (in Wine), so the text of the last save is kept per entry (_lines) and reused while the entry is unchanged. Only these fields
+    ; are changed in place (pin, move to top, the file of a long entry); the text and files of an entry never are (a merge adds a new entry)
+    static _Line(entry, cache) {
+        stamp := entry.Has("Time") ? entry["Time"] : A_Now, source := entry.Has("App") ? entry["App"] : ""
+        key := stamp "|" source "|" ClipboardProvider.IsPinned(entry) "|" (entry.Has("File") ? entry["File"] : "") "|" StrLen(entry["Text"])
+        if (ClipboardProvider._lines.Has(entry) && ClipboardProvider._lines[entry][1] == key)
+            return (cache[entry] := ClipboardProvider._lines[entry])[2]
+        switch ClipboardProvider.TypeOf(entry) {
+            case "files": saved := Map("Type", "files", "Files", entry["Files"], "Time", stamp, "App", source)
+            case "image": saved := Map("Type", "image", "Image", entry["Image"], "Width", entry["Width"], "Height", entry["Height"], "Time", stamp, "App", source)
+            default:      saved := entry.Has("File") && StrLen(entry["Text"]) > ClipboardProvider.LargeText
+                              ? Map("File", entry["File"], "Time", stamp, "App", source) : Map("Text", entry["Text"], "Time", stamp, "App", source)
+        }
         if ClipboardProvider.IsPinned(entry)
             saved["Pinned"] := 1
-        return saved
+        cache[entry] := [key, line := "    " JSON.Stringify(saved, 2)]
+        return line
     }
 
     static _SaveLater() {
