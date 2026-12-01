@@ -746,8 +746,9 @@ class PrefsPages {
     static _selection := ""
 
     static BuildSnippets() {
-        PrefsForm.BeginPage("Prefs.Page.Snippets", 150)
-        PrefsForm.List("Snippets", 220
+        PrefsForm.BeginPage("Prefs.Page.Snippets", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.Section("Prefs.Section.Snippets")
+        PrefsForm.List("Snippets", 190                                      ; 30 px less for the section title
             , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Keyword", "Keyword", 90], ["Prefs.Col.Text", "Text", 300]]
             , SnippetProvider.EditorFields(), () => SnippetProvider.NewSnippet(), "", "", true
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsPages.SnippetKeys(item)}
@@ -755,15 +756,27 @@ class PrefsPages {
                 , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
                 , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))}))
         PrefsForm.Section("Prefs.Section.Options")
-        PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText", , , "Prefs.Group.Search")
-        PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand", , , "Prefs.Group.AutoExpand")
-        ; Two rows of the same short boxes: Search keyword / Paste by on the left, Keyword prefix / Delay on the right
-        keywordRow := PrefsForm.Pair(["Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K"], ["Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K"])
-        pasteRow := PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
+        ; searching and pasting (also for snippets run from the search window), then auto-expansion with the rows that only matter
+        ; while it is on, one step in and grayed out with it (Decisions 12-01)
+        PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
+        PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K")
+        PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
             , ["Features.Snippets.PasteDelay", "Prefs.PasteDelay", "K", "number"])
-        PrefsForm.AlignPairRows(keywordRow, pasteRow)
+        expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
+        PrefsForm.Sub(1), from := page.Controls.Length
+        PrefsForm.Field("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K")
         PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude")
+        PrefsForm.Sub(0)
+        expanding := []
+        Loop page.Controls.Length - from
+            expanding.Push(page.Controls[from + A_Index])
+        update := (*) => PrefsForm._EnableAll(expanding, expand.Value = 1)
+        update()
+        expand.OnEvent("Click", update)
+        PrefsPages._snippetsPage := {Expand: expand, Update: update}
     }
+
+    static _snippetsPage := ""
 
     ; "Add Examples" / "Add Built-ins": the texts that identify an item, so that a default already in the list is skipped (PrefsForm.AddMissing).
     ; Keywords may hold several, separated by commas: sharing any one of them counts. "" = nothing to compare

@@ -737,8 +737,6 @@ class I18n {
         s["Prefs.Group.InputMethod"]      := "Input method"
         s["Prefs.Group.SearchKeys"]       := "Keys in the search box"
         s["Prefs.Group.CustomThemes"]     := "Custom themes"
-        s["Prefs.Group.Search"]           := "Search"
-        s["Prefs.Group.AutoExpand"]       := "Auto-expansion"
         s["Prefs.Group.DataFolder"]       := "Data folder"
         s["Prefs.Section.EmptyBox"]       := "Empty search box"
         s["Prefs.Section.EmptyBox.Desc"]  := "What the window shows before you type: your pinned, frequently used and recently opened items."
@@ -759,6 +757,7 @@ class I18n {
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
         s["Prefs.Section.Options"]        := "Options"
+        s["Prefs.Section.Snippets"]       := "Snippets"
         s["Prefs.TypeShort.File"]         := "File"
         s["Prefs.TypeShort.Folder"]       := "Folder"
         s["Prefs.TypeShort.Command"]      := "Command"
@@ -1107,6 +1106,7 @@ class I18n {
         s["Prefs.ExpandExclude"]       := "Don't expand in"
         s["Prefs.ExpandExclude.Help"]  := "Snippets are not expanded in these windows, one per line: ahk_exe program.exe, ahk_class ClassName or part of the title, for example ahk_exe mstsc.exe (Remote Desktop) or ahk_exe KeePass.exe.`n`nSnippets are never expanded in password boxes or in ALTRun's own search window either."
         s["Prefs.ExpandPrefix"]        := "Keyword prefix"
+        s["Prefs.ExpandPrefix.Desc"]   := "Typed before a keyword to expand it, so normal typing does not expand by accident."
         s["Prefs.PasteMode"]           := "Paste by"
         s["Prefs.PasteMode.Auto"]      := "Automatic"
         s["Prefs.PasteMode.Clipboard"] := "Clipboard + Ctrl+V"
@@ -1114,7 +1114,7 @@ class I18n {
         s["Prefs.PasteMode.Desc"]       := "Automatic types short single-line text and pastes longer text. Delay: wait before restoring the clipboard; raise it if the old clipboard gets pasted."
         s["Prefs.PasteDelay"]           := "Delay (ms)"
         s["Prefs.SnippetKeyword"]      := "Search keyword"
-        s["Prefs.SnippetKeyword.Desc"] := 'Search keyword: "snip sig" searches only snippets, the keyword alone lists all. Keyword prefix: typed before a keyword to expand it, so normal typing does not expand by accident.'
+        s["Prefs.SnippetKeyword.Desc"] := '"snip sig" searches only snippets, the keyword alone lists all.'
         s["Prefs.SnippetSearchText"]   := "Also search snippet text"
         s["Prefs.SnippetSearchText.Desc"] := "With 3+ characters, text matches are listed too, after name and keyword matches."
         s["Prefs.Section.ClipHistory"]   := "Clipboard history"
