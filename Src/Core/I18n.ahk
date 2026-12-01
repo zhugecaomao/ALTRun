@@ -745,7 +745,6 @@ class I18n {
         s["Prefs.Group.NormalSearch"]     := "Normal search"
         s["Prefs.Group.Search"]           := "Search"
         s["Prefs.Group.AutoExpand"]       := "Auto-expansion"
-        s["Prefs.Group.Status"]           := "Status"
         s["Prefs.Group.DataFolder"]       := "Data folder"
         s["Prefs.Section.EmptyBox"]       := "Empty search box"
         s["Prefs.Section.EmptyBox.Desc"]  := "What the window shows before you type: your pinned, frequently used and recently opened items."
@@ -1347,6 +1346,7 @@ class I18n {
         s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
         s["Prefs.AutoDate"]             := "Date stamp"
+        s["Prefs.Toggle.AutoDate"]      := "Turn on the date stamp"
         s["Prefs.AutoDate.Desc"]        := "Press the hotkey (Ctrl+D by default) to add ' - date' to a file name (an existing date becomes today's) or to the end of the text."
         s["Prefs.DateFormat"]          := "Date format"
         s["Prefs.DateFormat.Desc"]     := "e.g. dd.MM.yyyy or yyyy-MM-dd. Also used by {date} in snippets."
@@ -1359,7 +1359,6 @@ class I18n {
         s["Prefs.AppendWindows"]        := "Works in"
         s["Prefs.AppendWindows.Desc"]   := "At the end of the current line: Checked → Checked - 16.10.2026."
         s["Prefs.AppendWindows.Help"]   := "Windows where the hotkey adds the date at the end of the current line, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title, for example ahk_class TCmtEditForm (Total Commander's comment box) or ahk_exe Notepad4.exe.`n`nChecked → Checked - 16.10.2026"
-        s["Prefs.EnableExtension"]     := "Enabled"
         ; Advanced
         s["Prefs.EditJson"]            := "Edit ALTRun.json..."
         s["Prefs.EditJson.Desc"]       := "Every setting is in it, even ones not shown here. ALTRun reloads when you save it."

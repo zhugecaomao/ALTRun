@@ -28,6 +28,8 @@ In the windows of the "Append" list, the hotkey goes to the end of the current l
 
 Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action: click **Edit...** and enter one window condition per line, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. To find a window's class or program, use Window Spy, which comes with AutoHotkey, or the program name in Task Manager.
 
+**Turn on the date stamp** at the top of the page (on by default) switches the whole feature: while it is off, the hotkey is not registered, so `Ctrl+D` does what it normally does in each program, and the rest of the page is grayed out.
+
 | List | By default |
 |---|---|
 | Rename (`RenameWindows`) | File Explorer and the desktop (`CabinetWClass`, `Progman`, `WorkerW`), Open / Save dialogs (`#32770`), Total Commander's main window and its rename and copy dialogs (`TTOTAL_CMD`, `TSTDTREEDLG`, `TCOMBOINPUT`) |
