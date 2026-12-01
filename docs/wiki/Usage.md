@@ -87,6 +87,7 @@ Besides the initials, a Chinese name can be typed in pinyin, each character with
 | `win`, `w in`, `wiexin` | No | no error tolerance: typos would bring in many unrelated results |
 
 - The characters must be next to each other in the name, in order: `dakaiweixin` finds 打开微信, `dakaixin` doesn't (微 is skipped). Spaces and punctuation in the name don't count as characters (`weixin` also finds 微 信).
+- Several words that don't make one run are also tried one by one, as `st co` finds Visual Studio Code: each word by the initials or by full pinyin anywhere in the name, all of them found, ranked lower than a run. `zj jia` finds 中交路建 (`zj` = 中交, `jia` = the start of 交 jiao or 建 jian), `w in` still finds nothing. Not in the built-in file index, where spaces are only left out.
 - Every reading of a character with several counts: 长城 is found by `changcheng` and `zhangcheng`. ü is typed `v` as in input methods (`nv` → 女).
 - Only letters (two or more) and spaces are taken as pinyin; with a digit or a Chinese character in the input only the other rules apply.
 - For each name its text and its initials are tried first, full pinyin only when they don't match; a full pinyin match ranks by the same tiers (the whole name, from its first character, from a later one). Highlighting marks the characters typed.

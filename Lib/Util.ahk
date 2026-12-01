@@ -804,12 +804,18 @@ class Pinyin {
     }
 
     ; The regular expression for an input full pinyin can match: letters (and spaces, left out), MinLetters to MaxLetters of them;
-    ; "" for any other input (digits, other characters, one letter: the initials match that). Cached for the last input
+    ; "" for any other input (digits, other characters, one letter: the initials match that). Cached by input (a search scores every
+    ; item with the whole input and, with several words, each word: with only the last one cached it was built again for every item)
     ; PatternLetters: the letters of that input, each once (for a quick check before the expression runs)
-    static _patternFor := "", _pattern := "", _whole := "", PatternLetters := []
+    static _patternFor := "", _pattern := "", _whole := "", PatternLetters := [], _patterns := Map(), PatternsMax := 64
     static Pattern(needle) {
         if (needle == Pinyin._patternFor)
             return Pinyin._pattern
+        if Pinyin._patterns.Has(needle) {
+            entry := Pinyin._patterns[needle]
+            Pinyin._patternFor := needle, Pinyin._pattern := entry.Pattern, Pinyin._whole := entry.Whole, Pinyin.PatternLetters := entry.Letters
+            return entry.Pattern
+        }
         letters := StrLower(StrReplace(needle, " ")), pattern := "", Pinyin.PatternLetters := []
         if (StrLen(letters) >= Pinyin.MinLetters && StrLen(letters) <= Pinyin.MaxLetters && TextTools.Match(letters, "^[a-z]+$")) {
             seen := ""
@@ -826,6 +832,9 @@ class Pinyin {
             pattern := "(?<=[\x01\x02])" pattern
         }
         Pinyin._patternFor := needle, Pinyin._pattern := pattern
+        if (Pinyin._patterns.Count >= Pinyin.PatternsMax)                         ; inputs typed over a session: start over rather than grow
+            Pinyin._patterns.Clear()
+        Pinyin._patterns[needle] := {Pattern: pattern, Whole: Pinyin._whole, Letters: Pinyin.PatternLetters}
         return pattern
     }
 
