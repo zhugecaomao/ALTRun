@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.11.30.43]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置 → 键盘: CapsLock 不切换输入法时, "在管理员窗口里也生效" 下面的说明只有一行, 不再多空一行; 选了切换方式后说明变长, 下面的设置跟着下移
+
 ## [2026.11.30.42]
 
 测试版。
@@ -2170,7 +2179,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.42...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.43...HEAD
+[2026.11.30.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.42...2026.11.30.43
 [2026.11.30.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...2026.11.30.42
 [2026.11.30.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...2026.11.30.41
 [2026.11.30.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...2026.11.30.40

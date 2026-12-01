@@ -28,6 +28,35 @@ class PreferencesTests {
         eq("text csv stays text", TextTools.SplitList("10")[1] is String ? 1 : 0, 1)
     }
 
+    ; A description whose text changes on a built page (Keyboard: "also in administrator windows" says why it is grayed out):
+    ; its height follows the text, like one added with that text, and only the rows below it move
+    static SetDesc() {
+        eq := (n, a, e) => TestRunner.Equal("SetDesc." n, a, e)
+        g := Gui()
+        try {
+            g.SetFont("s8")
+            long := I18n.T("Prefs.CapsLockElevated.Desc") " " I18n.T("Prefs.CapsLockElevated.Desc")   ; wraps at 200 px in any font
+            desc := g.Add("Text", "x10 y10 w200", long)
+            desc.GetPos(, , , &longH)
+            beside := g.Add("Text", "x220 y12 w50", "x")                ; beside it (like the UAC shield): stays
+            below := g.Add("Text", "x10 y" (10 + longH + 10) " w200", "x")
+            fresh := g.Add("Text", "x10 y400 w200", "Short")
+            fresh.GetPos(, , , &shortH)
+            page := {Controls: [desc, beside, below]}
+            PrefsForm.SetDesc(page, desc, "Short")
+            desc.GetPos(, , , &h), beside.GetPos(, &besideY), below.GetPos(, &belowY)
+            eq("shorter text: one line", h, shortH)
+            eq("rows below move up", belowY, 10 + shortH + 10)
+            eq("control beside stays", besideY, 12)
+            eq("text", desc.Text, "Short")
+            PrefsForm.SetDesc(page, desc, long)
+            desc.GetPos(, , , &h), below.GetPos(, &belowY)
+            eq("longer text again", h, longH)
+            eq("rows below move back", belowY, 10 + longH + 10)
+        } finally
+            g.Destroy()
+    }
+
     ; Lists edited in their own window ("Edit..."): the summary next to the button, splitting the edited text
     static EditList() {
         eq := (n, a, e) => TestRunner.Equal("EditList." n, a, e)

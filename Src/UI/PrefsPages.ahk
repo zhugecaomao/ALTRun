@@ -215,13 +215,14 @@ class PrefsPages {
         capsLock := PrefsForm.Choice("Keyboard.CapsLock", "Prefs.CapsLock", ["", "Layout", "Mode"], capsLabels)            ; Caps Lock switches the input method (CapsLockSwitch)
         PrefsForm.Sub(1)                                                    ; only while Caps Lock switches the input method: one step in from the row they depend on
         notice := PrefsForm.Check("Keyboard.CapsLockNotify", "Prefs.CapsLockNotify")            ; hint when Caps Lock turns on / off
-        elevated := PrefsForm.Check("Keyboard.CapsLockElevated", "Prefs.CapsLockElevated")            ; also in administrator windows (AdminHelper)
+        elevatedText := (on) => I18n.T(on ? "Prefs.CapsLockElevated.Desc" : "Prefs.CapsLockElevated.NeedsMode")   ; when grayed out, say why
+        elevated := PrefsForm.Check("Keyboard.CapsLockElevated", "Prefs.CapsLockElevated", 0, elevatedText(capsLock.Value > 1))   ; also in administrator windows (AdminHelper)
         PrefsForm.Sub(0)
-        controls := PrefsForm._current.Controls
-        elevatedDesc := controls[controls.Length]                           ; the description just added (sized for two lines, so the shorter text fits too)
+        page := PrefsForm._current
+        elevatedDesc := page.Controls[page.Controls.Length]                 ; the description just added, as tall as its text
         PreferencesWindow._ShieldAfter(elevated)                            ; turning it on / off asks for UAC
         update := (*) => (notice.Enabled := elevated.Enabled := capsLock.Value > 1
-            , elevatedDesc.Text := I18n.T(elevated.Enabled ? "Prefs.CapsLockElevated.Desc" : "Prefs.CapsLockElevated.NeedsMode"))   ; when grayed out, say why
+            , PrefsForm.SetDesc(page, elevatedDesc, elevatedText(elevated.Enabled)))
         update()
         capsLock.OnEvent("Change", update)
         englishLabels := [I18n.T("Prefs.EnglishInput.Off"), I18n.T("Prefs.EnglishInput.Keyboard"), I18n.T("Prefs.EnglishInput.Mode")]
