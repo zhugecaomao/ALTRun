@@ -438,6 +438,7 @@ class PrefsPages {
             PrefsForm._y := startY + row * rowH
             check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature
                 , PrefsForm.InputX() + column * columnW, , (index = 1) ? "Prefs.Group.SearchFeatures" : "", columnW)
+            PrefsForm.LinkCheck("Features." feature ".Enabled", check)      ; a feature's own page may have the same check box at its top (FeatureToggle)
             if (index = 1) {
                 check.GetPos(, , , &checkH)
                 rowH := Max(rowH, checkH + 4)
@@ -814,29 +815,40 @@ class PrefsPages {
     ; so a write that fails halfway leaves the old one as it was
     static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
 
-    ; Clipboard: groups History (kept after quitting, where) / Images / Copy; settings that don't apply are grayed out.
-    ; With clipboard history off (Features page) none of them applies, the hotkey isn't even registered (#751): all are grayed out and the
-    ; hotkey's description says so, checked each time the page is shown. "Clear History Now" stays: what was saved is still on the disk
+    ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving / Images / Recording; settings that don't apply are grayed out.
+    ; With clipboard history off (the check box at the top, the same one as on the Features page) none of them applies, the hotkey isn't
+    ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk; it is on the row of
+    ; that check box, the two that stay enabled together (and the page fits in Japanese too).
+    ; The hotkey box and the number boxes below it share one width, so the boxes and the right-hand column line up
     static BuildClipboard() {
-        PrefsForm.BeginPage("Prefs.Page.Clipboard", 120), page := PrefsForm._current
-        PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", "K", "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", "S"])
-        hotkeyDesc := page.Controls[page.Controls.Length]                  ; the description Pair just added below the hotkey
-        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", "S", "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", "S", "number"])
+        PrefsForm.BeginPage("Prefs.Page.Clipboard", 120, true), page := PrefsForm._current
+        boxW := PrefsForm.WidthK - 3
+        PrefsForm.Section("Prefs.Section.ClipHistory")
+        clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.ButtonW
+        toggleY := PrefsForm._y
+        PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsPages.ShowClipboardOn(), clearX - 8 - PrefsForm.LabelX())
+        clear := PrefsForm.Add("Button", "x" clearX " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T("Prefs.ClipClear"))
+        clear.Move(, toggleY - 5)                                           ; centered on the check box
+        clear.OnEvent("Click", (*) => PrefsPages.ClearClipboard())
+        PrefsForm.Below(6, clear)
+        before := page.Controls.Length                                      ; the check box, its description and the Clear button stay enabled
+        PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", "S"])
+        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", "S", "number"])
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
-        persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist", , , "Prefs.Group.History")
+        PrefsForm.Section("Prefs.Section.ClipSaving")
+        persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
         storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
             , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], "L")   ; long options: full width
-        images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages", , , "Prefs.Group.Images")
-        maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", "S", "number")
+        PrefsForm.Section("Prefs.Section.ClipImages")
+        images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
+        maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
         PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
-        PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge", , , "Prefs.Group.Copy")
-        PrefsForm.Gap()
+        PrefsForm.Section("Prefs.Section.ClipRecording")
+        PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge")
         PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps")
-        before := page.Controls.Length
-        PrefsForm.Button("Prefs.ClipClear", (*) => PrefsPages.ClearClipboard())
-        keep := Map(hotkeyDesc.Hwnd, true)                                  ; stay enabled: the hotkey's description, the Clear button and its description
-        Loop page.Controls.Length - before
-            keep[page.Controls[before + A_Index].Hwnd] := true
+        keep := Map()
+        Loop before
+            keep[page.Controls[A_Index].Hwnd] := true
         ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
         update := (*) => (storage.Enabled := images.Enabled := persist.Value = 1
             , maxImages.Enabled := persist.Value = 1 && images.Value = 1)
@@ -846,9 +858,8 @@ class PrefsPages {
         for ctrl in page.Controls
             if !keep.Has(ctrl.Hwnd)
                 grayed.Push(ctrl)
-        PrefsPages._clipboardPage := {Grayed: grayed, HotkeyDesc: hotkeyDesc, Update: update}
+        PrefsPages._clipboardPage := {Grayed: grayed, Update: update}
         PrefsPages.ShowClipboardOn()
-        page.OnShow := () => PrefsPages.ShowClipboardOn()                  ; it may have been turned on or off on the Features page meanwhile
     }
 
     static _clipboardPage := ""
@@ -859,14 +870,11 @@ class PrefsPages {
         on := PreferencesWindow.BoundValue("Features.Clipboard.Enabled") ? true : false
         for ctrl in ui.Grayed
             ctrl.Enabled := on
-        ui.HotkeyDesc.Text := I18n.T(on ? "Prefs.ClipHotkey.Desc" : "Prefs.ClipOff")
-        ui.HotkeyDesc.SetFont(on ? "cGray" : "cDefault")                    ; the note in the usual text color: it stands out from the grayed-out page
         if on
             ui.Update.Call()
         return on
     }
 
-    ; "Clear History Now": asks first, with the number of items it deletes (pinned ones are kept)
     static ClearClipboard() {
         counts := ClipboardProvider.Counts()
         owner := " Owner" PreferencesWindow.Gui.Hwnd
