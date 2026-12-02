@@ -5,8 +5,8 @@
 # Release steps:
 #   1. update App.Version in Src\Core\App.ahk and ;@Ahk2Exe-SetVersion in ALTRun.ahk (a test checks they match)
 #   2. add a section "## [<version>] ..." to CHANGELOG.md, used as the release notes
-#   3. merging the PR to main builds it by itself (publish = false: the "push" trigger below, only when App.Version changed);
-#      to release, run "Release" on the Actions page on main with publish = true
+#   3. merging the PR to main builds it by itself (publish = false: the "push" trigger below, only when App.Version changed) and puts it
+#      on the pre-release "test-latest" (packaging/Update-TestRelease.ps1); to release, run "Release" on the Actions page on main with publish = true
 # A test build on a PR branch before merging: run "Release" on that branch with publish = false.
 # Before the release is created, ALTRun.exe (the very file that is published) is scanned on VirusTotal (packaging/Scan-VirusTotal.ps1,
 # repository secret VT_API_KEY): with an engine reporting it as malicious, or no result in 15 minutes, nothing is published; check
@@ -301,6 +301,17 @@ jobs:
           path: |
             build/ALTRun_v*.zip
             build/notes.md
+
+      # A test build on main also goes to the fixed pre-release "test-latest", which downloads without signing in to GitHub, unlike
+      # the artifact above (packaging/Update-TestRelease.ps1: made once, then edited; a pre-release is never the "latest" release
+      # that the update check, Scoop, the site and the release notice read). When it fails, the test build stands in the artifact
+      - name: Update the test-latest pre-release
+        if: ${{ !inputs.publish && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          ./packaging/Update-TestRelease.ps1 -Version $version -Zip "build/ALTRun_v$version.zip" -Notes build/notes.md -Sha "${{ github.sha }}" -Repository "${{ github.repository }}"
 
       # Before anything is published: the exe being released, not an earlier test build (that one is test-signed, so its hash differs)
       - name: VirusTotal scan (ALTRun.exe)
