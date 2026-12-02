@@ -11,6 +11,8 @@
 
 **Full pinyin search, and a tidier Preferences window**: Chinese names can be found by full pinyin as well as by initials (`weixin`, `wxin` and `w xin` all find 微信), also word by word, so `zj jia` finds 中交路建. Every Preferences page is now laid out in sections: an option that only matters when another one is on is indented under it and grayed out while it is off, and Calculator, Scripts, Date Stamp, Quick Switch and Clipboard History have their on / off check box at the top of their page. Themes can be edited online with a live preview in the new Theme Builder and imported in one step. Copying an image in WeChat no longer shows an unexpected-error message, an offline network folder no longer freezes ALTRun for about 20 seconds, and saving a large clipboard history is about five times faster.
 
+VirusTotal: 0 / 69 ([report](https://www.virustotal.com/gui/file/9e16717af1b16a767486894b3e655a50a6756c276d05673203ccdae9205f7fb7))
+
 ### Upgrade
 - One-click upgrade: tray icon → Check for Updates → Install Update
 - Installed with Scoop: `scoop update altrun`
@@ -58,6 +60,8 @@
 ### 中文说明
 
 **全拼搜索, 更整齐的偏好设置**: 中文名称除了首字母, 也可以用全拼找 (`weixin`, `wxin`, `w xin` 都能找到 微信), 还能按词分开找, `zj jia` 能找到 中交路建. 偏好设置的每一页都改成了分节排版: 只在另一个选项打开时才有用的选项缩进到它下面, 没打开时变灰; 计算器, 脚本, 一键加日期, 对话框快速跳转和剪贴板历史在页顶有了开关. 网站新增主题生成器, 可以在线编辑主题, 实时预览, 一步导入. 在微信里复制图片不再弹出意外错误, 网络文件夹离线时不再让 ALTRun 卡住约 20 秒, 剪贴板历史很多时保存快了约 5 倍.
+
+VirusTotal: 0 / 69 ([报告](https://www.virustotal.com/gui/file/9e16717af1b16a767486894b3e655a50a6756c276d05673203ccdae9205f7fb7))
 
 #### 升级
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
