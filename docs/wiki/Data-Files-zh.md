@@ -28,7 +28,7 @@
 | `Knowledge.v1.backup.json` | 转换成设置版本 7 的格式 (自定义命令、文字片段、同步任务按 `Id` 记) 之前的 `Knowledge.json` | 没有影响; 和 `ALTRun.v6.backup.json` 一起用来退回旧版本, 见 [常见问题](FAQ-zh#怎样退回旧版本) |
 | `Usage.json` | 使用统计 (每天每个功能用了几次) | 统计从零开始 |
 | `ClipboardHistory.json` | 剪贴板历史 (文字; 只在 偏好设置 → 剪贴板 → "保存位置" 不是 "全部只存本机" 时在这里)。启动时打不开就先不动它, 保存之前再读一次; 格式有错误的留成 `ClipboardHistory.json.bad` | 历史清空 |
-| `Clipboard\` | 剪贴板历史里的图片和很长的条目 (只在 "保存位置" 选了 "ALTRun Data 文件夹" 时在这里) | 这些条目在历史里不再显示 |
+| `Clipboard\` | 剪贴板历史里的图片、很长的条目和格式 (`.fmt`) (只在 "保存位置" 选了 "ALTRun Data 文件夹" 时在这里) | 这些条目在历史里不再显示 |
 | `Currency.json` | 货币换算用的汇率 (打开货币换算后才有) | 下次启动重新下载 |
 | `Update.json` | 上次检查更新的时间、跳过的版本 | 下次启动重新检查 |
 | `Icons\` | "下载网站图标" 保存的网页搜索图标 | 那些引擎改用默认图标 |
@@ -39,7 +39,7 @@
 | 位置 | 内容 |
 |---|---|
 | `%LOCALAPPDATA%\ALTRun\IconCache\` | 图标缓存 (`Icons-<尺寸>.bin`), 重启后图标马上显示; 每台电脑各一份, 删掉自动重建 |
-| `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`、`%LOCALAPPDATA%\ALTRun\Clipboard\` | 剪贴板历史, 图片和很长的条目在 `Clipboard\` 里 (默认存在这里, 不跟着同步盘或 U 盘走); "图片和长条目只存本机" 时只有 `Clipboard\` 在这里 |
+| `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`、`%LOCALAPPDATA%\ALTRun\Clipboard\` | 剪贴板历史, 图片、很长的条目和格式在 `Clipboard\` 里 (默认存在这里, 不跟着同步盘或 U 盘走); "图片和长条目只存本机" 时只有 `Clipboard\` 在这里 |
 | 程序目录的 `Themes\` (程序目录不能写入时 `%APPDATA%\ALTRun\Themes\`) | 自己做的主题, 见 [主题](Themes-zh#自定义主题) |
 | 程序目录的 `Scripts\` (程序目录不能写入时 `%APPDATA%\ALTRun\Scripts\`) | 自己的脚本, 见 [脚本扩展](Scripts-zh) |
 | `%Temp%\ALTRun.log` | 调试日志, 只在 偏好设置 → 高级 → "写入调试日志" 打开时写; 意外错误 (和出错的位置) 在关闭时也会写入 |

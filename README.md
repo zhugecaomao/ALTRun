@@ -59,7 +59,7 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Your own commands first for a Markdown file"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>Clipboard history</b>: <code>Ctrl+Alt+C</code> brings back copied text, files and images; filter and paste (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard">more</a>)</td>
+<td width="50%" align="center"><b>Clipboard history</b>: <code>Ctrl+Alt+C</code> brings back copied text (with its formatting), files and images; filter and paste (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard">more</a>)</td>
 <td width="50%" align="center"><b>Snippets</b>: type <code>;thx</code> in any program to expand a reply, a signature or an address (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Snippets">more</a>)</td>
 </tr>
 <tr>

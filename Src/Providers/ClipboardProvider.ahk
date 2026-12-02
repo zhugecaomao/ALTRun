@@ -12,7 +12,7 @@
 ;   - with Persist = 0 it is kept in memory only and cleared on exit (images aren't recorded then)
 ;
 ; Storage: ClipboardHistory.json; entries longer than LargeText characters are stored separately as Clipboard\*.txt,
-; images as Clipboard\img-*.png, with only the file name in the JSON. It is saved on every copy, so very long text
+; images as Clipboard\img-*.png, formatting as Clipboard\*.fmt, with only the file name in the JSON. It is saved on every copy, so very long text
 ; isn't rewritten each time (up to 200 entries x 100,000 characters).
 ;
 ; Pinning ("Pin" in the actions panel): the entry gets "Pinned": 1, is listed first, isn't removed when over the limit and survives "Clear".
@@ -20,6 +20,9 @@
 ; Entries: Map("Text", "Time", "App") is text; the two other kinds have "Type":
 ;   "files"  copied files: "Files" [paths...], "Text" has one path per line (for searching)
 ;   "image"  an image: "Image" file name, "Width" / "Height"
+; Text copied with formatting (HTML, RTF: from a browser, Word, a mail program) also has "Formats": a Clipboard\*.fmt file holding them
+; (ClipboardData.PackFormats); pasting puts them back with the text, so it pastes formatted, as when it was copied. Kept only when the
+; history is saved (Persist = 1), like images
 ;
 ; Settings (ALTRun.json -> Features.Clipboard):
 ;   Enabled / Keyword / Hotkey / MaxItems / MaxItemLength / Persist / IgnoreApps
@@ -194,6 +197,8 @@ class ClipboardProvider {
             default:
                 text := entry["Text"]
                 props.Kind := "text", props.Arg := text, props.Icon := icon, props.LargeText := text
+                if entry.Has("Formats")
+                    props.Actions.Push(ResultItem(I18n.T("Sys.PastePlain"), "", {Icon: ClipboardProvider.Icon, OnRun: (*) => ClipboardProvider.PastePlain(entry)}))
                 title := ClipboardProvider._Preview(text)
                 subtitle := I18n.T("Clipboard.Subtitle", when, source, StrLen(text))
         }
@@ -256,7 +261,16 @@ class ClipboardProvider {
                 imageFile := ClipboardProvider.Folder "\" entry["Image"]
                 return ClipboardProvider._PasteWith(() => ClipboardData.SetImage(imageFile))
         }
-        return ClipboardProvider.Paste(entry["Text"])
+        if !IsObject(formats := ClipboardProvider.FormatsOf(entry))
+            return ClipboardProvider.Paste(entry["Text"])
+        ClipboardProvider._MoveToTop(entry)
+        return ActionCatalog.PasteText(entry["Text"], true, true, formats)
+    }
+
+    ; "Paste as Plain Text" of an entry with formatting: the text alone (it stays on the clipboard like a paste, without the formatting)
+    static PastePlain(entry) {
+        ClipboardProvider._MoveToTop(entry)
+        return ActionCatalog.PasteText(entry["Text"], true, true)
     }
 
     ; Puts files / an image on the clipboard and pastes them with Ctrl+V; they stay there, like text (see Paste)
@@ -282,11 +296,14 @@ class ClipboardProvider {
     ;---------------------------------------------------------------------------
     ; History
     ;---------------------------------------------------------------------------
-    static Add(text, source := "") {
+    ; formats: Map(name -> Buffer) from ClipboardData.ReadFormats, saved as a .fmt file at once (like images)
+    static Add(text, source := "", formats := "") {
         options := AppSettings.Feature("Clipboard")
         if (Trim(text, " `t`r`n") = "" || StrLen(text) > options["MaxItemLength"])
             return false
         entry := Map("Text", text, "Time", A_Now, "App", source)
+        if (IsObject(formats) && formats.Count && (name := ClipboardProvider._SaveFormats(formats)) != "")
+            entry["Formats"] := name
         if IsObject(previous := ClipboardProvider._RemoveSame("text", text)) && ClipboardProvider.IsPinned(previous)
             entry["Pinned"] := 1                                            ; a pinned entry copied / pasted again stays pinned
         ClipboardProvider.Entries.InsertAt(1, entry)
@@ -504,7 +521,8 @@ class ClipboardProvider {
             if !ok
                 return false
             if !(A_TickCount < ClipboardProvider._mergeUntil && ClipboardProvider._Merge(text, processName))
-                ClipboardProvider.Add(text, processName)
+                ClipboardProvider.Add(text, processName, (options["Persist"] && StrLen(text) <= options["MaxItemLength"])   ; (text that isn't recorded: its formatting isn't
+                    ? ClipboardData.ReadFormats(text) : "")                                                                   ; read either, a huge Excel copy is slow to produce)
             return true
         }
         if (options["Images"] && options["Persist"] && ClipboardData.HasImage()) {   ; 2 = other formats; images are only recorded when the history is saved
@@ -639,6 +657,8 @@ class ClipboardProvider {
                             continue
                         entry["Text"] := ""
                     default:
+                        if (entry.Has("Formats") && !FileExist(ClipboardProvider.Folder "\" entry["Formats"]))   ; (from another PC, LocalFiles = 1): pastes as plain text
+                            entry.Delete("Formats")
                         if entry.Has("File") {                              ; a very long entry: the text is in a separate file
                             try entry["Text"] := FileRead(ClipboardProvider.Folder "\" entry["File"], "UTF-8")
                             catch
@@ -681,6 +701,8 @@ class ClipboardProvider {
                     case "image":
                         keep[StrLower(entry["Image"])] := true
                     case "text":
+                        if entry.Has("Formats")
+                            keep[StrLower(entry["Formats"])] := true
                         if (StrLen(entry["Text"]) > ClipboardProvider.LargeText) {
                             if (!entry.Has("File") || !FileExist(ClipboardProvider.Folder "\" entry["File"])) {   ; a new long entry: written only this once
                                 DirCreate(ClipboardProvider.Folder)
@@ -695,8 +717,8 @@ class ClipboardProvider {
             }
             ClipboardProvider._lines := cache                               ; entries no longer in the history drop out
             SafeFile.WriteText(ClipboardProvider.File, "{`r`n  `"Entries`": " (lines.Length ? "[`r`n" JSON.Join(lines, ",`r`n") "`r`n  ]" : "[]") "`r`n}")
-            Loop Files, ClipboardProvider.Folder "\*.*" {                  ; Deletes long entries and images that are no longer in the history
-                if (TextTools.Match(A_LoopFileName, "i)\.(txt|png)$") && !keep.Has(StrLower(A_LoopFileName)))
+            Loop Files, ClipboardProvider.Folder "\*.*" {                  ; Deletes long entries, images and formatting no longer in the history
+                if (TextTools.Match(A_LoopFileName, "i)\.(txt|png|fmt)$") && !keep.Has(StrLower(A_LoopFileName)))
                     try FileDelete(A_LoopFileFullPath)
             }
         } catch as e {
@@ -709,7 +731,8 @@ class ClipboardProvider {
     ; are changed in place (pin, move to top, the file of a long entry); the text and files of an entry never are (a merge adds a new entry)
     static _Line(entry, cache) {
         stamp := entry.Has("Time") ? entry["Time"] : A_Now, source := entry.Has("App") ? entry["App"] : ""
-        key := stamp "|" source "|" ClipboardProvider.IsPinned(entry) "|" (entry.Has("File") ? entry["File"] : "") "|" StrLen(entry["Text"])
+        formats := entry.Has("Formats") ? entry["Formats"] : ""
+        key := stamp "|" source "|" ClipboardProvider.IsPinned(entry) "|" (entry.Has("File") ? entry["File"] : "") "|" StrLen(entry["Text"]) "|" formats
         if (ClipboardProvider._lines.Has(entry) && ClipboardProvider._lines[entry][1] == key)
             return (cache[entry] := ClipboardProvider._lines[entry])[2]
         switch ClipboardProvider.TypeOf(entry) {
@@ -717,11 +740,42 @@ class ClipboardProvider {
             case "image": saved := Map("Type", "image", "Image", entry["Image"], "Width", entry["Width"], "Height", entry["Height"], "Time", stamp, "App", source)
             default:      saved := entry.Has("File") && StrLen(entry["Text"]) > ClipboardProvider.LargeText
                               ? Map("File", entry["File"], "Time", stamp, "App", source) : Map("Text", entry["Text"], "Time", stamp, "App", source)
+                          if (formats != "")
+                              saved["Formats"] := formats
         }
         if ClipboardProvider.IsPinned(entry)
             saved["Pinned"] := 1
         cache[entry] := [key, line := "    " JSON.Stringify(saved, 2)]
         return line
+    }
+
+    ; Writes formatting to a new .fmt file in the Clipboard folder and returns its name, "" when it can't be written (the entry is then plain text).
+    ; Not through SafeFile (flushed to the disk on every copy): a file cut short or zero-filled by a power cut isn't read (UnpackFormats), the entry pastes as plain text
+    static _SaveFormats(formats) {
+        try {
+            DirCreate(ClipboardProvider.Folder)
+            name := A_Now "-" Random(100000, 999999) ".fmt", packed := ClipboardData.PackFormats(formats)
+            out := FileOpen(ClipboardProvider.Folder "\" name, "w")
+            written := out.RawWrite(packed, packed.Size), out.Close()
+            if (written != packed.Size)
+                throw Error("disk full?")
+            return name
+        } catch as e {
+            Logger.Error("ClipboardProvider: cannot save the formatting to " ClipboardProvider.Folder " - " e.Message)
+            return ""
+        }
+    }
+
+    ; The formatting of an entry (Map(name -> Buffer)), "" when it has none or its file can't be read (it then pastes as plain text)
+    static FormatsOf(entry) {
+        if !entry.Has("Formats")
+            return ""
+        try formats := ClipboardData.UnpackFormats(FileRead(ClipboardProvider.Folder "\" entry["Formats"], "RAW"))
+        catch as e
+            return (Logger.Warn("ClipboardProvider: cannot read " entry["Formats"] " - " e.Message), "")
+        if !IsObject(formats)
+            Logger.Warn("ClipboardProvider: " entry["Formats"] " isn't formatting saved by ALTRun")
+        return formats
     }
 
     static _SaveLater() {

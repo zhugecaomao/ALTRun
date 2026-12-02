@@ -2832,6 +2832,108 @@ class ProviderTests {
         }
     }
 
+    ; Text copied with formatting (HTML, RTF) keeps it: read from the clipboard with the text, saved as a .fmt file, put back with the text when pasted
+    static ClipboardFormats() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardFormats." n, a, e)
+        bytes := (data) => IsObject(data) ? StrGet(data, data.Size, "CP0") : "(none)"
+        utf8(text) {
+            data := Buffer(StrPut(text, "UTF-8") - 1)
+            StrPut(text, data, data.Size, "UTF-8")
+            return data
+        }
+        listed(formats) {
+            if !IsObject(formats)
+                return "(none)"
+            list := ""
+            for name, data in formats
+                list .= name "=" bytes(data) "|"
+            return RTrim(list, "|")
+        }
+        root := A_Temp "\ALTRun-clip-formats-test"
+        try DirDelete(root, true)
+        DirCreate(root)
+        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardData.MaxFormatSize]
+        options := AppSettings.Feature("Clipboard"), savedOptions := [options["Persist"], options["IgnoreApps"]]
+        ClipboardProvider.File := root "\ClipboardHistory.json", ClipboardProvider.Folder := root "\Clipboard", ClipboardProvider.Entries := []
+        options["Persist"] := 1, options["IgnoreApps"] := []
+        html := "Version:0.9`r`nStartHTML:0`r`nEndHTML:0`r`n<b>Bold</b>", rtf := "{\rtf1 {\b Bold}}"
+        formats := Map("HTML Format", utf8(html), "Rich Text Format", utf8(rtf))
+        ClipboardData.Borrow(5000)                                          ; (the history's own clipboard watch leaves these alone)
+        userClipboard := ClipboardData.Save()
+        try {
+            ; packed into one file and read back; a damaged or other file isn't read
+            packed := ClipboardData.PackFormats(formats)
+            eq("pack round trip", listed(ClipboardData.UnpackFormats(packed)), "HTML Format=" html "|Rich Text Format=" rtf)
+            eq("pack empty", listed(ClipboardData.UnpackFormats(ClipboardData.PackFormats(Map()))), "")
+            cut := Buffer(packed.Size - 3)
+            DllCall("RtlMoveMemory", "Ptr", cut, "Ptr", packed, "UPtr", cut.Size)
+            eq("cut short", ClipboardData.UnpackFormats(cut), "")
+            eq("not a formats file", ClipboardData.UnpackFormats(utf8("{rtf}")), "")
+            eq("zero-filled", ClipboardData.UnpackFormats(Buffer(64, 0)), "")
+
+            ; onto the clipboard with the text and read back; only while the clipboard still has that text
+            eq("set text with formats", ClipboardData.SetText("Bold", formats), true)
+            eq("text on the clipboard", ClipboardData.ReadText(), "Bold")
+            eq("read formats", listed(ClipboardData.ReadFormats("Bold")), "HTML Format=" html "|Rich Text Format=" rtf)
+            eq("other text: none", listed(ClipboardData.ReadFormats("bold")), "")
+            ClipboardData.MaxFormatSize := StrLen(html) - 1                 ; larger than the limit: left out
+            eq("over the size limit", listed(ClipboardData.ReadFormats("Bold")), "Rich Text Format=" rtf)
+            ClipboardData.MaxFormatSize := saved[4]
+            ClipboardData.Write("plain")
+            eq("plain text: none", listed(ClipboardData.ReadFormats("plain")), "")
+
+            ; recorded with the text, saved and read back; pasting reads them from the file
+            ClipboardData.SetText("Bold", formats)
+            eq("recorded", ClipboardProvider._Record(1, "winword.exe"), true)
+            entry := ClipboardProvider.Entries.Length ? ClipboardProvider.Entries[1] : Map()
+            eq("entry has formats", entry.Has("Formats") && FileExist(root "\Clipboard\" entry["Formats"]) ? 1 : 0, 1)
+            eq("formats of the entry", listed(ClipboardProvider.FormatsOf(entry)), "HTML Format=" html "|Rich Text Format=" rtf)
+            item := ClipboardProvider.Search(SearchQuery("clip bold"))[1], item.Provider := "Clipboard"
+            plain := ""
+            for action in ResultActions.ListFor(item)
+                plain .= (action.Title = I18n.T("Sys.PastePlain")) ? "found" : ""
+            eq("paste as plain text action", plain, "found")
+            ClipboardProvider.Add("no formatting", "notepad.exe")
+            item := ClipboardProvider.Search(SearchQuery("clip no formatting"))[1], item.Provider := "Clipboard", plain := ""
+            for action in ResultActions.ListFor(item)
+                plain .= (action.Title = I18n.T("Sys.PastePlain")) ? "found" : ""
+            eq("plain entry: no such action", plain, "")
+            ClipboardProvider.Save()
+            ClipboardProvider.Entries := [], ClipboardProvider._Load()
+            eq("reloaded", ClipboardProvider.Entries.Length "|" listed(ClipboardProvider.FormatsOf(ClipboardProvider.Entries[2])), "2|HTML Format=" html "|Rich Text Format=" rtf)
+            eq("plain entry reloaded", ClipboardProvider.Entries[1].Has("Formats"), false)
+
+            ; copied again without formatting: the new entry replaces it, its file is deleted at the next save
+            name := ClipboardProvider.Entries[2]["Formats"]
+            ClipboardProvider.Add("Bold", "notepad.exe")
+            ClipboardProvider.Save()
+            eq("replaced: file deleted", FileExist(root "\Clipboard\" name) ? 1 : 0, 0)
+            eq("replaced: no formats", ClipboardProvider.Entries[1].Has("Formats"), false)
+
+            ; the file is gone (another PC with LocalFiles = 1) or damaged: plain text
+            ClipboardProvider.Add("Gone", "", formats)
+            name := ClipboardProvider.Entries[1]["Formats"]
+            ClipboardProvider.Add("Damaged", "", formats)
+            FileOpen(root "\Clipboard\" ClipboardProvider.Entries[1]["Formats"], "w").Write("damaged")
+            eq("damaged file", ClipboardProvider.FormatsOf(ClipboardProvider.Entries[1]), "")
+            ClipboardProvider.Save()
+            FileDelete(root "\Clipboard\" name)
+            ClipboardProvider.Entries := [], ClipboardProvider._Load()
+            eq("missing file: dropped when read", ClipboardProvider.Entries[2]["Text"] "|" ClipboardProvider.Entries[2].Has("Formats"), "Gone|0")
+
+            ; not saved (Persist = 0): no formats
+            options["Persist"] := 0
+            ClipboardData.SetText("Memory only", formats)
+            ClipboardProvider._Record(1, "winword.exe")
+            eq("persist off", ClipboardProvider.Entries[1]["Text"] "|" ClipboardProvider.Entries[1].Has("Formats"), "Memory only|0")
+        } finally {
+            ClipboardData.Write(userClipboard)
+            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardData.MaxFormatSize := saved[4]
+            options["Persist"] := savedOptions[1], options["IgnoreApps"] := savedOptions[2]
+            try DirDelete(root, true)
+        }
+    }
+
     ; A background run's end (ScriptProvider.Finished, with made-up ChildProcess results): the notification of a silent script, the
     ; text an output script opens; and the real thing once (silent .ahk printing ANSI, with the variables of a background run)
     static _ScriptFinished(eq, silent, output, root) {

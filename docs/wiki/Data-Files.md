@@ -28,7 +28,7 @@ Preferences → Advanced → Data → "Open Data Folder" opens it.
 | `Knowledge.v1.backup.json` | `Knowledge.json` before it was converted to the format of settings version 7 (custom commands, snippets and sync tasks by their `Id`) | No effect; use it with `ALTRun.v6.backup.json` to go back to an older version, see [FAQ](FAQ#how-do-i-go-back-to-an-older-version) |
 | `Usage.json` | Usage statistics (how often each feature was used each day) | Statistics start from zero |
 | `ClipboardHistory.json` | Clipboard history (text; only here when Preferences → Clipboard → "Save in" isn't "Everything on this PC only"). When it can't be opened at startup it is left alone and read again before anything is saved; one with a format error is kept as `ClipboardHistory.json.bad` | History is cleared |
-| `Clipboard\` | Images and very long items of the clipboard history (only here when "Save in" is "ALTRun Data folder") | Those items no longer show in the history |
+| `Clipboard\` | Images, very long items and formatting (`.fmt`) of the clipboard history (only here when "Save in" is "ALTRun Data folder") | Those items no longer show in the history |
 | `Currency.json` | Exchange rates for currency conversion (only once it is turned on) | Downloaded again at the next start |
 | `Update.json` | Time of the last update check, skipped versions | Checked again at the next start |
 | `Icons\` | Web search icons saved by "Download Site Icon" | Those engines use the default icon |
@@ -39,7 +39,7 @@ Apart from `ALTRun.json`, every file is created at runtime and simply rebuilt if
 | Location | Contents |
 |---|---|
 | `%LOCALAPPDATA%\ALTRun\IconCache\` | Icon cache (`Icons-<size>.bin`) so icons show at once after a restart; one per PC, rebuilt automatically if deleted |
-| `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`, `%LOCALAPPDATA%\ALTRun\Clipboard\` | Clipboard history, with its images and very long items in `Clipboard\` (kept here by default so it doesn't follow a sync folder or USB stick); with "Images and long items on this PC only", only `Clipboard\` is here |
+| `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`, `%LOCALAPPDATA%\ALTRun\Clipboard\` | Clipboard history, with its images, very long items and formatting in `Clipboard\` (kept here by default so it doesn't follow a sync folder or USB stick); with "Images and long items on this PC only", only `Clipboard\` is here |
 | `Themes\` in the program folder (`%APPDATA%\ALTRun\Themes\` if it isn't writable) | Your own themes, see [Themes](Themes#custom-themes) |
 | `Scripts\` in the program folder (`%APPDATA%\ALTRun\Scripts\` if it isn't writable) | Your own scripts, see [Scripts](Scripts) |
 | `%Temp%\ALTRun.log` | Debug log, written only with Preferences → Advanced → "Write a debug log" on; an unexpected error (with where it happened) is written even when it is off |
