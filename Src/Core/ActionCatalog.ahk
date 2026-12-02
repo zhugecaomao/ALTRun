@@ -390,6 +390,7 @@ class ActionCatalog {
             App.FocusPreviousWindow()
         Win.WaitModifiersUp()
         typed := keep ? mode = "Type" : ActionCatalog.TypesText(text, mode)
+        typed := typed || ActionCatalog.LacksCtrlV(ActionCatalog._ActiveClass())
         paced := ActionCatalog.NeedsPacedKeys()
         if (typed && !keep) {
             ActionCatalog._SendText(text, paced)
@@ -430,6 +431,16 @@ class ActionCatalog {
         return ActionCatalog.IsPacedClass(className)
     }
     static IsPacedClass(className) => className != "" && TextTools.Match(className, ActionCatalog.PacedClasses) > 0
+
+    ; The console before Windows 10 doesn't paste with Ctrl+V: the shell gets ^V (#799). There text is typed in every paste mode.
+    ; Only there: from Windows 10 on Ctrl+V pastes, and typing would run each line at once in PowerShell and make a Tab complete a name
+    static LacksCtrlV(className, osVersion := A_OSVersion) => className = "ConsoleWindowClass" && VerCompare(osVersion, "10.0") < 0
+
+    static _ActiveClass() {
+        className := ""
+        try className := WinGetClass("A")
+        return className
+    }
 
     static _SendText(text, paced) {
         if !paced

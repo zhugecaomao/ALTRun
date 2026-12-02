@@ -327,6 +327,11 @@ class ExtensionTests {
         eq("this edit box isn't paced", ActionCatalog.IsPacedClass(ControlGetClassNN(box)), false)
         g.Destroy()
         eq("unknown mode: clipboard", types("hi", "Other"), false)
+        ; the console before Windows 10 doesn't paste with Ctrl+V (#799): text is typed there; Windows Terminal and Windows 10+ keep pasting
+        noCtrlV := (cls, ver) => ActionCatalog.LacksCtrlV(cls, ver)
+        eq("typed: console on Windows 7, 8, 8.1", noCtrlV("ConsoleWindowClass", "6.1.7601") "|" noCtrlV("ConsoleWindowClass", "6.2.9200") "|" noCtrlV("ConsoleWindowClass", "6.3.9600"), "1|1|1")
+        eq("pasted: console on Windows 10, 11", noCtrlV("ConsoleWindowClass", "10.0.19045") "|" noCtrlV("ConsoleWindowClass", "10.0.22631"), "0|0")
+        eq("pasted: other windows on Windows 7", noCtrlV("CASCADIA_HOSTING_WINDOW_CLASS", "6.1.7601") "|" noCtrlV("mintty", "6.1.7601") "|" noCtrlV("Notepad", "6.1.7601") "|" noCtrlV("", "6.1.7601"), "0|0|0|0")
 
         ; really typed into an edit box: the text appears and the clipboard is unchanged
         snippets := AppSettings.Feature("Snippets")
