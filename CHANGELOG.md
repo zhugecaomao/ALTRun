@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.2]
+
+测试版。
+
+Test build.
+
+### 修复
+- Windows 7 / 8 / 8.1 的控制台 (cmd, PowerShell) 里, 超过 100 个字符或多行的片段只出来 `^V`: 这些系统的控制台不支持 `Ctrl+V` 粘贴, 现在在这里总是逐字输入, 剪贴板历史也一样 (#799)
+
 ## [2026.12.02.1]
 
 测试版。
@@ -1886,7 +1895,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...HEAD
+[2026.12.02.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...2026.12.02.2
 [2026.12.02.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...2026.12.02.1
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30

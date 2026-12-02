@@ -70,6 +70,8 @@
 - `Clipboard`: 临时借用剪贴板 + `Ctrl+V`, 之后还原剪贴板 (2026.10.14 以前的默认值, 升级时改成 `Auto`)
 - `Type`: 逐字输入, 适合不接受粘贴的程序
 
+**Windows 7 / 8 / 8.1 的控制台** (cmd, PowerShell: 窗口类 `ConsoleWindowClass`) 不认 `Ctrl+V`, 只显示 `^V`, 所以 ALTRun 在这里总是逐字输入, 不管这个设置是什么, 片段和剪贴板历史都一样。换行就是 Enter, 多行的片段会一行一行执行; 文字里的 Tab 等于按 Tab 键 (在 cmd 里会补全文件名)。Windows 10 起, 以及其他终端 (Windows Terminal, mintty, PuTTY) 不变。
+
 剪贴板历史也用这个设置, 但粘贴的内容会留在剪贴板里: `Auto` 和 `Clipboard` 都通过剪贴板粘贴 (不用还原, 所以没有等待); `Type` 逐字输入后也放进剪贴板。
 
 **Windows 11 的记事本** 读取按键比按键到达晚: 一次发出一整串按键时, `Ctrl+V` 只出来一个 `v`, 逐字输入的文字全变成最后一个字。在它的文本框 (`RichEditD2DPT`) 里 ALTRun 改成一个一个发送, 中间稍停 (逐字输入每个字约 20 毫秒, `Ctrl+V` 约 60 毫秒); 其他地方仍然一次发出, 更快。

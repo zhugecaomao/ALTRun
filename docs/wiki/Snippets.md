@@ -70,6 +70,8 @@ Preferences → Snippets → "Don't expand in" (`Features.Snippets.ExpandExclude
 - `Clipboard`: borrows the clipboard + `Ctrl+V`, then restores the clipboard (the default before 2026.10.14; changed to `Auto` on upgrade)
 - `Type`: types the text character by character, for programs that don't accept pasting
 
+In the **console on Windows 7 / 8 / 8.1** (cmd, PowerShell: window class `ConsoleWindowClass`) `Ctrl+V` doesn't paste, it only shows `^V`, so ALTRun always types the text there, whatever the setting, for snippets and the clipboard history alike. Each line break is Enter, so a snippet with several lines runs line by line, and a Tab in the text works as the Tab key (in cmd it completes a file name). From Windows 10 on, and in other terminals (Windows Terminal, mintty, PuTTY), nothing changes.
+
 The clipboard history uses the same setting, but what it pastes stays on the clipboard: with `Auto` and `Clipboard` it always goes through the clipboard (nothing is restored, so there is no wait); with `Type` it is typed and also put on the clipboard.
 
 **Windows 11 Notepad** reads keys later than they arrive: when a whole batch is sent at once, `Ctrl+V` comes out as a single `v` and typed text as the last character over and over. In its text box (`RichEditD2DPT`) ALTRun sends the keys one by one with a short pause instead (about 20 ms per character when typing, 60 ms for `Ctrl+V`); everywhere else they go in one batch, which is faster.
