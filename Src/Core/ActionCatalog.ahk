@@ -380,7 +380,8 @@ class ActionCatalog {
     ; (restored afterwards; the clipboard history doesn't record it meanwhile); "Type" = typed character by character
     ; keep: the text stays on the clipboard afterwards, so Ctrl+V pastes it again (the clipboard history, like Ditto and Win+V);
     ; then it is pasted with the clipboard even when short (no restoring, so no wait), or typed and also put on the clipboard in Type mode
-    static PasteText(text, focusPrevious := true, keep := false) {
+    ; formats: the formatting a clipboard history entry was copied with (HTML, RTF), put on the clipboard with the text
+    static PasteText(text, focusPrevious := true, keep := false, formats := "") {
         snippetSettings := AppSettings.Feature("Snippets")
         mode  := snippetSettings["PasteMode"]
         delay := snippetSettings["PasteDelay"]
@@ -399,7 +400,7 @@ class ActionCatalog {
         if !ok
             return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
         try {                                                               ; the user's clipboard comes back even when this fails half way
-            if !(ClipboardData.Write("") && ClipboardData.Write(text))
+            if !(ClipboardData.Write("") && (IsObject(formats) ? ClipboardData.SetText(text, formats) : ClipboardData.Write(text)))
                 return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
             if !ClipWait(1)
                 return false

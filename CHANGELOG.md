@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.1]
+
+测试版。
+
+Test build.
+
+### 新增
+- 剪贴板历史保留格式: 从网页、Word、Outlook 等复制的带格式文字 (粗体、链接、表格...), 从历史里粘贴时还带着格式, 和刚复制完就粘贴一样 (保存 HTML 和 RTF 两种格式, 存成 `Clipboard\` 里的 `.fmt` 文件; 只在 "退出后保留历史" 打开时保存, 单个格式超过 2 MB 或读取超过 0.1 秒时只保存文字); 带格式的条目在 `→` 里有 "粘贴为纯文本"
+
 ## [2026.12.02]
 
 ### Summary
@@ -1877,7 +1886,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...HEAD
+[2026.12.02.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...2026.12.02.1
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26

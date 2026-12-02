@@ -104,7 +104,7 @@ class ResultActions {
                 add("Action.Open", "url:", (*) => ActionCatalog.OpenUrl(target), enter)
                 add("Action.CopyUrl", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             case "text":
-                add("Action.Copy", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), enter)
+                add("Action.Copy", "res:imageres.dll,-5314", ResultActions._CopyFn(item, target), enter)
                 add("Action.Paste", "res:imageres.dll,-5314", ResultActions._PasteFn(item, target), "Ctrl+Enter")
             case "script":                                                  ; a filter script's item: Enter runs the script with it (RunTitle)
                 add("Action.Copy", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
@@ -248,6 +248,13 @@ class ResultActions {
     static AddAsCommand(item) {
         commandType := (item.Kind = "folder") ? "Folder" : (item.Kind = "url") ? "Url" : "File"
         return CustomCommandProvider.Edit("", Map("Title", item.Title, "Type", commandType, "Target", item.Arg, "Arguments", item.Arguments))
+    }
+
+    ; "Copy" of a text result; a clipboard history entry is copied with its formatting (moves to the top, see ClipboardProvider.CopyEntry)
+    static _CopyFn(item, target) {
+        if (item.Provider = ClipboardProvider.Id && item.Source is Map)
+            return (*) => ClipboardProvider.CopyEntry(item.Source)
+        return (*) => ActionCatalog.CopyText(target)
     }
 
     ; "Paste" of a text result; a clipboard history entry pastes like Enter (moves to the top, stays on the clipboard)

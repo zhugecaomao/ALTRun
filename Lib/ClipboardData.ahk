@@ -11,6 +11,9 @@
 ;   ClipboardData.ReadText(&ok)                         -> the clipboard's text; "" and ok = false when another program keeps it open
 ;   ClipboardData.Save(&ok)                             -> ClipboardAll() to put back with Write; ok = false (nothing saved) when it is busy
 ;   ClipboardData.Write(value)                          text or a saved ClipboardAll onto the clipboard; false when it is busy
+;   ClipboardData.ReadFormats(text)                     -> Map(format name -> Buffer): the formatting (HTML, RTF) that goes with text on the clipboard
+;   ClipboardData.SetText(text, formats)                text and those formats onto the clipboard at once; false when it is busy
+;   ClipboardData.PackFormats(formats) / UnpackFormats(buffer)   formats <-> one Buffer (how the clipboard history stores them)
 ;   ClipboardData.Files(&ok)                            -> [paths...] (files copied to the clipboard)
 ;   ClipboardData.SetFiles(["C:\a.txt", "C:\b"])       puts files on the clipboard (Ctrl+V in Explorer pastes the files)
 ;   ClipboardData.SetFiles(paths, true)                cut: pasting moves the files
@@ -66,6 +69,138 @@ class ClipboardData {
     }
 
     static _Busy(what, e) => Logger.Warn("Clipboard: can't " what " it, another program keeps it open (" e.Message ")")
+
+    ;---------------------------------------------------------------------------
+    ; Formatted text
+    ;---------------------------------------------------------------------------
+    ; The formats kept with copied text so it pastes formatted again (Word, browsers and mail programs read these). Only a list of known ones:
+    ; others can be private to one program, and OLE / Embed Source only work while the copying program still runs. Files and images
+    ; are entries of their own in the clipboard history
+    static RichFormats := ["HTML Format", "Rich Text Format"]
+    static MaxFormatSize := 2 * 1024 * 1024                                 ; a larger format is left out (a huge Word or Excel copy): the text is still kept
+    static ReadBudgetMs := 100                                              ; reading took longer: none are kept (it can't be cut short: GetClipboardData waits for the program)
+
+    static FormatId(name) => DllCall("RegisterClipboardFormat", "Str", name, "UInt")
+
+    ; The rich formats on the clipboard -> Map(name -> Buffer), empty when there are none or they can't be read now (nothing is shown: the
+    ; text is still recorded). text is what was read as the clipboard's text: the formats are kept only when its text is still the same, so they
+    ; belong to that copy (the clipboard may have changed after the text was read). Reading one may make the copying program produce it first
+    ; (delayed rendering), which can take a while, hence ReadBudgetMs
+    static ReadFormats(text) {
+        formats := Map(), names := []
+        for name in ClipboardData.RichFormats
+            if DllCall("IsClipboardFormatAvailable", "UInt", ClipboardData.FormatId(name))
+                names.Push(name)
+        if (!names.Length || !ClipboardData._Open(3))
+            return formats
+        start := A_TickCount
+        try {
+            if !(ClipboardData._Get(13) == text)                           ; CF_UNICODETEXT
+                return Map()
+            for name in names {
+                if IsObject(data := ClipboardData._Get(ClipboardData.FormatId(name), true))
+                    formats[name] := data
+                if (A_TickCount - start > ClipboardData.ReadBudgetMs) {
+                    Logger.Debug("Clipboard: reading its formatting took over " ClipboardData.ReadBudgetMs " ms, only the text is kept")
+                    return Map()
+                }
+            }
+        } finally {
+            DllCall("CloseClipboard")
+        }
+        return formats
+    }
+
+    ; Called with the clipboard open: a copy of one format, as text (UTF-16) or as a Buffer (raw); "" when it isn't there or is over MaxFormatSize
+    static _Get(id, raw := false) {
+        if !(hMem := DllCall("GetClipboardData", "UInt", id, "Ptr"))
+            return ""
+        size := DllCall("GlobalSize", "Ptr", hMem, "UPtr")
+        if (!size || (raw && size > ClipboardData.MaxFormatSize) || !(source := DllCall("GlobalLock", "Ptr", hMem, "Ptr")))
+            return ""
+        try {
+            if !raw
+                return StrGet(source, size // 2, "UTF-16")                  ; stops at the ending null character
+            copy := Buffer(size)
+            DllCall("RtlMoveMemory", "Ptr", copy, "Ptr", source, "UPtr", size)
+            return copy
+        } finally {
+            DllCall("GlobalUnlock", "Ptr", hMem)
+        }
+    }
+
+    ; Text with its formats onto the clipboard with one OpenClipboard, so a program pasting sees them as one copy; false when it is busy
+    static SetText(text, formats) {
+        handles := [[13, ClipboardData._Global(StrPtr(text), (StrLen(text) + 1) * 2)]]   ; CF_UNICODETEXT first: without it nothing is written
+        for name, data in formats
+            handles.Push([ClipboardData.FormatId(name), ClipboardData._Global(data.Ptr, data.Size)])
+        ok := handles[1][2] && ClipboardData._Open()
+        if ok {
+            DllCall("EmptyClipboard")
+            for pair in handles {
+                if (pair[2] && DllCall("SetClipboardData", "UInt", pair[1], "Ptr", pair[2], "Ptr"))
+                    pair[2] := 0                                            ; the memory belongs to the clipboard now
+                else if (A_Index = 1) {
+                    ok := false
+                    break
+                }
+            }
+            DllCall("CloseClipboard")
+        } else {
+            Logger.Warn("Clipboard: can't write it, another program keeps it open")
+        }
+        for pair in handles
+            if pair[2]
+                DllCall("GlobalFree", "Ptr", pair[2])
+        return ok ? true : false
+    }
+
+    static _Global(source, size) {
+        if !(hMem := DllCall("GlobalAlloc", "UInt", 0x2, "UPtr", size, "Ptr"))   ; GMEM_MOVEABLE
+            return 0
+        if !(target := DllCall("GlobalLock", "Ptr", hMem, "Ptr"))
+            return (DllCall("GlobalFree", "Ptr", hMem), 0)
+        DllCall("RtlMoveMemory", "Ptr", target, "Ptr", source, "UPtr", size)
+        DllCall("GlobalUnlock", "Ptr", hMem)
+        return hMem
+    }
+
+    ; Formats -> one Buffer: "ACF1", then per format the length of its name (UShort, characters), the name (UTF-16), its size (UInt) and data
+    static PackMagic := 0x31464341                                          ; "ACF1"
+    static PackFormats(formats) {
+        size := 4
+        for name, data in formats
+            size += 2 + StrLen(name) * 2 + 4 + data.Size
+        packed := Buffer(size)
+        address := NumPut("UInt", ClipboardData.PackMagic, packed)          ; (NumPut returns the address after what it wrote)
+        for name, data in formats {
+            address := NumPut("UShort", StrLen(name), address)
+            DllCall("RtlMoveMemory", "Ptr", address, "Ptr", StrPtr(name), "UPtr", StrLen(name) * 2)
+            address := NumPut("UInt", data.Size, address + StrLen(name) * 2)
+            DllCall("RtlMoveMemory", "Ptr", address, "Ptr", data, "UPtr", data.Size)
+            address += data.Size
+        }
+        return packed
+    }
+
+    ; A Buffer from PackFormats -> Map(name -> Buffer); "" when it isn't one (another or a damaged file): nothing is read past its end
+    static UnpackFormats(packed) {
+        if (packed.Size < 4 || NumGet(packed, "UInt") != ClipboardData.PackMagic)
+            return ""
+        formats := Map(), offset := 4
+        while (offset < packed.Size) {
+            if (offset + 2 > packed.Size || offset + 6 + (length := NumGet(packed, offset, "UShort")) * 2 > packed.Size)
+                return ""
+            name := StrGet(packed.Ptr + offset + 2, -length, "UTF-16"), offset += 2 + length * 2
+            size := NumGet(packed, offset, "UInt"), offset += 4
+            if (size > packed.Size - offset)
+                return ""
+            formats[name] := Buffer(size)
+            DllCall("RtlMoveMemory", "Ptr", formats[name], "Ptr", packed.Ptr + offset, "UPtr", size)
+            offset += size
+        }
+        return formats
+    }
 
     static Files(&ok := false) {
         files := [], ok := true
@@ -254,8 +389,8 @@ class ClipboardData {
     }
 
     ; another program holds the clipboard: wait a moment and retry
-    static _Open() {
-        Loop 10 {
+    static _Open(tries := 10) {
+        Loop tries {
             if DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
                 return true
             Sleep(20)

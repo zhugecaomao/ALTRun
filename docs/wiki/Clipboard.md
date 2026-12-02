@@ -19,7 +19,7 @@ Press `Ctrl+Alt+C` or type `clip` to list the text, files and images you copied 
 ## What is recorded
 | What was copied | Shown as | `Enter` | `F3` / `→` |
 |---|---|---|---|
-| Text | The beginning of the text | Pastes the text | Save as a snippet / copy, paste, your commands and scripts for its content types (see below), search with each web search engine, large type |
+| Text | The beginning of the text | Pastes the text, formatted if it was copied with formatting (see below) | Save as a snippet / copy, paste, your commands and scripts for its content types (see below), search with each web search engine, large type |
 | Files | The file names (separated by commas); one image file (a picture copied in QQ, WeChat and other chat programs is usually a file in their cache) with a thumbnail | Pastes the files (in Explorer that copies them there) | Add to custom commands / for one file: open, reveal in the file manager, copy path and more |
 | Image (screenshot, picture from a web page...) | "Image 1920 × 1080" with a thumbnail | Pastes the image | - / open in the image viewer, reveal in the file manager |
 
@@ -39,17 +39,35 @@ Images and files in the history don't get these rows.
 - Images are saved as PNG files in the `Clipboard\` folder (by default on this PC in `%LOCALAPPDATA%\ALTRun\Clipboard`, so they aren't uploaded every time when `Data\` is in a synced folder), at most 50 by default (`MaxImages`), and only recorded while "Keep history after ALTRun quits" is on; to stop recording images, turn off "Also record images" in Preferences → Clipboard
 - Type `clip image` to see only images
 - Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
+
+## Formatted text
+(Since 2026.12.02.1.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. ALTRun keeps two formats with the text, the ones programs paste formatted text from: HTML (`HTML Format`) and RTF (`Rich Text Format`). `→` → "Copy to Clipboard" on the item puts the formatting on the clipboard too.
+
+| You copy | Then paste it from the history into | You get |
+|---|---|---|
+| A paragraph with a link from a web page | Word, Outlook, a rich text editor | The paragraph with its link and bold text, as when pasting right after copying |
+| The same paragraph | Notepad, a code editor, a chat box that takes plain text | Plain text (those programs only read the text) |
+| Any formatted text | anywhere, without formatting | `→` → "Paste as Plain Text" on that item: pastes the text only (and leaves the text only on the clipboard) |
+
+Rules and limits:
+- Only while "Keep history after ALTRun quits" is on (`Persist = 1`), like images; the formatting is saved as a `.fmt` file in the `Clipboard\` folder, next to the images
+- Only text that is recorded: longer than `MaxItemLength` (100,000 characters) isn't, so its formatting isn't read either
+- A format over 2 MB is left out, and if reading the formatting takes over 0.1 s (some programs only produce it when asked, a huge Excel range for one), none is kept: the item still pastes as plain text. Nothing is shown in either case
+- Only HTML and RTF. Other formats a program may put on the clipboard (Office drawing objects, "Embed Source" / OLE objects that only work while that program runs, its own private formats) are not kept; copied files and images are items of their own (see above)
+- Copying the same text again replaces the item, with the new copy's formatting or without any
+- On another PC (the history in a synced Data folder with "Save in" set to keep images and long items on this PC only) the `.fmt` files aren't there: those items paste as plain text
+
 ## Search, pin, paste as plain text, merge
 - **Search the text**: select a text item and press `→` to search it on each site from [Web Search](Web-Search)
 - **Pin**: select an item, press `→` and choose "Pin". Pinned items always stay at the top (with a pin at the bottom right of the icon), are never pushed out when the history is full, and are kept by "Clear Clipboard History"; good for addresses, account names and the like
-- **Paste as plain text**: the system command "Paste as Plain Text" pastes the clipboard content without formatting (fonts, colors, tables...) and restores the clipboard afterwards. It's handiest as `Ctrl+Shift+V` in [custom hotkeys](Hotkeys)
+- **Paste as plain text**: an item copied with formatting has "Paste as Plain Text" in its `→` panel (see [Formatted text](#formatted-text)). The system command "Paste as Plain Text" pastes the clipboard content without formatting (fonts, colors, tables...) and restores the clipboard afterwards. It's handiest as `Ctrl+Shift+V` in [custom hotkeys](Hotkeys)
 - **Merge copies** (off by default, Preferences → Clipboard → "Press Ctrl+C twice to append to the previous item"): copy one piece, then select the next and press `Ctrl+C` twice quickly; both become one item (separated by a line break) and the clipboard holds the merged text, ready to paste. Like Alfred's Merging, handy for collecting bits from several places. Note: translators such as DeepL also use "press Ctrl+C twice", so with this on both react
 
 ## Privacy and where it is stored
 - Content copied from password managers (KeePass, 1Password, Bitwarden...) is never recorded, nor is content marked "don't add to clipboard history"
 - The clipboard is read about 0.15 s after a copy and closed right away (images are saved as PNG after it is closed), so screen capture tools and other programs that use the clipboard again right after writing it are not blocked
 - Add other programs you don't want recorded to `Features.Clipboard.IgnoreApps`
-- With `Persist = 0` the history is kept in memory only and is gone when ALTRun quits (no images either); turning it off in Preferences asks whether to delete the history saved so far too; otherwise it's saved on this PC only, in `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json` (very long items and images separately in `%LOCALAPPDATA%\ALTRun\Clipboard\`), so it doesn't travel with a synced or portable Data folder. Preferences → Clipboard → "Save in" can keep the text history in the Data folder instead (`LocalFiles = 1`), or everything (`LocalFiles = 0`)
+- With `Persist = 0` the history is kept in memory only and is gone when ALTRun quits (no images either); turning it off in Preferences asks whether to delete the history saved so far too; otherwise it's saved on this PC only, in `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json` (very long items, images and formatting separately in `%LOCALAPPDATA%\ALTRun\Clipboard\`), so it doesn't travel with a synced or portable Data folder. Preferences → Clipboard → "Save in" can keep the text history in the Data folder instead (`LocalFiles = 1`), or everything (`LocalFiles = 0`)
 - Preferences → Clipboard can clear the history ("Clear History Now" first says how many items it deletes; pinned items are kept)
 
 ![Preferences → Clipboard](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard.png)

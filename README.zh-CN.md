@@ -59,7 +59,7 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Markdown 文件: 自己的命令排在最前"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>剪贴板历史</b>: <code>Ctrl+Alt+C</code> 找回复制过的文字、文件和图片, 筛选后粘贴 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard-zh">详情</a>)</td>
+<td width="50%" align="center"><b>剪贴板历史</b>: <code>Ctrl+Alt+C</code> 找回复制过的文字 (带格式)、文件和图片, 筛选后粘贴 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard-zh">详情</a>)</td>
 <td width="50%" align="center"><b>文字片段</b>: 在任何程序里输入 <code>;thx</code>, 展开成回复、签名或地址 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Snippets-zh">详情</a>)</td>
 </tr>
 <tr>
