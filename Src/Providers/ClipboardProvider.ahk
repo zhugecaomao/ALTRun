@@ -267,6 +267,19 @@ class ClipboardProvider {
         return ActionCatalog.PasteText(entry["Text"], true, true, formats)
     }
 
+    ; "Copy" of a text entry: with its formatting, and it moves to the top. Copied as plain text, the history would record that copy
+    ; as a new entry without formatting in place of this one (the same text), and the formatting would be lost
+    static CopyEntry(entry) {
+        if !IsObject(formats := ClipboardProvider.FormatsOf(entry))
+            return ActionCatalog.CopyText(entry["Text"])
+        ClipboardData.Borrow(1000)                                          ; not recorded as a new copy
+        if !ClipboardData.SetText(entry["Text"], formats)
+            return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
+        ClipboardProvider._MoveToTop(entry)
+        App.Notify(I18n.T("Search.Copied", ActionCatalog._Preview(entry["Text"])))
+        return true
+    }
+
     ; "Paste as Plain Text" of an entry with formatting: the text alone (it stays on the clipboard like a paste, without the formatting)
     static PastePlain(entry) {
         ClipboardProvider._MoveToTop(entry)
@@ -657,7 +670,8 @@ class ClipboardProvider {
                             continue
                         entry["Text"] := ""
                     default:
-                        if (entry.Has("Formats") && !FileExist(ClipboardProvider.Folder "\" entry["Formats"]))   ; (from another PC, LocalFiles = 1): pastes as plain text
+                        if (entry.Has("Formats") && !(entry["Formats"] is String && TextTools.Match(entry["Formats"], "^[\w-]+\.fmt$")   ; only a file name ALTRun gave it
+                            && FileExist(ClipboardProvider.Folder "\" entry["Formats"])))   ; gone (another PC, LocalFiles = 1): pastes as plain text
                             entry.Delete("Formats")
                         if entry.Has("File") {                              ; a very long entry: the text is in a separate file
                             try entry["Text"] := FileRead(ClipboardProvider.Folder "\" entry["File"], "UTF-8")

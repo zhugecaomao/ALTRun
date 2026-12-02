@@ -2910,6 +2910,27 @@ class ProviderTests {
             eq("replaced: file deleted", FileExist(root "\Clipboard\" name) ? 1 : 0, 0)
             eq("replaced: no formats", ClipboardProvider.Entries[1].Has("Formats"), false)
 
+            ; Copy: with its formatting, moved to the top, not recorded again as a plain copy (that would replace the entry and lose the formatting)
+            ClipboardProvider.Add("Copied", "winword.exe", formats)
+            ClipboardProvider.Add("Newer", "notepad.exe")
+            item := ClipboardProvider.Search(SearchQuery("clip copied"))[1], item.Provider := "Clipboard"
+            copy := ""
+            for action in ResultActions.ListFor(item)
+                if (action.Title = I18n.T("Action.Copy"))
+                    copy := action
+            ClipboardData.BorrowedUntil := 0
+            if IsObject(copy)
+                copy.OnRun.Call(copy)
+            eq("copy: moved to the top with its formatting", ClipboardProvider.Entries[1]["Text"] "|" ClipboardProvider.Entries[1]["App"] "|" ClipboardProvider.Entries[1].Has("Formats"), "Copied|winword.exe|1")
+            eq("copy: on the clipboard with it", listed(ClipboardData.ReadFormats("Copied")), "HTML Format=" html "|Rich Text Format=" rtf)
+            eq("copy: not recorded as a new copy", ClipboardData.Borrowed(), true)
+            ClipboardData.Borrow(5000)
+
+            ; a "Formats" that isn't a file name ALTRun gave is dropped when read
+            ClipboardProvider.Entries[1]["Formats"] := "..\" ClipboardProvider.Entries[1]["Formats"]
+            ClipboardProvider.Save(), ClipboardProvider.Entries := [], ClipboardProvider._Load()
+            eq("not a plain file name", ClipboardProvider.Entries[1]["Text"] "|" ClipboardProvider.Entries[1].Has("Formats"), "Copied|0")
+
             ; the file is gone (another PC with LocalFiles = 1) or damaged: plain text
             ClipboardProvider.Add("Gone", "", formats)
             name := ClipboardProvider.Entries[1]["Formats"]

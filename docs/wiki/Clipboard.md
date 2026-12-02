@@ -41,13 +41,12 @@ Images and files in the history don't get these rows.
 - Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
 
 ## Formatted text
-(Since 2026.12.02.1.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. Like Ditto, ALTRun keeps two formats with the text: HTML (`HTML Format`) and RTF (`Rich Text Format`).
+(Since 2026.12.02.1.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. ALTRun keeps two formats with the text, the ones programs paste formatted text from: HTML (`HTML Format`) and RTF (`Rich Text Format`). `→` → "Copy to Clipboard" on the item puts the formatting on the clipboard too.
 
 | You copy | Then paste it from the history into | You get |
 |---|---|---|
 | A paragraph with a link from a web page | Word, Outlook, a rich text editor | The paragraph with its link and bold text, as when pasting right after copying |
 | The same paragraph | Notepad, a code editor, a chat box that takes plain text | Plain text (those programs only read the text) |
-| A table from Excel or a web page | Word, Outlook | The table |
 | Any formatted text | anywhere, without formatting | `→` → "Paste as Plain Text" on that item: pastes the text only (and leaves the text only on the clipboard) |
 
 Rules and limits:

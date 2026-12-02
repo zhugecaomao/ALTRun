@@ -78,7 +78,7 @@ class ClipboardData {
     ; are entries of their own in the clipboard history
     static RichFormats := ["HTML Format", "Rich Text Format"]
     static MaxFormatSize := 2 * 1024 * 1024                                 ; a larger format is left out (a huge Word or Excel copy): the text is still kept
-    static ReadBudgetMs := 100                                              ; reading took longer: none are kept, so a slow copying program isn't asked every time
+    static ReadBudgetMs := 100                                              ; reading took longer: none are kept (it can't be cut short: GetClipboardData waits for the program)
 
     static FormatId(name) => DllCall("RegisterClipboardFormat", "Str", name, "UInt")
 
@@ -158,7 +158,9 @@ class ClipboardData {
     static _Global(source, size) {
         if !(hMem := DllCall("GlobalAlloc", "UInt", 0x2, "UPtr", size, "Ptr"))   ; GMEM_MOVEABLE
             return 0
-        DllCall("RtlMoveMemory", "Ptr", DllCall("GlobalLock", "Ptr", hMem, "Ptr"), "Ptr", source, "UPtr", size)
+        if !(target := DllCall("GlobalLock", "Ptr", hMem, "Ptr"))
+            return (DllCall("GlobalFree", "Ptr", hMem), 0)
+        DllCall("RtlMoveMemory", "Ptr", target, "Ptr", source, "UPtr", size)
         DllCall("GlobalUnlock", "Ptr", hMem)
         return hMem
     }
