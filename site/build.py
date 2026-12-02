@@ -65,7 +65,7 @@ def release_info():
         total, page = 0, 1
         while True:
             releases = api(f"/releases?per_page=100&page={page}")
-            total += sum(a["download_count"] for r in releases for a in r["assets"])
+            total += sum(a["download_count"] for r in releases if not r["prerelease"] for a in r["assets"])   # not the test builds (test-latest)
             if len(releases) < 100:
                 break
             page += 1
