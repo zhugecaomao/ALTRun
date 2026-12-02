@@ -5,416 +5,101 @@
 
 ## [未发布]
 
-## [2026.11.30.44]
+## [2026.12.02]
 
-测试版。
+### Summary
 
-Test build.
+**Full pinyin search, and a tidier Preferences window**: Chinese names can be found by full pinyin as well as by initials (`weixin`, `wxin` and `w xin` all find 微信), also word by word, so `zj jia` finds 中交路建. Every Preferences page is now laid out in sections: an option that only matters when another one is on is indented under it and grayed out while it is off, and Calculator, Scripts, Date Stamp, Quick Switch and Clipboard History have their on / off check box at the top of their page. Themes can be edited online with a live preview in the new Theme Builder and imported in one step. Copying an image in WeChat no longer shows an unexpected-error message, an offline network folder no longer freezes ALTRun for about 20 seconds, and saving a large clipboard history is about five times faster.
 
-### 修复
+### Upgrade
+- One-click upgrade: tray icon → Check for Updates → Install Update
+- Installed with Scoop: `scoop update altrun`
+- Installed with winget: `winget upgrade zhugecaomao.ALTRun`
+- The media and volume system commands moved to the Media Keys script (see Removed): hotkeys set for them keep working once the script is in the scripts folder
+
+### New
+- Chinese names can be found by full pinyin: type each character's full pinyin or only its first letters, mixed as you like; spaces are ignored and every reading of a character with several counts, e.g. `weixin`, `wxin`, `weix` and `w xin` all find 微信, and `zhangcheng` finds 长城; type ü as `v`. No typo tolerance (`win` finds nothing), and the characters typed must be next to each other in the name. When the words don't join into one run, each word can also match by its initials or by full pinyin anywhere in the name (as `st co` finds Visual Studio Code): `zj jia` finds 中交路建, listed after the results that match as one run. Applies to apps, custom commands, scripts and their results, windows, bookmarks, system commands, the action panel and the built-in file index (files found by Everything are still matched by Everything); the typed characters are highlighted. See the Wiki: [How matching works](https://github.com/zhugecaomao/ALTRun/wiki/Usage#full-pinyin) (#667)
+- [Theme Builder](https://zhugecaomao.github.io/ALTRun/theme.html) on the website: start from a built-in theme or your own theme file, change fonts, sizes and colors with a live preview, and download the theme file (#727)
+- Preferences → Appearance → Custom theme: **Edit Online...** opens the selected theme in the Theme Builder (a custom theme with its file's content, a built-in one as a starting point); the theme goes after `#` in the address and is not sent to the website's server (#727)
+- Preferences → Appearance → Custom theme: **Import Theme...** picks a theme file (e.g. one downloaded from the Theme Builder), asks for a name, copies it into the `Themes` folder and selects it, applied with **OK**. A file that can't be read (a JSON error) is reported with the line at fault and not imported; a theme with the same name asks before it is replaced, and one named like a built-in theme says it will take its place (#727)
+- The ALTRun menu icon right of the search box can be hidden: Preferences → Search Window → "Show the menu icon right of the search box" (on by default). Hidden, the search box reaches the right edge; Preferences, Reload and Exit are in the tray menu too, or can be typed in the search box (#747)
+- [Script library](https://zhugecaomao.github.io/ALTRun/#scripts): new **Media Keys** script (`media`): lists Play / Pause, Next, Previous, Stop, Mute / Unmute and Volume Up / Down (by 10), run with `Enter`; the volume items show the current volume, and a notice shows the new one
+
+### Improvements
+- Preferences: every page is laid out in sections, with labels, check boxes and descriptions starting from the same left edge and without group labels in the left column. An option that only matters when another one is on is indented under it and grayed out while it is off: e.g. Clipboard's Save location / Also record images / Images kept, Calculator's Lines shown and the structural parameters (always editable before), File Search's Match / Minimum length, Snippets' Keyword prefix and excluded windows, Folder Sync's Search keyword, and Keyboard's caps lock notice / "Also in windows running as administrator"
+- Preferences: Calculator, Scripts, Date Stamp, Quick Switch and Clipboard History have an on / off check box at the top of their page; for the features on the Features page it is the same setting, and both stay in step. Turned off, the settings below are grayed out (Calculator's "Clear..." and Clipboard's "Clear History Now" still work). On the Features page, a feature's own options gray out while it is off
+- Preferences → Clipboard History: while clipboard history is off on the Features page, this page's settings (the hotkey too) have no effect; they are grayed out now, with the reason under the hotkey. "Clear History Now" still works (#751)
+- Preferences, smaller changes: the list on Custom Hotkeys has a heading; Content Types has Hotkey and Content Types sections, and the test box's description and result sit under the label; "Clear Usage Statistics" sits under the table, aligned with it; Appearance's "Reset Window Position" sits under "Remember the position after dragging the window" and can only be clicked when a saved position differs from the default; File Search's "File search results" moved above "Also show matching files and folders in normal results"; General drops the descriptions of Launch at login / Add to Start menu / Check for updates (details in the Wiki); Clipboard's save location "Data folder" is now "ALTRun Data folder"
+- Clipboard history saves faster: after each copy only the entries that changed are converted again, and the large JSON file gets its full size reserved at once. With 10,000 entries a save takes about 0.2 s instead of about 1 s, with 1,000 about 15 ms instead of 65 ms (the window is held up that much less)
+- When a background task holds ALTRun for more than 1 second, the keyboard hook is installed again (as after sleep), so that Windows removing it can't leave hotkeys, snippet expansion and Caps Lock not working
+- `F3` on a script in the search window (and `Enter` on a live result script's error row) edits it as a double-click in Preferences → Scripts does: with the editor Windows has registered for the file type ("Edit" in the right-click menu), Notepad only when there is none; it was always Notepad before
+- [Script library](https://zhugecaomao.github.io/ALTRun/#scripts): the **Translate** script (`fy`) works without a key: without a DeepL key it uses the free MyMemory (a daily quota per network, raised by putting an email address in the user environment variable `MYMEMORY_EMAIL`), and also when DeepL's monthly quota is used up. To use DeepL, type `fy`, choose "Set a DeepL API key", press Enter and paste the key (checked with DeepL first, then stored in a user environment variable; ALTRun doesn't keep it). Text with kana is taken as Japanese, no longer as Chinese. The idea of working without a key comes from #585 by sfcboy, thanks
+- The debug log records a few more things for rare problems: the list's selection and focus when a result is clicked, right-clicked or dragged, how long preparing and dropping a dragged-out file took and the left mouse button's state, and a dialog jump skipped because the dialog isn't in front
+
+### Fixes
+- Copying an image in WeChat and similar programs no longer shows "ALTRun ran into an unexpected error" (Can't open clipboard for reading): while the copying program still holds the clipboard, clipboard history reads it again a little later (at most 3 tries, then this copy isn't recorded), for images as for text, and the log says the clipboard was busy instead of blaming the folder. Copy, paste and the clipboard text commands say "Another program is using the clipboard. Try again in a moment." (#730)
+- A network folder (`\\server\share` or a mapped network drive) among the app folders or file search folders no longer freezes ALTRun for about 20 seconds while its server is offline (a NAS switched off, away from the office network): at start-up, when watching folders and when rescanning, a network folder gets at most 0.5 s; one that doesn't answer is skipped and tried again every 30 s, and rescanned once it is back
+- Search window: after a result row was clicked (e.g. the "New version" row at the top), the row now and then turned into an empty light gray bar (very visible in dark themes). The result list no longer keeps a selection of its own (#744)
+- Dialog jump: dialogs that jump through their address bar (WeCom, for one) wait after Alt+D until the focus is really in the address bar (at most 1 s) before filling in the folder; the folder no longer lands in the file name box now and then (which these dialogs take as the item chosen) with the dialog staying where it was
+- Preferences: holding ↓ to switch pages quickly could switch away from a page still being built, so its remaining controls (e.g. Scripts' "Scripts found") landed on the next page (e.g. Usage) and were missing from their own. A switch that comes during a build now only notes the newest page, which is built and shown once the current one is done
+- Clipboard history: a very long entry (over 4,000 characters, kept in a file of its own) whose writing failed halfway (a full disk, say) no longer leaves a cut-off file that is read back short later; it is written whole at the next save
+- Clipboard history: an image another program put on the clipboard whose header claims a larger size than its data (a malformed image) is no longer read as the header says (which could read past the data); that image isn't recorded
+- Preferences → Custom Commands / Snippets / Web Search → Export to CSV: when `.csv` is added to a name typed without an extension and a file of that name exists, it asks before replacing it; the export writes the whole new file first, so a failed write leaves the old file as it was
+- `F3` on a script in the search window no longer makes the window disappear, reappear and disappear again: the script is edited in the outside editor and the search window stays hidden (as with `Ctrl+E`)
+- Preferences → Keyboard: while Caps Lock doesn't switch the input method, the description under "Also in windows running as administrator" takes one line, without an empty line under it; with a switch mode chosen it grows and the settings below move down
+- Preferences → Scripts: the description of the selected script under the list is no longer cut off at the third line; a long one grows down (the note below moves with it) up to the buttons at the bottom, and when it still doesn't fit, hovering over it shows the whole text
+
+### Removed
+- The media and volume system commands (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`): rarely used and not about searching and launching, they moved to the Media Keys script above. Custom hotkeys set for them keep working once the script is in the scripts folder (the script's same action runs); without it a notice says where the command went, and Preferences → Hotkeys shows them in red. These items are no longer listed among the pinned and recent items
+- Preferences → Appearance → **Copy as Custom Theme...**: use **Edit Online...** instead (start from any theme, with a live preview), then **Import Theme...**; for writing a theme file by hand see the Themes page of the Wiki. Theme files made with it still work
+
+---
+
+### 中文说明
+
+**全拼搜索, 更整齐的偏好设置**: 中文名称除了首字母, 也可以用全拼找 (`weixin`, `wxin`, `w xin` 都能找到 微信), 还能按词分开找, `zj jia` 能找到 中交路建. 偏好设置的每一页都改成了分节排版: 只在另一个选项打开时才有用的选项缩进到它下面, 没打开时变灰; 计算器, 脚本, 一键加日期, 对话框快速跳转和剪贴板历史在页顶有了开关. 网站新增主题生成器, 可以在线编辑主题, 实时预览, 一步导入. 在微信里复制图片不再弹出意外错误, 网络文件夹离线时不再让 ALTRun 卡住约 20 秒, 剪贴板历史很多时保存快了约 5 倍.
+
+#### 升级
+- 一键升级: 托盘图标 → 检查更新 → 安装更新
+- 用 Scoop 安装的: `scoop update altrun`
+- 用 winget 安装的: `winget upgrade zhugecaomao.ALTRun`
+- 系统命令里的媒体和音量命令移到了 Media Keys 脚本 (见 "移除"): 为它们设的热键, 把脚本放进脚本文件夹后照常可用
+
+#### 新增
+- 中文名称可以用全拼找: 每个字打完整拼音或只打前几个字母, 随意混用, 空格忽略, 多音字的每个读音都算, 例如 `weixin`, `wxin`, `weix`, `w xin` 都能找到 微信, `zhangcheng` 也能找到 长城; ü 打 `v`. 不做容错 (`win` 找不到), 打的字要在名称里挨着. 几个词连不成一串时, 每个词也可以按首字母或名称里任意位置的全拼找 (和 `st co` 找到 Visual Studio Code 一样), 例如 `zj jia` 能找到 中交路建, 排在连成一串的结果后面. 范围: 应用, 自定义命令, 脚本和脚本结果, 窗口, 书签, 系统命令, 操作面板和内置文件索引 (Everything 找到的文件仍由 Everything 匹配); 高亮标出打到的字. 详见 Wiki [怎样匹配](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#全拼) (#667)
+- 网站加 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html): 从内置主题或自己的主题文件开始, 改字体, 字号, 尺寸和颜色, 实时预览, 下载主题文件 (#727)
+- 偏好设置 → 外观 → 自定义主题 加 **在线编辑...**: 用浏览器打开主题生成器并载入选中的主题 (自定义主题载入它的文件内容, 内置主题作为起点); 主题内容放在网址 `#` 后面, 不发给网站服务器 (#727)
+- 偏好设置 → 外观 → 自定义主题 加 **导入主题...**: 选一个主题文件 (例如主题生成器下载的), 起个名字, 复制到 `Themes` 文件夹并在主题列表里选中, 点 **确定** 生效; 读不了的文件 (JSON 有错误) 当场提示出错的行, 不导入; 同名主题先问要不要覆盖, 和内置主题同名时提示会代替它 (#727)
+- 搜索框右边的 ALTRun 菜单图标可以不显示: 偏好设置 → 搜索窗口 → "在搜索框右边显示菜单图标" (默认显示); 不显示时搜索框伸到右边, 菜单里的偏好设置, 重新载入, 退出在托盘菜单里也有, 也可以在搜索框里输入命令 (#747)
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Media Keys** 脚本 (`media`): 列出播放 / 暂停, 下一首, 上一首, 停止, 静音 / 取消静音, 音量加 / 减 (每次 10) 七项, 选中按 `Enter` 执行; 音量的三项显示当前音量, 执行后提示新的音量
+
+#### 改进
+- 偏好设置: 所有页面统一成分节排版, 标签, 勾选框和说明从同一条左边开始, 去掉左列的组标签. 只在另一个选项打开时才有用的选项缩进到它下面, 没打开时变灰: 例如 剪贴板 的 保存位置 / 也记录图片 / 保留图片数, 计算器 的 显示行数和结构参数 (原来一直可改), 文件搜索 的 匹配方式 / 最少字数, 文字片段 的 关键字前缀和不展开的窗口, 文件夹同步 的 搜索关键字, 键盘 的 大写锁定提示 / 在管理员窗口里也生效
+- 偏好设置: 计算器, 脚本, 一键加日期, 对话框快速跳转 (Quick Switch), 剪贴板历史 的页顶加了开关; 在 功能 页上也有的, 是同一个设置, 两边同步. 关掉时下面的设置变灰 (计算器的 "清空..." 和剪贴板的 "立即清空历史" 仍可用). 功能 页上功能关掉时, 它的选项也变灰
+- 偏好设置 → 剪贴板历史: 剪贴板历史在 功能 页关着时, 这一页的设置 (包括热键) 都不起作用, 现在会变灰, 并在热键下面写明原因; "立即清空历史" 仍可使用 (#751)
+- 偏好设置的其它调整: 自定义热键 页上面的列表加了标题; 内容类型 页分 热键 / 内容类型 两节, 测试框的说明和结果放到标签下面; "清除使用统计" 放到表格下面, 和表格左边对齐; 外观 的 "恢复默认位置" 放到 "拖动窗口后记住位置" 下面, 只在保存的位置不是默认位置时可以点; 文件搜索 的 "文件搜索结果数" 放到 "普通结果中也显示文件" 上面; 通用 页去掉 开机自动启动 / 添加到开始菜单 / 自动检查更新 的说明 (细节在 Wiki); 剪贴板 "保存位置" 的 "Data 文件夹" 改名为 "ALTRun Data 文件夹"
+- 剪贴板历史保存更快: 每次复制后只重新转换有变化的条目, 保存大的 JSON 文件时先一次留够空间; 历史有 10000 条时每次保存从约 1 秒降到约 0.2 秒, 1000 条从约 65 毫秒降到约 15 毫秒 (保存时界面卡住的时间相应变短)
+- 后台任务一次占用超过 1 秒后, 重新安装键盘钩子 (和睡眠唤醒后一样), 免得 Windows 移除了钩子导致热键, 片段展开, CapsLock 失效
+- 搜索窗口里在脚本上按 `F3` (以及实时结果脚本出错那一行上按 `Enter`) 编辑脚本, 和在 偏好设置 → 脚本 里双击一样: 用 Windows 为这种文件登记的编辑程序 (右键菜单里的 "编辑"), 没有登记时才用记事本; 以前总是用记事本
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **Translate** 脚本 (`fy`) 不用 key 也能翻译: 没有 DeepL key 时用免费的 MyMemory (每个网络每天有额度, 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高), DeepL 本月额度用完时也自动改用它; 想用 DeepL, 输入 `fy` 选 "设置 DeepL API key" 按回车, 粘贴 key 即可 (先向 DeepL 检查, 再存进用户环境变量, ALTRun 不保存). 有假名的文字按日文处理, 不再当成中文. 不用 key 的想法来自 sfcboy 投稿的 #585, 谢谢
+- 调试日志多记几项, 方便查偶发的问题: 鼠标单击 / 右键 / 拖动结果时列表的选中状态和焦点, 拖出文件时准备和拖放各用了多久, 鼠标左键的状态, 以及对话框不在最前面而没有跳转
+
+#### 修复
+- 在微信等程序里复制图片时, 不再弹出 "ALTRun 遇到意外错误: Can't open clipboard for reading": 复制的程序还占着剪贴板时, 剪贴板历史过一会儿再读 (最多 3 次, 还读不到就不记录这一次), 图片和文字一样; 日志也写明是剪贴板被占用, 不再说成文件夹写不了. 复制, 粘贴, 转换剪贴板文字等命令遇到剪贴板被占用时, 提示 "剪贴板正被其他程序占用, 请稍后再试" (#730)
+- 应用文件夹或文件搜索范围里有网络文件夹 (`\\服务器\共享` 或映射的网络驱动器) 时, 服务器不在线 (NAS 关机, 离开公司网络) 不再让 ALTRun 卡住约 20 秒: 启动, 监视文件夹和重新扫描时, 网络文件夹最多等 0.5 秒, 不回应就先跳过, 每 30 秒再试一次, 回来后自动重新扫描
+- 搜索窗口: 用鼠标点过某一行结果 (例如第一行的 "发现新版本" 提示) 后, 这一行偶尔变成一条没有文字的浅灰色空白条 (深色主题下很显眼). 结果列表不再保留自己的选中状态 (#744)
+- 对话框跳转: 用地址栏跳转的对话框 (例如企业微信), 按 Alt+D 后等焦点真正进入地址栏再填入文件夹 (最多 1 秒), 不再偶尔把文件夹填进文件名框 (这类对话框会把它当作选中的项目), 对话框停在原文件夹
+- 偏好设置: 按住 ↓ 快速切换页面时, 一页还没建完又切到下一页, 前一页剩下的控件 (例如 脚本 页的 "找到的脚本") 跑到了后一页 (例如 使用统计 页) 上, 原来那页反而少了. 现在建页时来的切换只记下最新的页, 当前页建完后再建并显示它
+- 剪贴板历史: 很长的条目 (超过 4000 字, 单独存成文件) 写到一半失败时 (例如磁盘满), 不再留下截断的文件, 以后读回来少一截; 这次没写成的下次保存时完整写入
+- 剪贴板历史: 别的程序放到剪贴板上的图片, 如果图片头写的尺寸比实际数据大 (格式有问题), 不再照着头去读 (可能读到数据外面), 这张图片不记录
+- 偏好设置 → 自定义命令 / 文字片段 / 网页搜索 → 导出到 CSV: 文件名没写扩展名, 自动补上 `.csv` 后和已有文件同名时, 先问是否覆盖; 导出先写完整的新文件再替换, 写失败时原来的文件保持不变
+- 在搜索窗口里对脚本按 `F3` 后, 搜索窗口不再消失一下又出现再消失: 脚本在外部编辑器里编辑, 搜索窗口隐藏后不再重新显示 (和 `Ctrl+E` 一样)
+- 偏好设置 → 键盘: CapsLock 不切换输入法时, "在管理员窗口里也生效" 下面的说明只有一行, 不再多空一行; 选了切换方式后说明变长, 下面的设置跟着下移
 - 偏好设置 → 脚本: 列表下面选中脚本的说明不再截在第 3 行; 说明长时往下长 (下面的注释跟着下移), 最多到底部按钮上方, 还放不下时鼠标停在上面显示全文
 
-## [2026.11.30.43]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置 → 键盘: CapsLock 不切换输入法时, "在管理员窗口里也生效" 下面的说明只有一行, 不再多空一行; 选了切换方式后说明变长, 下面的设置跟着下移
-
-## [2026.11.30.42]
-
-测试版。
-
-Test build.
-
-### 改进
-- 剪贴板历史保存更快: 每次复制后只重新转换有变化的条目, 保存大的 JSON 文件时先一次留够空间; 历史有 10000 条时每次保存从约 1 秒降到约 0.2 秒, 1000 条从约 65 毫秒降到约 15 毫秒 (保存时界面卡住的时间相应变短)
-
-## [2026.11.30.41]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 高级: 改成分节页面, "数据文件夹" 标签和 "写调试日志" 勾选框从页面左边开始, 关于信息和按钮的位置不变; 偏好设置的所有页面都已统一成分节样式
-
-## [2026.11.30.40]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 文件夹同步: 改成分节页面, 列表上面加标题; "搜索关键字" 只在 "在搜索结果里显示文件夹同步任务" 勾选时有用, 缩进到它下面并跟着变灰, "日志保留天数" 单独一行
-
-## [2026.11.30.39]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 文字片段: 改成分节页面, 列表上面加标题, 去掉 "搜索" "自动展开" 组标签; 只在自动展开时才有用的 关键字前缀 / 不在这些窗口展开 缩进到 "自动展开" 下面, 没勾时变灰
-
-## [2026.11.30.38]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 文件搜索: 改成分节页面, 去掉 "开始方式" "普通搜索" 组标签; "文件搜索结果数" 放到 "普通结果中也显示文件" 上面, 只在勾选它时才有用的 匹配方式 / 最少字数 / 普通结果中的文件数 缩进到它下面
-
-## [2026.11.30.37]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 应用: 改成分节页面, 标签和勾选框都从同一条左边开始, 去掉左列的 "选项" 组标签
-
-## [2026.11.30.36]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 功能: 功能关掉时它的选项变灰 (系统命令: 确认系统操作、隐藏的命令; 终端: 前缀、Shell; 书签 / 窗口切换 / 浏览历史 各自那一行; 其他浏览器: 书签和浏览历史都关掉时), 在功能自己的页面上开关时也跟着变
-
-## [2026.11.30.35]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 键盘: 依赖上面下拉框的选项 (大写锁定提示、在管理员窗口里也生效、切换回来) 缩进一层, 和其他页面的从属选项一样
-
-## [2026.11.30.34]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 功能: 改成分节页面, 去掉 "搜索功能" "系统命令" 组标签; 功能勾选框两列从页面左边开始, 列更宽; 书签 / 窗口切换 / 浏览历史 三行的名字左对齐
-
-## [2026.11.30.33]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 计算器: "显示行数" 缩进到 "记住计算" 的文字下面; 保护层厚度、最大间距、钢筋直径、前缀 缩进到 "添加结构结果" 下面, 并且没勾时变灰 (原来一直可改)
-
-## [2026.11.30.32]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置: 按住 ↓ 快速切换页面时, 一页还没建完又切到下一页, 前一页剩下的控件 (例如 脚本 页的 "找到的脚本") 跑到了后一页 (例如 使用统计 页) 上, 原来那页反而少了。现在建页时来的切换只记下最新的页, 当前页建完后再建并显示它
-
-## [2026.11.30.31]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 剪贴板: 只在 "退出后保留历史" 时才有用的 "保存位置" 和 "也记录图片" 缩进到它的文字下面, "保留图片数" 再缩进一层, 一眼看出谁跟着谁
-
-## [2026.11.30.30]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 外观: 改成分节页面, 标签和勾选框都从同一条左边开始, 去掉左列的 "动画" "拖动" 组标签
-- 偏好设置 → 外观: "恢复默认位置" 按钮放到 "拖动后记住位置" 下面、和它的文字对齐, 用统一的按钮宽度; 只在记住位置且保存的位置不是默认位置时可以点
-
-## [2026.11.30.29]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 键盘: 改成分节页面, 标签、勾选框和说明都从同一条左边开始 (和 剪贴板 页一样), 去掉左列的 "空格键" 组标签
-
-## [2026.11.30.28]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 自定义热键: 改成分节页面, 上面的列表加了标题 "自定义热键" (和下面的 "其他热键" 一样)
-
-## [2026.11.30.27]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 内容类型: 改成分节页面 (热键 / 内容类型), 热键框和 通用 页的热键框对齐; 测试框的说明和结果放到标签下面, 一行能写更多
-
-## [2026.11.30.26]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 使用统计: 改成分节页面, "清除使用统计" 按钮放到表格下面、和表格左边对齐 (原来在页面中间)
-
-## [2026.11.30.25]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 搜索来源: 改成完整的分节排版, "Everything 运行时用它搜索" 和左列文字左对齐 (和其他页一样)
-
-## [2026.11.30.24]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 计算器: 改成完整的分节排版 (勾选框和左列文字左对齐); 页顶加 "启用计算器", 和 功能 页的 "计算器" 是同一个设置、两边同步, 关掉时下面的设置变灰, 只有 "清空..." 还能点 (已保存的历史照样能清空)
-
-## [2026.11.30.23]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 通用: 改成分节排版 (打开搜索窗口 / 启动和 Windows / 外部程序), 不再用左列的组标签; 为了放得下, "开机自动启动" "添加到开始菜单" "自动检查更新" 去掉说明 (检查更新的细节在 Wiki), 热键的说明缩短; "显示托盘图标" 的说明改成 "按 F2 或点菜单图标" (状态栏里已经没有菜单按钮); 中文界面 "热键区分左右" 和 "发送到" 的说明各精简几个字, 不再折行
-
-## [2026.11.30.22]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 脚本: 改成完整的分节排版 ("文件夹" "搜索关键字" 左对齐, 和剪贴板页一样); 页顶加 "启用脚本命令", 和 功能 页的 "脚本扩展" 是同一个设置、两边同步, 关掉时下面的设置变灰
-
-## [2026.11.30.21]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 一键加日期: 改成完整的分节排版 (和 Quick Switch 页一样, 左列不再放 "状态" 标签); 页顶 "启用一键加日期" 关掉时, 下面的设置变灰
-
-## [2026.11.30.20]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 对话框面板: 改成完整的分节排版 (和 Quick Switch 页一样, 左列不再放 "状态" 标签, 勾选框和左列文字靠左对齐)
-
-## [2026.11.30.19]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → Quick Switch: 改成完整的分节排版 (和剪贴板历史页一样, 左列不再放 "状态" / "生效的窗口" / "选项" 标签); 页顶 "启用对话框快速跳转" 关掉时, 下面的设置变灰
-
-## [2026.11.30.18]
-
-测试版。
-
-Test build.
-
-### 改进
-- 全拼: 几个词连不成一串时, 每个词也可以按首字母或名称里任意位置的全拼找 (和 `st co` 找到 Visual Studio Code 一样), 例如 `zj jia` 能找到 中交路建; 排在连成一串的结果后面, 高亮标出找到的字; 内置文件索引不变
-- 全拼: 每次搜索的拼音正则按输入缓存 (原来只缓存上一次的输入, 多个词时每个条目都要重新生成)
-
-## [2026.11.30.17]
-
-测试版。
-
-Test build.
-
-### 修复
-- 对话框跳转: 用地址栏跳转的对话框 (例如企业微信), 按 Alt+D 后等焦点真正进入地址栏再填入文件夹 (最多 1 秒), 不再偶尔把文件夹填进文件名框 (这类对话框会把它当作选中的项目)、对话框停在原文件夹
-
-## [2026.11.30.16]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 剪贴板历史: 改成分节 (剪贴板历史 / 保存 / 记录), 和搜索窗口页一样; 页顶加 "记录剪贴板历史" 勾选框, 和 功能 页的 "剪贴板历史" 是同一个设置, 勾选一个另一个也跟着变; 热键框和数字框同宽、上下对齐; "退出后保留历史" 下面的说明去掉; "保存位置" 的 "Data 文件夹" 改名为 "ALTRun Data 文件夹", 说明精简为一行
-
-## [2026.11.30.15]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 搜索窗口: "显示菜单图标" 改为 "在搜索框右边显示菜单图标", 写清是哪个图标
-
-## [2026.11.30.14]
-
-测试版。
-
-Test build.
-
-### 修复
-- 剪贴板历史: 别的程序放到剪贴板上的图片, 如果图片头写的尺寸比实际数据大 (格式有问题), 不再照着头去读 (可能读到数据外面), 这张图片不记录
-
-## [2026.11.30.13]
-
-测试版。
-
-Test build.
-
-### 修复
-- 剪贴板历史: 很长的条目 (超过 4000 字, 单独存成文件) 写到一半失败时 (例如磁盘满), 不再留下截断的文件、以后读回来少一截; 这次没写成的下次保存时完整写入
-- 偏好设置 → 自定义命令 / 文字片段 / 网页搜索 → 导出到 CSV: 文件名没写扩展名、自动补上 `.csv` 后和已有文件同名时, 先问是否覆盖; 导出先写完整的新文件再替换, 写失败时原来的文件保持不变
-
-## [2026.11.30.12]
-
-测试版。
-
-Test build.
-
-### 新增
-- 中文名称可以用全拼找: 每个字打完整拼音或只打前几个字母, 随意混用, 空格忽略, 多音字的每个读音都算, 例如 `weixin`、`wxin`、`weix`、`w xin` 都能找到 微信, `zhangcheng` 也能找到 长城; ü 打 `v`。不做容错 (`win` 找不到), 打的字要在名称里挨着。范围: 应用、自定义命令、脚本和脚本结果、窗口、书签、系统命令、操作面板和内置文件索引 (Everything 找到的文件仍由 Everything 匹配); 高亮标出打到的字。详见 Wiki [怎样匹配](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#全拼) (#667)
-
-## [2026.11.30.11]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 剪贴板历史: 剪贴板历史在 功能 页关着时, 这一页的设置 (包括热键) 都不起作用, 现在会变灰, 并在热键下面写明原因; "立即清空历史" 仍可使用 (#751)
-
-## [2026.11.30.10]
-
-测试版。
-
-Test build.
-
-### 修复
-- 应用文件夹或文件搜索范围里有网络文件夹 (`\\服务器\共享` 或映射的网络驱动器) 时, 服务器不在线 (NAS 关机、离开公司网络) 不再让 ALTRun 卡住约 20 秒: 启动、监视文件夹和重新扫描时, 网络文件夹最多等 0.5 秒, 不回应就先跳过, 每 30 秒再试一次, 回来后自动重新扫描
-- 后台任务一次占用超过 1 秒后, 重新安装键盘钩子 (和睡眠唤醒后一样), 免得 Windows 移除了钩子导致热键、片段展开、CapsLock 失效
-
-## [2026.11.30.9]
-
-测试版。
-
-Test build.
-
-### 改进
-- 调试日志多记几项, 方便查偶发的问题: 鼠标单击 / 右键 / 拖动结果时列表的选中状态和焦点, 拖出文件时准备和拖放各用了多久、鼠标左键的状态, 以及对话框不在最前面而没有跳转
-
-## [2026.11.30.8]
-
-测试版。
-
-Test build.
-
-### 新增
-- 搜索框右边的 ALTRun 菜单图标可以不显示: 偏好设置 → 搜索窗口 → "显示菜单图标" (默认显示); 不显示时搜索框伸到右边, 菜单里的偏好设置、重新载入、退出在托盘菜单里也有, 也可以在搜索框里输入命令 (#747)
-
-## [2026.11.30.7]
-
-测试版。
-
-Test build.
-
-### 修复
-- 搜索窗口: 用鼠标点过某一行结果 (例如第一行的 "发现新版本" 提示) 后, 这一行偶尔变成一条没有文字的浅灰色空白条 (深色主题下很显眼)。结果列表不再保留自己的选中状态 (#744)
-
-## [2026.11.30.6]
-
-测试版。
-
-Test build.
-
-### 改进
-- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **Translate** 脚本 (`fy`) 不用 key 也能翻译: 没有 DeepL key 时用免费的 MyMemory (每个网络每天有额度, 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高), DeepL 本月额度用完时也自动改用它; 想用 DeepL, 输入 `fy` 选 "设置 DeepL API key" 按回车, 粘贴 key 即可 (先向 DeepL 检查, 再存进用户环境变量, ALTRun 不保存), 不用再自己设环境变量。有假名的文字按日文处理, 不再当成中文。不用 key 的想法来自 sfcboy 投稿的 #585, 谢谢
-
-### 修复
-- 剪贴板历史: 复制图片时如果复制的程序还占着剪贴板, 这张图片会过一会儿再读 (和文字一样, 一共最多读 3 次), 不再直接漏掉; 日志也写明是剪贴板被占用, 不再说成文件夹写不了 (#730)
-
-## [2026.11.30.5]
-
-测试版。
-
-Test build.
-
-### 新增
-- 脚本库新增 **Media Keys** 脚本 (`media`): 输入 `media` 列出播放 / 暂停、下一首、上一首、停止、静音 / 取消静音、音量加 / 减 (每次 10) 七项, 选中按 `Enter` 执行; 音量的三项显示当前音量, 执行后提示新的音量
-
-### 移除
-- 系统命令里的媒体和音量命令 (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`): 很少用到, 也不属于搜索和启动, 移到上面的 Media Keys 脚本。为这些命令设的自定义热键, 把脚本放进脚本文件夹后照常可用 (运行脚本里同样的操作); 没有脚本时提示命令去了哪里, 偏好设置 → 热键里显示为红色。置顶和最近使用里的这几项不再列出
-
-## [2026.11.30.4]
-
-测试版。
-
-Test build.
-
-### 修复
-- 在微信等程序里复制图片时, 不再弹出 "ALTRun 遇到意外错误: Can't open clipboard for reading": 复制的程序还占着剪贴板时, 剪贴板历史过一会儿再读 (最多 3 次, 还读不到就不记录这一次); 复制、粘贴、转换剪贴板文字等命令遇到剪贴板被占用时, 提示 "剪贴板正被其他程序占用, 请稍后再试" (#730)
-
-## [2026.11.30.3]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 外观 → 自定义主题 加 **在线编辑...**: 用浏览器打开网站的 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html) 并载入选中的主题 (自定义主题载入它的文件内容, 内置主题作为起点); 主题内容放在网址 `#` 后面, 不发给网站服务器 (#727)
-- 偏好设置 → 外观 → 自定义主题 加 **导入主题...**: 选一个主题文件 (例如网站 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html) 下载的), 起个名字, 复制到 `Themes` 文件夹并在主题列表里选中, 点 **确定** 生效; 读不了的文件 (JSON 有错误) 当场提示出错的行, 不导入; 同名主题先问要不要覆盖, 和内置主题同名时提示会代替它 (#727)
-- 网站加 [主题生成器](https://zhugecaomao.github.io/ALTRun/theme.html): 从内置主题或自己的主题文件开始, 改字体、字号、尺寸和颜色, 实时预览, 下载主题文件 (#727)
-
-### 移除
-- 偏好设置 → 外观 的 **复制为自定义主题...**: 改用 **在线编辑...** (从任何主题开始改, 有实时预览), 改好后 **导入主题...**; 想手写主题文件见 Wiki 主题页。用它生成的主题文件照常能用
-
-## [2026.11.30.2]
-
-测试版。
-
-Test build.
-
-### 修复
-- 在搜索窗口里对脚本按 `F3` 后, 搜索窗口不再消失一下又出现再消失: 脚本在外部编辑器里编辑, 搜索窗口隐藏后不再重新显示 (和 `Ctrl+E` 一样)
-
-## [2026.11.30.1]
-
-测试版。
-
-Test build.
-
-### 改进
-- 搜索窗口里在脚本上按 `F3` (以及实时结果脚本出错那一行上按 `Enter`) 编辑脚本, 和在 偏好设置 → 脚本 里双击一样: 用 Windows 为这种文件登记的编辑程序 (右键菜单里的 "编辑"), 没有登记时才用记事本. 以前总是用记事本
+#### 移除
+- 系统命令里的媒体和音量命令 (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`): 很少用到, 也不属于搜索和启动, 移到上面的 Media Keys 脚本. 为这些命令设的自定义热键, 把脚本放进脚本文件夹后照常可用 (运行脚本里同样的操作); 没有脚本时提示命令去了哪里, 偏好设置 → 热键里显示为红色. 置顶和最近使用里的这几项不再列出
+- 偏好设置 → 外观 的 **复制为自定义主题...**: 改用 **在线编辑...** (从任何主题开始改, 有实时预览), 改好后 **导入主题...**; 想手写主题文件见 Wiki 主题页. 用它生成的主题文件照常能用
 
 ## [2026.11.30]
 
@@ -2188,51 +1873,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.44...HEAD
-[2026.11.30.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.43...2026.11.30.44
-[2026.11.30.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.42...2026.11.30.43
-[2026.11.30.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.41...2026.11.30.42
-[2026.11.30.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.40...2026.11.30.41
-[2026.11.30.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.39...2026.11.30.40
-[2026.11.30.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.38...2026.11.30.39
-[2026.11.30.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.37...2026.11.30.38
-[2026.11.30.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.36...2026.11.30.37
-[2026.11.30.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.35...2026.11.30.36
-[2026.11.30.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.34...2026.11.30.35
-[2026.11.30.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.33...2026.11.30.34
-[2026.11.30.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.32...2026.11.30.33
-[2026.11.30.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.31...2026.11.30.32
-[2026.11.30.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.30...2026.11.30.31
-[2026.11.30.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.29...2026.11.30.30
-[2026.11.30.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.28...2026.11.30.29
-[2026.11.30.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.27...2026.11.30.28
-[2026.11.30.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.26...2026.11.30.27
-[2026.11.30.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.25...2026.11.30.26
-[2026.11.30.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.24...2026.11.30.25
-[2026.11.30.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.23...2026.11.30.24
-[2026.11.30.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.22...2026.11.30.23
-[2026.11.30.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.21...2026.11.30.22
-[2026.11.30.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.20...2026.11.30.21
-[2026.11.30.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.19...2026.11.30.20
-[2026.11.30.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.18...2026.11.30.19
-[2026.11.30.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.17...2026.11.30.18
-[2026.11.30.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.16...2026.11.30.17
-[2026.11.30.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.15...2026.11.30.16
-[2026.11.30.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.14...2026.11.30.15
-[2026.11.30.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.13...2026.11.30.14
-[2026.11.30.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.12...2026.11.30.13
-[2026.11.30.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.11...2026.11.30.12
-[2026.11.30.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.10...2026.11.30.11
-[2026.11.30.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.9...2026.11.30.10
-[2026.11.30.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.8...2026.11.30.9
-[2026.11.30.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.7...2026.11.30.8
-[2026.11.30.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.6...2026.11.30.7
-[2026.11.30.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.5...2026.11.30.6
-[2026.11.30.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.4...2026.11.30.5
-[2026.11.30.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.3...2026.11.30.4
-[2026.11.30.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.2...2026.11.30.3
-[2026.11.30.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30.1...2026.11.30.2
-[2026.11.30.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.11.30...2026.11.30.1
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...HEAD
+[2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26
 [2026.11.25]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.25
