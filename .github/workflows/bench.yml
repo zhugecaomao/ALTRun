@@ -7,6 +7,10 @@
 #   baseline_ahk runs the baseline on another AutoHotkey release (e.g. v2.0.32): with baseline = candidate = one commit, only the
 #   interpreter differs (before pinning a new AutoHotkey, .github/actions/setup-ahk)
 #   When the test scripts change on a branch other than main: a short run with few iterations on 2 runners (smoke test, about 7 minutes)
+#   heavy: with a lot of data, as on a PC used for years (500 more Start menu programs, 1000 clipboard entries; also lists and filters
+#   the clipboard history); the smoke test runs it too, so the heavy code is tried whenever the scripts change
+#   Every Monday on main (schedule): the latest release against main, heavy, with the full numbers of a manual run: a baseline over time.
+#   The summary also lists the slow searches from ALTRun's log and the sources that took the time in them
 name: Bench
 
 on:
@@ -36,6 +40,12 @@ on:
         description: "AutoHotkey release for the baseline, e.g. v2.0.32 (empty = the pinned one, as for the candidate)"
         required: false
         default: ""
+      heavy:
+        description: "With a lot of data: 500 more Start menu programs, 1000 clipboard entries"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 3 * * 1'                                                  # Mondays 03:17 UTC, an hour after the weekly Tests run
   push:
     branches-ignore: [main]
     paths:
@@ -57,7 +67,7 @@ jobs:
     steps:
       - id: plan
         env:
-          RUNNERS: ${{ inputs.runners || '2' }}
+          RUNNERS: ${{ inputs.runners || (github.event_name == 'schedule' && '4') || '2' }}
         run: |
           n=$(( RUNNERS < 1 ? 1 : (RUNNERS > 10 ? 10 : RUNNERS) ))
           echo "runners=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
@@ -75,8 +85,9 @@ jobs:
       BASELINE: ${{ inputs.baseline }}
       CANDIDATE: ${{ inputs.candidate }}
       BASELINE_AHK: ${{ inputs.baseline_ahk }}
-      SEARCHES: ${{ inputs.searches || '20' }}
-      OTHERS: ${{ inputs.others || '4' }}
+      SEARCHES: ${{ inputs.searches || (github.event_name == 'schedule' && '500') || '20' }}
+      OTHERS: ${{ inputs.others || (github.event_name == 'schedule' && '100') || '4' }}
+      BENCH_HEAVY: ${{ (inputs.heavy || github.event_name != 'workflow_dispatch') && '1' || '0' }}   # BenchDriver.ahk reads it
       RUNNER_NO: ${{ matrix.runner }}
       RUNNER_COUNT: ${{ strategy.job-total }}
     steps:
@@ -183,8 +194,9 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
-      SEARCHES: ${{ inputs.searches || '20' }}
-      OTHERS: ${{ inputs.others || '4' }}
+      SEARCHES: ${{ inputs.searches || (github.event_name == 'schedule' && '500') || '20' }}
+      OTHERS: ${{ inputs.others || (github.event_name == 'schedule' && '100') || '4' }}
+      BENCH_HEAVY: ${{ (inputs.heavy || github.event_name != 'workflow_dispatch') && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -207,7 +219,7 @@ jobs:
             echo
             paste -sd, results/versions.txt | sed 's/,/, /g'
             echo
-            echo "Searches / other operations per round: $SEARCHES / $OTHERS (2 rounds per version), split over $(ls results/bench-*.txt | wc -l) runners"
+            echo "Searches / other operations per round: $SEARCHES / $OTHERS (2 rounds per version), split over $(ls results/bench-*.txt | wc -l) runners$([ "$BENCH_HEAVY" = 1 ] && echo ', heavy (500 more programs, 1000 clipboard entries)')"
             echo
             echo "$summary" | grep -v '^::'
             echo

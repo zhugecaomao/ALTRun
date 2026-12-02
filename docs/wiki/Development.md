@@ -270,6 +270,8 @@ alternating (A B B A), with ALTRun restarted for every round:
   opening and saving Preferences, snippet expansion
 - ALTRun's CPU time, memory, GDI / USER objects and handles at the end of each round
 - Background tasks over 50 ms (`Perf: slow`, in versions that log them) and errors from the ALTRun log
+- Slow searches from the ALTRun log: each search over 30 ms with its whole time, and each source (feature) that took 10 ms or more in it (`Perf: search`),
+  to see which sources make typing slow
 
 By default each round has 500 searches + 100 of each other operation, split over 4 runners working at the same time (about 17 minutes; `runners` sets how many).
 Each runner runs both versions alternating (A B B A, or B A A B on even runners so each version gets the first round as often) with its share of the operations, so the two are always compared on the same machine; before the operations,
@@ -277,6 +279,12 @@ each round measures the CPU used while idle for a minute. The results (median / 
 candidate / baseline median on each runner: they should agree, and a difference seen on only one runner is not to be trusted. The raw data is an artifact.
 The test copies #Include one extra file, `Tests\Bench\BenchProbe.ahk`, which tells the driver (`BenchDriver.ahk`) whether the results for the current input have been drawn;
 the released program doesn't contain it. Pushing changes to the benchmark scripts to a branch other than main runs a short smoke test automatically.
+
+**heavy** runs it with a lot of data, as on a PC used for years: 500 more Start menu programs (a "Bench Apps" folder of shortcuts) and a clipboard history
+of 1000 entries (up to 2,300 characters, a third with several lines; the same at the start of every round), and the rounds also list the clipboard history
+(`clip`) and filter it (`clip <letters>`). The smoke test runs heavy too, so that code is tried whenever the scripts change.
+Every Monday at 03:17 UTC the benchmark runs by itself on main (the latest release against main, heavy, 500 / 100 on 4 runners): a baseline over time,
+so a slowdown shows without anyone comparing by hand. The summary and the artifact of each run stay under Actions → Bench.
 
 ### File index benchmark
 GitHub → Actions → **File index benchmark** runs `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`) on Windows: it creates 64,000 empty files in 400 folders (one in ten with a Chinese name) and times a full rescan as ALTRun does it, writing and reading the cache, spelling the Chinese names for full pinyin, and searches with few and many matches (pinyin too); the numbers are in the run summary. It also runs on pull requests that change the file index, file search or `FuzzyMatcher`, so compare those numbers with the last run on `main`.

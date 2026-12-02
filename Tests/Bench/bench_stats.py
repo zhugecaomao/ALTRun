@@ -19,6 +19,7 @@ fail_examples = collections.defaultdict(list)
 res = collections.defaultdict(dict)
 notes = collections.defaultdict(list)                          # version -> notes from the log (e.g. the time of each step of saving the icon cache)
 background = collections.defaultdict(list)                     # (version, task) -> timings over 50 ms (ALTRun log's "Perf: slow")
+sources = collections.defaultdict(list)                        # (version, source) -> ms in searches over 30 ms (ALTRun log's "Perf: search")
 versions = []
 for line in open(sys.argv[1], encoding="utf-8"):
     parts = line.lstrip("\ufeff").rstrip("\r\n").split("|", 2)  # each runner's file starts with a BOM, also inside the joined file
@@ -36,6 +37,8 @@ for line in open(sys.argv[1], encoding="utf-8"):
         notes[version].append(value)
     elif metric.startswith("bg "):
         background[(version, metric[3:])].append(float(value))
+    elif metric.startswith("prov "):
+        sources[(version, metric[5:])].append(float(value))
     elif metric.endswith(" fail") or metric in ("fatal", "log error") or metric.startswith("slow "):
         fails[(version, metric)] += 1
         if len(fail_examples[(version, metric)]) < 12:
@@ -90,6 +93,16 @@ if background:
     out.append("|---|---|---|---|---|")
     for (v, task), vals in sorted(background.items(), key=lambda kv: -max(kv[1])):
         out.append(f"| {v} | {task} | {len(vals)} | {statistics.median(vals):.0f} | {max(vals):.0f} |")
+    out.append("")
+if sources:
+    # Which sources make typing slow (for moving them out of the keystroke, A1): only searches over 30 ms are logged, and in them
+    # only the sources that took 10 ms or more; "(slow search)" is those searches' whole time. Compare n with the searches in the table above
+    out.append("Slow searches (over 30 ms, from the ALTRun log) and the sources taking 10 ms or more in them:")
+    out.append("")
+    out.append("| version | source | n | median | p90 | max |")
+    out.append("|---|---|---|---|---|---|")
+    for (v, src), vals in sorted(sources.items(), key=lambda kv: (kv[0][0], kv[0][1] != "(slow search)", -sum(kv[1]))):
+        out.append(f"| {v} | {src} | {len(vals)} | {statistics.median(vals):.0f} | {pct(vals, 90):.0f} | {max(vals):.0f} |")
     out.append("")
 for v, items in notes.items():
     out.append(f"Notes ({v}): " + "; ".join(items[:12]))
