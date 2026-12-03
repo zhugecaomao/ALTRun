@@ -9,7 +9,7 @@
 ;   Help     (F1) opens the Wiki page for the current page
 ; Settings take effect after reloading (hotkeys, theme, indexes...), so the window flashes on "Apply".
 ;
-; The pages are built in PrefsPages (one BuildXxx per page, the first time it is shown) with the form helpers in
+; The pages are built in PrefsPages, PrefsSearchPages, PrefsListPages and PrefsToolPages (one BuildXxx per page, the first time it is shown) with the form helpers in
 ; PrefsForm, which also holds the layout constants. Each setting takes one line there, e.g.
 ;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
 ; Paths are keys in ALTRun.json joined with "."; like Alfred, a setting has a gray description below it when I18n
@@ -538,14 +538,14 @@ class PreferencesWindow {
     ;---------------------------------------------------------------------------
     ; Pages
     ;---------------------------------------------------------------------------
-    ; how each page is built (PrefsPages.BuildXxx), by page key
-    static PageBuilders := Map("Prefs.Page.General", "BuildGeneral", "Prefs.Page.Window", "BuildWindow", "Prefs.Page.Keyboard", "BuildKeyboard"
-        , "Prefs.Page.Appearance", "BuildAppearance", "Prefs.Page.Features", "BuildFeatures", "Prefs.Page.Applications", "BuildApplications"
-        , "Prefs.Page.FileSearch", "BuildFileSearch", "Prefs.Page.FileIndex", "BuildFileIndex", "Prefs.Page.WebSearch", "BuildWebSearch"
-        , "Prefs.Page.Calculator", "BuildCalculator", "Prefs.Page.Clipboard", "BuildClipboard", "Prefs.Page.Snippets", "BuildSnippets"
-        , "Prefs.Page.Commands", "BuildCommands", "Prefs.Page.Scripts", "BuildScripts", "Prefs.Page.Selection", "BuildSelection", "Prefs.Page.Hotkeys", "BuildHotkeys"
-        , "Prefs.Page.QuickSwitch", "BuildQuickSwitch", "Prefs.Page.QSPanel", "BuildQuickSwitchPanel", "Prefs.Page.TypeToSearch", "BuildTypeToSearch", "Prefs.Page.DateStamp", "BuildDateStamp"
-        , "Prefs.Page.Sync", "BuildSync", "Prefs.Page.Usage", "BuildUsage", "Prefs.Page.Advanced", "BuildAdvanced")
+    ; how each page is built (a BuildXxx of PrefsPages / PrefsSearchPages / PrefsListPages / PrefsToolPages), by page key
+    static PageBuilders := Map("Prefs.Page.General", () => PrefsPages.BuildGeneral(), "Prefs.Page.Window", () => PrefsPages.BuildWindow(), "Prefs.Page.Keyboard", () => PrefsPages.BuildKeyboard()
+        , "Prefs.Page.Appearance", () => PrefsPages.BuildAppearance(), "Prefs.Page.Features", () => PrefsPages.BuildFeatures(), "Prefs.Page.Applications", () => PrefsSearchPages.BuildApplications()
+        , "Prefs.Page.FileSearch", () => PrefsSearchPages.BuildFileSearch(), "Prefs.Page.FileIndex", () => PrefsSearchPages.BuildFileIndex(), "Prefs.Page.WebSearch", () => PrefsListPages.BuildWebSearch()
+        , "Prefs.Page.Calculator", () => PrefsSearchPages.BuildCalculator(), "Prefs.Page.Clipboard", () => PrefsSearchPages.BuildClipboard(), "Prefs.Page.Snippets", () => PrefsListPages.BuildSnippets()
+        , "Prefs.Page.Commands", () => PrefsListPages.BuildCommands(), "Prefs.Page.Scripts", () => PrefsListPages.BuildScripts(), "Prefs.Page.Selection", () => PrefsListPages.BuildSelection(), "Prefs.Page.Hotkeys", () => PrefsListPages.BuildHotkeys()
+        , "Prefs.Page.QuickSwitch", () => PrefsToolPages.BuildQuickSwitch(), "Prefs.Page.QSPanel", () => PrefsToolPages.BuildQuickSwitchPanel(), "Prefs.Page.TypeToSearch", () => PrefsToolPages.BuildTypeToSearch(), "Prefs.Page.DateStamp", () => PrefsToolPages.BuildDateStamp()
+        , "Prefs.Page.Sync", () => PrefsToolPages.BuildSync(), "Prefs.Page.Usage", () => PrefsToolPages.BuildUsage(), "Prefs.Page.Advanced", () => PrefsToolPages.BuildAdvanced())
     static _helpButton := ""
     ; Builds every page (for the tests that check each page's layout)
     static BuildAll() {
@@ -572,7 +572,7 @@ class PreferencesWindow {
             PreferencesWindow._building := true
             Loop 2 {
                 PrefsForm.Wider := Map(), binds := PreferencesWindow.Binds.Length
-                try PrefsPages.%page.Builder%()
+                try page.Builder.Call()
                 catch as e {
                     if IsObject(PreferencesWindow.Gui)
                         throw e

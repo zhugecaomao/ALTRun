@@ -26,7 +26,7 @@ Src\Core\           App (启动、单实例、退出), ErrorHandler (未捕获�
                     Knowledge (学习排序), Usage (使用统计), ActionCatalog (执行结果: 打开、复制、粘贴...),
                     ProviderRegistry, FileIndex, BackgroundWork (后台任务什么时候可以运行)
 Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRows 结果行绘制、SearchStatusBar 状态栏、TypeAhead、
-                    SearchInputLanguage、WindowFade), ResultActions (操作面板、编辑、删除), PreferencesWindow (+ PrefsPages 各个页面、
+                    SearchInputLanguage、WindowFade), ResultActions (操作面板、编辑、删除), PreferencesWindow (+ PrefsPages、PrefsSearchPages、PrefsListPages、PrefsToolPages 按分组的各个页面、
                     PrefsForm 表单工具和布局尺寸), ItemEditor, HotkeyEditor (自定义热键窗口), CommandPicker (选择热键的命令), HotkeyBox, LargeType, Hud (简短提示),
                     ThemeManager + ThemePreview, IconCache, NavIcons, SyncEditor + SyncPreview (同步任务编辑和同步窗口)
 Src\Providers\      搜索功能, 每个功能一个类
@@ -187,13 +187,13 @@ ALTRun 空闲时应该不占 CPU。只要设置了**任何一个** `SetTimer` �
 
 | 改动 | 还要改 |
 |---|---|
-| **新的设置项** | `AppSettings.Defaults()` 里的默认值 (没有的话 `SettingsKeys` 会失败); 数值设置还要在 `AppSettings.NumberRanges` 里写上可用范围 (超出的值在加载和偏好设置保存时改回范围内, 并写日志); 偏好设置页面上的控件 (`PrefsPages`); 四种语言的界面文字; 介绍这个功能的 Wiki 页 (英文和 `-zh`); 测试 |
+| **新的设置项** | `AppSettings.Defaults()` 里的默认值 (没有的话 `SettingsKeys` 会失败); 数值设置还要在 `AppSettings.NumberRanges` 里写上可用范围 (超出的值在加载和偏好设置保存时改回范围内, 并写日志); 偏好设置页面上的控件 (`PrefsPages` 等 `Prefs*Pages`); 四种语言的界面文字; 介绍这个功能的 Wiki 页 (英文和 `-zh`); 测试 |
 | **已有设置的结构** (改名、移动、改格式) | 见 "修改设置结构": `CurrentVersion + 1` 和 `SchemaMigration` 里的 `_FromN`, 加上从旧文件升级的测试; 攒到下次升级设置版本时一起做 |
 | **界面文字** (新加、修改、删除) | `I18n.ahk` 和 `Resources\Lang\` 的三个文件 (`I18nLanguages`、`I18nUnused`); 偏好设置里检查日文是否还放得下 (`PreferencesFit`、`PreferencesSpacing`) |
 | **主题的键** | `ThemeManager.Defaults()` 里的默认值 (网站的主题生成器从这里读到它); `site\theme.js` 的 `LABELS` 里的中英文名称 (没有的话 `ThemeBuilder` 失败); 影响搜索窗口外观的, 也改 `theme.js` 里生成器的预览; 主题页 "可用的键" 表里的一行 (英文和 `-zh`) |
 | **偏好设置页面** | 排版规则: 短框两列对齐, 长内容伸到右边; 页面正在一页一页改成分节 (`PrefsForm.BeginPage(key, labelW, true)` + `Section`, 左列不放组标签; 剪贴板历史页是第一个); 有自己页面的功能, 开关放在这一页顶部 (`PrefsForm.FeatureToggle`, 和 功能 页同步); 这一页的截图场景 (加新页面时, 后面场景的 `-Preferences N` 编号要跟着改); 要显示别的页面改动的页面, 在构建函数里设 `page.OnShow` (每次显示这一页时调用, 见 选中内容 页); 界面改动先用截图确认再合并 |
 | **对话框** (从偏好设置打开的编辑窗口) | 用 `Win.ShowOnScreen(g)` 显示 (超出可用区域时移回); 96 DPI 下高度不超过约 560 px, 这样 1366×768 在 125% 缩放下也放得下 (任务栏以上 718 px) (字段多就像同步任务编辑窗口那样用 `Tab3` 分页, #692); 显示前先保存 `g.Hwnd`, 用 `WinWaitClose("ahk_id " hwnd)` 等待 (窗口销毁后再读 `g.Hwnd` 会抛错) |
-| **列表的默认条目** (自定义热键、命令、文字片段、网页搜索引擎) | 只写在 `AppSettings.Defaults()` 里: 列表的 "添加示例" 按钮从那里读。新的列表页要有默认条目时, 给 `PrefsForm.List` 传 `examples` 和 `Keys` 函数 (怎样算同一个条目, 见 `PrefsPages.HotkeyKeys`), 在 `ListExamples` 里测试。列表的额外命令多于一个时放进 "更多 ▾" 菜单 (`menu`), 按钮行给筛选框留出位置 (`PreferencesFit`)。列表的右键菜单由同样的按钮和命令生成 (`PrefsForm.ListMenuEntries`, 在 `ListMenu` 里测试): 新列表不用另外加 |
+| **列表的默认条目** (自定义热键、命令、文字片段、网页搜索引擎) | 只写在 `AppSettings.Defaults()` 里: 列表的 "添加示例" 按钮从那里读。新的列表页要有默认条目时, 给 `PrefsForm.List` 传 `examples` 和 `Keys` 函数 (怎样算同一个条目, 见 `PrefsListPages.HotkeyKeys`), 在 `ListExamples` 里测试。列表的额外命令多于一个时放进 "更多 ▾" 菜单 (`menu`), 按钮行给筛选框留出位置 (`PreferencesFit`)。列表的右键菜单由同样的按钮和命令生成 (`PrefsForm.ListMenuEntries`, 在 `ListMenu` 里测试): 新列表不用另外加 |
 | **新的搜索功能** | 见 "新增一个搜索功能" |
 | **搜索窗口以外的功能** (扩展、后台工作) | 在 `App.Start()` 里启动, 在 `App._OnExit()` 里停止 / 保存数据; 一直设着的计时器用 `WinTimer` (见 "计时器和空闲 CPU"); 会处理消息的等待按 "线程、消息和重入" 处理 |
 | **联网** | 只用 `HttpGet.Start` (异步); 写进 Wiki 的隐私页 (英文和 `-zh`)、`SECURITY.md` 和 README |

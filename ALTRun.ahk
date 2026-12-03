@@ -20,7 +20,7 @@
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
 ;@Ahk2Exe-Set Comments, An effective launcher for Windows
-;@Ahk2Exe-SetVersion 2026.12.02.16
+;@Ahk2Exe-SetVersion 2026.12.02.17
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2026 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
@@ -99,6 +99,9 @@
 #Include Src\UI\PreferencesWindow.ahk
 #Include Src\UI\PrefsForm.ahk
 #Include Src\UI\PrefsPages.ahk
+#Include Src\UI\PrefsSearchPages.ahk
+#Include Src\UI\PrefsListPages.ahk
+#Include Src\UI\PrefsToolPages.ahk
 #Include Src\UI\ProblemReport.ahk
 
 ; --- Src\Providers ---

@@ -679,7 +679,7 @@ class ExtensionTests {
                 SyncPreview.Close(SyncJobs.Key("Team Files"))
             }
             try {                                                           ; Preferences' Sync...: the selected task's window, ready
-                PrefsPages._SyncOpen({Selected: () => Map("Name", "Archive", "Source", "\\srv\archive", "Destination", "D:\Sync\Archive", "Mode", "Copy")})
+                PrefsToolPages._SyncOpen({Selected: () => Map("Name", "Archive", "Source", "\\srv\archive", "Destination", "D:\Sync\Archive", "Mode", "Copy")})
                 eq("Sync...: the window, ready", SyncPreview.Windows.Has(SyncJobs.Key("Archive")) ? SyncPreview.Windows[SyncJobs.Key("Archive")].Phase "|" SyncJobs.IsRunning("Archive") : "none", "Ready|0")
             } finally {
                 SyncPreview.Close(SyncJobs.Key("Archive"))
@@ -3110,7 +3110,7 @@ class ExtensionTests {
         eq("command titles", joined(SelectionActions.CommandTitles(["Text", "PO"], commands, [])), "A|C")
         eq("kind text", SelectionActions.KindText("File") "|" SelectionActions.KindText("Text"), "File (extensions)|Text (regex)")
         defaultTypes := AppSettings.Defaults()["ContentTypes"]
-        eq("defaults: typical types", PrefsPages.SelectionTypeKeys(defaultTypes[1])[1] "|" defaultTypes.Length, "Name: Email|5")
+        eq("defaults: typical types", PrefsListPages.SelectionTypeKeys(defaultTypes[1])[1] "|" defaultTypes.Length, "Name: Email|5")
         allValid := true
         for each in defaultTypes
             allValid := allValid && ContentTypes.PatternProblem(each["Kind"], each["Pattern"]) = "" && !ContentTypes.IsBuiltInType(each["Name"])

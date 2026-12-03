@@ -73,12 +73,12 @@ class PreferencesTests {
         eq := (n, a, e) => TestRunner.Equal("EditList." n, a, e)
         eq("summary", TextTools.JoinList(["a.exe", "b.exe"]), "a.exe, b.exe")
         eq("empty summary", TextTools.JoinList([]), "")
-        eq("file types: keywords", PrefsPages.TypeFilterSummary(["doc = doc docx", "bad line", "pic = png"]), "doc, pic")
-        eq("defaults", PrefsPages.TypeFilterSummary(AppSettings.Defaults()["Features"]["FileSearch"]["TypeFilters"]), "doc, pic, video, audio, zip, exe, cad")
+        eq("file types: keywords", PrefsSearchPages.TypeFilterSummary(["doc = doc docx", "bad line", "pic = png"]), "doc, pic")
+        eq("defaults", PrefsSearchPages.TypeFilterSummary(AppSettings.Defaults()["Features"]["FileSearch"]["TypeFilters"]), "doc, pic, video, audio, zip, exe, cad")
         lines := TextTools.SplitLines("  doc = doc docx `r`n`r`n pic = png`n")
         eq("split", lines.Length "|" lines[1] "|" lines[2], "2|doc = doc docx|pic = png")
         eq("help text", I18n.Strings.Has("Prefs.TypeFilters.Help"), true)
-        eq("app names", PrefsPages.NameSummary(["C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Administrative Tools\Disk Cleanup.lnk"
+        eq("app names", PrefsSearchPages.NameSummary(["C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Administrative Tools\Disk Cleanup.lnk"
             , "shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel"]), "Disk Cleanup, NVIDIACorp.NVIDIAControlPanel")
         for key in ["Prefs.SysHidden", "Prefs.AppFolders", "Prefs.AppHidden", "Prefs.ScopeFolders", "Prefs.ClipIgnoreApps", "Prefs.QSExclude"
                   , "Prefs.QSAutoExclude", "Prefs.QSOtherDialogs", "Prefs.RenameWindows", "Prefs.AppendWindows", "Prefs.ExpandExclude"]
@@ -114,16 +114,16 @@ class PreferencesTests {
         eq("duplicate after edit", show(PrefsForm.ListMenuEntries(true, [], "", true)), "Edit:" editText "* Duplicate:" dupText " Delete:" deleteText " - Add:" addText)
         eq("no duplicate on no row", show(PrefsForm.ListMenuEntries(false, [], "", true)), "Add:" addText)
         commands := [Map("Id", "abc", "Title", "Notepad", "Type", "File", "Target", "notepad.exe", "Keyword", "np", "Types", ["Text"]), Map("Title", "notepad (2)")]
-        dup := PrefsPages.DuplicateCommand(commands[1], commands)
+        dup := PrefsListPages.DuplicateCommand(commands[1], commands)
         eq("duplicate: the next free number, case-insensitive", dup["Title"], "Notepad (3)")
         eq("duplicate: no Id, no keyword", dup.Has("Id") "|" dup["Keyword"], "0|")
         eq("duplicate: the rest copied", dup["Type"] "|" dup["Target"] "|" dup["Types"][1], "File|notepad.exe|Text")
         dup["Types"].Push("File")
         eq("duplicate: a deep copy", commands[1]["Types"].Length, 1)
         eq("duplicate: the original unchanged", commands[1]["Id"] "|" commands[1]["Keyword"] "|" commands[1]["Title"], "abc|np|Notepad")
-        eq("duplicate of a copy: no (2) (2)", PrefsPages.DuplicateCommand(Map("Title", "Notepad (2)"), commands)["Title"], "Notepad (3)")
-        eq("duplicate: a year in the title kept", PrefsPages.DuplicateCommand(Map("Title", "Report (2026)"), [])["Title"], "Report (2026) (2)")
-        eq("duplicate: no title", PrefsPages.DuplicateCommand(Map("Title", ""), [])["Title"], "")
+        eq("duplicate of a copy: no (2) (2)", PrefsListPages.DuplicateCommand(Map("Title", "Notepad (2)"), commands)["Title"], "Notepad (3)")
+        eq("duplicate: a year in the title kept", PrefsListPages.DuplicateCommand(Map("Title", "Report (2026)"), [])["Title"], "Report (2026) (2)")
+        eq("duplicate: no title", PrefsListPages.DuplicateCommand(Map("Title", ""), [])["Title"], "")
         items := ["a", "b", "c"]
         eq("move down", PrefsForm.MoveIndex(items, 1, 1) "|" items[1] items[2] items[3], "2|bac")
         eq("move up", PrefsForm.MoveIndex(items, 3, -1) "|" items[1] items[2] items[3], "2|bca")
@@ -167,7 +167,7 @@ class PreferencesTests {
     }
 
     ; Preferences → Scripts, below the list: the selected script's description, then what it needs, where it connects and its path
-    ; (PrefsPages.ScriptDetail); the Chinese description for a Chinese UI; a script without library lines shows its path only
+    ; (PrefsListPages.ScriptDetail); the Chinese description for a Chinese UI; a script without library lines shows its path only
     static ScriptDetail() {
         eq := (n, a, e) => TestRunner.Equal("ScriptDetail." n, a, e)
         meta := Map("description", "Live translation", "description_zh", "边打字边翻译", "requires", "A DeepL key", "requires_zh", "DeepL key",
@@ -176,30 +176,30 @@ class PreferencesTests {
         saved := I18n.Lang
         try {
             I18n.Init("en")
-            eq("english", PrefsPages.ScriptDetail(script), "Live translation`nNeeds: A DeepL key · Connects to: api.deepl.com · C:\S\Translate.ahk")
+            eq("english", PrefsListPages.ScriptDetail(script), "Live translation`nNeeds: A DeepL key · Connects to: api.deepl.com · C:\S\Translate.ahk")
             I18n.Init("zh-CN")
-            eq("chinese", PrefsPages.ScriptDetail(script), "边打字边翻译`n需要: DeepL key · 联网: api.deepl.com · C:\S\Translate.ahk")
+            eq("chinese", PrefsListPages.ScriptDetail(script), "边打字边翻译`n需要: DeepL key · 联网: api.deepl.com · C:\S\Translate.ahk")
             I18n.Init("en")
-            eq("no network", PrefsPages.ScriptDetail({Path: "C:\S\a.bat", Meta: Map("network", "none")}), "No network · C:\S\a.bat")
-            eq("plain script", PrefsPages.ScriptDetail({Path: "C:\S\b.ahk", Meta: Map("title", "B")}), "C:\S\b.ahk")
-            eq("no meta", PrefsPages.ScriptDetail({Path: "C:\S\c.ahk"}), "C:\S\c.ahk")
+            eq("no network", PrefsListPages.ScriptDetail({Path: "C:\S\a.bat", Meta: Map("network", "none")}), "No network · C:\S\a.bat")
+            eq("plain script", PrefsListPages.ScriptDetail({Path: "C:\S\b.ahk", Meta: Map("title", "B")}), "C:\S\b.ahk")
+            eq("no meta", PrefsListPages.ScriptDetail({Path: "C:\S\c.ahk"}), "C:\S\c.ahk")
         } finally
             I18n.Init(saved)
         ; refilling the list ("Open Scripts Folder") leaves no row selected: the details of the one selected before are cleared
-        savedControls := [PrefsPages._scriptList, PrefsPages._scriptDetail, PrefsPages._scriptPage, PrefsPages._scriptDetailMinH, PrefsPages._scriptTip]
+        savedControls := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptPage, PrefsListPages._scriptDetailMinH, PrefsListPages._scriptTip]
         window := Gui()
         try {
-            PrefsPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
-            PrefsPages._scriptDetail := window.AddText("w300 r3 0x180", "Live translation")
-            PrefsPages._scriptDetail.GetPos(, , , &minH)
-            PrefsPages._scriptPage := {Controls: [PrefsPages._scriptList, PrefsPages._scriptDetail]}, PrefsPages._scriptDetailMinH := minH
-            PrefsPages._scriptTip := Win.AddTooltip(PrefsPages._scriptDetail.Hwnd, "")
-            PrefsPages._FillScripts()
-            PrefsPages._scriptDetail.GetPos(, , , &h)
-            eq("cleared on refill", PrefsPages._scriptDetail.Value "|" h, "|" minH)
+            PrefsListPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
+            PrefsListPages._scriptDetail := window.AddText("w300 r3 0x180", "Live translation")
+            PrefsListPages._scriptDetail.GetPos(, , , &minH)
+            PrefsListPages._scriptPage := {Controls: [PrefsListPages._scriptList, PrefsListPages._scriptDetail]}, PrefsListPages._scriptDetailMinH := minH
+            PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")
+            PrefsListPages._FillScripts()
+            PrefsListPages._scriptDetail.GetPos(, , , &h)
+            eq("cleared on refill", PrefsListPages._scriptDetail.Value "|" h, "|" minH)
         } finally {
-            PrefsPages._scriptList := savedControls[1], PrefsPages._scriptDetail := savedControls[2], PrefsPages._scriptPage := savedControls[3]
-            PrefsPages._scriptDetailMinH := savedControls[4], PrefsPages._scriptTip := savedControls[5]
+            PrefsListPages._scriptList := savedControls[1], PrefsListPages._scriptDetail := savedControls[2], PrefsListPages._scriptPage := savedControls[3]
+            PrefsListPages._scriptDetailMinH := savedControls[4], PrefsListPages._scriptTip := savedControls[5]
             window.Destroy()
         }
     }
@@ -207,9 +207,9 @@ class PreferencesTests {
     ; "Add Examples" / "Add Built-ins" on the list pages: only the defaults missing from the list are added, the rest are counted as skipped
     static ListExamples() {
         eq := (n, a, e) => TestRunner.Equal("ListExamples." n, a, e)
-        pages := [["Hotkeys", (item) => PrefsPages.HotkeyKeys(item)], ["CustomCommands", (item) => PrefsPages.CommandKeys(item)]
-            , ["Snippets", (item) => PrefsPages.SnippetKeys(item)], ["Features.WebSearch.Engines", (item) => PrefsPages.EngineKeys(item)]
-            , ["ContentTypes", (item) => PrefsPages.SelectionTypeKeys(item)]]
+        pages := [["Hotkeys", (item) => PrefsListPages.HotkeyKeys(item)], ["CustomCommands", (item) => PrefsListPages.CommandKeys(item)]
+            , ["Snippets", (item) => PrefsListPages.SnippetKeys(item)], ["Features.WebSearch.Engines", (item) => PrefsListPages.EngineKeys(item)]
+            , ["ContentTypes", (item) => PrefsListPages.SelectionTypeKeys(item)]]
         for page in pages {
             defaults := PreferencesWindow.GetPath(AppSettings.Defaults(), page[1])
             items := []
@@ -222,30 +222,30 @@ class PreferencesTests {
         hotkeys := [Map("Key", "!^F", "Action", "ToggleWindow", "WinTitle", "")       ; Ctrl+Alt+F in another order and case: the same key
                   , Map("Key", "^r", "Action", "ToggleWindow", "WinTitle", "")         ; Ctrl+R everywhere: not the same as Ctrl+R only in ALTRun
                   , Map("Key", "~^!#v", "Action", "ToggleWindow", "WinTitle", "")]     ; ~ doesn't change the key
-        result := PrefsForm.AddMissing(hotkeys, AppSettings.Defaults()["Hotkeys"], (item) => PrefsPages.HotkeyKeys(item))
+        result := PrefsForm.AddMissing(hotkeys, AppSettings.Defaults()["Hotkeys"], (item) => PrefsListPages.HotkeyKeys(item))
         eq("hotkeys: counts", result.Added "|" result.Skipped, "4|2")
         eq("hotkeys: own kept first", hotkeys[1]["Action"] "|" hotkeys.Length, "ToggleWindow|7")
         eq("hotkeys: added in order", hotkeys[4]["Key"] "|" hotkeys[7]["Key"] "|" hotkeys[7]["WinTitle"], "^!r|^r|ALTRun")
-        eq("hotkey key", PrefsPages.HotkeyKeys(Map("Key", "+^!A", "WinTitle", " ahk_exe a.exe "))[1], "^!+a|ahk_exe a.exe")
-        eq("hotkey empty", PrefsPages.HotkeyKeys(Map("Key", "", "WinTitle", "x"))[1], "")
+        eq("hotkey key", PrefsListPages.HotkeyKeys(Map("Key", "+^!A", "WinTitle", " ahk_exe a.exe "))[1], "^!+a|ahk_exe a.exe")
+        eq("hotkey empty", PrefsListPages.HotkeyKeys(Map("Key", "", "WinTitle", "x"))[1], "")
         sameWindow := [Map("Key", "^R", "WinTitle", "altrun")]                          ; window names compared regardless of case
-        eq("hotkeys: window case", PrefsForm.AddMissing(sameWindow, [Map("Key", "^r", "WinTitle", "ALTRun")], (item) => PrefsPages.HotkeyKeys(item)).Added, 0)
+        eq("hotkeys: window case", PrefsForm.AddMissing(sameWindow, [Map("Key", "^r", "WinTitle", "ALTRun")], (item) => PrefsListPages.HotkeyKeys(item)).Added, 0)
 
         commands := [Map("Title", "notepad", "Keyword", "")                             ; the same title (any case)
                    , Map("Title", "My downloads", "Keyword", "x, DL")                    ; one of several keywords
                    , Map("Title", "", "Keyword", "")]                                    ; an empty title matches nothing
-        result := PrefsForm.AddMissing(commands, AppSettings._DefaultCommands(), (item) => PrefsPages.CommandKeys(item))
+        result := PrefsForm.AddMissing(commands, AppSettings._DefaultCommands(), (item) => PrefsListPages.CommandKeys(item))
         eq("commands: counts", result.Added "|" result.Skipped, (AppSettings._DefaultCommands().Length - 2) "|2")
 
         snippets := [Map("Name", "Mine", "Keyword", "THX"), Map("Name", "today's date", "Keyword", "d")]
-        result := PrefsForm.AddMissing(snippets, AppSettings._DefaultSnippets(), (item) => PrefsPages.SnippetKeys(item))
+        result := PrefsForm.AddMissing(snippets, AppSettings._DefaultSnippets(), (item) => PrefsListPages.SnippetKeys(item))
         eq("snippets: counts", result.Added "|" result.Skipped, (AppSettings._DefaultSnippets().Length - 2) "|2")
 
         engines := [Map("Id", "", "Keyword", "g", "Title", "My search")                  ; a keyword of a built-in engine, taken by the user's own one
                   , Map("Id", "bing", "Keyword", "b", "Title", "Bing")]                  ; a built-in one with its keyword changed
-        result := PrefsForm.AddMissing(engines, AppSettings._DefaultEngines(), (item) => PrefsPages.EngineKeys(item))
+        result := PrefsForm.AddMissing(engines, AppSettings._DefaultEngines(), (item) => PrefsListPages.EngineKeys(item))
         eq("engines: counts", result.Added "|" result.Skipped, (AppSettings._DefaultEngines().Length - 2) "|2")
-        eq("engines: no empty key", PrefsPages.EngineKeys(Map("Id", "", "Keyword", ""))[1], "")
+        eq("engines: no empty key", PrefsListPages.EngineKeys(Map("Id", "", "Keyword", ""))[1], "")
     }
 
     ; Custom command editor: with the type set to "Folder" the browse button chooses a folder
@@ -1790,7 +1790,7 @@ class PreferencesTests {
                     list := ctrl
             title.GetPos(, &ty), list.GetPos(, &ly)
             eq("title above the list", ty < ly, true)
-            ui := PrefsPages._snippetsPage, saved := ui.Expand.Value
+            ui := PrefsListPages._snippetsPage, saved := ui.Expand.Value
             prefix := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.ExpandPrefix"))
             keyword := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword"))
             try {
@@ -1831,7 +1831,7 @@ class PreferencesTests {
                     list := ctrl
             title.GetPos(, &ty), list.GetPos(, &ly)
             eq("title above the list", ty < ly, true)
-            ui := PrefsPages._syncPage, saved := ui.InSearch.Value
+            ui := PrefsToolPages._syncPage, saved := ui.InSearch.Value
             days := PreferencesTests._Next(controls, find(controls, "Text", "Sync.Prefs.KeepLogDays"))
             try {
                 for value in [1, 0] {
@@ -1874,7 +1874,7 @@ class PreferencesTests {
         FileAppend("an older export, longer than the new one`r`n" Format("{:200}", ""), target, "UTF-8")
         rows := [["Name", "Keyword"], ["测试 report", "a,b"]]
         try {
-            PrefsPages.WriteCsv(target, rows)
+            PrefsListPages.WriteCsv(target, rows)
             raw := FileRead(target, "RAW")
             eq("BOM", NumGet(raw, 0, "UChar") "," NumGet(raw, 1, "UChar") "," NumGet(raw, 2, "UChar"), "239,187,191")
             eq("content replaced", FileRead(target, "UTF-8"), DelimitedText.ToCsv(rows))
@@ -1916,7 +1916,7 @@ class PreferencesTests {
         try {
             index := PreferencesWindow._PageIndex("Prefs.Page.Selection")
             eq("page in the commands and triggers group (Commands, Scripts, Selection)", index, PreferencesWindow._PageIndex("Prefs.Page.Commands") + 2)
-            ui := PrefsPages._selection
+            ui := PrefsListPages._selection
             eq("types listed", ui.List.View.GetCount(), 2)
             eq("kind shown", ui.List.View.GetText(2, 2), "File (extensions)")
             eq("commands of a type", ui.List.View.GetText(1, 5), "ERP, WMS")
@@ -2033,7 +2033,7 @@ class PreferencesTests {
         eq := (n, a, e) => TestRunner.Equal("PreferencesOtherHotkeys." n, a, e)
         PreferencesWindow.Show("Prefs.Page.Hotkeys", -3000, -3000)
         try {
-            ui := PrefsPages._others
+            ui := PrefsListPages._others
             expected := PreferencesWindow.OtherHotkeys(PreferencesWindow.Working)
             eq("a row for each", ui.View.GetCount(), expected.Length)
             eq("first row: keys, use, page", ui.View.GetText(1, 1) "|" ui.View.GetText(1, 2) "|" ui.View.GetText(1, 3)
@@ -2058,10 +2058,10 @@ class PreferencesTests {
                 if (each.Page = "Prefs.Page.Selection")
                     selection := index
             eq("the selection hotkey is listed", selection > 0, true)
-            PrefsPages.GoToOtherHotkey(selection)
+            PrefsListPages.GoToOtherHotkey(selection)
             eq("double-click goes to its page", PreferencesWindow.Pages[PreferencesWindow._page].Key, "Prefs.Page.Selection")
             eq("page list follows", PreferencesWindow.PageList.GetNext(), PreferencesWindow._page)
-            PrefsPages.GoToOtherHotkey(99)                                  ; no such row: nothing happens
+            PrefsListPages.GoToOtherHotkey(99)                                  ; no such row: nothing happens
             eq("a row that isn't there", PreferencesWindow.Pages[PreferencesWindow._page].Key, "Prefs.Page.Selection")
         } finally {
             PreferencesWindow.Close()
@@ -2106,7 +2106,7 @@ class PreferencesTests {
             eq("unvisited pages still not built", built, 3)
             ; the window is closed while a page is being built (another thread interrupted the build): no controls added to a window that is gone, no error
             usagePage := PreferencesWindow._PageIndex("Prefs.Page.Usage")
-            PreferencesWindow.Pages[usagePage].Builder := "_TestCloseWhileBuilding"
+            PreferencesWindow.Pages[usagePage].Builder := () => PrefsPages._TestCloseWhileBuilding()
             PrefsPages.DefineProp("_TestCloseWhileBuilding", {Call: (this) => (PreferencesWindow.Close(), PrefsForm.Add("Text", "x200 w100", "x"))})
             closedOk := true
             try PreferencesWindow._SelectRow(usagePage)
@@ -2144,7 +2144,7 @@ class PreferencesTests {
         }
         PrefsPages.DefineProp("_TestMidBuild", {Call: midBuild})
         try {
-            page.Builder := "_TestMidBuild"
+            page.Builder := () => PrefsPages._TestMidBuild()
             PreferencesWindow.SelectPage(scripts)
             texts := ""
             for ctrl in page.Controls

@@ -1,0 +1,486 @@
+;===============================================================================
+; PrefsListPages.ahk - Preferences pages that are lists: Custom Commands, Content Types, Snippets, Web Search, Scripts, Hotkeys (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; With what the lists share: what makes two items the same (CommandKeys ...; "Add Examples"), import / export (CSV).
+; See PrefsPages.ahk for how the pages are split and built.
+;===============================================================================
+
+class PrefsListPages {
+    static BuildCommands() {
+        PrefsForm.BeginPage("Prefs.Page.Commands")
+        list := PrefsForm.List("CustomCommands", 540
+            , [["Prefs.Col.Title", "Title", 140], ["Prefs.Col.Type", "Type", 70], ["Prefs.Col.Target", "Target", 150], ["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Status", "Status", 70]]   ; Status takes the rest (about 125 px): "Unknown {date}"
+            , (owner, title, item, original) => PrefsListPages.EditCommand(owner, title, item), () => CustomCommandProvider.NewCommand()   ; the edit dialog with "Set Hotkey..." (the Hotkeys list being edited)
+            , (item, roots) => CustomCommandProvider.CheckTarget(item, roots), "", true
+            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.CommandKeys(item)}
+            , PrefsListPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Import / Export (#691)
+                , Skipped: "Cmd.Import.Skipped", Done: "Cmd.Export.Done", FileName: "Custom Commands.csv"
+                , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)})
+            , {DeletePrompt: (item) => CustomCommandProvider.DeleteQuestion(item, PrefsListPages._WorkingHotkeys())   ; the hotkeys that run it go too
+             , AfterDelete: (item) => CustomCommandProvider.RemoveHotkeys(item, PrefsListPages._WorkingHotkeys())   ; (the Hotkeys page redraws when shown)
+             , Hint: (item) => CustomCommandProvider.PlaceholderStatus(item, PrefsListPages._WorkingHotkeys())   ; e.g. "{query} empty"
+             , Duplicate: (item, items) => PrefsListPages.DuplicateCommand(item, items)})
+        PrefsForm._current.OnShow := () => list.Redraw.Call()               ; a hotkey set on the Hotkeys page meanwhile can give a {query} command its text
+        PrefsForm.Note("Prefs.CommandsNote")
+    }
+
+    ; Duplicate on the Commands page (#695): a copy of the command named "<title> (2)" (the first number no other command has; "A (2)"
+    ; gives "A (3)", not "A (2) (2)"), without its Id (it gets one of its own: the hotkeys and content types that use the original keep
+    ; using it) and without its keyword (two commands with one keyword would both match it)
+    static DuplicateCommand(command, commands) {
+        copy := PreferencesWindow.DeepCopy(command)
+        if copy.Has("Id")
+            copy.Delete("Id")
+        copy["Keyword"] := ""
+        title := copy.Has("Title") ? Trim(copy["Title"]) : ""
+        if (title = "")
+            return copy
+        stem := TextTools.Replace(title, "\s\(\d{1,3}\)$")            ; not a year: "Report (2026)" stays
+        taken := Map()
+        taken.CaseSense := false
+        for each in commands
+            if (each is Map && each.Has("Title"))
+                taken[Trim(each["Title"])] := true
+        n := 2
+        while taken.Has(stem " (" n ")")
+            n++
+        copy["Title"] := stem " (" n ")"
+        return copy
+    }
+
+    ; A command's edit dialog in Preferences: hotkeys set there go to the Hotkeys list being edited (saved on Apply, as other changes)
+    static EditCommand(owner, title, item) {
+        if !(PrefsListPages._WorkingHotkeys() is Array)
+            PreferencesWindow.SetPath(PreferencesWindow.Working, "Hotkeys", [])
+        commands := PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
+        result := CustomCommandProvider.EditDialog(owner, title, item, {Commands: (commands is Array) ? commands : [], Hotkeys: PrefsListPages._WorkingHotkeys()
+            , Value: (path) => PreferencesWindow.BoundValue(path)})
+        if !IsObject(result)
+            return ""
+        if result.HotkeysChanged                                            ; the list already changed: Apply is needed even when the command didn't
+            PreferencesWindow.MarkDirty()
+        return result.Command
+    }
+
+    ; Actions on selected content: the hotkey, the user's content types (a list), and a test box that shows the types and commands of a sample.
+    ; In sections, with the label column as narrow as on General, so the hotkey box is in the same place there and here
+    static BuildSelection() {
+        PrefsForm.BeginPage("Prefs.Page.Selection", 120, true)
+        PrefsForm.Section("Prefs.Section.SelectionHotkey")
+        PrefsForm.Field("General.SelectionHotkey", "Prefs.SelectionHotkey", "K", "hotkey")
+        PrefsForm.Section("Prefs.Section.ContentTypes")                     ; its description: how to use it, in three steps
+        commands := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
+        commandList() => (commands() is Array) ? commands() : []
+        usedBy(name) {                                                      ; the commands (being edited too) that list this type
+            text := ""
+            for title in SelectionActions.CommandTitles([name], commandList())
+                text .= (text = "" ? "" : ", ") title
+            return text
+        }
+        list := PrefsForm.List("ContentTypes", 190
+            , [["Prefs.Col.Name", "Name", 95], ["Prefs.Col.Kind", "Kind", 105, (kind) => SelectionActions.KindText(kind)]
+             , ["Prefs.Col.Pattern", "Pattern", 125], ["SelType.OpenCommand", "OpenCommand", 100, (id) => SelectionActions.CommandTitle(id, commandList())]
+             , ["Prefs.Col.UsedBy", "Name", 135, usedBy]]
+            , (owner, title, item, *) => ItemEditor.Edit(owner, title, SelectionActions.TypeEditorFields("", item.Has("Name") ? item["Name"] : ""), item)
+            , () => SelectionActions.NewType(), "", "", true
+            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.SelectionTypeKeys(item), After: () => PrefsListPages._AddSelectionExampleCommands()})
+        PrefsForm.Note("Prefs.SelectionTypesNote")
+        ; the test box: not a setting (no "Apply"), so its controls are added here rather than through PrefsForm.Add.
+        ; A file path can be typed, dropped on the box or chosen with "..."
+        PrefsForm.Label("Prefs.SelectionTest")
+        window := PreferencesWindow.Gui
+        sample := window.Add("Edit", "x" PrefsForm.InputX() " y" PrefsForm._y " w" PrefsForm.Width("L", true) " r1 Hidden")
+        Win.SetCueBanner(sample.Hwnd, I18n.T("Prefs.SelectionTest.Cue"))
+        browse := window.Add("Button", "x+4 yp-1 w30 h" (PrefsForm.ButtonH - 2) " Hidden", "...")
+        PrefsForm._current.Controls.Push(sample, browse)
+        PrefsForm.Below(4, sample, browse)
+        PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.LabelX())          ; how to use the test box: below the label, as other descriptions on a page in sections
+        PrefsForm._y -= 6
+        result := window.Add("Text", "x" PrefsForm.LabelX() " y" PrefsForm._y " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) " r2 Hidden")
+        PrefsForm._current.Controls.Push(result)
+        PrefsForm.Below(4, result)
+        update(*) {
+            types := ContentTypes.SampleTypes(sample.Value, list.Items)
+            result.Value := types.Length ? PrefsListPages.SelectionTestText(types, commandList()) : ""
+        }
+        choose(*) {
+            window.Opt("+OwnDialogs")                                       ; the file dialog belongs to Preferences: it stays in front and Preferences waits for it
+            if ((chosen := FileSelect(1, , I18n.T("Prefs.SelectionTest"))) != "")   ; 1: the file must exist
+                sample.Value := chosen, update()
+        }
+        dropped(guiObj, ctrl, files, *) {
+            if (IsObject(ctrl) && ctrl.Hwnd = sample.Hwnd && files.Length)
+                sample.Value := files[1], update()
+        }
+        sample.OnEvent("Change", update)
+        browse.OnEvent("Click", choose)
+        window.OnEvent("DropFiles", dropped)
+        PrefsForm._current.OnShow := () => (list.Reload.Call(), update())   ; commands may have changed on their own page meanwhile
+        PrefsListPages._selection := {List: list, Sample: sample, Result: result, Browse: browse}
+    }
+
+    ; The test result: the types (saying when none of the user's own matched) and the commands that would come first
+    static SelectionTestText(types, commands) {
+        names := ""
+        for name in types
+            names .= (names = "" ? "" : ", ") name
+        if (types.Length = 1)
+            names .= " " I18n.T("Prefs.SelectionTest.NoOwnType")
+        titles := ""
+        for title in SelectionActions.CommandTitles(types, commands)
+            titles .= (titles = "" ? "" : ", ") title
+        return I18n.T("Prefs.SelectionTest.Types", names) "`n" I18n.T("Prefs.SelectionTest.Commands", (titles = "") ? I18n.T("Prefs.SelectionTest.None") : titles)
+    }
+
+    ; "Add Examples" on the Selection page also brings the example commands for the example types into Custom Commands (being edited):
+    ; adds the missing ones, and sets the type on a command of the same name that isn't set for any type yet. Returns the line for the message
+    static _AddSelectionExampleCommands() {
+        commands := PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
+        if !(commands is Array)
+            return ""
+        result := SelectionActions.AddExampleCommands(commands, AppSettings._DefaultCommands())
+        if !(result.Added || result.Linked)
+            return ""
+        PreferencesWindow.MarkDirty(true)
+        if PreferencesWindow._lists.Has("CustomCommands")                  ; the Commands page is built: show them there too
+            PreferencesWindow._lists["CustomCommands"].Reload.Call()
+        return I18n.T("Prefs.SelectionExampleCommands", result.Added, result.Linked)
+    }
+
+    ; content types: the name ("Add Examples" skips a default whose name is already in the list)
+    static SelectionTypeKeys(item) => [PrefsListPages._Field(item, "Name") = "" ? "" : "Name: " PrefsListPages._Field(item, "Name")]
+    static _selection := ""
+
+    static BuildSnippets() {
+        PrefsForm.BeginPage("Prefs.Page.Snippets", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.Section("Prefs.Section.Snippets")
+        PrefsForm.List("Snippets", 190                                      ; 30 px less for the section title
+            , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Keyword", "Keyword", 90], ["Prefs.Col.Text", "Text", 300]]
+            , SnippetProvider.EditorFields(), () => SnippetProvider.NewSnippet(), "", "", true
+            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.SnippetKeys(item)}
+            , PrefsListPages._TableMenu({Title: "Snippet.Import.Title", Columns: "Snippet.Import.Columns", None: "Snippet.Import.None"   ; More ▾: Import / Export, then Add Examples
+                , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
+                , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))}))
+        PrefsForm.Section("Prefs.Section.Options")
+        ; searching and pasting (also for snippets run from the search window), then auto-expansion with the rows that only matter
+        ; while it is on, one step in and grayed out with it (Decisions 12-01)
+        PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
+        PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K")
+        PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
+            , ["Features.Snippets.PasteDelay", "Prefs.PasteDelay", "K", "number"])
+        expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
+        PrefsForm.Sub(1), from := page.Controls.Length
+        PrefsForm.Field("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K")
+        PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude")
+        PrefsForm.Sub(0)
+        expanding := []
+        Loop page.Controls.Length - from
+            expanding.Push(page.Controls[from + A_Index])
+        update := (*) => PrefsForm._EnableAll(expanding, expand.Value = 1)
+        update()
+        expand.OnEvent("Click", update)
+        PrefsListPages._snippetsPage := {Expand: expand, Update: update}
+    }
+
+    static _snippetsPage := ""
+
+    ; "Add Examples" / "Add Built-ins": the texts that identify an item, so that a default already in the list is skipped (PrefsForm.AddMissing).
+    ; Keywords may hold several, separated by commas: sharing any one of them counts. "" = nothing to compare
+    static CommandKeys(item) => PrefsListPages._Keys(item, "Title")             ; custom commands: the title or a keyword
+    static SnippetKeys(item) => PrefsListPages._Keys(item, "Name")              ; snippets: the name or a keyword
+    static EngineKeys(item) => PrefsListPages._Keys(item, "Id")                 ; search engines: the built-in Id or a keyword
+
+    ; custom hotkeys: the key and the window it works in, together; the key as HotkeyBox writes it (Ctrl+Alt+F typed as !^f is ^!f)
+    static HotkeyKeys(item) {
+        key := TextTools.Replace(PrefsListPages._Field(item, "Key"), "^[~*$]+")      ; hotkey options that don't change the key
+        if (key = "")
+            return [""]
+        if TextTools.Match(key, "^((?:[<>]?[\^!+#])*)(.+)$", &m)
+            key := HotkeyBox.Compose(m[1], m[2])
+        return [key "|" PrefsListPages._Field(item, "WinTitle")]
+    }
+
+    static _Keys(item, nameKey) {
+        name := PrefsListPages._Field(item, nameKey)
+        keys := [name = "" ? "" : nameKey ": " name]
+        for keyword in SearchQuery.Keywords(PrefsListPages._Field(item, "Keyword"))
+            keys.Push("Keyword: " keyword)
+        return keys
+    }
+
+    static _Field(item, key) => (item is Map && item.Has(key)) ? Trim(item[key] "") : ""
+
+    ; "Import from a table..." / "Export to CSV..." in the More menu of a list (snippets, custom commands, web searches). kind: the list's own
+    ; texts (Title, Columns, None, Skipped, Done: I18n keys), FileName (suggested when exporting), Import: (rows, items) => {Added, Updated,
+    ; Skipped} merging the rows into the list's items in place, Export: (items) => rows (the first one the header)
+    static _TableMenu(kind) => [{Label: I18n.T("Table.Import"), Click: (list, *) => PrefsListPages._ImportTable(list, kind)}
+                              , {Label: I18n.T("Table.Export"), Click: (list, *) => PrefsListPages._ExportTable(list, kind)}]
+
+    ; Import from a table: paste what was copied from Excel, or read a CSV / TSV file; merged into the list (closing Preferences with Cancel doesn't save it)
+    static _ImportTable(list, kind) {
+        owner := PreferencesWindow.Gui, title := I18n.T(kind.Title), state := {Message: ""}
+        g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
+        g.SetFont("s9", ThemeManager.FontName())
+        g.MarginX := 14, g.MarginY := 12
+        g.AddText("xm w560", I18n.T("Table.Import.Help"))
+        g.SetFont("s8")
+        g.AddText("xm y+4 w560 cGray", I18n.T(kind.Columns))
+        g.SetFont("s9")
+        box := g.AddEdit("xm y+8 w560 r12 +Multi +WantTab")
+        g.AddButton("xm y+12 w100", I18n.T("Table.Import.File")).OnEvent("Click", ChooseFile)
+        g.AddButton("x" (14 + 560 - 170) " yp w80 Default", I18n.T("Table.Import.Ok")).OnEvent("Click", DoImport)
+        g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
+        g.OnEvent("Escape", (*) => g.Destroy())
+        g.OnEvent("Close", (*) => g.Destroy())
+        hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
+        owner.Opt("+Disabled")
+        Win.ShowOnScreen(g)
+        WinWaitClose("ahk_id " hwnd)
+        owner.Opt("-Disabled")
+        try WinActivate("ahk_id " owner.Hwnd)
+        if (state.Message != "")
+            MsgBox(state.Message, title, "Iconi Owner" owner.Hwnd)
+        return
+
+        ChooseFile(*) {
+            g.Opt("+OwnDialogs")
+            selected := FileSelect(1, , title, I18n.T("Table.Import.Filter"))
+            if (selected = "")
+                return
+            try box.Value := DelimitedText.ReadFile(selected)
+            catch as e
+                MsgBox(e.Message, title, "Icon! Owner" g.Hwnd)
+        }
+        DoImport(*) {
+            result := kind.Import.Call(DelimitedText.Parse(box.Value), list.Items)
+            if !(result.Added || result.Updated) {
+                MsgBox(I18n.T(kind.None), title, "Icon! Owner" g.Hwnd)
+                return
+            }
+            PreferencesWindow.MarkDirty(true)
+            list.Reload.Call()
+            state.Message := I18n.T("Table.Import.Done", result.Added, result.Updated)
+                . (result.Skipped ? "`n" I18n.T(kind.Skipped, result.Skipped) : "")
+            g.Destroy()
+        }
+    }
+
+    ; Export as CSV (UTF-8 with BOM, so Excel opens it without garbled text): the list in Preferences now, including unsaved changes
+    static _ExportTable(list, kind) {
+        owner := PreferencesWindow.Gui, title := I18n.T("Table.Export")
+        owner.Opt("+OwnDialogs")
+        target := FileSelect("S16", kind.FileName, title, I18n.T("Table.Export.Filter"))
+        if (target = "")
+            return
+        if !TextTools.Match(target, "i)\.(csv|txt)$") {
+            target .= ".csv"                                                ; the dialog asked about replacing the name without it, not this one
+            if (FileExist(target) && MsgBox(I18n.T("Table.Export.Exists", target), title, "YesNo Icon? Default2 Owner" owner.Hwnd) != "Yes")
+                return
+        }
+        rows := kind.Export.Call(list.Items)
+        try PrefsListPages.WriteCsv(target, rows)
+        catch as e {
+            MsgBox(e.Message, title, "Icon! Owner" owner.Hwnd)
+            return
+        }
+        MsgBox(I18n.T(kind.Done, rows.Length - 1, target), title, "Iconi Owner" owner.Hwnd)
+    }
+
+    ; rows -> a CSV file, UTF-8 with a BOM (Excel reads it without garbled text); written whole before an old file is replaced (SafeFile),
+    ; so a write that fails halfway leaves the old one as it was
+    static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
+
+    static BuildWebSearch() {
+        PrefsForm.BeginPage("Prefs.Page.WebSearch", 130)
+        PrefsForm.List("Features.WebSearch.Engines", 320
+            , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
+            , WebSearchProvider.EditorFields(), () => WebSearchProvider.NewEngine(), "", "", true
+            , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsListPages.EngineKeys(item)}
+            , PrefsListPages._TableMenu({Title: "Web.Import.Title", Columns: "Web.Import.Columns", None: "Web.Import.None"   ; More ▾: Import / Export (#691)
+                , Skipped: "Web.Import.Skipped", Done: "Web.Export.Done", FileName: "Web Searches.csv"
+                , Import: (rows, items) => WebSearchProvider.ImportRows(rows, items), Export: (items) => WebSearchProvider.ExportRows(items)}))
+        PrefsForm.Csv("Features.WebSearch.Fallbacks", "Prefs.Fallbacks", "L")
+    }
+
+    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder), the keyword and the editor (#802), the scripts found (double-click edits, EditScript). The check box at the top is
+    ; the one on the Features page too (FeatureToggle); with it off the rest is grayed out
+    static BuildScripts() {
+        PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
+        PrefsForm.Section("Prefs.Section.Scripts")
+        grayOut := ""
+        toggle := PrefsForm.FeatureToggle("Scripts", "Prefs.Toggle.Scripts", () => grayOut.Call())   ; also after a click on the Features page
+        after := page.Controls.Length
+        folder := PrefsForm.Field("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder")
+        Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)            ; empty = this folder (#802)
+        PrefsForm._y += 4
+        PrefsForm.Buttons(""                                                ; the script library: the website's list of ready-made scripts
+            , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
+            , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
+        PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", "S")
+        editor := PrefsForm.Field("Features.Scripts.Editor", "Prefs.ScriptEditor", "L", "file")
+        Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.ScriptEditor.Empty"))   ; empty = Windows' "Edit" for the type, else Notepad (#802)
+        PrefsForm.Section("Prefs.Section.ScriptList")
+        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h140 -Multi NoSort Grid ReadOnly"
+            , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
+        for index, width in [105, 60, 80, 80, 130, 80]   ; the last one (File) fills the rest
+            listView.ModifyCol(index, width)
+        listView.OnEvent("DoubleClick", (ctrl, row) => (row && row <= ScriptProvider.Scripts.Length) ? ScriptProvider.EditScript(ScriptProvider.Scripts[row])
+            : (row && !ScriptProvider.Scripts.Length) ? ActionCatalog.OpenUrl(App.Website "#scripts") : "")   ; the "no scripts yet" row: the script library
+        listView.OnEvent("ItemSelect", (ctrl, row, selected) => PrefsListPages._ShowScriptDetail(selected ? row : 0))
+        listView.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => PrefsListPages._ScriptMenu(row, x, y))
+        listView.OnNotify(-12, (ctrl, lParam) => PrefsListPages._ScriptRowDraw(lParam))   ; NM_CUSTOMDRAW: a filter script that can't run is red
+        PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := ""   ; created below: not the control of a window closed before
+        PrefsListPages._FillScripts()
+        PrefsForm.Below(6, listView)
+        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 cGray 0x180")   ; at least three lines, taller for a longer text (_ShowScriptDetail);
+                                                                            ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: the tooltip of a text cut off gets the mouse
+        PrefsListPages._scriptDetail.GetPos(, , , &minH)
+        PrefsListPages._scriptPage := page, PrefsListPages._scriptDetailMinH := minH
+        PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")   ; the whole text when it is cut off (empty: no tooltip)
+        PrefsForm.Below(6, PrefsListPages._scriptDetail)
+        PrefsForm.Note("Prefs.ScriptsNote")
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+
+    static _scriptList := "", _scriptDetail := "", _scriptPage := "", _scriptDetailMinH := 0, _scriptTip := 0
+
+    ; Below the list: what the selected script is (the script library's @altrun.description, in Chinese for a Chinese UI), what it
+    ; needs and where it connects, then its path; nothing selected: empty
+    static ScriptDetail(script) {
+        meta := script.HasOwnProp("Meta") ? script.Meta : Map()
+        zh := SubStr(I18n.Lang, 1, 2) = "zh"
+        get(key) => (zh && meta.Has(key "_zh") && meta[key "_zh"] != "") ? meta[key "_zh"] : meta.Has(key) ? meta[key] : ""
+        facts := []
+        if ((needs := get("requires")) != "")
+            facts.Push(I18n.T("Prefs.ScriptNeeds", needs))
+        if meta.Has("network")
+            facts.Push((Trim(meta["network"]) = "none") ? I18n.T("Prefs.ScriptNoNetwork") : I18n.T("Prefs.ScriptNetwork", Trim(meta["network"])))
+        facts.Push(script.Path)
+        line := ""
+        for fact in facts
+            line .= (line = "" ? "" : " · ") fact
+        description := get("description")
+        return (description != "") ? description "`n" line : line
+    }
+
+    ; The note below moves down for a long text, as far as the bottom buttons allow; a text still cut off is shown whole in a tooltip
+    static _ShowScriptDetail(row) {
+        if !IsObject(detail := PrefsListPages._scriptDetail)
+            return
+        text := (row && row <= ScriptProvider.Scripts.Length) ? PrefsListPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
+        fits := PrefsForm.SetDesc(PrefsListPages._scriptPage, detail, text, PrefsListPages._scriptDetailMinH, PrefsForm.ButtonY - 10)
+        Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, fits ? "" : text)
+    }
+
+    ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click), Run, Reveal in File Manager, Copy Path.
+    ; Run: one that takes text after its keyword opens the search window with the keyword typed, as from the search box
+    static _ScriptMenu(row, x, y) {
+        if !(row && row <= ScriptProvider.Scripts.Length)
+            return
+        script := ScriptProvider.Scripts[row]
+        PrefsListPages._scriptList.Modify(row, "Select Focus")
+        popup := Menu()
+        popup.Add(I18n.T("Action.EditFile"), (*) => ScriptProvider.EditScript(script))
+        popup.Default := I18n.T("Action.EditFile")
+        popup.Add(I18n.T("Action.Run"), (*) => (script.Argument != "" && script.Keyword != "" && script.Mode != "filter")
+            ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script))
+        popup.Add()
+        popup.Add(I18n.T("Action.Reveal"), (*) => ActionCatalog.Reveal(script.Path))
+        popup.Add(I18n.T("Action.CopyPath"), (*) => ActionCatalog.SetClipboard(script.Path))
+        popup.Show(x, y)
+    }
+
+    static JoinNames(names) {                                               ; ["Text", "PDF"] -> "Text, PDF"
+        text := ""
+        for name in names
+            text .= (text = "" ? "" : ", ") name
+        return text
+    }
+
+    static _FillScripts() {
+        static modes := Map("window", "Script.Mode.Window", "silent", "Script.Mode.Silent", "output", "Script.Mode.Output", "filter", "Script.Mode.Filter")
+        listView := PrefsListPages._scriptList
+        if !IsObject(listView)
+            return
+        ScriptProvider.Load()
+        listView.Delete()
+        for script in ScriptProvider.Scripts {
+            problem := ScriptFilter.Problem(script)                         ; a filter script without a keyword, or of a type that can't give live results
+            listView.Add(, script.Title, script.Keyword, script.Argument, PrefsListPages.JoinNames(script.Selection)
+                , (problem = "NeedsKeyword") ? I18n.T("Script.Mode.NeedsKeyword") : (problem != "") ? I18n.T("Script.Mode.NotForType", script.Ext) : I18n.T(modes[script.Mode]), script.Name)
+        }
+        if !ScriptProvider.Scripts.Length
+            listView.Add(, I18n.T("Prefs.NoScripts"))
+        PrefsForm.FitColumns(listView)
+        PrefsListPages._ShowScriptDetail(0)                                     ; the rows were refilled, none is selected: no details of the old one
+    }
+
+    ; The Scripts list: rows of filter scripts with a problem (ScriptFilter.Problem) in the red of a broken hotkey
+    static _ScriptRowDraw(lParam) {
+        static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDRF_NEWFONT := 0x2, CDRF_NOTIFYITEMDRAW := 0x20
+        stage := NumGet(lParam, A_PtrSize * 3, "UInt")
+        if (stage = CDDS_PREPAINT)
+            return CDRF_NOTIFYITEMDRAW
+        row := NumGet(lParam, (A_PtrSize = 8) ? 56 : 36, "UPtr") + 1        ; NMCUSTOMDRAW.dwItemSpec: the 0-based row
+        if (stage != CDDS_ITEMPREPAINT || row > ScriptProvider.Scripts.Length || ScriptFilter.Problem(ScriptProvider.Scripts[row]) = "")
+            return 0
+        rgb := Integer("0x" SubStr(HotkeyEditor.MissingColor, 2))
+        NumPut("UInt", ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF), lParam, (A_PtrSize = 8) ? 80 : 48)   ; NMLVCUSTOMDRAW.clrText
+        return CDRF_NEWFONT
+    }
+
+    static BuildHotkeys() {
+        PrefsForm.BeginPage("Prefs.Page.Hotkeys", 100, true)                   ; in sections: the lists start at the page's left edge (Caps Lock is on the Keyboard page)
+        PrefsForm.Section("Prefs.Section.CustomHotkeys")
+        list := PrefsForm.List("Hotkeys", 300                               ; 30 px less for the section title: Other hotkeys keeps room for all seven rows
+            , [["Prefs.Col.Key", "Key", 150], ["Prefs.Col.Action", "Action", 200], ["Prefs.Col.WinTitle", "WinTitle", 190]]
+            , (owner, title, item, original) => HotkeyEditor.Edit(owner, item, original, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
+                , PreferencesWindow.AllHotkeys(PreferencesWindow.Working, (path) => PreferencesWindow.BoundValue(path)))   ; its own window: groups with descriptions, a summary line; the commands and hotkeys being edited (one just added can be chosen; a clash shows at once)
+            , () => Map("Key", "", "Action", "Search", "SearchText", "", "WinTitle", ""), "", "", true
+            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.HotkeyKeys(item)}, ""
+            , {RowColor: (item) => PrefsListPages.HotkeyRowColor(item)})
+        PrefsForm.Note("Prefs.HotkeysNote")
+        ; Other hotkeys: read-only, the hotkeys set on other pages (as their boxes are now); double-click goes to that page
+        PrefsForm.Section("Prefs.OtherHotkeys")
+        others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 10 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
+            , [I18n.T("Prefs.Col.Key"), I18n.T("Prefs.Col.UsedFor"), I18n.T("Prefs.Col.Page")])
+        for index, width in [150, 200, 190]
+            others.ModifyCol(index, width)
+        others.OnEvent("DoubleClick", (ctrl, row) => PrefsListPages.GoToOtherHotkey(row))
+        PrefsListPages._others := {View: others, Items: []}
+        PrefsListPages.FillOtherHotkeys()
+        PrefsForm._current.OnShow := () => (list.Redraw.Call(), PrefsListPages.FillOtherHotkeys())   ; command names and the other pages' hotkeys may have changed meanwhile
+    }
+
+    static _others := ""                                                    ; the Hotkeys page's "Other hotkeys" list: {View, Items (PreferencesWindow.OtherHotkeys)}
+
+    ; Lists the hotkeys set on other pages, as Preferences shows them now (changed boxes not applied yet)
+    static FillOtherHotkeys() {
+        ui := PrefsListPages._others
+        ui.Items := PreferencesWindow.OtherHotkeys(PreferencesWindow.Working, (path) => PreferencesWindow.BoundValue(path))
+        ui.View.Opt("-Redraw")
+        ui.View.Delete()
+        for each in ui.Items
+            ui.View.Add("", HotkeyBox.Label(each.Key), each.Purpose, I18n.T(each.Page))
+        ui.View.Opt("+Redraw")
+        PrefsForm.FitColumns(ui.View)                                       ; the last column fills the width (with or without a scroll bar)
+    }
+
+    ; Double-click in "Other hotkeys": shows the page the hotkey is set on (the focus goes to the page list; a hotkey box would start recording)
+    static GoToOtherHotkey(row) {
+        if !(IsObject(PrefsListPages._others) && row >= 1 && row <= PrefsListPages._others.Items.Length)
+            return
+        PreferencesWindow._SelectRow(PreferencesWindow._PageIndex(PrefsListPages._others.Items[row].Page))
+        try PreferencesWindow.PageList.Focus()
+    }
+
+    ; A hotkey whose custom command was deleted (or whose script isn't there) is red (the color of the edit window's line, as a COLORREF); others normal
+    static HotkeyRowColor(item) {
+        if !HotkeyEditor.IsMissing(item, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands"))
+            return ""
+        rgb := Integer("0x" SubStr(HotkeyEditor.MissingColor, 2))
+        return ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF)
+    }
+
+    static _WorkingHotkeys() => PreferencesWindow.GetPath(PreferencesWindow.Working, "Hotkeys")
+}
