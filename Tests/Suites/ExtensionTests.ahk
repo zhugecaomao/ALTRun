@@ -291,6 +291,19 @@ class ExtensionTests {
         eq("key map: numpad 2", keys.Has("Numpad2") ? keys["Numpad2"] : "", "2")
         eq("key map: numpad 0", keys.Has("Numpad0") ? keys["Numpad0"] : "", "0")
         eq("key map: no Shift+digit", keys.Has("+2"), false)
+        ; This PC: a drive letter picks that drive, only when the drive is there
+        system := SubStr(A_WinDir, 1, 1), missing := ""
+        for letter in StrSplit("ZYXWVUTSRQPONMLKJIHGFEDB")
+            if (DllCall("GetDriveTypeW", "Str", letter ":\", "UInt") <= 1 && (missing := letter))
+                break
+        eq("This PC: system drive", TypeToSearch.DriveOf(TypeToSearch.ThisPC, StrLower(system)), StrUpper(system) ":\")
+        eq("This PC: Shift+letter", TypeToSearch.DriveOf(TypeToSearch.ThisPC, StrUpper(system)), StrUpper(system) ":\")
+        eq("This PC: lower-case CLSID", TypeToSearch.DriveOf(StrLower(TypeToSearch.ThisPC), system), StrUpper(system) ":\")
+        if (missing != "")
+            eq("This PC: no such drive", TypeToSearch.DriveOf(TypeToSearch.ThisPC, missing), "")
+        eq("This PC: digit", TypeToSearch.DriveOf(TypeToSearch.ThisPC, "2"), "")
+        eq("library: letter", TypeToSearch.DriveOf("C:\Users\Me\Libraries\Documents.library-ms", system), "")
+        eq("Home: letter", TypeToSearch.DriveOf("::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}", system), "")
     }
 
     static AutoDate() {

@@ -60,6 +60,7 @@ class HelpProvider {
             ["Everything" , ""              , "File-Search"],
             ["Pinyin"     , ""              , "File-Search"],
             ["Browse"     , "FileSearch"    , "File-Search"],
+            ["TypeToSearch", ""             , "File-Search"],
             ["Mark"       , "FileSearch"    , "File-Search"],
             ["Bookmarks"  , "Bookmarks"     , "Bookmarks"],
             ["BrowserHistory", "BrowserHistory", "Bookmarks"],
@@ -80,6 +81,8 @@ class HelpProvider {
             if (entry[1] = "Selection" && AppSettings.General["SelectionHotkey"] = "")
                 continue
             if (entry[1] = "FileTypes" && !FileSearchProvider.TypeFilters().Length)
+                continue
+            if (entry[1] = "TypeToSearch" && HelpProvider._FeatureEnabled("TypeToSearch"))   ; tells where to turn it on: not once it is on
                 continue
             if (TextTools.Match(entry[1], "^(Folders|FileKeyword|QuickSwitch)$") && HelpProvider._Args(entry[1])[1] = "")   ; no keyword / hotkey left
                 continue

@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.02.7]
+
+测试版。
+
+Test build.
+
+### 新增
+- 打字即搜: 在 "此电脑" 里输入盘符字母, 在那个盘上打开搜索窗口 (`q` → `Q:\`, 接着输入的字就在这个盘里搜); 资源管理器自己的打字跳转只匹配盘的名称, 选不了盘符。不存在或没准备好的盘 (没插卡的读卡器、没放光盘的光驱、没有响应的网络盘) 照旧交给资源管理器
+- 使用提示: 打字即搜关闭时, 提示可以在 偏好设置 → 打字即搜 打开
+
 ## [2026.12.02.6]
 
 测试版。
@@ -1935,7 +1945,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...HEAD
+[2026.12.02.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...2026.12.02.7
 [2026.12.02.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...2026.12.02.6
 [2026.12.02.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...2026.12.02.5
 [2026.12.02.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...2026.12.02.4
