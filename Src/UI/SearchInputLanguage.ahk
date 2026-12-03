@@ -3,6 +3,8 @@
 ;-------------------------------------------------------------------------------
 ; Keyboard.SwitchToEnglishInput: 1 = the English (US) keyboard, 2 = the English mode of the current input method;
 ; General.RestoreInput switches back when the window hides.
+; Each switch and switch back is logged (input language: ...): with all programs sharing one input language (the Windows default),
+; a switch back that doesn't happen leaves every program in English, so the log shows which step decided what.
 ;
 ; Usage (SearchWindow):
 ;   SearchInputLanguage.SwitchOnShow(wasVisible)   after the search box got focus
@@ -12,6 +14,7 @@
 class SearchInputLanguage {
     static _layoutBefore := 0                                               ; input language of the foreground window before showing (switched back after hiding when SwitchToEnglishInput = 1)
     static _imeBefore := ""                                                 ; {Open, Conv} of the IME when shown (restored after hiding when SwitchToEnglishInput = 2)
+    static _restoredAt := 0                                                 ; A_TickCount of the last switch back (logged on the next showing: one soon after may read a layout not yet switched back)
 
     ; Called by SearchWindow._Show once the search box has focus; the steps are logged like the other steps of showing
     static SwitchOnShow(wasVisible) {
@@ -19,13 +22,19 @@ class SearchInputLanguage {
             case 1:                                                         ; switch to the English (US) keyboard
                 SearchWindow._Step("input language: read")                  ; logged in two steps: right after boot this once took 17 s; see which step
                 step := Logger.Ms()
-                if (!wasVisible || !SearchInputLanguage._layoutBefore)          ; switch back to the previous input language on hide
+                kept := wasVisible && SearchInputLanguage._layoutBefore
+                if !kept                                                    ; switch back to the previous input language on hide
                     SearchInputLanguage._layoutBefore := App.PreviousWindow ? Win.KeyboardLayout(App.PreviousWindow) : 0
                 SearchWindow._LogSlowStep("input language: read", step)
                 SearchWindow._Step("input language: switch")
                 step := Logger.Ms()
                 Win.SwitchToEnglishIME()
                 SearchWindow._LogSlowStep("input language: switch", step)
+                if Logger.Enabled
+                    Logger.Debug("input language: before " SearchInputLanguage._Hkl(SearchInputLanguage._layoutBefore)
+                        . (kept ? " (kept from this showing)" : " (read from " SearchInputLanguage._Describe(App.PreviousWindow) ")")
+                        . ", now " SearchInputLanguage._Hkl(Win.KeyboardLayout()) ", per-window input method " (Win.PerWindowInputMethod() ? 1 : 0)
+                        . (SearchInputLanguage._restoredAt ? ", " (A_TickCount - SearchInputLanguage._restoredAt) " ms since the last switch back" : ""))
             case 2:                                                         ; keep the input method, switch it to English mode
                 SearchWindow._Step("input mode")
                 step := Logger.Ms()
@@ -55,14 +64,42 @@ class SearchInputLanguage {
     static Restore() {
         SearchInputLanguage._RestoreMode()
         layout := SearchInputLanguage._layoutBefore, SearchInputLanguage._layoutBefore := 0
-        if (!layout || AppSettings.Keyboard["SwitchToEnglishInput"] != 1 || !AppSettings.Keyboard["RestoreInput"]
-            || Win.PerWindowInputMethod() || layout = Win.KeyboardLayout())
+        if (AppSettings.Keyboard["SwitchToEnglishInput"] != 1)
             return
+        skip := !layout ? "no input language read when shown" : !AppSettings.Keyboard["RestoreInput"] ? "switching back is off"
+            : Win.PerWindowInputMethod() ? "each window has its own input method" : layout = Win.KeyboardLayout() ? "already " SearchInputLanguage._Hkl(layout) : ""
+        if (skip != "") {
+            Logger.Debug("input language: not switched back (" skip ")")
+            return
+        }
+        SearchInputLanguage._restoredAt := A_TickCount
         if SearchWindow.IsActive() {                                        ; still in the foreground: switch back ourselves, which applies to all programs
             try DllCall("ActivateKeyboardLayout", "Ptr", layout, "UInt", 0)
+            how := "switched here"
         } else if (hwnd := WinExist("A")) {                                 ; focus already lost: ask the foreground window to switch
             try PostMessage(0x50, 0, layout, , "ahk_id " hwnd)              ; WM_INPUTLANGCHANGEREQUEST
+            how := "asked " SearchInputLanguage._Describe(hwnd)
+        } else
+            how := "no window in front, nothing done"
+        if Logger.Enabled {
+            Logger.Debug("input language: switch back to " SearchInputLanguage._Hkl(layout) ": " how ", now " SearchInputLanguage._Hkl(Win.KeyboardLayout()))
+            SetTimer(() => SearchInputLanguage._LogAfter(layout), -500)       ; the window in front half a second later: did it get there?
         }
+    }
+
+    static _LogAfter(layout) {
+        hwnd := WinExist("A"), now := hwnd ? Win.KeyboardLayout(hwnd) : 0
+        Logger.Debug("input language: 500 ms after switching back, " SearchInputLanguage._Describe(hwnd) " has " SearchInputLanguage._Hkl(now)
+            . (now = layout ? " (ok)" : " (expected " SearchInputLanguage._Hkl(layout) ")"))
+    }
+
+    static _Hkl(hkl) => Format("0x{:08X}", hkl & 0xFFFFFFFF)
+
+    static _Describe(hwnd) {
+        if !hwnd
+            return "no window"
+        try return WinGetProcessName("ahk_id " hwnd) " " WinGetClass("ahk_id " hwnd)
+        return Format("window 0x{:X}", hwnd)
     }
 
     ; Showing switched the IME to English mode: restore the old open status and conversion mode on hide. Most Chinese IMEs share one Chinese / English state across programs,
