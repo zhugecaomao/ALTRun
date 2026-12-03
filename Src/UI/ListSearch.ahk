@@ -5,13 +5,13 @@
 ; (the system command SearchHere, usually given a hotkey) with the focus in a standard list view (SysListView32) reads its rows
 ; (Lib\ListViews.ahk) and opens the search window on them alone. Typing filters them by name (the first column) and by the other
 ; columns, Chinese by pinyin as everywhere; Enter selects the row in that list (alone, focused, scrolled into view) and brings its
-; window back. The list itself isn't changed or filtered. Typing in the list opens this too when Type to Search is on for standard
-; lists (TypeToSearch, off by default): the first key is put in the box.
+; window back. The list itself isn't changed or filtered. Typing in the list searches its rows in Type to Search's own panel when Type
+; to Search is on for standard lists (TypeToSearch, TypeToSearchPanel, off by default), with the same Open / Results / SelectIn.
 ; Lists other than the standard one (File Explorer's, WPF, WinUI) have no SysListView32: SearchHere does what it did before there.
 ;
 ; Usage (SearchWindow):
 ;   ListSearch.Open(list, window, quiet)   reads the list: {Hwnd, Window, Program, Rows, Total} or "" (a notice said why, unless quiet)
-;   ListSearch.Results(list, text)         the rows matching text as ResultItems (all of them for ""), the best first
+;   ListSearch.Results(list, text)         the rows matching text as ResultItems (all of them for ""), the best first; .Row: its row in the list
 ;   ListSearch.SelectIn(list, row)         selects row in the list and brings its window back (Enter)
 ;===============================================================================
 
@@ -78,7 +78,7 @@ class ListSearch {
     static _Item(list, row, score) {
         rowIndex := row.Index
         return ResultItem(row.Title = "" ? "(" rowIndex ")" : row.Title, row.Subtitle, {
-            Kind: "text", Arg: row.Title, Icon: ListSearch._Icon(list), Score: score, Exclusive: true,
+            Kind: "text", Arg: row.Title, Icon: ListSearch._Icon(list), Score: score, Exclusive: true, Row: rowIndex,
             RunTitle: I18n.T("Status.SelectInList"), OnRun: (*) => ListSearch.SelectIn(list, rowIndex)
         })
     }

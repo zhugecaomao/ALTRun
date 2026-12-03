@@ -115,7 +115,8 @@ class Shots {
             ["prefs-quickswitch", "Light", "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
             ["prefs-dialogpanel", "Light", "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["prefs-typetosearch", "Light", "-Preferences TypeToSearch", () => Shots.Preferences()],   ; Wiki: file search (Type to Search)
-            ["typetosearch-list", "Light", "-Startup", () => Shots.TypeInList(), () => Shots.EnableListTyping()],   ; Wiki: file search (searching a list): opened next to the list
+            ["typetosearch-list", "Light", "-Startup", () => Shots.TypeInList(), () => Shots.EnableListTyping()],   ; Wiki: file search (searching a list): Type to Search's panel over the list
+            ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableListTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
             ["prefs-datestamp",  "Light", "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
             ["prefs-window",     "Light", "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
             ["pinned-editor",    "Light", "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
@@ -1089,17 +1090,17 @@ class Shots {
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; Type to Search in standard lists on (the scene starts without the search window: -Startup)
+    ; Type to Search on, in File Explorer and in standard lists (the scene starts without the search window: -Startup)
     static EnableListTyping() {
         settingsFile := Shots.AppDir "\Data\ALTRun.json"
         settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
-        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 0, "StandardLists", 1, "StandardListsExclude", [], "NearList", 1)
+        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 1, "StandardLists", 1, "StandardListsExclude", [])
         FileDelete(settingsFile)
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; A list like Environment Variables (made-up values, in a process of its own as in real use), "pa" typed in it: the search window
-    ; opens on its rows, smaller, beside the list's window (TypeToSearch, SearchWindow.PlaceNear)
+    ; A list like Environment Variables (made-up values, in a process of its own as in real use), "pa" typed in it: Type to Search's
+    ; panel opens on its rows over the list's bottom right corner (TypeToSearch, TypeToSearchPanel)
     static TypeInList() {
         script := A_Temp "\ALTRunShotsList.ahk"
         try FileDelete(script)
@@ -1122,10 +1123,37 @@ class Shots {
         SendLevel(1)                                                        ; the hotkeys of another script (ALTRun) see these keys
         SendInput("pa")
         SendLevel(0)
-        if !(search := WinWait("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
-            throw Error("search window not shown")
-        Sleep(2000)
-        return [list, search]
+        if !(panel := WinWait("ALTRun Type to Search ahk_pid " Shots.Pid, , 10))
+            throw Error("Type to Search panel not shown")
+        Sleep(1500)
+        return [list, panel]
+    }
+
+    ; "rep" typed in File Explorer's file list at Annual Report 2026: the panel over the list, this folder's matches and those in Archive
+    static TypeInExplorer() {
+        Run('explorer.exe "' Shots.DemoDir '\Annual Report 2026"')
+        if !(explorer := WinWait("Annual Report 2026 ahk_class CabinetWClass", , 10))
+            throw Error("Explorer window not shown")
+        k := Shots.Scale
+        WinMove(Round(60 * k), Round(40 * k), Round(760 * k), Round(520 * k), explorer)
+        WinSetAlwaysOnTop(1, explorer)                                      ; above the backdrop
+        WinActivate(explorer)
+        WinWaitActive(explorer, , 3)
+        Sleep(1500)                                                         ; the files listed
+        view := 0
+        try view := DllCall("FindWindowEx", "Ptr", ControlGetHwnd("SHELLDLL_DefView1", explorer), "Ptr", 0, "Str", "DirectUIHWND", "Ptr", 0, "Ptr")
+        if !view
+            throw Error("Explorer file list not found")
+        ControlFocus(view)                                                  ; the keys go to the file list (Windows 11 may leave the focus in the command bar)
+        Sleep(500)
+        SendLevel(1)                                                        ; the hotkeys of another script (ALTRun) see these keys
+        SendInput("rep")
+        SendLevel(0)
+        if !(panel := WinWait("ALTRun Type to Search ahk_pid " Shots.Pid, , 10))
+            throw Error("Type to Search panel not shown")
+        Sleep(1500)                                                         ; the file icons
+        Shots.BackdropBehind(explorer)
+        return [explorer, panel]
     }
 
     ; "Set Hotkey..." in the edit window of Ping (PingForIp): the menu of its hotkey below the button

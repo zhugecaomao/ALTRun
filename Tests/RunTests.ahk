@@ -104,6 +104,7 @@
 #Include %A_ScriptDir%\..\Src\Extensions\FileManagers.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\AutoDate.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\TypeToSearch.ahk
+#Include %A_ScriptDir%\..\Src\Extensions\TypeToSearchPanel.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\CapsLockSwitch.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\AdminHelper.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\RoboSync.ahk

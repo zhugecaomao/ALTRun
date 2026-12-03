@@ -278,7 +278,7 @@
 |---|---|
 | QuickSwitch | 见 [对话框快速跳转](Quick-Switch-zh) 和 [对话框文件夹面板](Quick-Switch-Panel-zh) |
 | AutoDate | 见 [一键加日期](Date-Stamp-zh) |
-| TypeToSearch | `Enabled` (默认 0): 见 [打字即搜](File-Search-zh#搜索当前文件夹); `StandardLists` (默认 0): 在标准列表里打字搜索它的行, `StandardListsExclude` (默认空): 列表保留自己打字跳转的窗口 (`ahk_exe` / `ahk_class` / 标题的一部分), 见 [搜索列表](File-Search-zh#搜索列表); `NearList` (默认 1): 搜索窗口变小 (窄一些, 5 行), 在列表所在窗口旁边打开 (在那里用 "搜索当前文件夹" 也一样) |
+| TypeToSearch | `Enabled` (默认 0): 见 [打字即搜](File-Search-zh#搜索当前文件夹); `StandardLists` (默认 0): 在标准列表里打字搜索它的行, `StandardListsExclude` (默认空): 列表保留自己打字跳转的窗口 (`ahk_exe` / `ahk_class` / 标题的一部分), 见 [搜索列表](File-Search-zh#搜索列表) (打字打开 [打字即搜面板](File-Search-zh#打字即搜面板)) |
 
 ## 列表
 ```jsonc
