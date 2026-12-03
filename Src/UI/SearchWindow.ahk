@@ -53,7 +53,7 @@ class SearchWindow {
     static Gui := "", Input := "", List := "", Separator := "", MenuIcon := ""
     static Session := SearchSession()                                       ; what is searched and shown (mode, results, selection, actions panel...), see SearchSession.ahk
     static Width := 0, Padding := 0, InputHeight := 0, RowHeight := 0, IconSize := 0, VisibleRows := 8
-    static NormalWidth := 0                                                 ; Appearance.Width; Width is narrower while open next to a list (_Near)
+    static NormalWidth := 0, NormalRows := 8                                ; Appearance.Width / VisibleRows; smaller while open next to a list (_Near)
     static _openedNear := false                                             ; shown next to a list: its position isn't remembered (_OnMoved)
     static SelectedRadius := 0
     static _searchTimer := "", _hideTimer := ""
@@ -68,7 +68,7 @@ class SearchWindow {
     static IconPrefetchDelay := 2000                                        ; how long after start-up the common icons start being prefetched (see IconCache.Prefetch)
     static Create() {
         SearchWindow.Width       := SearchWindow.NormalWidth := Win.Scale(AppSettings.Appearance["Width"])
-        SearchWindow.VisibleRows := Max(1, Min(AppSettings.Appearance["VisibleRows"], 9))
+        SearchWindow.VisibleRows := SearchWindow.NormalRows := Max(1, Min(AppSettings.Appearance["VisibleRows"], 9))
         SearchWindow.Padding     := Win.Scale(ThemeManager.Get("Padding"))
         SearchWindow.RowHeight   := Win.Scale(ThemeManager.Get("RowHeight"))
         SearchWindow.IconSize    := Win.Scale(ThemeManager.Get("IconSize"))
@@ -414,12 +414,13 @@ class SearchWindow {
     }
 
     ; Next to a list (anchor: its screen rectangle {Left, Top, Right, Bottom}): the window's bottom-right corner (with the most results)
-    ; inside the list's, margin away, like Listary's popup: the list's first rows stay in view. Kept on area when the list is smaller or off it
+    ; inside the list's, margin away, like Listary's popup: the list's first rows stay in view. A list lower than the window: its top at
+    ; the list's top instead (the window reaches below the list rather than over the window's title). Kept on area
     static PlaceNear(area, anchor, width, maxHeight, margin) {
-        return Win.FitOnScreen(anchor.Right - margin - width, anchor.Bottom - margin - maxHeight, width, maxHeight, area)
+        return Win.FitOnScreen(anchor.Right - margin - width, Max(anchor.Bottom - margin - maxHeight, anchor.Top + margin), width, maxHeight, area)
     }
 
-    ; The window's width next to a list: narrower than usual (compact), never wider than the usual width
+    ; The window's width / result rows next to a list: fewer than usual (compact), never more than the usual
     static NearWidth(normal, compact) => Min(normal, compact)
 
     ; Opening next to anchor (a list control, see SearchList / SearchFolder; 0 = the usual place): the list's screen rectangle, or ""
@@ -430,9 +431,10 @@ class SearchWindow {
             ? {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")} : ""
         SearchWindow._openedNear := IsObject(near)
         SearchWindow._SetWidth(near ? SearchWindow.NearWidth(SearchWindow.NormalWidth, Win.Scale(SearchWindow.NearListWidth)) : SearchWindow.NormalWidth)
+        SearchWindow.VisibleRows := near ? Min(SearchWindow.NormalRows, SearchWindow.NearListRows) : SearchWindow.NormalRows
         return near
     }
-    static NearListWidth := 500                                             ; at 96 DPI; Appearance.Width can't go below 450 (room for the status bar)
+    static NearListWidth := 500, NearListRows := 5                          ; width at 96 DPI (Appearance.Width can't go below 450: room for the status bar)
 
     ; Lays the controls out for another window width (laid out for Width in Create)
     static _SetWidth(w) {

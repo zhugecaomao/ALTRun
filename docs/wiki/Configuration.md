@@ -276,7 +276,7 @@ See [Extensions](Extensions).
 |---|---|
 | QuickSwitch | See [Quick Switch](Quick-Switch) and [Dialog Folder Panel](Quick-Switch-Panel) |
 | AutoDate | See [Date Stamp](Date-Stamp) |
-| TypeToSearch | `Enabled` (default 0): see [Type to Search](File-Search#searching-the-current-folder); `StandardLists` (default 0): typing in a standard list searches its rows, `StandardListsExclude` (default empty): windows whose lists keep their own typing (`ahk_exe` / `ahk_class` / part of the title), see [Searching a list](File-Search#searching-a-list); `NearList` (default 1): the search window opens narrower at the bottom right of the list (also "Search Current Folder" there) |
+| TypeToSearch | `Enabled` (default 0): see [Type to Search](File-Search#searching-the-current-folder); `StandardLists` (default 0): typing in a standard list searches its rows, `StandardListsExclude` (default empty): windows whose lists keep their own typing (`ahk_exe` / `ahk_class` / part of the title), see [Searching a list](File-Search#searching-a-list); `NearList` (default 1): the search window opens smaller (narrower, 5 rows) at the bottom right of the list (also "Search Current Folder" there) |
 
 ## Lists
 ```jsonc
