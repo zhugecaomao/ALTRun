@@ -19,7 +19,7 @@
 
 global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
 global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3
-global Work := "C:\TypeToSearchListCheck", LogFile := A_Temp "\ALTRun.log"
+global Work := "C:\TypeToSearchListCheck\work", LogFile := A_Temp "\ALTRun.log"
 global Failures := 0, AppPid := 0, Pids := []
 OnError(Crashed)
 SendLevel(1)                                                                ; ALTRun's keyboard-hook hotkeys ignore keys sent by AutoHotkey at level 0
