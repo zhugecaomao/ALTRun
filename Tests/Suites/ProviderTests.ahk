@@ -3125,6 +3125,30 @@ class ProviderTests {
             try DirDelete(dir, true)
     }
 
+    ; #802: the Scripts folder can be set (empty = the default), and a program to edit scripts with
+    static ScriptFolderAndEditor() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptFolderAndEditor." n, a, e)
+        defaults := AppSettings.Defaults()["Features"]["Scripts"]
+        eq("defaults", defaults["Folder"] "|" defaults["Editor"], "|")
+        eq("empty: default folder", ScriptProvider.DirFor(""), ScriptProvider.DefaultDir)
+        eq("spaces: default folder", ScriptProvider.DirFor("  "), ScriptProvider.DefaultDir)
+        eq("full path, trailing backslash", ScriptProvider.DirFor("C:\My Scripts\"), "C:\My Scripts")
+        eq("environment variable", ScriptProvider.DirFor("%TEMP%\s"), Path.Full(A_Temp "\s"))
+        eq("relative: from ALTRun's folder", ScriptProvider.DirFor("MyScripts"), Path.Full(A_ScriptDir "\MyScripts"))
+        saved := ScriptProvider.Folder, setting := AppSettings.Feature("Scripts"), savedFolder := setting["Folder"]
+        try {
+            ScriptProvider.Folder := "", setting["Folder"] := "C:\Tools\Scripts"
+            eq("setting used", ScriptProvider.Dir, "C:\Tools\Scripts")
+            ScriptProvider.Folder := "C:\Test"
+            eq("tests' folder first", ScriptProvider.Dir, "C:\Test")
+        } finally
+            ScriptProvider.Folder := saved, setting["Folder"] := savedFolder
+        eq("editor line", ScriptProvider.EditorCommandLine("C:\VS Code\Code.exe", "--reuse-window", "C:\s\a b.ahk"), '"C:\VS Code\Code.exe" --reuse-window "C:\s\a b.ahk"')
+        eq("editor line without parameters", ScriptProvider.EditorCommandLine("C:\npp\notepad++.exe", "", "C:\s\a.ps1"), '"C:\npp\notepad++.exe" "C:\s\a.ps1"')
+        editor := ActionCatalog.SplitCommand('"C:\VS Code\Code.exe" -n')
+        eq("editor setting split", editor.Program "|" editor.Args, "C:\VS Code\Code.exe|-n")
+    }
+
     static Scripts() {
         eq := (n, a, e) => TestRunner.Equal("Scripts." n, a, e)
         root := A_Temp "\ALTRun-scripts-test"

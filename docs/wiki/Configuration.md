@@ -212,6 +212,8 @@ Also in Preferences → Features → Feature options. See [Browser history](Book
 | Key | Default | Description |
 |---|---|---|
 | Keyword | `script` | `script backup` searches only scripts, `script ` lists them all (typing just `script` without the space still shows commands with that word) |
+| Folder | `""` | The Scripts folder; empty = the default below. `%variables%` work, a relative path starts from the program folder (Preferences → Scripts → Folder) |
+| Editor | `""` | The program that edits scripts (`F3`, double-click in Preferences → Scripts), parameters allowed, e.g. `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; empty = the program Windows has for the type's **Edit**, else Notepad |
 
 Scripts go in `Scripts\` in the program folder (`%APPDATA%\ALTRun\Scripts\` when the program folder isn't writable); see [Scripts](Scripts) for how to write them.
 

@@ -212,6 +212,8 @@
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Keyword | `script` | `script 备份` 只搜脚本, `script ` 列出全部脚本 (只输入 `script` 不带空格时, 照常显示名字里有这个词的命令) |
+| Folder | `""` | 脚本文件夹; 空 = 下面说的默认位置。可以用 `%环境变量%`, 相对路径从程序目录算起 (偏好设置 → 脚本 → 文件夹) |
+| Editor | `""` | 编辑脚本用的程序 (`F3`、偏好设置 → 脚本 里双击), 可以带参数, 例如 `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; 空 = Windows 为该文件类型登记的 **Edit** 程序, 没有就用记事本 |
 
 脚本放在程序目录的 `Scripts\` 里 (程序目录不能写入时在 `%APPDATA%\ALTRun\Scripts\`), 写法见 [脚本扩展](Scripts-zh)。
 

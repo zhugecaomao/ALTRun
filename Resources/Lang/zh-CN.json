@@ -519,6 +519,8 @@
   "Prefs.Group.Diagnostics": "诊断",
   "Prefs.Group.ScriptsFolder": "文件夹",
   "Prefs.ScriptKeyword": "搜索关键字",
+  "Prefs.ScriptEditor": "编辑程序",
+  "Prefs.ScriptEditor.Empty": "Windows 的 \"编辑\" 程序, 没有就用记事本",
   "Prefs.ScriptKeyword.Desc": "输入 \"script 备份\" 只搜脚本; 只输入 \"script \" 列出全部脚本",
   "Prefs.Group.Window": "窗口",
   "Prefs.Group.InputMethod": "输入法",

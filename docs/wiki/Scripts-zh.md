@@ -9,7 +9,7 @@
 ## 自己的脚本
 
 把自己的脚本放进 `Scripts\` 文件夹, 就能在搜索窗口里按名称或关键字找到并运行, 和 Raycast 的 Script Commands 一样.
-- **在哪里**: 程序目录可写时在程序旁边, 否则在 `%APPDATA%\ALTRun\Scripts`. 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹". 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) (偏好设置 → 脚本 → "浏览脚本库")
+- **在哪里**: 程序目录可写时在程序旁边, 否则在 `%APPDATA%\ALTRun\Scripts`; 也可以在 偏好设置 → 脚本 → **文件夹** 指定别的文件夹 (比如你另外同步的文件夹; 空 = 默认位置, 框里灰字显示). 偏好设置 → 脚本 → "打开脚本文件夹", 或者搜索 "打开脚本文件夹". 一开始是空的, 现成的脚本在 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) (偏好设置 → 脚本 → "浏览脚本库")
 - **支持的脚本**: `.ahk` 和 `.ah2` (AutoHotkey v2, 用 ALTRun 自带的 AutoHotkey 运行, 不用另外安装; AutoHotkey v1 的脚本请改用打开这个文件的 [自定义命令](Custom-Commands-zh), 这样会用 Windows 打开 `.ahk` 文件的程序运行), `.ps1`, `.bat` / `.cmd`, `.py` (需要装 Python)
 - **只看脚本**: 输入 **`script `** (列出全部) 或 **`script 名称`**. 只输入 `script` 不带空格时, 显示一行提示 (名字以 script 开头的排在它前面), 在提示上按 `Enter` 补全成 `script `; 还没输完整时, 例如 `scr`, 提示在列表最后. 关键字在 偏好设置 → 脚本 → "搜索关键字" 修改
 - **开关**: 偏好设置 → 脚本 页顶的 **启用脚本命令** (默认开) 和 功能 页的 "脚本扩展" 是同一个设置, 两边同步. 关掉时搜索结果和选中内容的操作里都不出现脚本, 页面其余设置变灰
@@ -89,7 +89,7 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 
 ## 输出、编辑和重新加载
 
-`.ahk` 脚本里用 `FileAppend("文字", "*")` 输出。增删、修改脚本后马上生效, 不用重新载入; 选中脚本按 `F3` 编辑, 和在 偏好设置 → 脚本 里双击一样: 用 Windows 为该文件类型登记的 **Edit** 编辑程序, 没有登记时用记事本.
+`.ahk` 脚本里用 `FileAppend("文字", "*")` 输出。增删、修改脚本后马上生效, 不用重新载入; 选中脚本按 `F3` 编辑, 和在 偏好设置 → 脚本 里双击一样: 设了 偏好设置 → 脚本 → **编辑程序** 时用它 (可以带参数), 否则用 Windows 为该文件类型登记的 **Edit** 编辑程序, 没有登记时用记事本.
 
 ## 后台脚本
 后台脚本 (`silent` / `output`) 直接启动, 不经过 cmd, 所以参数里的 `&`、`|`、`>`、引号都只是文字 (`.bat` / `.cmd` 仍经过 cmd, 参数里有双引号时不运行)。它们和[运行脚本的结果](#实时结果)拿到同样的环境变量: `ALTRUN_ACTION` (`run`)、`ALTRUN_ARG` (第一个参数)、`ALTRUN_KEYWORD`、`ALTRUN_VERSION` 和之前在前面的窗口 (`ALTRUN_HWND`、`ALTRUN_PID`、`ALTRUN_PROCESS`); 正常运行 (`window`) 的脚本没有。后台脚本最多运行 2 分钟, 到时被结束 (它启动的程序照常运行)。输出是 UTF-8 就按 UTF-8 读; 否则 `.ahk` 脚本按系统的 ANSI 代码页读 (`FileAppend("文字", "*")` 写的就是它), 其他脚本按控制台代码页读。

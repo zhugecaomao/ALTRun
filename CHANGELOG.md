@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.15]
+
+测试版。
+
+Test build.
+
+### 新增
+- 脚本: 偏好设置 → 脚本 里可以指定脚本文件夹 ("文件夹", 留空是原来的位置; 可以用 `%环境变量%`, 相对路径从程序目录算起), 和编辑脚本用的程序 ("编辑程序", 可以带参数; 留空照旧用 Windows 为该类型登记的 "编辑" 程序, 没有就用记事本); `F3` 和在偏好设置里双击脚本都用它 (#802)
+
 ## [2026.12.02.14]
 
 测试版。
@@ -2005,7 +2014,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...HEAD
+[2026.12.02.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...2026.12.02.15
 [2026.12.02.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...2026.12.02.14
 [2026.12.02.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...2026.12.02.13
 [2026.12.02.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...2026.12.02.12

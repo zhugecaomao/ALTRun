@@ -520,6 +520,8 @@
   "Prefs.Group.Diagnostics": "診斷",
   "Prefs.Group.ScriptsFolder": "資料夾",
   "Prefs.ScriptKeyword": "搜尋關鍵字",
+  "Prefs.ScriptEditor": "編輯程式",
+  "Prefs.ScriptEditor.Empty": "Windows 的 \"編輯\" 程式, 沒有就用記事本",
   "Prefs.ScriptKeyword.Desc": "輸入 \"script 備份\" 只搜腳本; 只輸入 \"script \" 列出全部腳本",
   "Prefs.Group.Window": "視窗",
   "Prefs.Group.InputMethod": "輸入法",
