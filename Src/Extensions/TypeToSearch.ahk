@@ -156,7 +156,7 @@ class TypeToSearch {
                 folder := drive, key := ""                               ; the letter picked the drive; what follows searches in it
             }
             Usage.Count("TypeToSearch")
-            SearchWindow.SearchFolder(folder, hwnd, key)
+            SearchWindow.SearchFolder(folder, hwnd, key, TypeToSearch.FocusOf(hwnd))   ; next to the file list
             if (TypeToSearch._pending != "")
                 SearchWindow.InsertAfter(RTrim(folder, "\") "\" key, TypeToSearch._pending)
         } catch as e {

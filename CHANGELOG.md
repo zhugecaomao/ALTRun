@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.14]
+
+测试版。
+
+Test build.
+
+### 新增
+- 搜索窗口在列表旁边打开 (偏好设置 → 打字即搜 → "在列表旁边打开搜索窗口", 默认开启): 在资源管理器的文件列表或标准列表里打字即搜, 或在那里用 "搜索当前文件夹" 时, 搜索窗口变小 (窄一些, 最多显示 5 行), 在这个列表所在窗口的旁边打开 (优先右边, 放不下放左边或下面; 窗口最大化等都放不下时才盖在列表右下角), 不挡住列表; 位置不记住, 下次平常打开时还是原来的位置和大小
+
 ## [2026.12.02.13]
 
 测试版。
@@ -1996,7 +2005,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...HEAD
+[2026.12.02.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...2026.12.02.14
 [2026.12.02.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...2026.12.02.13
 [2026.12.02.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...2026.12.02.12
 [2026.12.02.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...2026.12.02.11
