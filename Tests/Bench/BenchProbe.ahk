@@ -22,6 +22,8 @@ class BenchProbe {
             return 1
         if (w = 9)                                                          ; debugging: how many times SetResults was called / characters in the box / custom-draw count
             return BenchProbe.Calls
+        if (w = 6)                                                          ; the number of results last swapped in
+            return BenchProbe.Count
         if (w = 8)
             return StrLen(SearchWindow.Input.Value)
         if (w = 7)

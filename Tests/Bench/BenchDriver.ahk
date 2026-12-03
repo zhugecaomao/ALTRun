@@ -12,6 +12,11 @@
 ; Quick Switch, opening and saving Preferences, snippet expansion (before them, an idle minute measures the CPU used while idle); each timing goes into outFile (one line label|item|ms), and at the end
 ; CPU, memory, GDI / USER objects and handle counts are noted before a normal exit. Input uses real key presses (SendLevel 1, so hotkeys and hotstrings respond),
 ; and a "BenchEdit" window is always in front (normally some program is in front when the hotkey is pressed). bench_stats.py summarizes it into a table.
+;
+; With the environment variable BENCH_HEAVY=1 (bench.yml's "heavy" input, and the weekly run) it runs with a lot of data, as on a PC used for years:
+; demo also makes 500 Start menu shortcuts ("Bench Apps" in the user's Programs folder), prepare keeps up to 1000 clipboard entries in the
+; Data folder, each round starts with the same 1000 entries (SeedClipboard), and the rounds also list and filter the clipboard history (Op_clip).
+; On your own PC, delete the "Bench Apps" Start menu folder afterwards
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
@@ -30,6 +35,7 @@ SetTitleMatchMode(3)
 DetectHiddenWindows(false)
 
 global Demo := "C:\BenchDemo", Ahk := A_AhkPath, LogFile := A_Temp "\ALTRun.log"   ; ALTRun's log (Logger.File)
+global Heavy := EnvGet("BENCH_HEAVY") = "1", HeavyApps := 500, HeavyClips := 1000
 switch A_Args[1] {
     case "prepare": Prepare(A_Args[2])
     case "demo":    MakeDemo()
@@ -52,6 +58,38 @@ MakeDemo() {
         name := words[Mod(A_Index, words.Length) + 1] " " (2000 + A_Index) exts[Mod(A_Index * 7, exts.Length) + 1]
         FileAppend("x", Demo "\" folders[Mod(A_Index * 3, folders.Length) + 1] "\" name)
     }
+    if Heavy
+        MakeApps()
+}
+
+; Heavy: HeavyApps Start menu shortcuts with made-up program names (all start Notepad; the search only reads their names)
+MakeApps() {
+    folder := A_Programs "\Bench Apps"
+    try DirDelete(folder, true)
+    DirCreate(folder)
+    vendors := ["Contoso", "Fabrikam", "Northwind", "Litware", "Adatum", "Tailspin", "Wingtip", "Proseware", "Lucerne", "Woodgrove"]
+    products := ["Studio", "Editor", "Viewer", "Manager", "Player", "Converter", "Sync", "Backup", "Designer", "Monitor",
+                 "Notes", "Mail", "Reader", "Capture", "Tools", "Launcher", "Explorer", "Translator", "Planner", "Terminal"]
+    Loop HeavyApps {
+        i := A_Index - 1
+        name := vendors[Mod(i, vendors.Length) + 1] " " products[Mod(i // vendors.Length, products.Length) + 1] " " (i // (vendors.Length * products.Length) + 1)
+        FileCreateShortcut(A_WinDir "\System32\notepad.exe", folder "\" name ".lnk")
+    }
+}
+
+; Heavy: HeavyClips clipboard entries, the same for every round and version (own generator, not the round's seed), written before ALTRun starts:
+; short and longer text, some with several lines, all shorter than ClipboardProvider.LargeText (4000), so each is one line of ClipboardHistory.json
+SeedClipboard(appDir) {
+    B.ClipSeed := 7, entries := [], now := A_Now, words := B.ClipWords
+    Loop HeavyClips {
+        text := "", count := 3 + ClipRand(ClipRand(10) < 8 ? 12 : 300)         ; mostly a few words, sometimes a paragraph
+        Loop count
+            text .= words[ClipRand(words.Length) + 1] (ClipRand(12) ? " " : (ClipRand(3) ? ". " : "`n"))
+        entries.Push(Map("Text", RTrim(text) " " A_Index, "Time", DateAdd(now, -A_Index * 7, "Minutes"),
+            "App", ["notepad.exe", "msedge.exe", "WINWORD.EXE", "OUTLOOK.EXE", "Code.exe"][ClipRand(5) + 1]))
+    }
+    try FileDelete(appDir "\Data\ClipboardHistory.json")
+    FileAppend(JSON.Stringify(Map("Entries", entries), 2), appDir "\Data\ClipboardHistory.json", "UTF-8")
 }
 
 Prepare(appDir) {
@@ -81,6 +119,8 @@ Prepare(appDir) {
         "CustomCommands", commands,
         "Snippets", snippets
     )
+    if Heavy                                                                ; up to 1000 entries, kept in this version's Data folder (not shared in %LOCALAPPDATA%)
+        settings["Features"]["Clipboard"] := Map("MaxItems", HeavyClips, "LocalFiles", 0)
     try DirDelete(appDir "\Data", true)
     DirCreate(appDir "\Data")
     FileAppend(JSON.Stringify(settings, 4), appDir "\Data\ALTRun.json", "UTF-8")
@@ -92,6 +132,8 @@ Prepare(appDir) {
 class B {
     static Label := "", Out := "", Pid := 0, Main := 0, Search := 0, Seed := 1, Editor := "", Explorer := 0
     static Words := [], Files := []
+    static ClipSeed := 7, ClipWords := ["budget", "report", "invoice", "meeting", "design", "plan", "summary", "contract", "proposal", "schedule",
+        "server", "error", "customer", "project", "release", "update", "address", "order", "payment", "deadline", "review", "draft", "feedback"]
 }
 
 NowMs() {
@@ -100,6 +142,11 @@ NowMs() {
         DllCall("QueryPerformanceFrequency", "Int64*", &freq)
     DllCall("QueryPerformanceCounter", "Int64*", &now := 0)
     return now * 1000 / freq
+}
+
+ClipRand(n) {                                                               ; 0 .. n-1 for SeedClipboard, apart from the round's Rand
+    B.ClipSeed := Mod(B.ClipSeed * 1103515245 + 12345, 2147483648)
+    return Mod(B.ClipSeed // 65536, n)
 }
 
 Rand(n) {                                                                   ; 0 .. n-1, fixed seed, the same for both versions
@@ -134,6 +181,8 @@ Round_(label, appDir, outFile, seed, searches, others) {
     CollectWords()
     for f in [LogFile, LogFile ".old"]
         try FileDelete(f)
+    if Heavy
+        SeedClipboard(appDir)
     start := NowMs()
     Run('"' Ahk '" "' appDir '\ALTRun.ahk" -Startup', appDir, , &pid)
     B.Pid := pid
@@ -166,7 +215,7 @@ Round_(label, appDir, outFile, seed, searches, others) {
     ops := []
     Loop searches
         ops.Push("search")
-    for op in ["run", "action", "calc", "quickswitch", "prefs", "snippet"]
+    for op in Heavy ? ["run", "action", "calc", "quickswitch", "prefs", "snippet", "clip"] : ["run", "action", "calc", "quickswitch", "prefs", "snippet"]
         Loop others
             ops.Push(op)
     Loop ops.Length - 1 {                                                   ; shuffle (Fisher-Yates)
@@ -192,7 +241,9 @@ Round_(label, appDir, outFile, seed, searches, others) {
 }
 
 ; From ALTRun's log: background tasks over 50 ms ("Perf: slow <task> N ms", in versions that log it) are recorded as "bg <task>",
-; errors as "log error", the icon cache save time and steps over 200 ms after start-up as "note"
+; errors as "log error", the icon cache save time and steps over 200 ms after start-up as "note"; searches over ProviderRegistry.SlowSearchMs
+; (30 ms) as "prov (slow search)" with their total, and each source that took 10 ms or more in them as "prov <source id>" (which sources make
+; typing slow: Everything, script filters, browser history...)
 HarvestLog() {
     try text := FileRead(LogFile, "UTF-8")
     catch
@@ -200,6 +251,12 @@ HarvestLog() {
     Loop Parse, text, "`n", "`r" {
         if RegExMatch(A_LoopField, "\[DBG\] Perf: slow (.+) (\d+) ms$", &m)
             Rec("bg " m[1], m[2])
+        else if RegExMatch(A_LoopField, "\[DBG\] Perf: search \(\d+ chars\) (\d+) ms,(.*)$", &m) {
+            Rec("prov (slow search)", m[1])
+            pos := 1
+            while (pos := RegExMatch(m[2], "(\S+)=(\d+)", &p, pos)) > 0
+                Rec("prov " p[1], p[2]), pos += p.Len
+        }
         else if RegExMatch(A_LoopField, "\[ERR\] (.*)$", &m)
             Rec("log error", SubStr(StrReplace(m[1], "|", "/"), 1, 120))
         else if RegExMatch(A_LoopField, "\[DBG\] Perf: (icon cache saved .*)$", &m)
@@ -375,6 +432,18 @@ Op_search() {
     } else {
         TypeAndWait(q, "search: last key to results ms")
     }
+    Hide()
+}
+
+; Heavy: "clip" lists the clipboard history (1000 entries), then " <letters>" filters it
+Op_clip() {
+    word := B.ClipWords[Rand(B.ClipWords.Length) + 1]
+    filter := SubStr(word, 1, 2 + Rand(3))
+    Show()
+    TypeAndWait("clip", "clipboard: list ms")
+    if ((count := Probe(6)) < 20)                                           ; the seeded history wasn't read: the timings would be of an empty list
+        Rec("clip fail", "only " count " results for clip")
+    TypeAndWait(" " filter, "clipboard: filter, last key to results ms", 5 + StrLen(filter))
     Hide()
 }
 

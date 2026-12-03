@@ -269,6 +269,7 @@ GitHub → Actions → **Bench** → Run workflow: 在 GitHub 的 Windows 虚拟
   打开并保存偏好设置、片段展开
 - 每轮结束时 ALTRun 的 CPU 时间、内存、GDI / USER 对象和句柄数
 - ALTRun 日志里一次超过 50 ms 的后台任务 (`Perf: slow`, 有这种记录的版本) 和错误
+- ALTRun 日志里的慢搜索: 每次超过 30 ms 的搜索的总时间, 以及其中花了 10 ms 以上的每个来源 (功能) (`Perf: search`), 用来看是哪些来源让打字变慢
 
 默认每轮 500 次搜索 + 每种操作 100 次, 分给 4 台 runner 同时跑 (约 17 分钟; 台数用 `runners` 设置)。
 每台都轮流跑两个版本 (A B B A, 双数的 runner 是 B A A B, 两个版本排在第一轮的次数一样), 做自己那一份操作, 所以两个版本总是在同一台机器上比较; 每轮开始操作前先测一分钟空闲时的 CPU。
@@ -276,6 +277,11 @@ GitHub → Actions → **Bench** → Run workflow: 在 GitHub 的 Windows 虚拟
 各台应该一致, 只在一台上出现的差别不可信。原始数据是 artifact。
 测试副本里多 #Include 一个 `Tests\Bench\BenchProbe.ahk`, 驱动程序 (`BenchDriver.ahk`) 通过它知道 "当前输入的结果画好了没有";
 发布的程序里没有它。改了测试脚本推到 main 以外的分支时会自动用很少的次数跑一遍。
+
+**heavy** 用大量数据跑, 像用了几年的电脑: 开始菜单多 500 个程序 (快捷方式放在 "Bench Apps" 文件夹), 剪贴板历史 1000 条 (最长约 2300 个字符,
+三分之一是多行; 每轮开始时都一样), 每轮还会列出剪贴板历史 (`clip`) 并筛选 (`clip <几个字母>`)。自动跑的冒烟测试也用 heavy, 所以改了脚本这部分代码就会跑到。
+每周一 UTC 03:17 在 main 上自动跑一次 (最新正式版对 main, heavy, 500 / 100, 4 台 runner): 作为长期的基线, 变慢了不用手动比较也能看出来。
+每次的摘要和 artifact 都在 Actions → Bench 里。
 
 ### 文件索引性能测试
 GitHub → Actions → **File index benchmark** 在 Windows 上运行 `Tests\RunTests.ahk FileIndexBench` (`Tests\Bench\FileIndexBench.ahk`): 创建 64000 个空文件 (400 个文件夹, 十分之一是中文名), 测量和 ALTRun 一样在后台完整扫描一遍、写入和读取缓存、给中文名准备全拼、匹配少和匹配多的搜索 (也有拼音) 各要多久, 数字在运行摘要里。改到文件索引、文件搜索或 `FuzzyMatcher` 的 PR 也会自动运行, 和 `main` 上最近一次的数字比较。
