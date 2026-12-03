@@ -82,7 +82,7 @@ class ProblemReport {
         g.MarginX := 14, g.MarginY := 12
         g.AddText("xm w" w, I18n.T("Report.Note"))
         g.SetFont("s9", "Consolas")
-        box := g.AddEdit("xm y+8 w" w " r18 -Wrap +HScroll", StrReplace(ProblemReport.Text(), "`n", "`r`n"))
+        box := g.AddEdit("xm y+8 w" w " r18", StrReplace(ProblemReport.Text(), "`n", "`r`n"))
         g.SetFont("s9", ThemeManager.FontName())
         copy := g.AddButton("xm y+12 w120", I18n.T("Report.Copy"))
         github := g.AddButton("x+10 yp w200 Default", I18n.T("Report.OpenIssue"))
