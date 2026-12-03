@@ -859,7 +859,9 @@ class AppSettings {
                     "AppendWindows", ["ahk_class TCmtEditForm", "ahk_exe Notepad4.exe"]
                 ),
                 "TypeToSearch", Map(
-                    "Enabled", 0                                            ; typing in File Explorer's file list searches that folder, as in Listary; off: Explorer's own type-to-select is lost
+                    "Enabled", 0,                                           ; typing in File Explorer's file list searches that folder, as in Listary; off: Explorer's own type-to-select is lost
+                    "StandardLists", 0,                                     ; typing in a standard list (SysListView32) searches its rows; off: the list's own type-to-select is lost
+                    "StandardListsExclude", []                              ; windows whose lists keep their own typing (ahk_exe xxx.exe / ahk_class xxx / part of the title)
                 )
             ),
             "Hotkeys", [                                                    ; examples: global, only in one program, only in ALTRun

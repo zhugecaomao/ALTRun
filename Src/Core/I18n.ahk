@@ -308,7 +308,7 @@ class I18n {
         s["Help.Browse.Key"]           := "C:\  /  ~\  /  \\server\share\"
         s["Help.Browse.Text"]          := "browse a folder: Tab opens the selected folder, Backspace goes up"
         s["Help.TypeToSearch.Key"]     := "Preferences → Type to Search"
-        s["Help.TypeToSearch.Text"]    := "type in File Explorer's file list to search that folder"
+        s["Help.TypeToSearch.Text"]    := "type in File Explorer's file list or a standard list to search it"
         s["Help.Mark.Key"]             := "Insert"
         s["Help.Mark.Text"]            := "mark files and folders, → acts on all marked"
         s["Help.Query.Key"]            := "ping 10.0.0.1  /  maps Changi"
@@ -1359,8 +1359,12 @@ class I18n {
         s["Prefs.TypeToSearch"] := "Type to Search"
         s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
         s["Prefs.Toggle.TypeToSearch.Desc"] := "Type a letter or digit in a File Explorer file list: the search window opens on that folder with it typed and finds what is in its subfolders too, Chinese names by pinyin as well. Enter selects the result in that window, Shift+Enter opens it."
+        s["Prefs.Toggle.TypeToSearchLists"] := "Turn on Type to Search in standard lists"
+        s["Prefs.Toggle.TypeToSearchLists.Desc"] := "Type a letter or digit in a standard list (Environment Variables, Services, User Profiles, older programs): the search window opens with that list's rows, filtered by what you type. Enter selects the row in that list."
+        s["Prefs.TypeToSearchListsExclude"] := "Don't search in"
+        s["Prefs.TypeToSearchListsExclude.Help"] := "Lists in these windows keep their own typing, one per line: ahk_exe program.exe, ahk_class ClassName or part of the title, for example ahk_exe mmc.exe (Services, Event Viewer).`n`nNever in File Explorer's file list (the setting above), the desktop, Open / Save dialogs or ALTRun's own windows."
         s["Prefs.Section.TypeToSearchNotes"] := "Good to know"
-        s["Prefs.TypeToSearchNotes"] := 'While this is on, Explorer`'s own typing to jump to a name doesn`'t work. Nothing is taken while renaming, in the address bar or search box, with a menu open, or with Ctrl, Alt or Win held; in "This PC" a drive letter opens that drive, libraries keep Explorer`'s own typing. Explorer windows running as administrator are left alone unless ALTRun runs as administrator too. With a Chinese input method, switch it to English mode. <a href="{1}">How it works</a>'
+        s["Prefs.TypeToSearchNotes"] := 'While on, the list`'s own typing to jump to a name doesn`'t work there. Nothing is taken while renaming, in the address bar or search box, with a menu open, or with Ctrl, Alt or Win held; in "This PC" a drive letter opens that drive, libraries keep Explorer`'s own typing. Windows running as administrator are left alone unless ALTRun runs as administrator too. With a Chinese input method, switch it to English mode. <a href="{1}">How it works</a>'
         s["Prefs.AutoDate"]             := "Date stamp"
         s["Prefs.Toggle.AutoDate"]      := "Turn on the date stamp"
         s["Prefs.AutoDate.Desc"]        := "Press the hotkey (Ctrl+D by default) to add ' - date' to a file name (an existing date becomes today's) or to the end of the text."
