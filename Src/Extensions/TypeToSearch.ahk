@@ -1,7 +1,7 @@
 ;===============================================================================
 ; TypeToSearch.ahk - Type to Search: typing in File Explorer's file list searches the current folder (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; As in Listary: with Extensions.TypeToSearch.Enabled on (off by default; its own page in Preferences), a letter or digit typed in the file list of a File
+; As in Listary: with Extensions.TypeToSearch.Enabled on (off by default; its own page in Preferences), a letter or digit (the numpad's too) typed in the file list of a File
 ; Explorer window doesn't go to Explorer (whose own typing jumps to a file by its name) but opens the search window on that folder
 ; with the letter already typed (SearchWindow.SearchFolder): the folder's own items, then the matches in its subfolders, and Enter
 ; shows the result in that window ("Search Current Folder", the system command SearchHere, without its step of opening ALTRun first).
@@ -31,17 +31,28 @@ class TypeToSearch {
         TypeToSearch._on := true
         HotIf((*) => TypeToSearch.InFileList())
         try {
-            for key in StrSplit(TypeToSearch.Keys) {
-                ; $: the keyboard hook, so the key sent back to Explorer (SendText, a folder without a path) doesn't come here again;
-                ; T4: the same key again while the first is handled ("aa") isn't lost
-                Hotkey("$" key, TypeToSearch._OnKey.Bind(TypeToSearch, key), "T4")
-                if IsAlpha(key)
-                    Hotkey("$+" key, TypeToSearch._OnKey.Bind(TypeToSearch, StrUpper(key)), "T4")
-            }
+            ; $: the keyboard hook, so the key sent back to Explorer (SendText, a folder without a path) doesn't come here again;
+            ; T4: the same key again while the first is handled ("aa") isn't lost
+            for name, char in TypeToSearch.KeyMap()
+                Hotkey("$" name, TypeToSearch._OnKey.Bind(TypeToSearch, char), "T4")
         } catch as e {
             Logger.Error("TypeToSearch: cannot register the keys - " e.Message)
         }
         HotIf()
+    }
+
+    ; Hotkey name -> the character it types: the letters (Shift: upper case) and the digits, the numpad's too (a key of its own, Numpad0-9;
+    ; with NumLock off the numpad sends NumpadEnd, NumpadDown etc., not taken, so it still moves in the list)
+    static KeyMap() {
+        keys := Map()
+        for key in StrSplit(TypeToSearch.Keys) {
+            keys[key] := key
+            if IsAlpha(key)
+                keys["+" key] := StrUpper(key)
+            else
+                keys["Numpad" key] := key
+        }
+        return keys
     }
 
     static InFileList() {

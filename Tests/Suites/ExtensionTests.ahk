@@ -283,6 +283,14 @@ class ExtensionTests {
         eq("not a file list: no window", TypeToSearch.IsFileList(0), false)
         eq("not a file list: another window", TypeToSearch.IsFileList(A_ScriptHwnd), false)
         eq("keys: letters and digits", StrLen(TypeToSearch.Keys), 36)
+        keys := TypeToSearch.KeyMap()
+        eq("key map: letters, Shift+letters, digits, numpad digits", keys.Count, 26 * 2 + 10 * 2)
+        eq("key map: a", keys["a"], "a")
+        eq("key map: Shift+a", keys["+a"], "A")
+        eq("key map: 2", keys["2"], "2")
+        eq("key map: numpad 2", keys.Has("Numpad2") ? keys["Numpad2"] : "", "2")
+        eq("key map: numpad 0", keys.Has("Numpad0") ? keys["Numpad0"] : "", "0")
+        eq("key map: no Shift+digit", keys.Has("+2"), false)
     }
 
     static AutoDate() {
