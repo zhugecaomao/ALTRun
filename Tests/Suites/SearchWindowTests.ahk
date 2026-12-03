@@ -808,6 +808,11 @@ class SearchWindowTests {
             folder := ""
             SearchWindow.SearchHere(A_ScriptHwnd, lv.Hwnd)
             eq("SearchHere: a list of another window doesn't count", shown "|" folder, "|" A_ScriptHwnd)
+            ; File Explorer's file list may be a standard list too: its folder is searched when known
+            eq("folder list: Explorer's file list", SearchWindow.IsFolderList("SHELLDLL_DefView", "C:\Windows"), true)
+            eq("folder list: no folder known (desktop, dialog)", SearchWindow.IsFolderList("SHELLDLL_DefView", ""), false)
+            eq("folder list: This PC, a library", SearchWindow.IsFolderList("SHELLDLL_DefView", "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"), false)
+            eq("folder list: another list", SearchWindow.IsFolderList("#32770", "C:\Windows"), false)
             eq("focused control: none without a window", Win.FocusedControl(0), 0)
         } finally {
             SearchWindow.DefineProp("Show", savedShow), SearchWindow.DefineProp("SearchFolderOf", savedFolder)

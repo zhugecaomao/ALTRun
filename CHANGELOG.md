@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.12]
+
+测试版。
+
+Test build.
+
+### 修复
+- 搜索当前文件夹 (`SearchHere`): 资源管理器的文件列表是标准列表 (`SysListView32`, 不常见) 时, 热键搜索的是列表里显示的行, 而不是这个文件夹 (2026.12.02.9 起); 现在知道文件夹时照旧搜索文件夹。桌面、老式打开 / 保存对话框等读不到文件夹的列表仍然搜索列表
+
 ## [2026.12.02.11]
 
 测试版。
@@ -69,9 +78,6 @@ Test build.
 ### 新增
 - 打字即搜 (像 Listary; 偏好设置里新的 "打字即搜" 页, 默认关闭): 在资源管理器窗口的文件列表里输入字母或数字, 打开搜索窗口, 搜索框里是这个文件夹和输入的字, `Enter` 在原来的窗口里选中结果; 重命名时、地址栏 / 搜索框里、菜单打开时、按着 `Ctrl` / `Alt` / `Win` 时不拦截, "此电脑"、库等没有路径的文件夹交给资源管理器; 开启后资源管理器自带的输入名称跳转不再可用
 - 浏览文件夹和搜索当前文件夹时, 中文名称也能用拼音首字母或全拼匹配 (`zb` 能找到 `周报.docx`)
-
-### 新增
-- 
 
 ## [2026.12.02.4]
 
@@ -1981,7 +1987,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...HEAD
+[2026.12.02.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...2026.12.02.12
 [2026.12.02.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...2026.12.02.11
 [2026.12.02.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...2026.12.02.10
 [2026.12.02.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...2026.12.02.9
