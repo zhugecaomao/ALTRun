@@ -63,7 +63,8 @@ class SearchStatusBar {
     ; empty box instead), what Enter does with the selected result ("" = nothing to show) and whether "Actions →" is shown
     static Texts() {
         actions := SearchWindow.Session.Mode = "actions"
-        left := actions ? I18n.T("Status.Back") : SearchWindow.Session.FileMode ? I18n.T("Status.FileMode") : ""
+        left := actions ? I18n.T("Status.Back") : SearchWindow.Session.FileMode ? I18n.T("Status.FileMode")
+            : IsObject(SearchWindow.Session.List) ? I18n.T("Status.ListMode", SearchWindow.Session.List.Program) : ""
         item := SearchWindow.SelectedItem()
         enter := !IsObject(item) ? "" : actions ? I18n.T("Status.Run") : SearchStatusBar.EnterTitle(item)
         return {Left: left, Enter: enter, Actions: (!actions && IsObject(item) && item.Valid) ? 1 : 0}

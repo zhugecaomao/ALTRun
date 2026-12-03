@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.9]
+
+测试版。
+
+Test build.
+
+### 新增
+- 搜索当前列表: 焦点在标准列表里时 (环境变量、服务、注册表编辑器的右边、事件查看器等), "搜索当前文件夹" (`SearchHere`) 的热键改为搜索这个列表, 和 Listary 一样: 搜索窗口里只有这个列表的行, 按名称 (中文可用拼音) 和其他列过滤, `Enter` 回到原来的窗口并选中这一行。最多读 5000 行; 资源管理器的文件列表、WPF、WinUI 等非标准列表照旧搜索文件夹; 以管理员身份运行的程序会提示读不到
+
 ## [2026.12.02.8]
 
 测试版。
@@ -1954,7 +1963,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...HEAD
+[2026.12.02.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...2026.12.02.9
 [2026.12.02.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...2026.12.02.8
 [2026.12.02.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...2026.12.02.7
 [2026.12.02.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...2026.12.02.6

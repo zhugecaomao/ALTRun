@@ -27,11 +27,12 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.8"
+    static Version := "2026.12.02.9"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
     static PreviousWindow := 0
+    static PreviousFocus := 0                                               ; the control that had the keyboard focus in it (Search Current Folder: a list there)
     static _settingsTime := ""
     static _watchTimer := ""
     static _handOffNote := ""
@@ -252,7 +253,7 @@ class App {
     static RememberActiveWindow() {
         activeHwnd := WinExist("A")
         if (activeHwnd && !(IsObject(SearchWindow.Gui) && activeHwnd = SearchWindow.Gui.Hwnd))
-            App.PreviousWindow := activeHwnd
+            App.PreviousWindow := activeHwnd, App.PreviousFocus := Win.FocusedControl(activeHwnd)
     }
 
     static FocusPreviousWindow() {

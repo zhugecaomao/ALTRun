@@ -132,6 +132,22 @@ When it was started from **File Explorer**, `Enter` shows the result in that win
 | Type to Search on, type `q` then `design` in "This PC" | ALTRun opens with `Q:\design`: matches on drive Q |
 | Run it with "This PC" or a library shown | "No ... folder found": it needs a folder with a path |
 
+### Searching a list
+
+The same command searches a **list** when the keyboard focus is in one: Environment Variables, Services (`services.msc`), the right side of Registry Editor, Event Viewer and most lists of older programs, as Listary does. Click a row of the list (or Tab to it), then press the hotkey you gave `SearchHere` (see above). ALTRun opens with the list's rows only (the empty box shows the first 1000); the status bar says "Searching the list of ...".
+
+- Typing filters the rows by their name (the first column), by initials (`od` → `OneDrive`) and, for Chinese names, by pinyin initials or full pinyin; rows that match only in the other columns (shown under the name) come after those.
+- `Enter` brings the window back with that row selected (alone, focused, scrolled into view), the same as clicking it; `→` has Copy and Paste for the row's name. If the list changed meanwhile (a row added, sorted again), the row is found again by its name; if it isn't there any more, a notice says so.
+- Up to 5000 rows are read (a notice says when there are more), up to 4 columns of each. The list itself isn't changed or filtered, and nothing typed in it is taken: only the command opens this.
+- Only the standard list (its class is `SysListView32`). Lists drawn by other means aren't read: File Explorer's file list (there it searches the folder, as above), the Windows 11 Task Manager, and lists of WPF, WinUI or browser-based programs. The command then does what it does without a list. A program running as administrator can't be read unless ALTRun runs as administrator too; a notice says so.
+
+| Example | Result |
+|---|---|
+| Environment Variables open, click the user variables list, press the hotkey, type `java` | `JAVA_HOME` with its value under it; `Enter` selects it in the list, ready for Edit... |
+| In Services, click the list, press the hotkey, type `spool` | `Print Spooler` (its description matches), `Enter` selects it |
+| A list with Chinese names, type `hjbl` | `环境变量`... |
+| The focus in the address bar or a text box, not the list | Search Current Folder as before (or "No ... folder found") |
+
 ## Where results come from
 ALTRun picks automatically:
 
