@@ -817,15 +817,19 @@ class SearchWindow {
         if (item.WaitKeysUp || (modifier = "admin" && ActionCatalog.CanRunElevated(item)))   ; as administrator: the UAC prompt takes the screen, not a window of the program
             App.WaitForEnterUp(450)                                         ; before hiding: Enter's key-up comes here, not to the window that comes back to the front
                                                                             ; (under the usual 500 ms before a held key repeats)
+        origin := SearchWindow.Session.Origin
         SearchWindow.Hide("run")
-        if (modifier = "")
-            SearchWindow._SafeRun(() => SearchWindow._RunEnter(item))
+        if (modifier = "" || modifier = "shift")
+            SearchWindow._SafeRun(() => SearchWindow._RunEnter(item, modifier = "" ? origin : 0))
         else
             SearchWindow._SafeRun(() => ActionCatalog.RunModifier(item, modifier))
     }
 
-    ; Enter: a file whose content type has an open command runs that command (SelectionActions.OpenActionFor), anything else its default action
-    static _RunEnter(item) {
+    ; Enter: after "Search Current Folder" a file / folder is shown in the window it started from (origin; Shift+Enter opens it);
+    ; a file whose content type has an open command runs that command (SelectionActions.OpenActionFor), anything else its default action
+    static _RunEnter(item, origin := 0) {
+        if (origin && ActionCatalog.ShowInWindow(item, origin))
+            return
         if IsObject(typeOpen := SelectionActions.OpenActionFor(item))
             return typeOpen.OnRun.Call(typeOpen)
         ActionCatalog.RunDefault(item)
@@ -882,6 +886,18 @@ class SearchWindow {
         query := SearchWindow.Session.CloseActions()
         SearchWindow._UpdateCueBanner()
         SearchWindow._SetInput(query)
+    }
+
+    ; "Search Current Folder" (system command, or a hotkey for it): the window browses the folder open in the file manager window
+    ; hwnd (the one in front before), as typing its path would: its files and folders, and the matches in its subfolders once two
+    ; letters are typed (FileSearchProvider.BrowseResults). Enter then shows the result in that window (ShowInWindow)
+    static SearchFolderOf(hwnd) {
+        folder := FileManagers.FolderOfWindow(hwnd)
+        if !TextTools.Match(folder, "^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)")   ; "This PC", a library...: no folder with a path
+            return MsgBox(I18n.T("Sys.NoFolder"), App.Name, 48)
+        SearchWindow.Show(RTrim(folder, "\") "\")
+        SearchWindow.Session.Origin := hwnd
+        SearchStatusBar.Update()
     }
 
     ;---------------------------------------------------------------------------

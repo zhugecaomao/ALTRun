@@ -28,6 +28,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | - |
 | Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window | - |
 | "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | - |
+| "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
 | Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | - |
 
 The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander or Arke window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.

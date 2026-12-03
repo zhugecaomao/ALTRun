@@ -27,6 +27,8 @@
 ;   ExplorerTabs.Supported()                          Windows 11 22H2 or later
 ;   ExplorerTabs.Open(folder [, file, preferred])     true = shown in a new tab of an open window (file selected in it);
 ;                                                     preferred: an Explorer window to use first (e.g. the one in front before)
+;   ExplorerTabs.ShowIn(hwnd, folder [, file])        the tab shown in that window goes to the folder (unless it is there) and
+;                                                     selects the file ("Search Current Folder"); no tabs needed (Windows 10 too)
 ;   ExplorerTabs.Reachable(folder)                    false when a network folder doesn't answer within NetworkTimeout
 ;   ExplorerTabs.CurrentItem(hwnd)                    the Shell.Application.Windows item of the tab shown in an Explorer window
 ;                                                     (see CurrentTab), "" when the window has none
@@ -85,6 +87,35 @@ class ExplorerTabs {
             ExplorerTabs._running -= 1
             if (ExplorerTabs._running = 0)
                 ExplorerTabs._claimed.Clear()
+        }
+    }
+
+    ; The tab shown in the window goes to folder (Navigate2, which keeps it in that tab) and selects file in it: the result of
+    ; "Search Current Folder" shown where the search started. Already at that folder: only selects. true = the tab shows the folder (whether
+    ; the file got selected: SelectInfo); false (LastError) when the window is gone, a key is held, the folder can't be reached or the tab didn't get there
+    static ShowIn(hwnd, folder, file := "") {
+        ExplorerTabs.LastError := "", ExplorerTabs.LastErrorExpected := false, ExplorerTabs.SelectInfo := ""
+        if !ExplorerTabs._Usable(hwnd)
+            return ExplorerTabs._Fail("the Explorer window is gone", true)
+        if !(tab := ExplorerTabs.CurrentTab(hwnd))
+            return ExplorerTabs._Fail("the window has no tab view")
+        if !ExplorerTabs._WaitKeysUp()
+            return ExplorerTabs._Fail("a modifier key is still held", true)
+        try {
+            if !ExplorerTabs.SameFolder(ExplorerTabs._Path(hwnd, tab), folder) {
+                if !ExplorerTabs.Reachable(folder)
+                    return ExplorerTabs._Fail("the network folder can't be reached or didn't answer in " ExplorerTabs.NetworkTimeout " ms", true)
+                if !IsObject(bytes := ExplorerTabs.PidlBytes(folder))
+                    return ExplorerTabs._Fail("the folder can't be reached", true)
+                if !(ExplorerTabs._Navigate(hwnd, tab, bytes) && ExplorerTabs._WaitPath(hwnd, tab, folder))
+                    return ExplorerTabs._Fail("the tab didn't go to the folder")
+            }
+            ExplorerTabs._Show(hwnd)
+            if (file != "")                                                 ; not selected: still true (the folder is shown), SelectInfo says why
+                ExplorerTabs._Select(hwnd, tab, file)
+            return true
+        } catch as err {
+            return ExplorerTabs._Fail(err.Message)
         }
     }
 

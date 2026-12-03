@@ -75,6 +75,8 @@ class SearchStatusBar {
             return (item.AutoComplete != "") ? I18n.T("Status.Complete") : ""
         if (item.RunTitle != "")
             return item.RunTitle
+        if (SearchWindow.Session.Origin && (item.Kind = "file" || item.Kind = "folder") && WinExist("ahk_class CabinetWClass ahk_id " SearchWindow.Session.Origin))
+            return I18n.T("Status.ShowThere")                               ; "Search Current Folder" from Explorer: Enter shows it there
         switch item.Kind {
             case "file", "folder", "url": return I18n.T("Status.Open")
             case "text": return IsObject(item.OnRun) ? I18n.T("Status.Paste") : I18n.T("Status.Copy")

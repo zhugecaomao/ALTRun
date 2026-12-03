@@ -9,9 +9,10 @@ class SearchWindowTests {
     ; File actions: copy / cut the file, Open with, move to the Recycle Bin
     ; When the file type has an "Edit" verb the actions panel has "Edit" (with the editor's name on the right) and Ctrl+E works; unregistered types don't
     ; Enter with modifiers: Ctrl+Shift+Enter runs as administrator, Ctrl+Enter / Alt+Enter their own actions, Shift+Enter as Enter
+    ; (except after "Search Current Folder": Enter shows the result in that window, Shift+Enter opens it)
     static EnterModifiers() {
         eq := (n, a, e) => TestRunner.Equal("EnterModifiers." n, a, e)
-        for combo, expected in Map("000", "", "100", "ctrl", "010", "", "001", "alt", "110", "admin", "111", "admin", "101", "ctrl", "011", "alt")
+        for combo, expected in Map("000", "", "100", "ctrl", "010", "shift", "001", "alt", "110", "admin", "111", "admin", "101", "ctrl", "011", "alt")
             eq((SubStr(combo, 1, 1) ? "Ctrl+" : "") (SubStr(combo, 2, 1) ? "Shift+" : "") (SubStr(combo, 3, 1) ? "Alt+" : "") "Enter"
                 , SearchKeys.EnterModifier(SubStr(combo, 1, 1) = "1", SubStr(combo, 2, 1) = "1", SubStr(combo, 3, 1) = "1"), expected)
     }
@@ -670,6 +671,47 @@ class SearchWindowTests {
         eq("many: copy, recycle", InStr(actions, I18n.T("Action.CopyFiles", 2)) && InStr(actions, I18n.T("Action.RecycleAll", 2)) ? 1 : 0, 1)
         FileSetAttrib("-H", root "\secret.txt")
         DirDelete(root, true)
+
+        ; Matches in the subfolders (Listary's search in the current folder): below the folder's own entries, from two letters typed,
+        ; the best name match first, nothing from hidden folders; the tree is read once (no Everything here)
+        deep := A_Temp "\ALTRun-deep-test"
+        try DirDelete(deep, true)
+        DirCreate(deep "\Archive\2025"), DirCreate(deep "\Archive\Secret"), DirCreate(deep "\Budget")
+        deep := TestRunner.LongPath(deep)
+        FileAppend("x", deep "\plan.txt"), FileAppend("x", deep "\Archive\2025\old plan.docx"), FileAppend("x", deep "\Budget\plans 2026.xlsx")
+        FileAppend("x", deep "\Archive\Secret\plan b.txt")
+        FileSetAttrib("+H", deep "\Archive\Secret")
+        options := AppSettings.Feature("FileSearch"), savedEverything := options["UseEverything"]
+        options["UseEverything"] := 0
+        try {
+            eq("deep: own entries first, then the subfolders, best first, not hidden ones", titles(deep "\plan"), "plan.txt|plans 2026.xlsx|old plan.docx")
+            items := FileSearchProvider.Search(SearchQuery(deep "\plan"))
+            eq("deep: subtitle is its folder, a file", items[2].Subtitle "|" items[2].Kind "|" items[2].Arg, deep "\Budget|file|" deep "\Budget\plans 2026.xlsx")
+            eq("deep: below the folder's own", items[1].Score > 150 && items[2].Score < 150, true)
+            eq("deep: not for one letter", titles(deep "\p"), "plan.txt")
+            items := FileSearchProvider.Search(SearchQuery(deep "\20"))
+            eq("deep: a folder, Tab goes into it", items.Length ? items[1].Title "|" items[1].AutoComplete : "", "2025|" deep "\Archive\2025\")
+            eq("deep: several words", titles(deep "\old pl"), "old plan.docx")
+            eq("deep: all below it", FileSearchProvider.DeepList(deep "\").Length, 3)   ; 2025, old plan.docx, plans 2026.xlsx (Secret is hidden)
+            saved := [FileSearchProvider.DeepMaxEntries, FileSearchProvider.DeepCacheMs]
+            FileSearchProvider.DeepMaxEntries := 2, FileSearchProvider.DeepCacheMs := 0   ; read again, stopping at 2
+            eq("deep: at most DeepMaxEntries read", FileSearchProvider.DeepList(deep "\").Length, 2)
+        } finally {
+            options["UseEverything"] := savedEverything
+            if IsSet(saved)
+                FileSearchProvider.DeepMaxEntries := saved[1], FileSearchProvider.DeepCacheMs := saved[2]
+        }
+        FileSetAttrib("-H", deep "\Archive\Secret")
+        DirDelete(deep, true)
+
+        ; Enter after "Search Current Folder" shows the result in that Explorer window; not for another window or kind of result
+        eq("show in window: no window", ActionCatalog.ShowInWindow(ResultItem("a", "", {Kind: "file", Arg: "C:\a.txt"}), 0), false)
+        eq("show in window: not Explorer", ActionCatalog.ShowInWindow(ResultItem("a", "", {Kind: "file", Arg: "C:\a.txt"}), A_ScriptHwnd), false)
+        eq("show in window: not a file", ActionCatalog.ShowInWindow(ResultItem("a", "", {Kind: "url", Arg: "https://x"}), A_ScriptHwnd), false)
+        SearchWindow.Session.Origin := A_ScriptHwnd
+        eq("status: Enter opens when it didn't start in Explorer", SearchStatusBar.EnterTitle(ResultItem("a", "", {Kind: "file", Arg: "C:\a.txt"})), I18n.T("Status.Open"))
+        SearchWindow.Session.StartShowing(false)
+        eq("a new showing forgets the window", SearchWindow.Session.Origin, 0)
     }
 
     static WindowPosition() {

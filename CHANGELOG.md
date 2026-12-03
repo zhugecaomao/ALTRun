@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.4]
+
+测试版。
+
+Test build.
+
+### 新增
+- 搜索当前文件夹 (像 Listary): 浏览文件夹 (搜索框里输入路径) 时输入两个字以上, 文件夹自己的内容后面接着列出所有子文件夹里匹配的 (有 Everything 时用它; 没有时读取子文件夹, 最多 0.3 秒 / 20000 项, 网络文件夹不读); 新的系统命令 "搜索当前文件夹" (`SearchHere`, 默认没有热键) 用资源管理器 / Total Commander / Directory Opus / Arke 当前的文件夹打开搜索窗口; 从资源管理器开始时 `Enter` 在原来的窗口里显示结果 (文件夹在那个标签页打开, 文件被选中), `Shift+Enter` 打开
+
 ## [2026.12.02.3]
 
 测试版。
@@ -1904,7 +1913,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...HEAD
+[2026.12.02.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...2026.12.02.4
 [2026.12.02.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...2026.12.02.3
 [2026.12.02.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...2026.12.02.2
 [2026.12.02.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...2026.12.02.1

@@ -111,8 +111,9 @@ class SearchKeys {
     }
 
     ; How Enter runs the result with these modifiers held (see ActionCatalog.RunModifier): Ctrl+Shift+Enter as administrator (as in
-    ; Start and Explorer), Ctrl+Enter / Alt+Enter their own actions, Shift+Enter alone the same as Enter
-    static EnterModifier(ctrl, shift, alt) => (ctrl && shift) ? "admin" : ctrl ? "ctrl" : alt ? "alt" : ""
+    ; Start and Explorer), Ctrl+Enter / Alt+Enter their own actions, Shift+Enter alone the same as Enter except after "Search Current Folder" (opens
+    ; the result instead of showing it in the file manager, see SearchWindow._RunEnter)
+    static EnterModifier(ctrl, shift, alt) => (ctrl && shift) ? "admin" : ctrl ? "ctrl" : alt ? "alt" : shift ? "shift" : ""
 
     ; 0 = the key is handled and not passed to the input box; empty = handled the normal way
     static OnKeyDown(wParam, lParam, msg, hwnd) {
