@@ -3,8 +3,8 @@
 ;-------------------------------------------------------------------------------
 ; Keyboard.SwitchToEnglishInput: 1 = the English (US) keyboard, 2 = the English mode of the current input method;
 ; General.RestoreInput switches back when the window hides.
-; Hidden by a click elsewhere (the focus lost), the window in front is asked to switch back: once there is one (see AskEveryMs), and
-; Microsoft Pinyin's Chinese mode is set again there (see ModeEveryMs).
+; Hidden by a click elsewhere (the focus lost), the window in front is asked to switch back: once there is one (see AskEveryMs).
+; However the window hid, a switch back to Simplified Chinese then sets the window in front to Microsoft Pinyin's default mode (see ModeEveryMs).
 ; Each switch and switch back is logged (input language: ...): with all programs sharing one input language (the Windows default),
 ; a switch back that doesn't happen leaves every program in English, so the log shows which step decided what.
 ;
@@ -24,12 +24,14 @@ class SearchInputLanguage {
     static _pending := 0, _pendingSince := 0, _askTimer := ""
     static Foreground := () => DllCall("GetForegroundWindow", "Ptr")      ; replaced in tests
     static Ask := (hwnd, layout) => PostMessage(0x50, 0, layout, , "ahk_id " hwnd)   ; WM_INPUTLANGCHANGEREQUEST; replaced in tests
-    ; A window switched back that way gets Microsoft Pinyin in English mode (Windows CI 12-03: 4 of 4 rounds; switching back here while
-    ; still in front keeps the mode). So the IME's state of the window it was shown from is read when showing, and when it was in Chinese
-    ; mode (open), set again on the window in front once that one has the input method back (checked every ModeEveryMs, at most AskForMs;
-    ; ModeSettleMs after it is seen there). CI: 0 of 5 rounds in English mode then
+    ; A window switched back that way gets Microsoft Pinyin in English mode (Windows CI 12-03: 4 of 4 rounds), while one switched back
+    ; here before hiding keeps its own mode. So that every way of hiding ends the same (the maintainer's choice, 12-03), after any switch
+    ; back to Simplified Chinese the window in front is set to Pinyin's default mode once it has the input method (checked every
+    ; ModeEveryMs, at most AskForMs; ModeSettleMs after it is seen there; CI: 10 of 10 rounds). Left alone when already in that mode
     static ModeEveryMs := 50, ModeSettleMs := 100
-    static _modeBefore := "", _modeWatch := "", _modeTimer := ""
+    static _modeWatch := "", _modeTimer := ""
+    ; Pinyin's "Default mode" setting (0 or missing = Chinese, 1 = English); new windows follow it as soon as it changes (Windows CI 12-03)
+    static ReadDefaultMode := () => RegRead("HKCU\Software\Microsoft\InputMethod\Settings\CHS", "Default Mode", 0)   ; replaced in tests
 
     ; Called by SearchWindow._Show once the search box has focus; the steps are logged like the other steps of showing
     static SwitchOnShow(wasVisible) {
@@ -41,10 +43,8 @@ class SearchInputLanguage {
                 SearchInputLanguage._StopModeWatch()
                 if (pending := SearchInputLanguage.TakePending())             ; shown again before the last switch back was done: that one is still the one before
                     SearchInputLanguage._layoutBefore := pending, kept := true
-                else if !kept {                                             ; switch back to the previous input language on hide
+                else if !kept                                               ; switch back to the previous input language on hide
                     SearchInputLanguage._layoutBefore := App.PreviousWindow ? Win.KeyboardLayout(App.PreviousWindow) : 0
-                    SearchInputLanguage._modeBefore := SearchInputLanguage._ChineseModeOf(App.PreviousWindow, SearchInputLanguage._layoutBefore)
-                }
                 SearchWindow._LogSlowStep("input language: read", step)
                 SearchWindow._Step("input language: switch")
                 step := Logger.Ms()
@@ -53,7 +53,6 @@ class SearchInputLanguage {
                 if Logger.Enabled
                     Logger.Debug("input language: before " SearchInputLanguage._Hkl(SearchInputLanguage._layoutBefore)
                         . (kept ? (pending ? " (not yet switched back after the last showing)" : " (kept from this showing)") : " (read from " SearchInputLanguage._Describe(App.PreviousWindow) ")")
-                        . (IsObject(SearchInputLanguage._modeBefore) ? Format(", Chinese mode (conv 0x{:X})", SearchInputLanguage._modeBefore.Conv) : "")
                         . ", now " SearchInputLanguage._Hkl(Win.KeyboardLayout()) ", per-window input method " (Win.PerWindowInputMethod() ? 1 : 0)
                         . (SearchInputLanguage._restoredAt ? ", " (A_TickCount - SearchInputLanguage._restoredAt) " ms since the last switch back" : ""))
             case 2:                                                         ; keep the input method, switch it to English mode
@@ -96,6 +95,7 @@ class SearchInputLanguage {
         SearchInputLanguage._restoredAt := A_TickCount
         if SearchWindow.IsActive() {                                        ; still in the foreground: switch back ourselves, which applies to all programs
             try DllCall("ActivateKeyboardLayout", "Ptr", layout, "UInt", 0)
+            SearchInputLanguage._WatchMode(layout)
             SearchInputLanguage._Switched(layout, "switched here")
         } else {                                                            ; focus already lost: ask the window in front to switch (once there is one)
             SearchInputLanguage._pending := layout, SearchInputLanguage._pendingSince := A_TickCount
@@ -124,22 +124,19 @@ class SearchInputLanguage {
         }
         SearchInputLanguage._pending := 0
         try (SearchInputLanguage.Ask)(hwnd, layout)
-        if IsObject(mode := SearchInputLanguage._modeBefore)
-            SearchInputLanguage._WatchMode(hwnd, layout, mode)
+        SearchInputLanguage._WatchMode(layout)
         SearchInputLanguage._Switched(layout, "asked " SearchInputLanguage._Describe(hwnd) (waited >= SearchInputLanguage.AskEveryMs ? " (in front after " waited " ms)" : ""))
         return "asked"
     }
 
-    ; {Open, Conv} of the IME of that window when it is in Chinese mode (open), else "": with the English keyboard, an IME in English
-    ; mode, or a reading that failed (0) there is nothing to set again
-    static _ChineseModeOf(hwnd, layout) {
-        if (!hwnd || !layout || layout = 0x04090409)
-            return ""
-        state := Win.ImeState(Win.ImeWindow(hwnd))
-        return state.Open ? state : ""
+    ; The {Open, Conv} to set for Pinyin's default mode (defaultMode: 1 = English, else Chinese), or "" when the IME is in it already
+    static DefaultModeTarget(defaultMode, state) {
+        if (defaultMode = 1)
+            return (state.Open && (state.Conv & 1)) ? Win.ImeEnglish(state.Conv) : ""
+        return (state.Open && (state.Conv & 1)) ? "" : {Open: 1, Conv: state.Conv | 1}
     }
 
-    ; What the check of the window switched back does now: "wait" until it has the layout and ModeSettleMs more, then "set"; "give up"
+    ; What the check of the window in front does now: "wait" until it has the layout and ModeSettleMs more, then "set"; "give up"
     ; after AskForMs. seenAt: when it was first seen with the layout (0 = not yet)
     static ModeStep(hasLayout, seenAt, since, now) {
         if (seenAt && now - seenAt >= SearchInputLanguage.ModeSettleMs)
@@ -149,8 +146,12 @@ class SearchInputLanguage {
         return "wait"
     }
 
-    static _WatchMode(hwnd, layout, mode) {
-        SearchInputLanguage._modeWatch := {Hwnd: hwnd, Layout: layout, Mode: mode, Since: A_TickCount, SeenAt: 0}
+    ; Only for Simplified Chinese (the setting is Microsoft Pinyin's); the window in front is followed, as after Esc the search window
+    ; is still in front when switching back
+    static _WatchMode(layout) {
+        if ((layout & 0xFFFF) != 0x0804)
+            return
+        SearchInputLanguage._modeWatch := {Hwnd: 0, Layout: layout, Since: A_TickCount, SeenAt: 0}
         if (SearchInputLanguage._modeTimer = "")
             SearchInputLanguage._modeTimer := () => SearchInputLanguage._CheckMode()
         SetTimer(SearchInputLanguage._modeTimer, SearchInputLanguage.ModeEveryMs)
@@ -165,7 +166,12 @@ class SearchInputLanguage {
     static _CheckMode() {
         if !IsObject(w := SearchInputLanguage._modeWatch)
             return SearchInputLanguage._StopModeWatch()
-        hasLayout := DllCall("IsWindow", "Ptr", w.Hwnd) && Win.KeyboardLayout(w.Hwnd) = w.Layout
+        hwnd := (SearchInputLanguage.Foreground)()
+        if (hwnd && IsObject(SearchWindow.Gui) && hwnd = SearchWindow.Gui.Hwnd)
+            hwnd := 0                                                       ; not hidden yet
+        if (hwnd != w.Hwnd)                                                 ; another window in front: wait the moment again there
+            w.Hwnd := hwnd, w.SeenAt := 0
+        hasLayout := hwnd && Win.KeyboardLayout(hwnd) = w.Layout
         if (hasLayout && !w.SeenAt)
             w.SeenAt := A_TickCount
         switch SearchInputLanguage.ModeStep(hasLayout, w.SeenAt, w.Since, A_TickCount) {
@@ -173,18 +179,21 @@ class SearchInputLanguage {
                 return
             case "give up":
                 SearchInputLanguage._StopModeWatch()
-                return Logger.Debug("input language: Chinese mode not set again, " SearchInputLanguage._Describe(w.Hwnd) " didn't get " SearchInputLanguage._Hkl(w.Layout) " in " SearchInputLanguage.AskForMs " ms")
+                return Logger.Debug("input language: default mode not set, " SearchInputLanguage._Describe(w.Hwnd) " didn't get " SearchInputLanguage._Hkl(w.Layout) " in " SearchInputLanguage.AskForMs " ms")
         }
         SearchInputLanguage._StopModeWatch()
+        defaultMode := 0
+        try defaultMode := (SearchInputLanguage.ReadDefaultMode)()
+        modeName := defaultMode = 1 ? "English" : "Chinese"
         imeWnd := Win.ImeWindow(w.Hwnd)
         before := Win.ImeState(imeWnd)
-        if (before.Open && before.Conv = w.Mode.Conv)
-            return Logger.Debug("input language: " SearchInputLanguage._Describe(w.Hwnd) " is in Chinese mode already")
-        Win.SetImeState(imeWnd, 1, w.Mode.Conv)
+        if !IsObject(target := SearchInputLanguage.DefaultModeTarget(defaultMode, before))
+            return Logger.Debug("input language: " SearchInputLanguage._Describe(w.Hwnd) " is in the default mode (" modeName ") already")
+        Win.SetImeState(imeWnd, target.Open, target.Conv)
         if Logger.Enabled {
             after := Win.ImeState(imeWnd)
-            Logger.Debug(Format("input language: Chinese mode set again in {}: open {} conv 0x{:X} -> open {} conv 0x{:X} ({} ms after asking)"
-                , SearchInputLanguage._Describe(w.Hwnd), before.Open, before.Conv, after.Open, after.Conv, A_TickCount - w.Since))
+            Logger.Debug(Format("input language: default mode ({}) set in {}: open {} conv 0x{:X} -> open {} conv 0x{:X} ({} ms after switching back)"
+                , modeName, SearchInputLanguage._Describe(w.Hwnd), before.Open, before.Conv, after.Open, after.Conv, A_TickCount - w.Since))
         }
     }
 

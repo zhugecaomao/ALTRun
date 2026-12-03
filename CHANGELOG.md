@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.11]
+
+测试版。
+
+Test build.
+
+### 改进
+- 显示时切换到英文 (English (US) 键盘): 搜索窗口关闭、切回简体中文输入法后, 前台窗口一律设成微软拼音的默认模式 (微软拼音设置里的 "默认模式", 中文或英文), 不管是按 Esc、运行命令还是点别的窗口关闭的; 原来只有点别的窗口关闭时才设, 而且设的是呼出前的模式。已经是默认模式时不动
+
 ## [2026.12.02.10]
 
 测试版。
@@ -1972,7 +1981,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...HEAD
+[2026.12.02.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...2026.12.02.11
 [2026.12.02.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...2026.12.02.10
 [2026.12.02.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...2026.12.02.9
 [2026.12.02.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...2026.12.02.8

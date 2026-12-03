@@ -2753,28 +2753,49 @@ Func | PTTools | PT Tools (AHK)=99
                 TestRunner.Equal("Input.search window in front again: not asked", SearchInputLanguage.AskFront() "|" asked.Length, "shown again|1")
             }
             SearchInputLanguage._pending := 0x08040804
-            ; Switched back that way, Microsoft Pinyin comes in English mode: the Chinese mode read when shown is set again once it is there
-            SearchInputLanguage._modeBefore := {Open: 1, Conv: 0x1}, frontHwnd := 0x1234
+            ; Switched back that way, Microsoft Pinyin comes in English mode: the window in front is then set to Pinyin's default mode
+            frontHwnd := 0x1234
             SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
             SearchInputLanguage.AskFront()
             w := SearchInputLanguage._modeWatch
-            TestRunner.Equal("Input.asked: the mode is watched", IsObject(w) ? w.Hwnd "|" SearchInputLanguage._Hkl(w.Layout) "|" w.Mode.Conv "|" w.SeenAt : "none", "4660|0x08040804|1|0")
+            TestRunner.Equal("Input.asked: the mode is watched", IsObject(w) ? SearchInputLanguage._Hkl(w.Layout) "|" w.SeenAt : "none", "0x08040804|0")
             SearchInputLanguage._StopModeWatch()
-            SearchInputLanguage._modeBefore := ""
-            SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
+            SearchInputLanguage._pending := 0x04110411, SearchInputLanguage._pendingSince := A_TickCount
             SearchInputLanguage.AskFront()
-            TestRunner.Equal("Input.English mode before: nothing to set again", SearchInputLanguage._modeWatch, "")
+            TestRunner.Equal("Input.not Simplified Chinese: mode left alone", SearchInputLanguage._modeWatch, "")
+            ; Every way of hiding ends the same: Restore watches the mode whichever way it switched back (here the search window isn't in front, so it asks)
+            savedLayoutBefore := SearchInputLanguage._layoutBefore, savedRestore := AppSettings.Keyboard["RestoreInput"]
+            try {
+                AppSettings.Keyboard["RestoreInput"] := 1
+                SearchInputLanguage._layoutBefore := Win.KeyboardLayout() = 0x08040804 ? 0x00000804 : 0x08040804
+                SearchInputLanguage.Restore()
+                if !Win.PerWindowInputMethod()
+                    TestRunner.True("Input.switched back on hiding: the mode is watched", IsObject(SearchInputLanguage._modeWatch))
+            } finally {
+                AppSettings.Keyboard["RestoreInput"] := savedRestore, SearchInputLanguage._layoutBefore := savedLayoutBefore
+                SearchInputLanguage._StopModeWatch(), SearchInputLanguage._pending := 0
+                if (SearchInputLanguage._askTimer != "")
+                    SetTimer(SearchInputLanguage._askTimer, 0)
+            }
+            chinese := {Open: 1, Conv: 0x401}, english := {Open: 0, Conv: 0x400}, closed := {Open: 0, Conv: 0}
+            TestRunner.Equal("Input.default Chinese: already", SearchInputLanguage.DefaultModeTarget(0, chinese), "")
+            t := SearchInputLanguage.DefaultModeTarget(0, closed)
+            TestRunner.Equal("Input.default Chinese: from English", IsObject(t) ? t.Open "|" t.Conv : "", "1|1")
+            t := SearchInputLanguage.DefaultModeTarget(0, english)
+            TestRunner.Equal("Input.default Chinese: keeps the other bits", IsObject(t) ? t.Open "|" Format("0x{:X}", t.Conv) : "", "1|0x401")
+            t := SearchInputLanguage.DefaultModeTarget(1, chinese)
+            TestRunner.Equal("Input.default English: from Chinese", IsObject(t) ? t.Open "|" Format("0x{:X}", t.Conv) : "", "0|0x400")
+            TestRunner.Equal("Input.default English: already", SearchInputLanguage.DefaultModeTarget(1, closed) "|" SearchInputLanguage.DefaultModeTarget(1, {Open: 1, Conv: 0}), "|")
             settle := SearchInputLanguage.ModeSettleMs, limit := SearchInputLanguage.AskForMs
             TestRunner.Equal("Input.mode: waits for the layout", SearchInputLanguage.ModeStep(false, 0, 1000, 1000 + limit - 1), "wait")
             TestRunner.Equal("Input.mode: gives up without the layout", SearchInputLanguage.ModeStep(false, 0, 1000, 1000 + limit), "give up")
             TestRunner.Equal("Input.mode: waits a moment after it came", SearchInputLanguage.ModeStep(true, 5000, 1000, 5000 + settle - 1), "wait")
             TestRunner.Equal("Input.mode: then sets it", SearchInputLanguage.ModeStep(true, 5000, 1000, 5000 + settle), "set")
-            TestRunner.Equal("Input.mode: no window, the English keyboard", SearchInputLanguage._ChineseModeOf(0, 0x08040804) "|" SearchInputLanguage._ChineseModeOf(A_ScriptHwnd, 0x04090409), "|")
             SearchInputLanguage._pending := 0x08040804
             TestRunner.Equal("Input.shown again: takes the waiting layout", SearchInputLanguage._Hkl(SearchInputLanguage.TakePending()) "|" SearchInputLanguage._pending "|" SearchInputLanguage.TakePending(), "0x08040804|0|0")
         } finally {
             SearchInputLanguage.Foreground := savedForeground, SearchInputLanguage.Ask := savedAsk, SearchInputLanguage._pending := 0
-            SearchInputLanguage._StopModeWatch(), SearchInputLanguage._modeBefore := ""
+            SearchInputLanguage._StopModeWatch()
             if (SearchInputLanguage._askTimer != "")
                 SetTimer(SearchInputLanguage._askTimer, 0)
         }
