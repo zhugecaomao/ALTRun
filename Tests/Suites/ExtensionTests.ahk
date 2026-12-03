@@ -364,6 +364,9 @@ class ExtensionTests {
 
         dir := A_Temp "\ALTRun-tts-panel-" A_TickCount "\"
         DirCreate(dir "Sub")
+        long := Buffer(2048, 0)                                             ; A_Temp may be a short 8.3 path (CI: RUNNER~1), the files listed come with long names, as Explorer's folders
+        if DllCall("GetLongPathNameW", "Str", dir, "Ptr", long, "UInt", 1024)
+            dir := StrGet(long)
         for name in ["alpha.txt", "beta.txt", "Sub\alpha2.txt"]
             FileAppend("x", dir name)
         try {
