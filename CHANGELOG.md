@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.10]
+
+测试版。
+
+Test build.
+
+### 修复
+- 显示时切换到英文 (English (US) 键盘): 点别的窗口关闭搜索窗口 (失去焦点) 时, 有时没切回原来的输入法, 所有程序停在英文键盘 (那一刻还没有前台窗口, 现在等它出现再切回); 切回了微软拼音时又常是英文模式 (现在设回呼出前的中文模式)。用 Esc 或运行命令关闭时本来就正常
+
 ## [2026.12.02.9]
 
 测试版。
@@ -1963,7 +1972,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...HEAD
+[2026.12.02.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...2026.12.02.10
 [2026.12.02.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...2026.12.02.9
 [2026.12.02.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...2026.12.02.8
 [2026.12.02.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...2026.12.02.7
