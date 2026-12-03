@@ -139,7 +139,7 @@ The same command searches a **list** when the keyboard focus is in one: Environm
 - Typing filters the rows by their name (the first column), by initials (`od` → `OneDrive`) and, for Chinese names, by pinyin initials or full pinyin; rows that match only in the other columns (shown under the name) come after those.
 - `Enter` brings the window back with that row selected (alone, focused, scrolled into view), the same as clicking it; `→` has Copy and Paste for the row's name. If the list changed meanwhile (a row added, sorted again), the row is found again by its name; if it isn't there any more, a notice says so.
 - Up to 5000 rows are read (a notice says when there are more), up to 4 columns of each. The list itself isn't changed or filtered, and nothing typed in it is taken: only the command opens this.
-- Only the standard list (its class is `SysListView32`). Lists drawn by other means aren't read: File Explorer's file list (there it searches the folder, as above), the Windows 11 Task Manager, and lists of WPF, WinUI or browser-based programs. The command then does what it does without a list. A program running as administrator can't be read unless ALTRun runs as administrator too; a notice says so.
+- Only the standard list (its class is `SysListView32`). Lists drawn by other means aren't read: File Explorer's file list (there it searches the folder, as above; where Explorer's file list is a standard list, which is uncommon, it searches the folder too), the Windows 11 Task Manager, and lists of WPF, WinUI or browser-based programs. The command then does what it does without a list. A program running as administrator can't be read unless ALTRun runs as administrator too; a notice says so.
 
 | Example | Result |
 |---|---|

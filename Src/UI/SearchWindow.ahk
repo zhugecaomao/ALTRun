@@ -901,9 +901,14 @@ class SearchWindow {
     ; that list (ListSearch); else the folder of the file manager in front
     static SearchHere(hwnd, focus := 0) {
         if (focus && ListViews.IsListView(focus) && DllCall("GetAncestor", "Ptr", focus, "UInt", 2, "Ptr") = hwnd)   ; GA_ROOT: a list of that window
+            && !SearchWindow.IsFolderList(TypeToSearch.ClassOf(DllCall("GetParent", "Ptr", focus, "Ptr")), FileManagers.FolderOfWindow(hwnd))
             return SearchWindow.SearchList(focus, hwnd)
         SearchWindow.SearchFolderOf(hwnd)
     }
+
+    ; A standard list showing a folder (its parent SHELLDLL_DefView: File Explorer's file list when it is a standard one, uncommon) whose folder is
+    ; known: searching the folder finds more than the rows shown (subfolders, Enter selects in that window), as with Explorer's usual list
+    static IsFolderList(parentClass, folder) => parentClass = "SHELLDLL_DefView" && SearchWindow.IsSearchableFolder(folder)
 
     static SearchList(listHwnd, window) {
         if !IsObject(list := ListSearch.Open(listHwnd, window))
