@@ -349,8 +349,8 @@ class SelectionActions {
     }
 
     static _SameCommand(command, example) {
-        for key in PrefsPages.CommandKeys(command)
-            for exampleKey in PrefsPages.CommandKeys(example)
+        for key in PrefsListPages.CommandKeys(command)
+            for exampleKey in PrefsListPages.CommandKeys(example)
                 if (key != "" && key = exampleKey)
                     return true
         return false

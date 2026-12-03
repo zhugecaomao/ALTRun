@@ -1,0 +1,243 @@
+;===============================================================================
+; PrefsSearchPages.ahk - Preferences pages of the search sources: Applications, File Search, Search Sources, Calculator, Clipboard (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; See PrefsPages.ahk for how the pages are split and built.
+;===============================================================================
+
+class PrefsSearchPages {
+    ; Clear... next to "Remember calculations": asks first, with how many; done at once (like the recently used items)
+    static ClearCalcHistory() {
+        count := CalculatorProvider.History().Length
+        owner := " Owner" PreferencesWindow.Gui.Hwnd
+        if !count
+            return MsgBox(I18n.T("Prefs.ClearCalcHistory.Nothing"), App.Name, "Iconi" owner)
+        if (MsgBox(I18n.T("Prefs.ClearCalcHistory.Confirm", count), App.Name, "YesNo Icon? Default2" owner) = "Yes")
+            CalculatorProvider.ClearHistory()
+    }
+
+    static BuildApplications() {
+        PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.Section("Prefs.Section.AppIndex")
+        PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
+        PrefsForm.Csv("Features.Applications.FileTypes", "Prefs.AppFileTypes", "L")
+        PrefsForm.Field("Features.Applications.Exclude", "Prefs.AppExclude", "L")
+        PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button))                   ; no refresh interval: the folders are watched and updated on changes
+        PrefsForm.Section("Prefs.Section.AppResults")
+        PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsSearchPages.NameSummary(lines)})
+        PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps")
+        PrefsForm.Check("Features.Applications.MatchPinyin", "Prefs.MatchPinyin")
+    }
+
+    static BuildFileSearch() {
+        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true)            ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.Section("Prefs.Section.FileStart")
+        PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
+        PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
+        PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", "M", "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", "S", "csv"])
+        PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", "M")
+        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true})
+        PrefsForm.Section("Prefs.Section.FileResults")
+        PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", "S", "number")
+        inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
+        ; only used with files in normal results: one step in (Decisions 12-01); how they match, then from how many letters and how many
+        ; (that row aligned with the keyword boxes above)
+        PrefsForm.Sub(1)
+        match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
+            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")])
+        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", "S", "number"])
+        PrefsForm.Sub(0)
+        update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
+        update()
+        inNormal.OnEvent("Click", update)
+        PrefsForm.Section("Prefs.Section.Browse")                           ; browsing folders is always available: one line and a link to the Wiki section
+        browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
+        PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
+    }
+
+    ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
+    static BuildFileIndex() {
+        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true)
+        PrefsForm.Section("Prefs.Section.Everything")
+        pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
+        PrefsForm.LinkDesc(I18n.T("Prefs.EverythingPinyin", pinyinHelp), PrefsForm.ContentX)                    ; the section's description: how to make Everything support pinyin (to compare with the pinyin note in the built-in index section)
+        PrefsForm.Check("Features.FileSearch.UseEverything", "Prefs.UseEverything", , I18n.T(Everything.IsRunning() ? "Prefs.Running" : "Prefs.NotRunning"))            ; whether it is running now
+        PrefsForm.Field("Features.FileSearch.EverythingFilter", "Prefs.EverythingFilter", "L")
+        PrefsForm.Field("Features.FileSearch.EverythingPath", "Prefs.EverythingPath", "L", "folder")
+        PrefsForm.Section("Prefs.Section.BuiltinIndex")
+        PrefsForm.LinesButton("Features.FileSearch.ScopeFolders", "Prefs.ScopeFolders")
+        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button))
+        PrefsForm.Field("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude", "L")
+        PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", "S", "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", "S", "number"])
+    }
+
+    ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
+    ; Recording; settings that don't apply are grayed out.
+    ; With clipboard history off (the check box at the top, the same one as on the Features page) none of them applies, the hotkey isn't
+    ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk.
+    ; The hotkey box and the number boxes below it share one width, and the boxes of the right-hand column line up
+    static BuildClipboard() {
+        PrefsForm.BeginPage("Prefs.Page.Clipboard", 130, true), page := PrefsForm._current   ; 130: room for "Keep images" two steps in (a dependent row of a dependent row)
+        boxW := 130, rightW := PrefsForm.WidthS + 10                      ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
+        PrefsForm.Section("Prefs.Section.ClipHistory")
+        PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsSearchPages.ShowClipboardOn())
+        before := page.Controls.Length                                      ; the check box stays enabled
+        opening := PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", rightW])
+        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", rightW, "number"])
+        PrefsForm.AlignPairRows(opening, sizes)                              ; "Max length" is wider than "Keyword"
+        PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
+        PrefsForm.Section("Prefs.Section.ClipSaving")
+        persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
+        PrefsForm.Sub(1)                                                    ; where and images: only while the history is kept after quitting
+        sizes.Second.GetPos(&maxX, , &maxW)                                 ; Save in ends where the Max length box ends (wider only if an option needs it)
+        storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
+            , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], maxX + maxW - PrefsForm.InputX())
+        images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
+        PrefsForm.Sub(2)
+        maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
+        PrefsForm.Sub(0)                                                    ; how image thumbnails look: also for images already in the history
+        PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
+        PrefsForm.Section("Prefs.Section.ClipRecording")
+        PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge")
+        PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps")
+        keep := Map()
+        Loop before
+            keep[page.Controls[A_Index].Hwnd] := true
+        clearFrom := page.Controls.Length
+        PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
+        Loop page.Controls.Length - clearFrom                               ; the Clear button (and a description, if it gets one)
+            keep[page.Controls[clearFrom + A_Index].Hwnd] := true
+        ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
+        update := (*) => (storage.Enabled := images.Enabled := persist.Value = 1
+            , maxImages.Enabled := persist.Value = 1 && images.Value = 1)
+        persist.OnEvent("Click", update)
+        images.OnEvent("Click", update)
+        grayed := []
+        for ctrl in page.Controls
+            if !keep.Has(ctrl.Hwnd)
+                grayed.Push(ctrl)
+        PrefsSearchPages._clipboardPage := {Grayed: grayed, Update: update}
+        PrefsSearchPages.ShowClipboardOn()
+    }
+
+    static _clipboardPage := ""
+
+    ; Grays out the Clipboard page when clipboard history is off (see BuildClipboard); returns whether it is on
+    static ShowClipboardOn() {
+        ui := PrefsSearchPages._clipboardPage
+        on := PreferencesWindow.BoundValue("Features.Clipboard.Enabled") ? true : false
+        for ctrl in ui.Grayed
+            ctrl.Enabled := on
+        if on
+            ui.Update.Call()
+        return on
+    }
+
+    static ClearClipboard() {
+        counts := ClipboardProvider.Counts()
+        owner := " Owner" PreferencesWindow.Gui.Hwnd
+        if (counts.Total = counts.Pinned) {
+            MsgBox(I18n.T("Prefs.ClipClear.Nothing", counts.Pinned), App.Name, "Iconi" owner)
+            return
+        }
+        if (MsgBox(I18n.T("Prefs.ClipClear.Confirm", counts.Total - counts.Pinned, counts.Pinned), App.Name, "YesNo Icon? Default2" owner) = "Yes")
+            ClipboardProvider.Clear()
+    }
+
+    ; Calculator in sections: currency conversion, the history, structural calculation (beam main bars / steel area) and its parameters.
+    ; The check box at the top is the one on the Features page too (FeatureToggle); with it off the rest is grayed out, except
+    ; Clear... (the history is still saved)
+    static BuildCalculator() {
+        base := "Features.Calculator."
+        PrefsForm.BeginPage("Prefs.Page.Calculator", 150, true), page := PrefsForm._current
+        PrefsForm.Section("Prefs.Section.Calculator")
+        grayOut := ""
+        toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
+        after := page.Controls.Length
+        PrefsForm.Check(base "Currency", "Prefs.Currency")
+        ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row
+        PrefsForm.Section("Prefs.Section.CalcHistory")
+        x := PrefsForm.LabelX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
+        remember := PrefsForm.Add("Checkbox", "x" x " w" (clearX - 8 - x), I18n.T("Prefs.CalcHistory"))
+        remember.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, base "History") ? 1 : 0
+        PrefsForm.Bind(base "History", () => remember.Value)
+        clear := PrefsPages.RowButton(remember, clearX, "Prefs.ClearRecent", (*) => PrefsSearchPages.ClearCalcHistory())
+        PrefsForm.Below(6, remember, clear)
+        PrefsForm.Sub(1)                                                    ; the number only matters while the box is checked: a dependent row
+        count := PrefsForm.Field(base "HistoryCount", "Prefs.CalcHistoryCount", "S", "number")
+        PrefsForm.Sub(0)
+        update := ""
+        remember.OnEvent("Click", (*) => ((remember.Value && !(IsInteger(count.Value) && count.Value > 0))
+            ? (count.Value := AppSettings.Defaults()["Features"]["Calculator"]["HistoryCount"]) : 0, update()))   ; checked with no number: the default
+        PrefsForm.Section("Prefs.Section.Structural")
+        structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
+        PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
+        first := page.Controls.Length + 1
+        PrefsForm.Field(base "RebarCover", "Prefs.RebarCover", "S", "number")               ; one row per item: labels and input boxes each aligned
+        PrefsForm.Field(base "MaxBarSpacing", "Prefs.MaxBarSpacing", "S", "number")
+        PrefsForm.Csv(base "BarSizes", "Prefs.BarSizes", "M", true)
+        PrefsForm.Field(base "BarPrefix", "Prefs.BarPrefix", "S")
+        PrefsForm.Sub(0)
+        beam := []
+        Loop page.Controls.Length - first + 1
+            beam.Push(page.Controls[first + A_Index - 1])
+        update := (*) => (count.Enabled := remember.Value = 1, PrefsForm._EnableAll(beam, structural.Value = 1))
+        structural.OnEvent("Click", update)
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [clear], update)
+    }
+
+    ; File types: just the keywords ("doc, pic, video, ...")
+    static TypeFilterSummary(lines) {
+        keywords := []
+        for line in lines
+            if IsObject(filter := FileSearchProvider.ParseTypeFilter(line))
+                keywords.Push(filter.Keyword)
+        return TextTools.JoinList(keywords)
+    }
+
+    ; Hidden apps: the app names (Disk Cleanup, NVIDIACorp.NVIDIAControlPanel), not the long paths
+    static NameSummary(lines) {
+        names := []
+        for line in lines {
+            SplitPath(line, &name)
+            if InStr(name, "!")                                             ; shell:AppsFolder\<family>!<app>
+                name := SubStr(name, InStr(name, "!", , -1) + 1)
+            names.Push(TextTools.Replace(name, "i)\.lnk$"))
+        }
+        return TextTools.JoinList(names)
+    }
+
+    ; "Rebuild index": rebuild now (in one go), show the result, OK closes it
+    static _RebuildApps(button) {
+        button.Enabled := false
+        count := ApplicationProvider.Rebuild()
+        button.Enabled := true
+        PrefsSearchPages._RebuildResult(I18n.T("Prefs.RebuildIndex.Done", count), I18n.T("Prefs.RebuildIndex"))
+    }
+
+    ; "Rebuild file index": scans in the background in batches, the button shows "Rebuilding...", the result is shown when done
+    static _RebuildFiles(button) {
+        label := button.Text
+        button.Text := I18n.T("Prefs.Rebuilding"), button.Enabled := false
+        FileIndex.Rebuild(Done)
+
+        Done(count) {
+            try button.Text := label, button.Enabled := true                ; Preferences may have closed already
+            options := AppSettings.Feature("FileSearch")
+            message := I18n.T("Prefs.RebuildFileIndex.Done", count)
+            if (count >= options["MaxEntries"])
+                message .= "`n`n" I18n.T("Prefs.RebuildFileIndex.Limit", options["MaxEntries"])
+            if (options["UseEverything"] && Everything.IsRunning())
+                message .= "`n`n" I18n.T("Prefs.RebuildFileIndex.Everything")
+            PrefsSearchPages._RebuildResult(message, label)
+        }
+    }
+
+    ; The rebuild result: a dialog while Preferences is open (OK closes it); a notification if it has closed
+    static _RebuildResult(message, title) {
+        if !(owner := PreferencesWindow.OpenHwnd())
+            return App.Toast(message)
+        if PreferencesWindow._dirty                                         ; the rebuild uses the saved settings
+            message .= "`n`n" I18n.T("Prefs.RebuildUnsaved")
+        MsgBox(message, title, "Iconi Owner" owner)
+    }
+}

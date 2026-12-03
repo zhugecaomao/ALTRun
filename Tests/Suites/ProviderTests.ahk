@@ -2423,7 +2423,7 @@ class ProviderTests {
         PreferencesWindow.Working := Map("CustomCommands", commands, "Hotkeys", [runKey, gone])
         try {
             eq("list cell: the commands being edited", PrefsForm.Cell(runKey, "Action"), "Run: Notepad")
-            eq("row color: red only when deleted", PrefsPages.HotkeyRowColor(runKey) "|" PrefsPages.HotkeyRowColor(gone), "|" 0x1C2BC4)
+            eq("row color: red only when deleted", PrefsListPages.HotkeyRowColor(runKey) "|" PrefsListPages.HotkeyRowColor(gone), "|" 0x1C2BC4)
         } finally
             PreferencesWindow.Working := savedWorking
 
@@ -3732,14 +3732,14 @@ class ProviderTests {
             for script in ScriptProvider.Scripts
                 names .= script.Name "|"
             eq("by file name", names, "ip.bat|lookup.ps1|noword.py|pdf.ahk|plain.ahk|quiet.ahk|")
-            eq("types read", PrefsPages.JoinNames(byName["pdf.ahk"].Selection) "/" byName["plain.ahk"].Selection.Length, "PDF, Files/0")
+            eq("types read", PrefsListPages.JoinNames(byName["pdf.ahk"].Selection) "/" byName["plain.ahk"].Selection.Length, "PDF, Files/0")
             eq("types any case", ScriptProvider.ForTypes(byName["pdf.ahk"], ["File", "pdf"]) "|" ScriptProvider.ForTypes(byName["pdf.ahk"], ["Text"]), "1|0")
             typesFile := A_Temp "\ALTRun-script-types-test.ahk"                ; "@altrun.types": another name, the types of both add up
             try FileDelete(typesFile)
             FileAppend("; @altrun.types PO; PDF`n; @altrun.selection Text`n", typesFile, "UTF-8")
-            eq("@altrun.types", PrefsPages.JoinNames(ScriptProvider.ReadScript(typesFile).Selection), "Text, PO, PDF")
+            eq("@altrun.types", PrefsListPages.JoinNames(ScriptProvider.ReadScript(typesFile).Selection), "Text, PO, PDF")
             FileDelete(typesFile), FileAppend("; @altrun.types IP`n", typesFile, "UTF-8")
-            eq("@altrun.types alone", PrefsPages.JoinNames(ScriptProvider.ReadScript(typesFile).Selection), "IP")
+            eq("@altrun.types alone", PrefsListPages.JoinNames(ScriptProvider.ReadScript(typesFile).Selection), "IP")
             FileDelete(typesFile)
             eq("shell of the real command line", SelectionActions.ShellIn(ScriptProvider.ShellCommand(byName["pdf.ahk"])["Target"]) "|"
                 SelectionActions.ShellIn(ScriptProvider.ShellCommand(byName["quiet.ahk"])["Target"]) "|" SelectionActions.ShellIn(ScriptProvider.ShellCommand(byName["ip.bat"])["Target"]) "|"
@@ -3779,7 +3779,7 @@ class ProviderTests {
             scripts["Enabled"] := 0
             eq("panel: scripts turned off", titles(text("10.0.0.1", ["Text", "IP"])), "")
             scripts["Enabled"] := 1
-            eq("titles for Preferences", PrefsPages.JoinNames(SelectionActions.CommandTitles(["pdf"], [Map("Title", "Open", "ContentTypes", "PDF")], ScriptProvider.Scripts))
+            eq("titles for Preferences", PrefsListPages.JoinNames(SelectionActions.CommandTitles(["pdf"], [Map("Title", "Open", "ContentTypes", "PDF")], ScriptProvider.Scripts))
                 , "Open, " I18n.T("Selection.ScriptTitle", "PDF Tool"))
 
             ScriptProvider.DefineProp("Run", {Call: (this, script, argument := "") => ran.Push({Name: script.Name, Argument: argument})})

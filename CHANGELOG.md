@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.17]
+
+测试版。
+
+Test build.
+
+### 改进
+- 代码整理: 偏好设置的页面按左边列表的分组拆成 4 个文件 (通用、搜索来源、列表、工具和高级), 功能不变
+
 ## [2026.12.02.16]
 
 测试版。
@@ -2023,7 +2032,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...HEAD
+[2026.12.02.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...2026.12.02.17
 [2026.12.02.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...2026.12.02.16
 [2026.12.02.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...2026.12.02.15
 [2026.12.02.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...2026.12.02.14
