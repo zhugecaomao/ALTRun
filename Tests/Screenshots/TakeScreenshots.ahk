@@ -1094,7 +1094,7 @@ class Shots {
     static EnableListTyping() {
         settingsFile := Shots.AppDir "\Data\ALTRun.json"
         settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
-        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 1, "StandardLists", 1, "StandardListsExclude", [], "NearList", 1)
+        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 1, "StandardLists", 1, "StandardListsExclude", [])
         FileDelete(settingsFile)
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }

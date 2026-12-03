@@ -313,8 +313,6 @@
   "Prefs.Toggle.TypeToSearchLists.Desc": "在标准列表里 (环境变量、服务、用户配置文件、老程序的列表) 输入字母或数字, 打开小搜索面板, 只有这个列表的行, 按输入的字过滤。回车在原列表里选中这一行。",
   "Prefs.TypeToSearchListsExclude": "不搜索的窗口",
   "Prefs.TypeToSearchListsExclude.Help": "这些窗口里的列表保留自己的打字跳转, 每行一个: ahk_exe 程序.exe、ahk_class 窗口类名或者标题的一部分, 例如 ahk_exe mmc.exe (服务、事件查看器)。\n\n资源管理器的文件列表 (见上一项)、桌面、打开 / 保存对话框和 ALTRun 自己的窗口一律不拦截。",
-  "Prefs.Toggle.TypeToSearchNearList": "\"搜索当前文件夹\" 在列表旁边打开",
-  "Prefs.Toggle.TypeToSearchNearList.Desc": "在文件列表或标准列表里用 \"搜索当前文件夹\" 时, 搜索窗口变小, 在那个窗口旁边打开, 不挡住列表。关闭: 在平常的位置打开。在列表里打字总是打开小面板。",
   "TypePanel.ThisFolder": "当前文件夹",
   "TypePanel.Subfolders": "子文件夹",
   "TypePanel.List": "列表",

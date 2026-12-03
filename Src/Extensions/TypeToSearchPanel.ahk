@@ -376,7 +376,7 @@ class TypeToSearchPanel {
         TypeToSearchPanel.Close()
         if source.HasOwnProp("List")
             return SearchWindow.SearchList(source.Anchor, source.Window, text)
-        SearchWindow.SearchFolder(source.Folder, source.Window, text, source.Anchor)
+        SearchWindow.SearchFolder(source.Folder, source.Window, text)
     }
 
     static _OnActivate(wParam, lParam, msg, hwnd) {

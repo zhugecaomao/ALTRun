@@ -1366,8 +1366,6 @@ class I18n {
         s["Prefs.Toggle.TypeToSearchLists.Desc"] := "Type a letter or digit in a standard list (Environment Variables, Services, User Profiles, older programs): a small search panel opens on that list's rows, filtered by what you type. Enter selects the row in that list."
         s["Prefs.TypeToSearchListsExclude"] := "Don't search in"
         s["Prefs.TypeToSearchListsExclude.Help"] := "Lists in these windows keep their own typing, one per line: ahk_exe program.exe, ahk_class ClassName or part of the title, for example ahk_exe mmc.exe (Services, Event Viewer).`n`nNever in File Explorer's file list (the setting above), the desktop, Open / Save dialogs or ALTRun's own windows."
-        s["Prefs.Toggle.TypeToSearchNearList"] := "Search Current Folder opens next to the list"
-        s["Prefs.Toggle.TypeToSearchNearList.Desc"] := "Search Current Folder in a file list or standard list opens the search window smaller, beside that window, so the list stays in view. Off: it opens where it usually does. Typing in a list always opens the small panel."
         s["TypePanel.ThisFolder"] := "This folder"
         s["TypePanel.Subfolders"] := "Subfolders"
         s["TypePanel.List"] := "List"

@@ -136,7 +136,7 @@ Typing in a list (File Explorer's file list, or a standard list with that settin
 | `Esc`, `✕` | Close the panel and go back to the list. Clicking elsewhere closes it too |
 | `•••` | **Open in Search Window**: the same search in the search window, with all its actions (`→`, marking with `Insert`...); **Type to Search Settings...** |
 
-**Search Current Folder** in a file list or standard list opens the search window instead, smaller (narrower, at most 5 results shown) and beside the window of that list (on its right, else its left, else below it; over the list's bottom right only when none of these fits, as with a maximized window), so the list stays in view. Dragging it there isn't remembered; the next time ALTRun opens as usual it is back at its usual place and size. Turn this off with "Search Current Folder opens next to the list" on the Type to Search page.
+**Search Current Folder** opens the search window as usual (at its usual place and size), with the folder or the list in the box.
 
 ![Preferences → Type to Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-typetosearch.png)
 

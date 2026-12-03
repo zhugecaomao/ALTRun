@@ -314,8 +314,6 @@
   "Prefs.Toggle.TypeToSearchLists.Desc": "在標準清單裡 (環境變數、服務、使用者設定檔、舊程式的清單) 輸入字母或數字, 開啟小搜尋面板, 只有這個清單的列, 依輸入的字篩選。按 Enter 在原清單裡選取這一列。",
   "Prefs.TypeToSearchListsExclude": "不搜尋的視窗",
   "Prefs.TypeToSearchListsExclude.Help": "這些視窗裡的清單保留自己的打字跳轉, 每行一個: ahk_exe 程式.exe、ahk_class 視窗類別名稱或者標題的一部分, 例如 ahk_exe mmc.exe (服務、事件檢視器)。\n\n檔案總管的檔案清單 (見上一項)、桌面、開啟 / 儲存對話方塊和 ALTRun 自己的視窗一律不攔截。",
-  "Prefs.Toggle.TypeToSearchNearList": "\"搜尋目前資料夾\" 在清單旁邊開啟",
-  "Prefs.Toggle.TypeToSearchNearList.Desc": "在檔案清單或標準清單裡用 \"搜尋目前資料夾\" 時, 搜尋視窗變小, 在那個視窗旁邊開啟, 不擋住清單。關閉: 在平常的位置開啟。在清單裡打字總是開啟小面板。",
   "TypePanel.ThisFolder": "目前資料夾",
   "TypePanel.Subfolders": "子資料夾",
   "TypePanel.List": "清單",
