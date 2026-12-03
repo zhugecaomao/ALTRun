@@ -125,7 +125,7 @@
 #Include Src\Extensions\FileDialogs.ahk
 #Include Src\Extensions\FileManagers.ahk
 #Include Src\Extensions\AutoDate.ahk
-#Include Src\Extensions\ExplorerTyping.ahk
+#Include Src\Extensions\TypeToSearch.ahk
 #Include Src\Extensions\CapsLockSwitch.ahk
 #Include Src\Extensions\AdminHelper.ahk
 #Include Src\Extensions\RoboSync.ahk

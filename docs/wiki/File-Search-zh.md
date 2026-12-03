@@ -117,7 +117,9 @@ Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `do
 
 **搜索当前文件夹** (系统命令 `SearchHere`): 在资源管理器 (或 Total Commander、Directory Opus、Arke) 里打开 ALTRun 运行它, 或者给它设一个热键: 偏好设置 → 热键 → 添加, 动作 `SearchHere`, 窗口 `ahk_class CabinetWClass` (只在资源管理器里有效; 见 [热键](Hotkeys-zh))。ALTRun 打开时搜索框里是那个文件夹的路径, 接着输入就是在里面搜索。默认没有热键。
 
-**在资源管理器里直接打字** (默认关闭; 偏好设置 → 文件搜索 → 浏览文件夹): 打开后, 在资源管理器窗口的文件列表里输入字母或数字, 就会打开 ALTRun, 搜索框里是这个文件夹和输入的字, 和 Listary 一样。只在文件列表本身有效: 重命名时、地址栏或搜索框里、菜单打开时、按着 `Ctrl`、`Alt` 或 `Win` 时都不会; "此电脑"、库等没有路径的文件夹交给资源管理器。打开后资源管理器自带的输入名称跳转不再可用。以管理员身份运行的资源管理器窗口里收不到按键, 除非 ALTRun 也以管理员身份运行。中文输入法在中文状态下按键先给了资源管理器, 请切到英文状态 (或者直接输入拼音, 按上面说的匹配)。
+**打字即搜** (默认关闭; 偏好设置 → 打字即搜): 打开后, 在资源管理器窗口的文件列表里输入字母或数字, 就会打开 ALTRun, 搜索框里是这个文件夹和输入的字, 和 Listary 一样。只在文件列表本身有效: 重命名时、地址栏或搜索框里、菜单打开时、按着 `Ctrl`、`Alt` 或 `Win` 时都不会; "此电脑"、库等没有路径的文件夹交给资源管理器。打开后资源管理器自带的输入名称跳转不再可用。以管理员身份运行的资源管理器窗口里收不到按键, 除非 ALTRun 也以管理员身份运行。中文输入法在中文状态下按键先给了资源管理器, 请切到英文状态 (或者直接输入拼音, 按上面说的匹配)。
+
+![偏好设置 → 打字即搜](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-typetosearch.png)
 
 从 **资源管理器** 开始时, `Enter` 不打开结果, 而是在那个窗口里显示它, 和 Listary 一样: 文件所在的文件夹在原来的标签页里打开并选中这个文件; 文件夹在那个标签页里打开。状态栏显示 "在资源管理器中显示"。`Shift+Enter` 打开文件, `Ctrl+Enter` 在新窗口或新标签页打开所在的文件夹, `→` 有全部操作。窗口已经关了时 `Enter` 照常打开; 资源管理器去不了那里时, 在新窗口打开所在的文件夹并选中文件。从 Total Commander、Directory Opus、Arke 开始时, `Enter` 暂时照常打开。
 
@@ -126,7 +128,7 @@ Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `do
 | 资源管理器在 `D:\Projects`, 运行 "搜索当前文件夹", 输入 `plan` | `D:\Projects` 里匹配 `plan` 的, 后面是子文件夹里的 |
 | 选中 `D:\Projects\2025\Q1` 里的 `plan.xlsx`, 按 `Enter` | 资源管理器的标签页转到 `D:\Projects\2025\Q1` 并选中 `plan.xlsx` |
 | 同样按 `Shift+Enter` | 打开 `plan.xlsx` |
-| 打开 "在资源管理器里直接打字", 在 `D:\Projects` 的文件列表里输入 `wx` | ALTRun 打开, 搜索框是 `D:\Projects\wx`: `微信笔记.txt` 等匹配的 |
+| 打开 "打字即搜", 在 `D:\Projects` 的文件列表里输入 `wx` | ALTRun 打开, 搜索框是 `D:\Projects\wx`: `微信笔记.txt` 等匹配的 |
 | 资源管理器显示 "此电脑" 或库时运行它 | 提示没有找到文件夹: 要有路径的文件夹才行 |
 
 ## 数据来源
@@ -159,7 +161,6 @@ ALTRun 自动选择:
 | RecentKeywords | `recent` | 搜最近打开的文件和文件夹 (Windows 的 "最近使用的项目") 的关键字 |
 | TypeFilters | doc / pic / video / audio / zip / exe / cad | 文件类型筛选, 每行 `关键字 = 扩展名 ...` |
 | QuotePrefix | 1 | 以 `'` 开头只搜文件和文件夹 |
-| TypeInExplorer | 0 | 在资源管理器的文件列表里直接打字搜索这个文件夹, 见 [搜索当前文件夹](#搜索当前文件夹) |
 | MaxResults | 30 | 只搜文件时最多显示几条 |
 | UseEverything | 1 | Everything 在运行时用它搜索 |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | 追加在 Everything 搜索后面的条件, `!` 表示排除 (Everything 搜索语法) |

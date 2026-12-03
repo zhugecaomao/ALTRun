@@ -276,6 +276,7 @@
 |---|---|
 | QuickSwitch | 见 [对话框快速跳转](Quick-Switch-zh) 和 [对话框文件夹面板](Quick-Switch-Panel-zh) |
 | AutoDate | 见 [一键加日期](Date-Stamp-zh) |
+| TypeToSearch | `Enabled` (默认 0): 见 [打字即搜](File-Search-zh#搜索当前文件夹) |
 
 ## 列表
 ```jsonc

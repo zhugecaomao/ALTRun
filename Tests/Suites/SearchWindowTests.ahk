@@ -723,7 +723,7 @@ class SearchWindowTests {
         eq("a new showing forgets the window", SearchWindow.Session.Origin, 0)
     }
 
-    ; Typing in File Explorer (ExplorerTyping): the folder must have a path; keys typed while the window opened go after the
+    ; Type to Search (TypeToSearch): the folder must have a path; keys typed while the window opened go after the
     ; first one, before what TypeAhead added
     static TypedInExplorer() {
         eq := (n, a, e) => TestRunner.Equal("TypedInExplorer." n, a, e)

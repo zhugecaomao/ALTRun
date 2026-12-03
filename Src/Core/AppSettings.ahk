@@ -771,7 +771,6 @@ class AppSettings {
                     ],
                     "SpacePrefix"        , 1,                               ; Space first in the empty search box = search files only, as in Alfred
                     "QuotePrefix"        , 1,                               ; starting with ' searches files directly, as in Alfred
-                    "TypeInExplorer"     , 0,                               ; typing in File Explorer's file list searches that folder (ExplorerTyping), as in Listary; off: Explorer's own type-to-select is lost
                     "MaxResults"         , 30,
                     "InDefaultResults"   , 0,                               ; also show matching files / folders when typing a name (off by default, so unrelated files from the whole disk don't mix in)
                     "DefaultResultsLimit", 6,
@@ -858,6 +857,9 @@ class AppSettings {
                     "Hotkey"       , "^d",                                  ; one hotkey: the window decides between renaming and appending
                     "RenameWindows", ["ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW", "ahk_class #32770", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"],   ; TC: main window, dialogs, rename box
                     "AppendWindows", ["ahk_class TCmtEditForm", "ahk_exe Notepad4.exe"]
+                ),
+                "TypeToSearch", Map(
+                    "Enabled", 0                                            ; typing in File Explorer's file list searches that folder, as in Listary; off: Explorer's own type-to-select is lost
                 )
             ),
             "Hotkeys", [                                                    ; examples: global, only in one program, only in ALTRun

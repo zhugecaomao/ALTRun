@@ -583,7 +583,6 @@ class PrefsPages {
         PrefsForm.Section("Prefs.Section.Browse")                           ; browsing folders is always available: one line and a link to the Wiki section
         browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
         PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
-        PrefsForm.Check("Features.FileSearch.TypeInExplorer", "Prefs.TypeInExplorer")
     }
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
@@ -1235,6 +1234,17 @@ class PrefsPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
+    ; Type to Search (TypeToSearch): typing in File Explorer's file list searches that folder. One switch; what it does and its limits
+    ; below it, so nobody turns it on without knowing that Explorer's own typing goes
+    static BuildTypeToSearch() {
+        PrefsForm.BeginPage("Prefs.Page.TypeToSearch", 140, true)
+        PrefsForm.Section("Prefs.TypeToSearch")
+        PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
+        PrefsForm.Section("Prefs.Section.TypeToSearchNotes")
+        help := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#搜索当前文件夹" : "#searching-the-current-folder")
+        PrefsForm.LinkDesc(I18n.T("Prefs.TypeToSearchNotes", help), PrefsForm.ContentX)
+    }
+
     static BuildDateStamp() {
         base := "Extensions.AutoDate."
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current

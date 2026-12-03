@@ -117,7 +117,9 @@ From two letters typed after the path, the folder's own items are followed by th
 
 **Search Current Folder** (system command `SearchHere`): from File Explorer (or Total Commander, Directory Opus, Arke), open ALTRun and run it, or give it a hotkey: Preferences → Hotkeys → add one with the action `SearchHere` and the window `ahk_class CabinetWClass` (only in Explorer; see [Hotkeys](Hotkeys)). ALTRun opens with that folder's path in the box; type to search in it. It has no hotkey by default.
 
-**Type in File Explorer** (off by default; Preferences → File Search → Browsing folders): with it on, typing a letter or digit in the file list of a File Explorer window opens ALTRun with that folder and what you typed, as in Listary. It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held; "This PC", libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the keys first, so switch it to English mode (or type pinyin, which matches as above).
+**Type to Search** (off by default; Preferences → Type to Search): with it on, typing a letter or digit in the file list of a File Explorer window opens ALTRun with that folder and what you typed, as in Listary. It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held; "This PC", libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the keys first, so switch it to English mode (or type pinyin, which matches as above).
+
+![Preferences → Type to Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-typetosearch.png)
 
 When it was started from **File Explorer**, `Enter` shows the result in that window instead of opening it, as Listary does: a file's folder opens in the tab you were in, with the file selected; a folder opens in that tab. The status bar says "Show in Explorer". `Shift+Enter` opens the file, `Ctrl+Enter` opens its folder in a new window or tab, `→` has all the actions. If the window was closed meanwhile, `Enter` opens the result as usual; if Explorer can't go there, the folder opens in a new window with the file selected. From Total Commander, Directory Opus and Arke, `Enter` opens the result as usual for now.
 
@@ -126,7 +128,7 @@ When it was started from **File Explorer**, `Enter` shows the result in that win
 | In Explorer at `D:\Projects`, run Search Current Folder, type `plan` | Items in `D:\Projects` matching `plan`, then the ones in its subfolders |
 | Select `plan.xlsx` in `D:\Projects\2025\Q1`, press `Enter` | The Explorer tab goes to `D:\Projects\2025\Q1` with `plan.xlsx` selected |
 | The same with `Shift+Enter` | `plan.xlsx` opens |
-| "Type in File Explorer" on, type `wx` in Explorer's file list at `D:\Projects` | ALTRun opens with `D:\Projects\wx`: `微信笔记.txt` and other matches |
+| Type to Search on, type `wx` in Explorer's file list at `D:\Projects` | ALTRun opens with `D:\Projects\wx`: `微信笔记.txt` and other matches |
 | Run it with "This PC" or a library shown | "No ... folder found": it needs a folder with a path |
 
 ## Where results come from
@@ -159,7 +161,6 @@ Preferences → File Search (how a search starts, file types, number of results)
 | RecentKeywords | `recent` | Keywords that search recently opened files and folders (Windows' Recent items) |
 | TypeFilters | doc / pic / video / audio / zip / exe / cad | File type filters, one `keyword = ext ...` per line |
 | QuotePrefix | 1 | Input starting with `'` searches files and folders only |
-| TypeInExplorer | 0 | Typing in File Explorer's file list searches that folder, see [Searching the current folder](#searching-the-current-folder) |
 | MaxResults | 30 | Maximum number of results when searching files only |
 | UseEverything | 1 | Use Everything when it's running |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | Conditions added to every Everything search; `!` excludes (Everything search syntax) |

@@ -727,6 +727,7 @@ class I18n {
         s["Prefs.Page.Hotkeys"]        := "Hotkeys"
         s["Prefs.Page.QuickSwitch"]     := "Quick Switch"
         s["Prefs.Page.QSPanel"]         := "Dialog Panel"
+        s["Prefs.Page.TypeToSearch"]    := "Type to Search"
         s["Prefs.Page.DateStamp"]       := "Date Stamp"
         s["Prefs.Page.FileIndex"]       := "Search Sources"
         s["Prefs.Page.Advanced"]       := "Advanced"
@@ -755,8 +756,7 @@ class I18n {
         s["Prefs.Section.FileStart"]      := "Starting a file search"
         s["Prefs.Section.FileResults"]    := "Results"
         s["Prefs.Section.Browse"]         := "Browsing folders"
-        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to list what is in it and browse folder by folder. <a href="{1}">How it works</a>'
-        s["Prefs.TypeInExplorer"]         := "Type in File Explorer to search the current folder (replaces its type-to-select)"
+        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to list what is in it and browse folder by folder. To start by typing in File Explorer, see the Type to Search page. <a href="{1}">How it works</a>'
         s["Prefs.Section.Everything"]     := "Everything (whole-disk search)"
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
@@ -1345,6 +1345,11 @@ class I18n {
         s["Prefs.QSAutoExclude"]        := "No auto jump in"
         s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
+        s["Prefs.TypeToSearch"] := "Type to Search"
+        s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
+        s["Prefs.Toggle.TypeToSearch.Desc"] := "Type a letter or digit in a File Explorer file list: the search window opens on that folder with it typed and finds what is in its subfolders too, Chinese names by pinyin as well. Enter selects the result in that window, Shift+Enter opens it."
+        s["Prefs.Section.TypeToSearchNotes"] := "Good to know"
+        s["Prefs.TypeToSearchNotes"] := 'While this is on, Explorer`'s own typing to jump to a name doesn`'t work. Nothing is taken while renaming, in the address bar or search box, with a menu open, or with Ctrl, Alt or Win held; "This PC" and libraries keep Explorer`'s own typing. Explorer windows running as administrator are left alone unless ALTRun runs as administrator too. With a Chinese input method, switch it to English mode. <a href="{1}">How it works</a>'
         s["Prefs.AutoDate"]             := "Date stamp"
         s["Prefs.Toggle.AutoDate"]      := "Turn on the date stamp"
         s["Prefs.AutoDate.Desc"]        := "Press the hotkey (Ctrl+D by default) to add ' - date' to a file name (an existing date becomes today's) or to the end of the text."
@@ -1413,7 +1418,7 @@ class I18n {
         s["Usage.F.SnippetExpand"]     := "Snippet auto-expansion"
         s["Usage.F.QuickSwitch"]       := "Dialog quick switch"
         s["Usage.F.AutoDate"]          := "Date stamp"
-        s["Usage.F.ExplorerTyping"]    := "Typing in File Explorer"
+        s["Usage.F.TypeToSearch"]      := "Type to Search"
         s["Usage.F.Show"]              := "Search window opened"
         s["Usage.Clear"]               := "Clear Usage Statistics"
         s["Usage.ClearConfirm"]        := "Clear all usage statistics?"

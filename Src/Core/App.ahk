@@ -3,7 +3,7 @@
 ;-------------------------------------------------------------------------------
 ; ALTRun.ahk only does the #Includes and calls App.Start(); the start-up order is here:
 ;   settings -> language -> learned ranking -> theme -> search features -> search window -> tray -> hotkeys
-;   -> extensions (snippet expansion / QuickSwitch / AutoDate / typing in File Explorer) -> start-up and other shortcuts -> command-line arguments
+;   -> extensions (snippet expansion / QuickSwitch / AutoDate / Type to Search) -> start-up and other shortcuts -> command-line arguments
 ;
 ; Command-line arguments:
 ;   -Startup        used when starting with Windows; doesn't show the search window
@@ -78,7 +78,7 @@ class App {
         SnippetExpander.Init()
         QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))
         AutoDate.Init(AppSettings.Extension("AutoDate"))
-        ExplorerTyping.Init(AppSettings.Feature("FileSearch")["TypeInExplorer"] && ProviderRegistry.IsEnabled(FileSearchProvider))
+        TypeToSearch.Init(AppSettings.Extension("TypeToSearch")["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider))
         Logger.Time("startup: snippets, extensions", phase), phase := Logger.Ms()
         App._UpdateShellShortcuts(AppSettings.FirstRun)                    ; a new installation: the start-up shortcut waits for the answer (AskLaunchAtLogin)
         OnExit((reason, *) => App._OnExit(reason))

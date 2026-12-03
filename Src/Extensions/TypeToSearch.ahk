@@ -1,7 +1,7 @@
 ;===============================================================================
-; ExplorerTyping.ahk - typing in File Explorer's file list searches the current folder (AutoHotkey v2)
+; TypeToSearch.ahk - Type to Search: typing in File Explorer's file list searches the current folder (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; As in Listary: with Features.FileSearch.TypeInExplorer on (off by default), a letter or digit typed in the file list of a File
+; As in Listary: with Extensions.TypeToSearch.Enabled on (off by default; its own page in Preferences), a letter or digit typed in the file list of a File
 ; Explorer window doesn't go to Explorer (whose own typing jumps to a file by its name) but opens the search window on that folder
 ; with the letter already typed (SearchWindow.SearchFolder): the folder's own items, then the matches in its subfolders, and Enter
 ; shows the result in that window ("Search Current Folder", the system command SearchHere, without its step of opening ALTRun first).
@@ -17,35 +17,35 @@
 ; while Explorer is in front, collected in _pending and put after the first; after that, the search window has them (TypeAhead)
 ;
 ; Usage:
-;   ExplorerTyping.Init(enabled)      at start-up (Preferences restart ALTRun after a change)
-;   ExplorerTyping.IsFileList(hwnd)   whether the focus of that window's thread is in an Explorer file list
+;   TypeToSearch.Init(enabled)      at start-up (Preferences restart ALTRun after a change)
+;   TypeToSearch.IsFileList(hwnd)   whether the focus of that window's thread is in an Explorer file list
 ;===============================================================================
 
-class ExplorerTyping {
+class TypeToSearch {
     static Keys := "abcdefghijklmnopqrstuvwxyz0123456789"
     static _on := false, _busy := false, _pending := ""
 
     static Init(enabled) {
-        if (!enabled || ExplorerTyping._on)
+        if (!enabled || TypeToSearch._on)
             return
-        ExplorerTyping._on := true
-        HotIf((*) => ExplorerTyping.InFileList())
+        TypeToSearch._on := true
+        HotIf((*) => TypeToSearch.InFileList())
         try {
-            for key in StrSplit(ExplorerTyping.Keys) {
+            for key in StrSplit(TypeToSearch.Keys) {
                 ; $: the keyboard hook, so the key sent back to Explorer (SendText, a folder without a path) doesn't come here again;
                 ; T4: the same key again while the first is handled ("aa") isn't lost
-                Hotkey("$" key, ExplorerTyping._OnKey.Bind(ExplorerTyping, key), "T4")
+                Hotkey("$" key, TypeToSearch._OnKey.Bind(TypeToSearch, key), "T4")
                 if IsAlpha(key)
-                    Hotkey("$+" key, ExplorerTyping._OnKey.Bind(ExplorerTyping, StrUpper(key)), "T4")
+                    Hotkey("$+" key, TypeToSearch._OnKey.Bind(TypeToSearch, StrUpper(key)), "T4")
             }
         } catch as e {
-            Logger.Error("ExplorerTyping: cannot register the keys - " e.Message)
+            Logger.Error("TypeToSearch: cannot register the keys - " e.Message)
         }
         HotIf()
     }
 
     static InFileList() {
-        return (hwnd := WinActive("ahk_class CabinetWClass")) && ExplorerTyping.IsFileList(hwnd)
+        return (hwnd := WinActive("ahk_class CabinetWClass")) && TypeToSearch.IsFileList(hwnd)
     }
 
     ; GUITHREADINFO of the window's thread: its flags (menu / move / size modes) and the focused window, whose class and parent's class
@@ -59,8 +59,8 @@ class ExplorerTyping {
         if (NumGet(info, 4, "UInt") & 0x1E)                                 ; GUI_INMOVESIZE | GUI_INMENUMODE | GUI_SYSTEMMENUMODE | GUI_POPUPMENUMODE
             return false
         focus := NumGet(info, 8 + A_PtrSize, "Ptr")                         ; hwndFocus, after cbSize, flags and hwndActive
-        return focus && ExplorerTyping.ClassOf(focus) = "DirectUIHWND"
-            && ExplorerTyping.ClassOf(DllCall("GetParent", "Ptr", focus, "Ptr")) = "SHELLDLL_DefView"
+        return focus && TypeToSearch.ClassOf(focus) = "DirectUIHWND"
+            && TypeToSearch.ClassOf(DllCall("GetParent", "Ptr", focus, "Ptr")) = "SHELLDLL_DefView"
     }
 
     static ClassOf(hwnd) {
@@ -71,27 +71,27 @@ class ExplorerTyping {
     ; A key typed in the file list. Reading the folder (COM) and showing the window take a moment: keys typed meanwhile in Explorer
     ; are collected and put right after the first one
     static _OnKey(key, *) {
-        if ExplorerTyping._busy {
-            ExplorerTyping._pending .= key
+        if TypeToSearch._busy {
+            TypeToSearch._pending .= key
             return
         }
-        ExplorerTyping._busy := true, ExplorerTyping._pending := ""
+        TypeToSearch._busy := true, TypeToSearch._pending := ""
         try {
             hwnd := WinActive("ahk_class CabinetWClass")
             folder := FileManagers.ExplorerFolder(hwnd)
             if !SearchWindow.IsSearchableFolder(folder) {
-                Logger.Debug("ExplorerTyping: no folder with a path in front, the key goes to Explorer")
-                SendText(key ExplorerTyping._pending)                      ; Explorer's own typing (SendText: not taken by these hotkeys again)
+                Logger.Debug("TypeToSearch: no folder with a path in front, the key goes to Explorer")
+                SendText(key TypeToSearch._pending)                      ; Explorer's own typing (SendText: not taken by these hotkeys again)
                 return
             }
-            Usage.Count("ExplorerTyping")
+            Usage.Count("TypeToSearch")
             SearchWindow.SearchFolder(folder, hwnd, key)
-            if (ExplorerTyping._pending != "")
-                SearchWindow.InsertAfter(RTrim(folder, "\") "\" key, ExplorerTyping._pending)
+            if (TypeToSearch._pending != "")
+                SearchWindow.InsertAfter(RTrim(folder, "\") "\" key, TypeToSearch._pending)
         } catch as e {
-            Logger.Error("ExplorerTyping: " e.Message)
+            Logger.Error("TypeToSearch: " e.Message)
         } finally {
-            ExplorerTyping._busy := false, ExplorerTyping._pending := ""
+            TypeToSearch._busy := false, TypeToSearch._pending := ""
         }
     }
 }
