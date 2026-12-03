@@ -15,7 +15,9 @@
 ;                       items"), newest first, without Everything or the index; "recent " alone lists the newest
 ;   5. Browse a folder: type a path such as C:\  D:\Projects\rep  \\server\share\  ~\  %OneDrive%\ to list
 ;                       that folder (the last part filters), folders first; Tab opens the selected folder, Backspace goes up
-;                       (like folder browsing in PowerToys Run / Flow Launcher). Hidden and system files are not listed
+;                       (like folder browsing in PowerToys Run / Flow Launcher). Hidden and system files are not listed.
+;                       From DeepMinChars letters typed, the matches in its subfolders follow (DeepMatches); the system command
+;                       "Search Current Folder" starts here with the folder of the file manager in front (SearchWindow.SearchFolderOf)
 ; Ctrl+F, or "Search in Everything" in a file result's actions panel: what is typed goes to Everything's own window (sorting,
 ;   filters by size / date...), with a keyword's folder: / ext: scope; Windows Search when Everything isn't found (#566)
 ; Results are sorted by how well the name matches (exact > start of the name > start of a word > contains), folders
@@ -154,16 +156,106 @@ class FileSearchProvider {
         results := []
         for index in FuzzyMatcher.TopIndexes(scores, ProviderRegistry.MaxResults) {
             entry := entries[index]
-            item := ResultItem(entry.Name, browse.Dir, {
-                Kind: entry.IsFolder ? "folder" : "file", Arg: entry.Path, Icon: entry.IsFolder ? "folder:" : entry.Path,
-                Uid: "file:" StrLower(entry.Path), Score: 150 + scores[index] / 1000, Exclusive: true,
-                AutoComplete: entry.IsFolder ? entry.Path "\" : ""
-            })
-            results.Push(item)
+            results.Push(FileSearchProvider._BrowseItem(entry, browse.Dir, 150 + scores[index] / 1000))
         }
+        if (StrLen(Trim(browse.Filter)) >= FileSearchProvider.DeepMinChars && results.Length < ProviderRegistry.MaxResults)
+            for found in FileSearchProvider.DeepMatches(browse.Dir, browse.Filter, ProviderRegistry.MaxResults - results.Length) {
+                SplitPath(found.Path, &name, &parent)
+                results.Push(FileSearchProvider._BrowseItem({Name: name, Path: found.Path, IsFolder: found.IsFolder}, parent, 149 + found.Score / 1000))
+            }
         if !results.Length
             results.Push(ResultItem(I18n.T("Files.EmptyFolder"), browse.Dir, {Icon: "folder:", Valid: false, Score: 150, Exclusive: true}))
         return results
+    }
+
+    ; A row of a browsed folder; score: its own files and folders 150.x, the matches deeper down 149.x (below all of them)
+    static _BrowseItem(entry, dir, score) {
+        return ResultItem(entry.Name, dir, {
+            Kind: entry.IsFolder ? "folder" : "file", Arg: entry.Path, Icon: entry.IsFolder ? "folder:" : entry.Path,
+            Uid: "file:" StrLower(entry.Path), Score: score, Exclusive: true,
+            AutoComplete: entry.IsFolder ? entry.Path "\" : ""
+        })
+    }
+
+    ;---------------------------------------------------------------------------
+    ; Matches in the subfolders of a browsed folder (Listary's search in the current folder): with Everything, its index under that
+    ; path; without it, the folder's tree read once (DeepList) and kept for DeepCacheMs while typing. Names containing every word typed
+    ; (as in the built-in index), the best first; the folder's own entries are left out (listed above them)
+    ;---------------------------------------------------------------------------
+    static DeepMinChars := 2                                                ; one letter would match nearly everything in a big tree
+    static DeepMaxEntries := 20000, DeepBudgetMs := 300, DeepCacheMs := 60000
+
+    static DeepMatches(dir, filter, limit) {
+        options := AppSettings.Feature("FileSearch")
+        needle := StrLower(Trim(filter))
+        if (options["UseEverything"] && Everything.IsRunning()) {
+            ; a term with a backslash is matched against the full path in Everything, so the quoted folder keeps it to that tree
+            search := '"' dir '" ' FileSearchProvider._EverythingTerm(filter) " " options["EverythingFilter"]
+            found := []
+            for item in Everything.Query(Trim(search), FileSearchProvider.EverythingFetch, Everything.SORT_DATE_MODIFIED_DESC, FileSearchProvider.EverythingTimeoutMs) {
+                SplitPath(item.Path, &name, &parent)
+                if (InStr(item.Path, dir) = 1 && !ExplorerTabs.SameFolder(parent, dir))
+                    found.Push({Path: item.Path, IsFolder: item.IsFolder, Score: FileSearchProvider.NameScore(needle, name)})
+            }
+            if (Everything.LastProblem != "")
+                Logger.Warn("FileSearch: Everything " Everything.LastProblem)
+            return FileSearchProvider._Best(found, limit)
+        }
+        if ExplorerTabs.IsNetwork(dir)                                      ; reading a tree on a server could hold the window for seconds
+            return []
+        words := StrSplit(needle, " ", " ")
+        found := []
+        for entry in FileSearchProvider.DeepList(dir) {
+            matched := true
+            for word in words
+                if !(InStr(entry.Lower, word, true) > 0) {
+                    matched := false
+                    break
+                }
+            if matched
+                found.Push({Path: entry.Path, IsFolder: entry.IsFolder, Score: FileIndex.ScoreName(needle, entry.Lower) || 50})
+        }
+        return FileSearchProvider._Best(found, limit)
+    }
+
+    ; Everything below dir, not dir's own entries: [{Path, Lower (the name), IsFolder}], breadth first, hidden and system files and
+    ; folders (with what is in them) left out like ListFolder; at most DeepMaxEntries, or what DeepBudgetMs allows (a huge tree
+    ; doesn't hold the window; logged). Kept for DeepCacheMs, so typing on doesn't read it again
+    static DeepList(dir) {
+        static cache := Map()
+        key := StrLower(dir)
+        if (cache.Has(key) && A_TickCount - cache[key].Time < FileSearchProvider.DeepCacheMs)
+            return cache[key].Entries
+        entries := [], pending := [], started := A_TickCount, cut := ""
+        for entry in FileSearchProvider.ListFolder(dir)
+            if entry.IsFolder
+                pending.Push(entry.Path "\")
+        next := 1
+        while (next <= pending.Length && cut = "") {
+            folder := pending[next++]
+            try {
+                Loop Files, folder "*", "FD" {
+                    if InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S")
+                        continue
+                    isFolder := InStr(A_LoopFileAttrib, "D") ? true : false
+                    entries.Push({Path: A_LoopFileFullPath, Lower: StrLower(A_LoopFileName), IsFolder: isFolder})
+                    if isFolder
+                        pending.Push(A_LoopFileFullPath "\")
+                    if (entries.Length >= FileSearchProvider.DeepMaxEntries) {
+                        cut := FileSearchProvider.DeepMaxEntries " entries"
+                        break
+                    }
+                }
+            }
+            if (cut = "" && A_TickCount - started > FileSearchProvider.DeepBudgetMs)
+                cut := FileSearchProvider.DeepBudgetMs " ms"
+        }
+        if (cut != "")
+            Logger.Debug("FileSearch: subfolders of " dir " read up to " cut " (" entries.Length " entries, " (pending.Length - next + 1) " folders not read)")
+        if (cache.Count > 3)
+            cache := Map()
+        cache[key] := {Time: A_TickCount, Entries: entries}
+        return entries
     }
 
     ; The folder's contents [{Name, Path, IsFolder}], folders first; reused when the same folder is browsed again within 3 s (filtering while typing)

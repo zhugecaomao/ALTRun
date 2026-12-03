@@ -182,6 +182,29 @@ class ActionCatalog {
         Run(ActionCatalog.FileManagerLine(manager, resolved, '"' resolved '"'))
     }
 
+    ; Enter on a file / folder found by "Search Current Folder" (SearchWindow.Session.Origin): shown in the Explorer window the search
+    ; started from, in its tab shown (a folder: the tab goes there; a file: the tab goes to its folder and selects it), as Listary does.
+    ; false = not for this (another file manager, whose selecting isn't done yet, or the window was closed): the caller opens it as usual;
+    ; Explorer failing on the way reveals it instead (Ctrl+Enter), still showing the file rather than opening it
+    static ShowInWindow(item, hwnd) {
+        if !(hwnd && (item.Kind = "file" || item.Kind = "folder") && WinExist("ahk_id " hwnd) && WinGetClass("ahk_id " hwnd) = "CabinetWClass")
+            return false
+        target := Path.Resolve(item.Arg)
+        shown := (item.Kind = "folder") ? ExplorerTabs.ShowIn(hwnd, target) : ExplorerTabs.ShowIn(hwnd, ActionCatalog.ParentDir(target), Path.Leaf(target))
+        if shown {
+            if InStr(ExplorerTabs.SelectInfo, "failed") = 1
+                ActionCatalog._TabProblem("the file was not selected in the Explorer window (" ExplorerTabs.SelectInfo ")")
+            return true
+        }
+        text := "ActionCatalog: not shown in the Explorer window (" ExplorerTabs.LastError "), revealing it instead"
+        if ExplorerTabs.LastErrorExpected
+            Logger.Debug(text)
+        else
+            Logger.Warn(text)
+        ActionCatalog.Reveal(target)
+        return true
+    }
+
     ; Ctrl+Enter / "Reveal in File Manager": the folder that holds target, with target selected where the file manager can
     static Reveal(target) {
         resolved := ActionCatalog.RevealPath(target)

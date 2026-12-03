@@ -13,6 +13,8 @@
 ;     a network folder that answers (\\localhost\C$) opens in a new tab
 ;   - the tab shown (CurrentItem, #521): after each new tab, and after switching tabs with Ctrl+1 / Ctrl+2, it is the tab whose
 ;     folder the window's title shows, also with the window behind another one (the first item of the window is the first tab)
+;   - ShowIn ("Search Current Folder", Enter on a result): the tab shown goes to a file's folder and selects it, no new tab; a file
+;     in the folder already shown is only selected; a folder: the tab goes there; a window that is gone returns false
 ; Prints PASS / FAIL lines; the exit code is the number of failures. On a system without Explorer tabs it prints SKIP and exits 0
 ;===============================================================================
 #Requires AutoHotkey v2.0
@@ -181,6 +183,26 @@ Main() {
     check("network folder: one more tab", ExplorerTabs._Tabs(hwnd).Length = before + 1, ExplorerTabs._Tabs(hwnd).Length " tabs, " before " before")
     check("network folder: in that window", HasTab(hwnd, shared), TabPaths(hwnd))
     check("network folder: file selected", Selected(hwnd, shared) = "note.txt", Selected(hwnd, shared))
+
+    ; ShowIn: the result of "Search Current Folder" shown in the window it started from, in the tab shown
+    showRoot := root "\Show In", showDeep := showRoot "\Deep 1 #"
+    DirCreate(showDeep)
+    FileAppend("x", showDeep "\found.txt"), FileAppend("x", showDeep "\other.txt")
+    before := ExplorerTabs._Tabs(hwnd).Length
+    front.Show()
+    t0 := A_TickCount
+    shown := ExplorerTabs.ShowIn(hwnd, showDeep, "found.txt")
+    check("show in: done", shown, (A_TickCount - t0) " ms " ExplorerTabs.LastError)
+    check("show in: no new tab", ExplorerTabs._Tabs(hwnd).Length = before, ExplorerTabs._Tabs(hwnd).Length " tabs, " before " before")
+    check("show in: the tab shown is there", ExplorerTabs.SameFolder(ShownPath(hwnd), showDeep), "'" ShownPath(hwnd) "', " ViewInfo(hwnd))
+    check("show in: file selected", Selected(hwnd, showDeep) = "found.txt", Selected(hwnd, showDeep) "; " ExplorerTabs.SelectInfo)
+    check("show in: window in front", WinActive("ahk_id " hwnd) != 0)
+    shown := ExplorerTabs.ShowIn(hwnd, showDeep, "other.txt")
+    check("show in, same folder: other file selected", shown && Selected(hwnd, showDeep) = "other.txt", Selected(hwnd, showDeep) "; " ExplorerTabs.SelectInfo)
+    shown := ExplorerTabs.ShowIn(hwnd, showRoot)
+    check("show in, a folder: the tab goes there", shown && ExplorerTabs.SameFolder(ShownPath(hwnd), showRoot), "'" ShownPath(hwnd) "' " ExplorerTabs.LastError)
+    check("show in: still no new tab", ExplorerTabs._Tabs(hwnd).Length = before, ExplorerTabs._Tabs(hwnd).Length " tabs, " before " before")
+    check("show in, no such window: false", !ExplorerTabs.ShowIn(front.Hwnd, showDeep, "found.txt") && ExplorerTabs.LastErrorExpected, ExplorerTabs.LastError)
 
     check("window still open", WinExist("ahk_id " hwnd) != 0)
 

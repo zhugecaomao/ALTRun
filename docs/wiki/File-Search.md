@@ -102,12 +102,29 @@ Type a path in the search box to list what's in that folder (folders first); the
 | Input | Result |
 |---|---|
 | `C:\` `D:\Projects\` | Everything in that folder |
-| `D:\Projects\rep` | Items whose name matches `rep` (the same fuzzy matching as a normal search) |
+| `D:\Projects\rep` | Items whose name matches `rep` (the same fuzzy matching as a normal search), then the matches in its subfolders (see below) |
 | `~\` | Your user folder (`C:\Users\your-name`) |
 | `%OneDrive%\` | Environment variables |
 | `\\server\share\` | Network shares |
 
 `Tab` goes into the selected folder and `Backspace` removes one part of the path to go up a level; a folder in any result (custom command, file search...) can be entered with `Tab` too. `Enter` opens, and `→` has all the file actions. Hidden and system files aren't listed. `Insert` marks several files to copy, move or delete them together, see [shortcuts](Usage#shortcuts).
+
+### Searching the current folder
+From two letters typed after the path, the folder's own items are followed by the matches in all its subfolders, the best name match first, with their folder on the second line: `D:\Projects\plan` also finds `D:\Projects\2025\Q1\plan.xlsx`. A name matches when it contains every word typed (`old pl` finds `old plan.docx`). One letter only filters the folder's own items.
+
+- With Everything running: Everything searches below that folder (as fast as any search).
+- Without it: the folder's subfolders are read when you type the second letter and kept for a minute while you type. A very large tree is read for at most 0.3 s (at most 20,000 items), so some deep items may be missing; network folders aren't read (only their own items are listed). Hidden and system folders and what is in them are left out.
+
+**Search Current Folder** (system command `SearchHere`): from File Explorer (or Total Commander, Directory Opus, Arke), open ALTRun and run it, or give it a hotkey: Preferences → Hotkeys → add one with the action `SearchHere` and the window `ahk_class CabinetWClass` (only in Explorer; see [Hotkeys](Hotkeys)). ALTRun opens with that folder's path in the box; type to search in it. It has no hotkey by default.
+
+When it was started from **File Explorer**, `Enter` shows the result in that window instead of opening it, as Listary does: a file's folder opens in the tab you were in, with the file selected; a folder opens in that tab. The status bar says "Show in Explorer". `Shift+Enter` opens the file, `Ctrl+Enter` opens its folder in a new window or tab, `→` has all the actions. If the window was closed meanwhile, `Enter` opens the result as usual; if Explorer can't go there, the folder opens in a new window with the file selected. From Total Commander, Directory Opus and Arke, `Enter` opens the result as usual for now.
+
+| Example | Result |
+|---|---|
+| In Explorer at `D:\Projects`, run Search Current Folder, type `plan` | Items in `D:\Projects` matching `plan`, then the ones in its subfolders |
+| Select `plan.xlsx` in `D:\Projects\2025\Q1`, press `Enter` | The Explorer tab goes to `D:\Projects\2025\Q1` with `plan.xlsx` selected |
+| The same with `Shift+Enter` | `plan.xlsx` opens |
+| Run it with "This PC" or a library shown | "No ... folder found": it needs a folder with a path |
 
 ## Where results come from
 ALTRun picks automatically:

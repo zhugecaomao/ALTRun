@@ -247,6 +247,7 @@ class SystemProvider {
         add("PastePlain"  , "Sys.PastePlain"  , ClipboardProvider.Icon, () => SystemProvider.PastePlainText())
         add("ScriptsFolder", "Sys.ScriptsFolder", "res:imageres.dll,-5323", () => ScriptProvider.OpenFolder())
         add("TerminalHere", "Sys.TerminalHere", "res:imageres.dll,-5323", () => TerminalProvider.OpenAtCurrentFolder())
+        add("SearchHere"  , "Sys.SearchHere"  , "res:imageres.dll,-8"   , () => SearchWindow.SearchFolderOf(App.PreviousWindow))
 
         ; --- Clipboard text tools ---
         text("TextUpper"        , "Text.Upper"        , (s) => TextTools.Upper(s))
