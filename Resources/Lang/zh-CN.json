@@ -740,7 +740,7 @@
   "Report.OpenIssue": "复制并打开 GitHub 问题页",
   "Report.Close": "关闭",
   "Report.Copied": "报告已复制, 请粘贴到 issue 里",
-  "Prefs.OpenLog.Desc": "\"报告问题\"列出系统信息和最近的警告、错误, 看过后复制到 issue 里。需要更多细节时勾选上面一项, 再重现问题。",
+  "Prefs.OpenLog.Desc": "\"报告问题\"列出系统信息和最近的错误; 更多细节: 勾选上面一项再重现问题",
   "Prefs.OpenThemes": "打开主题文件夹",
   "Prefs.Page.Advanced": "高级",
   "Prefs.Page.Appearance": "外观",

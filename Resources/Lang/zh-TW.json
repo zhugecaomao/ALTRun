@@ -741,7 +741,7 @@
   "Report.OpenIssue": "複製並開啟 GitHub 問題頁",
   "Report.Close": "關閉",
   "Report.Copied": "報告已複製, 請貼到 issue 裡",
-  "Prefs.OpenLog.Desc": "「回報問題」列出系統資訊和最近的警告、錯誤, 看過後複製到 issue 裡。需要更多細節時勾選上面一項, 再重現問題。",
+  "Prefs.OpenLog.Desc": "「回報問題」列出系統資訊和最近的錯誤; 更多細節: 勾選上面一項再重現問題",
   "Prefs.OpenThemes": "開啟主題資料夾",
   "Prefs.Page.Advanced": "進階",
   "Prefs.Page.Appearance": "外觀",
