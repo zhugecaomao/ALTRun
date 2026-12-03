@@ -3,7 +3,7 @@
 ;-------------------------------------------------------------------------------
 ; ALTRun.ahk only does the #Includes and calls App.Start(); the start-up order is here:
 ;   settings -> language -> learned ranking -> theme -> search features -> search window -> tray -> hotkeys
-;   -> extensions (snippet expansion / QuickSwitch / AutoDate) -> start-up and other shortcuts -> command-line arguments
+;   -> extensions (snippet expansion / QuickSwitch / AutoDate / typing in File Explorer) -> start-up and other shortcuts -> command-line arguments
 ;
 ; Command-line arguments:
 ;   -Startup        used when starting with Windows; doesn't show the search window
@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.4"
+    static Version := "2026.12.02.5"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -78,6 +78,7 @@ class App {
         SnippetExpander.Init()
         QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))
         AutoDate.Init(AppSettings.Extension("AutoDate"))
+        ExplorerTyping.Init(AppSettings.Feature("FileSearch")["TypeInExplorer"] && ProviderRegistry.IsEnabled(FileSearchProvider))
         Logger.Time("startup: snippets, extensions", phase), phase := Logger.Ms()
         App._UpdateShellShortcuts(AppSettings.FirstRun)                    ; a new installation: the start-up shortcut waits for the answer (AskLaunchAtLogin)
         OnExit((reason, *) => App._OnExit(reason))

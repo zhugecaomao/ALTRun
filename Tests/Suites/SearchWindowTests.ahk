@@ -680,6 +680,9 @@ class SearchWindowTests {
         deep := TestRunner.LongPath(deep)
         FileAppend("x", deep "\plan.txt"), FileAppend("x", deep "\Archive\2025\old plan.docx"), FileAppend("x", deep "\Budget\plans 2026.xlsx")
         FileAppend("x", deep "\Archive\Secret\plan b.txt")
+        try FileAppend("x", deep "\微信笔记.txt"), FileAppend("x", deep "\Budget\周报.docx"), chinese := true   ; Wine without a UTF-8 locale can't name files in Chinese
+        catch
+            chinese := false
         FileSetAttrib("+H", deep "\Archive\Secret")
         options := AppSettings.Feature("FileSearch"), savedEverything := options["UseEverything"]
         options["UseEverything"] := 0
@@ -692,7 +695,13 @@ class SearchWindowTests {
             items := FileSearchProvider.Search(SearchQuery(deep "\20"))
             eq("deep: a folder, Tab goes into it", items.Length ? items[1].Title "|" items[1].AutoComplete : "", "2025|" deep "\Archive\2025\")
             eq("deep: several words", titles(deep "\old pl"), "old plan.docx")
-            eq("deep: all below it", FileSearchProvider.DeepList(deep "\").Length, 3)   ; 2025, old plan.docx, plans 2026.xlsx (Secret is hidden)
+            eq("pinyin: score", FileSearchProvider.PinyinScore("zb", {Name: "周报.docx"}) > 0 && !FileSearchProvider.PinyinScore("zb", {Name: "Budget"}), true)
+            if chinese {
+                eq("pinyin: initials in the folder's own", titles(deep "\wx"), "微信笔记.txt")
+                eq("pinyin: full pinyin", titles(deep "\weixin"), "微信笔记.txt")
+                eq("pinyin: in the subfolders", titles(deep "\zb"), "周报.docx")
+            }
+            eq("deep: all below it", FileSearchProvider.DeepList(deep "\").Length, chinese ? 4 : 3)   ; 2025, old plan.docx, plans 2026.xlsx, 周报.docx (Secret is hidden)
             saved := [FileSearchProvider.DeepMaxEntries, FileSearchProvider.DeepCacheMs]
             FileSearchProvider.DeepMaxEntries := 2, FileSearchProvider.DeepCacheMs := 0   ; read again, stopping at 2
             eq("deep: at most DeepMaxEntries read", FileSearchProvider.DeepList(deep "\").Length, 2)
@@ -712,6 +721,34 @@ class SearchWindowTests {
         eq("status: Enter opens when it didn't start in Explorer", SearchStatusBar.EnterTitle(ResultItem("a", "", {Kind: "file", Arg: "C:\a.txt"})), I18n.T("Status.Open"))
         SearchWindow.Session.StartShowing(false)
         eq("a new showing forgets the window", SearchWindow.Session.Origin, 0)
+    }
+
+    ; Typing in File Explorer (ExplorerTyping): the folder must have a path; keys typed while the window opened go after the
+    ; first one, before what TypeAhead added
+    static TypedInExplorer() {
+        eq := (n, a, e) => TestRunner.Equal("TypedInExplorer." n, a, e)
+        for folder, expected in Map("C:\", 1, "D:\Work\Docs", 1, "\\server\share\x", 1, "", 0, "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0
+                                  , "C:\Users\a\Libraries\Documents.library-ms", 0, "\\server", 0, "Work", 0)
+            eq("searchable: " folder, SearchWindow.IsSearchableFolder(folder) ? 1 : 0, expected)
+        savedSet := SearchWindow.GetOwnPropDesc("_SetInput"), savedInput := SearchWindow.Input, savedGui := SearchWindow.Gui
+        g := Gui("+ToolWindow")
+        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200")
+        SearchWindow.DefineProp("_SetInput", {Call: (this, text) => SearchWindow.Input.Value := text})
+        try {
+            SearchWindow.Input.Value := "C:\Docs\b"
+            SearchWindow.InsertAfter("C:\Docs\b", "ud")
+            eq("insert: after the first key", SearchWindow.Input.Value, "C:\Docs\bud")
+            SearchWindow.Input.Value := "C:\Docs\bget"
+            SearchWindow.InsertAfter("C:\Docs\b", "ud")
+            eq("insert: before what TypeAhead added", SearchWindow.Input.Value, "C:\Docs\budget")
+            SearchWindow.Input.Value := "other"
+            SearchWindow.InsertAfter("C:\Docs\b", "ud")
+            eq("insert: at the end when the box changed", SearchWindow.Input.Value, "otherud")
+        } finally {
+            SearchWindow.DefineProp("_SetInput", savedSet)
+            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui
+            g.Destroy()
+        }
     }
 
     static WindowPosition() {

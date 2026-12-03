@@ -756,6 +756,8 @@ class I18n {
         s["Prefs.Section.FileResults"]    := "Results"
         s["Prefs.Section.Browse"]         := "Browsing folders"
         s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to list what is in it and browse folder by folder. <a href="{1}">How it works</a>'
+        s["Prefs.TypeInExplorer"]         := "Type in File Explorer to search the current folder"
+        s["Prefs.TypeInExplorer.Desc"]    := "Typing a letter or digit in a File Explorer file list opens the search window for that folder, as in Listary; Enter selects the result in the same window. While this is on, Explorer's own typing to jump to a name doesn't work."
         s["Prefs.Section.Everything"]     := "Everything (whole-disk search)"
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
@@ -1412,6 +1414,7 @@ class I18n {
         s["Usage.F.SnippetExpand"]     := "Snippet auto-expansion"
         s["Usage.F.QuickSwitch"]       := "Dialog quick switch"
         s["Usage.F.AutoDate"]          := "Date stamp"
+        s["Usage.F.ExplorerTyping"]    := "Typing in File Explorer"
         s["Usage.F.Show"]              := "Search window opened"
         s["Usage.Clear"]               := "Clear Usage Statistics"
         s["Usage.ClearConfirm"]        := "Clear all usage statistics?"

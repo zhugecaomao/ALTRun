@@ -274,6 +274,17 @@ class ExtensionTests {
         }
     }
 
+    ; Typing in File Explorer: off by default, nothing registered; only Explorer's file list (DirectUIHWND in SHELLDLL_DefView) counts
+    static ExplorerTyping() {
+        eq := (n, a, e) => TestRunner.Equal("ExplorerTyping." n, a, e)
+        eq("off by default", AppSettings.Feature("FileSearch")["TypeInExplorer"], 0)
+        ExplorerTyping.Init(false)
+        eq("off: no keys", ExplorerTyping._on, false)
+        eq("not a file list: no window", ExplorerTyping.IsFileList(0), false)
+        eq("not a file list: another window", ExplorerTyping.IsFileList(A_ScriptHwnd), false)
+        eq("keys: letters and digits", StrLen(ExplorerTyping.Keys), 36)
+    }
+
     static AutoDate() {
         eq := (n, a, e) => TestRunner.Equal("AutoDate." n, a, e)
         today := "23.09.2026"

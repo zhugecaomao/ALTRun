@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.12.02.5]
+
+测试版。
+
+Test build.
+
+### 新增
+- 在资源管理器里直接打字搜索当前文件夹 (像 Listary; 偏好设置 → 文件搜索 → 浏览文件夹, 默认关闭): 在资源管理器窗口的文件列表里输入字母或数字, 打开搜索窗口, 搜索框里是这个文件夹和输入的字, `Enter` 在原来的窗口里选中结果; 重命名时、地址栏 / 搜索框里、菜单打开时、按着 `Ctrl` / `Alt` / `Win` 时不拦截, "此电脑"、库等没有路径的文件夹交给资源管理器; 开启后资源管理器自带的输入名称跳转不再可用
+- 浏览文件夹和搜索当前文件夹时, 中文名称也能用拼音首字母或全拼匹配 (`zb` 能找到 `周报.docx`)
+
+### 新增
+- 
+
 ## [2026.12.02.4]
 
 测试版。
@@ -1913,7 +1926,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...HEAD
+[2026.12.02.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...2026.12.02.5
 [2026.12.02.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...2026.12.02.4
 [2026.12.02.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...2026.12.02.3
 [2026.12.02.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...2026.12.02.2

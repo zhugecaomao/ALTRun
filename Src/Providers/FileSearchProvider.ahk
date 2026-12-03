@@ -149,7 +149,7 @@ class FileSearchProvider {
         entries := FileSearchProvider.ListFolder(browse.Dir)
         needle := StrLower(browse.Filter), scores := Map()
         for index, entry in entries {
-            score := (needle = "") ? 100 : FuzzyMatcher.Score(needle, entry.Name)
+            score := (needle = "") ? 100 : FuzzyMatcher.Score(needle, entry.Name) || FileSearchProvider.PinyinScore(needle, entry)
             if (score > 0)
                 scores[index] := score + (entry.IsFolder ? 0.5 : 0) - index * 0.00001
         }
@@ -168,6 +168,17 @@ class FileSearchProvider {
         return results
     }
 
+    ; A Chinese name matched by pinyin: its initials or full pinyin ("wx" / "weixin" -> 微信, FuzzyMatcher.PinyinKey), 5 below a direct
+    ; match of the same tier as in the file index; 0 when the name has no Chinese or doesn't match. The key is made once per entry
+    ; (entries are kept while typing), and only for names with Chinese
+    static PinyinScore(needle, entry) {
+        if !entry.HasOwnProp("PinyinKey")
+            entry.PinyinKey := TextTools.Match(entry.Name, "[^\x{00}-\x{ff}]") ? FuzzyMatcher.PinyinKey(entry.Name) : ""
+        if !IsObject(entry.PinyinKey)
+            return 0
+        return (score := FuzzyMatcher.ScoreKey(needle, entry.PinyinKey)) ? Max(score - 5, 1) : 0
+    }
+
     ; A row of a browsed folder; score: its own files and folders 150.x, the matches deeper down 149.x (below all of them)
     static _BrowseItem(entry, dir, score) {
         return ResultItem(entry.Name, dir, {
@@ -180,7 +191,8 @@ class FileSearchProvider {
     ;---------------------------------------------------------------------------
     ; Matches in the subfolders of a browsed folder (Listary's search in the current folder): with Everything, its index under that
     ; path; without it, the folder's tree read once (DeepList) and kept for DeepCacheMs while typing. Names containing every word typed
-    ; (as in the built-in index), the best first; the folder's own entries are left out (listed above them)
+    ; (as in the built-in index), or Chinese names matching by pinyin (PinyinScore), the best first; the folder's own entries are left
+    ; out (listed above them). Everything finds pinyin only with its own pinyin option, as in file search
     ;---------------------------------------------------------------------------
     static DeepMinChars := 2                                                ; one letter would match nearly everything in a big tree
     static DeepMaxEntries := 20000, DeepBudgetMs := 300, DeepCacheMs := 60000
@@ -214,11 +226,13 @@ class FileSearchProvider {
                 }
             if matched
                 found.Push({Path: entry.Path, IsFolder: entry.IsFolder, Score: FileIndex.ScoreName(needle, entry.Lower) || 50})
+            else if (score := FileSearchProvider.PinyinScore(needle, entry))
+                found.Push({Path: entry.Path, IsFolder: entry.IsFolder, Score: score})
         }
         return FileSearchProvider._Best(found, limit)
     }
 
-    ; Everything below dir, not dir's own entries: [{Path, Lower (the name), IsFolder}], breadth first, hidden and system files and
+    ; Everything below dir, not dir's own entries: [{Name, Path, Lower (the name in lower case), IsFolder}], breadth first, hidden and system files and
     ; folders (with what is in them) left out like ListFolder; at most DeepMaxEntries, or what DeepBudgetMs allows (a huge tree
     ; doesn't hold the window; logged). Kept for DeepCacheMs, so typing on doesn't read it again
     static DeepList(dir) {
@@ -238,7 +252,7 @@ class FileSearchProvider {
                     if InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S")
                         continue
                     isFolder := InStr(A_LoopFileAttrib, "D") ? true : false
-                    entries.Push({Path: A_LoopFileFullPath, Lower: StrLower(A_LoopFileName), IsFolder: isFolder})
+                    entries.Push({Name: A_LoopFileName, Path: A_LoopFileFullPath, Lower: StrLower(A_LoopFileName), IsFolder: isFolder})
                     if isFolder
                         pending.Push(A_LoopFileFullPath "\")
                     if (entries.Length >= FileSearchProvider.DeepMaxEntries) {

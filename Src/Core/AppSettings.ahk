@@ -771,6 +771,7 @@ class AppSettings {
                     ],
                     "SpacePrefix"        , 1,                               ; Space first in the empty search box = search files only, as in Alfred
                     "QuotePrefix"        , 1,                               ; starting with ' searches files directly, as in Alfred
+                    "TypeInExplorer"     , 0,                               ; typing in File Explorer's file list searches that folder (ExplorerTyping), as in Listary; off: Explorer's own type-to-select is lost
                     "MaxResults"         , 30,
                     "InDefaultResults"   , 0,                               ; also show matching files / folders when typing a name (off by default, so unrelated files from the whole disk don't mix in)
                     "DefaultResultsLimit", 6,
