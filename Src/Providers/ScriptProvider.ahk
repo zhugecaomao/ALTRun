@@ -2,7 +2,7 @@
 ; ScriptProvider.ahk - Scripts extension: scripts in the Scripts\ folder become commands (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Like Raycast's Script Commands and RunZ's plugins: put a script in Scripts\ (in the program folder, or
-; %APPDATA%\ALTRun\Scripts when that isn't writable), and it can be found by name or keyword and run. .ahk (.ah2) .ps1 .bat .cmd .py are supported.
+; %APPDATA%\ALTRun\Scripts when that isn't writable; another folder in Features.Scripts.Folder, #802), and it can be found by name or keyword and run. .ahk (.ah2) .ps1 .bat .cmd .py are supported.
 ; The comments at the top of a script can say (any comment marker ; # REM :: // works; all are optional):
 ;   @altrun.title     name              (the file name by default)
 ;   @altrun.keyword   keyword           comes first when typed exactly
@@ -45,7 +45,11 @@ class ScriptProvider {
     static HintIcon := "res:imageres.dll,-5323"                             ; icon of the keyword hint row
     static Folder := ""                                                     ; when not empty, this folder is used (for tests)
     static OutputDir := ""                                                  ; where "output" text is written; "" = A_Temp (tests change it)
-    static Dir => (ScriptProvider.Folder != "") ? ScriptProvider.Folder : AppSettings.Portable ? A_ScriptDir "\Scripts" : AppSettings.UserDir "\Scripts"
+    static Dir => (ScriptProvider.Folder != "") ? ScriptProvider.Folder : ScriptProvider.DirFor(AppSettings.Feature("Scripts")["Folder"])
+    static DefaultDir => AppSettings.Portable ? A_ScriptDir "\Scripts" : AppSettings.UserDir "\Scripts"
+
+    ; Features.Scripts.Folder -> the folder: "" = DefaultDir; %variables% and A_ variables expanded, a relative path from ALTRun's folder (#802)
+    static DirFor(setting) => (Trim(setting) = "") ? ScriptProvider.DefaultDir : Path.Full(setting)
 
     static Init() {
         ScriptProvider.Load()
@@ -369,14 +373,19 @@ class ScriptProvider {
     ; F3: edit the script (also on a filter script's results)
     static EditItem(item) => ScriptProvider.EditScript(item.Source)
 
-    ; F3, Enter on a filter script's error row and Preferences → Scripts all edit the same way: with the program Windows has for "Edit"
-    ; on the script's type (as Edit in a file's actions panel), else Notepad
+    ; F3, Enter on a filter script's error row and Preferences → Scripts all edit the same way: with Features.Scripts.Editor when set
+    ; (#802; not found: logged, as below), else the program Windows has for "Edit" on the script's type (as Edit in a file's actions panel), else Notepad
     static EditScript(script) {
+        editor := ActionCatalog.SplitCommand(AppSettings.Feature("Scripts")["Editor"])
+        if (editor.Program != "" && (exe := ActionCatalog.ProgramPath(editor.Program, "script editor", "editing with Windows' Edit")) != "")
+            try return (Run(ScriptProvider.EditorCommandLine(exe, editor.Args, script.Path)), false)
         if IsObject(ActionCatalog.EditorFor(script.Path))
             try return (ActionCatalog.EditFile(script.Path), false)
         Run('notepad.exe "' script.Path '"')
         return false
     }
+
+    static EditorCommandLine(exe, args, file) => Trim('"' exe '" ' args) ' "' file '"'
 
     static Hidden() => ScriptFilter.Stop()                                  ; the search window hid: end a filter script's run, forget its results
 

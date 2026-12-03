@@ -812,7 +812,9 @@ class AppSettings {
                 ),
                 "Scripts", Map(
                     "Enabled"    , 1,                                       ; scripts in the Scripts\ folder become commands
-                    "Keyword"    , "script"                                 ; "script backup" searches scripts only, "script " lists them all
+                    "Keyword"    , "script",                                ; "script backup" searches scripts only, "script " lists them all
+                    "Folder"     , "",                                      ; the Scripts folder; "" = Scripts\ next to ALTRun (portable) or in the user data folder (#802)
+                    "Editor"     , ""                                       ; the program that edits scripts, parameters allowed; "" = Windows' "Edit" for the type, else Notepad (#802)
                 ),
                 "Recent", Map(
                     "Enabled"    , 1,                                       ; always on (not in Preferences): Window.ShowPinned / ShowRecent decide what shows

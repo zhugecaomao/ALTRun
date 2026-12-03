@@ -1012,7 +1012,7 @@ class PrefsPages {
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [clear], update)
     }
 
-    ; Scripts extension in sections: the Scripts folder, the scripts found (double-click edits in Notepad). The check box at the top is
+    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder), the keyword and the editor (#802), the scripts found (double-click edits, EditScript). The check box at the top is
     ; the one on the Features page too (FeatureToggle); with it off the rest is grayed out
     static BuildScripts() {
         PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
@@ -1020,13 +1020,15 @@ class PrefsPages {
         grayOut := ""
         toggle := PrefsForm.FeatureToggle("Scripts", "Prefs.Toggle.Scripts", () => grayOut.Call())   ; also after a click on the Features page
         after := page.Controls.Length
-        folder := PrefsForm.Info("Prefs.Group.ScriptsFolder", ScriptProvider.Dir, " r1 cGray 0x8100")            ; like the data folder on the Advanced page: an ellipsis in the middle when too long
-        Win.AddTooltip(folder.Hwnd, ScriptProvider.Dir)
+        folder := PrefsForm.Field("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder")
+        Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)            ; empty = this folder (#802)
         PrefsForm._y += 4
         PrefsForm.Buttons(""                                                ; the script library: the website's list of ready-made scripts
             , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsPages._FillScripts())]
             , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
         PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", "S")
+        editor := PrefsForm.Field("Features.Scripts.Editor", "Prefs.ScriptEditor", "L", "file")
+        Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.ScriptEditor.Empty"))   ; empty = Windows' "Edit" for the type, else Notepad (#802)
         PrefsForm.Section("Prefs.Section.ScriptList")
         listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h170 -Multi NoSort Grid ReadOnly"
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])

@@ -519,6 +519,8 @@
   "Prefs.Group.Diagnostics": "トラブルシューティング",
   "Prefs.Group.ScriptsFolder": "フォルダー",
   "Prefs.ScriptKeyword": "検索キーワード",
+  "Prefs.ScriptEditor": "編集プログラム",
+  "Prefs.ScriptEditor.Empty": "Windows の「編集」プログラム、なければメモ帳",
   "Prefs.ScriptKeyword.Desc": "\"script バックアップ\" でスクリプトのみ検索します。\"script \" ですべて一覧表示します。",
   "Prefs.Group.Window": "ウィンドウ",
   "Prefs.Group.InputMethod": "入力方式",
