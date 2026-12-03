@@ -2721,6 +2721,19 @@ Func | PTTools | PT Tools (AHK)=99
         SearchInputLanguage._imeBefore := {Open: 1, Conv: 0x401}
         SearchInputLanguage.Restore()                                        ; the English keyboard was chosen: the Chinese / English mode is left alone
         TestRunner.Equal("Input.keyboard choice leaves the IME mode alone", SearchInputLanguage._imeBefore, "")
+        ; Not switched back (logged with the reason), so no switch back is recorded: already in that layout / switching back off
+        restoredAt := SearchInputLanguage._restoredAt, savedRestore := AppSettings.Keyboard["RestoreInput"]
+        try {
+            SearchInputLanguage._layoutBefore := Win.KeyboardLayout()
+            SearchInputLanguage.Restore()
+            TestRunner.Equal("Input.already in that layout: nothing done", SearchInputLanguage._restoredAt "|" SearchInputLanguage._layoutBefore, restoredAt "|0")
+            AppSettings.Keyboard["RestoreInput"] := 0
+            SearchInputLanguage._layoutBefore := 0x08040804
+            SearchInputLanguage.Restore()
+            TestRunner.Equal("Input.switching back off: nothing done", SearchInputLanguage._restoredAt "|" SearchInputLanguage._layoutBefore, restoredAt "|0")
+        } finally
+            AppSettings.Keyboard["RestoreInput"] := savedRestore
+        TestRunner.Equal("Input.layout in the log", SearchInputLanguage._Hkl(0x08040804) "|" SearchInputLanguage._Hkl(-0xFF7FBF7) "|" SearchInputLanguage._Describe(0), "0x08040804|0xF0080409|no window")
         savedPlaceholder := AppSettings.Window["Placeholder"]
         AppSettings.Window["Placeholder"] := ""
         TestRunner.Equal("Placeholder.default", SearchWindow.Placeholder(), "ALTRun Search")

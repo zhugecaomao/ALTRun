@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.8]
+
+测试版。
+
+Test build.
+
+### 改进
+- 显示时切换到英文 (English (US) 键盘): 日志记录每次切换和切回 (原来的输入法、从哪个窗口读的、切回走的哪条路、没切回的原因、半秒后前台窗口实际的输入法), 用来查其他程序被切成英文后没有切回的问题
+
 ## [2026.12.02.7]
 
 测试版。
@@ -1945,7 +1954,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...HEAD
+[2026.12.02.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...2026.12.02.8
 [2026.12.02.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...2026.12.02.7
 [2026.12.02.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...2026.12.02.6
 [2026.12.02.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...2026.12.02.5
