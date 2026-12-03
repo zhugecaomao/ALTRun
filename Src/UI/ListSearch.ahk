@@ -5,8 +5,8 @@
 ; (the system command SearchHere, usually given a hotkey) with the focus in a standard list view (SysListView32) reads its rows
 ; (Lib\ListViews.ahk) and opens the search window on them alone. Typing filters them by name (the first column) and by the other
 ; columns, Chinese by pinyin as everywhere; Enter selects the row in that list (alone, focused, scrolled into view) and brings its
-; window back. The list itself isn't changed or filtered. Typing in the list opens this too when Type to Search is on for standard
-; lists (TypeToSearch, off by default): the first key is put in the box.
+; window back. The list itself isn't changed or filtered. Typing in the list searches its rows in Type to Search's own panel when Type
+; to Search is on for standard lists (TypeToSearch, TypeToSearchPanel, off by default), with the same Open / Results / SelectIn.
 ; Lists other than the standard one (File Explorer's, WPF, WinUI) have no SysListView32: SearchHere does what it did before there.
 ;
 ; Usage (SearchWindow):

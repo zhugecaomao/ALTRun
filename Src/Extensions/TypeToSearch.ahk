@@ -2,13 +2,13 @@
 ; TypeToSearch.ahk - Type to Search: typing in File Explorer's file list searches the current folder, in a standard list its rows (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; As in Listary: with Extensions.TypeToSearch.Enabled on (off by default; its own page in Preferences), a letter or digit (the numpad's too) typed in the file list of a File
-; Explorer window doesn't go to Explorer (whose own typing jumps to a file by its name) but opens the search window on that folder
-; with the letter already typed (SearchWindow.SearchFolder): the folder's own items, then the matches in its subfolders, and Enter
-; shows the result in that window ("Search Current Folder", the system command SearchHere, without its step of opening ALTRun first).
+; Explorer window doesn't go to Explorer (whose own typing jumps to a file by its name) but opens Type to Search's own panel over the
+; list (TypeToSearchPanel) with the letter already typed: the folder's own items, then the matches in its subfolders, and Enter shows
+; the result in that window. The search window isn't used ("Search Current Folder", the system command SearchHere, still opens it).
 ;
 ; With Extensions.TypeToSearch.StandardLists on (off by default, on the same page), a standard list (SysListView32: Environment
-; Variables, Services, User Profiles, older programs) works the same way: the search window opens on its rows (SearchWindow.SearchList,
-; as the SearchHere hotkey does there) with the key typed. Both are lists; only what is searched differs (a folder, the rows).
+; Variables, Services, User Profiles, older programs) works the same way: the panel opens on its rows (ListSearch) with the key typed,
+; Enter selects the row in the list. Both are lists; only what is searched differs (a folder, the rows).
 ; Never in a list in SHELLDLL_DefView (File Explorer's file list, the desktop, old-style Open / Save dialogs: a folder, not rows),
 ; ALTRun's own windows or the windows in StandardListsExclude. A list that can't be read or is empty gets the key back.
 ;
@@ -18,13 +18,13 @@
 ;     Edit); or, with StandardLists on, the focus is in a standard list as above
 ;   - no menu is open in it (a context menu takes letters as its access keys) and it isn't being moved or sized (GetGUIThreadInfo)
 ;   - no Ctrl / Alt / Win held (the hotkeys have no modifiers; Shift + a letter is taken too, as the upper-case letter)
-; "This PC": a drive letter opens the search window on that drive (Q -> Q:\), so a drive is picked by its letter, which Explorer's
+; "This PC": a drive letter opens the panel on that drive (Q -> Q:\), so a drive is picked by its letter, which Explorer's
 ; own typing can't do (it matches the name, "Local Disk (Q:)"); other keys, a drive that isn't there or isn't ready (a card reader or
 ; DVD drive without a disc, a network drive that doesn't answer) go to Explorer. Another folder without a path (Home, a library)
 ; gets the key back (sent on), so Explorer's own typing works there.
 ; Not in Total Commander (it has its own quick search) or the desktop. A File Explorer running as administrator doesn't send its keys
-; to ALTRun's keyboard hook (Windows' UIPI), so there nothing changes. Keys typed while the window is opening: the hotkeys still fire
-; while Explorer is in front, collected in _pending and put after the first; after that, the search window has them (TypeAhead)
+; to ALTRun's keyboard hook (Windows' UIPI), so there nothing changes. Keys typed while the panel is opening: the hotkeys still fire
+; while Explorer is in front, collected in _pending and put after the first; after that, the panel's box has them
 ;
 ; Usage:
 ;   TypeToSearch.Init(explorer, lists, listsExclude)   at start-up (Preferences restart ALTRun after a change)
@@ -134,7 +134,7 @@ class TypeToSearch {
         return (hwnd && DllCall("GetClassNameW", "Ptr", hwnd, "Ptr", buf, "Int", 256)) ? StrGet(buf) : ""
     }
 
-    ; A key typed in the file list. Reading the folder (COM) or the list's rows and showing the window take a moment: keys typed
+    ; A key typed in the file list. Reading the folder (COM) or the list's rows and showing the panel take a moment: keys typed
     ; meanwhile in Explorer or the list are collected and put right after the first one
     static _OnKey(key, *) {
         if TypeToSearch._busy {
@@ -156,9 +156,8 @@ class TypeToSearch {
                 folder := drive, key := ""                               ; the letter picked the drive; what follows searches in it
             }
             Usage.Count("TypeToSearch")
-            SearchWindow.SearchFolder(folder, hwnd, key, TypeToSearch.FocusOf(hwnd))   ; next to the file list
-            if (TypeToSearch._pending != "")
-                SearchWindow.InsertAfter(RTrim(folder, "\") "\" key, TypeToSearch._pending)
+            TypeToSearchPanel.OpenFolder(folder, hwnd, TypeToSearch.FocusOf(hwnd), key)   ; over the file list
+            TypeToSearchPanel.Insert(key, TypeToSearch._pending)
         } catch as e {
             Logger.Error("TypeToSearch: " e.Message)
         } finally {
@@ -168,13 +167,12 @@ class TypeToSearch {
 
     ; The list's rows with the key typed; a list that can't be read (running as administrator) or is empty gets the keys back
     static _SearchList(hwnd, key) {
-        if !SearchWindow.SearchList(TypeToSearch.FocusOf(hwnd), hwnd, key, true) {
+        if !TypeToSearchPanel.OpenList(TypeToSearch.FocusOf(hwnd), hwnd, key) {
             Logger.Debug("TypeToSearch: the list can't be read or is empty, the key goes to it")
             SendText(key TypeToSearch._pending)
             return
         }
         Usage.Count("TypeToSearch")
-        if (TypeToSearch._pending != "")
-            SearchWindow.InsertAfter(key, TypeToSearch._pending)
+        TypeToSearchPanel.Insert(key, TypeToSearch._pending)
     }
 }

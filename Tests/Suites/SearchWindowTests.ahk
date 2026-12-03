@@ -723,32 +723,12 @@ class SearchWindowTests {
         eq("a new showing forgets the window", SearchWindow.Session.Origin, 0)
     }
 
-    ; Type to Search (TypeToSearch): the folder must have a path; keys typed while the window opened go after the
-    ; first one, before what TypeAhead added
+    ; Type to Search (TypeToSearch): the folder must have a path (keys typed while it opens: ExtensionTests.TypeToSearchPanel)
     static TypedInExplorer() {
         eq := (n, a, e) => TestRunner.Equal("TypedInExplorer." n, a, e)
         for folder, expected in Map("C:\", 1, "D:\Work\Docs", 1, "\\server\share\x", 1, "", 0, "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0
                                   , "C:\Users\a\Libraries\Documents.library-ms", 0, "\\server", 0, "Work", 0)
             eq("searchable: " folder, SearchWindow.IsSearchableFolder(folder) ? 1 : 0, expected)
-        savedSet := SearchWindow.GetOwnPropDesc("_SetInput"), savedInput := SearchWindow.Input, savedGui := SearchWindow.Gui
-        g := Gui("+ToolWindow")
-        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200")
-        SearchWindow.DefineProp("_SetInput", {Call: (this, text) => SearchWindow.Input.Value := text})
-        try {
-            SearchWindow.Input.Value := "C:\Docs\b"
-            SearchWindow.InsertAfter("C:\Docs\b", "ud")
-            eq("insert: after the first key", SearchWindow.Input.Value, "C:\Docs\bud")
-            SearchWindow.Input.Value := "C:\Docs\bget"
-            SearchWindow.InsertAfter("C:\Docs\b", "ud")
-            eq("insert: before what TypeAhead added", SearchWindow.Input.Value, "C:\Docs\budget")
-            SearchWindow.Input.Value := "other"
-            SearchWindow.InsertAfter("C:\Docs\b", "ud")
-            eq("insert: at the end when the box changed", SearchWindow.Input.Value, "otherud")
-        } finally {
-            SearchWindow.DefineProp("_SetInput", savedSet)
-            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui
-            g.Destroy()
-        }
     }
 
     ; Search the list in front (ListSearch, Lib\ListViews.ahk): a standard list view of this process, read through the same

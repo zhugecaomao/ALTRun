@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.18]
+
+测试版。
+
+Test build.
+
+### 改进
+- 打字即搜改用自己的小面板, 参照 Listary 6: 在资源管理器的文件列表或标准列表里打字, 在列表右下角打开一个小面板 (搜索框在列表下边缘, 结果在上面; 上面放不下时反过来), 不再打开搜索窗口, 搜索窗口和对话框的文件夹面板都不受影响。结果分组显示数量: 资源管理器里是 "当前文件夹" 和 "子文件夹" (右边是所在的子文件夹), 标准列表里是 "列表" (右边是其他列); 匹配的字高亮。`Enter` 在原窗口里定位 (标准列表: 选中这一行), `Shift+Enter` 打开, `Esc` 回到列表, 点别处关闭; "•••" 菜单可以 "在搜索窗口中打开" 同样的搜索 (有全部操作) 和打开设置。面板的搜索框不用输入法, 中文名称用拼音匹配。"搜索当前文件夹" 还是打开搜索窗口, "在列表旁边打开" 这个设置现在只管它
+
 ## [2026.12.02.17]
 
 测试版。
@@ -2032,7 +2041,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...HEAD
+[2026.12.02.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...2026.12.02.18
 [2026.12.02.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...2026.12.02.17
 [2026.12.02.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...2026.12.02.16
 [2026.12.02.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...2026.12.02.15

@@ -10,6 +10,7 @@ on:
       - Lib/ListViews.ahk
       - Src/UI/ListSearch.ahk
       - Src/Extensions/TypeToSearch.ahk
+      - Src/Extensions/TypeToSearchPanel.ahk
       - Tests/Integration/ListViewCheck.ahk
       - Tests/Integration/TypeToSearchListCheck.ahk
       - .github/workflows/list-views.yml
@@ -20,6 +21,7 @@ on:
       - Lib/ListViews.ahk
       - Src/UI/ListSearch.ahk
       - Src/Extensions/TypeToSearch.ahk
+      - Src/Extensions/TypeToSearchPanel.ahk
       - Tests/Integration/ListViewCheck.ahk
       - Tests/Integration/TypeToSearchListCheck.ahk
       - .github/workflows/list-views.yml

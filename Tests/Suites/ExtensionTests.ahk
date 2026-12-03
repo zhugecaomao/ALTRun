@@ -333,6 +333,94 @@ class ExtensionTests {
         eq("Home: letter", TypeToSearch.DriveOf("::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}", system), "")
     }
 
+    ; Type to Search's own panel: the rows in groups, moving over the group names, where it goes, and opening it for real on a folder
+    static TypeToSearchPanel() {
+        eq := (n, a, e) => TestRunner.Equal("TypeToSearchPanel." n, a, e)
+        P := TypeToSearchPanel
+        eq("count", P.CountText(8) "|" P.CountText(50, true), "8|50+")
+        eq("relative: below", P.RelativeFolder("D:\Projects\2025\Q1", "D:\Projects\"), "2025\Q1")
+        eq("relative: the folder itself", P.RelativeFolder("D:\Projects", "D:\Projects\"), "")
+        eq("relative: a longer name is not below", P.RelativeFolder("D:\Projects2\a", "D:\Projects\"), "D:\Projects2\a")
+        eq("relative: elsewhere", P.RelativeFolder("E:\x", "D:\Projects\"), "E:\x")
+        h := {Type: "header"}, i := {Type: "item"}, rows := [h, i, i, h, i]
+        eq("next: the first item", P.NextItem(rows, 0, 1), 2)
+        eq("next: up from the first stays", P.NextItem(rows, 2, -1), 2)
+        eq("next: over a group name", P.NextItem(rows, 3, 1) "|" P.NextItem(rows, 5, -1), "5|3")
+        eq("next: down from the last stays", P.NextItem(rows, 5, 1), 5)
+        eq("next: a page down stops at the last", P.NextItem(rows, 2, 7), 5)
+        eq("next: a page up stops at the first", P.NextItem(rows, 5, -7), 2)
+        eq("next: no items", P.NextItem([{Type: "note"}], 0, 1) "|" P.NextItem([], 0, 1), "0|0")
+        eq("width: at least 320", P.PanelWidth(Win.Scale(100)), Win.Scale(320))
+        eq("width: at most 420", P.PanelWidth(Win.Scale(1000)), Win.Scale(420))
+        area := {Left: 0, Top: 0, Right: 1920, Bottom: 1040}
+        place := P.Place({Left: 100, Top: 100, Right: 900, Bottom: 700}, area, 400, 70, 26, 8)
+        eq("place: on the list's bottom right, rows above", place.X "," place.Y "|" place.Rows "|" place.Up, "500,422|8|1")
+        place := P.Place({Left: 100, Top: 20, Right: 900, Bottom: 200}, area, 400, 70, 26, 8)
+        eq("place: no room above: from the list's top, rows below", place.Y "|" place.Rows "|" place.Up, "20|8|0")
+        place := P.Place({Left: 100, Top: 20, Right: 900, Bottom: 200}, area, 400, 70, 26, 8, true)
+        eq("place: the side kept: fewer rows", place.Y "|" place.Rows, "0|5")
+        place := P.Place({Left: 1500, Top: 100, Right: 2000, Bottom: 700}, area, 400, 70, 26, 2)
+        eq("place: inside the screen", place.X "|" place.Y, "1520|578")
+
+        dir := A_Temp "\ALTRun-tts-panel-" A_TickCount "\"
+        DirCreate(dir "Sub")
+        for name in ["alpha.txt", "beta.txt", "Sub\alpha2.txt"]
+            FileAppend("x", dir name)
+        try {
+            describe := (rows) => ExtensionTests._PanelRows(rows)
+            eq("folder: everything for an empty box, folders first", describe(P.FolderRows(dir, "")), "header 3,Sub,alpha.txt,beta.txt")
+            eq("folder: one letter, this folder only", describe(P.FolderRows(dir, "e")), "header 1,beta.txt")
+            rows := P.FolderRows(dir, "alpha")
+            eq("folder: then the subfolders", describe(rows), "header 1,alpha.txt,header 1,alpha2.txt")
+            eq("folder: a subfolder's item shows its folder", rows[4].Subtitle "|" rows[2].Subtitle, "Sub|")
+            eq("folder: the item for Enter", rows[4].Item.Kind "|" rows[4].Item.Arg, "file|" dir "Sub\alpha2.txt")
+            eq("folder: no match", describe(P.FolderRows(dir, "zzq")), "note")
+
+            g := Gui("+ToolWindow", "TypeToSearchPanel test")
+            lv := g.AddListView("w400 r6", ["Name", "Value"])
+            for row in [["Path", "C:\Windows"], ["JAVA_HOME", "C:\Java"]]
+                lv.Add(, row*)
+            g.Show("NoActivate")
+            try {
+                list := ListSearch.Open(lv.Hwnd, g.Hwnd)
+                rows := P.ListRows(list, "java")
+                eq("list: one group", describe(rows) "|" rows[2].Subtitle, "header 1,JAVA_HOME|C:\Java")
+                eq("list: no match", describe(P.ListRows(list, "zzq")), "note")
+                ; opened for real over the list: the box has the key, the first row is chosen; keys typed meanwhile go after it
+                P.OpenFolder(dir, g.Hwnd, lv.Hwnd, "al")
+                eq("open: shown", P.IsOpen() && DllCall("IsWindowVisible", "Ptr", P._guiHwnd), true)
+                eq("open: the key in the box, the first match chosen", P._box.Value "|" P._sel "|" P._rows[P._sel].Title, "al|2|alpha.txt")
+                P.Insert("al", "pha")
+                eq("open: keys typed while it opened", P._box.Value "|" describe(P._rows), "alpha|header 1,alpha.txt,header 1,alpha2.txt")
+                P._box.Value := "b2"
+                P.Insert("b", "eta")
+                eq("insert: before what was typed in the box since", P._box.Value, "beta2")
+                P._box.Value := "other"
+                P.Insert("b", "x")
+                eq("insert: at the end when the box changed", P._box.Value, "otherx")
+                P._box.Value := "alpha"
+                P._Refresh()
+                P._Move(1)
+                eq("open: down over the group name", P._rows[P._sel].Title, "alpha2.txt")
+                P.Close()
+                eq("closed", P.IsOpen() "|" P._guiHwnd, "0|0")
+            } finally {
+                P.Close()
+                g.Destroy()
+            }
+        } finally {
+            DirDelete(dir, true)
+        }
+    }
+
+    ; "header 3,Sub,alpha.txt": each row of the panel, a group by its count, an item by its name
+    static _PanelRows(rows) {
+        text := ""
+        for row in rows
+            text .= (text = "" ? "" : ",") (row.Type = "header" ? "header " row.Count : row.Type = "item" ? row.Title : row.Type)
+        return text
+    }
+
     static AutoDate() {
         eq := (n, a, e) => TestRunner.Equal("AutoDate." n, a, e)
         today := "23.09.2026"

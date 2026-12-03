@@ -968,10 +968,9 @@ class SearchWindow {
     ; known: searching the folder finds more than the rows shown (subfolders, Enter selects in that window), as with Explorer's usual list
     static IsFolderList(parentClass, folder) => parentClass = "SHELLDLL_DefView" && SearchWindow.IsSearchableFolder(folder)
 
-    ; typed: already in the box (Type to Search); quiet: no notice when the list can't be read or is empty (the key goes back to it).
-    ; Returns whether the window opened on the list
-    static SearchList(listHwnd, window, typed := "", quiet := false) {
-        if !IsObject(list := ListSearch.Open(listHwnd, window, quiet))
+    ; typed: already in the box (Type to Search's panel: "Open in Search Window"). Returns whether the window opened on the list
+    static SearchList(listHwnd, window, typed := "") {
+        if !IsObject(list := ListSearch.Open(listHwnd, window))
             return false
         SearchWindow._nextList := list, SearchWindow._nextAnchor := listHwnd
         SearchWindow.Show(typed)
@@ -991,7 +990,7 @@ class SearchWindow {
     ; A folder with a path to search in: not "This PC", a library or another shell folder (their "path" is ::{GUID} or a .library-ms file)
     static IsSearchableFolder(folder) => TextTools.Match(folder, "i)^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)(?!.*\.library-ms$)") > 0
 
-    ; The window browsing folder, typed after its path (TypeToSearch: the letter typed in Explorer); Enter shows results in hwnd
+    ; The window browsing folder, typed after its path (Type to Search's panel: "Open in Search Window"); Enter shows results in hwnd
     static SearchFolder(folder, hwnd, typed := "", anchor := 0) {
         SearchWindow._nextAnchor := anchor
         SearchWindow.Show(RTrim(folder, "\") "\" typed)
@@ -1005,13 +1004,6 @@ class SearchWindow {
     ; With text typed, Space with the caret moved to the start also enters it (the text stays, now searching files); in file search mode Backspace with the caret at the start
     ; goes back to normal search (the text stays too), as if the leading space had been deleted
     ;---------------------------------------------------------------------------
-    ; Keys typed while the window was opening from somewhere else (TypeToSearch) go right after prefix (what was put in the box), before
-    ; what TypeAhead added after it; at the end when the box no longer starts with prefix
-    static InsertAfter(prefix, text) {
-        value := SearchWindow.Input.Value
-        SearchWindow._SetInput(InStr(value, prefix) = 1 ? prefix text SubStr(value, StrLen(prefix) + 1) : value text)
-    }
-
     static _CanEnterFileMode() {
         return SearchWindow.Session.Mode = "results" && !SearchWindow.Session.FileMode && (SearchWindow.Input.Value = "" || SearchKeys.CaretAtStart())
             && AppSettings.Feature("FileSearch")["SpacePrefix"] && ProviderRegistry.IsEnabled(FileSearchProvider)
