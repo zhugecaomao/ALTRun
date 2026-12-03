@@ -120,20 +120,20 @@ From two letters typed after the path, the folder's own items are followed by th
 **Type to Search** (off by default; Preferences → Type to Search): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens Type to Search's own small panel over the list with what you typed, and searches that folder, as in Listary (see [the Type to Search panel](#the-type-to-search-panel) below). It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens the panel on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the first key, so switch it to English mode (or type pinyin, which matches as above); in the panel itself the input method is off.
 
 #### The Type to Search panel
-Typing in a list (File Explorer's file list, or a standard list with that setting on, see [Searching a list](#searching-a-list)) opens a small panel of its own over the list's bottom right corner, as in Listary 6, not the search window: the list stays in view, and the search window keeps what it had.
+Typing in a list (File Explorer's file list, or a standard list with that setting on, see [Searching a list](#searching-a-list)) opens a small panel of its own over the list's bottom right corner, as in Listary, not the search window: the list stays in view, and the search window keeps what it had. The result you choose is selected in the list as you type and move, so the list follows the panel.
 
-![Type to Search in File Explorer: the panel over the file list, this folder's matches and those in its subfolders](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
+![Type to Search in File Explorer: the panel over the file list, this folder's matches selected in the list as you move](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
 
 - The search box sits at the list's bottom edge with the results above it; when there is no room above (a list near the top of the screen), it sits at the list's top edge with the results below. Up to 8 rows show; more scroll. The panel is as wide as the list, from 320 to 420 pixels (at 100%).
-- The results are in groups, each with its count on the right: in File Explorer **This folder** (the folder's own items, folders first; all of them while the box is empty) and, from two letters, **Subfolders** (matches anywhere below it, with their folder on the right, for example `2025\Q1`); in a standard list **List** (its rows, with the other columns on the right). Each group lists at most 50 (below the folder the count then says `50+`); **Open in Search Window** has them all. Matching characters are highlighted. Names match as in the search window: initials, pinyin for Chinese names, and below the folder every word typed (see above).
+- One list of results. In File Explorer the folder's own items come first (folders first; all of them while the box is empty), then, from two letters, matches anywhere below it with their folder on the right (for example `2025\Q1`); in a standard list its rows, with the other columns on the right. At most 50 of the folder's own items and 50 from below it; **Open in Search Window** has them all. Matching characters are highlighted. Names match as in the search window: initials, pinyin for Chinese names, and below the folder every word typed (see above).
+- The chosen result is selected in the window as you type and move: File Explorer selects that item (a match in a subfolder isn't in view, so Explorer keeps its selection); a standard list selects that row. `Esc` leaves it selected.
 - The box takes no input method: letters go in as typed even with a Chinese input method in Chinese mode, and Chinese names match by pinyin.
 
 | Key | What it does |
 |---|---|
-| `Enter`, or a click | File Explorer: shows the result in that window (a folder opens in the tab; a file's folder opens with the file selected; if the window was closed meanwhile, the result opens). A standard list: selects the row in the list |
-| `Shift+Enter` | Opens the file or folder (a standard list: as `Enter`) |
-| `↑` `↓` `PgUp` `PgDn` | Choose a result; group names are skipped |
-| `Esc`, `✕` | Close the panel and go back to the list. Clicking elsewhere closes it too |
+| `↑` `↓` `PgUp` `PgDn` | Choose a result; it is selected in the window as you move |
+| `Enter`, or a click | File Explorer: opens it: a file with its program, a folder in that window (if the window was closed meanwhile, in a new one). A standard list: back to the list with the row selected |
+| `Esc`, `✕` | Close the panel and go back to the window, the result left selected. Clicking elsewhere closes it too |
 | `•••` | **Open in Search Window**: the same search in the search window, with all its actions (`→`, marking with `Insert`...); **Type to Search Settings...** |
 
 **Search Current Folder** opens the search window as usual (at its usual place and size), with the folder or the list in the box.
@@ -147,8 +147,9 @@ When the search window was started from **File Explorer** ("Search Current Folde
 | In Explorer at `D:\Projects`, run Search Current Folder, type `plan` | Items in `D:\Projects` matching `plan`, then the ones in its subfolders |
 | Select `plan.xlsx` in `D:\Projects\2025\Q1`, press `Enter` | The Explorer tab goes to `D:\Projects\2025\Q1` with `plan.xlsx` selected |
 | The same with `Shift+Enter` | `plan.xlsx` opens |
-| Type to Search on, type `wx` in Explorer's file list at `D:\Projects` | The panel opens over the list with `wx`: `微信笔记.txt` under This folder, matches deeper down under Subfolders |
-| The same, then `↓` to a file under Subfolders and `Enter` | The Explorer tab goes to that file's folder with the file selected; the panel closes |
+| Type to Search on, type `wx` in Explorer's file list at `D:\Projects` | The panel opens over the list with `wx`: `微信笔记.txt` first and selected in Explorer, matches deeper down after it with their folder |
+| The same, `↓` to a folder and `Enter` | That Explorer window goes into the folder; the panel closes |
+| The same, `↓` to a file and `Enter` | The file opens with its program |
 | Type to Search on, type `q` then `design` in "This PC" | The panel opens on `Q:\` and searches `design` there |
 | Run it with "This PC" or a library shown | "No ... folder found": it needs a folder with a path |
 
@@ -159,7 +160,7 @@ The same command searches a **list** when the keyboard focus is in one: Environm
 - Typing filters the rows by their name (the first column), by initials (`od` → `OneDrive`) and, for Chinese names, by pinyin initials or full pinyin; rows that match only in the other columns (shown under the name) come after those.
 - `Enter` brings the window back with that row selected (alone, focused, scrolled into view), the same as clicking it; `→` has Copy and Paste for the row's name. If the list changed meanwhile (a row added, sorted again), the row is found again by its name; if it isn't there any more, a notice says so.
 - Up to 5000 rows are read (a notice says when there are more), up to 4 columns of each. The list itself isn't changed or filtered.
-- **Type to Search in standard lists** (off by default; Preferences → Type to Search → "Turn on Type to Search in standard lists"): with it on, typing a letter or digit in such a list opens the [Type to Search panel](#the-type-to-search-panel) on its rows with what you typed, no hotkey needed, like Type to Search in File Explorer above; `Enter` selects the row in the list. Keys typed while it opens aren't lost. The list's own typing to jump to a row doesn't work while it is on, so **Don't search in** under it lists the windows whose lists keep their own typing, one per line: `ahk_exe program.exe`, `ahk_class ClassName` or part of the title. Never taken: with `Ctrl`, `Alt` or `Win` held, while a row is being renamed, in a menu, in ALTRun's own windows, and in lists that show a folder (File Explorer's file list, which has its own setting above; the desktop; old-style Open / Save dialogs). A list that can't be read (a program running as administrator) or is empty gets the key back.
+- **Type to Search in standard lists** (off by default; Preferences → Type to Search → "Turn on Type to Search in standard lists"): with it on, typing a letter or digit in such a list opens the [Type to Search panel](#the-type-to-search-panel) on its rows with what you typed, no hotkey needed, like Type to Search in File Explorer above; the chosen row is selected in the list as you move, and `Enter` goes back to the list. Keys typed while it opens aren't lost. The list's own typing to jump to a row doesn't work while it is on, so **Don't search in** under it lists the windows whose lists keep their own typing, one per line: `ahk_exe program.exe`, `ahk_class ClassName` or part of the title. Never taken: with `Ctrl`, `Alt` or `Win` held, while a row is being renamed, in a menu, in ALTRun's own windows, and in lists that show a folder (File Explorer's file list, which has its own setting above; the desktop; old-style Open / Save dialogs). A list that can't be read (a program running as administrator) or is empty gets the key back.
 
   ![Type to Search in a standard list: the panel over the list](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-list.png)
 - Only the standard list (its class is `SysListView32`). Lists drawn by other means aren't read: File Explorer's file list (there it searches the folder, as above; where Explorer's file list is a standard list, which is uncommon, it searches the folder too), the Windows 11 Task Manager, and lists of WPF, WinUI or browser-based programs. The command then does what it does without a list. A program running as administrator can't be read unless ALTRun runs as administrator too; a notice says so.
@@ -170,7 +171,7 @@ The same command searches a **list** when the keyboard focus is in one: Environm
 | In Services, click the list, press the hotkey, type `spool` | `Print Spooler` (its description matches), `Enter` selects it |
 | A list with Chinese names, type `hjbl` | `环境变量`... |
 | The focus in the address bar or a text box, not the list | Search Current Folder as before (or "No ... folder found") |
-| Type to Search in standard lists on, in Environment Variables click the list and type `java` | The panel opens on the list's rows with `java` typed: `JAVA_HOME`; `Enter` selects it |
+| Type to Search in standard lists on, in Environment Variables click the list and type `java` | The panel opens on the list's rows with `java` typed: `JAVA_HOME`, already selected in the list; `Enter` goes back to it |
 | The same, with `ahk_exe mmc.exe` in **Don't search in**, type `p` in Services | Services' own typing: the first service starting with P is selected |
 
 ## Where results come from

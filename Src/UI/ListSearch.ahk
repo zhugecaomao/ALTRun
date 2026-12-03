@@ -11,7 +11,7 @@
 ;
 ; Usage (SearchWindow):
 ;   ListSearch.Open(list, window, quiet)   reads the list: {Hwnd, Window, Program, Rows, Total} or "" (a notice said why, unless quiet)
-;   ListSearch.Results(list, text)         the rows matching text as ResultItems (all of them for ""), the best first
+;   ListSearch.Results(list, text)         the rows matching text as ResultItems (all of them for ""), the best first; .Row: its row in the list
 ;   ListSearch.SelectIn(list, row)         selects row in the list and brings its window back (Enter)
 ;===============================================================================
 
@@ -78,7 +78,7 @@ class ListSearch {
     static _Item(list, row, score) {
         rowIndex := row.Index
         return ResultItem(row.Title = "" ? "(" rowIndex ")" : row.Title, row.Subtitle, {
-            Kind: "text", Arg: row.Title, Icon: ListSearch._Icon(list), Score: score, Exclusive: true,
+            Kind: "text", Arg: row.Title, Icon: ListSearch._Icon(list), Score: score, Exclusive: true, Row: rowIndex,
             RunTitle: I18n.T("Status.SelectInList"), OnRun: (*) => ListSearch.SelectIn(list, rowIndex)
         })
     }

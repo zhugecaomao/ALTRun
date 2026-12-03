@@ -1,15 +1,17 @@
 ;===============================================================================
 ; TypeToSearchPanel.ahk - Type to Search's own small panel at the list typed in (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; As in Listary 6: typing in File Explorer's file list or a standard list (TypeToSearch) opens this panel over the list's bottom right
-; corner, not the search window: the search box with the key typed, the matches in groups with a count ("This folder" and
-; "Subfolders" for a folder, "List" for a list's rows), the matching characters highlighted. It never touches the search window or
-; the Quick Switch panel; SearchHere ("Search Current Folder") still opens the search window.
-;   Enter          folder: shows the result in that Explorer window (a folder: goes there; a file: its folder with the file
-;                  selected); list: selects the row in the list
-;   Shift+Enter    opens the file or folder (a list: as Enter)
-;   ↑ ↓ PgUp PgDn  choose (the group rows are skipped); a click runs the row as Enter
-;   Esc            closes and goes back to the list; leaving the panel closes it too
+; As in Listary (6.3.5 probed on CI, 12-03): typing in File Explorer's file list or a standard list (TypeToSearch) opens this panel
+; over the list's bottom right corner, not the search window: the search box with the key typed and one list of matches, the
+; matching characters highlighted. For a folder its own items come first, then from DeepMinChars letters the matches in its
+; subfolders with their folder on the right ("Archive"). It never touches the search window or the Quick Switch panel; SearchHere
+; ("Search Current Folder") still opens the search window.
+;   typing, ↑ ↓    the chosen row is selected in the window as it changes (Locate): the folder's own item in Explorer (a match in a
+;                  subfolder isn't in view: Explorer keeps its selection), the row in a list
+;   Enter          folder: opens the file (its program) or goes into the folder in that Explorer window; list: back to the list
+;                  with the row selected. A click does the same
+;   PgUp PgDn      choose a page further
+;   Esc            closes and goes back to the window, the row left selected; leaving the panel closes it too
 ;   •••            "Open in Search Window" (the same search there, with all its actions) and the settings
 ; The box is near the list's bottom edge with the rows above it ("up"), or, without room above, at the top with the rows below; that
 ; side is chosen once when the panel opens, so the box stays where it is while the rows change. The box takes no input method (its
@@ -23,13 +25,13 @@
 
 class TypeToSearchPanel {
     static Title := "ALTRun Type to Search"
-    static MaxPerGroup := 50, VisibleRows := 8, SearchDelay := 40
+    static MaxPerGroup := 50, VisibleRows := 8, SearchDelay := 40, LocateDelay := 50
 
     static _gui := "", _box := "", _list := "", _hint := "", _close := "", _more := "", _line := ""
     static _guiHwnd := 0, _boxHwnd := 0, _listHwnd := 0
     static _source := "", _rows := [], _sel := 0, _up := "", _anchorRect := "", _width := 0
     static _rowH := 26, _boxH := 24, _frameH := 2, _fonts := "", _iconRetries := 0
-    static _hooked := false, _searchTimer := "", _repaintTimer := "", _closeTimer := ""
+    static _hooked := false, _searchTimer := "", _repaintTimer := "", _closeTimer := "", _locateTimer := ""
 
     static OpenFolder(folder, window, anchor, typed) {
         TypeToSearchPanel._Open({Folder: RTrim(folder, "\") "\", Window: window, Anchor: anchor}, typed)
@@ -106,8 +108,7 @@ class TypeToSearchPanel {
             try DllCall("uxtheme\SetWindowTheme", "Ptr", list.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)   ; dark scroll bar
         TypeToSearchPanel._rowH := Win.ListRowHeight(list, Win.Scale(26))
         TypeToSearchPanel._boxH := boxH
-        TypeToSearchPanel._fonts := {Title: TypeToSearchPanel._Font(fontName, 10), Small: TypeToSearchPanel._Font(fontName, 9)
-            , Border: Win.ColorToBgr(get("Border", "C8C8C8"))}
+        TypeToSearchPanel._fonts := {Title: TypeToSearchPanel._Font(fontName, 10), Small: TypeToSearchPanel._Font(fontName, 9)}
         TypeToSearchPanel._gui := g, TypeToSearchPanel._box := box, TypeToSearchPanel._list := list, TypeToSearchPanel._hint := hint
         TypeToSearchPanel._close := close, TypeToSearchPanel._more := more, TypeToSearchPanel._line := line
         TypeToSearchPanel._guiHwnd := g.Hwnd, TypeToSearchPanel._boxHwnd := box.Hwnd, TypeToSearchPanel._listHwnd := list.Hwnd
@@ -116,6 +117,7 @@ class TypeToSearchPanel {
             TypeToSearchPanel._searchTimer := () => TypeToSearchPanel._Refresh()
             TypeToSearchPanel._repaintTimer := () => (TypeToSearchPanel._iconRetries++, TypeToSearchPanel._Repaint())
             TypeToSearchPanel._closeTimer := () => TypeToSearchPanel._CloseIfInactive()
+            TypeToSearchPanel._locateTimer := () => TypeToSearchPanel._Locate()
             OnMessage(0x100, (p*) => TypeToSearchPanel._OnKeyDown(p*))      ; WM_KEYDOWN: ↑ ↓ PgUp PgDn Enter Esc
             OnMessage(0x6, (p*) => TypeToSearchPanel._OnActivate(p*))       ; WM_ACTIVATE: leaving the panel closes it
         }
@@ -135,7 +137,7 @@ class TypeToSearchPanel {
     static Close(back := false) {
         if !IsObject(TypeToSearchPanel._gui)
             return
-        SetTimer(TypeToSearchPanel._searchTimer, 0), SetTimer(TypeToSearchPanel._repaintTimer, 0)
+        SetTimer(TypeToSearchPanel._searchTimer, 0), SetTimer(TypeToSearchPanel._repaintTimer, 0), SetTimer(TypeToSearchPanel._locateTimer, 0)
         window := TypeToSearchPanel._source.Window, g := TypeToSearchPanel._gui
         TypeToSearchPanel._gui := "", TypeToSearchPanel._box := "", TypeToSearchPanel._list := "", TypeToSearchPanel._hint := ""
         TypeToSearchPanel._close := "", TypeToSearchPanel._more := "", TypeToSearchPanel._line := ""
@@ -156,7 +158,7 @@ class TypeToSearchPanel {
     }
 
     ;---------------------------------------------------------------------------
-    ; Rows: [{Type: "header", Text, Count} | {Type: "item", Title, Subtitle, Icon, Item, Needle} | {Type: "note", Text}]
+    ; Rows: [{Type: "item", Title, Subtitle, Icon, Item, Needle} | {Type: "note", Text}]
     ;---------------------------------------------------------------------------
     static _Refresh(first := false) {
         if !TypeToSearchPanel.IsOpen()
@@ -172,11 +174,12 @@ class TypeToSearchPanel {
         list.Opt("+Redraw")
         TypeToSearchPanel._Place(first)
         if TypeToSearchPanel._sel
-            SendMessage(0x1013, 0, false, list)                             ; LVM_ENSUREVISIBLE: back to the top (the first group's name)
+            SendMessage(0x1013, 0, false, list)                             ; LVM_ENSUREVISIBLE: back to the top
+        TypeToSearchPanel._LocateSoon()
     }
 
-    ; The folder's own items matching text (all for ""), then from DeepMinChars letters the matches in its subfolders, each at most
-    ; MaxPerGroup with the group's count; folders first on ties, Chinese names by pinyin as in the search window's folder browsing
+    ; The folder's own items matching text (all for ""), then from DeepMinChars letters the matches in its subfolders, at most
+    ; MaxPerGroup of each; folders first on ties, Chinese names by pinyin as in the search window's folder browsing
     static FolderRows(dir, text) {
         rows := [], needle := StrLower(Trim(text)), limit := TypeToSearchPanel.MaxPerGroup
         entries := FileSearchProvider.ListFolder(dir), scores := Map()
@@ -185,21 +188,12 @@ class TypeToSearchPanel {
             if (score > 0)
                 scores[index] := score + (entry.IsFolder ? 0.5 : 0) - index * 0.00001
         }
-        if scores.Count {
-            rows.Push({Type: "header", Text: I18n.T("TypePanel.ThisFolder"), Count: TypeToSearchPanel.CountText(scores.Count)})
-            for index in FuzzyMatcher.TopIndexes(scores, limit)
-                rows.Push(TypeToSearchPanel._FileRow(entries[index], dir, needle))
-        }
+        for index in FuzzyMatcher.TopIndexes(scores, limit)
+            rows.Push(TypeToSearchPanel._FileRow(entries[index], dir, needle))
         if (StrLen(needle) >= FileSearchProvider.DeepMinChars) {
-            deep := FileSearchProvider.DeepMatches(dir, text, limit + 1)
-            if deep.Length {
-                rows.Push({Type: "header", Text: I18n.T("TypePanel.Subfolders"), Count: TypeToSearchPanel.CountText(Min(deep.Length, limit), deep.Length > limit)})
-                for found in deep {
-                    if (A_Index > limit)
-                        break
-                    SplitPath(found.Path, &name)
-                    rows.Push(TypeToSearchPanel._FileRow({Name: name, Path: found.Path, IsFolder: found.IsFolder}, dir, needle))
-                }
+            for found in FileSearchProvider.DeepMatches(dir, text, limit) {
+                SplitPath(found.Path, &name)
+                rows.Push(TypeToSearchPanel._FileRow({Name: name, Path: found.Path, IsFolder: found.IsFolder}, dir, needle))
             }
         }
         if !rows.Length
@@ -211,7 +205,8 @@ class TypeToSearchPanel {
     static _FileRow(entry, dir, needle) {
         SplitPath(entry.Path, , &parent)
         item := ResultItem(entry.Name, parent, {Kind: entry.IsFolder ? "folder" : "file", Arg: entry.Path, Icon: entry.IsFolder ? "folder:" : entry.Path})
-        return {Type: "item", Title: entry.Name, Subtitle: TypeToSearchPanel.RelativeFolder(parent, dir), Icon: item.Icon, Item: item, Needle: needle}
+        relative := TypeToSearchPanel.RelativeFolder(parent, dir)
+        return {Type: "item", Title: entry.Name, Subtitle: relative, Icon: item.Icon, Item: item, Needle: needle, Local: relative = ""}
     }
 
     ; The list's rows matching text (ListSearch: by name, initials, pinyin, then the other columns), shown with those columns on the right
@@ -219,13 +214,11 @@ class TypeToSearchPanel {
         results := ListSearch.Results(list, text)
         if !results.Length
             return [{Type: "note", Text: I18n.T("TypePanel.NoMatch")}]
-        rows := [{Type: "header", Text: I18n.T("TypePanel.List"), Count: TypeToSearchPanel.CountText(results.Length, results.Length >= ListSearch.MaxShown)}]
+        rows := []
         for item in results
             rows.Push({Type: "item", Title: item.Title, Subtitle: item.Subtitle, Icon: "", Item: item, Needle: text})
         return rows
     }
-
-    static CountText(count, more := false) => count (more ? "+" : "")
 
     ; "D:\Projects\2025\Q1" below "D:\Projects\" -> "2025\Q1"; dir itself -> ""; elsewhere -> the full path
     static RelativeFolder(parent, dir) {
@@ -235,7 +228,7 @@ class TypeToSearchPanel {
         return (InStr(parent, dir "\") = 1) ? SubStr(parent, StrLen(dir) + 2) : parent
     }
 
-    ; The item row step rows away from row from (1-based; 0 = before the first), skipping group names and notes: the nearest in that
+    ; The item row step rows away from row from (1-based; 0 = before the first), skipping notes: the nearest in that
     ; direction, else the nearest the other way; from when there is none (and 0 for no items at all)
     static NextItem(rows, from, step) {
         if !rows.Length
@@ -318,8 +311,8 @@ class TypeToSearchPanel {
             case 0x28: TypeToSearchPanel._Move(1)                           ; ↓
             case 0x21: TypeToSearchPanel._Move(-page)                       ; PgUp
             case 0x22: TypeToSearchPanel._Move(page)                        ; PgDn
-            case 0x0D: TypeToSearchPanel._Run(GetKeyState("Shift"))
-            case 0x1B: TypeToSearchPanel.Close(true)
+            case 0x0D: TypeToSearchPanel._Run()
+            case 0x1B: TypeToSearchPanel._Locate(), TypeToSearchPanel.Close(true)   ; the row chosen last is selected even within LocateDelay
             default:   return
         }
         return 0
@@ -330,31 +323,30 @@ class TypeToSearchPanel {
         if !(sel := TypeToSearchPanel.NextItem(rows, TypeToSearchPanel._sel, step))
             return
         TypeToSearchPanel._sel := sel
-        if (sel > 1 && rows[sel - 1].Type = "header")                       ; the group's name stays in view above its first row
-            SendMessage(0x1013, sel - 2, false, TypeToSearchPanel._list)    ; LVM_ENSUREVISIBLE
-        SendMessage(0x1013, sel - 1, false, TypeToSearchPanel._list)
+        SendMessage(0x1013, sel - 1, false, TypeToSearchPanel._list)        ; LVM_ENSUREVISIBLE
         TypeToSearchPanel._Repaint()
+        TypeToSearchPanel._LocateSoon()
     }
 
     static _OnClick(row) {
         if (row >= 1 && row <= TypeToSearchPanel._rows.Length && TypeToSearchPanel._rows[row].Type = "item") {
             TypeToSearchPanel._sel := row
-            TypeToSearchPanel._Run(GetKeyState("Shift"))
+            TypeToSearchPanel._Run()
         }
     }
 
-    ; Enter: a list's row is selected in its list; a file or folder is shown in the Explorer window (opened when that window is gone).
-    ; open (Shift+Enter): opened. The panel closes first: running brings another window to the front anyway
-    static _Run(open := false) {
+    ; Enter: a list's row is selected in its list and the list comes back; a folder opens in the Explorer window (a new one when that
+    ; window is gone), a file with its program. The panel closes first: running brings another window to the front anyway
+    static _Run() {
         rows := TypeToSearchPanel._rows, sel := TypeToSearchPanel._sel
         if !(sel >= 1 && sel <= rows.Length && rows[sel].Type = "item")
             return
         item := rows[sel].Item, source := TypeToSearchPanel._source
-        TypeToSearchPanel.Close(!open && !source.HasOwnProp("List"))
+        TypeToSearchPanel.Close(item.Kind = "folder")
         try {
             if source.HasOwnProp("List")
                 return item.OnRun.Call(item)
-            if (open || !ActionCatalog.ShowInWindow(item, source.Window))
+            if (item.Kind != "folder" || !ActionCatalog.ShowInWindow(item, source.Window))
                 ActionCatalog.RunDefault(item)
         } catch as e {
             Logger.Error("TypeToSearchPanel: " e.Message)
@@ -390,6 +382,40 @@ class TypeToSearchPanel {
     }
 
     ;---------------------------------------------------------------------------
+    ; Locate: the chosen row selected in the window typed in, LocateDelay after the last change (one call while keys repeat)
+    ;---------------------------------------------------------------------------
+    static _LocateSoon() {
+        if TypeToSearchPanel._locateTimer
+            SetTimer(TypeToSearchPanel._locateTimer, -TypeToSearchPanel.LocateDelay)
+    }
+
+    ; Explorer: its file view selects the item (select, deselect the others, make it visible, focus it) without coming to the front;
+    ; a match in a subfolder or no match leaves Explorer's selection as it is. A list: the row, when the list still has it there
+    static _Locate() {
+        SetTimer(TypeToSearchPanel._locateTimer, 0)
+        rows := TypeToSearchPanel._rows, sel := TypeToSearchPanel._sel, source := TypeToSearchPanel._source
+        if !(IsObject(source) && sel >= 1 && sel <= rows.Length && rows[sel].Type = "item")
+            return
+        row := rows[sel]
+        try {
+            if source.HasOwnProp("List") {
+                list := source.List, index := row.Item.Row
+                if (ListViews.RowText(list.Hwnd, index) = list.Rows[index].Title)
+                    ListViews.Select(list.Hwnd, index)
+                return
+            }
+            if !row.Local
+                return
+            if !source.HasOwnProp("View")                                   ; the tab shown, looked up once per panel
+                source.View := ExplorerTabs.CurrentItem(source.Window)
+            if IsObject(source.View) && IsObject(item := source.View.Document.Folder.ParseName(Path.Leaf(row.Item.Arg)))
+                source.View.Document.SelectItem(item, 1 | 4 | 8 | 16)
+        } catch as e {
+            Logger.Debug("TypeToSearchPanel: not located (" e.Message ")")
+        }
+    }
+
+    ;---------------------------------------------------------------------------
     ; Painting (NM_CUSTOMDRAW): every row drawn here. Critical as in ResultRows.OnCustomDraw (a timer in the middle of painting)
     ;---------------------------------------------------------------------------
     static _OnCustomDraw(lParam) {
@@ -411,7 +437,7 @@ class TypeToSearchPanel {
     }
 
     static _PaintRow(hdc, rect, row, selected) {
-        static DT_CENTER := 0x1, DT_RIGHT := 0x2, DT_VCENTER := 0x4, DT_SINGLELINE := 0x20, DT_NOPREFIX := 0x800, DT_PATH_ELLIPSIS := 0x4000, DT_END_ELLIPSIS := 0x8000
+        static DT_RIGHT := 0x2, DT_VCENTER := 0x4, DT_SINGLELINE := 0x20, DT_NOPREFIX := 0x800, DT_PATH_ELLIPSIS := 0x4000, DT_END_ELLIPSIS := 0x8000
         gdi := ResultRows.Gdi, fonts := TypeToSearchPanel._fonts
         left := NumGet(rect, 0, "Int"), top := NumGet(rect, 4, "Int"), right := NumGet(rect, 8, "Int"), bottom := NumGet(rect, 12, "Int")
         pad := Win.Scale(10), line := DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX
@@ -426,17 +452,7 @@ class TypeToSearchPanel {
         DllCall("SetBkMode", "Ptr", hdc, "Int", 1)                          ; TRANSPARENT
         oldFont := DllCall("SelectObject", "Ptr", hdc, "Ptr", fonts.Small, "Ptr")
         DllCall("SetTextColor", "Ptr", hdc, "UInt", selected ? gdi["SelectedSubtitleColor"] : gdi["SubtitleColor"])
-        if (row.Type = "header") {                                          ; the group's name in gray, its count in a rounded box on the right
-            badgeW := ResultRows.TextWidth(hdc, row.Count) + Win.Scale(10), badgeH := Min(bottom - top - Win.Scale(8), Win.Scale(18))
-            badgeX := right - pad - badgeW, badgeY := top + (bottom - top - badgeH) // 2
-            pen := DllCall("CreatePen", "Int", 0, "Int", 1, "UInt", fonts.Border, "Ptr")
-            oldPen := DllCall("SelectObject", "Ptr", hdc, "Ptr", pen, "Ptr")
-            oldBrush := DllCall("SelectObject", "Ptr", hdc, "Ptr", DllCall("GetStockObject", "Int", 5, "Ptr"), "Ptr")   ; NULL_BRUSH
-            DllCall("RoundRect", "Ptr", hdc, "Int", badgeX, "Int", badgeY, "Int", badgeX + badgeW, "Int", badgeY + badgeH, "Int", Win.Scale(6), "Int", Win.Scale(6))
-            DllCall("SelectObject", "Ptr", hdc, "Ptr", oldBrush), DllCall("SelectObject", "Ptr", hdc, "Ptr", oldPen), DllCall("DeleteObject", "Ptr", pen)
-            ResultRows.DrawText(hdc, row.Count, badgeX, badgeY, badgeX + badgeW, badgeY + badgeH, line | DT_CENTER)
-            ResultRows.DrawText(hdc, row.Text, left + pad, top, badgeX - pad, bottom, line | DT_END_ELLIPSIS)
-        } else if (row.Type = "note") {
+        if (row.Type = "note") {
             ResultRows.DrawText(hdc, row.Text, left + pad, top, right - pad, bottom, line | DT_END_ELLIPSIS)
         } else {
             iconSize := Win.Scale(16), x := left + pad + Win.Scale(4)
