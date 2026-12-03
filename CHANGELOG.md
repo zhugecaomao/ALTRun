@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.16]
+
+测试版。
+
+Test build.
+
+### 新增
+- 报告问题: 偏好设置 → 高级 → 诊断 的 "复制系统信息" 换成 "报告问题..." (也可以搜索 `report` 运行 "报告 ALTRun 的问题"): 窗口里有系统信息、打开了哪些功能, 和最近的警告与错误 (没打开调试日志也记在内存里, 不用先重现问题; 不写到磁盘, 退出就没有); 用户文件夹写成 `%USERPROFILE%`, 不含设置文件、搜索内容和剪贴板; 可以先删改再 "复制", 或 "复制并打开 GitHub 问题页" (表单里填好版本和 Windows 版本)
+
 ## [2026.12.02.15]
 
 测试版。
@@ -2014,7 +2023,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...HEAD
+[2026.12.02.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...2026.12.02.16
 [2026.12.02.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...2026.12.02.15
 [2026.12.02.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...2026.12.02.14
 [2026.12.02.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...2026.12.02.13

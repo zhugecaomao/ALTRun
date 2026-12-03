@@ -232,6 +232,7 @@ class SystemProvider {
         add("UpdateTest"  , "Sys.UpdateTest"  , appIcon                 , () => UpdateChecker.Check(false, true), false, "Sys.UpdateTestHint")
         add("About"       , "Sys.About"       , appIcon                 , () => App.About())
         add("Log"         , "Sys.Log"         , "res:imageres.dll,-102" , () => App.OpenLog())
+        add("ReportProblem", "Sys.ReportProblem", appIcon               , () => ProblemReport.Show())
         add("Quit"        , "Sys.Quit"        , "res:imageres.dll,-98"  , () => App.Quit())
 
         ; --- System ---

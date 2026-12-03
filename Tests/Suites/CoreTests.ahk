@@ -2086,6 +2086,43 @@ class CoreTests {
         }
     }
 
+    ; Warnings and errors stay in memory for a problem report, also while the log is off; debug lines don't; only the last RecentMax
+    static LoggerRecent() {
+        eq := (n, a, e) => TestRunner.Equal("LoggerRecent." n, a, e)
+        saved := [Logger.Enabled, Logger.Recent, Logger.RecentMax]
+        Logger.Enabled := false, Logger.Recent := [], Logger.RecentMax := 3
+        try {
+            Logger.Debug("debug")
+            Logger.Warn("one")
+            Logger.Error("two`nlines")
+            eq("kept while off", Logger.Recent.Length, 2)
+            eq("line", Logger.Recent[2] ~= "^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[ERR\] two \| lines$" ? 1 : 0, 1)
+            Logger.Warn("three"), Logger.Warn("four")
+            eq("last ones", Logger.Recent.Length " " SubStr(Logger.Recent[1], -3) " " SubStr(Logger.Recent[3], -4), "3 nes four")
+        } finally Logger.Enabled := saved[1], Logger.Recent := saved[2], Logger.RecentMax := saved[3]
+    }
+
+    ; Report a Problem: system info, features on, recent warnings and errors; the user folder hidden; the issue form filled in
+    static ProblemReportText() {
+        eq := (n, a, e) => TestRunner.Equal("ProblemReport." n, a, e)
+        text := ProblemReport.Text(["2026-12-03 10:00:00 [WRN] Icon: " EnvGet("USERPROFILE") "\Desktop\x.lnk"])
+        eq("system info first", InStr(text, App.SystemInfo()), 1)
+        eq("sections", (InStr(text, "`nFeatures on: ") && InStr(text, "`nDebug log: ") && InStr(text, "`nRecent warnings and errors (1):`n2026-12-03")) ? 1 : 0, 1)
+        eq("user folder hidden", (InStr(text, "%USERPROFILE%\Desktop\x.lnk") && !InStr(text, EnvGet("USERPROFILE") "\")) ? 1 : 0, 1)
+        eq("none", InStr(ProblemReport.Text([]), "(0):`n(none)`n") > 0, true)
+        eq("hide any case", ProblemReport.HideUserFolder("a C:\USERS\Alex\b c:\users\alex", "C:\Users\Alex\"), "a %USERPROFILE%\b %USERPROFILE%")
+        eq("hide nothing", ProblemReport.HideUserFolder("C:\x", ""), "C:\x")
+        data := Map("Features", Map("Clipboard", Map("Enabled", 1), "Recent", Map("Enabled", 0), "System", Map("Hidden", []))
+            , "Extensions", Map("TypeToSearch", Map("Enabled", true)))
+        eq("features on", ProblemReport.FeaturesOn(data), "Clipboard, TypeToSearch")
+        eq("features none", ProblemReport.FeaturesOn(Map()), "(none)")
+        eq("Windows 11", ProblemReport.WindowsName("10.0.26100", 2894, "24H2"), "Windows 11 24H2 (10.0.26100.2894)")
+        eq("Windows 10", ProblemReport.WindowsName("10.0.19045", "", "22H2"), "Windows 10 22H2 (10.0.19045)")
+        eq("Windows 7", ProblemReport.WindowsName("6.1.7601"), "Windows 7 (6.1.7601)")
+        eq("issue url", ProblemReport.IssueUrl("2026.12.03", "Windows 11 24H2 (10.0.26100.2894)")
+            , App.RepoUrl "/issues/new?template=bug_report.yml&version=2026.12.03&windows=Windows%2011%2024H2%20%2810.0.26100.2894%29")
+    }
+
     ; A background task run over SlowMs logs "Perf: slow"; fast ones don't; return values and parameters as usual
     static SlowTaskLog() {
         eq := (n, a, e) => TestRunner.Equal("SlowTaskLog." n, a, e)

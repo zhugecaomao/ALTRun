@@ -1386,13 +1386,13 @@ class PrefsPages {
         PrefsForm._y -= 2                                                   ; below the description of the buttons, a little apart from it
         PrefsForm.Desc("", PrefsForm.InputX(), I18n.T("Prefs.DataFolderNote"))
 
-        ; What a problem report needs: the debug log (moved here from the General page, next to opening the log) and system info
+        ; What a problem report needs: the debug log (moved here from the General page, next to opening the log) and Report a Problem
         PrefsForm.Section("Prefs.Group.Diagnostics")
         PrefsForm.Check("General.SaveLog", "Prefs.SaveLog")
         PrefsForm._y += 4
         PrefsForm.Buttons(""
             , ["Prefs.OpenLog", (*) => PrefsPages._OpenLog()]
-            , ["Prefs.CopySystemInfo", (*) => (ActionCatalog.SetClipboard(App.SystemInfo()) && App.Notify(I18n.T("Prefs.SystemInfoCopied")))])
+            , ["Prefs.ReportProblem", (*) => ProblemReport.Show(PreferencesWindow.Gui)])
 
         PrefsForm.Section("Prefs.Section.Reset")
         PrefsForm.Buttons(""

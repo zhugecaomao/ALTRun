@@ -38,7 +38,7 @@ class Shots {
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-typetosearch", "prefs-datestamp", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file"
-                         , "prefs-window", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
+                         , "prefs-window", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
     static Themes() {
@@ -134,6 +134,7 @@ class Shots {
             ["prefs-advanced",   "Light", "-Preferences Advanced", () => Shots.Preferences()],     ; Wiki: data files
             ["data-location",    "Light", "-Preferences Advanced", () => Shots.DataLocation(), () => Shots.DemoOneDrive()],   ; Wiki: FAQ, several PCs (Change Location...)
             ["data-location-list", "Light", "-Preferences Advanced", () => Shots.DataLocation(true), () => Shots.DemoOneDrive()],   ; the same with its list of places open
+            ["problem-report",   "Light", "-Preferences Advanced", () => Shots.ProblemReport()],   ; Wiki: FAQ (Report a Problem...)
             ["first-run",        "Light", "-Startup", () => Shots.FirstRunQuestion(), () => Shots.FreshInstall()],   ; a new installation asks whether to start at login
             ["theme-dark",      "Dark",     "", () => Shots.Search("re")],
             ["theme-compact", "Dark|Compact", "", () => Shots.Search("re")],   ; dark + density "Compact" (all other shots use the new install default "Normal")
@@ -1433,6 +1434,24 @@ class Shots {
         Sleep(800)
         list := WinExist("ahk_class ComboLBox ahk_pid " Shots.Pid)
         return list ? [window, list] : window
+    }
+
+    ; Preferences → Advanced → Report a Problem...: the report to check before it is copied
+    static ProblemReport() {
+        prefs := Shots.Preferences()
+        button := 0
+        for ctrl in WinGetControlsHwnd(prefs)
+            if (!button && ControlGetVisible(ctrl) && WinGetClass(ctrl) = "Button" && ControlGetText(ctrl) = "Report a Problem...")
+                button := ctrl
+        if !button
+            throw Error("advanced page: Report a Problem... button not found")
+        PostMessage(0xF5, 0, 0, button)                                     ; BM_CLICK
+        window := WinWait("Report a Problem ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 20)
+        if !window
+            throw Error("Report a Problem...: window not shown")
+        WinSetAlwaysOnTop(1, window)
+        Sleep(800)
+        return window
     }
 
     ; A demo OneDrive folder for the data location dialog (the runner has no OneDrive): ALTRun started after this inherits %OneDrive%

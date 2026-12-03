@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.15"
+    static Version := "2026.12.02.16"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -430,7 +430,7 @@ class App {
         App.OpenPreferences("Prefs.Page.Advanced")
     }
 
-    ; System information to attach to a problem report (Preferences → Advanced → Copy system info). No file paths and no search text
+    ; System information to attach to a problem report (the first lines of ProblemReport). No file paths and no search text
     static SystemInfo() {
         general := AppSettings.General, appearance := AppSettings.Appearance
         windows := A_OSVersion
