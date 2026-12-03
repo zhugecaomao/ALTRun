@@ -2733,6 +2733,32 @@ Func | PTTools | PT Tools (AHK)=99
             TestRunner.Equal("Input.switching back off: nothing done", SearchInputLanguage._restoredAt "|" SearchInputLanguage._layoutBefore, restoredAt "|0")
         } finally
             AppSettings.Keyboard["RestoreInput"] := savedRestore
+        ; Hidden by a click elsewhere: for a moment there is no window in front, so the layout waits for one (Windows CI 12-03: it was
+        ; dropped, "no window in front, nothing done", and every program stayed in English)
+        savedForeground := SearchInputLanguage.Foreground, savedAsk := SearchInputLanguage.Ask, asked := [], frontHwnd := 0
+        try {
+            SearchInputLanguage.Foreground := () => frontHwnd
+            SearchInputLanguage.Ask := (hwnd, layout) => asked.Push(hwnd "|" SearchInputLanguage._Hkl(layout))
+            SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
+            TestRunner.Equal("Input.no window in front: waits", SearchInputLanguage.AskFront() "|" asked.Length "|" SearchInputLanguage._Hkl(SearchInputLanguage._pending), "waiting|0|0x08040804")
+            frontHwnd := 0x1234
+            TestRunner.Equal("Input.then a window in front: asked", SearchInputLanguage.AskFront() "|" (asked.Length ? asked[1] : ""), "asked|4660|0x08040804")
+            TestRunner.Equal("Input.asked once", SearchInputLanguage.AskFront() "|" asked.Length, "nothing waiting|1")
+            frontHwnd := 0
+            SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount - SearchInputLanguage.AskForMs
+            TestRunner.Equal("Input.no window for a second: gives up", SearchInputLanguage.AskFront() "|" SearchInputLanguage._pending "|" asked.Length, "gave up|0|1")
+            if IsObject(SearchWindow.Gui) {
+                frontHwnd := SearchWindow.Gui.Hwnd
+                SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
+                TestRunner.Equal("Input.search window in front again: not asked", SearchInputLanguage.AskFront() "|" asked.Length, "shown again|1")
+            }
+            SearchInputLanguage._pending := 0x08040804
+            TestRunner.Equal("Input.shown again: takes the waiting layout", SearchInputLanguage._Hkl(SearchInputLanguage.TakePending()) "|" SearchInputLanguage._pending "|" SearchInputLanguage.TakePending(), "0x08040804|0|0")
+        } finally {
+            SearchInputLanguage.Foreground := savedForeground, SearchInputLanguage.Ask := savedAsk, SearchInputLanguage._pending := 0
+            if (SearchInputLanguage._askTimer != "")
+                SetTimer(SearchInputLanguage._askTimer, 0)
+        }
         TestRunner.Equal("Input.layout in the log", SearchInputLanguage._Hkl(0x08040804) "|" SearchInputLanguage._Hkl(-0xFF7FBF7) "|" SearchInputLanguage._Describe(0), "0x08040804|0xF0080409|no window")
         savedPlaceholder := AppSettings.Window["Placeholder"]
         AppSettings.Window["Placeholder"] := ""
