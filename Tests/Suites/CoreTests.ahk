@@ -2753,9 +2753,28 @@ Func | PTTools | PT Tools (AHK)=99
                 TestRunner.Equal("Input.search window in front again: not asked", SearchInputLanguage.AskFront() "|" asked.Length, "shown again|1")
             }
             SearchInputLanguage._pending := 0x08040804
+            ; Switched back that way, Microsoft Pinyin comes in English mode: the Chinese mode read when shown is set again once it is there
+            SearchInputLanguage._modeBefore := {Open: 1, Conv: 0x1}, frontHwnd := 0x1234
+            SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
+            SearchInputLanguage.AskFront()
+            w := SearchInputLanguage._modeWatch
+            TestRunner.Equal("Input.asked: the mode is watched", IsObject(w) ? w.Hwnd "|" SearchInputLanguage._Hkl(w.Layout) "|" w.Mode.Conv "|" w.SeenAt : "none", "4660|0x08040804|1|0")
+            SearchInputLanguage._StopModeWatch()
+            SearchInputLanguage._modeBefore := ""
+            SearchInputLanguage._pending := 0x08040804, SearchInputLanguage._pendingSince := A_TickCount
+            SearchInputLanguage.AskFront()
+            TestRunner.Equal("Input.English mode before: nothing to set again", SearchInputLanguage._modeWatch, "")
+            settle := SearchInputLanguage.ModeSettleMs, limit := SearchInputLanguage.AskForMs
+            TestRunner.Equal("Input.mode: waits for the layout", SearchInputLanguage.ModeStep(false, 0, 1000, 1000 + limit - 1), "wait")
+            TestRunner.Equal("Input.mode: gives up without the layout", SearchInputLanguage.ModeStep(false, 0, 1000, 1000 + limit), "give up")
+            TestRunner.Equal("Input.mode: waits a moment after it came", SearchInputLanguage.ModeStep(true, 5000, 1000, 5000 + settle - 1), "wait")
+            TestRunner.Equal("Input.mode: then sets it", SearchInputLanguage.ModeStep(true, 5000, 1000, 5000 + settle), "set")
+            TestRunner.Equal("Input.mode: no window, the English keyboard", SearchInputLanguage._ChineseModeOf(0, 0x08040804) "|" SearchInputLanguage._ChineseModeOf(A_ScriptHwnd, 0x04090409), "|")
+            SearchInputLanguage._pending := 0x08040804
             TestRunner.Equal("Input.shown again: takes the waiting layout", SearchInputLanguage._Hkl(SearchInputLanguage.TakePending()) "|" SearchInputLanguage._pending "|" SearchInputLanguage.TakePending(), "0x08040804|0|0")
         } finally {
             SearchInputLanguage.Foreground := savedForeground, SearchInputLanguage.Ask := savedAsk, SearchInputLanguage._pending := 0
+            SearchInputLanguage._StopModeWatch(), SearchInputLanguage._modeBefore := ""
             if (SearchInputLanguage._askTimer != "")
                 SetTimer(SearchInputLanguage._askTimer, 0)
         }
