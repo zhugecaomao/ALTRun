@@ -9,6 +9,7 @@
 ; Usage:
 ;   Logger.Debug("xxx")  /  Logger.Warn("xxx")  /  Logger.Error("xxx")
 ;   Logger.Record("ERR", "xxx")   ; written even when the log is off (errors nothing caught, see ErrorHandler)
+;   Logger.Recent                 ; the last RecentMax warnings and errors, kept in memory even when the log is off (ProblemReport)
 ;   Logger.Flush()   ; writes the buffer now; rarely needed by hand, it is called once on exit
 ;   Logger.Close()   ; closes the log file (normally kept open, reopened on the next write); called once on exit
 ;   Logger.Rotate()  ; when the log is too big, keeps it as .old and starts a new one; called once at start-up
@@ -26,6 +27,7 @@ class Logger {
     static Enabled := true
     static Immediate := false                   ; true = write each line at once (switched on when App has started)
     static TraceUntil := 0                      ; Trace() only writes while A_TickCount is before this (a short time after start-up)
+    static Recent := [], RecentMax := 200       ; warnings and errors, also while the log is off: a problem report has them from the first time
 
     static Debug(msg) => Logger._Write("DBG", msg)
 
@@ -80,10 +82,18 @@ class Logger {
     }
 
     static _Write(level, msg) {
-        if !Logger.Enabled
+        if (level = "DBG" && !Logger.Enabled)
             return
         msg := TextTools.Replace(msg, "\R+", " | ")                               ; one entry per line, always ending in CRLF
-        Logger._buffer.Push(FormatTime(A_Now, "yyyy-MM-dd HH:mm:ss") " [" level "] " msg "`r`n")
+        line := FormatTime(A_Now, "yyyy-MM-dd HH:mm:ss") " [" level "] " msg
+        if (level != "DBG") {
+            Logger.Recent.Push(line)
+            if (Logger.Recent.Length > Logger.RecentMax)
+                Logger.Recent.RemoveAt(1)
+        }
+        if !Logger.Enabled
+            return
+        Logger._buffer.Push(line "`r`n")
         if (Logger.Immediate || level != "DBG" || Logger._buffer.Length >= Logger._maxBuf)
             Logger.Flush()
     }

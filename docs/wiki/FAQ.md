@@ -30,11 +30,18 @@ Select one and press `Ctrl+Del`. The program isn't uninstalled, and you can rest
 ### My antivirus flags it
 Programs compiled with AutoHotkey are sometimes reported by mistake. Add the ALTRun folder to your antivirus' trusted list, or install AutoHotkey v2 and run the source `ALTRun.ahk` directly (the code is fully public).
 
+### How do I report a problem?
+Preferences → Advanced → Troubleshooting → "Report a Problem..." (or type `report` in the search box and run "Report a Problem with ALTRun"). The window shows what a report needs: versions, Windows version, display scale, language, theme, the features you turned on, and the last warnings and errors ALTRun ran into (kept in memory even when the debug log is off, so you don't have to reproduce the problem first). It never contains your settings file, what you searched for or your clipboard; your user folder becomes `%USERPROFILE%`. It may contain folder and file names: read it, edit or delete what you don't want to share, then click "Copy and Open GitHub Issue": the bug report form opens with the version and Windows filled in, and you paste the report into "Screenshots, logs, settings".
+
+![Report a Problem](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/problem-report.png)
+
+If the report shows nothing useful, the debug log has more detail:
+
 ### How do I send a debug log?
 1. Preferences → Advanced → Troubleshooting → tick "Write a debug log", click Apply
 2. Reproduce the problem
 3. Back in Preferences → Advanced, click "Open Log" (or type `log` in the search box and run "Open ALTRun Log"): `%Temp%\ALTRun.log` opens in the default program for `.log` files (Notepad unless you changed it)
-4. Copy the lines around the time of the problem into your [issue](https://github.com/zhugecaomao/ALTRun/issues/new/choose), and paste "Copy System Info" with them (versions, Windows version, display scale, language, theme; no file paths). The log never contains what you type in the search box, but it does contain file paths and program names: remove anything private first
+4. Copy the lines around the time of the problem into your [issue](https://github.com/zhugecaomao/ALTRun/issues/new/choose), together with the report from "Report a Problem..." (see above). The log never contains what you type in the search box, but it does contain file paths and program names: remove anything private first
 
 ### ALTRun is slow or doesn't respond right after Windows starts
 Just after Windows starts, Explorer and OneDrive (or another sync tool) are often busy for a while. ALTRun asks Windows for icons and shortcuts, so it has to wait for them too: the search window may open slowly, or ignore typing for a few seconds. It recovers by itself once Windows has settled down. To check, turn on the debug log: lines starting with `Perf: startup:` show how long each startup step took, and `Perf: icon ... ms` lines show icons that took a long time to load. If it happens every time, look in Task Manager at what is using the CPU or disk after startup (OneDrive syncing many files is a common cause).

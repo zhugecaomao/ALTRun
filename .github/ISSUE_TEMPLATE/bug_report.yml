@@ -52,4 +52,4 @@ body:
     id: extra
     attributes:
       label: Screenshots, logs, settings / 截图、日志或设置片段
-      description: Screenshots, or the relevant part of ALTRun.json (remove private information) / 可以附上截图, 或 ALTRun.json 里相关的部分 (请去掉隐私信息)
+      description: Paste the report from Preferences → Advanced → Report a Problem... here, with screenshots or the relevant part of ALTRun.json (remove private information) / 把 偏好设置 → 高级 → 报告问题... 的内容贴在这里, 也可以附上截图, 或 ALTRun.json 里相关的部分 (请去掉隐私信息)
