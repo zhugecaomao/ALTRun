@@ -32,6 +32,7 @@ class NavIcons {
         "Prefs.Page.Hotkeys",      0xEDA7,    ; KeyboardShortcut
         "Prefs.Page.QuickSwitch",  0xE8AB,    ; Switch
         "Prefs.Page.QSPanel",      0xE8A0,    ; OpenPane
+        "Prefs.Page.TypeToSearch", 0xE71C,    ; Filter
         "Prefs.Page.DateStamp",    0xE787,    ; Calendar
         "Prefs.Page.Sync",         0xE895,    ; Sync
         "Prefs.Page.Usage",        0xE9D2,    ; AreaChart

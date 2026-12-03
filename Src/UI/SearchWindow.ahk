@@ -893,9 +893,17 @@ class SearchWindow {
     ; letters are typed (FileSearchProvider.BrowseResults). Enter then shows the result in that window (ShowInWindow)
     static SearchFolderOf(hwnd) {
         folder := FileManagers.FolderOfWindow(hwnd)
-        if !TextTools.Match(folder, "^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)")   ; "This PC", a library...: no folder with a path
+        if !SearchWindow.IsSearchableFolder(folder)
             return MsgBox(I18n.T("Sys.NoFolder"), App.Name, 48)
-        SearchWindow.Show(RTrim(folder, "\") "\")
+        SearchWindow.SearchFolder(folder, hwnd)
+    }
+
+    ; A folder with a path to search in: not "This PC", a library or another shell folder (their "path" is ::{GUID} or a .library-ms file)
+    static IsSearchableFolder(folder) => TextTools.Match(folder, "i)^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)(?!.*\.library-ms$)") > 0
+
+    ; The window browsing folder, typed after its path (TypeToSearch: the letter typed in Explorer); Enter shows results in hwnd
+    static SearchFolder(folder, hwnd, typed := "") {
+        SearchWindow.Show(RTrim(folder, "\") "\" typed)
         SearchWindow.Session.Origin := hwnd
         SearchStatusBar.Update()
     }
@@ -905,6 +913,13 @@ class SearchWindow {
     ; With text typed, Space with the caret moved to the start also enters it (the text stays, now searching files); in file search mode Backspace with the caret at the start
     ; goes back to normal search (the text stays too), as if the leading space had been deleted
     ;---------------------------------------------------------------------------
+    ; Keys typed while the window was opening from somewhere else (TypeToSearch) go right after prefix (what was put in the box), before
+    ; what TypeAhead added after it; at the end when the box no longer starts with prefix
+    static InsertAfter(prefix, text) {
+        value := SearchWindow.Input.Value
+        SearchWindow._SetInput(InStr(value, prefix) = 1 ? prefix text SubStr(value, StrLen(prefix) + 1) : value text)
+    }
+
     static _CanEnterFileMode() {
         return SearchWindow.Session.Mode = "results" && !SearchWindow.Session.FileMode && (SearchWindow.Input.Value = "" || SearchKeys.CaretAtStart())
             && AppSettings.Feature("FileSearch")["SpacePrefix"] && ProviderRegistry.IsEnabled(FileSearchProvider)

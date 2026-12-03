@@ -8,6 +8,7 @@ Features outside the search window. These have their own pages, which `F1` on th
 |---|---|
 | [Quick Switch](Quick-Switch) | Jump an Open / Save dialog to the folder open in Total Commander, Directory Opus, Arke or Explorer (`Ctrl+G`), auto switch |
 | [Dialog Folder Panel](Quick-Switch-Panel) | The folder panel under dialogs: open and recent folders, the search box (`Ctrl+Shift+G`) |
+| [Type to Search](File-Search#searching-the-current-folder) | Type in a File Explorer file list to search that folder (off by default) |
 | [Date Stamp](Date-Stamp) | Add a date while renaming a file or at the end of a line of text (`Ctrl+D`) |
 | [Custom Hotkeys](Hotkeys) | Assign system commands to hotkeys; Caps Lock switches the input method; how to set hotkeys |
 | [Calculator](Calculator) | Expressions, unit and currency conversion, structural calculations |

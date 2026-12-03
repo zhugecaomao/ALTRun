@@ -274,6 +274,17 @@ class ExtensionTests {
         }
     }
 
+    ; Type to Search: off by default, nothing registered; only Explorer's file list (DirectUIHWND in SHELLDLL_DefView) counts
+    static TypeToSearch() {
+        eq := (n, a, e) => TestRunner.Equal("TypeToSearch." n, a, e)
+        eq("off by default", AppSettings.Defaults()["Extensions"]["TypeToSearch"]["Enabled"], 0)
+        TypeToSearch.Init(false)
+        eq("off: no keys", TypeToSearch._on, false)
+        eq("not a file list: no window", TypeToSearch.IsFileList(0), false)
+        eq("not a file list: another window", TypeToSearch.IsFileList(A_ScriptHwnd), false)
+        eq("keys: letters and digits", StrLen(TypeToSearch.Keys), 36)
+    }
+
     static AutoDate() {
         eq := (n, a, e) => TestRunner.Equal("AutoDate." n, a, e)
         today := "23.09.2026"
