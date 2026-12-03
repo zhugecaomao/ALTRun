@@ -24,9 +24,9 @@ function Invoke-Gh {
 # The notes: what this release is (in English and Chinese), then the CHANGELOG section of the test build. Its "Full Changelog" link ends at the
 # version, which is not a tag for a test build, so it ends at the commit instead
 $intro = @(
-    "Test build $Version for trying a fix or a new feature before the next release; it is replaced by each new test build, and the update check doesn't offer it."
+    "Test build $Version for trying a fix or a new feature before the next release; it is replaced by each new test build, and the update check doesn't offer it: to install it, search 'update test' in ALTRun."
     ''
-    "测试版 $Version, 用来在下一个正式版之前试用修复或新功能; 每次出新的测试版时替换, 检查更新不会提示它。"
+    "测试版 $Version, 用来在下一个正式版之前试用修复或新功能; 每次出新的测试版时替换, 检查更新不会提示它; 要安装它, 在 ALTRun 里搜索 'update test'。"
 )
 $body = (Get-Content $Notes -Encoding UTF8) -replace "(/compare/[^ ]+\.\.\.)$([regex]::Escape($Version))$", "`${1}$Sha"
 $testNotes = Join-Path (Split-Path $Notes) 'test-notes.md'

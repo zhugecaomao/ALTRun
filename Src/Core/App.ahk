@@ -11,6 +11,7 @@
 ;   -Preferences PAGE [X Y]  after reloading, open that page of Preferences (its name, e.g. Hotkeys; at X, Y: "Apply" was clicked in Preferences)
 ;   -SendTo <path...>  Explorer's "Send to" menu: add the files / folders as custom commands (one opens the edit dialog)
 ;   -Update         check for updates and install a new version right away (asks first when ALTRun is already running and gets it handed over)
+;   -Update test    the same with the test build (the pre-release test-latest)
 ;   -Updated <version>  the new version started by a one-click update: says it was updated; doesn't show the search window
 ;
 ; Only one ALTRun runs: when one is already running, a new one hands it the command-line arguments (double-clicking the exe = show
@@ -26,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.2"
+    static Version := "2026.12.02.3"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -800,7 +801,7 @@ class App {
             return
         }
         if (args.Length >= 1 && args[1] = "-Update") {                     ; handed over to a running ALTRun: any program could have sent it (to one
-            UpdateChecker.Check(!forwarded)                                 ; running as administrator too), so it asks first, like a check from the tray
+            UpdateChecker.Check(!forwarded, args.Length >= 2 && args[2] = "test")   ; running as administrator too), so it asks first, like a check from the tray
             return
         }
         if (args.Length >= 1 && args[1] = "-Preferences") {

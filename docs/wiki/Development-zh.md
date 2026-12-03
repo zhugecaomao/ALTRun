@@ -246,7 +246,7 @@ AutoHotkey64.exe Tests\Screenshots\TakeScreenshots.ahk [输出文件夹] [场景
 **测试版** (每个改了程序的 PR):
 1. 版本号四段 `YYYY.MM.DD.N` (例如 `2026.10.20.1`); 要比下一个正式版小, 否则装了测试版的检测不到正式版的更新
 2. `CHANGELOG.md` 在 `## [未发布]` 下面加一节 `## [YYYY.MM.DD.N]`: 第一段 "测试版。", 第二段 "Test build.", 再写 新增 / 改进 / 修复 (用中文); 文件末尾加比较链接 `[YYYY.MM.DD.N]: .../compare/<上一版>...<这一版>`, `[未发布]` 改成从这一版比较
-3. PR 合并到 main 后自动构建测试版 (`App.Version` 变了时, **Release** workflow 以 `publish = false` 运行); 构建好的程序在 Actions 页面底部的 Artifacts (`ALTRun_v<版本>`), 也放在预发行 [`test-latest`](https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest), 不登录 GitHub 也能下载: 请用户试修复时给这个链接 (`packaging/Update-TestRelease.ps1`; 只保留最新的一个测试版; 预发行不是 "latest", 检查更新、Scoop、网站、Release notice 都不会读到它)。合并前就要测试版时 (分支上的测试版不放到 `test-latest`), 在 PR 的分支上运行 **Release**, `publish = false`
+3. PR 合并到 main 后自动构建测试版 (`App.Version` 变了时, **Release** workflow 以 `publish = false` 运行); 构建好的程序在 Actions 页面底部的 Artifacts (`ALTRun_v<版本>`), 也放在预发行 [`test-latest`](https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest), 不登录 GitHub 也能下载: 请用户试修复时给这个链接, 或请他在 ALTRun 里搜索 `update test` 直接安装 (`packaging/Update-TestRelease.ps1`; 只保留最新的一个测试版; 预发行不是 "latest", 检查更新、Scoop、网站、Release notice 都不会读到它)。合并前就要测试版时 (分支上的测试版不放到 `test-latest`), 在 PR 的分支上运行 **Release**, `publish = false`
 
 **正式版** (每天最多一个):
 1. 开一个 PR, 版本号改成三段 `YYYY.MM.DD`

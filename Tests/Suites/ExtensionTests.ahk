@@ -2168,7 +2168,7 @@ class ExtensionTests {
                    , ["Network error 12007", "Update.Offline"], ["Timed out after 30 s", "Update.Offline"], ["HTTP 502 Bad Gateway", "Update.ServerError"]
                    , ["HTTP 404 Not Found", "Update.NotFound"], ["SHA256 does not match (expected a, got b).", "Update.Corrupt"]
                    , ["Could not extract the downloaded package (exit code 1).", "Update.BadPackage"], ["Cannot find 'tag_name' in the GitHub response.", "Update.BadResponse"]
-                   , ["(5) Access is denied.", "Update.Unknown"]]
+                   , ["The release 'test-latest' has no zip.", "Update.NotFound"], ["(5) Access is denied.", "Update.Unknown"]]
             eq("failure " pair[1] ": " pair[2], reason(pair[1]), I18n.T(pair[2]))
         eq("failure keeps the raw error as details", SubStr(UpdateChecker.FailureText("HTTP 404 Not Found"), -StrLen(I18n.T("Update.Detail", "HTTP 404 Not Found"))), I18n.T("Update.Detail", "HTTP 404 Not Found"))
         digest := "3779b0aedbd58a7bf235eab4c0cc52d3b4c9f3188cb98be38319837605cef017"
@@ -2203,6 +2203,19 @@ class ExtensionTests {
         catch
             failed := true
         ok("no tag throws", failed)
+        ; The test build (tags/test-latest): the tag isn't a version, the zip's name has it; installed the same way
+        test := UpdateChecker.ParseRelease('{"tag_name": "test-latest", "prerelease": true, "html_url": "https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest", "assets": ['
+            . '{"name": "ALTRun_v2026.12.02.2.zip", "url": "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/9"'
+            . ', "browser_download_url": "https://github.com/zhugecaomao/ALTRun/releases/download/test-latest/ALTRun_v2026.12.02.2.zip", "digest": "sha256:' digest '"}]}')
+        eq("test build: version from the zip", test.Version, "2026.12.02.2")
+        eq("test build: page, zip, SHA256", test.Page "|" test.ZipUrl "|" test.Sha256
+            , "https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest|https://github.com/zhugecaomao/ALTRun/releases/download/test-latest/ALTRun_v2026.12.02.2.zip|" digest)
+        eq("test build: newer than its release, older than the next", (UpdateChecker.Compare(test.Version, "2026.12.02") > 0) "|" (UpdateChecker.Compare(test.Version, "2026.12.05") < 0), "1|1")
+        message := ""
+        try UpdateChecker.ParseRelease('{"tag_name": "test-latest", "assets": [{"name": "notes.txt"}]}')
+        catch as e
+            message := e.Message
+        eq("test build without its zip", message, "The release 'test-latest' has no zip.")
 
         root := A_Temp "\ALTRun-selfupdate-test"
         try DirDelete(root, true)
@@ -2333,6 +2346,12 @@ class ExtensionTests {
         ok("action panel", InStr(titles, "Release Notes|Skip This Version|"))
         results := ProviderRegistry.Search("update")
         ok("search update: first", results.Length >= 2 && results[1].Title = "Update Available: ALTRun 2026.10.02")
+        order := ""
+        for item in results
+            order .= (item.Uid = "system:CheckUpdate" || item.Uid = "system:UpdateTest") ? item.Uid "|" : ""
+        eq("search update: the check before the test build", order, "system:CheckUpdate|system:UpdateTest|")
+        results := ProviderRegistry.Search("update test")
+        eq("search update test: the test build", results.Length ? results[1].Uid : "", "system:UpdateTest")
         ; Description on the right of the actions panel: in full when it fits, otherwise the name first (at most half) and the description gets the rest
         eq("hint fits", ResultRows.HintWidth(600, 120, 300, 12), 300)
         eq("hint shares the row", ResultRows.HintWidth(400, 120, 600, 12), 268)

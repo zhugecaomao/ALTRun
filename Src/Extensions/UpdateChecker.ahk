@@ -7,6 +7,7 @@
 ;   UpdateChecker.Schedule()           at start-up: automatic background checks, the first after 1 minute, then every 6 hours (see below)
 ;   UpdateChecker.Check()              manual check (tray menu / system command / Preferences), always reports a result
 ;   UpdateChecker.Check(true)          updates right away when there is a new version, without asking (command line -Update when starting ALTRun)
+;   UpdateChecker.Check(false, true)   the test build instead (system command UpdateTest, -Update test): asks once, see "Test build" below
 ;   UpdateChecker.PendingItem()        a new version found in the background -> a result in the search window ("" if none)
 ;   UpdateChecker.CleanUp()            at start-up: deletes the old program and temporary files left by the last update
 ;
@@ -31,10 +32,17 @@
 ;   3. start the new version (-Updated), which deletes ALTRun.exe.old at start-up
 ; Installed with Scoop / winget: show the matching upgrade command (Enter in the search window copies it); running the source: suggest
 ; git pull or downloading the new version; when the program folder isn't writable or the Release has no SHA256, open the download page.
+;
+; Test build: the pre-release "test-latest" holds the newest build from main (packaging/Update-TestRelease.ps1), for someone asked
+; to try a fix. Only on request (search "update test", or ALTRun.exe -Update test), once: no setting, no background check, nothing in
+; Update.json; its version is in the zip's name (the tag isn't a version), and an older or the same build isn't installed (no
+; downgrade). It is installed the same way, SHA256 included; with Scoop / winget or running the source it opens its download page.
+; Its version (2026.12.02.2) is older than the next release (a later date), which the usual check then offers.
 ;===============================================================================
 
 class UpdateChecker {
     static ApiUrl      := "https://api.github.com/repos/zhugecaomao/ALTRun/releases/latest"
+    static TestApiUrl  := "https://api.github.com/repos/zhugecaomao/ALTRun/releases/tags/test-latest"
     static ReleasePage := "https://github.com/zhugecaomao/ALTRun/releases"
     static AssetApiUrl := "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/"   ; + the asset's number
     static RepoUrl     := "https://github.com/zhugecaomao/ALTRun/"
@@ -57,12 +65,13 @@ class UpdateChecker {
     static _timer      := "", _checking := false, _installing := ""
 
     ; Downloads the release info in the background (ALTRun doesn't hang) and reports when done; clicking again during a check doesn't start another
-    static Check(install := false) {
+    ; test: the test build (TestApiUrl) instead of the latest release
+    static Check(install := false, test := false) {
         if UpdateChecker._checking
             return
         UpdateChecker._checking := true
-        UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install))
-            , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)))
+        UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install, test))
+            , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test)
     }
 
     static _CheckFailed(message) {
@@ -77,7 +86,7 @@ class UpdateChecker {
         static kinds := [["i)^HTTP (403|429)\b|rate limit", "Update.RateLimited"]
                        , ["i)^(Network error|Timed out)", "Update.Offline"]
                        , ["i)^HTTP 5\d\d\b", "Update.ServerError"]
-                       , ["i)^HTTP 4\d\d\b", "Update.NotFound"]
+                       , ["i)^HTTP 4\d\d\b|has no zip", "Update.NotFound"]
                        , ["i)SHA256 does not match", "Update.Corrupt"]
                        , ["i)extract|missing from the update package", "Update.BadPackage"]
                        , ["i)tag_name|JSON", "Update.BadResponse"]]
@@ -90,19 +99,27 @@ class UpdateChecker {
         return reason "`n`n" I18n.T("Update.Detail", message)
     }
 
-    static _Checked(release, install) {
-        state := UpdateChecker.LoadState()
-        state["LastCheck"] := A_Now
-        UpdateChecker.SaveState(state)
+    ; test: the test build, asked for once: it doesn't count as an update check and doesn't stay in the search window
+    static _Checked(release, install, test := false) {
+        if !test {
+            state := UpdateChecker.LoadState()
+            state["LastCheck"] := A_Now
+            UpdateChecker.SaveState(state)
+        }
         if (UpdateChecker.Compare(release.Version, App.Version) <= 0) {
+            if test
+                return MsgBox(I18n.T("Update.NoTestBuild", release.Version, App.Version), App.Name, 64)
             UpdateChecker.Pending := ""
             MsgBox(I18n.T("Update.Latest", App.Version), App.Name, 64)
             return
         }
-        UpdateChecker.SetPending(release)                                   ; with "Later" the result stays in the search window
-        switch release.Mode {
+        if test
+            UpdateChecker.SetMode(release)
+        else
+            UpdateChecker.SetPending(release)                               ; with "Later" the result stays in the search window
+        switch (test && release.Mode != "install") ? "test" : release.Mode {
             case "install":
-                choice := install ? "Install" : UpdateChecker._Ask(release)
+                choice := install ? "Install" : UpdateChecker._Ask(release, test)
                 if (choice = "Install")
                     UpdateChecker.Install(release)
                 else if (choice = "Notes")
@@ -112,6 +129,9 @@ class UpdateChecker {
                     ActionCatalog.OpenUrl(release.Page)
             case "page":
                 if (MsgBox(I18n.T("Update.Available", release.Version), App.Name, "YesNo Iconi") = "Yes")
+                    ActionCatalog.OpenUrl(release.Page)
+            case "test":                                                    ; Scoop / winget, the source, a folder it can't write to
+                if (MsgBox(I18n.T("Update.TestAvailable", release.Version, App.Version), App.Name, "YesNo Iconi") = "Yes")
                     ActionCatalog.OpenUrl(release.Page)
             default:
                 if (MsgBox(I18n.T("Update.AvailableVia", release.Version, UpdateChecker.UpgradeCommands[release.Mode]), App.Name, "YesNo Iconi") = "Yes")
@@ -169,9 +189,13 @@ class UpdateChecker {
 
     ; Notes the new version and decides how to update (Mode): "scoop" / "winget" / "source" (running the source) / "install" (one-click update) / "page" (open the download page)
     static SetPending(release) {
+        UpdateChecker.Pending := UpdateChecker.SetMode(release)
+    }
+
+    static SetMode(release) {
         manager := UpdateChecker.InstalledBy(A_ScriptDir)
         release.Mode := (manager != "") ? manager : !A_IsCompiled ? "source" : UpdateChecker.CanInstall(release) ? "install" : "page"
-        UpdateChecker.Pending := release
+        return release
     }
 
     ; The "New version available: ALTRun x" result in the search window (empty search box, or shown by SystemProvider when searching "update"); "" without a new version
@@ -240,25 +264,29 @@ class UpdateChecker {
     ;---------------------------------------------------------------------------
     ; GitHub Release
     ;---------------------------------------------------------------------------
-    ; Downloads the latest release info in the background: done(release) (the result of ParseRelease), fail(message) on errors
-    static FetchAsync(done, fail) {
-        HttpGet.Start(UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fail)
+    ; Downloads the latest release info (test: the test build's) in the background: done(release) (the result of ParseRelease), fail(message) on errors
+    static FetchAsync(done, fail, test := false) {
+        return HttpGet.Start(test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fail)
     }
 
-    ; GitHub API releases/latest -> {Version, Page, ZipUrl, AssetUrl, Sha256} ("" without zip / SHA256); AssetUrl: the zip in GitHub's API
+    ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, Sha256} ("" without zip / SHA256); AssetUrl: the
+    ; zip in GitHub's API. A tag that isn't a version (test-latest) takes the version from the zip's name (ALTRun_v2026.12.02.2.zip)
     static ParseRelease(text) {
         data := JSON.Parse(text)
         if !(data is Map) || !data.Has("tag_name") || data["tag_name"] = ""
             throw Error("Cannot find 'tag_name' in the GitHub response.")
-        release := {Version: Trim(data["tag_name"], "vV "), Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", Sha256: ""}
+        tag := Trim(data["tag_name"], "vV ")
+        release := {Version: tag, Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", Sha256: ""}
         ; The page is opened with Run and the zip is downloaded: only addresses in this repository are used, whatever
         ; else the response says (the SHA256 comes from the same response, so it only catches a broken download)
         if data.Has("html_url") && UpdateChecker.InRepo(data["html_url"])
             release.Page := data["html_url"]
         if data.Has("assets") && data["assets"] is Array {
             for asset in data["assets"] {
-                if !(asset is Map) || !asset.Has("name") || !TextTools.Match(asset["name"], "i)^ALTRun_v?[\d.]+\.zip$")
+                if !(asset is Map) || !asset.Has("name") || !TextTools.Match(asset["name"], "i)^ALTRun_v?(\d+(?:\.\d+)*)\.zip$", &name)
                     continue
+                if !TextTools.Match(tag, "^\d+(\.\d+)*$")
+                    release.Version := name[1]
                 release.ZipUrl := (asset.Has("browser_download_url") && UpdateChecker.InRepo(asset["browser_download_url"], "releases/download/"))
                     ? asset["browser_download_url"] : ""
                 if asset.Has("url") && (asset["url"] is String) && TextTools.Match(asset["url"], "^\Q" UpdateChecker.AssetApiUrl "\E\d+$")
@@ -268,6 +296,8 @@ class UpdateChecker {
                 break
             }
         }
+        if !TextTools.Match(release.Version, "^\d+(\.\d+)*$")
+            throw Error("The release '" data["tag_name"] "' has no zip.")
         return release
     }
 
@@ -562,12 +592,12 @@ class UpdateChecker {
     }
 
     ; The new version dialog -> "Install" / "Notes" / "" (later)
-    static _Ask(release) {
+    static _Ask(release, test := false) {
         choice := ""
-        dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", I18n.T("Update.DialogTitle"))
+        dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"))
         dlg.SetFont("s10")
         dlg.MarginX := 20, dlg.MarginY := 16
-        dlg.AddText("w470", I18n.T("Update.Prompt", release.Version, App.Version))
+        dlg.AddText("w470", I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version))
         close := (value) => (choice := value, dlg.Destroy())
         dlg.AddButton("xm y+18 w150 Default", I18n.T("Update.InstallNow")).OnEvent("Click", (*) => close("Install"))
         dlg.AddButton("x+10 w150", I18n.T("Update.ReleaseNotes")).OnEvent("Click", (*) => close("Notes"))

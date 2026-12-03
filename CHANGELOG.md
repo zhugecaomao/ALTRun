@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.3]
+
+测试版。
+
+Test build.
+
+### 新增
+- 一键升级到测试版: 搜索 `update test` ("升级到 ALTRun 测试版"), 或命令行 `ALTRun.exe -Update test`, 像更新一样安装最新的测试版 (预发行 `test-latest`), 用来在下一个正式版之前试用修复; 只在要求时安装一次, 测试版不比当前版本新时不改动 (不会退回旧版本), 用 Scoop / winget 安装的或运行源码时打开测试版的下载页面
+
 ## [2026.12.02.2]
 
 测试版。
@@ -1895,7 +1904,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...HEAD
+[2026.12.02.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...2026.12.02.3
 [2026.12.02.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...2026.12.02.2
 [2026.12.02.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...2026.12.02.1
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02

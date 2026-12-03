@@ -69,12 +69,17 @@ class SystemProvider {
         hidden := SystemProvider._HiddenIds()
         options := AppSettings.Feature("System")
         settingsPages := !options.Has("SettingsPages") || options["SettingsPages"]
+        checkScore := 0
         for command in SystemProvider.Commands() {
             if (hidden.Has(command["Id"]) || !settingsPages && command.Has("IsSetting"))
                 continue
             score := FuzzyMatcher.BestKey(needle, command["Keys"])
             if (score <= 0)
                 continue
+            if (command["Id"] = "CheckUpdate")
+                checkScore := score
+            else if (command["Id"] = "UpdateTest" && checkScore > 0)         ; "update" is for the usual check: the test build only after it
+                score := Min(score, checkScore - 0.5)
             results.Push(ResultItem(command["Title"], command["Subtitle"], {
                 Icon: command["Icon"], Uid: "system:" command["Id"], Score: score, Source: command,
                 OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload"),
@@ -224,6 +229,7 @@ class SystemProvider {
         add("RebuildIndex", "Sys.RebuildIndex", "res:imageres.dll,-8"   , () => App.RebuildIndex())
         appIcon := FileExist(App.IconFile) ? App.IconFile : "res:imageres.dll,-81"      ; ALTRun's own commands use the program icon
         add("CheckUpdate" , "Sys.CheckUpdate" , appIcon                 , () => UpdateChecker.Check())
+        add("UpdateTest"  , "Sys.UpdateTest"  , appIcon                 , () => UpdateChecker.Check(false, true), false, "Sys.UpdateTestHint")
         add("About"       , "Sys.About"       , appIcon                 , () => App.About())
         add("Log"         , "Sys.Log"         , "res:imageres.dll,-102" , () => App.OpenLog())
         add("Quit"        , "Sys.Quit"        , "res:imageres.dll,-98"  , () => App.Quit())

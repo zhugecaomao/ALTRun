@@ -1560,11 +1560,15 @@ class CoreTests {
         ; -Update: installs right away when ALTRun starts with it; handed over to a running ALTRun (any program can send it) it asks first
         checks := []
         savedCheck := UpdateChecker.GetOwnPropDesc("Check")
-        UpdateChecker.DefineProp("Check", {Call: (self, install := false) => checks.Push(install)})
+        UpdateChecker.DefineProp("Check", {Call: (self, install := false, test := false) => checks.Push(install test)})
         try {
             App._HandleCommandLine(["-Update"])
             App._HandleCommandLine(["-Update"], true)
-            eq("-Update: at start-up / handed over", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "1|0")
+            eq("-Update: at start-up / handed over", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "10|00")
+            checks.Length := 0
+            App._HandleCommandLine(["-Update", "test"])
+            App._HandleCommandLine(["-Update", "Test"], true)
+            eq("-Update test: the test build", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "11|01")
         } finally
             UpdateChecker.DefineProp("Check", savedCheck)
     }
@@ -1886,6 +1890,9 @@ class CoreTests {
             UpdateChecker.Pending := ""
             UpdateChecker.CheckInBackground()
             eq("update: asks GitHub", fakes[1].Url, UpdateChecker.ApiUrl)
+            request := UpdateChecker.FetchAsync((*) => 0, (*) => 0, true)
+            eq("update: the test build", fakes.Length = 2 ? fakes[2].Url : fakes.Length, "https://api.github.com/repos/zhugecaomao/ALTRun/releases/tags/test-latest")
+            HttpGet.Cancel(request)
             eq("update: not yet", UpdateChecker.Pending, "")
             fakes[1].status := 200, fakes[1].responseText := '{"tag_name": "v2999.01.01", "html_url": "https://x/notes"}', fakes[1].readyState := 4
             TestUtil.WaitFor(() => IsObject(UpdateChecker.Pending))

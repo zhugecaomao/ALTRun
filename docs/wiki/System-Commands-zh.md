@@ -15,6 +15,7 @@
 | `Reload` | 重新载入 ALTRun |
 | `RebuildIndex` | 重建 ALTRun 索引 |
 | `CheckUpdate` | 检查更新 |
+| `UpdateTest` | 升级到 ALTRun 测试版: 安装最新的测试版, 在下一个正式版之前试用修复 (见 [一键更新](Installation-zh#一键更新)) |
 | `About` | 关于 ALTRun: 打开偏好设置的高级页 (版本、项目主页、检查更新) |
 | `Log` | 打开 ALTRun 日志 |
 | `Quit` | 退出 ALTRun |

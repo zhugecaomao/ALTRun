@@ -15,6 +15,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `Reload` | Reload ALTRun |
 | `RebuildIndex` | Rebuild ALTRun Index |
 | `CheckUpdate` | Check for ALTRun Updates |
+| `UpdateTest` | Update to the ALTRun Test Build: installs the newest test build to try a fix before the next release (see [One-key updates](Installation#one-key-updates)) |
 | `About` | About ALTRun: opens the Advanced page of Preferences (version, project page, check for updates) |
 | `Log` | Open ALTRun Log |
 | `Quit` | Quit ALTRun |
