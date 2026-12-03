@@ -33,6 +33,7 @@
 #Include %A_ScriptDir%\..\Lib\Sqlite.ahk
 #Include %A_ScriptDir%\..\Lib\ShellContextMenu.ahk
 #Include %A_ScriptDir%\..\Lib\ExplorerTabs.ahk
+#Include %A_ScriptDir%\..\Lib\ListViews.ahk
 #Include %A_ScriptDir%\..\Lib\StartupApproved.ahk
 #Include %A_ScriptDir%\..\Lib\TaskbarProgress.ahk
 #Include %A_ScriptDir%\..\Src\Core\App.ahk
@@ -59,6 +60,7 @@
 #Include %A_ScriptDir%\..\Src\UI\SearchStatusBar.ahk
 #Include %A_ScriptDir%\..\Src\UI\TypeAhead.ahk
 #Include %A_ScriptDir%\..\Src\UI\SearchInputLanguage.ahk
+#Include %A_ScriptDir%\..\Src\UI\ListSearch.ahk
 #Include %A_ScriptDir%\..\Src\UI\SearchKeys.ahk
 #Include %A_ScriptDir%\..\Src\UI\ResultActions.ahk
 #Include %A_ScriptDir%\..\Src\UI\WindowFade.ahk

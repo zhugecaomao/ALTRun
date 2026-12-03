@@ -78,32 +78,21 @@ class FileDialogs {
             folder .= "\"                                                   ; a drive needs its backslash
         pid := 0
         try pid := WinGetPID("ahk_id " dialog)
-        if !pid
-            return FileDialogs._BrowseFailed(folder, dialog, 0, "its process isn't known")
-        if !(process := DllCall("OpenProcess", "UInt", 0x38, "Int", false, "UInt", pid, "Ptr")) {   ; PROCESS_VM_OPERATION | VM_READ | VM_WRITE
-            err := A_LastError
-            return FileDialogs._BrowseFailed(folder, dialog, pid, "cannot open its process, error " err, err = 5)   ; ERROR_ACCESS_DENIED
+        size := (StrLen(folder) + 1) * 2, ok := false
+        mem := RemoteMemory(pid, size)                                      ; the path is written into the dialog's process (Lib\ListViews.ahk)
+        if (mem.Error != "")
+            return FileDialogs._BrowseFailed(folder, dialog, pid, mem.Error, mem.Denied)
+        text := Buffer(size), StrPut(folder, text, "UTF-16")
+        if !mem.Write(text)
+            reason := "cannot write into its process"
+        else {
+            try {
+                SendMessage(0x467, 1, mem.Address, , "ahk_id " dialog, , , , 2000)   ; BFFM_SETSELECTIONW (WM_USER + 103); wParam TRUE = lParam is a path
+                ok := true
+            } catch
+                mem.Keep(), reason := "the message didn't get through in 2 s"   ; the dialog may still read the path later: not from freed memory (a few hundred bytes are left instead)
         }
-        size := (StrLen(folder) + 1) * 2, ok := false, sent := true, reason := "cannot reserve memory in its process"
-        remote := DllCall("VirtualAllocEx", "Ptr", process, "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")   ; MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE
-        if remote {
-            DllCall("IsWow64Process", "Ptr", process, "Int*", &wow64 := 0)
-            text := Buffer(size), StrPut(folder, text, "UTF-16")
-            if (wow64 && remote > 0xFFFFFFFF)                               ; a 32-bit program only sees the low 4 GB
-                reason := "the memory is out of reach of a 32-bit program"
-            else if !DllCall("WriteProcessMemory", "Ptr", process, "Ptr", remote, "Ptr", text, "UPtr", size, "Ptr", 0)
-                reason := "cannot write into its process"
-            else {
-                try {
-                    SendMessage(0x467, 1, remote, , "ahk_id " dialog, , , , 2000)   ; BFFM_SETSELECTIONW (WM_USER + 103); wParam TRUE = lParam is a path
-                    ok := true
-                } catch
-                    sent := false, reason := "the message didn't get through in 2 s"
-            }
-            if sent                                                         ; not after a timeout: the dialog may still read the path later,
-                DllCall("VirtualFreeEx", "Ptr", process, "Ptr", remote, "UPtr", 0, "UInt", 0x8000)   ; from freed memory (a few hundred bytes are left instead). MEM_RELEASE
-        }
-        DllCall("CloseHandle", "Ptr", process)
+        mem.Close()
         if !ok
             return FileDialogs._BrowseFailed(folder, dialog, pid, reason)
         Logger.Debug("QuickSwitch: selected [" folder "] in the Browse for Folder dialog")

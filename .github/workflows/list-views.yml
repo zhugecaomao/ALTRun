@@ -1,0 +1,50 @@
+# Reading and selecting rows of another program's list view on a real Windows desktop (Tests\Integration\ListViewCheck.ahk): a list
+# in a 32-bit and in a 64-bit process (the LVITEM layouts differ), read, timed and selected by Lib\ListViews.ahk ("Search Current
+# Folder" in a list, ListSearch). On pull requests that change it, on main, or run by hand
+name: List views
+
+on:
+  pull_request:
+    paths:
+      - Lib/ListViews.ahk
+      - Tests/Integration/ListViewCheck.ahk
+      - .github/workflows/list-views.yml
+      - .github/actions/setup-ahk/**
+  push:
+    branches: [main]
+    paths:
+      - Lib/ListViews.ahk
+      - Tests/Integration/ListViewCheck.ahk
+      - .github/workflows/list-views.yml
+      - .github/actions/setup-ahk/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                                                            # a new commit on a PR stops the run for the old one; on main every commit keeps its run
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
+        uses: ./.github/actions/setup-ahk
+
+      - name: Read and select rows in 32-bit and 64-bit programs
+        shell: pwsh
+        run: |
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ListViewCheck.ahk' `
+                  -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
+          if (-not $proc.WaitForExit(180000)) {
+            Get-Process | Where-Object MainWindowTitle | Format-Table Id, ProcessName, Responding, MainWindowTitle -AutoSize | Out-String -Width 200
+            $proc.Kill(); Get-Content check.log, check.err -Encoding UTF8 -ErrorAction SilentlyContinue; throw "The check didn't finish in 3 minutes" }
+          Get-Content check.log, check.err -Encoding UTF8 -ErrorAction SilentlyContinue
+          if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }

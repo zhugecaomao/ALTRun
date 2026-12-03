@@ -26,7 +26,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `MonitorOff` | Turn Off Monitor |
 | `ShowIP` | Show IP Address |
 | `TerminalHere` | Open a terminal in the current folder of the window in front (File Explorer, Total Commander, Directory Opus, Arke; see [File managers](File-Managers)) |
-| `SearchHere` | Search Current Folder: search in the current folder of the window in front and its subfolders; from Explorer, `Enter` shows the result in that window (see [Searching the current folder](File-Search#searching-the-current-folder)) |
+| `SearchHere` | Search Current Folder: search in the current folder of the window in front and its subfolders; from Explorer, `Enter` shows the result in that window (see [Searching the current folder](File-Search#searching-the-current-folder)). With the focus in a standard list (Environment Variables, Services...), it searches that list instead (see [Searching a list](File-Search#searching-a-list)) |
 | **Clipboard text** (converted and put back on the clipboard) | |
 | `TextUpper` `TextLower` `TextTitle` | UPPERCASE / lowercase / Title Case |
 | `TextSortAsc` `TextSortDesc` | Sort lines |
