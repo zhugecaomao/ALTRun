@@ -5,11 +5,12 @@
 ; (the system command SearchHere, usually given a hotkey) with the focus in a standard list view (SysListView32) reads its rows
 ; (Lib\ListViews.ahk) and opens the search window on them alone. Typing filters them by name (the first column) and by the other
 ; columns, Chinese by pinyin as everywhere; Enter selects the row in that list (alone, focused, scrolled into view) and brings its
-; window back. The list itself isn't changed or filtered. Nothing typed in the list is taken (no hook): only the command opens this.
+; window back. The list itself isn't changed or filtered. Typing in the list opens this too when Type to Search is on for standard
+; lists (TypeToSearch, off by default): the first key is put in the box.
 ; Lists other than the standard one (File Explorer's, WPF, WinUI) have no SysListView32: SearchHere does what it did before there.
 ;
 ; Usage (SearchWindow):
-;   ListSearch.Open(list, window)          reads the list: {Hwnd, Window, Program, Rows, Total} or "" (a notice said why)
+;   ListSearch.Open(list, window, quiet)   reads the list: {Hwnd, Window, Program, Rows, Total} or "" (a notice said why, unless quiet)
 ;   ListSearch.Results(list, text)         the rows matching text as ResultItems (all of them for ""), the best first
 ;   ListSearch.SelectIn(list, row)         selects row in the list and brings its window back (Enter)
 ;===============================================================================
@@ -18,17 +19,19 @@ class ListSearch {
     static MaxRows := 5000                                                  ; a longer list is read up to here (a notice says so)
     static MaxShown := 1000                                                 ; rows shown for the empty box / a short filter
 
-    static Open(listHwnd, window) {
+    static Open(listHwnd, window, quiet := false) {
         data := ListViews.Read(listHwnd, ListSearch.MaxRows)
         program := ""
         try program := WinGetProcessName("ahk_id " window)
         Logger.Debug("ListSearch: " data.Rows.Length " of " data.Total " rows, " data.Columns " column(s) of " program " in " data.Ms " ms" (data.Error != "" ? " - " data.Error : ""))
         if (data.Error != "") {
-            App.Notify(I18n.T(data.Denied ? "List.Elevated" : "List.CantRead", program), 4000)
+            if !quiet
+                App.Notify(I18n.T(data.Denied ? "List.Elevated" : "List.CantRead", program), 4000)
             return ""
         }
         if !data.Rows.Length {
-            App.Notify(I18n.T("List.Empty"), 2000)
+            if !quiet
+                App.Notify(I18n.T("List.Empty"), 2000)
             return ""
         }
         if (data.Total > data.Rows.Length)

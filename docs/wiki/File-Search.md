@@ -138,7 +138,8 @@ The same command searches a **list** when the keyboard focus is in one: Environm
 
 - Typing filters the rows by their name (the first column), by initials (`od` → `OneDrive`) and, for Chinese names, by pinyin initials or full pinyin; rows that match only in the other columns (shown under the name) come after those.
 - `Enter` brings the window back with that row selected (alone, focused, scrolled into view), the same as clicking it; `→` has Copy and Paste for the row's name. If the list changed meanwhile (a row added, sorted again), the row is found again by its name; if it isn't there any more, a notice says so.
-- Up to 5000 rows are read (a notice says when there are more), up to 4 columns of each. The list itself isn't changed or filtered, and nothing typed in it is taken: only the command opens this.
+- Up to 5000 rows are read (a notice says when there are more), up to 4 columns of each. The list itself isn't changed or filtered.
+- **Type to Search in standard lists** (off by default; Preferences → Type to Search → "Turn on Type to Search in standard lists"): with it on, typing a letter or digit in such a list opens ALTRun on its rows with what you typed, no hotkey needed, like Type to Search in File Explorer above. Keys typed while it opens aren't lost. The list's own typing to jump to a row doesn't work while it is on, so **Don't search in** under it lists the windows whose lists keep their own typing, one per line: `ahk_exe program.exe`, `ahk_class ClassName` or part of the title. Never taken: with `Ctrl`, `Alt` or `Win` held, while a row is being renamed, in a menu, in ALTRun's own windows, and in lists that show a folder (File Explorer's file list, which has its own setting above; the desktop; old-style Open / Save dialogs). A list that can't be read (a program running as administrator) or is empty gets the key back.
 - Only the standard list (its class is `SysListView32`). Lists drawn by other means aren't read: File Explorer's file list (there it searches the folder, as above; where Explorer's file list is a standard list, which is uncommon, it searches the folder too), the Windows 11 Task Manager, and lists of WPF, WinUI or browser-based programs. The command then does what it does without a list. A program running as administrator can't be read unless ALTRun runs as administrator too; a notice says so.
 
 | Example | Result |
@@ -147,6 +148,8 @@ The same command searches a **list** when the keyboard focus is in one: Environm
 | In Services, click the list, press the hotkey, type `spool` | `Print Spooler` (its description matches), `Enter` selects it |
 | A list with Chinese names, type `hjbl` | `环境变量`... |
 | The focus in the address bar or a text box, not the list | Search Current Folder as before (or "No ... folder found") |
+| Type to Search in standard lists on, in Environment Variables click the list and type `java` | ALTRun opens on the list with `java` typed: `JAVA_HOME`; `Enter` selects it |
+| The same, with `ahk_exe mmc.exe` in **Don't search in**, type `p` in Services | Services' own typing: the first service starting with P is selected |
 
 ## Where results come from
 ALTRun picks automatically:

@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.13]
+
+测试版。
+
+Test build.
+
+### 新增
+- 在标准列表里打字即搜 (偏好设置 → 打字即搜 → "在标准列表里启用打字即搜", 默认关闭): 在环境变量、服务、用户配置文件、老程序等的标准列表里输入字母或数字, 不用热键就打开搜索窗口搜索这个列表的行 (和 "搜索当前文件夹" 热键在列表里一样), 输入的字已在搜索框里, `Enter` 在原列表里选中这一行; 下面的 "不搜索的窗口" 列出保留列表自己打字跳转的窗口。资源管理器的文件列表 (有自己的设置)、桌面、老式打开 / 保存对话框、ALTRun 自己的窗口不拦截; 读不到或空的列表把按键还回去
+
 ## [2026.12.02.12]
 
 测试版。
@@ -1987,7 +1996,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...HEAD
+[2026.12.02.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...2026.12.02.13
 [2026.12.02.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...2026.12.02.12
 [2026.12.02.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...2026.12.02.11
 [2026.12.02.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...2026.12.02.10

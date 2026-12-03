@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.12"
+    static Version := "2026.12.02.13"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -79,7 +79,8 @@ class App {
         SnippetExpander.Init()
         QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))
         AutoDate.Init(AppSettings.Extension("AutoDate"))
-        TypeToSearch.Init(AppSettings.Extension("TypeToSearch")["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider))
+        typing := AppSettings.Extension("TypeToSearch")
+        TypeToSearch.Init(typing["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider), typing["StandardLists"], typing["StandardListsExclude"])
         Logger.Time("startup: snippets, extensions", phase), phase := Logger.Ms()
         App._UpdateShellShortcuts(AppSettings.FirstRun)                    ; a new installation: the start-up shortcut waits for the answer (AskLaunchAtLogin)
         OnExit((reason, *) => App._OnExit(reason))

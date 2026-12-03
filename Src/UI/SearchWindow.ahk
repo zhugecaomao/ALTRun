@@ -910,11 +910,14 @@ class SearchWindow {
     ; known: searching the folder finds more than the rows shown (subfolders, Enter selects in that window), as with Explorer's usual list
     static IsFolderList(parentClass, folder) => parentClass = "SHELLDLL_DefView" && SearchWindow.IsSearchableFolder(folder)
 
-    static SearchList(listHwnd, window) {
-        if !IsObject(list := ListSearch.Open(listHwnd, window))
-            return
+    ; typed: already in the box (Type to Search); quiet: no notice when the list can't be read or is empty (the key goes back to it).
+    ; Returns whether the window opened on the list
+    static SearchList(listHwnd, window, typed := "", quiet := false) {
+        if !IsObject(list := ListSearch.Open(listHwnd, window, quiet))
+            return false
         SearchWindow._nextList := list
-        SearchWindow.Show()
+        SearchWindow.Show(typed)
+        return true
     }
     static _nextList := ""
 
