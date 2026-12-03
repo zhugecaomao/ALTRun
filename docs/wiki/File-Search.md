@@ -117,7 +117,7 @@ From two letters typed after the path, the folder's own items are followed by th
 
 **Search Current Folder** (system command `SearchHere`): from File Explorer (or Total Commander, Directory Opus, Arke), open ALTRun and run it, or give it a hotkey: Preferences → Hotkeys → add one with the action `SearchHere` and the window `ahk_class CabinetWClass` (only in Explorer; see [Hotkeys](Hotkeys)). ALTRun opens with that folder's path in the box; type to search in it. It has no hotkey by default.
 
-**Type to Search** (off by default; Preferences → Type to Search): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens ALTRun with that folder and what you typed, as in Listary. It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held; "This PC", libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the keys first, so switch it to English mode (or type pinyin, which matches as above).
+**Type to Search** (off by default; Preferences → Type to Search): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens ALTRun with that folder and what you typed, as in Listary. It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens ALTRun on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the keys first, so switch it to English mode (or type pinyin, which matches as above).
 
 ![Preferences → Type to Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-typetosearch.png)
 
@@ -129,6 +129,7 @@ When it was started from **File Explorer**, `Enter` shows the result in that win
 | Select `plan.xlsx` in `D:\Projects\2025\Q1`, press `Enter` | The Explorer tab goes to `D:\Projects\2025\Q1` with `plan.xlsx` selected |
 | The same with `Shift+Enter` | `plan.xlsx` opens |
 | Type to Search on, type `wx` in Explorer's file list at `D:\Projects` | ALTRun opens with `D:\Projects\wx`: `微信笔记.txt` and other matches |
+| Type to Search on, type `q` then `design` in "This PC" | ALTRun opens with `Q:\design`: matches on drive Q |
 | Run it with "This PC" or a library shown | "No ... folder found": it needs a folder with a path |
 
 ## Where results come from

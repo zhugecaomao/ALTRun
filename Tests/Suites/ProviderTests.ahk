@@ -2008,6 +2008,13 @@ class ProviderTests {
         FileIndex.SetEntries([])
     }
 
+    static _HelpIds() {
+        ids := ""
+        for item in HelpProvider.Items()
+            ids .= " " item.Id
+        return Trim(ids)
+    }
+
     ; Typing ? shows the cheat sheet; usage tips rotate in the empty search box
     static HelpAndTips() {
         eq := (n, a, e) => TestRunner.Equal("HelpAndTips." n, a, e)
@@ -2023,6 +2030,16 @@ class ProviderTests {
             ids .= item.Id " "
         eq("folder entry listed", InStr(ids, "Folders ") > 0, true)
         eq("recent entry listed", InStr(ids, "Recent ") > 0, true)
+        ; The Type to Search tip says where to turn it on, so it goes once it is on
+        hasTip := (id) => InStr(" " ProviderTests._HelpIds() " ", " " id " ") > 0
+        tts := AppSettings.Extension("TypeToSearch"), was := tts["Enabled"]
+        try {
+            tts["Enabled"] := 0
+            eq("type to search tip while off", hasTip("TypeToSearch"), true)
+            tts["Enabled"] := 1
+            eq("no type to search tip while on", hasTip("TypeToSearch"), false)
+        } finally
+            tts["Enabled"] := was
         ; The most useful entries come first
         eq("order", InStr(ids, "Files Folders Recent FileKeyword FileTypes Reveal Actions QuickSwitch About Prefs Edit EditJson ") = 1, true)
         ; Short keyword lists for the tips: preferred ones first, then the rest in order

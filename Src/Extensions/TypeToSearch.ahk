@@ -11,7 +11,10 @@
 ;     the address bar, the search box, the navigation pane, or a name being edited (rename: the focus is in an Edit)
 ;   - no menu is open in it (a context menu takes letters as its access keys) and it isn't being moved or sized (GetGUIThreadInfo)
 ;   - no Ctrl / Alt / Win held (the hotkeys have no modifiers; Shift + a letter is taken too, as the upper-case letter)
-; A folder without a path ("This PC", Home, a library) gets the key back (sent on), so Explorer's own typing works there.
+; "This PC": a drive letter opens the search window on that drive (Q -> Q:\), so a drive is picked by its letter, which Explorer's
+; own typing can't do (it matches the name, "Local Disk (Q:)"); other keys, a drive that isn't there or isn't ready (a card reader or
+; DVD drive without a disc, a network drive that doesn't answer) go to Explorer. Another folder without a path (Home, a library)
+; gets the key back (sent on), so Explorer's own typing works there.
 ; Not in Total Commander (it has its own quick search) or the desktop. A File Explorer running as administrator doesn't send its keys
 ; to ALTRun's keyboard hook (Windows' UIPI), so there nothing changes. Keys typed while the window is opening: the hotkeys still fire
 ; while Explorer is in front, collected in _pending and put after the first; after that, the search window has them (TypeAhead)
@@ -23,6 +26,7 @@
 
 class TypeToSearch {
     static Keys := "abcdefghijklmnopqrstuvwxyz0123456789"
+    static ThisPC := "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"             ; the "path" of This PC (Shell Folder.Self.Path)
     static _on := false, _busy := false, _pending := ""
 
     static Init(enabled) {
@@ -39,6 +43,23 @@ class TypeToSearch {
             Logger.Error("TypeToSearch: cannot register the keys - " e.Message)
         }
         HotIf()
+    }
+
+    ; This PC in front and a letter typed: the root of that drive ("Q:\") when it is there and ready, else "". GetDriveType answers without
+    ; touching the drive; a network drive must answer within ExplorerTabs.NetworkTimeout (Reachable, waited for on a thread of its own),
+    ; then DirExist: a drive without a disc is not ready (SEM_FAILCRITICALERRORS on this thread, so Windows doesn't ask to insert one)
+    static DriveOf(folder, key) {
+        if (folder != TypeToSearch.ThisPC || !IsAlpha(key))
+            return ""
+        root := StrUpper(key) ":\"
+        if (DllCall("GetDriveTypeW", "Str", root, "UInt") <= 1)              ; DRIVE_UNKNOWN / DRIVE_NO_ROOT_DIR: no such drive
+            return ""
+        if !ExplorerTabs.Reachable(root)
+            return ""
+        DllCall("SetThreadErrorMode", "UInt", 1, "UInt*", &mode := 0)
+        ready := DirExist(root) != ""
+        DllCall("SetThreadErrorMode", "UInt", mode, "Ptr", 0)
+        return ready ? root : ""
     }
 
     ; Hotkey name -> the character it types: the letters (Shift: upper case) and the digits, the numpad's too (a key of its own, Numpad0-9;
@@ -91,9 +112,12 @@ class TypeToSearch {
             hwnd := WinActive("ahk_class CabinetWClass")
             folder := FileManagers.ExplorerFolder(hwnd)
             if !SearchWindow.IsSearchableFolder(folder) {
-                Logger.Debug("TypeToSearch: no folder with a path in front, the key goes to Explorer")
-                SendText(key TypeToSearch._pending)                      ; Explorer's own typing (SendText: not taken by these hotkeys again)
-                return
+                if ((drive := TypeToSearch.DriveOf(folder, key)) = "") {
+                    Logger.Debug("TypeToSearch: no folder with a path in front, the key goes to Explorer")
+                    SendText(key TypeToSearch._pending)                  ; Explorer's own typing (SendText: not taken by these hotkeys again)
+                    return
+                }
+                folder := drive, key := ""                               ; the letter picked the drive; what follows searches in it
             }
             Usage.Count("TypeToSearch")
             SearchWindow.SearchFolder(folder, hwnd, key)
