@@ -334,7 +334,8 @@ class SearchWindow {
 
         SearchWindow._Step("position")
         appearance := AppSettings.Appearance, maxHeight := SearchWindow._WindowHeight(SearchWindow.VisibleRows)
-        pos := near ? SearchWindow.PlaceNear(Win.WorkAreaAt((near.Left + near.Right) // 2, (near.Top + near.Bottom) // 2), near, SearchWindow.Width, maxHeight, Win.Scale(12))
+        pos := near ? SearchWindow.PlaceNear(Win.WorkAreaAt((near.List.Left + near.List.Right) // 2, (near.List.Top + near.List.Bottom) // 2), near.List, near.Window
+                , SearchWindow.Width, maxHeight, Win.Scale(8))
             : SearchWindow.Place(SearchWindow._ScreenArea(appearance["ShowOn"]), SearchWindow.Width, maxHeight, appearance["RememberPosition"] ? appearance["Position"] : "")
         ; Repaint requests while the window is hidden are dropped; repainting only after showing makes the result list flash white first.
         ; So DWM hides (cloaks) the window first, and it is revealed after showing and painting the whole window at once
@@ -413,26 +414,38 @@ class SearchWindow {
         return {X: x, Y: y}
     }
 
-    ; Next to a list (anchor: its screen rectangle {Left, Top, Right, Bottom}): the window's bottom-right corner (with the most results)
-    ; inside the list's, margin away, like Listary's popup: the list's first rows stay in view. A list lower than the window: its top at
-    ; the list's top instead (the window reaches below the list rather than over the window's title). Kept on area
-    static PlaceNear(area, anchor, width, maxHeight, margin) {
-        return Win.FitOnScreen(anchor.Right - margin - width, Max(anchor.Bottom - margin - maxHeight, anchor.Top + margin), width, maxHeight, area)
+    ; Next to a list without covering it (list, window: screen rectangles {Left, Top, Right, Bottom} of the list and of its window):
+    ; right of the window, its top at the list's top; else left of it; else below it, its right edge at the list's; margin away.
+    ; Where none fits on area (a maximized window), inside the list's bottom-right corner (with the most results), margin in,
+    ; but not above the list's top. Always kept on area
+    static PlaceNear(area, list, window, width, maxHeight, margin) {
+        if (window.Right + margin + width <= area.Right)
+            return Win.FitOnScreen(window.Right + margin, list.Top, width, maxHeight, area)
+        if (window.Left - margin - width >= area.Left)
+            return Win.FitOnScreen(window.Left - margin - width, list.Top, width, maxHeight, area)
+        if (window.Bottom + margin + maxHeight <= area.Bottom)
+            return Win.FitOnScreen(list.Right - width, window.Bottom + margin, width, maxHeight, area)
+        return Win.FitOnScreen(list.Right - margin - width, Max(list.Bottom - margin - maxHeight, list.Top + margin), width, maxHeight, area)
     }
 
     ; The window's width / result rows next to a list: fewer than usual (compact), never more than the usual
     static NearWidth(normal, compact) => Min(normal, compact)
 
-    ; Opening next to anchor (a list control, see SearchList / SearchFolder; 0 = the usual place): the list's screen rectangle, or ""
-    ; when not (the setting off, no anchor, the list gone). Sets the window's width for this showing either way
+    ; Opening next to anchor (a list control, see SearchList / SearchFolder; 0 = the usual place): the screen rectangles {List, Window}
+    ; of the list and its window, or "" when not (the setting off, no anchor, the list gone). Sets the window's size for this showing either way
     static _Near(anchor) {
-        rect := Buffer(16, 0)
-        near := (anchor && AppSettings.Extension("TypeToSearch")["NearList"] && DllCall("IsWindowVisible", "Ptr", anchor) && DllCall("GetWindowRect", "Ptr", anchor, "Ptr", rect))
-            ? {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")} : ""
+        near := (anchor && AppSettings.Extension("TypeToSearch")["NearList"] && DllCall("IsWindowVisible", "Ptr", anchor)
+            && IsObject(list := SearchWindow._Rect(anchor)) && IsObject(window := SearchWindow._Rect(DllCall("GetAncestor", "Ptr", anchor, "UInt", 2, "Ptr"))))   ; GA_ROOT
+            ? {List: list, Window: window} : ""
         SearchWindow._openedNear := IsObject(near)
         SearchWindow._SetWidth(near ? SearchWindow.NearWidth(SearchWindow.NormalWidth, Win.Scale(SearchWindow.NearListWidth)) : SearchWindow.NormalWidth)
         SearchWindow.VisibleRows := near ? Min(SearchWindow.NormalRows, SearchWindow.NearListRows) : SearchWindow.NormalRows
         return near
+    }
+    static _Rect(hwnd) {
+        rect := Buffer(16, 0)
+        return (hwnd && DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rect))
+            ? {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")} : ""
     }
     static NearListWidth := 500, NearListRows := 5                          ; width at 96 DPI (Appearance.Width can't go below 450: room for the status bar)
 

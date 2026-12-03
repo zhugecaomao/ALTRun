@@ -1098,7 +1098,7 @@ class Shots {
     }
 
     ; A list like Environment Variables (made-up values, in a process of its own as in real use), "pa" typed in it: the search window
-    ; opens on its rows, narrower, at the list's bottom right (TypeToSearch, SearchWindow.PlaceNear)
+    ; opens on its rows, smaller, beside the list's window (TypeToSearch, SearchWindow.PlaceNear)
     static TypeInList() {
         script := A_Temp "\ALTRunShotsList.ahk"
         try FileDelete(script)

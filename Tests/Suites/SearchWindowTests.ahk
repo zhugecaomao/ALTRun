@@ -856,18 +856,22 @@ class SearchWindowTests {
         eq("default remember", appearance["RememberPosition"], 0)
         eq("default position", appearance["Position"]["X"] "," appearance["Position"]["Y"], "500,200")
         eq("wiki window page", PreferencesWindow.WikiPage("Prefs.Page.Window"), "Usage")
-        ; next to a list (Type to Search, SearchHere): bottom-right inside the list, 12 px in; kept on the work area
-        list := {Left: 200, Top: 100, Right: 1400, Bottom: 900}
-        pos := SearchWindow.PlaceNear(area, list, 500, 400, 12)
-        eq("near: bottom right of the list", pos.X "," pos.Y, "888,488")
-        pos := SearchWindow.PlaceNear(area, {Left: 1500, Top: 800, Right: 2000, Bottom: 1200}, 500, 400, 12)
-        eq("near: list partly off screen", pos.X "," pos.Y, "1420,640")
-        pos := SearchWindow.PlaceNear(area, {Left: 10, Top: 10, Right: 300, Bottom: 200}, 500, 400, 12)
-        eq("near: list smaller than the window", pos.X "," pos.Y, "0,22")
-        pos := SearchWindow.PlaceNear(area, {Left: 200, Top: 100, Right: 1400, Bottom: 400}, 500, 400, 12)
-        eq("near: list lower than the window, top at the list's top", pos.X "," pos.Y, "888,112")
-        pos := SearchWindow.PlaceNear(second, {Left: 2000, Top: 100, Right: 3000, Bottom: 900}, 500, 400, 12)
-        eq("near: second screen", pos.X "," pos.Y, "2488,488")
+        ; next to a list (Type to Search, SearchHere), not over it: right of its window, else left, else below; a maximized window: inside
+        ; the list's bottom-right corner. 8 px apart; kept on the work area
+        list := {Left: 210, Top: 160, Right: 690, Bottom: 560}, window := {Left: 200, Top: 100, Right: 700, Bottom: 600}
+        pos := SearchWindow.PlaceNear(area, list, window, 500, 400, 8)
+        eq("near: right of the window, at the list's top", pos.X "," pos.Y, "708,160")
+        pos := SearchWindow.PlaceNear(area, {Left: 1310, Top: 860, Right: 1790, Bottom: 1000}, {Left: 1300, Top: 800, Right: 1800, Bottom: 1030}, 500, 400, 8)
+        eq("near: left of the window, kept on screen", pos.X "," pos.Y, "792,640")
+        pos := SearchWindow.PlaceNear(area, {Left: 310, Top: 60, Right: 1590, Bottom: 300}, {Left: 300, Top: 0, Right: 1600, Bottom: 320}, 500, 400, 8)
+        eq("near: below the window", pos.X "," pos.Y, "1090,328")
+        maximized := {Left: -8, Top: -8, Right: 1928, Bottom: 1048}
+        pos := SearchWindow.PlaceNear(area, {Left: 300, Top: 150, Right: 1920, Bottom: 1040}, maximized, 500, 400, 8)
+        eq("near: maximized, inside the list's bottom right", pos.X "," pos.Y, "1412,632")
+        pos := SearchWindow.PlaceNear(area, {Left: 300, Top: 150, Right: 1920, Bottom: 400}, maximized, 500, 400, 8)
+        eq("near: maximized, short list: not above its top", pos.X "," pos.Y, "1412,158")
+        pos := SearchWindow.PlaceNear(second, {Left: 2010, Top: 160, Right: 2490, Bottom: 560}, {Left: 2000, Top: 100, Right: 2500, Bottom: 600}, 500, 400, 8)
+        eq("near: second screen", pos.X "," pos.Y, "2508,160")
         eq("near width: narrower", SearchWindow.NearWidth(700, 500), 500)
         eq("near width: never wider", SearchWindow.NearWidth(450, 500), 450)
         eq("near list on by default", AppSettings.Defaults()["Extensions"]["TypeToSearch"]["NearList"], 1)
@@ -1050,7 +1054,7 @@ class SearchWindowTests {
             setting["NearList"] := 1
             other.Show("NoActivate x100 y100")
             near := SearchWindow._Near(anchor.Hwnd), narrow := SearchWindow.NearWidth(w, Win.Scale(SearchWindow.NearListWidth))
-            eq("rectangle of the list", IsObject(near) ? near.Right - near.Left "x" near.Bottom - near.Top : "none", "300x200")
+            eq("rectangles of the list and its window", IsObject(near) ? near.List.Right - near.List.Left "x" near.List.Bottom - near.List.Top " in " (near.Window.Right > near.List.Right) : "none", "300x200 in 1")
             eq("narrower, fewer rows", SearchWindow.Width "|" SearchWindow.VisibleRows "|" SearchWindow._openedNear, narrow "|" SearchWindow.NearListRows "|1")
             SearchWindow.Input.GetPos(, , &boxW), SearchWindow.MenuIcon.GetPos(&iconX), SearchWindow.Separator.GetPos(, , &lineW), SearchWindow.List.GetPos(, , &listW)
             eq("controls laid out", boxW "|" iconX "|" lineW "|" listW, SearchWindow.InputWidth(narrow, pad) "|" SearchWindow.MenuIconX(narrow, pad) "|" narrow "|" narrow)

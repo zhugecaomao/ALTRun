@@ -1364,7 +1364,7 @@ class I18n {
         s["Prefs.TypeToSearchListsExclude"] := "Don't search in"
         s["Prefs.TypeToSearchListsExclude.Help"] := "Lists in these windows keep their own typing, one per line: ahk_exe program.exe, ahk_class ClassName or part of the title, for example ahk_exe mmc.exe (Services, Event Viewer).`n`nNever in File Explorer's file list (the setting above), the desktop, Open / Save dialogs or ALTRun's own windows."
         s["Prefs.Toggle.TypeToSearchNearList"] := "Open the search window next to the list"
-        s["Prefs.Toggle.TypeToSearchNearList.Desc"] := "The search window opens smaller, at the bottom right of the file list or list you typed in (also Search Current Folder there), so the list stays in view. Off: it opens where it usually does."
+        s["Prefs.Toggle.TypeToSearchNearList.Desc"] := "The search window opens smaller, beside the window of the file list or list you typed in (also Search Current Folder there), so the list stays in view. Off: it opens where it usually does."
         s["Prefs.Section.TypeToSearchNotes"] := "Good to know"
         s["Prefs.TypeToSearchNotes"] := 'While on, the list`'s own typing to jump to a name doesn`'t work there. Nothing is taken while renaming, in the address bar or search box, with a menu open, or with Ctrl, Alt or Win held; in "This PC" a drive letter opens that drive, libraries keep Explorer`'s own typing. Windows running as administrator are left alone unless ALTRun runs as administrator too. With a Chinese input method, switch it to English mode. <a href="{1}">How it works</a>'
         s["Prefs.AutoDate"]             := "Date stamp"

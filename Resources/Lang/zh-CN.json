@@ -314,7 +314,7 @@
   "Prefs.TypeToSearchListsExclude": "不搜索的窗口",
   "Prefs.TypeToSearchListsExclude.Help": "这些窗口里的列表保留自己的打字跳转, 每行一个: ahk_exe 程序.exe、ahk_class 窗口类名或者标题的一部分, 例如 ahk_exe mmc.exe (服务、事件查看器)。\n\n资源管理器的文件列表 (见上一项)、桌面、打开 / 保存对话框和 ALTRun 自己的窗口一律不拦截。",
   "Prefs.Toggle.TypeToSearchNearList": "在列表旁边打开搜索窗口",
-  "Prefs.Toggle.TypeToSearchNearList.Desc": "搜索窗口变小, 在打字的文件列表或列表的右下角打开 (在那里用 \"搜索当前文件夹\" 也一样), 列表还看得见。关闭: 在平常的位置打开。",
+  "Prefs.Toggle.TypeToSearchNearList.Desc": "搜索窗口变小, 在打字的文件列表或列表所在窗口的旁边打开 (在那里用 \"搜索当前文件夹\" 也一样), 不挡住列表。关闭: 在平常的位置打开。",
   "Prefs.Section.TypeToSearchNotes": "注意",
   "Prefs.TypeToSearchNotes": "开启后列表自带的输入名称跳转不再可用。重命名时、地址栏或搜索框里、菜单打开时、按着 Ctrl、Alt 或 Win 时不拦截; 在 \"此电脑\" 里输入盘符字母打开那个盘, 库仍用资源管理器自己的打字跳转。以管理员身份运行的窗口不受影响, 除非 ALTRun 也以管理员身份运行。用中文输入法时请先切到英文状态。<a href=\"{1}\">详细说明</a>",
   "Prefs.AutoDate": "一键加日期",
