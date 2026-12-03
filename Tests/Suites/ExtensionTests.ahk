@@ -350,6 +350,15 @@ class ExtensionTests {
         eq("next: a page down stops at the last", P.NextItem(rows, 1, 7), 3)
         eq("next: a page up stops at the first", P.NextItem(rows, 3, -7), 1)
         eq("next: no items", P.NextItem([{Type: "note"}], 0, 1) "|" P.NextItem([], 0, 1), "0|0")
+        eq("next: round from the last to the first", P.NextItem(rows, 3, 1, true), 1)
+        eq("next: round from the first to the last", P.NextItem(rows, 1, -1, true), 3)
+        eq("next: round, not over a note", P.NextItem([{Type: "note"}, i, i], 3, 1, true), 2)
+        eq("next: round only from an item", P.NextItem(rows, 0, -1, true), 1)
+        eq("next: inside, as without", P.NextItem(rows, 1, 1, true), 2)
+        eq("hint: the keys for the folder's own item", P.HintText({Type: "item", Local: true, Item: {Arg: "C:\a.txt"}}, false), I18n.T("TypePanel.HintFolder"))
+        eq("hint: the path of a subfolder's item", P.HintText({Type: "item", Local: false, Item: {Arg: "C:\Sub\a.txt"}}, false), "C:\Sub\a.txt")
+        eq("hint: a list's row", P.HintText({Type: "item", Item: {Arg: "Path"}}, true), I18n.T("TypePanel.HintList"))
+        eq("hint: nothing chosen", P.HintText("", false), I18n.T("TypePanel.HintFolder"))
         eq("width: at least 320", P.PanelWidth(Win.Scale(100)), Win.Scale(320))
         eq("width: at most 420", P.PanelWidth(Win.Scale(1000)), Win.Scale(420))
         area := {Left: 0, Top: 0, Right: 1920, Bottom: 1040}
@@ -403,8 +412,13 @@ class ExtensionTests {
                 eq("insert: at the end when the box changed", P._box.Value, "otherx")
                 P._box.Value := "alpha"
                 P._Refresh()
+                eq("open: the keys in the line above", P._hint.Value, I18n.T("TypePanel.HintFolder"))
                 P._Move(1)
                 eq("open: down", P._rows[P._sel].Title, "alpha2.txt")
+                eq("open: a subfolder's item: its path in the line above", P._hint.Value, dir "Sub\alpha2.txt")
+                P._Move(1)
+                eq("open: down from the last goes round", P._rows[P._sel].Title "|" P._hint.Value, "alpha.txt|" I18n.T("TypePanel.HintFolder"))
+                P._Move(-1)
                 P._Locate()                                                 ; not an Explorer window: nothing to select, no error
                 P.Close()
                 eq("closed", P.IsOpen() "|" P._guiHwnd, "0|0")
@@ -415,8 +429,10 @@ class ExtensionTests {
                 eq("list: the first match selected in the list", lv.GetNext(0) "|" lv.GetNext(2), "2|0")
                 P._box.Value := ""
                 P._Refresh()
+                P._Locate()
+                eq("list: an empty box: the first row", P._rows[P._sel].Title "|" lv.GetNext(0), "Path|1")
                 P._Move(-1), P._Locate()
-                eq("list: up to the first row", P._rows[P._sel].Title "|" lv.GetNext(0), "Path|1")
+                eq("list: up from the first goes round to the last", P._rows[P._sel].Title "|" lv.GetNext(0), "JAVA_HOME|2")
                 P.Close()
             } finally {
                 P.Close()

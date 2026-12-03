@@ -7,14 +7,15 @@
 ; subfolders with their folder on the right ("Archive"). It never touches the search window or the Quick Switch panel; SearchHere
 ; ("Search Current Folder") still opens the search window.
 ;   typing, ↑ ↓    the chosen row is selected in the window as it changes (Locate): the folder's own item in Explorer (a match in a
-;                  subfolder isn't in view: Explorer keeps its selection), the row in a list
+;                  subfolder isn't in view: Explorer keeps its selection), the row in a list. ↑ ↓ go round at the ends (Listary 7)
 ;   Enter          folder: opens the file (its program) or goes into the folder in that Explorer window; list: back to the list
 ;                  with the row selected. A click does the same
-;   PgUp PgDn      choose a page further
+;   PgUp PgDn      choose a page further (stopping at the ends)
 ;   Esc            closes and goes back to the window, the row left selected; leaving the panel closes it too
 ;   •••            "Open in Search Window" (the same search there, with all its actions) and the settings
 ; The box is near the list's bottom edge with the rows above it ("up"), or, without room above, at the top with the rows below; that
-; side is chosen once when the panel opens, so the box stays where it is while the rows change. The box takes no input method (its
+; side is chosen once when the panel opens, so the box stays where it is while the rows change. The line at the other end shows the
+; keys, or the full path of a match in a subfolder while it is chosen (Listary 7 shows its folder there). The box takes no input method (its
 ; context is removed, as Listary switches to English): letters come straight in, and Chinese names match by pinyin.
 ;
 ; Usage (TypeToSearch):
@@ -93,7 +94,7 @@ class TypeToSearchPanel {
         Win.AddTooltip(more.Hwnd, I18n.T("TypePanel.More"))
         g.SetFont("s9 c" subtitle, fontName)
         hintH := Win.Scale(24)
-        hint := g.AddText("x" pad " y0 w" (w - pad - hintH) " h" hintH " 0x200", I18n.T(isList ? "TypePanel.HintList" : "TypePanel.HintFolder"))
+        hint := g.AddText("x" pad " y0 w" (w - pad - hintH) " h" hintH " 0x200 0x8000", I18n.T(isList ? "TypePanel.HintList" : "TypePanel.HintFolder"))   ; 0x8000 SS_PATHELLIPSIS
         close := g.AddText("x" (w - hintH) " y0 w" hintH " h" hintH " Center 0x200", "✕")
         close.OnEvent("Click", (*) => TypeToSearchPanel.Close(true))
         line := g.AddText("x0 y0 w" w " h1 Background" get("Separator", "E4E4E4"))
@@ -175,6 +176,7 @@ class TypeToSearchPanel {
         TypeToSearchPanel._Place(first)
         if TypeToSearchPanel._sel
             SendMessage(0x1013, 0, false, list)                             ; LVM_ENSUREVISIBLE: back to the top
+        TypeToSearchPanel._ShowHint()
         TypeToSearchPanel._LocateSoon()
     }
 
@@ -229,11 +231,15 @@ class TypeToSearchPanel {
     }
 
     ; The item row step rows away from row from (1-based; 0 = before the first), skipping notes: the nearest in that
-    ; direction, else the nearest the other way; from when there is none (and 0 for no items at all)
-    static NextItem(rows, from, step) {
+    ; direction, else the nearest the other way; from when there is none (and 0 for no items at all). wrap: past the last row
+    ; to the first, before the first to the last (↑ ↓; a page stops at the end)
+    static NextItem(rows, from, step, wrap := false) {
         if !rows.Length
             return 0
-        dir := (step > 0) ? 1 : -1, target := Max(1, Min(rows.Length, from + step))
+        dir := (step > 0) ? 1 : -1, target := from + step
+        if (wrap && from >= 1 && (target > rows.Length || target < 1))
+            target := (dir > 0) ? 1 : rows.Length
+        target := Max(1, Min(rows.Length, target))
         i := target
         while (i >= 1 && i <= rows.Length) {
             if (rows[i].Type = "item")
@@ -320,12 +326,27 @@ class TypeToSearchPanel {
 
     static _Move(step) {
         rows := TypeToSearchPanel._rows
-        if !(sel := TypeToSearchPanel.NextItem(rows, TypeToSearchPanel._sel, step))
+        if !(sel := TypeToSearchPanel.NextItem(rows, TypeToSearchPanel._sel, step, Abs(step) = 1))
             return
         TypeToSearchPanel._sel := sel
         SendMessage(0x1013, sel - 1, false, TypeToSearchPanel._list)        ; LVM_ENSUREVISIBLE
         TypeToSearchPanel._Repaint()
+        TypeToSearchPanel._ShowHint()
         TypeToSearchPanel._LocateSoon()
+    }
+
+    ; The line at the other end: the full path of the chosen match in a subfolder, else the keys
+    static _ShowHint() {
+        rows := TypeToSearchPanel._rows, sel := TypeToSearchPanel._sel, source := TypeToSearchPanel._source
+        text := TypeToSearchPanel.HintText(sel >= 1 && sel <= rows.Length ? rows[sel] : "", source.HasOwnProp("List"))
+        if (TypeToSearchPanel._hint.Value != text)
+            TypeToSearchPanel._hint.Value := text
+    }
+
+    static HintText(row, isList) {
+        if (IsObject(row) && row.Type = "item" && row.HasOwnProp("Local") && !row.Local)
+            return row.Item.Arg
+        return I18n.T(isList ? "TypePanel.HintList" : "TypePanel.HintFolder")
     }
 
     static _OnClick(row) {
