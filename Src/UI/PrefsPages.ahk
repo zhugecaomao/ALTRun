@@ -1251,6 +1251,7 @@ class PrefsPages {
         update := (*) => PrefsForm._EnableAll(listOnly, lists.Value = 1)
         update()
         lists.OnEvent("Click", update)
+        PrefsForm.Check("Extensions.TypeToSearch.NearList", "Prefs.Toggle.TypeToSearchNearList")
         PrefsForm.Section("Prefs.Section.TypeToSearchNotes")
         help := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#搜索当前文件夹" : "#searching-the-current-folder")
         PrefsForm.LinkDesc(I18n.T("Prefs.TypeToSearchNotes", help), PrefsForm.ContentX)

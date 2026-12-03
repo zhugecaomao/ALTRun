@@ -53,6 +53,8 @@ class SearchWindow {
     static Gui := "", Input := "", List := "", Separator := "", MenuIcon := ""
     static Session := SearchSession()                                       ; what is searched and shown (mode, results, selection, actions panel...), see SearchSession.ahk
     static Width := 0, Padding := 0, InputHeight := 0, RowHeight := 0, IconSize := 0, VisibleRows := 8
+    static NormalWidth := 0                                                 ; Appearance.Width; Width is narrower while open next to a list (_Near)
+    static _openedNear := false                                             ; shown next to a list: its position isn't remembered (_OnMoved)
     static SelectedRadius := 0
     static _searchTimer := "", _hideTimer := ""
     static _shownRows := -1                                                 ; how many result rows the window is currently sized for
@@ -65,7 +67,7 @@ class SearchWindow {
     ;---------------------------------------------------------------------------
     static IconPrefetchDelay := 2000                                        ; how long after start-up the common icons start being prefetched (see IconCache.Prefetch)
     static Create() {
-        SearchWindow.Width       := Win.Scale(AppSettings.Appearance["Width"])
+        SearchWindow.Width       := SearchWindow.NormalWidth := Win.Scale(AppSettings.Appearance["Width"])
         SearchWindow.VisibleRows := Max(1, Min(AppSettings.Appearance["VisibleRows"], 9))
         SearchWindow.Padding     := Win.Scale(ThemeManager.Get("Padding"))
         SearchWindow.RowHeight   := Win.Scale(ThemeManager.Get("RowHeight"))
@@ -309,6 +311,7 @@ class SearchWindow {
         Usage.Count("Show")
         last := SearchWindow.Session.Last
         list := SearchWindow._nextList, SearchWindow._nextList := ""     ; searching a list (SearchList): its rows, not the last search
+        near := SearchWindow._Near(SearchWindow._nextAnchor), SearchWindow._nextAnchor := 0
         restore := (text = "" && !IsObject(list) && SearchWindow.Session.KeepsLast(AppSettings.Window))
         ; Restoring the last search with the box and results still as they were when hidden: show them as they are without searching again (only new input searches).
         ; A search (e.g. file search) takes tens of milliseconds; searching before showing meant the first key pressed meanwhile was still in the old window, lost or delayed
@@ -330,9 +333,9 @@ class SearchWindow {
         }
 
         SearchWindow._Step("position")
-        appearance := AppSettings.Appearance
-        pos := SearchWindow.Place(SearchWindow._ScreenArea(appearance["ShowOn"]), SearchWindow.Width
-            , SearchWindow._WindowHeight(SearchWindow.VisibleRows), appearance["RememberPosition"] ? appearance["Position"] : "")
+        appearance := AppSettings.Appearance, maxHeight := SearchWindow._WindowHeight(SearchWindow.VisibleRows)
+        pos := near ? SearchWindow.PlaceNear(Win.WorkAreaAt((near.Left + near.Right) // 2, (near.Top + near.Bottom) // 2), near, SearchWindow.Width, maxHeight, Win.Scale(12))
+            : SearchWindow.Place(SearchWindow._ScreenArea(appearance["ShowOn"]), SearchWindow.Width, maxHeight, appearance["RememberPosition"] ? appearance["Position"] : "")
         ; Repaint requests while the window is hidden are dropped; repainting only after showing makes the result list flash white first.
         ; So DWM hides (cloaks) the window first, and it is revealed after showing and painting the whole window at once
         hwnd := SearchWindow.Gui.Hwnd
@@ -410,6 +413,45 @@ class SearchWindow {
         return {X: x, Y: y}
     }
 
+    ; Next to a list (anchor: its screen rectangle {Left, Top, Right, Bottom}): the window's bottom-right corner (with the most results)
+    ; inside the list's, margin away, like Listary's popup: the list's first rows stay in view. Kept on area when the list is smaller or off it
+    static PlaceNear(area, anchor, width, maxHeight, margin) {
+        return Win.FitOnScreen(anchor.Right - margin - width, anchor.Bottom - margin - maxHeight, width, maxHeight, area)
+    }
+
+    ; The window's width next to a list: narrower than usual (compact), never wider than the usual width
+    static NearWidth(normal, compact) => Min(normal, compact)
+
+    ; Opening next to anchor (a list control, see SearchList / SearchFolder; 0 = the usual place): the list's screen rectangle, or ""
+    ; when not (the setting off, no anchor, the list gone). Sets the window's width for this showing either way
+    static _Near(anchor) {
+        rect := Buffer(16, 0)
+        near := (anchor && AppSettings.Extension("TypeToSearch")["NearList"] && DllCall("IsWindowVisible", "Ptr", anchor) && DllCall("GetWindowRect", "Ptr", anchor, "Ptr", rect))
+            ? {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")} : ""
+        SearchWindow._openedNear := IsObject(near)
+        SearchWindow._SetWidth(near ? SearchWindow.NearWidth(SearchWindow.NormalWidth, Win.Scale(SearchWindow.NearListWidth)) : SearchWindow.NormalWidth)
+        return near
+    }
+    static NearListWidth := 500                                             ; at 96 DPI; Appearance.Width can't go below 450 (room for the status bar)
+
+    ; Lays the controls out for another window width (laid out for Width in Create)
+    static _SetWidth(w) {
+        if (w = SearchWindow.Width)
+            return
+        SearchWindow.Width := w, pad := SearchWindow.Padding, withIcon := IsObject(SearchWindow.MenuIcon)
+        SearchWindow.Input.Move(, , SearchWindow.InputWidth(w, pad, withIcon))
+        if withIcon
+            SearchWindow.MenuIcon.Move(SearchWindow.MenuIconX(w, pad))
+        SearchWindow.Separator.Move(, , w)
+        SearchWindow.List.Move(, , w)
+        SearchWindow.List.ModifyCol(1, w)
+        if SearchStatusBar.Height {
+            SearchStatusBar.Control.Move(, , w)
+            SearchStatusBar._key := ""                                      ; drawn again at the new width
+            SearchStatusBar.Update()
+        }
+    }
+
     ; The reverse of Place: the per mille position of the window's top-left corner (x, y) in area
     static RelativePosition(area, width, x, y) {
         areaW := area.Right - area.Left, areaH := area.Bottom - area.Top
@@ -438,9 +480,10 @@ class SearchWindow {
         return 0
     }
 
-    ; Dragging ended: save the position when "remember position" is on (otherwise it only lasts while the window is shown this time)
+    ; Dragging ended: save the position when "remember position" is on (otherwise it only lasts while the window is shown this time);
+    ; not when it was opened next to a list
     static _OnMoved(wParam, lParam, msg, hwnd) {
-        if (!IsObject(SearchWindow.Gui) || hwnd != SearchWindow.Gui.Hwnd || !AppSettings.Appearance["RememberPosition"])
+        if (!IsObject(SearchWindow.Gui) || hwnd != SearchWindow.Gui.Hwnd || !AppSettings.Appearance["RememberPosition"] || SearchWindow._openedNear)
             return
         WinGetPos(&x, &y, &w, &h, "ahk_id " hwnd)
         area := Win.WorkAreaAt(x + w // 2, y + SearchWindow.InputHeight // 2)
@@ -903,7 +946,7 @@ class SearchWindow {
         if (focus && ListViews.IsListView(focus) && DllCall("GetAncestor", "Ptr", focus, "UInt", 2, "Ptr") = hwnd)   ; GA_ROOT: a list of that window
             && !SearchWindow.IsFolderList(TypeToSearch.ClassOf(DllCall("GetParent", "Ptr", focus, "Ptr")), FileManagers.FolderOfWindow(hwnd))
             return SearchWindow.SearchList(focus, hwnd)
-        SearchWindow.SearchFolderOf(hwnd)
+        SearchWindow.SearchFolderOf(hwnd, TypeToSearch.IsFileList(hwnd) ? focus : 0)
     }
 
     ; A standard list showing a folder (its parent SHELLDLL_DefView: File Explorer's file list when it is a standard one, uncommon) whose folder is
@@ -915,25 +958,29 @@ class SearchWindow {
     static SearchList(listHwnd, window, typed := "", quiet := false) {
         if !IsObject(list := ListSearch.Open(listHwnd, window, quiet))
             return false
-        SearchWindow._nextList := list
+        SearchWindow._nextList := list, SearchWindow._nextAnchor := listHwnd
         SearchWindow.Show(typed)
+        SearchWindow._nextAnchor := 0                                       ; not shown (e.g. skipped): not for a later show either
         return true
     }
-    static _nextList := ""
+    static _nextList := "", _nextAnchor := 0                                ; for the next _Show: the list's rows, the list to open next to (_Near)
 
-    static SearchFolderOf(hwnd) {
+    ; anchor: the file list (Explorer's) to open next to, 0 = the usual place
+    static SearchFolderOf(hwnd, anchor := 0) {
         folder := FileManagers.FolderOfWindow(hwnd)
         if !SearchWindow.IsSearchableFolder(folder)
             return MsgBox(I18n.T("Sys.NoFolder"), App.Name, 48)
-        SearchWindow.SearchFolder(folder, hwnd)
+        SearchWindow.SearchFolder(folder, hwnd, , anchor)
     }
 
     ; A folder with a path to search in: not "This PC", a library or another shell folder (their "path" is ::{GUID} or a .library-ms file)
     static IsSearchableFolder(folder) => TextTools.Match(folder, "i)^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)(?!.*\.library-ms$)") > 0
 
     ; The window browsing folder, typed after its path (TypeToSearch: the letter typed in Explorer); Enter shows results in hwnd
-    static SearchFolder(folder, hwnd, typed := "") {
+    static SearchFolder(folder, hwnd, typed := "", anchor := 0) {
+        SearchWindow._nextAnchor := anchor
         SearchWindow.Show(RTrim(folder, "\") "\" typed)
+        SearchWindow._nextAnchor := 0
         SearchWindow.Session.Origin := hwnd
         SearchStatusBar.Update()
     }

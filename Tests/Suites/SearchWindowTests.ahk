@@ -799,7 +799,7 @@ class SearchWindowTests {
 
             shown := "", folder := ""
             SearchWindow.DefineProp("Show", {Call: (this, p*) => shown := IsObject(SearchWindow._nextList) ? SearchWindow._nextList.Rows.Length : "no list"})
-            SearchWindow.DefineProp("SearchFolderOf", {Call: (this, hwnd) => folder := hwnd})
+            SearchWindow.DefineProp("SearchFolderOf", {Call: (this, hwnd, anchor := 0) => folder := hwnd})
             SearchWindow.SearchHere(g.Hwnd, lv.Hwnd)
             eq("SearchHere: the list with the focus", shown "|" folder, "7|")
             SearchWindow._nextList := "", shown := ""
@@ -856,6 +856,19 @@ class SearchWindowTests {
         eq("default remember", appearance["RememberPosition"], 0)
         eq("default position", appearance["Position"]["X"] "," appearance["Position"]["Y"], "500,200")
         eq("wiki window page", PreferencesWindow.WikiPage("Prefs.Page.Window"), "Usage")
+        ; next to a list (Type to Search, SearchHere): bottom-right inside the list, 12 px in; kept on the work area
+        list := {Left: 200, Top: 100, Right: 1400, Bottom: 900}
+        pos := SearchWindow.PlaceNear(area, list, 500, 400, 12)
+        eq("near: bottom right of the list", pos.X "," pos.Y, "888,488")
+        pos := SearchWindow.PlaceNear(area, {Left: 1500, Top: 800, Right: 2000, Bottom: 1200}, 500, 400, 12)
+        eq("near: list partly off screen", pos.X "," pos.Y, "1420,640")
+        pos := SearchWindow.PlaceNear(area, {Left: 10, Top: 10, Right: 300, Bottom: 200}, 500, 400, 12)
+        eq("near: list smaller than the window", pos.X "," pos.Y, "0,0")
+        pos := SearchWindow.PlaceNear(second, {Left: 2000, Top: 100, Right: 3000, Bottom: 900}, 500, 400, 12)
+        eq("near: second screen", pos.X "," pos.Y, "2488,488")
+        eq("near width: narrower", SearchWindow.NearWidth(700, 500), 500)
+        eq("near width: never wider", SearchWindow.NearWidth(450, 500), 450)
+        eq("near list on by default", AppSettings.Defaults()["Extensions"]["TypeToSearch"]["NearList"], 1)
     }
 
     ; Explorer's "Send to": several files are added directly, existing ones not added again (one opens a dialog, not tested here)
@@ -1014,6 +1027,46 @@ class SearchWindowTests {
             SearchWindow.Gui := saved.Gui, SearchWindow.Input := saved.Input, SearchWindow.Session.Last := saved.Last
             SearchWindow.LastArea := saved.LastArea, SearchWindow.HiddenAt := saved.HiddenAt
             g.Destroy()
+        }
+    }
+
+    ; Opened next to a list: the controls are laid out for the narrower width (box, menu icon, separator, list), and the usual width
+    ; again for the next show (no list, the list gone, or the setting off); the position isn't remembered meanwhile
+    static NearList() {
+        eq := (n, a, e) => TestRunner.Equal("NearList." n, a, e)
+        saved := {Gui: SearchWindow.Gui, Input: SearchWindow.Input, MenuIcon: SearchWindow.MenuIcon, Separator: SearchWindow.Separator, List: SearchWindow.List
+            , Width: SearchWindow.Width, NormalWidth: SearchWindow.NormalWidth, Padding: SearchWindow.Padding, BarHeight: SearchStatusBar.Height}
+        setting := AppSettings.Extension("TypeToSearch"), savedNear := setting["NearList"]
+        g := Gui("-DPIScale"), w := Win.Scale(800), pad := SearchWindow.Padding := Win.Scale(10)
+        SearchWindow.Gui := g, SearchWindow.Width := SearchWindow.NormalWidth := w, SearchStatusBar.Height := 0
+        SearchWindow.Input := g.AddEdit("x" pad " y" pad " w" SearchWindow.InputWidth(w, pad))
+        SearchWindow.MenuIcon := g.AddText("x" SearchWindow.MenuIconX(w, pad) " y" pad " w" SearchWindow.MenuIconSize() " h" SearchWindow.MenuIconSize())
+        SearchWindow.Separator := g.AddText("x0 y60 w" w " h1")
+        SearchWindow.List := g.AddListView("x0 y61 w" w " h100", ["Result"])
+        other := Gui("-DPIScale"), anchor := other.AddListView("w300 h200")
+        try {
+            setting["NearList"] := 1
+            other.Show("NoActivate x100 y100")
+            near := SearchWindow._Near(anchor.Hwnd), narrow := SearchWindow.NearWidth(w, Win.Scale(SearchWindow.NearListWidth))
+            eq("rectangle of the list", IsObject(near) ? near.Right - near.Left "x" near.Bottom - near.Top : "none", "300x200")
+            eq("narrower", SearchWindow.Width "|" SearchWindow._openedNear, narrow "|1")
+            SearchWindow.Input.GetPos(, , &boxW), SearchWindow.MenuIcon.GetPos(&iconX), SearchWindow.Separator.GetPos(, , &lineW), SearchWindow.List.GetPos(, , &listW)
+            eq("controls laid out", boxW "|" iconX "|" lineW "|" listW, SearchWindow.InputWidth(narrow, pad) "|" SearchWindow.MenuIconX(narrow, pad) "|" narrow "|" narrow)
+            eq("no list: usual width", (SearchWindow._Near(0) = "") "|" SearchWindow.Width "|" SearchWindow._openedNear, "1|" w "|0")
+            SearchWindow.Input.GetPos(, , &boxW)
+            eq("box back", boxW, SearchWindow.InputWidth(w, pad))
+            setting["NearList"] := 0
+            eq("setting off", (SearchWindow._Near(anchor.Hwnd) = "") "|" SearchWindow.Width, "1|" w)
+            setting["NearList"] := 1
+            other.Hide()
+            eq("list hidden", SearchWindow._Near(anchor.Hwnd) = "", true)
+        } finally {
+            setting["NearList"] := savedNear
+            for name, value in saved.OwnProps()
+                if (name != "BarHeight")
+                    SearchWindow.%name% := value
+            SearchStatusBar.Height := saved.BarHeight, SearchWindow._openedNear := false
+            g.Destroy(), other.Destroy()
         }
     }
 
