@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.6]
+
+测试版。
+
+Test build.
+
+### 修复
+- 打字即搜: 小键盘的数字键 (NumLock 打开时) 也会打开搜索窗口, 之前只认主键盘上方的数字键; NumLock 关闭时小键盘照常是方向键
+
 ## [2026.12.02.5]
 
 测试版。
@@ -1926,7 +1935,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...HEAD
+[2026.12.02.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...2026.12.02.6
 [2026.12.02.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...2026.12.02.5
 [2026.12.02.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...2026.12.02.4
 [2026.12.02.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...2026.12.02.3
