@@ -5,7 +5,7 @@
 ## System requirements
 - Windows 10 or Windows 11 (64-bit)
 - Running from source needs [AutoHotkey v2](https://www.autohotkey.com/) 2.0 or later; the released exe doesn't
-- No .NET, Electron or other runtime; the program is about 2.5 MB
+- No .NET, Electron or other runtime; the program is about 2.5 MB and uses about 30 MB of memory while running
 
 ## Installing
 ALTRun is portable: there is nothing to install and nothing is written to the registry.
