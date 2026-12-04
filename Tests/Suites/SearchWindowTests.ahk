@@ -731,77 +731,6 @@ class SearchWindowTests {
             eq("searchable: " folder, SearchWindow.IsSearchableFolder(folder) ? 1 : 0, expected)
     }
 
-    ; Search the list in front (ListSearch, Lib\ListViews.ahk): a standard list view of this process, read through the same
-    ; cross-process path (memory in the list's process, LVITEM in its layout); filtered by title, pinyin and the other columns;
-    ; Enter selects the row there; SearchHere picks the list when it has the focus, else the folder as before
-    static SearchTheList() {
-        eq := (n, a, e) => TestRunner.Equal("SearchTheList." n, a, e)
-        eq("layout 64-bit", ListViews.Layout(true).Text "|" ListViews.Layout(true).Max "|" ListViews.Layout(true).Size, "24|32|88")
-        eq("layout 32-bit", ListViews.Layout(false).Text "|" ListViews.Layout(false).Max "|" ListViews.Layout(false).Size, "20|24|60")
-        eq("not a list view", ListViews.IsListView(A_ScriptHwnd), false)
-        eq("not a list view: read", ListViews.Read(A_ScriptHwnd).Error, "not a list view")
-        g := Gui("+ToolWindow", "List test")
-        lv := g.AddListView("w400 r8", ["Name", "Value"])
-        for row in [["Path", "C:\Windows"], ["TEMP", "C:\Temp"], ["环境变量", "zh"], ["JAVA_HOME", "C:\Java"], ["OneDrive", "C:\Users\me\OneDrive"], ["Path", "second"]]
-            lv.Add(, row*)
-        g.Show("NoActivate"), lvHwnd := lv.Hwnd
-        savedShow := SearchWindow.GetOwnPropDesc("Show"), savedFolder := SearchWindow.GetOwnPropDesc("SearchFolderOf")
-        try {
-            data := ListViews.Read(lv.Hwnd)
-            eq("read: no error", data.Error, "")
-            eq("read: rows and columns", data.Total "|" data.Rows.Length "|" data.Columns, "6|6|2")
-            eq("read: cells", data.Rows[2][1] "|" data.Rows[2][2] "|" data.Rows[3][1], "TEMP|C:\Temp|环境变量")
-            eq("read: at most maxRows", ListViews.Read(lv.Hwnd, 2).Rows.Length, 2)
-            eq("read: one column", ListViews.Read(lv.Hwnd, 10, 1).Columns, 1)
-            eq("row text", ListViews.RowText(lv.Hwnd, 4) "|" ListViews.RowText(lv.Hwnd, 4, 2), "JAVA_HOME|C:\Java")
-            eq("select", ListViews.Select(lv.Hwnd, 4) "|" lv.GetNext(0) "|" lv.GetNext(4), "1|4|0")
-            eq("select another: alone", ListViews.Select(lv.Hwnd, 2) "|" lv.GetNext(0) "|" lv.GetNext(2) "|" lv.GetNext(0, "Focused"), "1|2|0|2")
-
-            list := ListSearch.Open(lv.Hwnd, g.Hwnd)
-            eq("open", IsObject(list) ? list.Rows.Length "|" list.Rows[1].Subtitle : "", "6|C:\Windows")
-            titles := (text) => ListSearchTitles(ListSearch.Results(list, text))
-            eq("empty: every row in order", titles(""), "Path,TEMP,环境变量,JAVA_HOME,OneDrive,Path")
-            eq("by name", titles("java"), "JAVA_HOME")
-            eq("by initials", titles("od"), "OneDrive")
-            eq("pinyin initials", titles("hjbl"), "环境变量")
-            eq("full pinyin", titles("huanjing"), "环境变量")
-            eq("same name: list order", titles("path"), "Path,Path")
-            eq("other columns, below names", titles("temp"), "TEMP")
-            eq("other columns only", titles("second"), "Path")
-            eq("no match", titles("zzzq"), "")
-            item := ListSearch.Results(list, "java")[1]
-            eq("item: exclusive, selects", item.Exclusive "|" item.RunTitle "|" SearchStatusBar.EnterTitle(item), "1|" I18n.T("Status.SelectInList") "|" I18n.T("Status.SelectInList"))
-            item.OnRun.Call(item)
-            eq("Enter selects the row", lv.GetNext(0), 4)
-            lv.Insert(1, , "New", "x")                                       ; the list changed: found again by its text
-            ListSearch.SelectIn(list, 4)
-            eq("changed list: found again", lv.GetNext(0) "|" lv.GetText(lv.GetNext(0)), "5|JAVA_HOME")
-
-            shown := "", folder := ""
-            SearchWindow.DefineProp("Show", {Call: (this, p*) => shown := IsObject(SearchWindow._nextList) ? SearchWindow._nextList.Rows.Length : "no list"})
-            SearchWindow.DefineProp("SearchFolderOf", {Call: (this, hwnd) => folder := hwnd})
-            SearchWindow.SearchHere(g.Hwnd, lv.Hwnd)
-            eq("SearchHere: the list with the focus", shown "|" folder, "7|")
-            SearchWindow._nextList := "", shown := ""
-            SearchWindow.SearchHere(g.Hwnd, 0)
-            eq("SearchHere: no list, the folder", shown "|" folder, "|" g.Hwnd)
-            folder := ""
-            SearchWindow.SearchHere(A_ScriptHwnd, lv.Hwnd)
-            eq("SearchHere: a list of another window doesn't count", shown "|" folder, "|" A_ScriptHwnd)
-            ; File Explorer's file list may be a standard list too: its folder is searched when known
-            eq("folder list: Explorer's file list", SearchWindow.IsFolderList("SHELLDLL_DefView", "C:\Windows"), true)
-            eq("folder list: no folder known (desktop, dialog)", SearchWindow.IsFolderList("SHELLDLL_DefView", ""), false)
-            eq("folder list: This PC, a library", SearchWindow.IsFolderList("SHELLDLL_DefView", "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"), false)
-            eq("folder list: another list", SearchWindow.IsFolderList("#32770", "C:\Windows"), false)
-            eq("focused control: none without a window", Win.FocusedControl(0), 0)
-        } finally {
-            SearchWindow.DefineProp("Show", savedShow), SearchWindow.DefineProp("SearchFolderOf", savedFolder)
-            SearchWindow._nextList := ""
-            g.Destroy()
-        }
-        eq("gone: not a list view any more", ListViews.IsListView(lvHwnd), false)
-    }
-
     static WindowPosition() {
         eq := (n, a, e) => TestRunner.Equal("WindowPosition." n, a, e)
         area := {Left: 0, Top: 0, Right: 1920, Bottom: 1040}
@@ -2065,10 +1994,3 @@ class SearchWindowTests {
     }
 }
 
-; The titles of results, comma-separated (SearchWindowTests.SearchTheList)
-ListSearchTitles(results) {
-    out := ""
-    for item in results
-        out .= (out = "" ? "" : ",") item.Title
-    return out
-}

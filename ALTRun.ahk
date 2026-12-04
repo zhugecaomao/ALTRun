@@ -53,7 +53,7 @@
 #Include Lib\Sqlite.ahk
 #Include Lib\ShellContextMenu.ahk
 #Include Lib\ExplorerTabs.ahk
-#Include Lib\ListViews.ahk
+#Include Lib\RemoteMemory.ahk
 #Include Lib\StartupApproved.ahk
 #Include Lib\TaskbarProgress.ahk
 
@@ -84,7 +84,6 @@
 #Include Src\UI\SearchStatusBar.ahk
 #Include Src\UI\TypeAhead.ahk
 #Include Src\UI\SearchInputLanguage.ahk
-#Include Src\UI\ListSearch.ahk
 #Include Src\UI\SearchKeys.ahk
 #Include Src\UI\ResultActions.ahk
 #Include Src\UI\WindowFade.ahk

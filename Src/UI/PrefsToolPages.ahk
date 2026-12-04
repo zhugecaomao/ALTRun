@@ -48,23 +48,12 @@ class PrefsToolPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
-    ; Type to Search (TypeToSearch): typing in File Explorer's file list searches that folder, in a standard list its rows. A switch
-    ; for each (the lists' with the windows to leave alone, one step in and grayed out with it); what they do and their limits below,
-    ; so nobody turns them on without knowing that the list's own typing goes
+    ; Type to Search (TypeToSearch): typing in File Explorer's file list searches that folder. The switch; what it does and its limits
+    ; below, so nobody turns it on without knowing that Explorer's own typing goes
     static BuildTypeToSearch() {
-        PrefsForm.BeginPage("Prefs.Page.TypeToSearch", 140, true), page := PrefsForm._current
+        PrefsForm.BeginPage("Prefs.Page.TypeToSearch", 140, true)
         PrefsForm.Section("Prefs.TypeToSearch")
         PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
-        lists := PrefsForm.Check("Extensions.TypeToSearch.StandardLists", "Prefs.Toggle.TypeToSearchLists")
-        PrefsForm.Sub(1), from := page.Controls.Length
-        PrefsForm.LinesButton("Extensions.TypeToSearch.StandardListsExclude", "Prefs.TypeToSearchListsExclude")
-        PrefsForm.Sub(0)
-        listOnly := []
-        Loop page.Controls.Length - from
-            listOnly.Push(page.Controls[from + A_Index])
-        update := (*) => PrefsForm._EnableAll(listOnly, lists.Value = 1)
-        update()
-        lists.OnEvent("Click", update)
         PrefsForm.Section("Prefs.Section.TypeToSearchNotes")
         help := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#搜索当前文件夹" : "#searching-the-current-folder")
         PrefsForm.LinkDesc(I18n.T("Prefs.TypeToSearchNotes", help), PrefsForm.ContentX)

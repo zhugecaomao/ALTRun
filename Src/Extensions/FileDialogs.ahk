@@ -79,7 +79,7 @@ class FileDialogs {
         pid := 0
         try pid := WinGetPID("ahk_id " dialog)
         size := (StrLen(folder) + 1) * 2, ok := false
-        mem := RemoteMemory(pid, size)                                      ; the path is written into the dialog's process (Lib\ListViews.ahk)
+        mem := RemoteMemory(pid, size)                                      ; the path is written into the dialog's process (Lib\RemoteMemory.ahk)
         if (mem.Error != "")
             return FileDialogs._BrowseFailed(folder, dialog, pid, mem.Error, mem.Denied)
         text := Buffer(size), StrPut(folder, text, "UTF-16")

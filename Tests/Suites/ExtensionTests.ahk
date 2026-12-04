@@ -274,41 +274,25 @@ class ExtensionTests {
         }
     }
 
-    ; Type to Search: off by default, nothing registered; Explorer's file list (DirectUIHWND in SHELLDLL_DefView) and, with StandardLists, a standard list count
+    ; Type to Search: off by default, nothing registered; only Explorer's file list (DirectUIHWND in SHELLDLL_DefView) counts
     static TypeToSearch() {
         eq := (n, a, e) => TestRunner.Equal("TypeToSearch." n, a, e)
         eq("off by default", AppSettings.Defaults()["Extensions"]["TypeToSearch"]["Enabled"], 0)
-        eq("lists off by default", AppSettings.Defaults()["Extensions"]["TypeToSearch"]["StandardLists"] "|" AppSettings.Defaults()["Extensions"]["TypeToSearch"]["StandardListsExclude"].Length, "0|0")
         TypeToSearch.Init(false)
         eq("off: no keys", TypeToSearch._on, false)
-        TypeToSearch.Init(false, false, ["ahk_exe mmc.exe"])
-        eq("both off: no keys", TypeToSearch._on, false)
         eq("not a file list: no window", TypeToSearch.IsFileList(0), false)
         eq("not a file list: another window", TypeToSearch.IsFileList(A_ScriptHwnd), false)
         eq("no focus: no window", TypeToSearch.FocusOf(0), 0)
-        ; What a key would search, from the classes of the window, the focused control and its parent: File Explorer's file list (the
-        ; usual one or a standard list) is a folder; a standard list anywhere else its rows, except one showing a folder (SHELLDLL_DefView)
-        eq("kind: Explorer's file list", TypeToSearch.KindOf("CabinetWClass", "DirectUIHWND", "SHELLDLL_DefView"), "folder")
-        eq("kind: Explorer's standard file list", TypeToSearch.KindOf("CabinetWClass", "SysListView32", "SHELLDLL_DefView"), "folder")
-        eq("kind: Explorer's address bar", TypeToSearch.KindOf("CabinetWClass", "Edit", "ComboBox"), "")
-        eq("kind: a list in a dialog", TypeToSearch.KindOf("#32770", "SysListView32", "#32770"), "list")
-        eq("kind: a list in a program", TypeToSearch.KindOf("MMCMainFrame", "SysListView32", "AfxFrameOrView140u"), "list")
-        eq("kind: the desktop", TypeToSearch.KindOf("Progman", "SysListView32", "SHELLDLL_DefView"), "")
-        eq("kind: old-style Open dialog", TypeToSearch.KindOf("#32770", "SysListView32", "SHELLDLL_DefView"), "")
-        eq("kind: new-style Open dialog", TypeToSearch.KindOf("#32770", "DirectUIHWND", "SHELLDLL_DefView"), "")
-        eq("kind: an edit box", TypeToSearch.KindOf("#32770", "Edit", "#32770"), "")
-        ; Only what is switched on counts: ALTRun's own list never (a list view of this process in front)
-        g := Gui(, "TypeToSearch list"), lv := g.AddListView("w200 r3", ["Name"]), lv.Add(, "One")
-        saved := [TypeToSearch._explorer, TypeToSearch._lists, TypeToSearch._listsExclude]
-        try {
-            g.Show(), lv.Focus(), Sleep(100)
-            TypeToSearch._lists := true, TypeToSearch._listsExclude := []
-            if WinActive("ahk_id " g.Hwnd)
-                eq("ALTRun's own list: left alone", TypeToSearch.Target(), "")
-        } finally {
-            TypeToSearch._explorer := saved[1], TypeToSearch._lists := saved[2], TypeToSearch._listsExclude := saved[3]
-            g.Destroy()
-        }
+        ; From the classes of the window, the focused control and its parent: only File Explorer's file list (the usual one or a
+        ; standard list); other lists keep their own typing
+        eq("file list: Explorer's", TypeToSearch.IsFileListOf("CabinetWClass", "DirectUIHWND", "SHELLDLL_DefView"), true)
+        eq("file list: Explorer's standard one", TypeToSearch.IsFileListOf("CabinetWClass", "SysListView32", "SHELLDLL_DefView"), true)
+        eq("file list: Explorer's address bar", TypeToSearch.IsFileListOf("CabinetWClass", "Edit", "ComboBox"), false)
+        eq("file list: a list in a dialog", TypeToSearch.IsFileListOf("#32770", "SysListView32", "#32770"), false)
+        eq("file list: a list in a program", TypeToSearch.IsFileListOf("MMCMainFrame", "SysListView32", "AfxFrameOrView140u"), false)
+        eq("file list: the desktop", TypeToSearch.IsFileListOf("Progman", "SysListView32", "SHELLDLL_DefView"), false)
+        eq("file list: old-style Open dialog", TypeToSearch.IsFileListOf("#32770", "SysListView32", "SHELLDLL_DefView"), false)
+        eq("file list: new-style Open dialog", TypeToSearch.IsFileListOf("#32770", "DirectUIHWND", "SHELLDLL_DefView"), false)
         eq("keys: letters and digits", StrLen(TypeToSearch.Keys), 36)
         keys := TypeToSearch.KeyMap()
         eq("key map: letters, Shift+letters, digits, numpad digits", keys.Count, 26 * 2 + 10 * 2)
@@ -334,7 +318,7 @@ class ExtensionTests {
     }
 
     ; Type to Search's own panel: one list of rows (the folder's own first, then its subfolders'), where it goes, opening it for real on
-    ; a folder and a list, the chosen row selected in the list as it changes
+    ; a folder
     static TypeToSearchPanel() {
         eq := (n, a, e) => TestRunner.Equal("TypeToSearchPanel." n, a, e)
         P := TypeToSearchPanel
@@ -380,15 +364,9 @@ class ExtensionTests {
             eq("folder: no match", describe(P.FolderRows(dir, "zzq")), "note")
 
             g := Gui("+ToolWindow", "TypeToSearchPanel test")
-            lv := g.AddListView("w400 r6", ["Name", "Value"])
-            for row in [["Path", "C:\Windows"], ["JAVA_HOME", "C:\Java"]]
-                lv.Add(, row*)
+            lv := g.AddListView("w400 r6", ["Name"])                        ; stands for the file list: its rectangle places the panel
             g.Show("NoActivate")
             try {
-                list := ListSearch.Open(lv.Hwnd, g.Hwnd)
-                rows := P.ListRows(list, "java")
-                eq("list: the rows", describe(rows) "|" rows[1].Subtitle "|" rows[1].Item.Row, "JAVA_HOME|C:\Java|2")
-                eq("list: no match", describe(P.ListRows(list, "zzq")), "note")
                 ; opened for real over the list: the box has the key, the first row is chosen; keys typed meanwhile go after it
                 P.OpenFolder(dir, g.Hwnd, lv.Hwnd, "al")
                 eq("open: shown", P.IsOpen() && DllCall("IsWindowVisible", "Ptr", P._guiHwnd), true)
@@ -408,16 +386,6 @@ class ExtensionTests {
                 P._Locate()                                                 ; not an Explorer window: nothing to select, no error
                 P.Close()
                 eq("closed", P.IsOpen() "|" P._guiHwnd, "0|0")
-                ; on the list: the chosen row is selected in it as it changes, also right after opening
-                lv.Modify(1, "Select Focus")
-                eq("list: opened", P.OpenList(lv.Hwnd, g.Hwnd, "j"), true)
-                P._Locate()
-                eq("list: the first match selected in the list", lv.GetNext(0) "|" lv.GetNext(2), "2|0")
-                P._box.Value := ""
-                P._Refresh()
-                P._Move(-1), P._Locate()
-                eq("list: up to the first row", P._rows[P._sel].Title "|" lv.GetNext(0), "Path|1")
-                P.Close()
             } finally {
                 P.Close()
                 g.Destroy()

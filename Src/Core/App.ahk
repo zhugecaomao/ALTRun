@@ -32,7 +32,6 @@ class App {
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
     static PreviousWindow := 0
-    static PreviousFocus := 0                                               ; the control that had the keyboard focus in it (Search Current Folder: a list there)
     static _settingsTime := ""
     static _watchTimer := ""
     static _handOffNote := ""
@@ -79,8 +78,7 @@ class App {
         SnippetExpander.Init()
         QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))
         AutoDate.Init(AppSettings.Extension("AutoDate"))
-        typing := AppSettings.Extension("TypeToSearch")
-        TypeToSearch.Init(typing["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider), typing["StandardLists"], typing["StandardListsExclude"])
+        TypeToSearch.Init(AppSettings.Extension("TypeToSearch")["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider))
         Logger.Time("startup: snippets, extensions", phase), phase := Logger.Ms()
         App._UpdateShellShortcuts(AppSettings.FirstRun)                    ; a new installation: the start-up shortcut waits for the answer (AskLaunchAtLogin)
         OnExit((reason, *) => App._OnExit(reason))
@@ -254,7 +252,7 @@ class App {
     static RememberActiveWindow() {
         activeHwnd := WinExist("A")
         if (activeHwnd && !(IsObject(SearchWindow.Gui) && activeHwnd = SearchWindow.Gui.Hwnd))
-            App.PreviousWindow := activeHwnd, App.PreviousFocus := Win.FocusedControl(activeHwnd)
+            App.PreviousWindow := activeHwnd
     }
 
     static FocusPreviousWindow() {

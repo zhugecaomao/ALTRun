@@ -308,16 +308,14 @@ class SearchWindow {
         App.RememberActiveWindow()
         Usage.Count("Show")
         last := SearchWindow.Session.Last
-        list := SearchWindow._nextList, SearchWindow._nextList := ""     ; searching a list (SearchList): its rows, not the last search
-        restore := (text = "" && !IsObject(list) && SearchWindow.Session.KeepsLast(AppSettings.Window))
+        restore := (text = "" && SearchWindow.Session.KeepsLast(AppSettings.Window))
         ; Restoring the last search with the box and results still as they were when hidden: show them as they are without searching again (only new input searches).
         ; A search (e.g. file search) takes tens of milliseconds; searching before showing meant the first key pressed meanwhile was still in the old window, lost or delayed
         reuse := restore && SearchWindow.Session.Mode = "results" && SearchWindow.Input.Value == last.Text && SearchWindow.Session.FileMode = last.FileMode
         ; the empty search box was already prepared after hiding (PrepareEmpty): no search first either, refresh after showing (_RefreshShown)
-        prepared := !restore && text = "" && !wasVisible && !IsObject(list) && SearchWindow.IsPrepared()
+        prepared := !restore && text = "" && !wasVisible && SearchWindow.IsPrepared()
         SearchWindow._prepared := false                                     ; use it once; prepared again after the next hide
         SearchWindow.Session.StartShowing(restore)                          ; results, no marks; the restored search selected until the caret moves (_LeaveRestored)
-        SearchWindow.Session.List := list
         SearchWindow._tip := AppSettings.Window["ShowTips"] ? HelpProvider.NextTip() : ""
         SearchWindow._UpdateCueBanner()
         SearchStatusBar.Update()
@@ -461,7 +459,6 @@ class SearchWindow {
                 SearchWindow.LastArea := Win.WorkAreaAt(x + w // 2, y + SearchWindow.InputHeight // 2), SearchWindow.HiddenAt := A_TickCount
             }
             SearchWindow._RememberQuery()
-            SearchWindow.Session.List := ""
             SearchInputLanguage.Restore()
             if AppSettings.Appearance["Fade"]
                 WindowFade.Out(SearchWindow.Gui.Hwnd)                       ; the window hides at once as usual, leaving a shadow that fades out
@@ -571,8 +568,7 @@ class SearchWindow {
 
     ; Remembers the search on hide (for KeepLastQuery); in the actions panel the search before the panel opened
     static _RememberQuery() {
-        if !IsObject(SearchWindow.Session.List)                             ; a list search isn't brought back as the last search
-            SearchWindow.Session.Remember(SearchWindow.Input.Value)
+        SearchWindow.Session.Remember(SearchWindow.Input.Value)
     }
 
     ; Typed over the restored last search (see SearchSession.LeaveRestored). Enter runs the restored search again; moving the caret
@@ -635,8 +631,6 @@ class SearchWindow {
         request := SearchWindow.Session.StartSearch(SearchWindow.Input.Value)
         if (SearchWindow.Session.Mode = "actions")
             return SearchWindow.SetResults(SearchWindow.Session.FilterActions(request.Text))
-        if IsObject(SearchWindow.Session.List)                              ; searching a list: its rows only
-            return SearchWindow.SetResults(ListSearch.Results(SearchWindow.Session.List, request.Text))
         results := request.Run()
         if SearchWindow.Session.IsCurrent(request)                          ; else more characters were typed during the search: the newer search's results are shown
             SearchWindow.SetResults(results)
@@ -897,29 +891,6 @@ class SearchWindow {
     ; "Search Current Folder" (system command, or a hotkey for it): the window browses the folder open in the file manager window
     ; hwnd (the one in front before), as typing its path would: its files and folders, and the matches in its subfolders once two
     ; letters are typed (FileSearchProvider.BrowseResults). Enter then shows the result in that window (ShowInWindow)
-    ; The system command SearchHere ("Search Current Folder"): the focus in a standard list (Environment Variables, Services...) searches
-    ; that list (ListSearch); else the folder of the file manager in front
-    static SearchHere(hwnd, focus := 0) {
-        if (focus && ListViews.IsListView(focus) && DllCall("GetAncestor", "Ptr", focus, "UInt", 2, "Ptr") = hwnd)   ; GA_ROOT: a list of that window
-            && !SearchWindow.IsFolderList(TypeToSearch.ClassOf(DllCall("GetParent", "Ptr", focus, "Ptr")), FileManagers.FolderOfWindow(hwnd))
-            return SearchWindow.SearchList(focus, hwnd)
-        SearchWindow.SearchFolderOf(hwnd)
-    }
-
-    ; A standard list showing a folder (its parent SHELLDLL_DefView: File Explorer's file list when it is a standard one, uncommon) whose folder is
-    ; known: searching the folder finds more than the rows shown (subfolders, Enter selects in that window), as with Explorer's usual list
-    static IsFolderList(parentClass, folder) => parentClass = "SHELLDLL_DefView" && SearchWindow.IsSearchableFolder(folder)
-
-    ; typed: already in the box (Type to Search's panel: "Open in Search Window"). Returns whether the window opened on the list
-    static SearchList(listHwnd, window, typed := "") {
-        if !IsObject(list := ListSearch.Open(listHwnd, window))
-            return false
-        SearchWindow._nextList := list
-        SearchWindow.Show(typed)
-        return true
-    }
-    static _nextList := ""
-
     static SearchFolderOf(hwnd) {
         folder := FileManagers.FolderOfWindow(hwnd)
         if !SearchWindow.IsSearchableFolder(folder)
@@ -957,9 +928,7 @@ class SearchWindow {
     ; Gray text in the empty box (the cue banner, so it shows only while the box is empty): "Search files..." in file
     ; search mode, otherwise this time's usage tip, or the placeholder when tips are off
     static _UpdateCueBanner() {
-        if IsObject(SearchWindow.Session.List)
-            text := I18n.T("Search.ListPlaceholder", SearchWindow.Session.List.Rows.Length, SearchWindow.Session.List.Program)
-        else if SearchWindow.Session.FileMode
+        if SearchWindow.Session.FileMode
             text := I18n.T("Search.FilesPlaceholder")
         else
             text := (SearchWindow._tip != "") ? SearchWindow.FitCue(SearchWindow._tip) : SearchWindow.Placeholder()
