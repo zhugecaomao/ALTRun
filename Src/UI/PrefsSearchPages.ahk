@@ -38,8 +38,8 @@ class PrefsSearchPages {
         PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
         ; this page only, fixed widths (maintainer 12-04): the keyword, recent keyword and result count boxes as wide as the Match
         ; drop-down below, 195: its longest option in any language ("Start of name or word (default)" needs 193 on Windows); the right
-        ; boxes 103, to the right edge in English
-        boxW := 195, rightW := 103
+        ; boxes 107, to the right edge in English
+        boxW := 195, rightW := 107
         PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true})
