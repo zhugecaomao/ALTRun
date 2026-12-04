@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.19]
+
+测试版。
+
+Test build.
+
+### 改进
+- 打字即搜面板参照 Listary 7: `↑` `↓` 到头后回到另一头 (`PgUp` `PgDn` 仍然停在头尾); 选中子文件夹里的结果时, 面板顶上那一行显示它的完整路径 (平时是按键提示)
+
 ## [2026.12.02.18]
 
 测试版。
@@ -2041,7 +2050,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...HEAD
+[2026.12.02.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...2026.12.02.19
 [2026.12.02.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...2026.12.02.18
 [2026.12.02.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...2026.12.02.17
 [2026.12.02.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...2026.12.02.16

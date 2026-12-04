@@ -1098,7 +1098,8 @@ class Shots {
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; "rep" typed in File Explorer's file list at Annual Report 2026: the panel over the list, this folder's matches and those in Archive
+    ; "rep" typed in File Explorer's file list at Annual Report 2026: the panel over the list, this folder's matches (the first one
+    ; selected in Explorer) and the one in Archive, chosen with ↑ (round from the first): its path in the line above
     static TypeInExplorer() {
         Run('explorer.exe "' Shots.DemoDir '\Annual Report 2026"')
         if !(explorer := WinWait("Annual Report 2026 ahk_class CabinetWClass", , 10))
@@ -1120,7 +1121,9 @@ class Shots {
         SendLevel(0)
         if !(panel := WinWait("ALTRun Type to Search ahk_pid " Shots.Pid, , 10))
             throw Error("Type to Search panel not shown")
-        Sleep(1500)                                                         ; the file icons
+        Sleep(800)                                                          ; the first match selected in Explorer
+        ControlSend("{Up}", "Edit1", panel)
+        Sleep(1000)                                                         ; the file icons
         Shots.BackdropBehind(explorer)
         return [explorer, panel]
     }
