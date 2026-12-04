@@ -122,16 +122,16 @@ From two letters typed after the path, the folder's own items are followed by th
 #### The Type to Search panel
 Typing in a list (File Explorer's file list, or a standard list with that setting on, see [Searching a list](#searching-a-list)) opens a small panel of its own over the list's bottom right corner, as in Listary, not the search window: the list stays in view, and the search window keeps what it had. The result you choose is selected in the list as you type and move, so the list follows the panel.
 
-![Type to Search in File Explorer: the panel over the file list, this folder's matches selected in the list as you move](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
+![Type to Search in File Explorer: the panel over the file list, this folder's first match selected in the list, a match in a subfolder chosen with its path above](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
 
-- The search box sits at the list's bottom edge with the results above it; when there is no room above (a list near the top of the screen), it sits at the list's top edge with the results below. Up to 8 rows show; more scroll. The panel is as wide as the list, from 320 to 420 pixels (at 100%).
+- The search box sits at the list's bottom edge with the results above it; when there is no room above (a list near the top of the screen), it sits at the list's top edge with the results below. Up to 8 rows show; more scroll. The line at the other end shows the keys, or the full path of a match in a subfolder while it is chosen. The panel is as wide as the list, from 320 to 420 pixels (at 100%).
 - One list of results. In File Explorer the folder's own items come first (folders first; all of them while the box is empty), then, from two letters, matches anywhere below it with their folder on the right (for example `2025\Q1`); in a standard list its rows, with the other columns on the right. At most 50 of the folder's own items and 50 from below it; **Open in Search Window** has them all. Matching characters are highlighted. Names match as in the search window: initials, pinyin for Chinese names, and below the folder every word typed (see above).
 - The chosen result is selected in the window as you type and move: File Explorer selects that item (a match in a subfolder isn't in view, so Explorer keeps its selection); a standard list selects that row. `Esc` leaves it selected.
 - The box takes no input method: letters go in as typed even with a Chinese input method in Chinese mode, and Chinese names match by pinyin.
 
 | Key | What it does |
 |---|---|
-| `↑` `↓` `PgUp` `PgDn` | Choose a result; it is selected in the window as you move |
+| `↑` `↓` `PgUp` `PgDn` | Choose a result; it is selected in the window as you move. `↑` `↓` go round at the ends, a page stops there |
 | `Enter`, or a click | File Explorer: opens it: a file with its program, a folder in that window (if the window was closed meanwhile, in a new one). A standard list: back to the list with the row selected |
 | `Esc`, `✕` | Close the panel and go back to the window, the result left selected. Clicking elsewhere closes it too |
 | `•••` | **Open in Search Window**: the same search in the search window, with all its actions (`→`, marking with `Insert`...); **Type to Search Settings...** |
