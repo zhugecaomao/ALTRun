@@ -279,7 +279,7 @@ class I18n {
         s["Help.FileTypes.Key"]        := "{1} + name"
         s["Help.FileTypes.Text"]       := "search one type of file only (documents, archives, CAD...)"
         s["Prefs.TypeFilters"]         := "File types"
-        s["Prefs.TypeFilters.Desc"]    := 'E.g. "doc report" searches documents only, "zip backup" archives only.'
+        s["Prefs.TypeFilters.Desc"]    := 'Searches by the file types set here, e.g. "doc report" finds only documents whose names contain "report".'
         s["Prefs.TypeFilters.Help"]    := 'One rule per line: keyword = file extensions, separated by spaces (with or without the dot).`n`nType the keyword, a space and part of a name to search only those files: "doc report" finds documents, "pic logo" pictures, "cad plan" drawings. It also works after Space (file search mode). With Everything this is the same as ext:doc;docx;...`n`nLines without "=" are ignored. To search folders only, use the Folder keywords.'
         s["Help.FileKeyword.Key"]      := "{1} + name"
         s["Help.FileKeyword.Text"]     := "search files and folders, same as Space"
@@ -1018,12 +1018,12 @@ class I18n {
         s["ScriptFilter.BadJson"]           := "Output isn't valid JSON: {1}"
         s["ScriptFilter.NoItems"]           := 'no "items" list'
         s["Prefs.FileKeywords"]         := "File keywords"
-        s["Prefs.FileKeywords.Desc"]    := '"open report" finds files and folders, "folder projects" folders only. Separate several keywords with commas.'
+        s["Prefs.FileKeywords.Desc"]    := 'File keywords: "open report" finds files and folders whose names contain "report". Folder keywords: "folder projects" finds folders only. Separate several keywords with commas.'
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentKeywords.Desc"]  := '"recent report" finds files and folders you opened recently (Windows Recent items).'
+        s["Prefs.RecentKeywords.Desc"]  := '"recent report" finds files and folders you opened recently (Windows Recent items), newest first.'
         s["Prefs.QuotePrefix"]         := "Typing ' first searches files"
-        s["Prefs.SpacePrefix"]         := "Space in an empty search box searches files"
+        s["Prefs.SpacePrefix"]         := 'Typing "Space" in an empty search box searches files'
         s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."
         s["Prefs.EverythingPath"]       := "Location"
         s["Prefs.EverythingPath.Desc"] := "Only for 'Search in Everything'. Leave empty to find it automatically."
