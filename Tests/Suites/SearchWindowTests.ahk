@@ -720,7 +720,14 @@ class SearchWindowTests {
         SearchWindow.Session.Origin := A_ScriptHwnd
         eq("status: Enter opens when it didn't start in Explorer", SearchStatusBar.EnterTitle(ResultItem("a", "", {Kind: "file", Arg: "C:\a.txt"})), I18n.T("Status.Open"))
         SearchWindow.Session.StartShowing(false)
-        eq("a new showing forgets the window", SearchWindow.Session.Origin, 0)
+        eq("a new showing forgets the window", SearchWindow.Session.Origin "|" SearchWindow.Session.OriginFolder, "0|")
+        ; only while the box still starts with that folder: once the path is erased for a normal search, Enter opens as usual
+        s := SearchSession(), s.Origin := 123, s.OriginFolder := "D:\Projects\"
+        eq("origin: the box starts with the folder", s.OriginFor("D:\Projects\plan"), 123)
+        eq("origin: a subfolder browsed into, any case", s.OriginFor("d:\projects\Sub\plan"), 123)
+        eq("origin: the path erased for a normal search", s.OriginFor("plan"), 0)
+        eq("origin: another folder with the same start", s.OriginFor("D:\Projects2\plan"), 0)
+        eq("origin: no window", (s.Origin := 0, s.OriginFor("D:\Projects\plan")), 0)
     }
 
     ; Type to Search (TypeToSearch): the folder must have a path (keys typed while it opens: ExtensionTests.TypeToSearchPanel)

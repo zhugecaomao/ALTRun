@@ -817,7 +817,7 @@ class SearchWindow {
         if (item.WaitKeysUp || (modifier = "admin" && ActionCatalog.CanRunElevated(item)))   ; as administrator: the UAC prompt takes the screen, not a window of the program
             App.WaitForEnterUp(450)                                         ; before hiding: Enter's key-up comes here, not to the window that comes back to the front
                                                                             ; (under the usual 500 ms before a held key repeats)
-        origin := SearchWindow.Session.Origin
+        origin := SearchWindow.Session.OriginFor(SearchWindow.Input.Value)
         SearchWindow.Hide("run")
         if (modifier = "" || modifier = "shift")
             SearchWindow._SafeRun(() => SearchWindow._RunEnter(item, modifier = "" ? origin : 0))
@@ -904,7 +904,7 @@ class SearchWindow {
     ; The window browsing folder, typed after its path (Type to Search's panel: "Open in Search Window"); Enter shows results in hwnd
     static SearchFolder(folder, hwnd, typed := "") {
         SearchWindow.Show(RTrim(folder, "\") "\" typed)
-        SearchWindow.Session.Origin := hwnd
+        SearchWindow.Session.Origin := hwnd, SearchWindow.Session.OriginFolder := RTrim(folder, "\") "\"
         SearchStatusBar.Update()
     }
 
