@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.24]
+
+测试版。
+
+Test build.
+
+### 修复
+- "搜索当前文件夹" (或打字即搜面板的 "在搜索窗口中打开") 之后, 删掉路径改成普通搜索, `Enter` 仍然跑回原来的资源管理器窗口里显示结果: 现在只在搜索框还以那个文件夹开头时这样, 否则照常打开
+
 ## [2026.12.02.23]
 
 测试版。
@@ -2086,7 +2095,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...HEAD
+[2026.12.02.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...2026.12.02.24
 [2026.12.02.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.22...2026.12.02.23
 [2026.12.02.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...2026.12.02.22
 [2026.12.02.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...2026.12.02.21
