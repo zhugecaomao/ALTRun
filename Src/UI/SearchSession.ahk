@@ -18,7 +18,6 @@ class SearchSession {
     Mode          := "results"   ; "results" = search results; "actions" = the actions panel
     FileMode      := false       ; file search mode: files only (Space in the empty search box enters it)
     Origin        := 0           ; "Search Current Folder": the file manager window it started from; Enter shows a file / folder there
-    List          := ""          ; searching a list (ListSearch): {Hwnd, Window, Program, Rows}; only its rows are results
     Results       := []          ; the ResultItems shown (all of them; the list shows VisibleRows from Offset)
     Selected      := 0           ; the selected result, 1-based in Results (0 = none)
     Offset        := 0           ; the first result shown in the list is Results[Offset + 1]
@@ -49,7 +48,7 @@ class SearchSession {
     ; A new showing: search results, no marks or history browsing; restore = the last search comes back (its file search mode too,
     ; selected until the caret moves)
     StartShowing(restore) {
-        this.Mode := "results", this.ActionsOnly := false, this.Marked := Map(), this.HistoryIndex := 0, this.Origin := 0, this.List := ""
+        this.Mode := "results", this.ActionsOnly := false, this.Marked := Map(), this.HistoryIndex := 0, this.Origin := 0
         this.FileMode := restore ? this.Last.FileMode : false
         this.RestoredSelection := restore
     }

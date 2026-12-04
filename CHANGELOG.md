@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.20]
+
+测试版。
+
+Test build.
+
+### 改进
+- 打字即搜只在资源管理器的文件列表里使用, 去掉测试版加的标准列表 (环境变量、服务等窗口里的列表) 支持: 去掉 2026.12.02.13 加的 "在标准列表里启用打字即搜" 设置, 以及 2026.12.02.9 加的在标准列表里 "搜索当前文件夹" 时搜索列表的行; 在这些窗口里 "搜索当前文件夹" 和以前一样提示没有可搜索的文件夹。程序不再读取其他程序的列表内容, 代码少了约 900 行
+
 ## [2026.12.02.19]
 
 测试版。
@@ -2050,7 +2059,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...HEAD
+[2026.12.02.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...2026.12.02.20
 [2026.12.02.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...2026.12.02.19
 [2026.12.02.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...2026.12.02.18
 [2026.12.02.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...2026.12.02.17

@@ -115,8 +115,7 @@ class Shots {
             ["prefs-quickswitch", "Light", "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
             ["prefs-dialogpanel", "Light", "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["prefs-typetosearch", "Light", "-Preferences TypeToSearch", () => Shots.Preferences()],   ; Wiki: file search (Type to Search)
-            ["typetosearch-list", "Light", "-Startup", () => Shots.TypeInList(), () => Shots.EnableListTyping()],   ; Wiki: file search (searching a list): Type to Search's panel over the list
-            ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableListTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
+            ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
             ["prefs-datestamp",  "Light", "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
             ["prefs-window",     "Light", "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
             ["pinned-editor",    "Light", "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
@@ -1090,43 +1089,13 @@ class Shots {
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; Type to Search on, in File Explorer and in standard lists (the scene starts without the search window: -Startup)
-    static EnableListTyping() {
+    ; Type to Search on (the scene starts without the search window: -Startup)
+    static EnableTyping() {
         settingsFile := Shots.AppDir "\Data\ALTRun.json"
         settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
-        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 1, "StandardLists", 1, "StandardListsExclude", [])
+        settings["Extensions"]["TypeToSearch"] := Map("Enabled", 1)
         FileDelete(settingsFile)
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
-    }
-
-    ; A list like Environment Variables (made-up values, in a process of its own as in real use), "pa" typed in it: Type to Search's
-    ; panel opens on its rows over the list's bottom right corner (TypeToSearch, TypeToSearchPanel)
-    static TypeInList() {
-        script := A_Temp "\ALTRunShotsList.ahk"
-        try FileDelete(script)
-        rows := '[["OneDrive", "C:\Users\Alex\OneDrive"], ["Path", "C:\Users\Alex\AppData\Local\Microsoft\WindowsApps;C:\Tools"], '
-            . '["PYTHONPATH", "C:\Projects\lib"], ["JAVA_HOME", "C:\Program Files\Java\jdk-21"], ["TEMP", "C:\Users\Alex\AppData\Local\Temp"], '
-            . '["TMP", "C:\Users\Alex\AppData\Local\Temp"], ["GRADLE_HOME", "C:\Tools\gradle-8.5"], ["PATHEXT", ".COM;.EXE;.BAT;.CMD;.PS1"], '
-            . '["NODE_PATH", "C:\Tools\node\node_modules"], ["EDITOR", "notepad.exe"], ["PROJECTS", "D:\Projects"], ["LANG", "en_US.UTF-8"]]'
-        FileAppend('#NoTrayIcon`n#SingleInstance Off`ng := Gui(, "Environment Variables")`ng.SetFont("s9", "Segoe UI")`n'
-            . 'g.AddText(, "User variables for Alex")`nlv := g.AddListView("w620 r14", ["Variable", "Value"])`n'
-            . 'for row in ' rows '`n    lv.Add(, row*)`nlv.ModifyCol(1, 160), lv.ModifyCol(2, 440)`n'
-            . 'g.OnEvent("Close", (*) => ExitApp())`ng.Show("x160 y120")`nSetTimer(() => ExitApp(), -120000)`n', script, "UTF-8")
-        Run('"' A_AhkPath '" "' script '"', A_Temp, , &pid)
-        Shots.SamplePids.Push(pid)
-        if !(list := WinWait("Environment Variables ahk_pid " pid, , 10))
-            throw Error("list window not shown")
-        WinActivate(list)
-        WinWaitActive(list, , 3)
-        ControlFocus("SysListView321", list)
-        Sleep(500)
-        SendLevel(1)                                                        ; the hotkeys of another script (ALTRun) see these keys
-        SendInput("pa")
-        SendLevel(0)
-        if !(panel := WinWait("ALTRun Type to Search ahk_pid " Shots.Pid, , 10))
-            throw Error("Type to Search panel not shown")
-        Sleep(1500)
-        return [list, panel]
     }
 
     ; "rep" typed in File Explorer's file list at Annual Report 2026: the panel over the list, this folder's matches (the first one

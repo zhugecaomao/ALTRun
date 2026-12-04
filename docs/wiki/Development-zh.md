@@ -18,7 +18,7 @@ AutoHotkey64.exe /ErrorStdOut Tests\RunTests.ahk -Shard 2/5  只跑五组测试�
 ALTRun.ahk          入口: #Include 所有模块, 调用 App.Start()
 Lib\                通用库, 与 ALTRun 无关, 可以直接拿到别的项目用
                     (JSON, SafeFile, Logger, Util: Path/Win/Url..., TextTools, DelimitedText, Kanji, Units, Dialogs,
-                    Everything IPC, Arke IPC, HttpGet, ChildProcess, FolderWatcher, WinTimer, WindowsRecent, ShellContextMenu, ExplorerTabs, ListViews, ClipboardData,
+                    Everything IPC, Arke IPC, HttpGet, ChildProcess, FolderWatcher, WinTimer, WindowsRecent, ShellContextMenu, ExplorerTabs, RemoteMemory, ClipboardData,
                     FileDrag, StartupApproved, TaskbarProgress, Sqlite: 通过 Windows 自带的 winsqlite3.dll 只读查询)
 Src\Core\           App (启动、单实例、退出), ErrorHandler (未捕获的错误), I18n (界面文字),
                     AppSettings + SchemaMigration (设置和版本升级),
@@ -301,9 +301,6 @@ GitHub → Actions → **Hotkeys** 用 `Tests\Integration\HotkeyCheck.ahk` 在�
 GitHub → Actions → **File Drag** 用 `Tests\Integration\FileDragCheck.ahk` 在真实的 Windows 桌面上用鼠标拖出文件。它启动一份置顶了一个文件的 ALTRun 副本, 检查两种情况: 把这个文件 (空搜索框的第 1 行) 拖到资源管理器窗口上, 文件复制过去、原文件还在 (`FileDrag` 只提供复制和链接, 从不移动)、搜索窗口隐藏; 拖动中按 Esc, 什么都不复制, 窗口还在。改了 `Lib\FileDrag.ahk`、`SearchWindow.ahk` 或这个检查的 PR、main 上, 或手动运行。
 ### 首次启动
 GitHub → Actions → **First run** 用 `Tests\Integration\FirstRunCheck.ahk` 对真实的 "启动" 文件夹检查新安装第一次启动时的询问 (`App.AskLaunchAtLogin`): 没有 Data 文件夹时会问, 等回答时 "启动" 文件夹里没有快捷方式、`ALTRun.json` 里已经是 `LaunchAtLogin` 0; 点 "否" 保持关闭; 下次启动不再问; 按 Enter ("是", 默认按钮) 建开机启动快捷方式; 旧版本的 `ALTRun.json` 和从 `ALTRun.ini` 升级都不问。修改 `App.ahk`、`AppSettings.ahk` 或这个检查的 PR 和 main 上会运行。在自己的电脑上也能跑, 原来的 "启动" / "发送到" / 开始菜单 `ALTRun.lnk` 会放回去: `FirstRunCheck.ahk <仓库副本>`。
-### 列表
-GitHub → Actions → **List views** 用 `Tests\Integration\ListViewCheck.ahk` 检查 `Lib\ListViews.ahk` (搜索列表, `ListSearch`): 另一个进程里一个 3000 行、3 列 (有的带中文) 的列表, 分别用 32 位和 64 位 AutoHotkey 运行一次 (两种 `LVITEM` 的布局不同), 读取 (行数、列数、文字、用的时间)、选中一行 (只选中它、带焦点、滚动到能看到、选择标记), 关掉后再读要报错而不是卡住。修改这个库或检查的 PR 会运行它, main 上也会, 也可以手动运行。单元测试 (`SearchWindowTests.SearchTheList`) 用本进程的列表走同一条路径; 这里的 Wine 不支持 32 位, 32 位那一半只在 Windows 上跑。
-
 ### 延迟启动
 GitHub → Actions → **Delayed start** 用 `Tests\Integration\DelayedStartCheck.ahk` (以 `Tests\RunTests.ahk DelayedStartCheck` 运行) 对真实的 Windows 任务计划程序检查脚本库的 `Delayed Start.ahk` (和管理员小助手的任务): 先用一个新建的普通用户 (这才是关键: `schtasks /SC ONLOGON` 需要管理员, ALTRun 用的 COM 接口不需要), 再用 runner 本身的管理员。它通过 `DelayedStart.Sync` 注册任务, 读回来, 修改再删除, 并把为检查建的一个开机启动程序关掉再打开。修改这个脚本或这个检查的 PR 和 main 上会运行; 在自己的电脑上也能跑, 它只动自己的任务文件夹 (`\ALTRun\<用户名> check`), 最后会删掉。
 

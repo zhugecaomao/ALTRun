@@ -534,17 +534,6 @@ class Win {
     }
 
     ; Whether the process runs as administrator (elevated token); false if it can't be opened (e.g. a normal process asking about an elevated one)
-    ; The control with the keyboard focus in hwnd's thread (GUITHREADINFO.hwndFocus), 0 when none or it can't be told. Read while
-    ; that window is in front: a thread that isn't keeps no focus
-    static FocusedControl(hwnd) {
-        info := Buffer(A_PtrSize = 8 ? 72 : 48, 0)
-        NumPut("UInt", info.Size, info)
-        tid := hwnd ? DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt") : 0
-        if !(tid && DllCall("GetGUIThreadInfo", "UInt", tid, "Ptr", info))
-            return 0
-        return NumGet(info, 8 + A_PtrSize, "Ptr")                           ; hwndFocus, after cbSize, flags and hwndActive
-    }
-
     static IsElevated(pid) {
         elevated := 0
         if !(process := DllCall("OpenProcess", "UInt", 0x1000, "Int", 0, "UInt", pid, "Ptr"))   ; PROCESS_QUERY_LIMITED_INFORMATION
