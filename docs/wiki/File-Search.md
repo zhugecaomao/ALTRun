@@ -117,7 +117,7 @@ From two letters typed after the path, the folder's own items are followed by th
 
 **Search Current Folder** (system command `SearchHere`): from File Explorer (or Total Commander, Directory Opus, Arke), open ALTRun and run it, or give it a hotkey: Preferences → Hotkeys → add one with the action `SearchHere` and the window `ahk_class CabinetWClass` (only in Explorer; see [Hotkeys](Hotkeys)). ALTRun opens with that folder's path in the box; type to search in it. It has no hotkey by default.
 
-**Type to Search** (off by default; Preferences → Type to Search): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens Type to Search's own small panel over the list with what you typed, and searches that folder, as in Listary (see [the Type to Search panel](#the-type-to-search-panel) below). It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens the panel on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the first key, so switch it to English mode (or type pinyin, which matches as above); in the panel itself the input method is off.
+**Type to Search** (off by default; Preferences → File Search → Browsing and searching folders): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens Type to Search's own small panel over the list with what you typed, and searches that folder, as in Listary (see [the Type to Search panel](#the-type-to-search-panel) below). It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens the panel on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer. Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the first key, so switch it to English mode (or type pinyin, which matches as above); in the panel itself the input method is off.
 
 #### The Type to Search panel
 Typing in File Explorer's file list opens a small panel of its own over the list's bottom right corner, as in Listary, not the search window: the list stays in view, and the search window keeps what it had. The result you choose is selected in the list as you type and move, so the list follows the panel.
@@ -137,8 +137,6 @@ Typing in File Explorer's file list opens a small panel of its own over the list
 | `•••` | **Open in Search Window**: the same search in the search window, with all its actions (`→`, marking with `Insert`...); **Type to Search Settings...** |
 
 **Search Current Folder** opens the search window as usual (at its usual place and size), with the folder in the box.
-
-![Preferences → Type to Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-typetosearch.png)
 
 When the search window was started from **File Explorer** ("Search Current Folder", or "Open in Search Window" in the panel), `Enter` shows the result in that window instead of opening it, as Listary does: a file's folder opens in the tab you were in, with the file selected; a folder opens in that tab. The status bar says "Show in Explorer". `Shift+Enter` opens the file, `Ctrl+Enter` opens its folder in a new window or tab, `→` has all the actions. If the window was closed meanwhile, `Enter` opens the result as usual; if Explorer can't go there, the folder opens in a new window with the file selected. From Total Commander, Directory Opus and Arke, `Enter` opens the result as usual for now.
 
@@ -169,7 +167,7 @@ Installing Everything and letting it start with Windows (Everything's "Options �
 
 ![Preferences → Search Sources](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-searchsources.png)
 
-Preferences → File Search (how a search starts, file types, number of results) and Search Sources (Everything, built-in index), or `ALTRun.json` → `Features.FileSearch`:
+Preferences → File Search (on / off, the same switch as "File search" on the Features page; how a search starts, file types, number of results; Type to Search) and Search Sources (Everything, built-in index), or `ALTRun.json` → `Features.FileSearch`:
 
 | Setting | Default | Description |
 |---|---|---|

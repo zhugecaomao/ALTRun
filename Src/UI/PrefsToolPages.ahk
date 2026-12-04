@@ -1,5 +1,5 @@
 ;===============================================================================
-; PrefsToolPages.ahk - Preferences pages of the tools and the program: Quick Switch, Dialog Panel, Type to Search, Date Stamp, Folder Sync, Usage, Advanced (AutoHotkey v2)
+; PrefsToolPages.ahk - Preferences pages of the tools and the program: Quick Switch, Dialog Panel, Date Stamp, Folder Sync, Usage, Advanced (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; With the data folder dialog (Advanced → Change Location...).
 ; See PrefsPages.ahk for how the pages are split and built.
@@ -48,17 +48,6 @@ class PrefsToolPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
-    ; Type to Search (TypeToSearch): typing in File Explorer's file list searches that folder. The switch; what it does and its limits
-    ; below, so nobody turns it on without knowing that Explorer's own typing goes
-    static BuildTypeToSearch() {
-        PrefsForm.BeginPage("Prefs.Page.TypeToSearch", 140, true)
-        PrefsForm.Section("Prefs.TypeToSearch")
-        PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
-        PrefsForm.Section("Prefs.Section.TypeToSearchNotes")
-        help := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#搜索当前文件夹" : "#searching-the-current-folder")
-        PrefsForm.LinkDesc(I18n.T("Prefs.TypeToSearchNotes", help), PrefsForm.ContentX)
-    }
-
     static BuildDateStamp() {
         base := "Extensions.AutoDate."
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current

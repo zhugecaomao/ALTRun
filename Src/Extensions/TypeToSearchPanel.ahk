@@ -355,7 +355,7 @@ class TypeToSearchPanel {
         m := Menu()
         m.Add(I18n.T("TypePanel.OpenInSearch"), (*) => TypeToSearchPanel._OpenInSearchWindow())
         m.Add()
-        m.Add(I18n.T("TypePanel.Settings"), (*) => (TypeToSearchPanel.Close(), App.OpenPreferences("Prefs.Page.TypeToSearch")))
+        m.Add(I18n.T("TypePanel.Settings"), (*) => (TypeToSearchPanel.Close(), App.OpenPreferences("Prefs.Page.FileSearch")))
         TypeToSearchPanel._more.GetPos(&x, &y, &w, &h)
         m.Show(x, y + h)
     }

@@ -279,7 +279,7 @@ class I18n {
         s["Help.FileTypes.Key"]        := "{1} + name"
         s["Help.FileTypes.Text"]       := "search one type of file only (documents, archives, CAD...)"
         s["Prefs.TypeFilters"]         := "File types"
-        s["Prefs.TypeFilters.Desc"]    := 'Keyword + name searches one type of file, e.g. "doc report" documents only, "zip backup" archives only.'
+        s["Prefs.TypeFilters.Desc"]    := 'Searches by the file types set here, e.g. "doc report" finds only documents whose names contain "report".'
         s["Prefs.TypeFilters.Help"]    := 'One rule per line: keyword = file extensions, separated by spaces (with or without the dot).`n`nType the keyword, a space and part of a name to search only those files: "doc report" finds documents, "pic logo" pictures, "cad plan" drawings. It also works after Space (file search mode). With Everything this is the same as ext:doc;docx;...`n`nLines without "=" are ignored. To search folders only, use the Folder keywords.'
         s["Help.FileKeyword.Key"]      := "{1} + name"
         s["Help.FileKeyword.Text"]     := "search files and folders, same as Space"
@@ -307,7 +307,7 @@ class I18n {
         s["Help.TabNext.Text"]         := "next / previous result; Ctrl+Tab autocompletes"
         s["Help.Browse.Key"]           := "C:\  /  ~\  /  \\server\share\"
         s["Help.Browse.Text"]          := "browse a folder: Tab opens the selected folder, Backspace goes up"
-        s["Help.TypeToSearch.Key"]     := "Preferences → Type to Search"
+        s["Help.TypeToSearch.Key"]     := "Preferences → File Search"
         s["Help.TypeToSearch.Text"]    := "type in File Explorer's file list to search that folder"
         s["Help.Mark.Key"]             := "Insert"
         s["Help.Mark.Text"]            := "mark files and folders, → acts on all marked"
@@ -669,10 +669,9 @@ class I18n {
         s["Prefs.FileDefaultMatch"]     := "Match"
         s["Prefs.FileDefaultMatch.Start"] := "Start of name or word"
         s["Prefs.FileDefaultMatch.Contains"] := "Anywhere in the name"
-        s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do; best when only your own folders are indexed, as with Everything short words can bring in many unrelated files. Files are searched once at least "Min. letters" are typed.'
+        s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do, but with Everything short words can bring in many unrelated files.'
         s["Prefs.FileDefaultLimit"]     := "Files in normal results"
         s["Prefs.FileMaxResults"]       := "File search results"
-        s["Prefs.FileMaxResults.Desc"]  := "At most this many results in file search (Space first, or a keyword)."
         s["Prefs.UseEverything"]       := "Use Everything when it is running"
         s["Prefs.EverythingFilter"]     := "Filter"
         s["Prefs.EverythingFilter.Desc"] := "Added to every Everything search. ! excludes, e.g. !C:\Windows\"
@@ -730,7 +729,6 @@ class I18n {
         s["Prefs.Page.Hotkeys"]        := "Hotkeys"
         s["Prefs.Page.QuickSwitch"]     := "Quick Switch"
         s["Prefs.Page.QSPanel"]         := "Dialog Panel"
-        s["Prefs.Page.TypeToSearch"]    := "Type to Search"
         s["Prefs.Page.DateStamp"]       := "Date Stamp"
         s["Prefs.Page.FileIndex"]       := "Search Sources"
         s["Prefs.Page.Advanced"]       := "Advanced"
@@ -758,8 +756,8 @@ class I18n {
         s["Prefs.Section.AppResults"]     := "In search results"
         s["Prefs.Section.FileStart"]      := "Starting a file search"
         s["Prefs.Section.FileResults"]    := "Results"
-        s["Prefs.Section.Browse"]         := "Browsing folders"
-        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to list what is in it and browse folder by folder. To start by typing in File Explorer, see the Type to Search page. <a href="{1}">How it works</a>'
+        s["Prefs.Section.Browse"]         := "Browsing and searching folders"
+        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to browse it folder by folder. Type to Search: typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name. <a href="{1}">How it works</a>'
         s["Prefs.Section.Everything"]     := "Everything (whole-disk search)"
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
@@ -972,6 +970,7 @@ class I18n {
         s["Prefs.TerminalShell"]        := "Shell"
         s["Prefs.Section.Calculator"]   := "Calculator"
         s["Prefs.Toggle.Calculator"]    := "Turn on the calculator"
+        s["Prefs.Toggle.FileSearch"]    := "Turn on file search"
         s["Prefs.Toggle.Calculator.Desc"] := 'Type a calculation such as "12*(3+4)" or "=2^10", Enter copies the result. Also units ("10 km in mi"), number bases ("255 in hex") and dates ("today + 30 days").'
         s["Prefs.Section.Structural"]   := "Structural results"
         s["Prefs.RebarCover"]           := "Rebar cover (mm)"
@@ -1022,9 +1021,9 @@ class I18n {
         s["Prefs.FileKeywords.Desc"]    := 'File keywords: "open report" finds files and folders whose names contain "report". Folder keywords: "folder projects" finds folders only. Separate several keywords with commas.'
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentKeywords.Desc"]  := '"recent report" finds files and folders you opened recently in any program (Windows Recent items), newest first.'
+        s["Prefs.RecentKeywords.Desc"]  := '"recent report" finds files and folders you opened recently (Windows Recent items), newest first.'
         s["Prefs.QuotePrefix"]         := "Typing ' first searches files"
-        s["Prefs.SpacePrefix"]         := "Space in an empty search box searches files"
+        s["Prefs.SpacePrefix"]         := 'Typing "Space" in an empty search box searches files'
         s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."
         s["Prefs.EverythingPath"]       := "Location"
         s["Prefs.EverythingPath.Desc"] := "Only for 'Search in Everything'. Leave empty to find it automatically."
@@ -1350,16 +1349,12 @@ class I18n {
         s["Prefs.QSAutoExclude"]        := "No auto jump in"
         s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
-        s["Prefs.TypeToSearch"] := "Type to Search"
         s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
-        s["Prefs.Toggle.TypeToSearch.Desc"] := "Type a letter or digit in a File Explorer file list: a small search panel opens over the list with it typed and finds what is in that folder and its subfolders, Chinese names by pinyin as well. The chosen file is selected in that window as you type and move; Enter opens it."
         s["TypePanel.NoMatch"] := "No matches"
         s["TypePanel.HintFolder"] := "↑ ↓ selects it in the window · Enter opens"
         s["TypePanel.More"] := "More"
         s["TypePanel.OpenInSearch"] := "Open in Search Window"
         s["TypePanel.Settings"] := "Type to Search Settings..."
-        s["Prefs.Section.TypeToSearchNotes"] := "Good to know"
-        s["Prefs.TypeToSearchNotes"] := 'While this is on, Explorer`'s own typing to jump to a name doesn`'t work. Nothing is taken while renaming, in the address bar or search box, with a menu open, or with Ctrl, Alt or Win held; in "This PC" a drive letter opens that drive, libraries keep Explorer`'s own typing. Explorer windows running as administrator are left alone unless ALTRun runs as administrator too. With a Chinese input method, switch it to English mode. <a href="{1}">How it works</a>'
         s["Prefs.AutoDate"]             := "Date stamp"
         s["Prefs.Toggle.AutoDate"]      := "Turn on the date stamp"
         s["Prefs.AutoDate.Desc"]        := "Press the hotkey (Ctrl+D by default) to add ' - date' to a file name (an existing date becomes today's) or to the end of the text."

@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.21]
+
+测试版。
+
+Test build.
+
+### 改进
+- 打字即搜的设置并入偏好设置 → 文件搜索 (原来的 "打字即搜" 页去掉): 最下面一节改名为 "浏览和搜索文件夹", 说明浏览文件夹和打字即搜, 下面是打字即搜的开关 (设置项不变, 原来的设置照常生效); 打字即搜面板 "•••" 里的设置打开这一页。文件搜索页顶部加 "启用文件搜索", 和 "功能" 页的 "文件搜索" 是同一个开关, 关掉时这一页的设置变灰。这一页的几条说明改短
+
 ## [2026.12.02.20]
 
 测试版。
@@ -2059,7 +2068,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...HEAD
+[2026.12.02.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...2026.12.02.21
 [2026.12.02.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...2026.12.02.20
 [2026.12.02.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...2026.12.02.19
 [2026.12.02.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...2026.12.02.18
