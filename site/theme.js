@@ -208,21 +208,46 @@
       set = function (value) { slider.value = value; input.value = value; };
       row.appendChild(title);
       row.appendChild(el("div", { "class": "inputs" }, [slider, input, reset]));
+    } else if (key === "FontName") {
+      // A <select>, not a text box with a <datalist>: browsers filter a datalist by the box's text, so "auto" offered only "auto"
+      var OTHER = "\u0000other";
+      input = el("select", { id: id });
+      var custom = el("input", { type: "text", spellcheck: "false", autocomplete: "off", "aria-label": key, hidden: "" }), typing = false;
+      var fill = function (value) {                                    // the list, plus a font from a theme file that isn't in it
+        var name = String(value) === "" ? "auto" : String(value), known = null;
+        FONTS.forEach(function (font) { if (font.toLowerCase() === name.toLowerCase()) known = font; });   // font names ignore case
+        input.textContent = "";
+        FONTS.concat(known ? [] : [name]).forEach(function (font) { input.appendChild(el("option", { value: font, text: font })); });
+        input.appendChild(el("option", { value: OTHER, text: lang() === "zh" ? "其他..." : "Other..." }));
+        custom.placeholder = lang() === "zh" ? "字体名称" : "Font name";
+        input.value = known || name;
+      };
+      input.addEventListener("change", function () {
+        if (input.value !== OTHER) { custom.hidden = true; change(key, input.value); return; }
+        custom.hidden = false;
+        custom.value = "";
+        custom.focus();
+      });
+      custom.addEventListener("input", function () {                  // the preview follows the typing; the list waits for the change event
+        typing = true;
+        try { change(key, custom.value.trim() === "" ? state.base[key] : custom.value.trim()); } finally { typing = false; }
+      });
+      custom.addEventListener("change", function () { set(state.values[key]); });   // done typing: the name joins the list
+      set = function (value) {
+        if (typing) return;
+        custom.hidden = true;
+        fill(value);
+      };
+      row.appendChild(title);
+      row.appendChild(el("div", { "class": "inputs" }, [input, custom, reset]));
+      row.appendChild(el("p", { "class": "note" }, [both("auto = Segoe UI for an English interface, Microsoft YaHei UI for Chinese, Yu Gothic UI for Japanese. Pick a font installed on the computers that run ALTRun.",
+                                                          "auto = 英文界面用 Segoe UI, 中文界面用 Microsoft YaHei UI, 日文界面用 Yu Gothic UI. 请选运行 ALTRun 的电脑上装了的字体.")]));
     } else {
       input = el("input", { type: "text", id: id, spellcheck: "false", autocomplete: "off" });
-      if (key === "FontName") {
-        input.setAttribute("list", "font-list");
-        var options = el("datalist", { id: "font-list" });
-        FONTS.forEach(function (font) { options.appendChild(el("option", { value: font })); });
-        row.appendChild(options);
-      }
       input.addEventListener("input", function () { change(key, input.value.trim() === "" ? state.base[key] : input.value.trim(), true); });
       set = function (value) { if (document.activeElement !== input) input.value = value; };
       row.appendChild(title);
       row.appendChild(el("div", { "class": "inputs" }, [input, reset]));
-      if (key === "FontName")
-        row.appendChild(el("p", { "class": "note" }, [both("auto = Segoe UI for an English interface, Microsoft YaHei UI for Chinese, Yu Gothic UI for Japanese. Pick a font installed on the computers that run ALTRun.",
-                                                            "auto = 英文界面用 Segoe UI, 中文界面用 Microsoft YaHei UI, 日文界面用 Yu Gothic UI。请选运行 ALTRun 的电脑上装了的字体。")]));
     }
     controls[key] = { set: set, row: row };
     return row;
@@ -528,7 +553,12 @@
       setTimeout(function () { button.replaceChildren.apply(button, label); }, 1500);
     }, function () {});
   });
-  document.addEventListener("altrun-lang", function () { buildStart(); renderPreview(); refresh(); });
+  document.addEventListener("altrun-lang", function () {
+    buildStart();
+    if (controls.FontName) controls.FontName.set(state.values.FontName);   // "Other..." in the new language
+    renderPreview();
+    refresh();
+  });
   window.addEventListener("resize", fitPreview);
   window.addEventListener("hashchange", fromAddress);                  // "Edit Online..." again while the page is open in this tab
 
