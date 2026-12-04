@@ -29,8 +29,11 @@ class PrefsSearchPages {
     }
 
     static BuildFileSearch() {
-        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true)            ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.FileStart")
+        grayOut := ""
+        toggle := PrefsForm.FeatureToggle("FileSearch", "Prefs.Toggle.FileSearch", () => grayOut.Call())   ; the Features page's File search: also after a click there
+        after := page.Controls.Length
         PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
         PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
         PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", "M", "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", "S", "csv"])
@@ -49,9 +52,14 @@ class PrefsSearchPages {
         update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
         inNormal.OnEvent("Click", update)
-        PrefsForm.Section("Prefs.Section.Browse")                           ; browsing folders is always available: one line and a link to the Wiki section
+        ; Browsing folders (no switch of its own: it comes with file search) and Type to Search (TypeToSearch, an extension that needs
+        ; file search: typing in File Explorer's file list searches that folder): what they do, a link to the Wiki section for the rest
+        ; (its limits), then Type to Search's switch
+        PrefsForm.Section("Prefs.Section.Browse")
         browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
         PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
+        PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, , update)   ; with file search off nothing below applies
     }
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
