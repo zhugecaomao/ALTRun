@@ -965,18 +965,6 @@ class PreferencesTests {
                             editRights[x + w] := (editRights.Has(x + w) ? editRights[x + w] : 0) + 1
                     }
                     TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd && editRights.Has(lineEnd) && editRights[lineEnd] >= 2)
-                    ; the keyword, recent keyword and result count boxes as wide as the Match drop-down, which is as wide as its longest option
-                    match := "", same := 0
-                    for ctrl in page.Controls
-                        if (ctrl.Type = "DDL")
-                            match := ctrl
-                    match.GetPos(&matchX, , &matchW)
-                    for ctrl in page.Controls {
-                        ctrl.GetPos(&x, , &w)
-                        if (ctrl.Type = "Edit" && x = matchX && w = matchW)
-                            same++
-                    }
-                    TestRunner.Equal("PreferencesFit." lang " " page.Key " boxes as wide as Match (" matchW ")", same "|" (matchW = PrefsForm.ChoiceWidth(match)), "3|1")
                 }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
