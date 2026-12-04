@@ -31,13 +31,13 @@
 
 
 ## Why ALTRun
-- **Tiny**: about 2.5 MB, one `ALTRun.exe` and a few resource files; no .NET, Electron or other runtime to install.
+- **Tiny**: about 2.5 MB and about 30 MB of memory while running, one `ALTRun.exe` and a few resource files; no .NET, Electron or other runtime to install.
 - **Fast**: results appear as you type; with [Everything](https://www.voidtools.com/) running, file searches cover all disks in milliseconds.
 - **Smart**: learns which result you pick for what you type; matches word initials (`vsc` → Visual Studio Code) and pinyin initials (`wx` → 微信).
 - **Keyboard-first**: `→` for actions, `F3` to edit in place, `Ctrl+1`–`Ctrl+9` to open a result, `?` for every shortcut.
 - **Portable and private**: no installer, registry entries, admin rights or background service; your data stays on your PC, with no telemetry.
 - **Always up to date**: a new version shows up in the search window and installs with `Enter`, checked against its SHA256 and keeping your settings; winget and Scoop work too.
-- **Free and open source**: GPL-3.0, with thousands of automated tests run on Windows for every change.
+- **Free and open source**: GPL-3.0, with more than 10,000 automated tests run on Windows for every change.
 
 
 ## Highlights

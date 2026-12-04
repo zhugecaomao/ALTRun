@@ -4,8 +4,8 @@
 Filled in automatically:
   - the latest version, release date, download link and zip size, total downloads (GitHub API; the version in App.ahk if it can't be read)
   - the theme screenshots (docs/images/screenshots/theme-*.png; order and names from ThemeManager.ahk / I18n.ahk / Resources/Lang/zh-CN.json)
-  - the latest version's changes (the section of CHANGELOG.md for the version being downloaded; the English page shows its English
-    summary, with the English and Chinese details in a section that can be expanded)
+  - the latest version's changes (the section of CHANGELOG.md for the version being downloaded; the Chinese page shows its Chinese
+    text, the English page its English summary, with the English details in a section that can be expanded)
   - the width and height of the front page animation demo.png (APNG)
   - the script library (docs/scripts: the @altrun.xxx lines at the top of each script, see docs/scripts/README.md)
   - the theme builder page theme.html: the keys and defaults of ThemeManager.Defaults(), the density factors, the built-in themes
@@ -84,6 +84,7 @@ def inline(text):
 
 
 CJK = re.compile(r"[\u3400-\u9fff]")
+ZH_HEADING = "### 中文说明"                                    # a release's Chinese text follows this heading (#### subheadings)
 
 
 def changes_html(lines):
@@ -110,7 +111,7 @@ def changes_html(lines):
             in_list = False
         if line.startswith("### "):
             out.append(f"<h4>{inline(line[4:])}</h4>")
-        elif line:
+        elif line and line != "---":                                    # "---" separates the English and Chinese text
             out.append(f"<p>{inline(line)}</p>")
     if in_sub:
         out.append("</ul></li>")
@@ -121,14 +122,26 @@ def changes_html(lines):
 
 def latest_changes(version):
     """The section of CHANGELOG.md for the version being downloaded (without one, the first three-part release, never a test build
-    YYYY.MM.DD.N) -> (version, HTML). The Chinese page shows all of it; the English page shows the English summary (the paragraphs
-    without Chinese) and puts the English and Chinese details in a <details> that can be expanded"""
+    YYYY.MM.DD.N) -> (version, HTML). A release written in English with the Chinese text under "### 中文说明": the Chinese page
+    shows the Chinese text, the English page shows the summary (the text before the first heading after "### Summary") with the
+    English sections in a <details> that can be expanded. An older section without "### 中文说明": the Chinese page shows all of it,
+    the English page the paragraphs without Chinese, and the rest in the <details>"""
     changelog = read("CHANGELOG.md")
     match = re.search(r"^## \[(" + re.escape(version) + r")\]\s*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S) \
         or re.search(r"^## \[(\d{4}\.\d{2}\.\d{2})\]\s*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
     if not match:
         return "", ""
     lines = [line.rstrip() for line in match.group(2).splitlines()]
+    if ZH_HEADING in lines:
+        # Split by section, not by script: the English summary quotes Chinese names (微信), which made it look Chinese
+        cut = lines.index(ZH_HEADING)
+        english = [line for line in lines[:cut] if line != "### Summary"]
+        chinese = [re.sub(r"^#### ", "### ", line) for line in lines[cut + 1:]]
+        first = next((i for i, line in enumerate(english) if line.startswith("### ")), len(english))
+        en = changes_html(english[:first])
+        if first < len(english):
+            en += "\n<details><summary>Details</summary>\n" + changes_html(english[first:]) + "\n</details>"
+        return match.group(1), f'<div lang="zh">\n{changes_html(chinese)}\n</div>\n<div lang="en">\n{en}\n</div>'
     english = [line for line in lines if line and not line.startswith(("- ", "### ", "  ")) and not CJK.search(line)]
     details = [line for line in lines if line not in english]
     en = changes_html(english) or "<p>Release notes (in Chinese):</p>"
