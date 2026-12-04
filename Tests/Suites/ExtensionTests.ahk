@@ -379,6 +379,9 @@ class ExtensionTests {
                 P.OpenFolder(dir, g.Hwnd, lv.Hwnd, "al")
                 eq("open: shown", P.IsOpen() && DllCall("IsWindowVisible", "Ptr", P._guiHwnd), true)
                 eq("open: the key in the box, the first match chosen", P._box.Value "|" P._sel "|" P._rows[P._sel].Title, "al|1|alpha.txt")
+                Sleep(100)                                                  ; the panel's activation and focus done
+                sel := SendMessage(0xB0, 0, 0, P._box)                      ; EM_GETSEL: start in the low word, end in the high word
+                eq("open: the caret after the key, nothing selected (the next key adds to it)", (sel & 0xFFFF) "|" (sel >> 16), "2|2")
                 P.Insert("al", "pha")
                 eq("open: keys typed while it opened", P._box.Value "|" describe(P._rows), "alpha|alpha.txt,alpha2.txt")
                 P._box.Value := "b2"
