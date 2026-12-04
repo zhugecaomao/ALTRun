@@ -757,7 +757,7 @@ class I18n {
         s["Prefs.Section.FileStart"]      := "Starting a file search"
         s["Prefs.Section.FileResults"]    := "Results"
         s["Prefs.Section.Browse"]         := "Browsing and searching folders"
-        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to browse it folder by folder. Type to Search: typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name. <a href="{1}">How it works</a>'
+        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to browse it folder by folder. <a href="{1}">How it works</a>'
         s["Prefs.Section.Everything"]     := "Everything (whole-disk search)"
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
@@ -1350,6 +1350,7 @@ class I18n {
         s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
         s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
+        s["Prefs.Toggle.TypeToSearch.Desc"] := "Typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name; the chosen file is selected in the folder as you type."
         s["TypePanel.NoMatch"] := "No matches"
         s["TypePanel.HintFolder"] := "↑ ↓ selects it in the window · Enter opens"
         s["TypePanel.More"] := "More"

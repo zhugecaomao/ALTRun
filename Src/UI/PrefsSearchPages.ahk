@@ -56,9 +56,9 @@ class PrefsSearchPages {
         update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
         inNormal.OnEvent("Click", update)
-        ; Browsing folders (no switch of its own: it comes with file search) and Type to Search (TypeToSearch, an extension that needs
-        ; file search: typing in File Explorer's file list searches that folder): what they do, a link to the Wiki section for the rest
-        ; (its limits), then Type to Search's switch
+        ; Two related features, each with its own description (maintainer 12-04): browsing folders (no switch of its own: it comes with
+        ; file search), the section's description with the link to the Wiki section (Type to Search and its limits are there too); then
+        ; Type to Search (TypeToSearch, an extension that needs file search), its switch with what it does below it
         PrefsForm.Section("Prefs.Section.Browse")
         browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
         PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
