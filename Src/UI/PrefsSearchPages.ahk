@@ -36,18 +36,21 @@ class PrefsSearchPages {
         after := page.Controls.Length
         PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
         PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
-        PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", "M", "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", "S", "csv"])
-        PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", "M")
+        ; the left boxes (keywords, recent keywords, result count) as wide as the Match drop-down below, which is as wide as its longest
+        ; option; the right boxes (folder keywords, files in normal results) start right after and reach the right edge (maintainer 12-04)
+        matchLabels := [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")]
+        boxW := PrefsSearchPages.ChoiceWidthOf(toggle, ["Start", "Contains"], matchLabels, "Features.FileSearch.DefaultResultsMatch")
+        PrefsForm.StretchPair(PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", "S", "csv"]))
+        PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true})
         PrefsForm.Section("Prefs.Section.FileResults")
-        PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", "S", "number")
+        PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", boxW, "number")
         inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
         ; only used with files in normal results: one step in (Decisions 12-01); how they match, then from how many letters and how many
         ; (that row aligned with the keyword boxes above)
         PrefsForm.Sub(1)
-        match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
-            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")])
-        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", "S", "number"])
+        match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"], matchLabels, boxW)
+        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", PrefsForm.PairSecondW(), "number"])
         PrefsForm.Sub(0)
         update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
@@ -60,6 +63,15 @@ class PrefsSearchPages {
         PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
         PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, , update)   ; with file search off nothing below applies
+    }
+
+    ; Width a drop-down of these options needs (PrefsForm.ChoiceWidth, measured in the font of ctrl before the drop-down exists); the
+    ; option of the default value is marked "(default)" as PrefsForm.DropDown does
+    static ChoiceWidthOf(ctrl, values, labels, path) {
+        default := PreferencesWindow.GetPath(AppSettings.Defaults(), path), width := 0
+        for index, label in labels
+            width := Max(width, Ceil(Win.TextExtent(ctrl.Hwnd, values[index] = default ? I18n.T("Prefs.DefaultChoice", label) : label) * 96 / A_ScreenDPI) + 32)
+        return width
     }
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running

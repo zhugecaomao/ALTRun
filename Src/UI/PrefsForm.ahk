@@ -578,6 +578,20 @@ class PrefsForm {
         return {First: first, Label2: label2, Second: second}
     }
 
+    ; The right box of a Pair row widened to the right edge of the page; the page's later paired rows (pass PairSecondW() as their right
+    ; size) and an AlignPairs "Edit..." take the same width
+    static StretchPair(row) {
+        row.Second.GetPos(&x)
+        w := PrefsForm.ContentX + PrefsForm.ContentW - x
+        row.Second.Move(, , w)
+        if (PrefsForm._pairX = x)
+            PrefsForm._pairSecondW := w
+        return row
+    }
+
+    ; The width of the right boxes of the page's paired rows (after the first Pair)
+    static PairSecondW() => PrefsForm._pairSecondW
+
     ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:
     ; move the right label and box of the other rows to the rightmost one
     static AlignPairRows(rows*) {
