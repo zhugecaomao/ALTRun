@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.22]
+
+测试版。
+
+Test build.
+
+### 修复
+- 资源管理器里打字即搜, 打开面板的第一个字被第二个字替换 (看起来像丢了第一个字): 面板拿到焦点时搜索框里的字被全选了, 现在光标放在字后面 (2026.12.02.18 起)
+
 ## [2026.12.02.21]
 
 测试版。
@@ -2068,7 +2077,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.22...HEAD
+[2026.12.02.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...2026.12.02.22
 [2026.12.02.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...2026.12.02.21
 [2026.12.02.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...2026.12.02.20
 [2026.12.02.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...2026.12.02.19

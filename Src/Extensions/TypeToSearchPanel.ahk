@@ -275,8 +275,10 @@ class TypeToSearchPanel {
         TypeToSearchPanel._line.Move(, lineY)
         TypeToSearchPanel._box.Move(, barY + (barH - boxH) // 2), TypeToSearchPanel._more.Move(, barY + (barH - boxH) // 2)
         TypeToSearchPanel._gui.Show((activate ? "" : "NA ") "x" place.X " y" place.Y " w" w " h" (chromeH - TypeToSearchPanel._frameH + listH))
-        if activate
-            TypeToSearchPanel._box.Focus()
+        if activate {                                                       ; focusing the box selects its text: the caret back after it, or
+            TypeToSearchPanel._box.Focus()                                  ; the next key typed would replace the one that opened the panel
+            TypeToSearchPanel._SetText(TypeToSearchPanel._box.Value)
+        }
     }
 
     static _Rect(hwnd) {
