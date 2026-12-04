@@ -495,7 +495,6 @@
   "Prefs.Browser": "ブラウザー",
   "Prefs.Browser.Empty": "既定のブラウザー",
   "Prefs.FileMaxResults": "ファイル検索の結果数",
-  "Prefs.FileMaxResults.Desc": "ファイル検索 (先に Space、またはキーワード) の最大結果数。",
   "Prefs.FileMinLength": "最小文字数",
   "Prefs.Filter": "絞り込み",
   "Prefs.FolderKeywords": "フォルダーキーワード",

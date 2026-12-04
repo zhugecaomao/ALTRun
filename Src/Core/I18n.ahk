@@ -672,7 +672,6 @@ class I18n {
         s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do, but with Everything short words can bring in many unrelated files.'
         s["Prefs.FileDefaultLimit"]     := "Files in normal results"
         s["Prefs.FileMaxResults"]       := "File search results"
-        s["Prefs.FileMaxResults.Desc"]  := "At most this many results in file search (Space first, or a keyword)."
         s["Prefs.UseEverything"]       := "Use Everything when it is running"
         s["Prefs.EverythingFilter"]     := "Filter"
         s["Prefs.EverythingFilter.Desc"] := "Added to every Everything search. ! excludes, e.g. !C:\Windows\"
