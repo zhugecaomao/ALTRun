@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.31]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置: 应用和搜索来源页的 Exclude (regex), 以及 Everything 的 Filter, 旁边加了 "Edit..." 按钮, 在大窗口里自动换行显示完整内容, 方便查看和修改长的正则 (框里也仍可直接改)
+
 ## [2026.12.02.30]
 
 测试版。
@@ -2153,7 +2162,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...HEAD
+[2026.12.02.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...2026.12.02.31
 [2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30
 [2026.12.02.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...2026.12.02.29
 [2026.12.02.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...2026.12.02.28

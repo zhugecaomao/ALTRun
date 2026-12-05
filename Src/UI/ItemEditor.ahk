@@ -184,8 +184,10 @@ class ItemEditor {
     }
 
     ; A list with one item per line in a roomy window of its own (PrefsForm.LinesButton): help text on top, a big
-    ; box that doesn't wrap (long paths stay on one line), OK / Cancel. Returns the lines (blank ones dropped), or "" on Cancel
-    static EditLines(owner, title, help, lines) {
+    ; box that doesn't wrap (long paths stay on one line), OK / Cancel. Returns the lines (blank ones dropped), or "" on Cancel.
+    ; asText: lines is one line of text (a regular expression, Everything's filter; PrefsForm.TextButton), shown wrapped in the box;
+    ; Enter is OK as in a one-line box, line breaks pasted in become spaces. Returns {Text}, or "" on Cancel
+    static EditLines(owner, title, help, lines, asText := false) {
         state := {Result: ""}
         g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
@@ -193,7 +195,7 @@ class ItemEditor {
         width := 680
         if (help != "")
             g.AddText("w" width, help)
-        box := g.AddEdit("xm y+10 w" width " r16 +Multi -Wrap +HScroll +VScroll", TextTools.Join(lines))
+        box := g.AddEdit("xm y+10 w" width " r16 +Multi +VScroll " (asText ? "+Wrap -WantReturn" : "-Wrap +HScroll"), asText ? lines : TextTools.Join(lines))
         g.AddButton("xm+" (width - 170) " y+14 w80 Default", "OK").OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
@@ -208,7 +210,7 @@ class ItemEditor {
         return state.Result
 
         OnOk(*) {
-            state.Result := TextTools.SplitLines(box.Value)
+            state.Result := asText ? {Text: TextTools.Replace(box.Value, "\R+", " ")} : TextTools.SplitLines(box.Value)
             g.Destroy()
         }
     }

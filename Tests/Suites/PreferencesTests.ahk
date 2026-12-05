@@ -1543,8 +1543,51 @@ class PreferencesTests {
             use.GetPos(&ux), filter.GetPos(&fx), folders.GetPos(&sx)
             eq("left edges", fx " " sx, ux " " ux)
             eq("labels left-aligned", (ControlGetStyle(filter) & 0x2) " " (ControlGetStyle(folders) & 0x2), "0 0")   ; SS_RIGHT
+            ; Filter and Exclude (regex): the box as usual with Edit... at its right on the same row; Edit... opens the text wrapped,
+            ; Enter is OK there and pasted line breaks become spaces
+            fileSearch := PreferencesWindow.Working["Features"]["FileSearch"], rows := ""
+            for value in [fileSearch["EverythingFilter"], fileSearch["ScopeExclude"]] {
+                box := "", button := ""
+                for ctrl in controls
+                    if (ctrl.Type = "Edit" && ctrl.Value == value)
+                        box := ctrl
+                if IsObject(box) {
+                    box.GetPos(&bx, &by, &bw, &bh)
+                    for ctrl in controls
+                        if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList") && (ctrl.GetPos(&cx, &cy), Abs(cy - by) <= 2 && cx > bx + bw))
+                            button := ctrl
+                }
+                rows .= (IsObject(box) && !(ControlGetStyle(box) & 0x800) ? 1 : 0) (IsObject(button) ? 1 : 0) " "   ; ES_READONLY: the box can still be edited
+            }
+            eq("text boxes with Edit...", rows, "11 11 ")
+            seen := {Style: 0}
+            SetTimer(EditAndOk, -200)
+            SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
+            edited := ItemEditor.EditLines(PreferencesWindow.Gui, "Long Text Test", "", "a|b", true)
+            SetTimer(GiveUp, 0)
+            eq("text editor: wraps, Enter is OK", seen.Style & 0x1080, 0)   ; ES_AUTOHSCROLL | ES_WANTRETURN
+            eq("text editor: one line back", IsObject(edited) ? edited.Text : "cancelled", "x y")
         } finally {
             PreferencesWindow.Close()
+        }
+        Shown() {
+            DetectHiddenWindows(false)
+            hwnd := WinExist("Long Text Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist())
+            return (hwnd && DllCall("IsWindowVisible", "Ptr", hwnd)) ? hwnd : 0
+        }
+        EditAndOk() {
+            if !(hwnd := Shown())
+                return SetTimer(EditAndOk, -100)
+            for ctrl in GuiFromHwnd(hwnd)
+                if (ctrl.Type = "Edit")
+                    seen.Style := ControlGetStyle(ctrl), ctrl.Value := "x`r`ny"
+            for ctrl in GuiFromHwnd(hwnd)
+                if (ctrl.Type = "Button" && ctrl.Text = "OK")
+                    PostMessage(0xF5, 0, 0, ctrl)                           ; BM_CLICK
+        }
+        GiveUp() {
+            if (hwnd := WinExist("Long Text Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist()))
+                GuiFromHwnd(hwnd).Destroy()
         }
     }
 

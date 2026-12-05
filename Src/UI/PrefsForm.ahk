@@ -475,6 +475,29 @@ class PrefsForm {
         PreferencesWindow.MarkDirty()
     }
 
+    ; One line of text too long for its box (a regular expression, Everything's filter): the box as usual, and Edit... beside it opens
+    ; the whole text wrapped in a big box (ItemEditor.EditLines); the setting stays one line of text
+    static TextButton(path, labelKey) {
+        label := PrefsForm.Label(labelKey)
+        x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - PrefsForm.WidthS
+        box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi", PreferencesWindow.GetPath(PreferencesWindow.Working, path))
+        box.GetPos(, , , &boxH)
+        button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
+        button.OnEvent("Click", (*) => PrefsForm.EditText(labelKey, box))
+        PrefsForm.Bind(path, () => box.Value)
+        PrefsForm.BelowInput(labelKey, label, box, button)
+        return box
+    }
+
+    static EditText(labelKey, box) {
+        help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
+        edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, box.Value, true)
+        if (!IsObject(edited) || edited.Text == box.Value)
+            return
+        box.Value := edited.Text
+        PreferencesWindow.MarkDirty()
+    }
+
     ; numeric: a list of numbers (e.g. bar diameters), stored as numbers rather than text
     static Csv(path, labelKey, size, numeric := false) {
         label := PrefsForm.Label(labelKey)
