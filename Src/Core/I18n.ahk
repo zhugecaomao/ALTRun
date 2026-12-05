@@ -1106,7 +1106,7 @@ class I18n {
         s["Web.Export.Done"] := "Exported {1} web searches to:`n{2}"
         s["Snippet.KeywordTooLong"]    := "This keyword cannot auto-expand: the prefix {1} plus the keyword can be at most {2} characters, without spaces.`n`nShorten the keyword, or turn off auto-expansion (the snippet can still be found by name and text)."
         s["EnvVar.Hint.Name"]          := "Letters, digits and _, e.g. PROJECTS; written as %PROJECTS%."
-        s["EnvVar.Hint.Value"]         := "Usually a folder or a program, e.g. D:\Projects. Can use other variables: %OneDrive%\Projects, A_ScriptDir\Tools, or one above it in the list."
+        s["EnvVar.Hint.Value"]         := "A folder, a program or a setting a script reads, e.g. D:\Projects. Can use other variables: %OneDrive%\Projects, A_ScriptDir\Tools, or one above it in the list."
         s["EnvVar.BadName"]            := "A name can have only letters, digits and _, and cannot start with a digit."
         s["EnvVar.Duplicate"]          := "{1} is already in the list. Only the first one is used."
         s["EnvVar.Exists"]             := "{1} is already an environment variable of Windows. ALTRun doesn't change it, so this one is not used."
@@ -1121,7 +1121,7 @@ class I18n {
         s["Prefs.Type.Command"]        := "Command line"
         s["Prefs.Type.Url"]            := "Web address / link"
         s["Prefs.CommandsNote"]        := "Double-click to edit. More → Check Paths finds commands whose file or folder was renamed or moved."
-        s["Prefs.VariablesNote"]       := "Double-click to edit. ALTRun's own environment variables: write %NAME% in commands, folders and sync tasks. Programs and scripts started by ALTRun get them too; Windows' own variables are not changed."
+        s["Prefs.VariablesNote"]       := "Double-click to edit. ALTRun's own environment variables: write %NAME% in commands, folders and sync tasks. Programs and scripts started by ALTRun get them too, so scripts' settings and API keys can go here (kept as plain text in ALTRun.json: don't share that file). Windows' own variables are not changed."
         s["Prefs.SnippetAutoExpand"]   := "Expand snippet keywords typed in any app"
         s["Prefs.SnippetAutoExpand.Desc"] := 'Type the prefix and keyword in any program (e.g. "`;sig") and it is replaced by the text. Not in password boxes or the windows below.'
         s["Prefs.ExpandExclude"]       := "Don't expand in"

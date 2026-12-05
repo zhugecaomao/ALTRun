@@ -12,7 +12,7 @@
 ;   2) Hotkey:  Preferences -> Hotkeys -> add one, Action = "script:Save Screenshot.ahk"
 ;              (e.g. Ctrl+Alt+S). Press it right after taking a screenshot.
 ;
-; Optional settings via environment variables (user level):
+; Optional settings, as environment variables (ALTRun's Preferences → Variables):
 ;   ALTRUN_SHOT_DIR   default folder the Save As dialog opens in (e.g. D:\Pictures\Screenshots)
 ;   ALTRUN_SHOT_PREFIX default filename prefix (default: screenshot)
 ; If ALTRUN_SHOT_DIR is set, the file name is auto-generated as <prefix>_yyyyMMdd_HHmmss.png

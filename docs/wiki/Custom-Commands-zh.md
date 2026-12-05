@@ -175,7 +175,7 @@ AutoHotkey 脚本里用 `WinGetTitle("ahk_id " A_Args[1])` 就能读这个窗口
 ## ALTRun 自己的环境变量
 很多命令的路径开头都一样时 (例如 `D:\Demo\Projects`), 在 **偏好设置 → 环境变量** 里给它起个名字, 命令里写成 `%PROJECTS%\P1001 - Riverside Park`. 文件夹搬家时只改这个变量, 不用改每条命令. 不会改动 Windows 自己的环境变量: 不需要管理员权限, 别的程序也看不到它们.
 
-![偏好设置 → 环境变量: PROJECTS, 用到它的 REPORTS, 便携的 TOOLS 文件夹, 以及 Windows 已有的 PATH](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+![偏好设置 → 环境变量: PROJECTS, 用到它的 REPORTS, 便携的 TOOLS 文件夹, Quick Note 脚本的笔记文件, Translate 脚本的 DeepL API key, 以及 Windows 已有的 PATH](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
 
 | 名称 | 值 | 命令里写 | 得到 |
 |---|---|---|---|
@@ -189,5 +189,6 @@ AutoHotkey 脚本里用 `WinGetTitle("ahk_id " A_Args[1])` 就能读这个窗口
 - **值**: ALTRun 启动时按列表顺序展开一次: 可以用 Windows 的变量 (`%OneDrive%`), 列表里在它上面的变量, 开头也可以是 `A_` 变量 (`A_ScriptDir`, `A_Desktop`…)
 - **在哪里能用**: ALTRun 读取 `%变量%` 的地方都能用: 自定义命令 (目标和参数), 应用文件夹和文件搜索的文件夹, Quick Switch 收藏, 同步任务, 脚本文件夹. 数据文件夹的位置不能用 (它在读设置之前就要确定)
 - **ALTRun 启动的程序和脚本** 能像普通环境变量一样读到它们 (批处理里 `%PROJECTS%`, AutoHotkey 里 `EnvGet("PROJECTS")`, PowerShell 里 `$env:PROJECTS`). 已经在运行的程序, 或由别的程序 (例如资源管理器) 启动的程序读不到
+- **脚本的设置和 API key** 也可以放在这里, 例如脚本库 Translate 脚本的 `DEEPL_AUTH_KEY`: 见 [脚本的设置和 API key](Scripts-zh#脚本的设置和-api-key). 值以明文存在 `ALTRun.json` 里: 不要把这个文件发给别人
 - **不生效** 的情况, 状态列会写出原因: 名称无效, 列表里上面已经有同名的 (只有第一个生效), Windows 已经有这个名字 (例如 `PATH`, `OneDrive`: 改了会影响 ALTRun 启动的每个程序), 值为空. 用到其他变量时, 状态列还会显示展开后的值
 - 点 **确定** 或 **应用** 后生效 (ALTRun 会重启); 应用和文件索引会重建, 因为它们的文件夹可能用到这些变量

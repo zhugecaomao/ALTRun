@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.02.27]
+
+测试版。
+
+Test build.
+
+### 改进
+- 脚本的设置和 API key (例如 Translate 的 `DEEPL_AUTH_KEY`, OCR 的 `VOLC_AK` / `VOLC_SK`, Quick Note 的 `QUICKNOTE_FILE`) 推荐放在 偏好设置 → 环境变量 里, 不用改 Windows 的设置; 页面说明和 Wiki 写明它们以明文存在 `ALTRun.json` 里, 不要把这个文件发给别人
+- 脚本库的 Translate: "设置 DeepL API key" 这一行改为打开 偏好设置 → 环境变量, 脚本不再改动 Windows 的用户环境变量; 以前存在 Windows 用户环境变量里的 key 仍然能用
+
 ## [2026.12.02.26]
 
 测试版。
@@ -2116,7 +2126,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...HEAD
+[2026.12.02.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...2026.12.02.27
 [2026.12.02.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...2026.12.02.26
 [2026.12.02.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...2026.12.02.25
 [2026.12.02.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...2026.12.02.24

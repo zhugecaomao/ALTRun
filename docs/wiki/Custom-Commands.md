@@ -175,7 +175,7 @@ In an AutoHotkey script, `WinGetTitle("ahk_id " A_Args[1])` reads that window. P
 ## ALTRun's own environment variables
 When many commands share the start of a path (for example `D:\Demo\Projects`), give it a name once in **Preferences → Variables** and write `%PROJECTS%\P1001 - Riverside Park` in the commands. When the folder moves, change the variable, not every command. Windows' own environment variables are not changed: you don't need administrator rights, and other programs don't see them.
 
-![Preferences → Variables: PROJECTS, REPORTS built on it, a portable TOOLS folder, and PATH, which Windows already has](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+![Preferences → Variables: PROJECTS, REPORTS built on it, a portable TOOLS folder, the Quick Note script's file, a DeepL API key for the Translate script, and PATH, which Windows already has](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
 
 | Name | Value | Written in a command | Becomes |
 |---|---|---|---|
@@ -189,5 +189,6 @@ Rules:
 - **Value**: expanded once when ALTRun starts, in list order: it can use Windows' variables (`%OneDrive%`), a variable above it in the list, and start with an `A_` variable (`A_ScriptDir`, `A_Desktop`...)
 - **Where they work**: everywhere ALTRun reads `%variables%`: custom commands (Target and Arguments), app folders and file search folders, Quick Switch favorites, sync tasks, the scripts folder. The data folder location can't use them (it is read before the settings)
 - **Programs and scripts started by ALTRun** get them as normal environment variables (`%PROJECTS%` in a batch file, `EnvGet("PROJECTS")` in AutoHotkey, `$env:PROJECTS` in PowerShell). Programs that were already running, or are started by another program such as File Explorer, don't
+- **Scripts' settings and API keys** can go here too, for example `DEEPL_AUTH_KEY` for the library's Translate script: see [Script settings and API keys](Scripts#script-settings-and-api-keys). Values are kept as plain text in `ALTRun.json`: don't share that file
 - **Not used**, with the reason in the Status column: an invalid name, a name already used above in the list (only the first counts), a name Windows already has (for example `PATH` or `OneDrive`: changing it would change it for every program ALTRun starts), an empty value. The Status column also shows what a value expands to when it uses other variables
 - Changes take effect when you click **OK** or **Apply** (ALTRun restarts); the app and file indexes are rebuilt, since their folders may use the variables
