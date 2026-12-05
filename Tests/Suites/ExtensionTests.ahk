@@ -450,7 +450,7 @@ class ExtensionTests {
         eq("none", AutoDate.AddDateToName("snippets.ahk", "20261205", "yyyyMMdd", ""), "snippets20261205.ahk")
         eq("none: update", AutoDate.AddDateToName("snippets20251231.ahk", "20261205", "yyyyMMdd", ""), "snippets20261205.ahk")
         eq("none: update the old style", AutoDate.AddDateToName("snippets - 20251231", "20261205", "yyyyMMdd", ""), "snippets20261205")
-        eq("none: not a date (month 00)", AutoDate.AddDateToName("PT16250001", "20261205", "yyyyMMdd", ""), "PT1625000120261205")
+        eq("none: not a date (month 00)", AutoDate.AddDateToName("P10010001", "20261205", "yyyyMMdd", ""), "P1001000120261205")
         eq("none: not a date (31 Feb)", AutoDate.AddDateToName("A20260231", "20261205", "yyyyMMdd", ""), "A2026023120261205")
         eq("none: 29 Feb in a leap year", AutoDate.AddDateToName("A20240229", "20261205", "yyyyMMdd", ""), "A20261205")
         eq("none: dotted", AutoDate.AddDateToName("Memo01.09.2026.txt", today, "dd.MM.yyyy", ""), "Memo23.09.2026.txt")

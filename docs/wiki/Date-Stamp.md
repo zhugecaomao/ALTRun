@@ -60,7 +60,7 @@ Avoid `/` and `:` in the format: they aren't allowed in file names.
 | `Name date` | `Report 23.09.2026.docx` | after spaces, ` - ` or `-` |
 | `Namedate` | `Report23.09.2026.docx` | right after the name, ` - ` or `-`, but only a real date |
 
-With `Namedate`, digits at the end of a name could be a project number instead of a date, so they count as a date only when the month and day exist: with the format `yyyyMMdd`, `snippets20251231` becomes `snippets20261205`, but `PT16250001` (month `00`) becomes `PT1625000120261205`. A date written after ` - ` or `-` is always updated, so names from the default style change to the new one the next time.
+With `Namedate`, digits at the end of a name could be a project number instead of a date, so they count as a date only when the month and day exist: with the format `yyyyMMdd`, `snippets20251231` becomes `snippets20261205`, but `P10010001` (month `00`) becomes `P1001000120261205`. A date written after ` - ` or `-` is always updated, so names from the default style change to the new one the next time.
 
 ## Settings
 Stored under `Extensions.AutoDate`:

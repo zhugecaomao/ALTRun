@@ -123,7 +123,7 @@ class AutoDate {
     }
 
     ; The name without a date in format at its end, with what stands before that date: " - " / "-" (as always), or the separator.
-    ; With no separator the date can follow the name directly, so it must be a real date: "PT16250001" isn't 1625-00-01 (#830)
+    ; With no separator the date can follow the name directly, so it must be a real date: "P10010001" isn't 1001-00-01 (#830)
     static WithoutDate(name, format, separator) {
         datePattern := AutoDate.DatePattern(format)
         before := ["\s?-\s?"]
