@@ -1033,7 +1033,8 @@ class I18n {
         s["Prefs.AppFolders.Desc"]     := "Folders searched for apps and shortcuts. Variables such as A_Desktop or %AppData% work."
         s["Prefs.AppFolders.Help"]     := 'One folder per line. ALTRun indexes the apps and shortcuts in these folders and their subfolders (as deep as "Subfolder depth" on the page), and updates the index when something in them changes.`n`nVariables work: A_StartMenu and A_StartMenuCommon (Start menu), A_Programs and A_ProgramsCommon (its Programs folder), A_Desktop and A_DesktopCommon (desktop), and environment variables such as %AppData% or %OneDrive%. A network folder works too, but makes indexing slower.'
         s["Prefs.AppFileTypes"]        := "File types"
-        s["Prefs.AppFileTypes.Desc"]   := "Separate with commas, e.g. *.lnk, *.exe"
+        s["Prefs.AppFileTypes.Desc"]   := "Files of these types in the folders above are indexed, e.g. *.lnk, *.exe"
+        s["Prefs.AppFileTypes.Help"]   := "One file type per line, with wildcards, e.g. *.lnk or *.exe. Files of these types in the folders above are indexed as apps. Types separated with commas on one line work too."
         s["Prefs.AppDepth"]             := "Subfolder depth"
         s["Prefs.AppDepth.Desc"]        := "How many subfolder levels to scan. The index updates itself when shortcuts are added or removed, or when these settings change; Rebuild Index rescans right away."
         s["Prefs.AppExclude"]          := "Exclude (regex)"

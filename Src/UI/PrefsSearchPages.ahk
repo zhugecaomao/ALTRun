@@ -15,12 +15,15 @@ class PrefsSearchPages {
             CalculatorProvider.ClearHistory()
     }
 
+    ; File types from the Edit... window, one per line; a line with several separated by commas (as the box used to take them) is split too
+    static FileTypes(lines) => TextTools.SplitList(TextTools.JoinList(lines))
+
     static BuildApplications() {
         PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.AppIndex")
         PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
-        PrefsForm.Csv("Features.Applications.FileTypes", "Prefs.AppFileTypes", "L")
-        PrefsForm.Field("Features.Applications.Exclude", "Prefs.AppExclude", "L")
+        PrefsForm.LinesButton("Features.Applications.FileTypes", "Prefs.AppFileTypes", {Parse: PrefsSearchPages.FileTypes})
+        PrefsForm.TextButton("Features.Applications.Exclude", "Prefs.AppExclude")
         PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button))                   ; no refresh interval: the folders are watched and updated on changes
         PrefsForm.Section("Prefs.Section.AppResults")
         PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsSearchPages.NameSummary(lines)})
@@ -73,12 +76,12 @@ class PrefsSearchPages {
         pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
         PrefsForm.LinkDesc(I18n.T("Prefs.EverythingPinyin", pinyinHelp), PrefsForm.ContentX)                    ; the section's description: how to make Everything support pinyin (to compare with the pinyin note in the built-in index section)
         PrefsForm.Check("Features.FileSearch.UseEverything", "Prefs.UseEverything", , I18n.T(Everything.IsRunning() ? "Prefs.Running" : "Prefs.NotRunning"))            ; whether it is running now
-        PrefsForm.Field("Features.FileSearch.EverythingFilter", "Prefs.EverythingFilter", "L")
+        PrefsForm.TextButton("Features.FileSearch.EverythingFilter", "Prefs.EverythingFilter")
         PrefsForm.Field("Features.FileSearch.EverythingPath", "Prefs.EverythingPath", "L", "folder")
         PrefsForm.Section("Prefs.Section.BuiltinIndex")
         PrefsForm.LinesButton("Features.FileSearch.ScopeFolders", "Prefs.ScopeFolders")
         PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button))
-        PrefsForm.Field("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude", "L")
+        PrefsForm.TextButton("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude")
         PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", "S", "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", "S", "number"])
     }
 

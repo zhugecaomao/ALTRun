@@ -78,9 +78,10 @@ class PreferencesTests {
         lines := TextTools.SplitLines("  doc = doc docx `r`n`r`n pic = png`n")
         eq("split", lines.Length "|" lines[1] "|" lines[2], "2|doc = doc docx|pic = png")
         eq("help text", I18n.Strings.Has("Prefs.TypeFilters.Help"), true)
+        eq("file types", TextTools.Join(PrefsSearchPages.FileTypes(["*.lnk, *.exe", " *.url ", "*.appref-ms,"])), "*.lnk`r`n*.exe`r`n*.url`r`n*.appref-ms")
         eq("app names", PrefsSearchPages.NameSummary(["C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Administrative Tools\Disk Cleanup.lnk"
             , "shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel"]), "Disk Cleanup, NVIDIACorp.NVIDIAControlPanel")
-        for key in ["Prefs.SysHidden", "Prefs.AppFolders", "Prefs.AppHidden", "Prefs.ScopeFolders", "Prefs.ClipIgnoreApps", "Prefs.QSExclude"
+        for key in ["Prefs.SysHidden", "Prefs.AppFolders", "Prefs.AppFileTypes", "Prefs.AppHidden", "Prefs.ScopeFolders", "Prefs.ClipIgnoreApps", "Prefs.QSExclude"
                   , "Prefs.QSAutoExclude", "Prefs.QSOtherDialogs", "Prefs.RenameWindows", "Prefs.AppendWindows", "Prefs.ExpandExclude"]
             eq("help: " key, I18n.Strings.Has(key ".Help"), true)
     }
@@ -1543,8 +1544,51 @@ class PreferencesTests {
             use.GetPos(&ux), filter.GetPos(&fx), folders.GetPos(&sx)
             eq("left edges", fx " " sx, ux " " ux)
             eq("labels left-aligned", (ControlGetStyle(filter) & 0x2) " " (ControlGetStyle(folders) & 0x2), "0 0")   ; SS_RIGHT
+            ; Filter and Exclude (regex): a read-only box with Edit... at its right on the same row, like Folders; Edit... opens the text
+            ; wrapped, Enter is OK there and pasted line breaks become spaces
+            fileSearch := PreferencesWindow.Working["Features"]["FileSearch"], rows := ""
+            for value in [fileSearch["EverythingFilter"], fileSearch["ScopeExclude"]] {
+                box := "", button := ""
+                for ctrl in controls
+                    if (ctrl.Type = "Edit" && ctrl.Value == value)
+                        box := ctrl
+                if IsObject(box) {
+                    box.GetPos(&bx, &by, &bw, &bh)
+                    for ctrl in controls
+                        if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList") && (ctrl.GetPos(&cx, &cy), Abs(cy - by) <= 2 && cx > bx + bw))
+                            button := ctrl
+                }
+                rows .= (IsObject(box) && (ControlGetStyle(box) & 0x800) ? 1 : 0) (IsObject(button) ? 1 : 0) " "   ; ES_READONLY: changed with Edit... only
+            }
+            eq("text boxes with Edit...", rows, "11 11 ")
+            seen := {Style: 0}
+            SetTimer(EditAndOk, -200)
+            SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
+            edited := ItemEditor.EditLines(PreferencesWindow.Gui, "Long Text Test", "", "a|b", true)
+            SetTimer(GiveUp, 0)
+            eq("text editor: wraps, Enter is OK", seen.Style & 0x1080, 0)   ; ES_AUTOHSCROLL | ES_WANTRETURN
+            eq("text editor: one line back", IsObject(edited) ? edited.Text : "cancelled", "x y")
         } finally {
             PreferencesWindow.Close()
+        }
+        Shown() {
+            DetectHiddenWindows(false)
+            hwnd := WinExist("Long Text Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist())
+            return (hwnd && DllCall("IsWindowVisible", "Ptr", hwnd)) ? hwnd : 0
+        }
+        EditAndOk() {
+            if !(hwnd := Shown())
+                return SetTimer(EditAndOk, -100)
+            for ctrl in GuiFromHwnd(hwnd)
+                if (ctrl.Type = "Edit")
+                    seen.Style := ControlGetStyle(ctrl), ctrl.Value := "x`r`ny"
+            for ctrl in GuiFromHwnd(hwnd)
+                if (ctrl.Type = "Button" && ctrl.Text = "OK")
+                    PostMessage(0xF5, 0, 0, ctrl)                           ; BM_CLICK
+        }
+        GiveUp() {
+            if (hwnd := WinExist("Long Text Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist()))
+                GuiFromHwnd(hwnd).Destroy()
         }
     }
 
@@ -1730,6 +1774,22 @@ class PreferencesTests {
             eq("one left edge", lefts, Format("{1} {1} {1} {1} {1}", edge))
             eq("labels left-aligned", ControlGetStyle(find(controls, "Text", "Prefs.AppDepth")) & 0x2, 0)   ; SS_RIGHT
             eq("no Options group label", IsObject(PreferencesTests._Find(controls, "Text", "Options")), false)
+            ; File types and Exclude (regex): read-only boxes with Edit... on the same row, like Folders and Hidden apps
+            apps := PreferencesWindow.Working["Features"]["Applications"], rows := ""
+            for value in [TextTools.JoinList(apps["FileTypes"]), apps["Exclude"]] {
+                box := "", button := ""
+                for ctrl in controls
+                    if (ctrl.Type = "Edit" && ctrl.Value == value)
+                        box := ctrl
+                if IsObject(box) {
+                    box.GetPos(&bx, &by, &bw)
+                    for ctrl in controls
+                        if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList") && (ctrl.GetPos(&cx, &cy), Abs(cy - by) <= 2 && cx > bx + bw))
+                            button := ctrl
+                }
+                rows .= (IsObject(box) && (ControlGetStyle(box) & 0x800) ? 1 : 0) (IsObject(button) ? 1 : 0) " "   ; ES_READONLY
+            }
+            eq("read-only boxes with Edit...", rows, "11 11 ")
         } finally {
             PreferencesWindow.Close()
         }

@@ -449,29 +449,57 @@ class PrefsForm {
     ; The setting at path is an array. options (all optional):
     ;   Summary:    (lines) => the text shown on the page (default: the items joined with commas; the box cuts off what doesn't fit)
     ;   AlignPairs: the button goes under the right column of the paired settings above (Pair), not at the right edge
+    ;   Parse:      (lines) => the items to keep, after the window's OK (e.g. file types: also split at commas, out of habit)
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
         value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         state := {Lines: (value is Array) ? value.Clone() : []}
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
         alignPairs := IsObject(options) && options.HasOwnProp("AlignPairs") && options.AlignPairs
+        parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
         x := PrefsForm.InputX(), paired := alignPairs && PrefsForm._pairX
         buttonW := paired ? PrefsForm._pairSecondW : PrefsForm.WidthS
         buttonX := (paired ? PrefsForm._pairX + PrefsForm._pairSecondW : x + PrefsForm.InputW()) - buttonW
         box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", summarize(state.Lines))
         box.GetPos(, , , &boxH)
         button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" buttonW " h" (boxH + 2), I18n.T("Prefs.EditList"))
-        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize))
+        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse))
         PrefsForm.Bind(path, () => state.Lines)
         PrefsForm.BelowInput(labelKey, label, box, button)
     }
 
-    static EditLines(labelKey, state, box, summarize) {
+    static EditLines(labelKey, state, box, summarize, parse := (lines) => lines) {
         help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
         edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, state.Lines)
-        if (!(edited is Array) || TextTools.Join(edited) == TextTools.Join(state.Lines))
+        if !(edited is Array)
+            return
+        edited := parse(edited)
+        if (TextTools.Join(edited) == TextTools.Join(state.Lines))
             return
         state.Lines := edited, box.Value := summarize(edited)
+        PreferencesWindow.MarkDirty()
+    }
+
+    ; One line of text too long for its box (a regular expression, Everything's filter): a read-only box like LinesButton's, and Edit...
+    ; beside it opens the whole text wrapped in a big box (ItemEditor.EditLines); the setting stays one line of text
+    static TextButton(path, labelKey) {
+        label := PrefsForm.Label(labelKey)
+        x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - PrefsForm.WidthS
+        box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", PreferencesWindow.GetPath(PreferencesWindow.Working, path))
+        box.GetPos(, , , &boxH)
+        button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
+        button.OnEvent("Click", (*) => PrefsForm.EditText(labelKey, box))
+        PrefsForm.Bind(path, () => box.Value)
+        PrefsForm.BelowInput(labelKey, label, box, button)
+        return box
+    }
+
+    static EditText(labelKey, box) {
+        help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
+        edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, box.Value, true)
+        if (!IsObject(edited) || edited.Text == box.Value)
+            return
+        box.Value := edited.Text
         PreferencesWindow.MarkDirty()
     }
 
