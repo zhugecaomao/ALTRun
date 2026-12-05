@@ -40,6 +40,7 @@ A line break or a tab in the text is a character: in a single-line box it is ign
 - Any case works (`{Enter}`, `{TAB}`)
 - `{cursor}` counts only after the last `{enter}` / `{tab}` (the caret can't move back past a key); earlier ones are dropped
 - `{enter}` really presses Enter: in a chat window it sends the message, in a dialog it may press the default button
+- Line breaks alone after the last `{enter}` / `{tab}` are ignored: an extra Enter at the end of the text box is easy to miss, and pasting it would land wherever the key moved the focus (in PowerPoint, on the selected text box). To press Enter twice, write `{enter}{enter}`; anything else after the key (`{enter}` then a new line and text) is pasted as usual
 - Placeholders that put in text (`{clipboard}`...) never press keys, even when that text contains `{enter}`
 
 ## Snippet expansion
