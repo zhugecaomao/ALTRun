@@ -176,11 +176,21 @@ class NavIcons {
         static found := ""
         if (found = "") {
             found := "-"
-            for name in NavIcons.Fonts
-                if Win.FontInstalled(name) {
+            hdc := DllCall("CreateCompatibleDC", "Ptr", 0, "Ptr")
+            for name in NavIcons.Fonts {
+                hFont := DllCall("CreateFontW", "Int", -16, "Int", 0, "Int", 0, "Int", 0, "Int", 400, "UInt", 0, "UInt", 0, "UInt", 0
+                               , "UInt", 1, "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0, "Str", name, "Ptr")
+                old := DllCall("SelectObject", "Ptr", hdc, "Ptr", hFont, "Ptr")
+                face := Buffer(64 * 2, 0)
+                DllCall("GetTextFaceW", "Ptr", hdc, "Int", 64, "Ptr", face)
+                DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
+                DllCall("DeleteObject", "Ptr", hFont)
+                if (StrGet(face, "UTF-16") = name) {                        ; without the font Windows substitutes another
                     found := name
                     break
                 }
+            }
+            DllCall("DeleteDC", "Ptr", hdc)
         }
         return (found = "-") ? "" : found
     }

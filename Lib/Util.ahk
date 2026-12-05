@@ -224,20 +224,6 @@ class Win {
         }
     }
 
-    ; Whether a font is installed: without it Windows substitutes another, so the face it picks differs from the name asked for
-    static FontInstalled(name) {
-        hdc := DllCall("CreateCompatibleDC", "Ptr", 0, "Ptr")
-        hFont := DllCall("CreateFontW", "Int", -16, "Int", 0, "Int", 0, "Int", 0, "Int", 400, "UInt", 0, "UInt", 0, "UInt", 0
-                       , "UInt", 1, "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0, "Str", name, "Ptr")   ; DEFAULT_CHARSET
-        old := DllCall("SelectObject", "Ptr", hdc, "Ptr", hFont, "Ptr")
-        face := Buffer(64 * 2, 0)
-        DllCall("GetTextFaceW", "Ptr", hdc, "Int", 64, "Ptr", face)
-        DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
-        DllCall("DeleteObject", "Ptr", hFont)
-        DllCall("DeleteDC", "Ptr", hdc)
-        return StrGet(face, "UTF-16") = name
-    }
-
     ; Windows 11 rounded corners
     static SetCorner(hwnd, rounded := true) {
         static ATTR := 33, ROUND := 2, SQUARE := 1
