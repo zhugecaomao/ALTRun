@@ -2567,6 +2567,16 @@ class ExtensionTests {
             joined .= "[" part.Text "/" part.Key "]"
         eq("keys: several, a key first, other braces stay", joined, "[/Tab][a/Tab][b{x}/Enter][c/]")
         eq("keys: none", SnippetProvider.KeyParts("plain`ntext").Length, 1)
+        ; Line breaks alone after the last key are dropped (#798); anything else after it, and a text without keys, stays
+        parts := SnippetProvider.KeyParts("Microsoft YaHei{enter}`r`n")
+        eq("keys: trailing CRLF dropped", parts.Length "|" parts[1].Key "|" parts[2].Text, "2|Enter|")
+        eq("keys: trailing line breaks dropped", SnippetProvider.KeyParts("a{tab}`n`n")[2].Text, "")
+        eq("keys: text after the key stays", SnippetProvider.KeyParts("a{enter}`nb")[2].Text, "`nb")
+        eq("keys: space after the key stays", SnippetProvider.KeyParts("a{enter} `n")[2].Text, " `n")
+        eq("keys: line break before a key stays", SnippetProvider.KeyParts("a`n{enter}")[1].Text, "a`n")
+        eq("keys: no key, line break stays", SnippetProvider.KeyParts("plain`n")[1].Text, "plain`n")
+        parts := SnippetProvider.KeyParts("a{enter}{enter}")
+        eq("keys: {enter}{enter} two keys", parts.Length "|" parts[2].Key "|" parts[3].Text, "3|Enter|")
         eq("keys: not expanded by Expand", SnippetProvider.Expand("a{enter}"), "a{enter}")
     }
 

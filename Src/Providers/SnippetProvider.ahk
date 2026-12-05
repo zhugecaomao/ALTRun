@@ -11,7 +11,8 @@
 ;   {date} {time} {datetime} {clipboard} {cursor} (the caret stays here after pasting)
 ;   {date:yyyy-MM-dd} {time:HH:mm:ss} with your own format (FormatTime's syntax); {date+7} {date-1:dddd} days before / after
 ;   {uuid} a random UUID; {clipboard:1} {clipboard:2} the previous and the one before in the clipboard history (as in Alfred)
-;   {enter} {tab} press the key there (e.g. to confirm a combo box after the text), unlike a line break or tab in the text
+;   {enter} {tab} press the key there (e.g. to confirm a combo box after the text), unlike a line break or tab in the text;
+;   line breaks alone after the last one are dropped
 ; Auto expansion (typing ";keyword"): see Src\Extensions\SnippetExpander.ahk.
 ;===============================================================================
 
@@ -243,7 +244,12 @@ class SnippetProvider {
             parts.Push({Text: SubStr(text, pos, found - pos), Key: StrTitle(m[1])})
             pos := found + m.Len
         }
-        parts.Push({Text: SubStr(text, pos), Key: ""})
+        rest := SubStr(text, pos)
+        ; Line breaks alone after the last key are dropped: an extra Enter at the end of the multi-line text box is easy to miss, and
+        ; pasting it lands wherever the key moved the focus (#798: the text box under PowerPoint's font box). {enter}{enter} adds one
+        if (parts.Length > 0 && TextTools.Match(rest, "^[\r\n]+$") > 0)
+            rest := ""
+        parts.Push({Text: rest, Key: ""})
         return parts
     }
 

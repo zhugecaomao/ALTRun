@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.28]
+
+测试版。
+
+Test build.
+
+### 修复
+- 文字片段: 最后一个 `{enter}` / `{tab}` 后面只有换行时不再输入这些换行. 以前在 "自动" 粘贴方式下它们经剪贴板粘贴, 会落到按键之后的焦点上, 例如 PowerPoint 字体框按了 Enter 后, 选中的文本框被换成剪贴板里原来的内容. 要按两次 Enter 写 `{enter}{enter}` (#798)
+
 ## [2026.12.02.27]
 
 测试版。
@@ -2126,7 +2135,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...HEAD
+[2026.12.02.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...2026.12.02.28
 [2026.12.02.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...2026.12.02.27
 [2026.12.02.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...2026.12.02.26
 [2026.12.02.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...2026.12.02.25
