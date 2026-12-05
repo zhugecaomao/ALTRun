@@ -57,6 +57,26 @@ A script that runs in the background and shows the last line it prints as a noti
 FileAppend(FormatTime(, "dddd, d MMMM yyyy") ", week " SubStr(FormatTime(, "YWeek"), 5), "*")
 ```
 
+## Script settings and API keys
+
+Some scripts read a setting from an environment variable: an API key, a folder, a file. The easiest place for them is **Preferences → Variables** (see [ALTRun's own environment variables](Custom-Commands#altruns-own-environment-variables)): **Add...**, type the name and the value, **OK**. ALTRun restarts, and every script it starts from then on gets the variable. No Windows settings, no administrator rights.
+
+The library's scripts read these:
+
+| Script | Variable | What it is |
+|---|---|---|
+| Translate | `DEEPL_AUTH_KEY` | Your DeepL API key (it can also be set from the `fy` list, see [the example below](#example-live-translation)) |
+| Translate | `MYMEMORY_EMAIL` | Your e-mail address: MyMemory allows more characters a day |
+| OCR | `VOLC_AK`, `VOLC_SK` | Volcengine access keys for online OCR (use an IAM sub-user allowed only for OCR) |
+| OCR | `ALTRUN_OCR_ENGINE` | `windows`: always the offline Windows OCR |
+| OCR | `ALTRUN_OCR_LANG` | The offline OCR's language, for example `zh-Hans-CN`, `en-US`, `ja` |
+| Quick Note | `QUICKNOTE_FILE` | The notes file's full path, for example `%OneDrive%\Notes.md` |
+| Save Screenshot | `ALTRUN_SHOT_DIR`, `ALTRUN_SHOT_PREFIX` | The folder Save As opens in (with a file name made from the date and time), and the start of that name |
+
+- **Kept as plain text**: the values, API keys included, are saved as they are in `ALTRun.json` in the data folder, so they go wherever that file goes: to OneDrive when the data folder is there, on the USB drive with a portable ALTRun, into backups. Don't send `ALTRun.json` to anyone; to report a problem use **Report a Problem** (Preferences → Advanced), which never includes it. Where you can, use a key that can do only what the script needs (DeepL's free plan, an OCR-only sub-user), so a key that gets out can do little.
+- **Or a Windows user environment variable** (Windows search: "Edit environment variables for your account"): every program gets it, not only ALTRun. Translate and OCR also read it from the registry, so they use it at once; other scripts after ALTRun restarts. When both have the same name, the Windows one is used, and ALTRun's shows "In Windows, not used" in the Status column.
+- **Your own scripts** read them like any environment variable: `EnvGet("NAME")` in AutoHotkey, `$env:NAME` in PowerShell, `%NAME%` in a batch file, `os.environ["NAME"]` in Python. Don't write a key in the script itself, so the script can be shared.
+
 ## Scripts for selected content
 With `@altrun.selection`, select something of that type in any program and press `Ctrl+Alt+\`; the script is in the list.
 
@@ -175,10 +195,10 @@ One row says what went wrong (the first line the script wrote to its error outpu
 An `.ahk` or `.py` script starts in a fraction of a second; Windows PowerShell takes noticeably longer to start, so a `.ps1` script feels slower: use `@altrun.filter altrun` when you can. A hotkey for a live results script opens the search window with its keyword and the selected line of text. Live results scripts aren't offered for selected content.
 
 ### Example: live translation
-Type `fy` and some text: the translation appears as you type (Chinese → English, other languages → Chinese; Japanese is told from Chinese by its kana); `Enter` copies it, `Ctrl+Enter` pastes it into the window you came from. Without any setup it uses the free [MyMemory](https://mymemory.translated.net/doc/spec.php) service, which allows a number of characters per day for each network address (a shared office or school network reaches it sooner; your e-mail address in the user environment variable `MYMEMORY_EMAIL` raises the limit). For better translations, set your own [DeepL](https://www.deepl.com/pro-api) API key (the free plan, 500,000 characters a month, is enough); when DeepL's characters for the month are used up, MyMemory translates instead. **The text you type after `fy` is sent to MyMemory or DeepL** while you type; ALTRun itself sends nothing. Each pause in typing sends the whole text again, so a sentence typed letter by letter can count several times its length against the limit; the hotkey below sends it once.
+Type `fy` and some text: the translation appears as you type (Chinese → English, other languages → Chinese; Japanese is told from Chinese by its kana); `Enter` copies it, `Ctrl+Enter` pastes it into the window you came from. Without any setup it uses the free [MyMemory](https://mymemory.translated.net/doc/spec.php) service, which allows a number of characters per day for each network address (a shared office or school network reaches it sooner; your e-mail address in `MYMEMORY_EMAIL` raises the limit, see [Script settings and API keys](#script-settings-and-api-keys)). For better translations, set your own [DeepL](https://www.deepl.com/pro-api) API key (the free plan, 500,000 characters a month, is enough); when DeepL's characters for the month are used up, MyMemory translates instead. **The text you type after `fy` is sent to MyMemory or DeepL** while you type; ALTRun itself sends nothing. Each pause in typing sends the whole text again, so a sentence typed letter by letter can count several times its length against the limit; the hotkey below sends it once.
 
 1. Download [Translate.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Translate.ahk) ([raw file](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Translate.ahk): right-click → Save link as) into the `Scripts\` folder (Preferences → Scripts → Open Scripts Folder). It translates with MyMemory right away.
-2. Optionally, DeepL: type `fy`, choose **Set a DeepL API key (optional)** and press `Enter`, then paste your key (on deepl.com: Account → API Keys). It is checked with DeepL first and kept in your user environment variable `DEEPL_AUTH_KEY`; ALTRun doesn't keep it. To go back to MyMemory, delete that variable (Windows search: "Edit environment variables for your account").
+2. Optionally, DeepL: type `fy`, choose **Set a DeepL API key (optional)** and press `Enter`, then paste your key (on deepl.com: Account → API Keys). It is checked with DeepL first and kept in your user environment variable `DEEPL_AUTH_KEY`; ALTRun doesn't keep it. Or add `DEEPL_AUTH_KEY` in Preferences → Variables instead (see [Script settings and API keys](#script-settings-and-api-keys)). To go back to MyMemory, delete the variable where you set it (Windows search: "Edit environment variables for your account", or Preferences → Variables).
 3. Optionally give it a hotkey: Preferences → Hotkeys with the action "Search in ALTRun" and the search text `fy {selection}`: select some text in any program and press it to see the translation. The selection is put on one line, and only its first 100 characters are used.
 
 Before you type, the row says which service it uses. When MyMemory's limit for the day is used up, or DeepL doesn't accept the key, a row says so, with the row to set a key below it; no connection shows as an error row. MyMemory answers with the best match of its translation memory: the script uses its machine translation when it lists one, but a short phrase can still get a human entry that doesn't fit; use DeepL when you need reliable translations. To translate into another language, change `target` in the script's `DeepL` and `MyMemory` parts (DeepL's codes, for example `JA`, `DE`, `EN-GB`; MyMemory's, for example `ja`, `de`, `en-GB`).

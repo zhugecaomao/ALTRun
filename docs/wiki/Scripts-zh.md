@@ -57,6 +57,26 @@ Get-FileHash -Algorithm SHA256 $args[0] | Format-List
 FileAppend(FormatTime(, "dddd, d MMMM yyyy") ", week " SubStr(FormatTime(, "YWeek"), 5), "*")
 ```
 
+## 脚本的设置和 API key
+
+有些脚本从环境变量读设置: API key, 文件夹, 文件. 最简单的是放在 **偏好设置 → 环境变量** (见 [ALTRun 自己的环境变量](Custom-Commands-zh#altrun-自己的环境变量)): **添加...**, 填名称和值, **确定**. ALTRun 重启, 之后它启动的每个脚本都能读到. 不用改 Windows 的设置, 也不需要管理员权限.
+
+脚本库的脚本读这些:
+
+| 脚本 | 变量 | 是什么 |
+|---|---|---|
+| Translate | `DEEPL_AUTH_KEY` | 你的 DeepL API key (也可以在 `fy` 的列表里设置, 见 [下面的例子](#例子-实时翻译)) |
+| Translate | `MYMEMORY_EMAIL` | 你的邮箱地址: MyMemory 每天允许的字数更多 |
+| OCR | `VOLC_AK`, `VOLC_SK` | 在线 OCR 用的火山引擎访问密钥 (用只授权 OCR 的 IAM 子用户) |
+| OCR | `ALTRUN_OCR_ENGINE` | `windows`: 总是用离线的 Windows OCR |
+| OCR | `ALTRUN_OCR_LANG` | 离线 OCR 的语言, 例如 `zh-Hans-CN`, `en-US`, `ja` |
+| Quick Note | `QUICKNOTE_FILE` | 笔记文件的完整路径, 例如 `%OneDrive%\Notes.md` |
+| Save Screenshot | `ALTRUN_SHOT_DIR`, `ALTRUN_SHOT_PREFIX` | "另存为" 打开的文件夹 (文件名按日期时间自动生成), 和文件名的开头 |
+
+- **以明文保存**: 这些值, 包括 API key, 原样存在数据文件夹的 `ALTRun.json` 里, 这个文件到哪里它们就到哪里: 数据文件夹在 OneDrive 时会同步上去, 便携版会在 U 盘里, 也会进备份. 不要把 `ALTRun.json` 发给别人; 报告问题用 **报告问题** (偏好设置 → 高级), 它不会带上这个文件. 能选的话, 用只能做脚本所需那件事的 key (DeepL 免费版, 只授权 OCR 的子用户), 万一泄露影响也小.
+- **也可以用 Windows 的用户环境变量** (Windows 搜索 "编辑账户的环境变量"): 所有程序都能读到, 不只是 ALTRun. Translate 和 OCR 还会从注册表读, 所以马上就能用; 其他脚本要等 ALTRun 重启. 两边有同名的时候用 Windows 的, ALTRun 的那一项状态列显示 "Windows 已有, 不生效".
+- **自己写的脚本** 像读普通环境变量一样读它们: AutoHotkey 里 `EnvGet("NAME")`, PowerShell 里 `$env:NAME`, 批处理里 `%NAME%`, Python 里 `os.environ["NAME"]`. 不要把 key 写在脚本里, 这样脚本可以分享给别人.
+
 ## 选中内容用的脚本
 写了 `@altrun.selection` 的脚本, 在任何程序里选中这种类型的内容按 `Ctrl+Alt+\`, 列表里就有它。
 
@@ -175,10 +195,10 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 `.ahk` 和 `.py` 脚本启动很快; Windows PowerShell 启动明显慢, 所以 `.ps1` 脚本会感觉慢一些: 能用 `@altrun.filter altrun` 就用。给实时结果脚本设的热键会打开搜索窗口, 填好关键字和选中的那一行文字。实时结果脚本不出现在选中内容的操作面板里。
 
 ### 例子: 实时翻译
-输入 `fy` 和文字, 边打字边显示译文 (中文 → 英文, 其他语言 → 中文; 有假名的按日文处理, 不会当成中文); `Enter` 复制, `Ctrl+Enter` 粘贴到原来的窗口。不用任何设置就能用免费的 [MyMemory](https://mymemory.translated.net/doc/spec.php), 它按网络地址限制每天的字数 (公司、学校等多人共用的网络更快用完; 在用户环境变量 `MYMEMORY_EMAIL` 里写上邮箱能提高额度)。想翻译得更好, 设置你自己的 [DeepL](https://www.deepl.com/pro-api) API key (免费版每月 50 万字符, 够用); DeepL 本月额度用完时, 自动改用 MyMemory。**`fy` 后面输入的文字会在打字时发给 MyMemory 或 DeepL**; ALTRun 自己不发送任何东西。打字时每停顿一下就会把整段文字再发一次, 所以逐个字母打一句话, 计入额度的字数可能是它长度的好几倍; 用下面的热键只发一次。
+输入 `fy` 和文字, 边打字边显示译文 (中文 → 英文, 其他语言 → 中文; 有假名的按日文处理, 不会当成中文); `Enter` 复制, `Ctrl+Enter` 粘贴到原来的窗口。不用任何设置就能用免费的 [MyMemory](https://mymemory.translated.net/doc/spec.php), 它按网络地址限制每天的字数 (公司, 学校等多人共用的网络更快用完; 在 `MYMEMORY_EMAIL` 里写上邮箱能提高额度, 见 [脚本的设置和 API key](#脚本的设置和-api-key)). 想翻译得更好, 设置你自己的 [DeepL](https://www.deepl.com/pro-api) API key (免费版每月 50 万字符, 够用); DeepL 本月额度用完时, 自动改用 MyMemory。**`fy` 后面输入的文字会在打字时发给 MyMemory 或 DeepL**; ALTRun 自己不发送任何东西。打字时每停顿一下就会把整段文字再发一次, 所以逐个字母打一句话, 计入额度的字数可能是它长度的好几倍; 用下面的热键只发一次。
 
 1. 下载 [Translate.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Translate.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Translate.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹)。放好就能用 MyMemory 翻译。
-2. 可选, 用 DeepL: 输入 `fy`, 选中 **设置 DeepL API key (可选)** 按 `Enter`, 粘贴你的 key (在 deepl.com: Account → API Keys)。它会先发给 DeepL 检查, 然后保存在用户环境变量 `DEEPL_AUTH_KEY` 里; ALTRun 不保存它。想改回 MyMemory, 删掉这个变量 (Windows 搜索 "编辑账户的环境变量")。
+2. 可选, 用 DeepL: 输入 `fy`, 选中 **设置 DeepL API key (可选)** 按 `Enter`, 粘贴你的 key (在 deepl.com: Account → API Keys). 它会先发给 DeepL 检查, 然后保存在用户环境变量 `DEEPL_AUTH_KEY` 里; ALTRun 不保存它. 也可以改在 偏好设置 → 环境变量 里添加 `DEEPL_AUTH_KEY` (见 [脚本的设置和 API key](#脚本的设置和-api-key)). 想改回 MyMemory, 在设置它的地方删掉这个变量 (Windows 搜索 "编辑账户的环境变量", 或 偏好设置 → 环境变量).
 3. 可以给它设热键: 偏好设置 → 热键 里加一个, 动作选 "在 ALTRun 中搜索", 搜索内容填 `fy {selection}`: 在任何程序里选中文字, 按热键就能看到译文。选中的文字会合成一行, 最多取前 100 个字。
 
 还没输入时, 那一行会说明用的是哪个服务。MyMemory 当天额度用完、或者 DeepL 不接受 key 时, 显示一行说明, 下面是设置 key 的那一行; 连不上时显示一行错误。MyMemory 返回的是它翻译记忆库里最匹配的一条: 脚本优先用其中的机器翻译, 但短语有时仍会得到不合适的人工记录; 需要可靠的翻译时用 DeepL。要译成别的语言, 改脚本里 `DeepL` 和 `MyMemory` 两部分的 `target` (DeepL 的代码, 例如 `JA`、`DE`、`EN-GB`; MyMemory 的, 例如 `ja`、`de`、`en-GB`)。

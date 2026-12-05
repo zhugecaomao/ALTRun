@@ -3,17 +3,18 @@
 ; @altrun.mode           filter
 ; @altrun.description    Live translation: Chinese to English, other languages to Chinese; free with MyMemory, better with your own DeepL API key (set it from the list)
 ; @altrun.description_zh 边打字边翻译: 中文译成英文, 其他语言译成中文; 用 MyMemory 免费翻译, 设置自己的 DeepL API key 后翻译得更好 (在列表里就能设置)
-; @altrun.requires       Nothing for MyMemory (a daily limit per network, higher with MYMEMORY_EMAIL); optional: a DeepL API key (the free plan is enough)
-; @altrun.requires_zh    用 MyMemory 不需要什么 (每个网络每天有额度, 设置 MYMEMORY_EMAIL 后更多); 可选: DeepL API key (免费版就够)
+; @altrun.requires       Nothing for MyMemory (a daily limit per network, higher with MYMEMORY_EMAIL); optional: a DeepL API key (the free plan is enough), set from the list or as DEEPL_AUTH_KEY in Preferences → Variables
+; @altrun.requires_zh    用 MyMemory 不需要什么 (每个网络每天有额度, 设置 MYMEMORY_EMAIL 后更多); 可选: DeepL API key (免费版就够), 在列表里设置, 或在 偏好设置 → 环境变量 里设为 DEEPL_AUTH_KEY
 ; @altrun.network        api.mymemory.translated.net, api-free.deepl.com, api.deepl.com
 ;
 ; Live translation: "fy text" shows the translation (Chinese -> English, anything else -> Chinese). Enter copies it, Ctrl+Enter
 ; pastes it into the window you came from. The text typed after "fy" is sent to the translation service:
 ;   - DeepL, when you have set your own DeepL API key: type "fy" and press Enter on "Set a DeepL API key", paste the key, and it is
 ;     checked with DeepL and kept in your user environment variable DEEPL_AUTH_KEY (ALTRun doesn't keep it; delete that variable to
-;     stop using DeepL). When DeepL's monthly characters are used up, MyMemory translates instead.
+;     stop using DeepL). Or add DEEPL_AUTH_KEY in ALTRun's Preferences → Variables (kept as plain text in ALTRun.json; a user
+;     environment variable of the same name comes first). When DeepL's monthly characters are used up, MyMemory translates instead.
 ;   - MyMemory (translated.net), without a key: free, with a daily limit per network address (shared networks reach it sooner).
-;     Your e-mail address in the user environment variable MYMEMORY_EMAIL raises the limit (MyMemory's rule).
+;     Your e-mail address in MYMEMORY_EMAIL (Preferences → Variables, or a user environment variable) raises the limit (MyMemory's rule).
 #Requires AutoHotkey v2.0
 #SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
@@ -42,7 +43,10 @@ DeepL(text, key) {
         Fail("Can't reach DeepL: " Trim(e.Message, " `r`n"))
     switch request.Status {
         case 200:
-        case 403: Rows(Chinese ? Hint("DeepL 不接受 DEEPL_AUTH_KEY 里的 key", "重新设置, 或者删掉这个用户环境变量改用 MyMemory")
+        case 403: if InAltrun("DEEPL_AUTH_KEY")                         ; no row to set it: ALTRun's value would still come first
+                      Rows(Chinese ? Hint("DeepL 不接受 DEEPL_AUTH_KEY 里的 key", "在 ALTRun 偏好设置 → 环境变量 里改正, 或者删掉它改用 MyMemory")
+                          : Hint("DeepL didn't accept the key in DEEPL_AUTH_KEY", "Correct it in ALTRun's Preferences → Variables, or delete it there to use MyMemory"))
+                  Rows(Chinese ? Hint("DeepL 不接受 DEEPL_AUTH_KEY 里的 key", "重新设置, 或者删掉这个用户环境变量改用 MyMemory")
                       : Hint("DeepL didn't accept the key in DEEPL_AUTH_KEY", "Set it again, or delete that user environment variable to use MyMemory"), KeyRow())
         case 456: MyMemory(text, Chinese ? "DeepL 本月额度已用完 · " : "DeepL's characters for this month are used up · ")
         default:  Fail("DeepL answered " request.Status)
@@ -147,6 +151,9 @@ UserEnv(name) {
         try value := RegRead("HKEY_CURRENT_USER\Environment", name)
     return value
 }
+
+; Whether name is one of ALTRun's own environment variables (Preferences → Variables; ALTRUN_VARS lists the names ALTRun set)
+InAltrun(name) => InStr(";" EnvGet("ALTRUN_VARS") ";", ";" name ";") > 0
 
 ; The result rows (Hint / KeyRow / ""), as JSON, then end
 Rows(rows*) {

@@ -29,7 +29,7 @@ class PrefsListPages {
     static BuildVariables() {
         PrefsForm.BeginPage("Prefs.Page.Variables")
         working := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "EnvironmentVariables")
-        PrefsForm.List("EnvironmentVariables", 540
+        PrefsForm.List("EnvironmentVariables", 510
             , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Value", "Value", 250], ["Prefs.Col.Status", "Status", 140]]
             , (owner, title, item, original) => PrefsListPages.EditVariable(owner, title, item, original, working())
             , () => Map("Name", "", "Value", ""), "", "", true, "", ""

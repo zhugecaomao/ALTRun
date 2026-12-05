@@ -8,7 +8,7 @@
 ;
 ; Type "note call the client back tomorrow" in ALTRun and press Enter: "- 2026-11-17 16:30 call the client back tomorrow" is
 ; added at the end of the notes file, which is created when it doesn't exist yet. Open it like any other file (search "Notes.md").
-; Another file: set NotesFile below, or the user environment variable QUICKNOTE_FILE to its full path.
+; Another file: set NotesFile below, or QUICKNOTE_FILE to its full path in ALTRun's Preferences → Variables (or as a user environment variable).
 #Requires AutoHotkey v2.0
 #SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon

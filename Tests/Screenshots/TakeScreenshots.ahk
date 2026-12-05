@@ -112,7 +112,7 @@ class Shots {
             ["prefs-hotkeys-commands", "Light", "-Preferences Hotkeys", () => Shots.Preferences(), () => Shots.CommandHotkey(true, false, true)],   ; the list with a custom command's hotkey and one whose command was deleted (red), a script's and a missing script's (red)
             ["hotkey-editor-script", "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, false, true)],   ; Wiki: scripts (a hotkey that runs a script)
             ["command-picker-scripts", "Light", "-Preferences Hotkeys", () => Shots.CommandPicker(".ps1"), () => Shots.CommandHotkey()],   ; Choose Command filtered to the scripts
-            ["prefs-variables",  "Light", "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, one Windows has
+            ["prefs-variables",  "Light", "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, a script's setting, one Windows has
             ["prefs-quickswitch", "Light", "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
             ["prefs-dialogpanel", "Light", "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
@@ -1053,7 +1053,7 @@ class Shots {
         settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
         settings["EnvironmentVariables"] := [Map("Name", "PROJECTS", "Value", "D:\Demo\Projects"), Map("Name", "REPORTS", "Value", "%PROJECTS%\Reports")
             , Map("Name", "TOOLS", "Value", "A_ScriptDir\..\Tools"), Map("Name", "exe_vscode", "Value", "C:\Program Files\Microsoft VS Code\Code.exe")
-            , Map("Name", "PATH", "Value", "D:\Tools")]
+            , Map("Name", "QUICKNOTE_FILE", "Value", "%PROJECTS%\Notes.md"), Map("Name", "PATH", "Value", "D:\Tools")]
         FileDelete(settingsFile)
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
