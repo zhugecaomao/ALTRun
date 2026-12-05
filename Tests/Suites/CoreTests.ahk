@@ -3168,6 +3168,57 @@ Func | PTTools | PT Tools (AHK)=99
             try DirDelete(root, true)
         }
     }
+
+    ; ALTRun's own environment variables (#829): set in this process in list order, the ones a previous ALTRun set removed first,
+    ; never over a variable from outside; programs started get them; custom command arguments expand them, typed text not
+    static OwnEnvironmentVariables() {
+        eq := (n, a, e) => TestRunner.Equal("EnvironmentVariables." n, a, e)
+        marker := EnvironmentVariables.Marker, savedMarker := EnvGet(marker)
+        out := A_Temp "\ALTRunEnvVarTest.txt"
+        try {
+            EnvSet(marker)
+            items := [Map("Name", "ALTRUN_T_A", "Value", " C:\Base "), Map("Name", "ALTRUN_T_B", "Value", "%altrun_t_a%\Sub")
+                , Map("Name", "altrun_t_a", "Value", "D:\Other"), Map("Name", "1BAD", "Value", "x"), Map("Name", "PATH", "Value", "x")
+                , Map("Name", "ALTRUN_T_E", "Value", ""), Map("Name", "ALTRUN_T_F", "Value", "A_ScriptDir\Tools")
+                , Map("Name", "ALTRUN_T_G", "Value", "%ALTRUN_T_NONE%\x"), "not a map"]
+            pathBefore := EnvGet("PATH")
+            entries := EnvironmentVariables.Apply(items)
+            reasons := ""
+            for entry in entries
+                reasons .= entry.Reason "|"
+            eq("reasons", reasons, "||Duplicate|Name|Exists|Empty|||Name|")
+            eq("set", EnvGet("ALTRUN_T_A") "|" EnvGet("ALTRUN_T_B") "|" EnvGet("ALTRUN_T_F") "|" EnvGet("ALTRUN_T_G"), "C:\Base|C:\Base\Sub|" A_ScriptDir "\Tools|%ALTRUN_T_NONE%\x")
+            eq("not set", EnvGet("ALTRUN_T_E") "|" (EnvGet("PATH") = pathBefore), "|1")
+            eq("marker", EnvGet(marker), "ALTRUN_T_A;ALTRUN_T_B;ALTRUN_T_F;ALTRUN_T_G")
+            eq("own / outside", EnvironmentVariables.IsOutside("altrun_t_a") "|" EnvironmentVariables.IsOutside("PATH") "|" EnvironmentVariables.IsOutside("ALTRUN_T_NONE"), "0|1|0")
+            ; a program started gets them (cmd expands its own environment)
+            try FileDelete(out)
+            RunWait(A_ComSpec ' /c echo %ALTRUN_T_B%> "' out '"', , "Hide")
+            eq("inherited", Trim(FileRead(out), " `r`n"), "C:\Base\Sub")
+            ; the edit dialog's check and the Status column
+            eq("problem: name", EnvironmentVariables.Problem(Map("Name", "A B"), items), I18n.T("EnvVar.BadName"))
+            eq("problem: duplicate", EnvironmentVariables.Problem(Map("Name", "altrun_t_b"), items), I18n.T("EnvVar.Duplicate", "altrun_t_b"))
+            eq("problem: editing itself", EnvironmentVariables.Problem(Map("Name", "ALTRUN_T_B"), items, items[2]), "")
+            eq("problem: outside", EnvironmentVariables.Problem(Map("Name", "Path"), [items[1]]), I18n.T("EnvVar.Exists", "Path"))
+            eq("status", EnvironmentVariables.StatusText(items[1], items) "|" EnvironmentVariables.StatusText(items[2], items) "|" EnvironmentVariables.StatusText(items[3], items)
+                , "|C:\Base\Sub|" I18n.T("EnvVar.Status.Duplicate"))
+            ; arguments of a custom command: %variables% expanded, the typed text not; URLs left alone
+            command := Map("Title", "T", "Type", "Command", "Target", "notepad.exe", "Arguments", "%ALTRUN_T_A%\x.txt {query}", "Keyword", "t")
+            eq("arguments", CustomCommandProvider._ToItem(command, 50, "%ALTRUN_T_A%", "t").Arguments, "C:\Base\x.txt %ALTRUN_T_A%")
+            command["Type"] := "Url", command["Target"] := "https://example.com/{query}"
+            eq("url arguments", CustomCommandProvider._ToItem(command, 50, "x", "t").Arguments, "%ALTRUN_T_A%\x.txt x")
+            ; restarted: the new process inherits them; the ones no longer in the list go
+            EnvironmentVariables.Apply([Map("Name", "ALTRUN_T_B", "Value", "E:\New")])
+            eq("after restart", EnvGet("ALTRUN_T_A") "|" EnvGet("ALTRUN_T_B") "|" EnvGet("ALTRUN_T_F") "|" EnvGet(marker), "|E:\New||ALTRUN_T_B")
+            EnvironmentVariables.Apply([])
+            eq("none", EnvGet("ALTRUN_T_B") "|" EnvGet(marker), "|")
+        } finally {
+            EnvironmentVariables.Clear()
+            if (savedMarker != "")
+                EnvSet(marker, savedMarker)
+            try FileDelete(out)
+        }
+    }
 }
 
 ThrowForTest() {                                                            ; for CoreTests.UncaughtErrors: an error nothing catches

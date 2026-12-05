@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.12.02.25]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 环境变量: ALTRun 自己的环境变量, 例如 `PROJECTS` = `D:\Demo\Projects`, 在自定义命令、应用和文件搜索的文件夹、Quick Switch 收藏、同步任务里写成 `%PROJECTS%\...`; ALTRun 启动的程序和脚本也能读到, 不改动 Windows 的环境变量 (#829)
+
+### 修复
+- 自定义命令 "参数" 里的 `%环境变量%` 没有展开, 只有 "目标" 里的才展开 (#829)
+
 ## [2026.12.02.24]
 
 测试版。
@@ -2095,7 +2107,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...HEAD
+[2026.12.02.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...2026.12.02.25
 [2026.12.02.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...2026.12.02.24
 [2026.12.02.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.22...2026.12.02.23
 [2026.12.02.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...2026.12.02.22

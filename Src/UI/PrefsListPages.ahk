@@ -24,6 +24,26 @@ class PrefsListPages {
         PrefsForm.Note("Prefs.CommandsNote")
     }
 
+    ; ALTRun's own environment variables (#829): set at start-up (EnvironmentVariables.Apply); the Status column says why one isn't
+    ; set, or what it expands to
+    static BuildVariables() {
+        PrefsForm.BeginPage("Prefs.Page.Variables")
+        working := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "EnvironmentVariables")
+        PrefsForm.List("EnvironmentVariables", 540
+            , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Value", "Value", 250], ["Prefs.Col.Status", "Status", 140]]
+            , (owner, title, item, original) => PrefsListPages.EditVariable(owner, title, item, original, working())
+            , () => Map("Name", "", "Value", ""), "", "", true, "", ""
+            , {Hint: (item) => EnvironmentVariables.StatusText(item, working())})
+        PrefsForm.Note("Prefs.VariablesNote")
+    }
+
+    ; The edit dialog of a variable: the name is checked against the others in the list (original = the one edited, "" when new)
+    static EditVariable(owner, title, item, original, items) {
+        name := ItemEditor.Field("Name", "Prefs.Col.Name", "text", true, "", I18n.T("EnvVar.Hint.Name"))
+        name.Check := (value, edited) => EnvironmentVariables.Problem(edited, items, original)
+        return ItemEditor.Edit(owner, title, [name, ItemEditor.Field("Value", "Prefs.Col.Value", "text", true, "", I18n.T("EnvVar.Hint.Value"))], item)
+    }
+
     ; Duplicate on the Commands page (#695): a copy of the command named "<title> (2)" (the first number no other command has; "A (2)"
     ; gives "A (3)", not "A (2) (2)"), without its Id (it gets one of its own: the hotkeys and content types that use the original keep
     ; using it) and without its keyword (two commands with one keyword would both match it)

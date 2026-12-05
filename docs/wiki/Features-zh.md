@@ -83,7 +83,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ## 自己的命令和文字
 
 ### 自定义命令
-文件、文件夹、带参数的程序和网址, 可以设关键字; `{query}` 接收关键字后面输入的内容。在资源管理器里右键 → 发送到 → ALTRun 添加。[详情](Custom-Commands-zh)
+文件、文件夹、带参数的程序和网址, 可以设关键字; `{query}` 接收关键字后面输入的内容. 在资源管理器里右键 → 发送到 → ALTRun 添加. 很多命令共用的路径可以起个名字, 作为 ALTRun 自己的 [环境变量](Custom-Commands-zh#altrun-自己的环境变量) (`%PROJECTS%`). [详情](Custom-Commands-zh)
 
 ![自定义命令](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands.png)
 

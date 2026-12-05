@@ -4,7 +4,8 @@
 ; ALTRun.json -> CustomCommands, each entry:
 ;   { "Title": "display name", "Type": "File|Folder|Command|Url",
 ;     "Target": "path / program / URL", "Arguments": "command-line arguments", "Keyword": "optional keyword" }
-; Target can start with a built-in variable such as A_Desktop / A_ScriptDir, or use environment variables such as %AppData%.
+; Target can start with a built-in variable such as A_Desktop / A_ScriptDir; Target and Arguments can use environment variables such as
+; %AppData%, including ALTRun's own (Preferences → Variables, see EnvironmentVariables).
 ; An exactly matching Keyword comes first; several can be given, separated by commas ("np, ㅜㅔ"), and any of them works.
 ; Target / Arguments can contain {query}: typing "keyword text" replaces it with the text (encoded in URLs), e.g.
 ;   { "Title": "Jira", "Type": "Url", "Target": "https://jira.example.com/browse/{query}", "Keyword": "jira" }
@@ -189,8 +190,10 @@ class CustomCommandProvider {
     ; keyword: the keyword that was typed (completion keeps it when there are several), the first if none
     static _ToItem(command, score, term := "", keyword := "", useDefault := false) {
         target := command["Target"]
-        arguments := command.Has("Arguments") ? command["Arguments"] : ""
         commandType := command.Has("Type") ? command["Type"] : "File"
+        arguments := command.Has("Arguments") ? command["Arguments"] : ""
+        if (commandType != "Url")                                           ; %variables% as in the target (#829), before {query}: typed text isn't expanded
+            arguments := Path.ExpandEnv(arguments)
         if (keyword = "") {
             keywords := SearchQuery.Keywords(command.Has("Keyword") ? command["Keyword"] : "")
             keyword := keywords.Length ? keywords[1] : ""

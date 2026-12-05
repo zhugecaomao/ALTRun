@@ -27,6 +27,7 @@
 | 计算器 | [计算器](Calculator-zh) |
 | 脚本扩展 | [脚本扩展](Scripts-zh) |
 | 键盘 / 自定义热键 | [自定义热键](Hotkeys-zh) (CapsLock、切换到英文; 空格和 Tab 键另见 [快捷键](Usage-zh#快捷键)) |
+| 环境变量 | [ALTRun 自己的环境变量](Custom-Commands-zh#altrun-自己的环境变量) |
 | 对话框跳转 | [对话框快速跳转](Quick-Switch-zh) |
 | 对话框面板 | [对话框文件夹面板](Quick-Switch-Panel-zh) |
 | 一键加日期 | [一键加日期](Date-Stamp-zh) |
@@ -63,6 +64,7 @@
   "ContentTypes":   [ ... ],      // 内容类型, 见 "内容类型" 页
   "Snippets":       [ ... ],      // 文字片段
   "SyncTasks":      [ ... ],      // 文件夹同步任务, 见 文件夹同步
+  "EnvironmentVariables": [ ... ], // ALTRun 自己的环境变量: [{"Name", "Value"}], 见 自定义命令
   "DataLocation":   "%OneDrive%\\ALTRun"   // 可选: 改用这个数据文件夹
 }
 ```

@@ -1411,6 +1411,7 @@ class ProviderTests {
         eq("file exclude", stale((data) => data["Features"]["FileSearch"]["ScopeExclude"] := "i)temp"), "0/1")
         eq("file max entries", stale((data) => data["Features"]["FileSearch"]["MaxEntries"] := 1000), "0/1")
         eq("refresh interval is not the scan range", stale((data) => data["Features"]["FileSearch"]["RefreshMinutes"] := 30), "0/0")
+        eq("environment variables: folders can use them", stale((data) => data["EnvironmentVariables"].Push(Map("Name", "P", "Value", "D:\P"))), "1/1")
         savedApp := ApplicationProvider.IndexFile, savedFile := FileIndex.File
         ApplicationProvider.IndexFile := A_Temp "\ALTRunStaleApp.json", FileIndex.File := A_Temp "\ALTRunStaleFile.json"
         try {

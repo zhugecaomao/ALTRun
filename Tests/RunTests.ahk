@@ -41,6 +41,7 @@
 #Include %A_ScriptDir%\..\Src\Core\I18n.ahk
 #Include %A_ScriptDir%\..\Src\Core\AppSettings.ahk
 #Include %A_ScriptDir%\..\Src\Core\SchemaMigration.ahk
+#Include %A_ScriptDir%\..\Src\Core\EnvironmentVariables.ahk
 #Include %A_ScriptDir%\..\Src\Core\SearchQuery.ahk
 #Include %A_ScriptDir%\..\Src\Core\ResultItem.ahk
 #Include %A_ScriptDir%\..\Src\Core\FuzzyMatcher.ahk

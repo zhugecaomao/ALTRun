@@ -168,6 +168,26 @@ In an AutoHotkey script, `WinGetTitle("ahk_id " A_Args[1])` reads that window. P
 | `A_Startup` `A_StartupCommon` | Startup folder |
 | `A_ProgramFiles` `A_WinDir` `A_Temp` | Program Files / Windows / temporary folder |
 | `A_ScriptDir` | The folder ALTRun is in |
-| `%Temp%` `%AppData%` `%UserProfile%` `%OneDrive%` | Environment variables |
+| `%Temp%` `%AppData%` `%UserProfile%` `%OneDrive%` | Environment variables: Windows' own, and [ALTRun's own](#altruns-own-environment-variables) such as `%PROJECTS%` |
 
-`A_` variables must come first, for example `A_Desktop\Projects`. A bare program name (for example `notepad`) is looked up in PATH.
+`A_` variables must come first in the Target, for example `A_Desktop\Projects`. `%environment variables%` work anywhere in the Target and in the Arguments; a name that isn't a variable stays as it is written. Text typed after the keyword (`{query}`) is never expanded. A bare program name (for example `notepad`) is looked up in PATH.
+
+## ALTRun's own environment variables
+When many commands share the start of a path (for example `D:\Demo\Projects`), give it a name once in **Preferences → Variables** and write `%PROJECTS%\P1001 - Riverside Park` in the commands. When the folder moves, change the variable, not every command. Windows' own environment variables are not changed: you don't need administrator rights, and other programs don't see them.
+
+![Preferences → Variables: PROJECTS, REPORTS built on it, a portable TOOLS folder, and PATH, which Windows already has](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+
+| Name | Value | Written in a command | Becomes |
+|---|---|---|---|
+| `PROJECTS` | `D:\Demo\Projects` | Target `%PROJECTS%\P1001 - Riverside Park` | `D:\Demo\Projects\P1001 - Riverside Park` |
+| `exe_vscode` | `C:\Program Files\Microsoft VS Code\Code.exe` | Target `%exe_vscode%`, Arguments `"%PROJECTS%\notes.md"` | VS Code opening `D:\Demo\Projects\notes.md` |
+| `TOOLS` | `A_ScriptDir\..\Tools` | Target `%TOOLS%\Everything.exe` | the Tools folder next to ALTRun's folder (handy for a portable ALTRun on a USB drive) |
+| `ARCHIVE` | `%OneDrive%\Archive` | Folder `%ARCHIVE%\2026` | the Archive folder in your OneDrive |
+
+Rules:
+- **Name**: letters, digits and `_`, not starting with a digit; upper and lower case are the same (`%projects%` works too)
+- **Value**: expanded once when ALTRun starts, in list order: it can use Windows' variables (`%OneDrive%`), a variable above it in the list, and start with an `A_` variable (`A_ScriptDir`, `A_Desktop`...)
+- **Where they work**: everywhere ALTRun reads `%variables%`: custom commands (Target and Arguments), app folders and file search folders, Quick Switch favorites, sync tasks, the scripts folder. The data folder location can't use them (it is read before the settings)
+- **Programs and scripts started by ALTRun** get them as normal environment variables (`%PROJECTS%` in a batch file, `EnvGet("PROJECTS")` in AutoHotkey, `$env:PROJECTS` in PowerShell). Programs that were already running, or are started by another program such as File Explorer, don't
+- **Not used**, with the reason in the Status column: an invalid name, a name already used above in the list (only the first counts), a name Windows already has (for example `PATH` or `OneDrive`: changing it would change it for every program ALTRun starts), an empty value. The Status column also shows what a value expands to when it uses other variables
+- Changes take effect when you click **OK** or **Apply** (ALTRun restarts); the app and file indexes are rebuilt, since their folders may use the variables
