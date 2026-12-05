@@ -50,7 +50,7 @@ The format is written with [AutoHotkey FormatTime](https://www.autohotkey.com/do
 Avoid `/` and `:` in the format: they aren't allowed in file names.
 
 ## Separator
-**Before the date** on the page chooses what goes between the name and the date:
+**Separator** on the page chooses what goes between the name and the date:
 
 | Choice | `Report.docx` becomes | Updating an existing date |
 |---|---|---|
