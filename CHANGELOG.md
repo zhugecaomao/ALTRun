@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.26]
+
+测试版。
+
+Test build.
+
+### 新增
+- 一键加日期: 偏好设置里新加 "分隔符", 可以选 `名称 - 日期` (默认)、`名称-日期`、`名称_日期`、`名称 日期` 或 `名称日期` (例如 `snippets20261205`); 选 `名称日期` 时, 只有名字末尾是真实日期才会更新, 项目编号之类的数字不会被当成日期 (#830)
+
 ## [2026.12.02.25]
 
 测试版。
@@ -2107,7 +2116,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...HEAD
+[2026.12.02.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...2026.12.02.26
 [2026.12.02.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...2026.12.02.25
 [2026.12.02.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...2026.12.02.24
 [2026.12.02.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.22...2026.12.02.23

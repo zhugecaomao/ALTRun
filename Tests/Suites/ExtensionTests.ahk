@@ -445,6 +445,22 @@ class ExtensionTests {
         eq("month name", AutoDate.AddDateToName("Memo - 1 Jan 2020", "23 Sep 2026", "d MMM yyyy"), "Memo - 23 Sep 2026")
         eq("other format kept", AutoDate.AddDateToName("Report - 01.01.2020.docx", "2026-09-23", "yyyy-MM-dd"), "Report - 01.01.2020 - 2026-09-23.docx")
         eq("pattern", AutoDate.DatePattern("dd.MM.yyyy"), "\d{2}\.\d{2}\.\d{4}")
+        ; Separator (#830): " - " by default; "" puts the date right after the name, and only a real date there is replaced
+        eq("default separator", AppSettings.Defaults()["Extensions"]["AutoDate"]["Separator"], " - ")
+        eq("none", AutoDate.AddDateToName("snippets.ahk", "20261205", "yyyyMMdd", ""), "snippets20261205.ahk")
+        eq("none: update", AutoDate.AddDateToName("snippets20251231.ahk", "20261205", "yyyyMMdd", ""), "snippets20261205.ahk")
+        eq("none: update the old style", AutoDate.AddDateToName("snippets - 20251231", "20261205", "yyyyMMdd", ""), "snippets20261205")
+        eq("none: not a date (month 00)", AutoDate.AddDateToName("P10010001", "20261205", "yyyyMMdd", ""), "P1001000120261205")
+        eq("none: not a date (31 Feb)", AutoDate.AddDateToName("A20260231", "20261205", "yyyyMMdd", ""), "A2026023120261205")
+        eq("none: 29 Feb in a leap year", AutoDate.AddDateToName("A20240229", "20261205", "yyyyMMdd", ""), "A20261205")
+        eq("none: dotted", AutoDate.AddDateToName("Memo01.09.2026.txt", today, "dd.MM.yyyy", ""), "Memo23.09.2026.txt")
+        eq("underscore", AutoDate.AddDateToName("Plan_20200101.pdf", "20260923", "yyyyMMdd", "_"), "Plan_20260923.pdf")
+        eq("underscore: old dash style updated", AutoDate.AddDateToName("Plan - 20200101.pdf", "20260923", "yyyyMMdd", "_"), "Plan_20260923.pdf")
+        eq("space", AutoDate.AddDateToName("Plan 20200101.pdf", "20260923", "yyyyMMdd", " "), "Plan 20260923.pdf")
+        eq("dash", AutoDate.AddDateToName("Plan.pdf", "20260923", "yyyyMMdd", "-"), "Plan-20260923.pdf")
+        eq("default: a glued date isn't one", AutoDate.AddDateToName("Plan20200101.pdf", "20260923", "yyyyMMdd", " - "), "Plan20200101 - 20260923.pdf")
+        eq("valid: two-digit year, no year", AutoDate.ValidDate("290224", "ddMMyy") " " AutoDate.ValidDate("2902", "ddMM") " " AutoDate.ValidDate("3104", "ddMM"), "1 1 0")
+        eq("valid: month name", AutoDate.ValidDate("5Sep2026", "dMMMyyyy"), true)
     }
 
     ; Paste mode Auto: short single-line text is typed (clipboard untouched); multi-line / Tab / very long / emoji go through the clipboard

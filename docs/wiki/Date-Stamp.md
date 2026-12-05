@@ -5,7 +5,7 @@
 One hotkey adds today's date while you rename a file or type a note: `Report.docx` → `Report - 23.09.2026.docx`. Handy for versions of drawings, reports and quotations that are sent out on different days. The default hotkey is `Ctrl+D`; change it in Preferences → Date Stamp.
 
 ## Renaming files
-Press the hotkey while the file name is being edited (`F2` in File Explorer, `Shift+F6` in Total Commander, on the desktop or in an Open / Save dialog). ALTRun puts ` - date` before the extension; a date that is already at the end of the name is replaced by today's, so the name never gets two dates. The cursor ends up after the date, and nothing is renamed until you press `Enter` as usual.
+Press the hotkey while the file name is being edited (`F2` in File Explorer, `Shift+F6` in Total Commander, on the desktop or in an Open / Save dialog). ALTRun puts ` - date` before the extension (or another [separator](#separator)); a date that is already at the end of the name is replaced by today's, so the name never gets two dates. The cursor ends up after the date, and nothing is renamed until you press `Enter` as usual.
 
 | The name before | After `Ctrl+D` (on 23.09.2026) | Why |
 |---|---|---|
@@ -21,7 +21,7 @@ Only a date written in the current date format is recognized: after changing the
 The hotkey only acts while the focus is in the rename box; in a file list, `Ctrl+D` still does what the program does with it (Delete in File Explorer, for example).
 
 ## Appending a date to text
-In the windows of the "Append" list, the hotkey goes to the end of the current line and types ` - date`: `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window (`ahk_class TCmtEditForm`) and in Notepad4.
+In the windows of the "Append" list, the hotkey goes to the end of the current line and types ` - date` (with the separator you chose): `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window (`ahk_class TCmtEditForm`) and in Notepad4.
 
 ## Choosing where it works
 ![Preferences → Date Stamp](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
@@ -49,6 +49,19 @@ The format is written with [AutoHotkey FormatTime](https://www.autohotkey.com/do
 
 Avoid `/` and `:` in the format: they aren't allowed in file names.
 
+## Separator
+**Separator** on the page chooses what goes between the name and the date:
+
+| Choice | `Report.docx` becomes | Updating an existing date |
+|---|---|---|
+| `Name - date` (default) | `Report - 23.09.2026.docx` | after ` - ` or `-` |
+| `Name-date` | `Report-23.09.2026.docx` | after ` - ` or `-` |
+| `Name_date` | `Report_23.09.2026.docx` | after `_`, ` - ` or `-` |
+| `Name date` | `Report 23.09.2026.docx` | after spaces, ` - ` or `-` |
+| `Namedate` | `Report23.09.2026.docx` | right after the name, ` - ` or `-`, but only a real date |
+
+With `Namedate`, digits at the end of a name could be a project number instead of a date, so they count as a date only when the month and day exist: with the format `yyyyMMdd`, `snippets20251231` becomes `snippets20261205`, but `P10010001` (month `00`) becomes `P1001000120261205`. A date written after ` - ` or `-` is always updated, so names from the default style change to the new one the next time.
+
 ## Settings
 Stored under `Extensions.AutoDate`:
 
@@ -59,3 +72,4 @@ Stored under `Extensions.AutoDate`:
 | `RenameWindows` | see above | Windows where renaming is enabled (a list of window conditions) |
 | `AppendWindows` | see above | Windows where appending a date is enabled (a list of window conditions) |
 | `DateFormat` | `dd.MM.yyyy` | Date format, also used by the snippet `{date}` placeholder |
+| `Separator` | `" - "` | What goes before the date; `""` puts it right after the name (see [Separator](#separator)) |

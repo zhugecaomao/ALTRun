@@ -2,13 +2,13 @@
 ; AutoDate.ahk - Ctrl+D adds a date (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Two cases:
-;   1. renaming (windows in RenameWindows, e.g. Explorer / Total Commander): adds " - date" before the
+;   1. renaming (windows in RenameWindows, e.g. Explorer / Total Commander): adds separator + date before the
 ;      file name's extension; an existing date is updated to today.
-;   2. text comments (windows in AppendWindows, e.g. TC's file comment box): adds " - date" at the end of the text.
-; Date format: see DateFormat (default dd.MM.yyyy).
+;   2. text comments (windows in AppendWindows, e.g. TC's file comment box): adds separator + date at the end of the text.
+; Date format: see DateFormat (default dd.MM.yyyy). Separator: default " - ", "" puts the date right after the name (#830).
 ;
 ; Settings (ALTRun.json -> Extensions.AutoDate):
-;   Enabled / DateFormat / Hotkey (one hotkey for both) / RenameWindows / AppendWindows (arrays of window conditions)
+;   Enabled / DateFormat / Separator / Hotkey (one hotkey for both) / RenameWindows / AppendWindows (arrays of window conditions)
 ;
 ; Usage:
 ;   AutoDate.Init(AppSettings.Extension("AutoDate"))    at start-up
@@ -53,20 +53,30 @@ class AutoDate {
         return FormatTime(, AutoDate.Format())
     }
 
+    static Separator() {
+        return (AutoDate.Options is Map && AutoDate.Options.Has("Separator")) ? AutoDate.Options["Separator"] "" : " - "
+    }
+
     static Format() {
         return (AutoDate.Options is Map && AutoDate.Options.Has("DateFormat") && AutoDate.Options["DateFormat"] != "")
             ? AutoDate.Options["DateFormat"] : "dd.MM.yyyy"
     }
 
-    ; Date format -> a regex matching dates in that format ("dd.MM.yyyy" -> "\d{2}\.\d{2}\.\d{4}"), to find a date already at the end of the name
-    static DatePattern(format) {
+    ; Date format -> a regex matching dates in that format ("dd.MM.yyyy" -> "\d{2}\.\d{2}\.\d{4}"), to find a date already at the end of the name.
+    ; capture: the first year / month / day get named groups Y, M, D (for ValidDate)
+    static DatePattern(format, capture := false) {
         static tokens := [["yyyy", "\d{4}"], ["dddd", "\p{L}+"], ["MMMM", "\p{L}+"], ["ddd", "\p{L}+"], ["MMM", "\p{L}+"]
             , ["yy", "\d{2}"], ["MM", "\d{2}"], ["dd", "\d{2}"], ["M", "\d{1,2}"], ["d", "\d{1,2}"], ["y", "\d{1,2}"]]
-        pattern := "", i := 1
+        pattern := "", i := 1, named := Map()
         while (i <= StrLen(format)) {
             for token in tokens {
                 if (SubStr(format, i, StrLen(token[1])) == token[1]) {
-                    pattern .= token[2], i += StrLen(token[1])
+                    group := (token[2] = "\p{L}+") ? "" : SubStr(token[1], 1, 1) = "y" ? "Y" : SubStr(token[1], 1, 1) = "M" ? "M" : "D"
+                    if (capture && group != "" && !named.Has(group))
+                        pattern .= "(?<" group ">" token[2] ")", named[group] := true
+                    else
+                        pattern .= token[2]
+                    i += StrLen(token[1])
                     continue 2
                 }
             }
@@ -96,19 +106,51 @@ class AutoDate {
         Usage.Count("AutoDate")
         SendInput("{End}")
         Sleep(10)
-        SendInput("{Blind}{Text} - " AutoDate.Today())
+        SendInput("{Blind}{Text}" AutoDate.Separator() AutoDate.Today())
     }
 
     ; Pure function, easy to test: a file name (with or without extension) -> the name with the date added / updated
     ; format: the date format (default: DateFormat from the settings); a date in this format at the end of the name is replaced by today
-    static AddDateToName(fileName, today := "", format := "") {
+    ; separator: what goes before the date (default: Separator from the settings)
+    static AddDateToName(fileName, today := "", format := "", separator := unset) {
         today := (today != "") ? today : AutoDate.Today()
-        datePattern := "\s?-\s?" AutoDate.DatePattern((format != "") ? format : AutoDate.Format()) "$"
+        format := (format != "") ? format : AutoDate.Format()
+        separator := IsSet(separator) ? separator : AutoDate.Separator()
         ; only "dot + 1~4 letters or digits" that aren't all digits count as an extension ("1. DWG" doesn't)
         if TextTools.Match(fileName, "^(.*)\.([A-Za-z0-9]{1,4})$", &m) && !TextTools.Match(m[2], "^\d+$")
-            return TextTools.Replace(m[1], datePattern) " - " today "." m[2]
-        if TextTools.Match(fileName, datePattern)
-            return TextTools.Replace(fileName, datePattern) " - " today
-        return fileName " - " today
+            return AutoDate.WithoutDate(m[1], format, separator) separator today "." m[2]
+        return AutoDate.WithoutDate(fileName, format, separator) separator today
+    }
+
+    ; The name without a date in format at its end, with what stands before that date: " - " / "-" (as always), or the separator.
+    ; With no separator the date can follow the name directly, so it must be a real date: "P10010001" isn't 1001-00-01 (#830)
+    static WithoutDate(name, format, separator) {
+        datePattern := AutoDate.DatePattern(format)
+        before := ["\s?-\s?"]
+        if (Trim(separator) != "" && Trim(separator) != "-")
+            before.Push("\s*\Q" Trim(separator) "\E\s*")
+        else if (separator != "" && Trim(separator) = "")
+            before.Push("\s+")
+        if TextTools.Match(name, "^(.*?)(?:" TextTools.JoinList(before, "|") ")" datePattern "$", &m)
+            return m[1]
+        if (separator = "" && TextTools.Match(name, "^(.*?)(" datePattern ")$", &m) && AutoDate.ValidDate(m[2], format))
+            return m[1]
+        return name
+    }
+
+    ; Whether text (a whole date in format) is a real date: the month 1-12 and the day in that month. Parts the format
+    ; doesn't have (or month names) aren't checked; two-digit years are taken as 20yy
+    static ValidDate(text, dateFormat) {                                    ; not "format": that would hide Format()
+        if !TextTools.Match(text, "^" AutoDate.DatePattern(dateFormat, true) "$", &m)
+            return false
+        part(name, default) {
+            try value := m[name]
+            catch
+                return default
+            return (value != "") ? Integer(value) : default
+        }
+        year := part("Y", 2000), month := part("M", 1), day := part("D", 1)
+        year := (year < 100) ? 2000 + year : year
+        return IsTime(Format("{:04}{:02}{:02}", year, month, day)) ? true : false
     }
 }

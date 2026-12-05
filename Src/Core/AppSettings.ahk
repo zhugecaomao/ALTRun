@@ -857,6 +857,7 @@ class AppSettings {
                 "AutoDate", Map(
                     "Enabled"      , 1,
                     "DateFormat"   , "dd.MM.yyyy",
+                    "Separator"    , " - ",                                 ; before the date; "" = right after the name (#830)
                     "Hotkey"       , "^d",                                  ; one hotkey: the window decides between renaming and appending
                     "RenameWindows", ["ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW", "ahk_class #32770", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"],   ; TC: main window, dialogs, rename box
                     "AppendWindows", ["ahk_class TCmtEditForm", "ahk_exe Notepad4.exe"]
