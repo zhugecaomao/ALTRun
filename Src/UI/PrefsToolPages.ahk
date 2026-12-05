@@ -56,6 +56,8 @@ class PrefsToolPages {
         after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.RenameHotkey", "K", "hotkey")            ; one hotkey: the window decides between the two below
         PrefsForm.Field(base "DateFormat", "Prefs.DateFormat", "K")            ; as wide as the hotkey box above
+        PrefsForm.Choice(base "Separator", "Prefs.DateSeparator", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
+            , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")], "K")
         PrefsForm.Section("Prefs.Section.DateRename")
         PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows")
         PrefsForm.Section("Prefs.Section.DateAppend")
