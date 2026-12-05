@@ -27,6 +27,7 @@ The **Help** button at the bottom of Preferences, or `F1`, opens the documentati
 | Calculator | [Calculator](Calculator) |
 | Scripts | [Scripts](Scripts) |
 | Keyboard / Hotkeys | [Custom hotkeys](Hotkeys) (Caps Lock, switching to English, the Space and Tab keys: see also [Shortcuts](Usage#shortcuts)) |
+| Variables | [ALTRun's own environment variables](Custom-Commands#altruns-own-environment-variables) |
 | Quick Switch | [Quick Switch](Quick-Switch) |
 | Dialog Panel | [Dialog Folder Panel](Quick-Switch-Panel) |
 | Date Stamp | [Date Stamp](Date-Stamp) |
@@ -63,6 +64,7 @@ The menu provides the same commands as the buttons below the list and its **More
   "ContentTypes":   [ ... ],      // content types, see the Content types page
   "Snippets":       [ ... ],      // snippets
   "SyncTasks":      [ ... ],      // folder sync tasks, see Folder sync
+  "EnvironmentVariables": [ ... ], // ALTRun's own environment variables: [{"Name", "Value"}], see Custom commands
   "DataLocation":   "%OneDrive%\\ALTRun"   // optional: use this data folder instead
 }
 ```

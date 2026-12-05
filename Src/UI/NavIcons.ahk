@@ -30,6 +30,7 @@ class NavIcons {
         "Prefs.Page.Calculator",   0xE8EF,    ; Calculator
         "Prefs.Page.Scripts",      0xE943,    ; Code
         "Prefs.Page.Hotkeys",      0xEDA7,    ; KeyboardShortcut
+        "Prefs.Page.Variables",    0xE8EC,    ; Tag
         "Prefs.Page.QuickSwitch",  0xE8AB,    ; Switch
         "Prefs.Page.QSPanel",      0xE8A0,    ; OpenPane
         "Prefs.Page.DateStamp",    0xE787,    ; Calendar

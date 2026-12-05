@@ -83,7 +83,7 @@ When turned on, the action panel also opens the Explorer context menu, with the 
 ## Your commands and text
 
 ### Custom commands
-Commands for files, folders, programs (with arguments) and web addresses, each with optional keywords; `{query}` takes what you type after the keyword. Add them from Explorer with right-click → Send to → ALTRun. [More](Custom-Commands)
+Commands for files, folders, programs (with arguments) and web addresses, each with optional keywords; `{query}` takes what you type after the keyword. Add them from Explorer with right-click → Send to → ALTRun. A path many commands share can be named once as an [environment variable](Custom-Commands#altruns-own-environment-variables) of ALTRun's own (`%PROJECTS%`). [More](Custom-Commands)
 
 ![Custom commands](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands.png)
 

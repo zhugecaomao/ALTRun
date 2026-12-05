@@ -168,6 +168,26 @@ AutoHotkey 脚本里用 `WinGetTitle("ahk_id " A_Args[1])` 就能读这个窗口
 | `A_Startup` `A_StartupCommon` | 启动文件夹 |
 | `A_ProgramFiles` `A_WinDir` `A_Temp` | Program Files / Windows / 临时文件夹 |
 | `A_ScriptDir` | ALTRun 所在的文件夹 |
-| `%Temp%` `%AppData%` `%UserProfile%` `%OneDrive%` | 环境变量 |
+| `%Temp%` `%AppData%` `%UserProfile%` `%OneDrive%` | 环境变量: Windows 自己的, 以及 [ALTRun 自己的](#altrun-自己的环境变量), 例如 `%PROJECTS%` |
 
-`A_` 变量要写在开头, 例如 `A_Desktop\Projects`。只写程序名 (例如 `notepad`) 时会在 PATH 里查找。
+`A_` 变量要写在 "目标" 的开头, 例如 `A_Desktop\Projects`. `%环境变量%` 在 "目标" 和 "参数" 的任何位置都可以用; 不是变量的名字照原样保留. 在关键字后面输入的文字 (`{query}`) 不会展开. 只写程序名 (例如 `notepad`) 时会在 PATH 里查找.
+
+## ALTRun 自己的环境变量
+很多命令的路径开头都一样时 (例如 `D:\Demo\Projects`), 在 **偏好设置 → 环境变量** 里给它起个名字, 命令里写成 `%PROJECTS%\P1001 - Riverside Park`. 文件夹搬家时只改这个变量, 不用改每条命令. 不会改动 Windows 自己的环境变量: 不需要管理员权限, 别的程序也看不到它们.
+
+![偏好设置 → 环境变量: PROJECTS, 用到它的 REPORTS, 便携的 TOOLS 文件夹, 以及 Windows 已有的 PATH](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+
+| 名称 | 值 | 命令里写 | 得到 |
+|---|---|---|---|
+| `PROJECTS` | `D:\Demo\Projects` | 目标 `%PROJECTS%\P1001 - Riverside Park` | `D:\Demo\Projects\P1001 - Riverside Park` |
+| `exe_vscode` | `C:\Program Files\Microsoft VS Code\Code.exe` | 目标 `%exe_vscode%`, 参数 `"%PROJECTS%\notes.md"` | 用 VS Code 打开 `D:\Demo\Projects\notes.md` |
+| `TOOLS` | `A_ScriptDir\..\Tools` | 目标 `%TOOLS%\Everything.exe` | ALTRun 文件夹旁边的 Tools 文件夹 (便携版放在 U 盘上时很方便) |
+| `ARCHIVE` | `%OneDrive%\Archive` | 文件夹 `%ARCHIVE%\2026` | OneDrive 里的 Archive 文件夹 |
+
+规则:
+- **名称**: 字母, 数字和 `_`, 不能以数字开头; 不分大小写 (写 `%projects%` 也可以)
+- **值**: ALTRun 启动时按列表顺序展开一次: 可以用 Windows 的变量 (`%OneDrive%`), 列表里在它上面的变量, 开头也可以是 `A_` 变量 (`A_ScriptDir`, `A_Desktop`…)
+- **在哪里能用**: ALTRun 读取 `%变量%` 的地方都能用: 自定义命令 (目标和参数), 应用文件夹和文件搜索的文件夹, Quick Switch 收藏, 同步任务, 脚本文件夹. 数据文件夹的位置不能用 (它在读设置之前就要确定)
+- **ALTRun 启动的程序和脚本** 能像普通环境变量一样读到它们 (批处理里 `%PROJECTS%`, AutoHotkey 里 `EnvGet("PROJECTS")`, PowerShell 里 `$env:PROJECTS`). 已经在运行的程序, 或由别的程序 (例如资源管理器) 启动的程序读不到
+- **不生效** 的情况, 状态列会写出原因: 名称无效, 列表里上面已经有同名的 (只有第一个生效), Windows 已经有这个名字 (例如 `PATH`, `OneDrive`: 改了会影响 ALTRun 启动的每个程序), 值为空. 用到其他变量时, 状态列还会显示展开后的值
+- 点 **确定** 或 **应用** 后生效 (ALTRun 会重启); 应用和文件索引会重建, 因为它们的文件夹可能用到这些变量

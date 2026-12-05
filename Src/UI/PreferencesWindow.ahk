@@ -28,7 +28,7 @@ class PreferencesWindow {
     ; Commands and tests open a page by its key (or by its name, the key without "Prefs.Page.", on the command line), never by its number
     static PageKeys := ["Prefs.Page.General", "Prefs.Page.Window", "Prefs.Page.Keyboard", "Prefs.Page.Appearance", "Prefs.Page.Features"
         , "Prefs.Page.Applications", "Prefs.Page.FileSearch", "Prefs.Page.FileIndex", "Prefs.Page.WebSearch", "Prefs.Page.Calculator", "Prefs.Page.Clipboard", "Prefs.Page.Snippets"
-        , "Prefs.Page.Commands", "Prefs.Page.Scripts", "Prefs.Page.Selection", "Prefs.Page.Hotkeys"
+        , "Prefs.Page.Commands", "Prefs.Page.Scripts", "Prefs.Page.Selection", "Prefs.Page.Hotkeys", "Prefs.Page.Variables"
         , "Prefs.Page.QuickSwitch", "Prefs.Page.QSPanel", "Prefs.Page.DateStamp"
         , "Prefs.Page.Sync"
         , "Prefs.Page.Usage", "Prefs.Page.Advanced"]
@@ -404,7 +404,7 @@ class PreferencesWindow {
     static WikiPage(nameKey) {
         static pages := Map("Prefs.Page.General", "Configuration", "Prefs.Page.Window", "Usage", "Prefs.Page.Keyboard", "Hotkeys", "Prefs.Page.Appearance", "Themes"
                           , "Prefs.Page.Features", "Usage", "Prefs.Page.Applications", "Configuration", "Prefs.Page.FileSearch", "File-Search"
-                          , "Prefs.Page.FileIndex", "File-Search", "Prefs.Page.Commands", "Custom-Commands", "Prefs.Page.Selection", "Usage", "Prefs.Page.Snippets", "Snippets"
+                          , "Prefs.Page.FileIndex", "File-Search", "Prefs.Page.Commands", "Custom-Commands", "Prefs.Page.Variables", "Custom-Commands", "Prefs.Page.Selection", "Usage", "Prefs.Page.Snippets", "Snippets"
                           , "Prefs.Page.Clipboard", "Clipboard", "Prefs.Page.WebSearch", "Web-Search", "Prefs.Page.Calculator", "Calculator"
                           , "Prefs.Page.Scripts", "Scripts", "Prefs.Page.Hotkeys", "Hotkeys", "Prefs.Page.Sync", "Sync-Tasks", "Prefs.Page.QuickSwitch", "Quick-Switch"
                           , "Prefs.Page.QSPanel", "Quick-Switch-Panel", "Prefs.Page.DateStamp", "Date-Stamp", "Prefs.Page.Usage", "Usage")
@@ -544,6 +544,7 @@ class PreferencesWindow {
         , "Prefs.Page.FileSearch", () => PrefsSearchPages.BuildFileSearch(), "Prefs.Page.FileIndex", () => PrefsSearchPages.BuildFileIndex(), "Prefs.Page.WebSearch", () => PrefsListPages.BuildWebSearch()
         , "Prefs.Page.Calculator", () => PrefsSearchPages.BuildCalculator(), "Prefs.Page.Clipboard", () => PrefsSearchPages.BuildClipboard(), "Prefs.Page.Snippets", () => PrefsListPages.BuildSnippets()
         , "Prefs.Page.Commands", () => PrefsListPages.BuildCommands(), "Prefs.Page.Scripts", () => PrefsListPages.BuildScripts(), "Prefs.Page.Selection", () => PrefsListPages.BuildSelection(), "Prefs.Page.Hotkeys", () => PrefsListPages.BuildHotkeys()
+        , "Prefs.Page.Variables", () => PrefsListPages.BuildVariables()
         , "Prefs.Page.QuickSwitch", () => PrefsToolPages.BuildQuickSwitch(), "Prefs.Page.QSPanel", () => PrefsToolPages.BuildQuickSwitchPanel(), "Prefs.Page.DateStamp", () => PrefsToolPages.BuildDateStamp()
         , "Prefs.Page.Sync", () => PrefsToolPages.BuildSync(), "Prefs.Page.Usage", () => PrefsToolPages.BuildUsage(), "Prefs.Page.Advanced", () => PrefsToolPages.BuildAdvanced())
     static _helpButton := ""
@@ -725,8 +726,9 @@ class PreferencesWindow {
                     return true
             return false
         }
-        return {Apps: changed("Features.Applications", ["Folders", "FileTypes", "Exclude", "Depth"])
-              , Files: changed("Features.FileSearch", ["ScopeFolders", "ScopeDepth", "ScopeExclude", "MaxEntries"])}
+        variables := JSON.Stringify(PreferencesWindow.GetPath(before, "EnvironmentVariables")) != JSON.Stringify(PreferencesWindow.GetPath(after, "EnvironmentVariables"))   ; folders can use them (#829)
+        return {Apps: variables || changed("Features.Applications", ["Folders", "FileTypes", "Exclude", "Depth"])
+              , Files: variables || changed("Features.FileSearch", ["ScopeFolders", "ScopeDepth", "ScopeExclude", "MaxEntries"])}
     }
 
     static DeepCopy(value) {

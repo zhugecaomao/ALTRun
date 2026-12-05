@@ -22,6 +22,7 @@
 ;                    OpenCommand, optional, File types: the Id of the custom command Enter opens such files with), see ContentTypes
 ;   "Snippets"      : [ { "Id", "Name", "Keyword", "Text", "AutoExpand" } ],
 ;   "SyncTasks"     : [ { "Id", "Name", "Source", "Destination", "Mode", ... } ],    folder sync tasks run with robocopy (see RoboSync)
+;   "EnvironmentVariables": [ { "Name", "Value" } ],   ALTRun's own environment variables, set at start-up (see EnvironmentVariables)
 ;   "DataLocation"  : "D:\\OneDrive\\ALTRun"   optional, only in the file at the default location: use this data folder instead (see ResolveDataDir)
 ; }
 ; Id: 8 characters a-z 0-9, unique in its list, fixed for the item's life (renaming or changing its target keeps it). Hotkeys refer to
@@ -121,7 +122,7 @@ class AppSettings {
     }
 
     ; Kept when resetting to the defaults (Preferences → Advanced): content the user added, not options
-    static KeptOnReset := [["CustomCommands"], ["ContentTypes"], ["Snippets"], ["Hotkeys"], ["SyncTasks"], ["Features", "WebSearch", "Engines"]
+    static KeptOnReset := [["CustomCommands"], ["ContentTypes"], ["Snippets"], ["Hotkeys"], ["SyncTasks"], ["EnvironmentVariables"], ["Features", "WebSearch", "Engines"]
         , ["Features", "Recent", "Pinned"], ["Features", "System", "Hidden"], ["DataLocation"]]
 
     ; current after a reset to the defaults: the defaults + the KeptOnReset parts of current
@@ -875,7 +876,8 @@ class AppSettings {
             "CustomCommands", AppSettings._DefaultCommands(),
             "ContentTypes", AppSettings._DefaultContentTypes(),             ; the user's content types (see ContentTypes)
             "Snippets", AppSettings._DefaultSnippets(),
-            "SyncTasks", []                                                 ; folder sync tasks run with robocopy (see RoboSync)
+            "SyncTasks", [],                                                ; folder sync tasks run with robocopy (see RoboSync)
+            "EnvironmentVariables", []                                      ; ALTRun's own %variables% (see EnvironmentVariables, #829)
         )
     }
 

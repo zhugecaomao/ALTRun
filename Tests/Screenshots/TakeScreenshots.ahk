@@ -112,6 +112,7 @@ class Shots {
             ["prefs-hotkeys-commands", "Light", "-Preferences Hotkeys", () => Shots.Preferences(), () => Shots.CommandHotkey(true, false, true)],   ; the list with a custom command's hotkey and one whose command was deleted (red), a script's and a missing script's (red)
             ["hotkey-editor-script", "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, false, true)],   ; Wiki: scripts (a hotkey that runs a script)
             ["command-picker-scripts", "Light", "-Preferences Hotkeys", () => Shots.CommandPicker(".ps1"), () => Shots.CommandHotkey()],   ; Choose Command filtered to the scripts
+            ["prefs-variables",  "Light", "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, one Windows has
             ["prefs-quickswitch", "Light", "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
             ["prefs-dialogpanel", "Light", "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
@@ -1041,6 +1042,18 @@ class Shots {
         settings["CustomCommands"].Push(Map("Title", "Translate", "Type", "Url", "Target", "https://translate.example.com/?text={query}", "Arguments", "", "Keyword", "")
             , Map("Title", "Look Up Part", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k findstr {selection} parts.csv", "Keyword", "part")
             , Map("Title", "Daily Notes", "Type", "File", "Target", "notepad.exe", "Arguments", "D:\Notes\{date}.txt", "Keyword", "notes"))
+        FileDelete(settingsFile)
+        FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
+    }
+
+    ; ALTRun's own environment variables (#829): a folder, one using it (the Status column shows what it expands to), a portable
+    ; tools folder, and PATH (Windows has it: "not used")
+    static SampleVariables() {
+        settingsFile := Shots.AppDir "\Data\ALTRun.json"
+        settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
+        settings["EnvironmentVariables"] := [Map("Name", "PROJECTS", "Value", "D:\Demo\Projects"), Map("Name", "REPORTS", "Value", "%PROJECTS%\Reports")
+            , Map("Name", "TOOLS", "Value", "A_ScriptDir\..\Tools"), Map("Name", "exe_vscode", "Value", "C:\Program Files\Microsoft VS Code\Code.exe")
+            , Map("Name", "PATH", "Value", "D:\Tools")]
         FileDelete(settingsFile)
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }

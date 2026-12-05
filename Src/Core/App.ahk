@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.24"
+    static Version := "2026.12.02.25"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -54,6 +54,7 @@ class App {
         Logger.Debug("===== " App.Name " " App.Version (A_IsAdmin ? " (administrator)" : "") " starting =====")
         if (App._handOffNote != "")
             Logger.Debug(App._handOffNote)
+        EnvironmentVariables.Apply(AppSettings.Data["EnvironmentVariables"])   ; before anything expands a %variable% (#829)
         Logger.Time("startup: settings", started)                          ; log the time of each start-up stage when "Write debug log" is on
         phase := Logger.Ms()
         AppSettings.General["Language"] := I18n.Normalize(AppSettings.General["Language"])   ; the former "zh" -> "zh-CN"
