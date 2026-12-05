@@ -215,6 +215,15 @@ class Path {
 ; Win - small window helpers
 ;===============================================================================
 class Win {
+    ; The color option of gray text (secondary text, hints) for Gui: Windows' own gray text color (COLOR_GRAYTEXT), darker than "Gray"
+    ; (#808080) on Windows 10 / 11, so small text reads better, and it follows high contrast themes
+    static GrayText {
+        get {
+            bgr := DllCall("GetSysColor", "Int", 17, "UInt")
+            return "c" Format("{:06X}", ((bgr & 0xFF) << 16) | (bgr & 0xFF00) | ((bgr >> 16) & 0xFF))
+        }
+    }
+
     ; Windows 11 rounded corners
     static SetCorner(hwnd, rounded := true) {
         static ATTR := 33, ROUND := 2, SQUARE := 1

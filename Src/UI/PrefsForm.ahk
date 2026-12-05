@@ -121,7 +121,7 @@ class PrefsForm {
                 controlType := "Link"                                              ; <a href="...">...</a>, opens the web page when clicked
         }
         PreferencesWindow.Gui.SetFont("s8")
-        ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " cGray", text)
+        ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " " Win.GrayText, text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
     }
@@ -163,7 +163,7 @@ class PrefsForm {
     static LinkDesc(text, x) {
         PrefsForm._y -= 6                                                   ; like a section's own description, 4 pixels below the title's line
         PreferencesWindow.Gui.SetFont("s8")
-        ctrl := PrefsForm.Add("Link", "x" x " w" (PrefsForm.ContentX + PrefsForm.ContentW - x) " cGray", text)
+        ctrl := PrefsForm.Add("Link", "x" x " w" (PrefsForm.ContentX + PrefsForm.ContentW - x) " " Win.GrayText, text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
     }

@@ -33,7 +33,8 @@ class SyncEditor {
         inputX := "x" (left + labelW + 8)
 
         label(key, gap := 8) => g.AddText("x" left " y+" gap " w" labelW " Section", I18n.T(key))
-        hint(text, color := "cGray", below := "") {                         ; below: the row's tallest control, when it isn't the last one added
+        hint(text, color := "", below := "") {                         ; below: the row's tallest control, when it isn't the last one added
+            color := (color = "") ? Win.GrayText : color
             y := "y+3"
             if IsObject(below) {
                 below.GetPos(, &by, , &bh)
@@ -144,7 +145,7 @@ class SyncEditor {
         }
         Update() {                                                          ; the mode's description and the command line follow what is typed
             mode := RoboSync.Modes[c["Mode"].Value]
-            modeHint.Opt(mode = "Mirror" ? "cC42B1C" : "cGray")
+            modeHint.Opt(mode = "Mirror" ? "cC42B1C" : Win.GrayText)
             modeHint.Value := I18n.T("Sync.ModeHint." mode)
             if (mode = "Mirror")                                            ; a mirror only runs when started (RoboSync.Check: MirrorMonitor)
                 c["Monitor"].Value := 1
