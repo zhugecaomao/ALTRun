@@ -15,11 +15,14 @@ class PrefsSearchPages {
             CalculatorProvider.ClearHistory()
     }
 
+    ; File types from the Edit... window, one per line; a line with several separated by commas (as the box used to take them) is split too
+    static FileTypes(lines) => TextTools.SplitList(TextTools.JoinList(lines))
+
     static BuildApplications() {
         PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; in sections: labels, check boxes and descriptions at one left edge
         PrefsForm.Section("Prefs.Section.AppIndex")
         PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
-        PrefsForm.Csv("Features.Applications.FileTypes", "Prefs.AppFileTypes", "L")
+        PrefsForm.LinesButton("Features.Applications.FileTypes", "Prefs.AppFileTypes", {Parse: PrefsSearchPages.FileTypes})
         PrefsForm.TextButton("Features.Applications.Exclude", "Prefs.AppExclude")
         PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button))                   ; no refresh interval: the folders are watched and updated on changes
         PrefsForm.Section("Prefs.Section.AppResults")
