@@ -162,8 +162,37 @@ class PreferencesWindow {
         newState := NumGet(lParam, 3 * A_PtrSize + 8, "UInt"), oldState := NumGet(lParam, 3 * A_PtrSize + 12, "UInt")
         if !((newState ^ oldState) & 0x2)                                   ; LVIS_SELECTED didn't change (e.g. only the focus changed)
             return
-        if ((newState & 0x2) && row != PreferencesWindow._page)
+        if ((newState & 0x2) && row != PreferencesWindow._page) {
+            if Logger.Enabled
+                Logger.Debug("PreferencesWindow: page " PreferencesWindow._page " -> " row " by the list " PreferencesWindow.InputInfo())
             PreferencesWindow.SelectPage(row)
+        }
+    }
+
+    ; The input around a page switch, for the log: pages were reported to switch now and then while the mouse only moved over the list.
+    ; Mouse buttons down now (a click selects on button down), how long since a key on the physical keyboard (A_TimeIdleKeyboard
+    ; leaves out injected keys once the keyboard hook is on) and since any input, the last key, the row under the cursor (LVM_HITTEST),
+    ; the focused control and whether Preferences is the active window
+    static InputInfo() {
+        buttons := ""
+        for key in ["LButton", "RButton", "MButton", "XButton1", "XButton2"]
+            if GetKeyState(key)
+                buttons .= " " key
+        cursorRow := 0
+        if IsObject(PreferencesWindow.PageList) {
+            point := Buffer(8, 0), hit := Buffer(24, 0)                     ; LVHITTESTINFO: pt, flags, iItem, iSubItem, iGroup
+            DllCall("GetCursorPos", "Ptr", point)
+            DllCall("ScreenToClient", "Ptr", PreferencesWindow.PageList.Hwnd, "Ptr", point)
+            NumPut("Int", NumGet(point, 0, "Int"), "Int", NumGet(point, 4, "Int"), hit)
+            index := SendMessage(0x1012, 0, hit, PreferencesWindow.PageList)   ; LVM_HITTEST: the row's index, -1 = none
+            cursorRow := (index >= 0 && index < PreferencesWindow.PageKeys.Length) ? index + 1 : 0
+        }
+        focus := DllCall("GetFocus", "Ptr"), name := Buffer(512, 0)
+        focusName := !focus ? "none" : (IsObject(PreferencesWindow.PageList) && focus = PreferencesWindow.PageList.Hwnd) ? "page list"
+            : DllCall("GetClassNameW", "Ptr", focus, "Ptr", name, "Int", 256) ? StrGet(name) : "?"
+        active := IsObject(PreferencesWindow.Gui) && WinActive("ahk_id " PreferencesWindow.Gui.Hwnd) ? 1 : 0
+        return "(buttons:" (buttons = "" ? " none" : buttons) ", idle keyboard " A_TimeIdleKeyboard " ms, idle any " A_TimeIdle " ms"
+            . ", prior key " A_PriorKey ", cursor row " cursorRow ", focus " focusName ", active " active ")"
     }
 
     ; Switches the (still empty) page list to tiles -> {Width, Height} (its client size, measured while empty: no scroll bar); "" when tile view isn't available
