@@ -175,7 +175,7 @@ In an AutoHotkey script, `WinGetTitle("ahk_id " A_Args[1])` reads that window. P
 ## ALTRun's own environment variables
 When many commands share the start of a path (for example `D:\Demo\Projects`), give it a name once in **Preferences → Variables** and write `%PROJECTS%\P1001 - Riverside Park` in the commands. When the folder moves, change the variable, not every command. Windows' own environment variables are not changed: you don't need administrator rights, and other programs don't see them.
 
-![Preferences → Variables: PROJECTS, REPORTS built on it, a portable TOOLS folder, the Quick Note script's file, and PATH, which Windows already has](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+![Preferences → Variables: PROJECTS, REPORTS built on it, a portable TOOLS folder, the Quick Note script's file, a DeepL API key for the Translate script, and PATH, which Windows already has](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
 
 | Name | Value | Written in a command | Becomes |
 |---|---|---|---|

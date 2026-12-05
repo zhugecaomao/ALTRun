@@ -175,7 +175,7 @@ AutoHotkey 脚本里用 `WinGetTitle("ahk_id " A_Args[1])` 就能读这个窗口
 ## ALTRun 自己的环境变量
 很多命令的路径开头都一样时 (例如 `D:\Demo\Projects`), 在 **偏好设置 → 环境变量** 里给它起个名字, 命令里写成 `%PROJECTS%\P1001 - Riverside Park`. 文件夹搬家时只改这个变量, 不用改每条命令. 不会改动 Windows 自己的环境变量: 不需要管理员权限, 别的程序也看不到它们.
 
-![偏好设置 → 环境变量: PROJECTS, 用到它的 REPORTS, 便携的 TOOLS 文件夹, Quick Note 脚本的笔记文件, 以及 Windows 已有的 PATH](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
+![偏好设置 → 环境变量: PROJECTS, 用到它的 REPORTS, 便携的 TOOLS 文件夹, Quick Note 脚本的笔记文件, Translate 脚本的 DeepL API key, 以及 Windows 已有的 PATH](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-variables.png)
 
 | 名称 | 值 | 命令里写 | 得到 |
 |---|---|---|---|

@@ -5,8 +5,8 @@
 ; @altrun.description    Select a screen area and recognize its text with online OCR (better accuracy); result goes to the clipboard. Falls back to free offline Windows OCR if no API key or the online call fails.
 ; @altrun.description_zh 框选屏幕区域, 用在线 OCR 识别文字 (准确率更高), 结果复制到剪贴板; 未配置密钥或在线失败 (断网等) 时自动回退到免费离线的 Windows OCR
 ; @altrun.network        visual.volcengineapi.com
-; @altrun.requires       Optional, for online OCR: VOLC_AK / VOLC_SK in Preferences → Variables or as user environment variables (use an IAM sub-user allowed only for OCR; screenshots are uploaded to Volcengine, so avoid confidential drawings). Without them: offline Windows OCR (Windows 10 1809+ with an OCR language pack).
-; @altrun.requires_zh    在线 OCR 可选: 在 偏好设置 → 环境变量 (或用户环境变量) 里设置 VOLC_AK / VOLC_SK (用只授权 OCR 的 IAM 子用户; 截图会上传到火山引擎, 涉密图纸请勿使用). 未配置则用离线 Windows OCR (需 Windows 10 1809+ 和 OCR 语言包).
+; @altrun.requires       Optional, for online OCR: VOLC_AK / VOLC_SK in Preferences → Variables (use an IAM sub-user allowed only for OCR; screenshots are uploaded to Volcengine, so avoid confidential drawings). Without them: offline Windows OCR (Windows 10 1809+ with an OCR language pack).
+; @altrun.requires_zh    在线 OCR 可选: 在 偏好设置 → 环境变量 里设置 VOLC_AK / VOLC_SK (用只授权 OCR 的 IAM 子用户; 截图会上传到火山引擎, 涉密图纸请勿使用). 未配置则用离线 Windows OCR (需 Windows 10 1809+ 和 OCR 语言包).
 ;
 ; HOW TO USE / 用法
 ;   Recommended: Preferences > Hotkeys > Add..., action "script:OCR.ahk", e.g. Ctrl+Alt+O.
@@ -22,14 +22,14 @@
 ;   这里的设置都先从进程环境读 (ALTRun 偏好设置 → 环境变量 里的就在这里), 读不到再从注册表 HKCU\Environment 读, 改了用户环境变量不用重启 ALTRun.
 ; ENGINE / 引擎
 ;   Default engine is online (Volcengine OCRNormal, visual.volcengineapi.com) for much better accuracy.
-;   Setup: add VOLC_AK and VOLC_SK in ALTRun's Preferences → Variables (kept as plain text in ALTRun.json), or set them as user env vars.
+;   Setup: add VOLC_AK and VOLC_SK in ALTRun's Preferences → Variables (kept as plain text in ALTRun.json). Windows user variables of these names still work and come first.
 ;   Use a dedicated IAM sub-user allowed only for OCR calls; do not use the main account's keys. Screenshots are uploaded to Volcengine - do not use this on confidential drawings.
 ;   No Python / pip / volcengine SDK required: the Volcengine V4 signature and the HTTP call are done in PowerShell (built into Windows).
 ;   If VOLC_AK / VOLC_SK are unset, or the online call fails (no network, bad key,
 ;   quota exhausted, no answer within 15 s), it falls back to the offline Windows OCR engine;
 ;   the notification then says why. Force offline with ALTRUN_OCR_ENGINE=windows.
 ;   默认用在线引擎 (火山引擎 OCRNormal, visual.volcengineapi.com), 准确率更高.
-;   配置: 在 ALTRun 偏好设置 → 环境变量 里添加 VOLC_AK / VOLC_SK (以明文存在 ALTRun.json 里), 或设置用户环境变量.
+;   配置: 在 ALTRun 偏好设置 → 环境变量 里添加 VOLC_AK / VOLC_SK (以明文存在 ALTRun.json 里). 已设成 Windows 用户环境变量的仍然能用, 而且优先.
 ;   建议用只授权 OCR 的 IAM 子用户, 不要用主账号密钥; 截图会上传到火山引擎, 涉密图纸请勿使用.
 ;   不需要 Python / pip / volcengine SDK - V4 签名和 HTTP 调用都在 Windows 自带的 PowerShell 里完成.
 ;   未设置密钥或在线识别失败 (断网/密钥错/额度用尽/15 秒没有响应) 时自动回退到离线 Windows OCR, 通知里会写原因. 设 ALTRUN_OCR_ENGINE=windows 可强制离线.

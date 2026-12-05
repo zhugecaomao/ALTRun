@@ -12,7 +12,8 @@
 Test build.
 
 ### 改进
-- 脚本的设置和 API key (例如 Translate 的 `DEEPL_AUTH_KEY`, OCR 的 `VOLC_AK` / `VOLC_SK`, Quick Note 的 `QUICKNOTE_FILE`) 可以放在 偏好设置 → 环境变量 里, 不用改 Windows 的设置; 页面说明和 Wiki 写明它们以明文存在 `ALTRun.json` 里, 不要把这个文件发给别人. DeepL 不接受 ALTRun 环境变量里的 key 时, Translate 提示到 偏好设置 → 环境变量 里改
+- 脚本的设置和 API key (例如 Translate 的 `DEEPL_AUTH_KEY`, OCR 的 `VOLC_AK` / `VOLC_SK`, Quick Note 的 `QUICKNOTE_FILE`) 推荐放在 偏好设置 → 环境变量 里, 不用改 Windows 的设置; 页面说明和 Wiki 写明它们以明文存在 `ALTRun.json` 里, 不要把这个文件发给别人
+- 脚本库的 Translate: "设置 DeepL API key" 这一行改为打开 偏好设置 → 环境变量, 脚本不再改动 Windows 的用户环境变量; 以前存在 Windows 用户环境变量里的 key 仍然能用
 
 ## [2026.12.02.26]
 

@@ -28,7 +28,7 @@ Scripts from other people are welcome. Send a pull request that adds the script 
 
 - What it does matches the description, and nothing more; it doesn't download and run other code
 - Nothing you select, type or capture is written to a log or left in a temporary file (delete temporary files on every way out, errors included)
-- Keys are read from environment variables only: the process environment (it has ALTRun's own, from Preferences → Variables), else `HKCU\Environment`, so a key set as a user variable after ALTRun started works at once. They aren't passed on a command line. A live results script that needs one offers a row to set it, as `Translate.ahk` does: `Enter` asks for the key in a password box, checks it with the service and saves it as the user environment variable
+- Keys are read from environment variables only: the process environment (it has ALTRun's own, from Preferences → Variables), else `HKCU\Environment`, for a key set as a Windows user variable (it works without restarting ALTRun). They aren't passed on a command line. A live results script that needs one offers a row that opens Preferences → Variables, as `Translate.ahk` does (`Run('"' A_AhkPath '" -Preferences Variables')`, A_AhkPath being ALTRun.exe); a script doesn't write Windows' environment variables
 - What it needs besides Windows (Python, a module, a program) is in `@altrun.requires` / `requires_zh`, and no path from your own PC is written in it
 - It runs from a hotkey without surprises: `@altrun.selection` / `@altrun.argument` make a hotkey copy the selection first (Ctrl+C in the program in front), so leave them out when the script doesn't use a selection
 - `#SingleInstance Off` (an AutoHotkey script): run again before the last run has ended, it doesn't stop at AutoHotkey's "already running" prompt. A script with a window of its own brings the open window to the front itself (see `PT Tools.ahk`)
@@ -40,7 +40,7 @@ Put `@altrun.author` in it to be named on the website; once merged you are also 
 
 - 做的事和说明一致, 不做别的; 不下载别的代码来运行
 - 选中的、输入的、截取的内容不写进日志, 也不留在临时文件里 (所有退出路径都删临时文件, 出错时也一样)
-- 密钥只从环境变量读: 先读进程环境 (ALTRun 偏好设置 → 环境变量 里的就在这里), 没有再读 `HKCU\Environment`, 这样 ALTRun 启动后才设的用户环境变量也能马上用. 不放在命令行参数里. 需要 key 的实时结果脚本提供一行来设置, 照 `Translate.ahk` 的做法: 按 `Enter` 用密码输入框要 key, 先向服务检查, 再存成用户环境变量
+- 密钥只从环境变量读: 先读进程环境 (ALTRun 偏好设置 → 环境变量 里的就在这里), 没有再读 `HKCU\Environment`, (这样设成 Windows 用户环境变量的 key 不用重启 ALTRun 也能用). 不放在命令行参数里. 需要 key 的实时结果脚本提供一行来打开 偏好设置 → 环境变量, 照 `Translate.ahk` 的做法 (`Run('"' A_AhkPath '" -Preferences Variables')`, A_AhkPath 就是 ALTRun.exe); 脚本不改动 Windows 的环境变量
 - Windows 以外需要的东西 (Python、模块、程序) 写进 `@altrun.requires` / `requires_zh`, 脚本里不写死自己电脑上的路径
 - 用热键运行时不出意外: `@altrun.selection` / `@altrun.argument` 会让热键先复制选中内容 (对前台程序按 Ctrl+C), 不用选中内容的脚本就不要写
 - `#SingleInstance Off` (AutoHotkey 脚本): 上一次还没结束又运行时, 不会停在 AutoHotkey 的 "already running" 提示上. 有自己窗口的脚本自己把已经打开的窗口调到前台 (见 `PT Tools.ahk`)
