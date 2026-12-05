@@ -279,7 +279,7 @@ class SyncPreview {
         g.MarginX := 14, g.MarginY := 12
         width := SyncPreview.Width
         w := {Key: key, Task: task, Gui: g, Phase: "", Options: {}, CanRun: true, Created: A_TickCount, Totals: "", Shown: 0, Paths: [], Placed: false}
-        w.Folders := g.AddText("w" width " cGray")
+        w.Folders := g.AddText("w" width " " Win.GrayText)
         g.SetFont("s10 bold")
         w.Status := g.AddText("w" width " y+8")
         g.SetFont("s9 norm")
@@ -291,7 +291,7 @@ class SyncPreview {
         w.List.OnEvent("DoubleClick", (list, row) => SyncPreview._ShowItem(w, row))
         w.Bar := g.AddProgress("w" width " h10 y+6 Range0-1000")
         g.SetFont("s8")
-        w.Note := g.AddText("w" width " y+4 cGray")
+        w.Note := g.AddText("w" width " y+4 " Win.GrayText)
         g.SetFont("s9")
         w.Log := g.AddButton("xm y+10 w120", I18n.T("Sync.Action.OpenLog"))
         w.Log.OnEvent("Click", (*) => Path.OpenText(SyncPreview._LogFile(w)))
@@ -438,7 +438,7 @@ class SyncPreview {
 
     ; The line under the summary: the deletions or failed files in red (warn), otherwise gray
     static _Detail(w, text, warn := false) {
-        color := (warn && text != "") ? "cC42B1C" : "cGray"
+        color := (warn && text != "") ? "cC42B1C" : Win.GrayText
         if (w.HasOwnProp("DetailColor") && w.DetailColor = color && w.Detail.Value = text)
             return
         w.DetailColor := color

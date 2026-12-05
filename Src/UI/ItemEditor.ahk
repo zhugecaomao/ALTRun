@@ -104,7 +104,7 @@ class ItemEditor {
             if field.HasOwnProp("Hint") {                                   ; small gray description, as in Preferences
                 indent := (field.Type = "check") ? 18 : 0                   ; check box: aligned with the text after the box
                 g.SetFont("s8")                                             ; below the row's lowest control (a check box after a hotkey box is shorter than the box; placed by it, the description would touch the box)
-                g.AddText("xs+" (labelW + 8 + indent) " y" (ItemEditor._RowBottom(g, first) + ItemEditor.HintGap) " w" (inputW - indent) " cGray", field.Hint)
+                g.AddText("xs+" (labelW + 8 + indent) " y" (ItemEditor._RowBottom(g, first) + ItemEditor.HintGap) " w" (inputW - indent) " " Win.GrayText, field.Hint)
                 g.SetFont("s9")
             }
             controls[field.Key] := ctrl

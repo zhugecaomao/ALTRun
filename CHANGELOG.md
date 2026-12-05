@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.02.30]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置和它打开的编辑窗口: 灰色的说明文字改用 Windows 自己的灰色文字颜色, 比原来深一些, 小字更清楚, 高对比度主题下也跟着系统
+- 偏好设置: 分节标题改成半粗 (Segoe UI Semibold, 和 Windows 11 一样); 中文、日文界面的字体没有半粗, 仍是粗体
+
 ## [2026.12.02.29]
 
 测试版。
@@ -2144,7 +2154,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...HEAD
+[2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30
 [2026.12.02.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...2026.12.02.29
 [2026.12.02.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...2026.12.02.28
 [2026.12.02.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...2026.12.02.27

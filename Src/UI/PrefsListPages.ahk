@@ -244,7 +244,7 @@ class PrefsListPages {
         g.MarginX := 14, g.MarginY := 12
         g.AddText("xm w560", I18n.T("Table.Import.Help"))
         g.SetFont("s8")
-        g.AddText("xm y+4 w560 cGray", I18n.T(kind.Columns))
+        g.AddText("xm y+4 w560 " Win.GrayText, I18n.T(kind.Columns))
         g.SetFont("s9")
         box := g.AddEdit("xm y+8 w560 r12 +Multi +WantTab")
         g.AddButton("xm y+12 w100", I18n.T("Table.Import.File")).OnEvent("Click", ChooseFile)
@@ -352,7 +352,7 @@ class PrefsListPages {
         PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := ""   ; created below: not the control of a window closed before
         PrefsListPages._FillScripts()
         PrefsForm.Below(6, listView)
-        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 cGray 0x180")   ; at least three lines, taller for a longer text (_ShowScriptDetail);
+        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 " Win.GrayText " 0x180")   ; at least three lines, taller for a longer text (_ShowScriptDetail);
                                                                             ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: the tooltip of a text cut off gets the mouse
         PrefsListPages._scriptDetail.GetPos(, , , &minH)
         PrefsListPages._scriptPage := page, PrefsListPages._scriptDetailMinH := minH

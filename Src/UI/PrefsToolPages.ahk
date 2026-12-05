@@ -91,7 +91,7 @@ class PrefsToolPages {
         PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
         PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
         PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", "S", "number")
-        folder := PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 cGray 0x8100")
+        folder := PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8100")
         Win.AddTooltip(folder.Hwnd, SyncJobs.LogDir)
         PrefsForm._y += 4
         PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
@@ -140,9 +140,9 @@ class PrefsToolPages {
         PrefsForm._y := top + 33
         PrefsForm.Add("Text", "x" textX " w" textW, I18n.T("App.Tagline"))
         PrefsForm._y := top + 56
-        PrefsForm.Add("Text", "x" textX " w" textW " cGray", I18n.T("Prefs.Version", App.Version) App.AdminSuffix())
+        PrefsForm.Add("Text", "x" textX " w" textW " " Win.GrayText, I18n.T("Prefs.Version", App.Version) App.AdminSuffix())
         PrefsForm._y := top + 78
-        PrefsForm.Add("Text", "x" textX " w" textW " cGray", "© 2013–" SubStr(App.Version, 1, 4) " zhugecaomao   ·   GPL-3.0")            ; the version starts with the release year
+        PrefsForm.Add("Text", "x" textX " w" textW " " Win.GrayText, "© 2013–" SubStr(App.Version, 1, 4) " zhugecaomao   ·   GPL-3.0")            ; the version starts with the release year
         PrefsForm._y := top + 105
         links := ""
         for link in [[App.Website, I18n.T("Prefs.Homepage")], [App.RepoUrl, "GitHub"], [App.RepoUrl "/releases", I18n.T("Update.ReleaseNotes")]
@@ -158,12 +158,12 @@ class PrefsToolPages {
         ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS), the full path on hover
         ; With environment variables ("%OneDrive%\ALTRun\Data-%COMPUTERNAME%"): as written, and the folder on this PC below it
         shown := (AppSettings.DataLocation != "") ? AppSettings.DataLocation : AppSettings.DataDir
-        folder := PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 cGray 0x8100")
+        folder := PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8100")
         Win.AddTooltip(folder.Hwnd, AppSettings.DataDir)
         if (AppSettings.DataLocationMissing != "" || shown != AppSettings.DataDir) {
             PrefsForm._y -= 2
             here := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x8100"
-                . (AppSettings.DataLocationMissing != "" ? " cC42B1C" : " cGray")
+                . (AppSettings.DataLocationMissing != "" ? " cC42B1C" : " " Win.GrayText)
                 , (AppSettings.DataLocationMissing != "") ? I18n.T("Prefs.DataFolderMissingNow", "%" AppSettings.DataLocationMissing "%", AppSettings.DataDir)
                 : I18n.T("Prefs.DataFolderHere", AppSettings.DataDir))
             Win.AddTooltip(here.Hwnd, AppSettings.DataDir)
@@ -225,7 +225,7 @@ class PrefsToolPages {
         w := PrefsForm.ContentW, x := PrefsForm.ContentX
         totals := PrefsForm.Add("Text", "w" w)
         PrefsForm.Below(4, totals)
-        since := PrefsForm.Add("Text", "w" w " cGray")
+        since := PrefsForm.Add("Text", "w" w " " Win.GrayText)
         PrefsForm.Below(12, since)
         top := PrefsForm._y, barW := 14, step := 18, chartH := 100
         bars := []
@@ -235,9 +235,9 @@ class PrefsToolPages {
         }
         PrefsForm._y := top + chartH + 4
         PreferencesWindow.Gui.SetFont("s8")
-        first := PrefsForm.Add("Text", "x" x " w100 cGray")
-        chart := PrefsForm.Add("Text", "x" (x + 100) " w" (30 * step - barW - 200 + 10) " Center cGray")
-        PrefsForm.Add("Text", "x" (x + 30 * step - barW - 90) " w" (90 + barW - 4) " Right cGray", I18n.T("Usage.Today"))
+        first := PrefsForm.Add("Text", "x" x " w100 " Win.GrayText)
+        chart := PrefsForm.Add("Text", "x" (x + 100) " w" (30 * step - barW - 200 + 10) " Center " Win.GrayText)
+        PrefsForm.Add("Text", "x" (x + 30 * step - barW - 90) " w" (90 + barW - 4) " Right " Win.GrayText, I18n.T("Usage.Today"))
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm._y += 22
         headers := []
@@ -323,10 +323,10 @@ class PrefsToolPages {
         box := g.AddComboBox("xm y+6 w" (w - 90), PrefsToolPages.DataFolderPresets())
         box.Text := current
         browseButton := g.AddButton("x+10 yp-1 w80", I18n.T("Prefs.DataFolderBrowse"))
-        meaning := g.AddText("xm y+10 w" w " cGray", "")
+        meaning := g.AddText("xm y+10 w" w " " Win.GrayText, "")
         here := g.AddText("xm y+4 w" w " r1 0x8100", "")                  ; SS_PATHELLIPSIS: a long path keeps its end
         g.SetFont("s8")
-        g.AddText("xm y+10 w" w " cGray", I18n.T("Prefs.DataFolderVars"))
+        g.AddText("xm y+10 w" w " " Win.GrayText, I18n.T("Prefs.DataFolderVars"))
         g.SetFont("s9")
         ok := g.AddButton("x" (14 + w - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())

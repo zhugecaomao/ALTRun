@@ -590,6 +590,13 @@ class PreferencesTests {
         info := PreferencesWindow.InputInfo()                              ; the log line of a page switch (pages switched now and then without a click)
         matched := RegExMatch(info, "^\(buttons: [^,]+, idle keyboard \d+ ms, idle any \d+ ms, prior key [^,]*, cursor row \d+, focus page list, active [01]\)$") > 0
         eq("page switch input info", matched ? "ok" : info, "ok")
+        ; Gray text in the system's gray text color; section titles semibold where the font has a semibold face
+        bgr := DllCall("GetSysColor", "Int", 17, "UInt")
+        eq("gray text color", Win.GrayText, "c" Format("{:02X}{:02X}{:02X}", bgr & 0xFF, (bgr >> 8) & 0xFF, (bgr >> 16) & 0xFF))
+        eq("font check: missing", Win.FontInstalled("ALTRun No Such Font"), false)
+        semibold := PrefsForm.SemiboldFont()
+        eq("semibold font", semibold = "" || (ThemeManager.FontName() = "Segoe UI" && semibold = "Segoe UI Semibold"), true)
+        FileAppend("INFO Preferences section font: " (semibold = "" ? ThemeManager.FontName() " bold" : semibold) "`n", "*")
         nextTab := DllCall("GetNextDlgTabItem", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow.PageList.Hwnd, "Int", 0, "Ptr")
         onPage := false                                                     ; Tab: after the list come the current page's controls, not the bottom buttons
         for ctrl in PreferencesWindow.Pages[1].Controls

@@ -1183,7 +1183,7 @@ class ExtensionTests {
         try {
             SyncPreview.Show(previewTask, keptOnly, {Run: true, Confirm: false})
             w := SyncPreview.Windows[SyncJobs.Key("Projects")]
-            eq("window: an excluded extra isn't a deletion", w.Sync.Text "|" w.DetailColor "|" InStr(w.Detail.Value, "1 excluded files or folders"), "Sync Now|cGray|1")
+            eq("window: an excluded extra isn't a deletion", w.Sync.Text "|" w.DetailColor "|" InStr(w.Detail.Value, "1 excluded files or folders"), "Sync Now|" Win.GrayText "|1")
         } finally {
             SyncPreview.Close(SyncJobs.Key("Projects"))
         }

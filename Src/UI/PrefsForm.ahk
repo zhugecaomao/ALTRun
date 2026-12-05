@@ -88,13 +88,22 @@ class PrefsForm {
         PrefsForm._y := bottom + gap
     }
 
-    ; Section title: bold + a thin line below; a little space above when it isn't the page's first row
+    ; The semibold face of Preferences' font, "" when it has none (then section titles are bold). GDI keeps Segoe UI Semibold as a family of
+    ; its own (weight 600 on "Segoe UI" gives Bold), so it is asked for by name; the Chinese and Japanese UI fonts have no semibold
+    static SemiboldFont() {
+        static fonts := Map("Segoe UI", "Segoe UI Semibold")
+        name := ThemeManager.FontName()
+        return (fonts.Has(name) && Win.FontInstalled(fonts[name])) ? fonts[name] : ""
+    }
+
+    ; Section title: semibold (bold where the font has no semibold face) + a thin line below; a little space above when it isn't the page's first row
     static Section(labelKey) {
         if (PrefsForm._y > 20)
             PrefsForm._y += 8
-        PreferencesWindow.Gui.SetFont("bold")
+        semibold := PrefsForm.SemiboldFont()
+        PreferencesWindow.Gui.SetFont(semibold = "" ? "bold" : "norm", semibold)
         ctrl := PrefsForm.Add("Text", "w" PrefsForm.ContentW, I18n.T(labelKey))
-        PreferencesWindow.Gui.SetFont("norm")
+        PreferencesWindow.Gui.SetFont("norm", ThemeManager.FontName())
         PrefsForm.Below(3, ctrl)
         line := PrefsForm.Add("Text", "w" PrefsForm.ContentW " h1 0x10")                    ; SS_ETCHEDHORZ
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 4 : 10, line)
@@ -121,7 +130,7 @@ class PrefsForm {
                 controlType := "Link"                                              ; <a href="...">...</a>, opens the web page when clicked
         }
         PreferencesWindow.Gui.SetFont("s8")
-        ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " cGray", text)
+        ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " " Win.GrayText, text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
     }
@@ -163,7 +172,7 @@ class PrefsForm {
     static LinkDesc(text, x) {
         PrefsForm._y -= 6                                                   ; like a section's own description, 4 pixels below the title's line
         PreferencesWindow.Gui.SetFont("s8")
-        ctrl := PrefsForm.Add("Link", "x" x " w" (PrefsForm.ContentX + PrefsForm.ContentW - x) " cGray", text)
+        ctrl := PrefsForm.Add("Link", "x" x " w" (PrefsForm.ContentX + PrefsForm.ContentW - x) " " Win.GrayText, text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
     }

@@ -85,7 +85,7 @@ class HotkeyEditor {
         }
         hint(text, indent := 0) {
             g.SetFont("s8")
-            ctrl := g.AddText("xm+" indent " y+4 w" (w - indent) " cGray", text)
+            ctrl := g.AddText("xm+" indent " y+4 w" (w - indent) " " Win.GrayText, text)
             g.SetFont("s9")
             return ctrl
         }
@@ -96,7 +96,7 @@ class HotkeyEditor {
         ui.Pass.Value := (SubStr(item["Key"], 1, 1) = "~") ? 1 : 0
         ui.Key.GetPos(, &keyY, , &keyH)
         g.SetFont("s8")
-        ui.KeyHint := g.AddText("xm y" (keyY + keyH + 4) " w" w " cGray +0x400C", I18n.T("Prefs.HotkeyHint"))   ; below the box (the check box beside it is shorter); one line, a long name ends in "..." (SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS)
+        ui.KeyHint := g.AddText("xm y" (keyY + keyH + 4) " w" w " " Win.GrayText " +0x400C", I18n.T("Prefs.HotkeyHint"))   ; below the box (the check box beside it is shorter); one line, a long name ends in "..." (SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS)
         g.SetFont("s9")
 
         section("HotkeyEditor.Section.Action")
@@ -104,7 +104,7 @@ class HotkeyEditor {
         ui.Choose := g.AddButton("x+8 yp-1 w80", I18n.T("HotkeyEditor.Choose"))
         ui.Choose.OnEvent("Click", (*) => ChooseCommand())
         g.SetFont("s8")
-        ui.Detail := g.AddText("xm y+4 w" w " r2 cGray")                    ; two lines tall: a long target wraps instead of being cut
+        ui.Detail := g.AddText("xm y+4 w" w " r2 " Win.GrayText)                    ; two lines tall: a long target wraps instead of being cut
         g.SetFont("s9")
         ui.SetAction := SetAction
 
@@ -145,7 +145,7 @@ class HotkeyEditor {
             ui.ActionId := id
             ui.Action.Value := HotkeyEditor.ActionName(id, ui.Commands)
             detail := HotkeyEditor.ActionDetail(id, ui.Commands)
-            ui.Detail.SetFont(detail.Missing ? HotkeyEditor.MissingColor : "cGray")
+            ui.Detail.SetFont(detail.Missing ? HotkeyEditor.MissingColor : Win.GrayText)
             ui.Detail.Value := detail.Text
             Update()
         }
@@ -165,7 +165,7 @@ class HotkeyEditor {
             clash := HotkeyEditor.ClashText(edited, ui.InUse)
             text := (clash = "") ? I18n.T("Prefs.HotkeyHint") : clash        ; the clash in red in place of how to record a hotkey
             if (ui.KeyHint.Value != text) {
-                ui.KeyHint.SetFont((clash = "") ? "cGray" : HotkeyEditor.MissingColor)
+                ui.KeyHint.SetFont((clash = "") ? Win.GrayText : HotkeyEditor.MissingColor)
                 ui.KeyHint.Value := text
             }
         }
