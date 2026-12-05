@@ -313,7 +313,7 @@ class PreferencesWindow {
             icon := PreferencesWindow._ItemRect(hwnd, index, 1)             ; LVIR_ICON
             DllCall("comctl32\ImageList_GetIconSize", "Ptr", il, "Int*", &w := 0, "Int*", &h := 0)
             x := (NumGet(icon, 0, "Int") + NumGet(icon, 8, "Int") - w) // 2, y := (top + bottom - h) // 2
-            DllCall("comctl32\ImageList_Draw", "Ptr", il, "Int", index, "Ptr", hdc, "Int", x, "Int", y, "UInt", 0)   ; ILD_NORMAL (32-bit images keep their alpha)
+            DllCall("comctl32\ImageList_Draw", "Ptr", il, "Int", index, "Ptr", hdc, "Int", x, "Int", y, "UInt", 0x1)   ; ILD_TRANSPARENT: ILD_NORMAL fills the cell with the list's color (ListView gives it to the image list), over the highlight
         }
         label := PreferencesWindow._ItemRect(hwnd, index, 2)                ; LVIR_LABEL, as high as the row (the text is centered in it)
         NumPut("Int", top, label, 4), NumPut("Int", bottom, label, 12)
