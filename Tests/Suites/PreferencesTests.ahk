@@ -590,6 +590,31 @@ class PreferencesTests {
         info := PreferencesWindow.InputInfo()                              ; the log line of a page switch (pages switched now and then without a click)
         matched := RegExMatch(info, "^\(buttons: [^,]+, idle keyboard \d+ ms, idle any \d+ ms, prior key [^,]*, cursor row \d+, focus page list, active [01]\)$") > 0
         eq("page switch input info", matched ? "ok" : info, "ok")
+        ; The page list draws its own rows (like Windows 11's Settings): the selected row a rounded fill with a bar in the highlight color on its
+        ; left, the others the window's color; checked in a copy painted into a bitmap
+        eq("font check: missing", Win.FontInstalled("ALTRun No Such Font"), false)
+        eq("mix", Format("{:06X}", PreferencesWindow.Mix(0x000000, 0xFFFFFF, 25)) " " Format("{:06X}", PreferencesWindow.Mix(0x102030, 0x102030, 50)), "404040 102030")
+        uiFont := PreferencesWindow.UIFont()
+        eq("font", uiFont = ThemeManager.FontName() || (ThemeManager.FontName() = "Segoe UI" && uiFont = "Segoe UI Variable Text"), true)
+        FileAppend("INFO Preferences font: " uiFont "`n", "*")
+        listHwnd := PreferencesWindow.PageList.Hwnd, colors := PreferencesWindow.NavColors()
+        eq("page list background", PreferencesWindow._Send(listHwnd, 0x1000, 0, 0), colors.Back)   ; LVM_GETBKCOLOR
+        eq("page list no sunken border", (DllCall("GetWindowLong", "Ptr", listHwnd, "Int", -20, "Int") & 0x200) = 0, true)
+        selectedRow := PreferencesWindow._page - 1, otherRow := selectedRow = 0 ? 1 : 0
+        listDc := DllCall("GetDC", "Ptr", listHwnd, "Ptr"), dc := DllCall("CreateCompatibleDC", "Ptr", listDc, "Ptr")
+        canvas := DllCall("CreateCompatibleBitmap", "Ptr", listDc, "Int", 400, "Int", 1200, "Ptr"), oldCanvas := DllCall("SelectObject", "Ptr", dc, "Ptr", canvas, "Ptr")
+        DllCall("ReleaseDC", "Ptr", listHwnd, "Ptr", listDc)
+        for row in [selectedRow, otherRow]
+            PreferencesWindow._PaintPageRow(dc, listHwnd, row)
+        rowRect := PreferencesWindow._ItemRect(listHwnd, selectedRow, 0)
+        midY := (NumGet(rowRect, 4, "Int") + NumGet(rowRect, 12, "Int")) // 2, inset := Win.Scale(PreferencesWindow.RowInset)
+        fillX := NumGet(rowRect, 8, "Int") - inset - Win.Scale(6)          ; right of the name, inside the rounded fill
+        expected := colors.HighContrast ? [colors.Selected, colors.Selected] : [colors.Selected, colors.Accent]
+        eq("selected row fill and bar", DllCall("GetPixel", "Ptr", dc, "Int", fillX, "Int", midY, "UInt") " " DllCall("GetPixel", "Ptr", dc, "Int", NumGet(rowRect, 0, "Int") + inset + 1, "Int", midY, "UInt")
+            , expected[1] " " expected[2])
+        rowRect := PreferencesWindow._ItemRect(listHwnd, otherRow, 0)
+        eq("other row background", DllCall("GetPixel", "Ptr", dc, "Int", NumGet(rowRect, 8, "Int") - inset - Win.Scale(6), "Int", (NumGet(rowRect, 4, "Int") + NumGet(rowRect, 12, "Int")) // 2, "UInt"), colors.Back)
+        DllCall("SelectObject", "Ptr", dc, "Ptr", oldCanvas), DllCall("DeleteObject", "Ptr", canvas), DllCall("DeleteDC", "Ptr", dc)
         nextTab := DllCall("GetNextDlgTabItem", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow.PageList.Hwnd, "Int", 0, "Ptr")
         onPage := false                                                     ; Tab: after the list come the current page's controls, not the bottom buttons
         for ctrl in PreferencesWindow.Pages[1].Controls
@@ -626,12 +651,11 @@ class PreferencesTests {
         NumPut("Int", -1, blankClick, 3 * A_PtrSize)
         PreferencesWindow._OnPageClick(blankClick.Ptr)
         eq("blank click keeps the page selected", PreferencesWindow.PageList.GetNext(), appearancePage)
-        draw := Buffer(6 * A_PtrSize + 40, 0)                               ; NMCUSTOMDRAW: no dotted focus rectangle on the selected row
+        draw := Buffer(6 * A_PtrSize + 40, 0)                               ; NMCUSTOMDRAW: the rows are drawn by _PaintPageRow (no dotted focus rectangle)
         NumPut("UInt", 0x1, draw, 3 * A_PtrSize)
         eq("custom draw asks for each row and after painting", PreferencesWindow._OnPageListDraw(draw.Ptr), 0x30)
         NumPut("UInt", 0x10001, draw, 3 * A_PtrSize), NumPut("UInt", 0x11, draw, 6 * A_PtrSize + 16)   ; CDIS_SELECTED | CDIS_FOCUS
-        PreferencesWindow._OnPageListDraw(draw.Ptr)
-        eq("row drawn without the focus rectangle", NumGet(draw, 6 * A_PtrSize + 16, "UInt"), 0x1)
+        eq("rows drawn by Preferences, not by the list", PreferencesWindow._OnPageListDraw(draw.Ptr), 0x4)   ; CDRF_SKIPDEFAULT
         listRect := Buffer(16)
         DllCall("GetClientRect", "Ptr", PreferencesWindow.PageList.Hwnd, "Ptr", listRect)
         rowRect := (row) => (rect := Buffer(16, 0), SendMessage(0x100E, row - 1, rect, PreferencesWindow.PageList), [NumGet(rect, 0, "Int"), NumGet(rect, 4, "Int"), NumGet(rect, 8, "Int"), NumGet(rect, 12, "Int")])   ; LVM_GETITEMRECT, LVIR_BOUNDS

@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.02.30]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置: 左边的页面列表改成 Windows 11 设置的样子: 去掉凹陷的边框, 和窗口同色; 选中的页面是圆角底色, 左边有一条主题色竖条; 鼠标指着的页面有浅色底. 高对比度主题下用系统的高亮颜色
+- 偏好设置: Windows 11 上英文等界面改用 Segoe UI Variable Text 字体 (Windows 11 设置用的字体, 小字号更清楚); 中文、日文界面不变
+
 ## [2026.12.02.29]
 
 测试版。
@@ -2144,7 +2154,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...HEAD
+[2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30
 [2026.12.02.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...2026.12.02.29
 [2026.12.02.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...2026.12.02.28
 [2026.12.02.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...2026.12.02.27

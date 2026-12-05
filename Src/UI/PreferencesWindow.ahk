@@ -65,14 +65,16 @@ class PreferencesWindow {
                 , Builder: PreferencesWindow.PageBuilders[key]})
 
         g := Gui("-MinimizeBox", I18n.T("Prefs.Title"))
-        g.SetFont("s9", ThemeManager.FontName())
+        g.SetFont("s9", PreferencesWindow.UIFont())
         g.OnEvent("Close", (*) => PreferencesWindow.Cancel())                ; true = don't close (chose to keep editing)
         g.OnEvent("Escape", (*) => PreferencesWindow.Cancel())
         PreferencesWindow.Gui := g
 
         ; The page list on the left is built first: the Tab order is list -> the page's controls -> bottom buttons (pages built later have their controls moved before the bottom buttons, see _BuildPage)
-        ; A ListView rather than a ListBox: an icon before each page (drawn with the system icon font, see NavIcons); 0x20 full-row select, 0x10000 double buffering
-        pageList := g.AddListView("x12 y12 w160 h" (PrefsForm.ButtonY - 24) " -Hdr -Multi LV0x10020", [""])
+        ; A ListView rather than a ListBox: an icon before each page (drawn with the system icon font, see NavIcons); 0x20 full-row select, 0x10000 double buffering.
+        ; No sunken border (-E0x200 WS_EX_CLIENTEDGE) and the window's color, like the navigation of Windows 11's Settings; the rows are drawn in _PaintPageRow
+        pageList := g.AddListView("x12 y12 w160 h" (PrefsForm.ButtonY - 24) " -Hdr -Multi -E0x200 LV0x10020", [""])
+        SendMessage(0x1001, 0, PreferencesWindow.NavColors().Back, pageList)   ; LVM_SETBKCOLOR: the room around and between the rows
         if !IsInteger(pageIndex)
             pageIndex := PreferencesWindow._PageIndex(pageIndex)
         pageIndex := Max(1, Min(pageIndex, PreferencesWindow.Pages.Length))
@@ -239,10 +241,8 @@ class PreferencesWindow {
         return {RowH: rowH, Gap: gap, Tops: tops, Lines: lines, Bottom: y}
     }
 
-    ; The selected row is shown by its highlight only, without a dotted focus rectangle (like the navigation in Windows Settings). Windows decides whether to show focus rectangles
-    ; by "whether the keyboard was used recently", so the first time Preferences opens the dots sometimes show and sometimes don't; CDIS_FOCUS is removed before each row is drawn
     ; The icon cell height of the plain page list (without tile view) to start with: 26 (a roomy sidebar), less when all pages wouldn't fit without scrolling
-    ; (a row is about the cell plus 2; the list is ButtonY - 24 high with a 2 px border). _SpareRowHeight then measures the real rows (with NavIcons.EmptyList)
+    ; (a row is about the cell plus 2; the list is ButtonY - 24 high). _SpareRowHeight then measures the real rows (with NavIcons.EmptyList)
     static PageRowHeight() => Min(26, (PrefsForm.ButtonY - 24 - 4) // PreferencesWindow.PageKeys.Length - 2)
 
     ; How much taller (at 96 DPI) each row of the page list can be so that all rows still fit: the list's client height divided by the rows,
@@ -259,26 +259,23 @@ class PreferencesWindow {
         return (rowH > 0 && target > rowH) ? (target - rowH) * 96 // A_ScreenDPI : 0
     }
 
-    ; No focus rectangle on the rows (see above); after painting, a line in each gap between the groups: a light gray between the
-    ; window color and gray text (so it follows high contrast themes), inset like the rows' highlight
+    ; The rows are drawn in _PaintPageRow (CDRF_SKIPDEFAULT); after painting, a line in each gap between the groups: a light gray between the
+    ; list's color and gray text (so it follows high contrast themes), inset like the rows' highlight
     static _OnPageListDraw(lParam) {
         stage := NumGet(lParam, 3 * A_PtrSize, "UInt")                      ; NMCUSTOMDRAW.dwDrawStage
         if (stage = 0x1)                                                    ; CDDS_PREPAINT
             return 0x30                                                     ; CDRF_NOTIFYITEMDRAW | CDRF_NOTIFYPOSTPAINT
         if (stage = 0x10001) {                                              ; CDDS_ITEMPREPAINT
-            offset := 6 * A_PtrSize + 16                                    ; NMCUSTOMDRAW.uItemState
-            NumPut("UInt", NumGet(lParam, offset, "UInt") & ~0x10, lParam, offset)   ; CDIS_FOCUS
+            PreferencesWindow._PaintPageRow(NumGet(lParam, 4 * A_PtrSize, "Ptr"), NumGet(lParam, 0, "Ptr"), NumGet(lParam, 5 * A_PtrSize + 16, "UPtr"))   ; hdc, hwndFrom, dwItemSpec
+            return 0x4                                                      ; CDRF_SKIPDEFAULT
         } else if (stage = 0x2 && PreferencesWindow._gapLines.Length) {     ; CDDS_POSTPAINT
             hdc := NumGet(lParam, 4 * A_PtrSize, "Ptr")
             client := Buffer(16, 0)
             DllCall("GetClientRect", "Ptr", NumGet(lParam, 0, "Ptr"), "Ptr", client)
-            window := DllCall("GetSysColor", "Int", 5, "UInt"), gray := DllCall("GetSysColor", "Int", 17, "UInt")   ; COLOR_WINDOW, COLOR_GRAYTEXT
-            color := 0
-            Loop 3
-                shift := (A_Index - 1) * 8, color |= ((((window >> shift) & 0xFF) * 3 + ((gray >> shift) & 0xFF)) // 4) << shift
+            color := PreferencesWindow.Mix(PreferencesWindow.NavColors().Back, DllCall("GetSysColor", "Int", 17, "UInt"), 25)   ; COLOR_GRAYTEXT
             pen := DllCall("CreatePen", "Int", 0, "Int", 1, "UInt", color, "Ptr")
             old := DllCall("SelectObject", "Ptr", hdc, "Ptr", pen, "Ptr")
-            inset := Round(6 * A_ScreenDPI / 96)
+            inset := Win.Scale(PreferencesWindow.RowInset)
             for y in PreferencesWindow._gapLines {
                 DllCall("MoveToEx", "Ptr", hdc, "Int", inset, "Int", y, "Ptr", 0)
                 DllCall("LineTo", "Ptr", hdc, "Int", NumGet(client, 8, "Int") - inset, "Int", y)
@@ -287,6 +284,89 @@ class PreferencesWindow {
             DllCall("DeleteObject", "Ptr", pen)
         }
         return 0                                                            ; CDRF_DODEFAULT
+    }
+
+    static RowInset := 4                                                    ; the rows' highlight and the gap lines keep this far from the list's sides (96 DPI)
+
+    ; One row of the page list, like the navigation of Windows 11's Settings: the selected row a rounded fill a little darker than the list
+    ; with a short bar in the highlight color on its left, the row under the mouse a lighter fill; the icon and the name where the list would
+    ; put them (LVIR_ICON / LVIR_LABEL). No dotted focus rectangle: Windows shows one or not by "whether the keyboard was used recently",
+    ; so the first time Preferences opened the dots sometimes showed. High contrast: the selected row in the highlight colors, no bar
+    static _PaintPageRow(hdc, hwnd, index) {
+        colors := PreferencesWindow.NavColors()
+        bounds := PreferencesWindow._ItemRect(hwnd, index, 0)               ; LVIR_BOUNDS
+        left := NumGet(bounds, 0, "Int"), top := NumGet(bounds, 4, "Int"), right := NumGet(bounds, 8, "Int"), bottom := NumGet(bounds, 12, "Int")
+        brush := DllCall("CreateSolidBrush", "UInt", colors.Back, "Ptr")
+        DllCall("FillRect", "Ptr", hdc, "Ptr", bounds, "Ptr", brush)
+        DllCall("DeleteObject", "Ptr", brush)
+        selected := PreferencesWindow._Send(hwnd, 0x102C, index, 0x2) & 0x2               ; LVM_GETITEMSTATE: LVIS_SELECTED
+        hot := !selected && PreferencesWindow._Send(hwnd, 0x103D, 0, 0) = index         ; LVM_GETHOTITEM: the row under the mouse (-1 = none)
+        inset := Win.Scale(PreferencesWindow.RowInset), gap := Win.Scale(1)
+        if (selected || (hot && !colors.HighContrast))
+            Win.FillRoundRect(hdc, left + inset, top + gap, right - inset, bottom - gap, Win.Scale(4), selected ? colors.Selected : colors.Hot)
+        if (selected && !colors.HighContrast) {
+            barH := Max(Win.Scale(10), (bottom - top) * 2 // 5), barTop := top + (bottom - top - barH) // 2
+            Win.FillRoundRect(hdc, left + inset, barTop, left + inset + Win.Scale(3), barTop + barH, Win.Scale(2), colors.Accent)
+        }
+        tiles := PreferencesWindow._Send(hwnd, 0x108F, 0, 0) = 4                         ; LVM_GETVIEW: LV_VIEW_TILE (see _TileView)
+        if (il := PreferencesWindow._Send(hwnd, 0x1002, tiles ? 0 : 1, 0)) {             ; LVM_GETIMAGELIST: tiles use the normal list, the plain list the small one
+            icon := PreferencesWindow._ItemRect(hwnd, index, 1)             ; LVIR_ICON
+            DllCall("comctl32\ImageList_GetIconSize", "Ptr", il, "Int*", &w := 0, "Int*", &h := 0)
+            x := (NumGet(icon, 0, "Int") + NumGet(icon, 8, "Int") - w) // 2, y := (top + bottom - h) // 2
+            DllCall("comctl32\ImageList_Draw", "Ptr", il, "Int", index, "Ptr", hdc, "Int", x, "Int", y, "UInt", 0)   ; ILD_NORMAL (32-bit images keep their alpha)
+        }
+        label := PreferencesWindow._ItemRect(hwnd, index, 2)                ; LVIR_LABEL, as high as the row (the text is centered in it)
+        NumPut("Int", top, label, 4), NumPut("Int", bottom, label, 12)
+        text := Buffer(512, 0), item := Buffer(24 + 6 * A_PtrSize, 0)       ; LVITEMW: pszText and cchTextMax (iSubItem 0)
+        NumPut("Ptr", text.Ptr, item, 16 + A_PtrSize), NumPut("Int", 256, item, 16 + 2 * A_PtrSize)
+        PreferencesWindow._Send(hwnd, 0x1073, index, item.Ptr)              ; LVM_GETITEMTEXTW
+        DllCall("SetBkMode", "Ptr", hdc, "Int", 1)                          ; TRANSPARENT
+        DllCall("SetTextColor", "Ptr", hdc, "UInt", (selected && colors.HighContrast) ? colors.SelectedText : colors.Text)
+        old := DllCall("SelectObject", "Ptr", hdc, "Ptr", PreferencesWindow._Send(hwnd, 0x31, 0, 0), "Ptr")   ; WM_GETFONT
+        DllCall("DrawTextW", "Ptr", hdc, "Ptr", text, "Int", -1, "Ptr", label, "UInt", 0x8824)   ; DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS
+        DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
+    }
+
+    ; A row's rectangle in the list (LVM_GETITEMRECT; part: 0 bounds, 1 icon, 2 label) -> RECT
+    static _ItemRect(hwnd, index, part) {
+        rect := Buffer(16, 0)
+        NumPut("Int", part, rect, 0)
+        PreferencesWindow._Send(hwnd, 0x100E, index, rect.Ptr)
+        return rect
+    }
+
+    ; SendMessage by handle (AutoHotkey's SendMessage looks the window up, and doesn't find it while Preferences is still hidden)
+    static _Send(hwnd, msg, wParam, lParam) => DllCall("SendMessageW", "Ptr", hwnd, "UInt", msg, "UPtr", wParam, "Ptr", lParam, "Ptr")
+
+    ; The page list's colors (0xBBGGRR): Back the window's (COLOR_BTNFACE), Text, Selected / Hot the fills of the selected row and the one under
+    ; the mouse (the text color mixed in a little), Accent the bar (COLOR_HIGHLIGHT); high contrast: the system's highlight colors as they are
+    static NavColors() {
+        hc := Buffer(8 + A_PtrSize, 0)                                      ; HIGHCONTRASTW: cbSize, dwFlags, lpszDefaultScheme
+        NumPut("UInt", hc.Size, hc)
+        highContrast := DllCall("SystemParametersInfoW", "UInt", 0x42, "UInt", hc.Size, "Ptr", hc, "UInt", 0) && (NumGet(hc, 4, "UInt") & 0x1)   ; SPI_GETHIGHCONTRAST, HCF_HIGHCONTRASTON
+        sys := (index) => DllCall("GetSysColor", "Int", index, "UInt")
+        back := sys(15), text := sys(18)                                    ; COLOR_BTNFACE, COLOR_BTNTEXT
+        if highContrast
+            return {Back: back, Text: text, Selected: sys(13), SelectedText: sys(14), Hot: back, Accent: sys(13), HighContrast: true}   ; COLOR_HIGHLIGHT, COLOR_HIGHLIGHTTEXT
+        return {Back: back, Text: text, Selected: PreferencesWindow.Mix(back, text, 8), SelectedText: text, Hot: PreferencesWindow.Mix(back, text, 4)
+            , Accent: sys(13), HighContrast: false}
+    }
+
+    ; color1 with percent of color2 mixed in, channel by channel (0xBBGGRR or 0xRRGGBB alike)
+    static Mix(color1, color2, percent) {
+        mixed := 0
+        Loop 3 {
+            shift := (A_Index - 1) * 8, a := (color1 >> shift) & 0xFF, b := (color2 >> shift) & 0xFF
+            mixed |= Round(a + (b - a) * percent / 100) << shift
+        }
+        return mixed
+    }
+
+    ; Preferences' font: the theme's (chosen by UI language). Segoe UI becomes Segoe UI Variable Text where it is installed (Windows 11): the same
+    ; family drawn for text sizes on screen, as Windows 11's Settings uses
+    static UIFont() {
+        name := ThemeManager.FontName()
+        return (name = "Segoe UI" && Win.FontInstalled("Segoe UI Variable Text")) ? "Segoe UI Variable Text" : name
     }
 
     ; A click on the blank area below the list (not on a row) makes ListView deselect: select the current page again after the mouse is released.
