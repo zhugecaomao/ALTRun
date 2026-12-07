@@ -89,19 +89,56 @@ CopyQrImage(*) {
     global currentBitmap
     if !currentBitmap
         return
-    DllCall("gdiplus\GdipCreateHBITMAPFromBitmap", "Ptr", currentBitmap, "Ptr*", &hCopy := 0, "UInt", 0xFFFFFFFF)
-    if !hCopy
+    ; The image goes on the clipboard as a DIB (CF_DIB): every program understands it, while a plain CF_BITMAP is
+    ; refused by the ones that only read the device-independent format (as ALTRun's own ClipboardData.SetImage does).
+    dib := QrBitmapToDib(currentBitmap)
+    if !dib {
+        MsgBox(Chinese ? "复制失败：无法读取图片。" : "Copy failed: the image can't be read.")
         return
+    }
     if DllCall("OpenClipboard", "Ptr", g.Hwnd) {
         DllCall("EmptyClipboard")
-        if !DllCall("SetClipboardData", "UInt", 2, "Ptr", hCopy) ; CF_BITMAP = 2
-            DllCall("DeleteObject", "Ptr", hCopy)
+        if DllCall("SetClipboardData", "UInt", 8, "Ptr", dib) {      ; CF_DIB = 8; on success the memory belongs to the clipboard
+            btnCopy.Text := Chinese ? "已复制 ✓" : "Copied ✓"
+            SetTimer(() => btnCopy.Text := Chinese ? "复制图片" : "Copy Image", -1500)
+        } else {
+            DllCall("GlobalFree", "Ptr", dib)
+            MsgBox(Chinese ? "复制失败：无法写入剪贴板。" : "Copy failed: the clipboard can't be written.")
+        }
         DllCall("CloseClipboard")
-        btnCopy.Text := Chinese ? "已复制 ✓" : "Copied ✓"
-        SetTimer(() => btnCopy.Text := Chinese ? "复制图片" : "Copy Image", -1500)
     } else {
-        DllCall("DeleteObject", "Ptr", hCopy)
+        DllCall("GlobalFree", "Ptr", dib)
     }
+}
+
+; A GDI+ bitmap -> a DIB in memory (the BITMAPINFOHEADER and the pixels), as the clipboard takes it. 0 when it fails.
+; The pixels are 32-bit BI_RGB; the alpha byte is 0 there and the programs that read it show the white background.
+QrBitmapToDib(bitmap) {
+    width := 0, height := 0
+    DllCall("gdiplus\GdipGetImageWidth", "Ptr", bitmap, "UInt*", &width)
+    DllCall("gdiplus\GdipGetImageHeight", "Ptr", bitmap, "UInt*", &height)
+    if (width <= 0 || height <= 0)
+        return 0
+    hbm := 0
+    if DllCall("gdiplus\GdipCreateHBITMAPFromBitmap", "Ptr", bitmap, "Ptr*", &hbm, "UInt", 0xFFFFFFFF) || !hbm   ; transparent areas become white
+        return 0
+    hMem := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", 40 + width * height * 4, "Ptr")   ; 0x42: moveable and zeroed
+    if !hMem {
+        DllCall("DeleteObject", "Ptr", hbm)
+        return 0
+    }
+    info := DllCall("GlobalLock", "Ptr", hMem, "Ptr")
+    NumPut("UInt", 40, "Int", width, "Int", height, "UShort", 1, "UShort", 32, info)          ; BITMAPINFOHEADER, bottom-up, 32-bit BI_RGB
+    hdc := DllCall("GetDC", "Ptr", 0, "Ptr")
+    lines := DllCall("GetDIBits", "Ptr", hdc, "Ptr", hbm, "UInt", 0, "UInt", height, "Ptr", info + 40, "Ptr", info, "UInt", 0)
+    DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdc)
+    DllCall("GlobalUnlock", "Ptr", hMem)
+    DllCall("DeleteObject", "Ptr", hbm)
+    if !lines {
+        DllCall("GlobalFree", "Ptr", hMem)
+        return 0
+    }
+    return hMem
 }
 
 SaveQrPng(*) {
