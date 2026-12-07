@@ -173,7 +173,26 @@ class PreferencesWindow {
             if Logger.Enabled
                 Logger.Debug("PreferencesWindow: page " PreferencesWindow._page " -> " row " by the list " PreferencesWindow.InputInfo())
             PreferencesWindow.SelectPage(row)
+            if (PreferencesWindow._captureTimer = "")
+                PreferencesWindow._captureTimer := () => PreferencesWindow.ReleaseStaleCapture()
+            SetTimer(PreferencesWindow._captureTimer, -100)
         }
+    }
+
+    ; A click on the page list switches the page while the button is still down, and while the page is built AutoHotkey handles
+    ; waiting messages: the mouse-up goes by, and the list stays in its own "is this a drag?" loop holding the mouse capture until
+    ; the mouse moves. Whatever runs meanwhile runs inside that loop, where OnMessage sees no keys: the hotkey showed the search
+    ; window, but F2 / Enter / Esc did nothing there until a click (12-07, reproduced on Windows CI: 4 of 5 clicks). Released once
+    ; the button is up, which ends the loop
+    static _captureTimer := ""
+    static ReleaseStaleCapture() {
+        list := PreferencesWindow._pageListHwnd
+        if !(list && DllCall("GetCapture", "Ptr") = list)
+            return
+        if GetKeyState("LButton", "P")                                      ; still held (a drag): look again
+            return SetTimer(PreferencesWindow._captureTimer, -100)
+        Logger.Debug("PreferencesWindow: the page list still had the mouse capture after the click, released")
+        DllCall("ReleaseCapture")
     }
 
     ; The input around a page switch, for the log: pages were reported to switch now and then while the mouse only moved over the list.

@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.35]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置开着时, 点了左侧页面列表后马上按热键呼出搜索窗口, 再按 `F2` (或 Enter、Esc) 没有反应, 要点一下窗口才恢复: 点击换页后列表一直占着鼠标, 现在松开鼠标后释放
+
 ## [2026.12.02.34]
 
 测试版。
@@ -2193,7 +2202,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...HEAD
+[2026.12.02.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...2026.12.02.35
 [2026.12.02.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...2026.12.02.34
 [2026.12.02.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...2026.12.02.33
 [2026.12.02.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...2026.12.02.32
