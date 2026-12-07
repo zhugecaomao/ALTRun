@@ -129,6 +129,12 @@ class PreferencesWindow {
         for code in [-2, -3, -5, -6]                                        ; NM_CLICK / NM_DBLCLK / NM_RCLICK / NM_RDBLCLK (a fast second click counts as a double-click)
             pageList.OnNotify(code, (ctrl, lParam) => PreferencesWindow._OnPageClick(lParam))
         PreferencesWindow.PageList := pageList
+        PreferencesWindow._lastInput := ""
+        if !PreferencesWindow._watchingInput {                             ; once: the callback checks the window itself (first in line, so it sees every key; returns nothing, so the others still run)
+            PreferencesWindow._watchingInput := true
+            for msg in [0x100, 0x104, 0x201]                                ; WM_KEYDOWN, WM_SYSKEYDOWN, WM_LBUTTONDOWN
+                OnMessage(msg, (wParam, lParam, msg, hwnd) => PreferencesWindow._NoteInput(wParam, lParam, msg, hwnd), -1)
+        }
 
         buttonY := " y" PrefsForm.ButtonY
         help := g.AddButton("x12" buttonY " w85", I18n.T("Prefs.Help"))
@@ -172,7 +178,7 @@ class PreferencesWindow {
     ; The input around a page switch, for the log: pages were reported to switch now and then while the mouse only moved over the list.
     ; Mouse buttons down now (a click selects on button down), how long since a key on the physical keyboard (A_TimeIdleKeyboard
     ; leaves out injected keys once the keyboard hook is on) and since any input, the last key, the row under the cursor (LVM_HITTEST),
-    ; the focused control and whether Preferences is the active window
+    ; the focused control and whether Preferences is the active window; then the last key or click the page list got (LastInputText)
     static InputInfo() {
         buttons := ""
         for key in ["LButton", "RButton", "MButton", "XButton1", "XButton2"]
@@ -192,7 +198,36 @@ class PreferencesWindow {
             : DllCall("GetClassNameW", "Ptr", focus, "Ptr", name, "Int", 256) ? StrGet(name) : "?"
         active := IsObject(PreferencesWindow.Gui) && WinActive("ahk_id " PreferencesWindow.Gui.Hwnd) ? 1 : 0
         return "(buttons:" (buttons = "" ? " none" : buttons) ", idle keyboard " A_TimeIdleKeyboard " ms, idle any " A_TimeIdle " ms"
-            . ", prior key " A_PriorKey ", cursor row " cursorRow ", focus " focusName ", active " active ")"
+            . ", prior key " A_PriorKey ", cursor row " cursorRow ", focus " focusName ", active " active ", " PreferencesWindow.LastInputText() ")"
+    }
+
+    ; The last key (WM_KEYDOWN / WM_SYSKEYDOWN) or left click the page list got, for the page-switch log: pages switched by ↓ ↑ while
+    ; no key was pressed (12-06, over Chrome Remote Desktop). Where it came from (GetCurrentInputMessageSource, Windows 8 and later:
+    ; keyboard / mouse / touchpad..., hardware / injected / system) and the message's extra info, which some programs that send keys set
+    static _lastInput := "", _watchingInput := false
+    static _NoteInput(wParam, lParam, msg, hwnd) {
+        if !(IsObject(PreferencesWindow.PageList) && hwnd = PreferencesWindow.PageList.Hwnd && Logger.Enabled)
+            return
+        source := Buffer(8, 0)
+        try DllCall("GetCurrentInputMessageSource", "Ptr", source)
+        PreferencesWindow._lastInput := {Msg: msg, Vk: wParam, LParam: lParam, Tick: A_TickCount
+            , Device: NumGet(source, 0, "UInt"), Origin: NumGet(source, 4, "UInt"), Extra: DllCall("GetMessageExtraInfo", "Ptr")}
+    }
+
+    ; e.g. "last input Down (scan 0x50, extended, repeat 1) 16 ms ago from keyboard, injected, extra 0x0"; "last input none" when there was none in the last 5 s
+    static LastInputText(now := A_TickCount) {
+        input := PreferencesWindow._lastInput
+        if (!IsObject(input) || now - input.Tick > 5000)
+            return "last input none"
+        devices := Map(0, "?", 1, "keyboard", 2, "mouse", 4, "touch", 8, "pen", 16, "touchpad")
+        origins := Map(0, "?", 1, "hardware", 2, "injected", 4, "system")
+        if (input.Msg = 0x201)
+            what := "left click"
+        else
+            what := ((name := GetKeyName(Format("vk{:X}", input.Vk))) != "" ? name : Format("vk{:X}", input.Vk))
+                . Format(" (scan 0x{:X}{}, repeat {})", (input.LParam >> 16) & 0xFF, (input.LParam & 0x1000000) ? ", extended" : "", input.LParam & 0xFFFF)
+        return "last input " what " " (now - input.Tick) " ms ago from " (devices.Has(input.Device) ? devices[input.Device] : input.Device)
+            . ", " (origins.Has(input.Origin) ? origins[input.Origin] : input.Origin) ", extra " Format("0x{:X}", input.Extra)
     }
 
     ; Switches the (still empty) page list to tiles -> {Width, Height} (its client size, measured while empty: no scroll bar); "" when tile view isn't available
