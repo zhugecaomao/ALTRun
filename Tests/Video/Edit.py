@@ -4,14 +4,16 @@ For each chapter clip (NN.mkv + NN.json): finds time 0 (the end of the magenta f
 smoothly to the areas marked "focus", and draws the caption of each shot (SHOTS below, so captions can change without recording
 again) and the keys pressed as key caps. Before the chapters: the opening (a question, a quick montage of the "highlight" moments,
 the empty search box, the logo); a title card before each chapter; the closing card at the end. Each part is encoded on its own
-(part-NN.mp4) and the parts are joined without encoding again. A silent audio track is added (some sites want one).
+(part-NN.mp4) and the parts are joined without encoding again. Chapters in the order of ORDER. With --music, that track under the
+whole video (looped with a crossfade when shorter); without, a silent audio track (some sites want one).
 
-    python Tests/Video/Edit.py <raw folder> <output.mp4> [--parts 00,01,...] [--font font file] [--keep]
+    python Tests/Video/Edit.py <raw folder> <output.mp4> [--parts 00,01,...] [--music track.mp3] [--font font file] [--keep]
 
 Needs ffmpeg on PATH (or FFMPEG), Pillow and numpy. Fonts: Microsoft YaHei on Windows, else Noto Sans CJK (--font to choose).
 Also: python Tests/Video/Edit.py --wallpaper <out.png>  writes the desktop wallpaper RecordVideo.ahk shows (1920 x 1080).
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -26,17 +28,18 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
 # Title card of each chapter, and the caption of each shot (the storyboard, video/storyboard.md in the notes)
-CHAPTERS = {
-    "01": "早上 9 点: 打开要用的程序",
-    "02": "9:15 找昨天的报告",
+CHAPTERS = {                                                            # the recorded chapters (RecordVideo.ahk Ch01 ...), by what they show
+    "01": "打开程序, 切换窗口",
+    "02": "找文件",
     "03": "不只是打开",
-    "04": "10:00 保存一个附件",
-    "05": "11:00 回邮件",
+    "04": "保存文件时, 直接跳到要的文件夹",
+    "05": "剪贴板历史和常用语",
     "06": "把常用的东西变成命令",
     "07": "顺手的小工具",
     "08": "还能自己扩展",
     "09": "最后, 按自己的习惯来",
 }
+ORDER = ["01", "02", "05", "03", "04", "07", "06", "08", "09"]           # in the video: the features most used and asked for first
 SHOTS = {
     "01-2": "输入几个字母, 回车就打开",
     "01-3": "中文名字? 打拼音首字母",
@@ -87,9 +90,10 @@ TAGLINE2 = "免费 · 开源 · 不联网也能用"
 CLOSING = "ALTRun, 让找东西不再花时间"
 URL = "github.com/zhugecaomao/ALTRun"
 CARD_S, KEY_S, ZOOM_S, MAX_ZOOM = 1.6, 1.3, 0.7, 1.6
-HOLD_S, CAPTION_MIN_S = 1.0, 2.4                                        # a still screen is cut after HOLD_S; a caption stays CAPTION_MIN_S all the same
+HOLD_S, CAPTION_MIN_S = 1.6, 2.4                                        # a still screen is cut after HOLD_S; a caption stays CAPTION_MIN_S all the same
 RESULT_S = 2.2                                                          # and what a wait cut out ends on (the program opened) RESULT_S
 STILL_PIXELS = 60                                                       # of the half-size frame: a caret is 20-40, a character typed 150 or more
+MUSIC_FADE_S, MUSIC_VOLUME = 4, 0.8                                    # the track crossfaded into itself when the video is longer
 CAPTION_H = 93                                                          # the caption pill: 46 px text, padding (pill())
 CAPTION_ROOM = 180                                                      # screen px kept below a focus rectangle for it (70 px margin + pill, at any zoom)
 
@@ -501,6 +505,25 @@ def closing(out):
     return w.close()
 
 
+def add_music(video, music, output, length, track):
+    """The music under the whole video: the track again after itself as often as needed, crossfaded (MUSIC_FADE_S), faded in and out"""
+    copies = max(1, math.ceil((length - MUSIC_FADE_S) / (track - MUSIC_FADE_S))) + 1    # one more: the silence trimmed below shortens each
+    inputs = ["-i", str(video)]
+    for _ in range(copies):
+        inputs += ["-i", str(music)]
+    # each copy without the silence at its start and end (a track that dies away would leave a quiet gap where it starts again)
+    trim = "silenceremove=start_periods=1:start_threshold=-40dB"
+    chain = [f"[{k}:a]{trim},areverse,{trim},areverse[t{k}]" for k in range(1, copies + 1)]
+    last = "[t1]"
+    for k in range(2, copies + 1):
+        chain.append(f"{last}[t{k}]acrossfade=d={MUSIC_FADE_S}:c1=tri:c2=tri[m{k}]")
+        last = f"[m{k}]"
+    chain.append(f"{last}atrim=0:{length:.3f},afade=t=in:d=1,afade=t=out:st={max(0.0, length - 3.5):.3f}:d=3.5,volume={MUSIC_VOLUME}[music]")
+    subprocess.run([FFMPEG, "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chain), "-map", "0:v", "-map", "[music]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(output)], check=True)
+    print(f"music: {music.name}, {copies} time(s)")
+
+
 def main(args):
     global BG, OVER, FONT_OVERRIDE
     if "--font" in args:
@@ -511,6 +534,11 @@ def main(args):
         gradient().save(args[1])
         print(f"wallpaper {args[1]}")
         return
+    music = None
+    if "--music" in args:
+        i = args.index("--music")
+        music = args[i + 1]
+        del args[i:i + 2]
     keep = "--keep" in args
     if keep:
         args.remove("--keep")
@@ -531,7 +559,7 @@ def main(args):
             clips[name] = Clip(raw, name)
         except ValueError as e:                                         # a clip without its sync flash: left out, the others still make a video
             print(f"WARNING {e}: chapter {name} left out")
-    names = [n for n in names if n in clips]
+    names = [n for n in ORDER if n in clips] + [n for n in names if n in clips and n not in ORDER]
     work = output.parent / (output.stem + "-parts")
     work.mkdir(parents=True, exist_ok=True)
     made = []
@@ -543,7 +571,7 @@ def main(args):
         elif part == "99":
             seconds = closing(out)
         elif part in clips:
-            seconds = chapter(clips[part], out, part, f"{len(CHAPTERS):02}")
+            seconds = chapter(clips[part], out, f"{ORDER.index(part) + 1:02}" if part in ORDER else part, f"{len(ORDER):02}")
         else:
             print(f"no part {part}")
             continue
@@ -551,11 +579,17 @@ def main(args):
         made.append(out)
     listing = work / "parts.txt"
     listing.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in made), encoding="utf-8")
+    joined = output.with_name(output.stem + "-silent.mp4") if music else output
     subprocess.run([FFMPEG, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
-                    "-movflags", "+faststart", str(output)], check=True)
+                    "-movflags", "+faststart", str(joined)], check=True)
     probe = str(Path(FFMPEG).with_name(Path(FFMPEG).name.replace("ffmpeg", "ffprobe"))) if os.sep in FFMPEG or "/" in FFMPEG else "ffprobe"
-    total = float(subprocess.run([probe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                  str(output)], capture_output=True, text=True).stdout.strip() or 0)
+    duration = lambda path: float(subprocess.run([probe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                                  str(path)], capture_output=True, text=True).stdout.strip() or 0)
+    if music:
+        add_music(joined, Path(music), output, duration(joined), duration(music))
+        if not keep:
+            joined.unlink()
+    total = duration(output)
     print(f"{output}: {total:.1f} s ({int(total // 60)}:{int(total % 60):02})")
 
 

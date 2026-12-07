@@ -3,25 +3,26 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <title>订单查询 - 示例 ERP</title>
 <style>
-  body { margin: 0; font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; background: #f3f4f6; color: #111827; }
-  header { background: #1e3a8a; color: #fff; padding: 14px 28px; font-size: 18px; display: flex; gap: 28px; align-items: center; }
+  body { margin: 0; font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; background: #18191c; color: #e5e7eb; }
+  header { background: #1e293b; color: #fff; padding: 14px 28px; font-size: 18px; display: flex; gap: 28px; align-items: center; }
   header b { font-size: 20px; }
   header span { opacity: .75; font-size: 15px; }
   main { max-width: 980px; margin: 28px auto; }
   .search { display: flex; gap: 10px; margin-bottom: 20px; }
-  .search input { flex: 1; font-size: 17px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  .search input { flex: 1; font-size: 17px; padding: 10px 14px; border: 1px solid #3f4248; border-radius: 6px; background: #232428; color: #e5e7eb; }
   .search button { font-size: 16px; padding: 0 24px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; }
-  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px 28px; }
+  .card { background: #232428; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.4); padding: 24px 28px; }
   .card h2 { margin: 0 0 18px; font-size: 22px; display: flex; align-items: center; gap: 14px; }
-  .tag { font-size: 14px; background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 999px; font-weight: normal; }
+  .tag { font-size: 14px; background: #4a3b12; color: #fcd34d; padding: 3px 10px; border-radius: 999px; font-weight: normal; }
   table { width: 100%; border-collapse: collapse; font-size: 16px; }
-  td { padding: 10px 0; border-bottom: 1px solid #eef0f3; }
-  td:first-child { color: #6b7280; width: 150px; }
-  .steps { display: flex; margin-top: 22px; font-size: 14px; color: #6b7280; }
-  .steps div { flex: 1; border-top: 4px solid #d1d5db; padding-top: 8px; }
-  .steps .done { border-color: #2563eb; color: #1e3a8a; }
+  td { padding: 10px 0; border-bottom: 1px solid #33353a; }
+  td:first-child { color: #9ca3af; width: 150px; }
+  .steps { display: flex; margin-top: 22px; font-size: 14px; color: #9ca3af; }
+  .steps div { flex: 1; border-top: 4px solid #3f4248; padding-top: 8px; }
+  .steps .done { border-color: #3b82f6; color: #93c5fd; }
 </style>
 </head>
 <body>

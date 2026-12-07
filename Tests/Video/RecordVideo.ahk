@@ -402,7 +402,7 @@ class Video {
         Video.PrepareCode()
     }
 
-    ; VS Code as someone uses it: light, larger text, no welcome page, AI side bar or sign-in prompt (a new install opens with all of them)
+    ; VS Code as someone uses it: dark like the desktop, larger text, no welcome page, AI side bar or sign-in prompt (a new install opens with all of them)
     static PrepareCode() {
         user := A_AppData "\Code\User"
         DirCreate(user)
@@ -410,7 +410,7 @@ class Video {
         FileAppend('
         (
         {
-            "workbench.colorTheme": "Default Light Modern", "workbench.startupEditor": "none", "workbench.tips.enabled": false,
+            "workbench.colorTheme": "Default Dark Modern", "workbench.startupEditor": "none", "workbench.tips.enabled": false,
             "workbench.welcomePage.walkthroughs.openOnInstall": false, "workbench.secondarySideBar.defaultVisibility": "hidden",
             "chat.disableAIFeatures": true, "chat.commandCenter.enabled": false, "window.commandCenter": false,
             "security.workspace.trust.enabled": false, "extensions.ignoreRecommendations": true, "update.mode": "none",
@@ -549,7 +549,7 @@ class Video {
                  , "Icon", "", "Uid", kind ":" StrLower(target))
     }
 
-    static WriteSettings(theme := "Light") {
+    static WriteSettings(theme := "DarkModern") {
         p := Video.Project
         settings := Map(
             "SchemaVersion", Video.SchemaVersion(),
@@ -604,7 +604,7 @@ class Video {
     }
 
     ; Starts ALTRun with fresh settings and data (prepare: changes them first) and hides its search window and start-up notice
-    static Launch(theme := "Light", prepare := "") {
+    static Launch(theme := "DarkModern", prepare := "") {
         Video.WriteSettings(theme)
         if IsObject(prepare)
             prepare()
@@ -1097,7 +1097,7 @@ class Video {
     ; 07 小工具: calculator, conversions, CapsLock (Chinese / English), system commands, world clock
     ;---------------------------------------------------------------------------
     static Ch07() {
-        Video.Launch("Light", () => Video.Rates())
+        Video.Launch(, () => Video.Rates())
         Sleep(1000)
         Video.Begin("07")
         Sleep(1000)
@@ -1252,13 +1252,13 @@ class Video {
         Video.Begin("09", true)
         MouseMove(1700, 1000, 0)
         Video.Shot("09-1")
-        for theme in ["Light", "Dark", "Midnight", "Frost"] {
+        for theme in ["DarkModern", "LightModern", "Midnight", "Frost"] {
             Video.CutStart()
             Video.Close()
             Video.Launch(theme)
             Video.CutEnd()
-            win := Video.Show(theme = "Light")
-            if (theme = "Light")
+            win := Video.Show(theme = "DarkModern")
+            if (theme = "DarkModern")
                 Video.FocusSearch(win, 6)
             Sleep(2600)                                                     ; the empty box: pinned and recent items show each theme best
             SendLevel(1), Send("{Esc}"), SendLevel(0)

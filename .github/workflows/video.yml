@@ -92,12 +92,16 @@ jobs:
         run: choco install vscode --no-progress -y | Select-Object -Last 3
 
       # The desktop of a Chinese user: Microsoft Pinyin as a second input language (English stays first: new windows type English);
-      # Edge in Chinese, without its first-run pages and side bar; the full context menu (Send to); document icons (as screenshots.yml)
+      # Windows in dark mode; Edge in Chinese, without its first-run pages and side bar; the full context menu (Send to); document icons
+      # (as screenshots.yml)
       - name: Desktop settings
         if: steps.want.outputs.skip != 'true'
         continue-on-error: true
         shell: pwsh
         run: |
+          $personalize = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+          New-Item $personalize -Force | Out-Null
+          foreach ($name in "AppsUseLightTheme", "SystemUsesLightTheme") { New-ItemProperty $personalize -Name $name -Value 0 -PropertyType DWord -Force | Out-Null }
           $langs = New-WinUserLanguageList en-US
           $langs.Add("zh-Hans-CN")
           Set-WinUserLanguageList $langs -Force -WarningAction SilentlyContinue
@@ -183,12 +187,30 @@ jobs:
           $exe = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName
           "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      # Background music: "Funshine" by Kevin MacLeod, public domain (CC0) from FreePD.com (closed in 2025; its files kept on archive.org),
+      # checked against its SHA256. The video is made without it if the download fails
+      - name: Music
+        id: music
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MUSIC_URL: https://archive.org/download/freepd/upbeat/Funshine.mp3
+          MUSIC_SHA256: B98B226927367A977377FE4F75D1CF59E4366CA2F444C2C7D23D13E7F506F532
+        run: |
+          Invoke-WebRequest $env:MUSIC_URL -OutFile "$env:RUNNER_TEMP\music.mp3"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\music.mp3" -Algorithm SHA256).Hash
+          if ($hash -ne $env:MUSIC_SHA256) { throw "music SHA256 $hash, expected $env:MUSIC_SHA256" }
+          "file=$env:RUNNER_TEMP\music.mp3" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Edit
         shell: pwsh
+        env:
+          MUSIC: ${{ steps.music.outputs.file }}
         run: |
           python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow numpy
           Get-ChildItem video-raw | Format-Table Name, Length
-          python Tests/Video/Edit.py video-raw video-out/ALTRun-promo.mp4
+          $music = if ($env:MUSIC) { @("--music", $env:MUSIC) } else { @() }
+          python Tests/Video/Edit.py video-raw video-out/ALTRun-promo.mp4 @music
           if ($LASTEXITCODE -ne 0) { throw "Edit.py failed" }
 
       - uses: actions/upload-artifact@v7
