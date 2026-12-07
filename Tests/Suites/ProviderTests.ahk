@@ -2265,6 +2265,16 @@ class ProviderTests {
             eq(language[1] " only in a window: no clash with global ones", ui.KeyHint.Value, I18n.T("Prefs.HotkeyHint"))
             g.Destroy()
         }
+        ; a taskbar button only for an editor of the hidden owner (opened from the search window: an owned window has none)
+        appWindow(ownerGui) {
+            ui := HotkeyEditor.Build(ownerGui, Map("Key", "^!f", "Action", "Search"), Map())
+            result := (WinGetExStyle(ui.Gui.Hwnd) & 0x40000 ? "button" : "none") " " (DllCall("GetWindow", "Ptr", ui.Gui.Hwnd, "UInt", 4, "Ptr") = ownerGui.Hwnd)
+            ui.Gui.Destroy()
+            return result
+        }
+        eq("editor of another window: no taskbar button of its own", appWindow(owner), "none 1")
+        if !IsObject(PreferencesWindow.Gui)
+            eq("editor of the hidden owner: on the taskbar", appWindow(ItemEditor.Owner()), "button 1")
         owner.Destroy()
         I18n.Init(savedLang)
     }

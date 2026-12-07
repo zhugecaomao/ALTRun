@@ -51,7 +51,7 @@ class ItemEditor {
 
     static Edit(owner, title, fields, item) {
         state := {Result: ""}                                               ; the nested function OnOk hands the result back through it
-        g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
+        g := Gui(ItemEditor.OwnerOptions(owner) " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
         controls := Map(), passBoxes := Map(), infos := []
@@ -189,7 +189,7 @@ class ItemEditor {
     ; Enter is OK as in a one-line box, line breaks pasted in become spaces. Returns {Text}, or "" on Cancel
     static EditLines(owner, title, help, lines, asText := false) {
         state := {Result: ""}
-        g := Gui("+Owner" owner.Hwnd " -MinimizeBox", title)
+        g := Gui(ItemEditor.OwnerOptions(owner) " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
         width := 680
@@ -322,13 +322,18 @@ class ItemEditor {
 
     ; Owner of the edit dialog: Preferences when it is open, otherwise a hidden window (not on the taskbar)
     static Owner() {
-        static hiddenOwner := ""
         if IsObject(PreferencesWindow.Gui)
             return PreferencesWindow.Gui
-        if !IsObject(hiddenOwner)
-            hiddenOwner := Gui("+ToolWindow -Caption", App.Name)
-        return hiddenOwner
+        if !IsObject(ItemEditor._hiddenOwner)
+            ItemEditor._hiddenOwner := Gui("+ToolWindow -Caption", App.Name)
+        return ItemEditor._hiddenOwner
     }
+    static _hiddenOwner := ""
+
+    ; Gui options that make a dialog owned by owner. An owned window gets no taskbar button, so a dialog of the hidden
+    ; owner (opened from the search window) would be missing from the taskbar and Alt+Tab: WS_EX_APPWINDOW gives it one.
+    ; Owned by Preferences it stays under Preferences' button
+    static OwnerOptions(owner) => "+Owner" owner.Hwnd (IsObject(ItemEditor._hiddenOwner) && owner.Hwnd = ItemEditor._hiddenOwner.Hwnd ? " +E0x40000" : "")
 
     static _ChoiceIndex(choices, value) {
         for index, choice in choices
