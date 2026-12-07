@@ -2,7 +2,7 @@
 ; @altrun.keyword        qr
 ; @altrun.argument       text or URL (leave empty for clipboard)
 ; @altrun.mode           window
-; @altrun.selection      text,url
+; @altrun.selection      Text, Url
 ; @altrun.description    Generate a QR code offline from the argument (or clipboard), with live edit, Copy Image & Save PNG
 ; @altrun.description_zh 本地离线生成二维码 (支持传入文本、选中文本或剪贴板)，支持实时编辑、复制图片与保存 PNG
 ; @altrun.author         ZhangSanMo
@@ -11,7 +11,7 @@
 ; Type "qr some text" in ALTRun and press Enter to generate a QR code.
 ; Type "qr" alone to use the current clipboard text. Press Esc to close the window.
 #Requires AutoHotkey v2.0
-#SingleInstance Force
+#SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 Chinese := RegExMatch(A_Language, "i)^(0804|0404|0C04|1004|1404)$") > 0
@@ -27,13 +27,11 @@ if DllCall("gdiplus\GdiplusStartup", "Ptr*", &gdipToken := 0, "Ptr", si, "Ptr", 
 currentBitmap := 0
 OnExit(Cleanup)
 
-; Read initial text: CLI args -> ALTRUN_ARG -> Clipboard
+; Read initial text: CLI args -> Clipboard
 initText := ""
 if (A_Args.Length >= 1) {
     for idx, arg in A_Args
         initText .= (idx > 1 ? " " : "") arg
-} else if (EnvGet("ALTRUN_ARG") != "") {
-    initText := EnvGet("ALTRUN_ARG")
 } else if (A_Clipboard != "") {
     initText := A_Clipboard
 }
@@ -168,6 +166,27 @@ Cleanup(*) {
 
 ; ============================================================================
 ; Pure AutoHotkey v2 QR Code Encoder (ISO/IEC 18004, Byte Mode, Version 1-40, ECC-L)
+;
+; Based on the QR Code generator library by Project Nayuki (MIT License):
+; https://www.nayuki.io/page/qr-code-generator-library
+;
+; Copyright (c) Project Nayuki. (MIT License)
+;
+; Permission is hereby granted, free of charge, to any person obtaining a copy of
+; this software and associated documentation files (the "Software"), to deal in
+; the Software without restriction, including without limitation the rights to
+; use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+; the Software, and to permit persons to whom the Software is furnished to do so,
+; subject to the following conditions:
+; - The above copyright notice and this permission notice shall be included in
+;   all copies or substantial portions of the Software.
+; - The Software is provided "as is", without warranty of any kind, express or
+;   implied, including but not limited to the warranties of merchantability,
+;   fitness for a particular purpose and noninfringement. In no event shall the
+;   authors or copyright holders be liable for any claim, damages or other
+;   liability, whether in an action of contract, tort or otherwise, arising from,
+;   out of or in connection with the Software or the use or other dealings in the
+;   Software.
 ; ============================================================================
 
 QrEncodeText(text) {
