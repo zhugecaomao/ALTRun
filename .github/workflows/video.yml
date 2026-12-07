@@ -1,0 +1,37 @@
+# Promo video: records the chapters on a Windows desktop (Tests/Video). On pushes that change it (not on main), or run by hand
+name: Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main, 'dependabot/**']
+    paths:
+      - Tests/Video/**
+      - .github/workflows/video.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2
+        uses: ./.github/actions/setup-ahk
+
+      - name: Probe
+        shell: pwsh
+        run: pwsh -NoProfile -File Tests/Video/Probe.ps1 -Ahk tools/ahk/AutoHotkey64.exe
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: video-probe
+          path: video-probe
