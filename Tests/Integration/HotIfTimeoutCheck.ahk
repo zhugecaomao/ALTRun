@@ -11,8 +11,9 @@
 ;   busy   "aaa" while the helper's main thread sleeps (kernel Sleep, no messages) for BusyMs
 ;   after  "b" after the helper is free again: the helper still takes it (the keyboard hook wasn't removed by Windows)
 ; Prints one INFO line per timeout; with -assert <ms> the busy time must stay under 3 x <ms> + 600 and "after" must work.
+; With no arguments: no #HotIfTimeout line (for comparison), then ALTRun.ahk's own #HotIfTimeout, asserted.
 ;
-;   AutoHotkey64.exe HotIfTimeoutCheck.ahk none 150 [-assert 150]     none: no #HotIfTimeout line (the default, 1000 ms)
+;   AutoHotkey64.exe HotIfTimeoutCheck.ahk [none 150 [-assert 150]]     none: no #HotIfTimeout line (the default, 1000 ms)
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Off
@@ -28,6 +29,13 @@ for i, arg in A_Args {
         Assert := Integer(arg)
     else
         timeouts.Push(arg)
+}
+if !timeouts.Length {
+    if !RegExMatch(FileRead(A_ScriptDir "\..\..\ALTRun.ahk", "UTF-8"), "m)^#HotIfTimeout\s+(\d+)", &m) {
+        FileAppend("FAIL ALTRun.ahk has no #HotIfTimeout line`n", "*")
+        ExitApp(1)
+    }
+    timeouts := ["none", m[1]], Assert := Integer(m[1])
 }
 DirCreate(Work)
 SendLevel(1)                                                            ; hotkeys ignore keys sent by AutoHotkey at level 0: these must count as typed

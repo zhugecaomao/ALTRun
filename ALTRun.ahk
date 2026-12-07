@@ -20,7 +20,7 @@
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
 ;@Ahk2Exe-Set Comments, An effective launcher for Windows
-;@Ahk2Exe-SetVersion 2026.12.02.40
+;@Ahk2Exe-SetVersion 2026.12.02.41
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2026 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
@@ -30,6 +30,10 @@
 #SingleInstance Off                     ; when one is already running, hand over to it (see App.HandOff)
 #NoTrayIcon
 #Warn All, OutputDebug
+; A HotIf hotkey on a key (Type to Search takes every letter and digit) makes the keyboard hook ask the main thread on each press of it,
+; in every program; while the main thread is busy, each key typed anywhere waited about 0.5 s (Windows CI, HotIfTimeoutCheck.ahk).
+; After 150 ms the key goes on as if the condition were false
+#HotIfTimeout 150
 
 ; --- Lib ---
 #Include Lib\SafeFile.ahk

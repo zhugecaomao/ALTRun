@@ -39,7 +39,7 @@ jobs:
       - name: Type while a HotIf script is busy
         shell: pwsh
         run: |
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\HotIfTimeoutCheck.ahk', 'none', '150', '300' `
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\HotIfTimeoutCheck.ahk' `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           if (-not $proc.WaitForExit(240000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 4 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
