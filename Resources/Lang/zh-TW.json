@@ -1048,6 +1048,7 @@
   "Script.Mode.Silent": "背景, 顯示通知",
   "Script.Mode.Window": "一般視窗",
   "Script.FilterHint": "要搜尋的文字",
+  "Script.ArgumentOptional": "按 Enter 不帶參數執行, 或者先輸入{1}",
   "Script.Filter.NeedsKeyword": "{1} 是即時結果腳本, 需要關鍵字: 在腳本裡加一行 @altrun.keyword。",
   "Script.Filter.NotForType": "{1}: 即時結果只支援 .ahk、.py 和 .ps1 腳本。",
   "Script.Mode.Filter": "即時結果",

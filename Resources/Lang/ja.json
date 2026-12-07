@@ -1047,6 +1047,7 @@
   "Script.Mode.Silent": "バックグラウンド、通知",
   "Script.Mode.Window": "ウィンドウ",
   "Script.FilterHint": "検索する文字",
+  "Script.ArgumentOptional": "Enter で引数なしで実行、または先に{1}を入力",
   "Script.Filter.NeedsKeyword": "{1} はライブ結果のスクリプトで、キーワードが必要です: スクリプトに @altrun.keyword の行を追加してください。",
   "Script.Filter.NotForType": "{1}: ライブ結果は .ahk、.py、.ps1 スクリプトのみ対応しています。",
   "Script.Mode.Filter": "ライブ結果",

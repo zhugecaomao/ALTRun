@@ -28,6 +28,7 @@ Comments at the top of a script can hold these settings (the comment markers `;`
 | `@altrun.title name` | The name shown; the file name by default |
 | `@altrun.keyword keyword` | An exact match ranks first |
 | `@altrun.argument hint` | Needs an argument: type "keyword text" and the text is passed to the script as its first argument; when only the name is found, `Enter` completes it to "keyword " |
+| `@altrun.argument_optional true` | With `@altrun.argument`: the argument may be left out, like `{query\|clipboard}` in a [custom command](Custom-Commands#commands-with-an-argument-query). "keyword" + `Enter` completes "keyword "; `Enter` again runs the script without an argument, and the script decides what to use (for example the clipboard). A hotkey with nothing selected runs it the same way. Not for live results (`filter`) |
 | `@altrun.mode window` | Default: runs normally (with a window) |
 | `@altrun.mode silent` | Runs in the background and shows the last line of its output as a notification when done (nothing printed: "done"); when it fails (ends with an exit code other than 0, can't start, or is stopped after 2 minutes), the first line of its error output or the reason |
 | `@altrun.mode output` | Runs in the background and opens all of its output with the default program for `.txt` files (usually Notepad) when done; its error output follows after an empty line. The text is written to a file in the temporary folder (`%TEMP%\ALTRun-script-*.txt`; a later background run deletes it once it is a day old); when that fails (disk full, no access to the folder), a notification says "Can't write the output to a file" and why |
@@ -101,7 +102,7 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 ```
 
 ## A hotkey for a script
-In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Action": "script:<file name>"`, for example `script:hash.ps1`). A script with `@altrun.argument` or `@altrun.selection` gets the selection as its argument, with the same checks; with nothing selected, one with an argument and a keyword opens the search window with the keyword typed. Renaming the file breaks the hotkey: it is shown in red as `(script not found) script:<file name>` until you choose the script again.
+In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Action": "script:<file name>"`, for example `script:hash.ps1`). A script with `@altrun.argument` or `@altrun.selection` gets the selection as its argument, with the same checks; with nothing selected, one with an argument and a keyword opens the search window with the keyword typed (one whose argument is optional runs without it). Renaming the file breaks the hotkey: it is shown in red as `(script not found) script:<file name>` until you choose the script again.
 
 ![Choose... filtered by .ps1: only the scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
 
