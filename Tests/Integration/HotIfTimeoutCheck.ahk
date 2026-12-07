@@ -30,6 +30,7 @@ for i, arg in A_Args {
         timeouts.Push(arg)
 }
 DirCreate(Work)
+SendLevel(1)                                                            ; hotkeys ignore keys sent by AutoHotkey at level 0: these must count as typed
 
 checkGui := Gui("+AlwaysOnTop", "HotIfTimeoutCheck")
 checkEdit := checkGui.AddEdit("w300 h60")
