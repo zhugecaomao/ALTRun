@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 输入 `qr ` (带空格) 再回车用剪贴板里的文字 (需要 2026.12.02.40 起的版本); 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
 
+## [2026.12.02.42]
+
+测试版。
+
+Test build.
+
+### 改进
+- 搜索框里已经输入了文字时, `Ctrl+↑` / `Ctrl+↓` 只翻以光标前的文字开头的搜索记录 (不分大小写, 和 PowerShell / bash 的历史搜索一样): 以前搜过 `b python`, 输入 `b py` 按 `Ctrl+↑` 就直接调出它, 改了再运行。搜索框是空的或上次的搜索整段选中时, 照旧翻所有记录 (#840)
+
 ## [2026.12.02.41]
 
 测试版。
@@ -2267,7 +2276,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.41...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.42...HEAD
+[2026.12.02.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.41...2026.12.02.42
 [2026.12.02.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.40...2026.12.02.41
 [2026.12.02.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...2026.12.02.40
 [2026.12.02.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...2026.12.02.39

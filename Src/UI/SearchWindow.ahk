@@ -1248,11 +1248,15 @@ class SearchWindow {
     ; Keyboard actions (keys: see SearchKeys) / mouse
     ;---------------------------------------------------------------------------
     ; step: 1 = an older entry (Ctrl+↑), -1 = a newer one (Ctrl+↓). As soon as the text in the box changes it starts from the newest again
-    ; (_OnInputChange resets HistoryIndex). Entries equal to the current text are skipped, so each press changes something
+    ; (_OnInputChange resets HistoryIndex). Entries equal to the current text are skipped, so each press changes something.
+    ; Only entries starting with the text before the caret (before the selection): typed "b py" finds "b python"; the restored
+    ; last search is selected, so it browses every entry
     static RecallHistory(step) {
         if (SearchWindow.Session.Mode = "actions" || SearchWindow.Session.FileMode)
             return
-        entry := SearchWindow.Session.HistoryStep(step, Knowledge.History, SearchWindow.Input.Value)
+        text := SearchWindow.Input.Value
+        start := SendMessage(0xB0, 0, 0, SearchWindow.Input.Hwnd) & 0xFFFF   ; EM_GETSEL: the selection's start (the caret without one)
+        entry := SearchWindow.Session.HistoryStep(step, Knowledge.History, text, SubStr(text, 1, start))
         if !IsObject(entry)
             return                                                          ; already the oldest / newest entry
         SearchWindow._SetInput(entry.Text)
