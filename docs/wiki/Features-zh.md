@@ -20,7 +20,7 @@ ALTRun 的全部功能, 每个配一张截图, 一两句话说明, 细节和设�
 自动收录开始菜单、桌面和 Microsoft Store 应用, 新装的程序几秒后就能搜到。不想要的按 `Ctrl+Del` 隐藏。[详情](Usage-zh#应用索引自动更新)
 
 ### 文件和文件夹
-`空格` + 名称 (或 `'名称`) 搜文件: 开着 Everything 时毫秒级搜遍全盘, 否则用内置索引。`doc report`、`pdf 发票`、`folder 名称` 限定类型; `recent 报告` 搜你在任何程序里最近打开的文件。[详情](File-Search-zh)
+`空格` + 名称 (或 `'名称`) 搜文件: 开着 Everything 时毫秒级搜遍全盘, 否则用内置索引。`doc report`、`pdf 发票`、`folder 名称` 限定类型; `recent 报告` 搜你在任何程序里最近打开的文件。`Ctrl+F` 把搜索交给 Everything 自己的窗口, 在那里排序和筛选。[详情](File-Search-zh)
 
 ![文件和文件夹](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/files.png)
 
@@ -112,7 +112,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ![文字片段](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-snippets.png)
 
 ### 剪贴板历史
-`Ctrl+Alt+C` 列出复制过的文字、文件和图片; 筛选、粘贴、置顶、纯文本粘贴; 密码管理器复制的内容不记录。[详情](Clipboard-zh)
+`Ctrl+Alt+C` 列出复制过的文字、文件和图片; 筛选、粘贴、置顶、纯文本粘贴; 带格式的文字粘贴时保留格式; 快速按两次 `Ctrl+C` 可以接到上一条后面 (默认关闭); 密码管理器复制的内容不记录。[详情](Clipboard-zh)
 
 ![剪贴板历史](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-clipboard.png)
 
@@ -122,14 +122,14 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ![自定义热键](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor.png)
 
 ### CapsLock 切换输入法
-和 Mac 一样: 短按切换输入法或中 / 英模式, 按住才开关大写。[详情](Hotkeys-zh#capslock-切换输入法)
+和 Mac 一样: 短按切换输入法或中 / 英模式, 按住才开关大写。勾选一个选项后, 以管理员身份运行的窗口里也能用。[详情](Hotkeys-zh#capslock-切换输入法)
 
 ![CapsLock 切换输入法](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-keyboard.png)
 
 ## 对话框和文件管理器
 
 ### 对话框快速跳转
-在打开 / 保存对话框里按 `Ctrl+G`, 跳到最近用过的文件管理器的文件夹: 资源管理器、Total Commander、Directory Opus 或 Arke。[详情](Quick-Switch-zh)
+在打开 / 保存对话框里按 `Ctrl+G`, 跳到最近用过的文件管理器的文件夹: 资源管理器、Total Commander、Directory Opus 或 Arke。勾选一个选项后, 以管理员身份运行的程序的对话框里也能跳。[详情](Quick-Switch-zh)
 
 ![对话框快速跳转](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-quickswitch.png)
 
@@ -141,6 +141,11 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ### 文件管理器
 文件夹可以改在 Total Commander、Directory Opus 或 Arke 里打开, 也可以开新标签页。[详情](File-Managers-zh)
 
+### 打字即搜和搜索当前文件夹
+打开 **打字即搜** 后 (默认关闭, 偏好设置 → 文件搜索), 在资源管理器的文件列表里直接打字, 列表上弹出一个小面板搜索这个文件夹和它的子文件夹, 选中的结果在列表里同时选中, 和 Listary 一样; 在 "此电脑" 里按盘符字母进入那个盘。系统命令 **搜索当前文件夹** (`SearchHere`) 在资源管理器、Total Commander、Directory Opus 或 Arke 里运行, 或者给它设个热键, 用搜索窗口搜当前文件夹。[详情](File-Search-zh#搜索当前文件夹)
+
+![打字即搜: 资源管理器文件列表上的面板](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
+
 ### 一键加日期
 重命名时按 `Ctrl+D` 在扩展名前加上或更新日期: `Report.docx` → `Report - 23.09.2026.docx`。[详情](Date-Stamp-zh)
 
@@ -149,7 +154,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ## 脚本和自动化
 
 ### 脚本
-把 `.ahk`、`.ps1`、`.py` 或 `.bat` 脚本放进 `Scripts\` 文件夹, 在搜索窗口里运行, 可以带参数、在后台运行或显示输出; [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 里有现成的。[详情](Scripts-zh)
+把 `.ahk`、`.ps1`、`.py` 或 `.bat` 脚本放进 `Scripts\` 文件夹, 在搜索窗口里运行, 可以带参数、在后台运行或显示输出; [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 里有现成的。脚本的设置和 API key 放在 偏好设置 → 环境变量 ([脚本的设置和 API key](Scripts-zh#脚本的设置和-api-key))。[详情](Scripts-zh)
 
 ![脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
@@ -191,4 +196,4 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ![使用统计](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-usage.png)
 
 ### 更新、便携、隐私
-一键更新, 保留设置; 设置和数据在 `Data\` 文件夹 (默认在程序旁边); 不收集遥测数据。[详情](Installation-zh#一键更新)
+一键更新, 保留设置; 设置和数据在 `Data\` 文件夹 (默认在程序旁边); 不收集遥测数据。遇到问题时, 偏好设置 → 高级 → 诊断 → "报告问题..." (或输入 `report`) 整理好报告需要的内容, 不含设置和搜索内容 ([怎样报告问题](FAQ-zh#怎样报告问题))。[详情](Installation-zh#一键更新)
