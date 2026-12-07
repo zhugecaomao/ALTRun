@@ -15,6 +15,8 @@
 ;               window isn't left in menu mode (a lone Alt opens its menu bar, the second tap closes it again)
 ;   alt-once    one Alt tap doesn't show the search window
 ;   alt-space   Alt+Space (the main hotkey) shows it, a lone Alt tap right after doesn't toggle it again
+;   alt-in-box  a lone Alt pressed on the keyboard (keybd_event) in the search window doesn't start the keyboard mode of its system
+;               menu: typing still reaches the box (in that mode F2 / Enter / Esc did nothing and the first letter was lost)
 ;   snippet-keys typing ;kk in the first box of a form expands the snippet "one{tab}two{enter}": one, Tab to the second box, two, and
 ;               Enter presses the form's default button (#591)
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
@@ -53,6 +55,8 @@ try {
         SingleAlt(A_Index)
     Loop Rounds
         AltSpaceThenAlt(A_Index)
+    Loop Rounds
+        AltInBox(A_Index)
     Loop Rounds
         SnippetKeys(A_Index)
 } catch as setupError {
@@ -248,6 +252,28 @@ AltSpaceThenAlt(n) {
         WinWaitClose(shown, , 3)
     }
     Result("alt-space", n, shown && still, !shown ? "Alt+Space didn't show it in 3 s" : still ? "still shown after a lone Alt" : "a lone Alt after Alt+Space hid it")
+    LeaveMenu()
+}
+
+AltInBox(n) {
+    FrontMenu()
+    SendLevel(1), SendEvent("!{Space}"), SendLevel(0)
+    if !(shown := WinWaitActive(SearchTitle(), , 3)) {
+        Result("alt-in-box", n, false, "Alt+Space didn't show it in 3 s")
+        return LeaveMenu()
+    }
+    Sleep(150)
+    DllCall("keybd_event", "UChar", 0xA4, "UChar", 0x38, "UInt", 0, "UPtr", 0), Sleep(80)   ; left Alt down and up, as a keyboard sends it
+    DllCall("keybd_event", "UChar", 0xA4, "UChar", 0x38, "UInt", 2, "UPtr", 0), Sleep(400)
+    inMenu := InMenuMode(shown)
+    box := ControlGetHwnd("Edit1", shown)
+    ControlSetText("", box), SendEvent("xy"), Sleep(400)
+    typed := ControlGetText(box)
+    if inMenu
+        SendEvent("{Esc}"), Sleep(150)
+    SendEvent("{Esc}")
+    WinWaitClose(shown, , 3)
+    Result("alt-in-box", n, !inMenu && typed == "xy", (inMenu ? "in menu mode after a lone Alt" : "not in menu mode") ", typed [" typed "]")
     LeaveMenu()
 }
 

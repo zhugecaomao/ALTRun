@@ -20,7 +20,8 @@ class SearchKeys {
     static CtrlShortcut(ctrl, alt) => ctrl && !alt
 
     static IsOwnWindow(hwnd) {
-        return IsObject(SearchWindow.Gui) && (hwnd = SearchWindow.Gui.Hwnd || hwnd = SearchWindow.Input.Hwnd || hwnd = SearchWindow.List.Hwnd)
+        try return IsObject(SearchWindow.Gui) && (hwnd = SearchWindow.Gui.Hwnd || hwnd = SearchWindow.Input.Hwnd || hwnd = SearchWindow.List.Hwnd)
+        return false                                                        ; destroyed (exiting): see SearchWindow.IsWindow
     }
 
     static OnKeyMessage(wParam, lParam, msg, hwnd) {
