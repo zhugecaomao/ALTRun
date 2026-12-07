@@ -290,11 +290,16 @@ class Video {
         if !hwnd
             throw Error("Explorer didn't open " folder)
         Sleep(800)
-        if select != ""
+        if select != "" {
+            Video.Selects[hwnd] := select                                   ; selected again by FileList: the view can drop it while it fills
             Video.SelectItem(hwnd, select)
+        }
         return hwnd
     }
 
+    static Selects := Map()
+
+    ; Selects item and checks that it stays selected (on the runner a selection made too early was gone a moment later)
     static SelectItem(explorer, item) {
         loop 20 {
             for window in ComObject("Shell.Application").Windows {
@@ -303,11 +308,13 @@ class Video {
                         continue
                     view := window.Document
                     view.SelectItem(view.Folder.ParseName(item), 1 | 4 | 8 | 16)    ; select, deselect the others, show, focus
-                    Sleep(500)
-                    return Video.Log("  selected " item)
+                    Sleep(600)
+                    selected := view.SelectedItems()
+                    if (selected.Count = 1 && SubStr(selected.Item(0).Path, -StrLen(item) - 1) = "\" item)    ; Path: Name has no extension
+                        return Video.Log("  selected " item)
                 }
             }
-            Sleep(250)
+            Sleep(300)
         }
         throw Error("couldn't select " item " in Explorer")
     }
@@ -320,6 +327,8 @@ class Video {
             throw Error("Explorer file list not found")
         ControlFocus(view)
         Sleep(300)
+        if Video.Selects.Has(explorer)
+            Video.SelectItem(explorer, Video.Selects[explorer])
         return view
     }
 
@@ -634,7 +643,7 @@ class Video {
         Video.Highlight("empty")
         Video.FocusSearch(win, 6)
         Sleep(2500)
-        Video.Key("Ctrl+2")
+        Video.Key("Ctrl+1")                                                 ; pinned first: 滨江大厦 (Ctrl+2 is 报价单.xlsx)
         Video.Focus()
         project := Video.WaitWindow("滨江大厦 ahk_class CabinetWClass", 15)
         Video.Place(project, 260, 120, 1400, 820)
