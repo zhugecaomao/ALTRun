@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.33]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置没开时, 从搜索窗口添加或编辑自定义命令、文本片段、搜索引擎、热键、选中文字类型, 编辑窗口不在任务栏上 (Alt+Tab 也看不到): 现在有自己的任务栏按钮; 从偏好设置里打开的照旧归在偏好设置的按钮下
+
 ## [2026.12.02.32]
 
 测试版。
@@ -2172,7 +2181,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...HEAD
+[2026.12.02.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...2026.12.02.33
 [2026.12.02.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...2026.12.02.32
 [2026.12.02.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...2026.12.02.31
 [2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30

@@ -72,7 +72,7 @@ class HotkeyEditor {
     static Build(owner, item, original := "", onOk := "", commands := "", inUse := "") {
         item := HotkeyEditor.Normalize(item)
         w := HotkeyEditor.Width
-        g := Gui("+Owner" owner.Hwnd " -MinimizeBox", I18n.T(IsObject(original) ? "HotkeyEditor.TitleEdit" : "HotkeyEditor.TitleAdd"))
+        g := Gui(ItemEditor.OwnerOptions(owner) " -MinimizeBox", I18n.T(IsObject(original) ? "HotkeyEditor.TitleEdit" : "HotkeyEditor.TitleAdd"))
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
         ui := {Gui: g, Item: item, ActionId: item["Action"], Commands: HotkeyEditor._Commands(commands), InUse: HotkeyEditor._Others(inUse, original)}
