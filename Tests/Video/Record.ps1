@@ -65,7 +65,11 @@ while (-not $runner.HasExited) {
         $info.UseShellExecute = $false; $info.CreateNoWindow = $true
         $info.RedirectStandardInput = $true; $info.RedirectStandardError = $true
         $script:ff = [Diagnostics.Process]::Start($info)
-        Write-Host "recording $name (mouse $mouse)"
+        # "started" once frames are being written (the file has its header): ffmpeg sometimes took over 1.5 s to start, and the clip
+        # began after the script's sync flash
+        $wait = [Diagnostics.Stopwatch]::StartNew()
+        while ($wait.ElapsedMilliseconds -lt 15000 -and -not ((Test-Path "$OutDir\$name.mkv") -and (Get-Item "$OutDir\$name.mkv").Length -gt 0)) { Start-Sleep -Milliseconds 100 }
+        Write-Host "recording $name (mouse $mouse), frames after $($wait.ElapsedMilliseconds) ms"
         Set-Content "$ctl\started" $name
     }
     if (Test-Path "$ctl\stop") {

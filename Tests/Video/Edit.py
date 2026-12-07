@@ -242,7 +242,7 @@ def sync_time(path):
         elif last is not None:
             break
     if last is None:
-        raise SystemExit(f"{path}: no magenta flash found")
+        raise ValueError(f"{path}: no magenta flash found")
     return (last + 1) / FPS
 
 
@@ -523,7 +523,13 @@ def main(args):
     BG = gradient()
     OVER = Overlay()
     names = sorted(p.stem for p in raw.glob("*.json") if (raw / f"{p.stem}.mkv").exists())
-    clips = {name: Clip(raw, name) for name in names}
+    clips = {}
+    for name in names:
+        try:
+            clips[name] = Clip(raw, name)
+        except ValueError as e:                                         # a clip without its sync flash: left out, the others still make a video
+            print(f"WARNING {e}: chapter {name} left out")
+    names = [n for n in names if n in clips]
     work = output.parent / (output.stem + "-parts")
     work.mkdir(parents=True, exist_ok=True)
     made = []
