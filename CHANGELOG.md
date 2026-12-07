@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.40]
+
+测试版。
+
+Test build.
+
+### 新增
+- 脚本: 新的头部行 `@altrun.argument_optional true` 让参数可以不填, 和自定义命令的 `{query|clipboard}` 一样: 输入 "关键字" 回车补全成 "关键字 ", 再回车不带参数运行, 由脚本决定用什么 (例如剪贴板); 热键运行时没有选中内容也直接运行。没写这一行的脚本不变
+
 ## [2026.12.02.39]
 
 测试版。
@@ -2246,7 +2255,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.40...HEAD
+[2026.12.02.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...2026.12.02.40
 [2026.12.02.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...2026.12.02.39
 [2026.12.02.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...2026.12.02.38
 [2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37

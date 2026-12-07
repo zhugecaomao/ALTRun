@@ -3845,6 +3845,59 @@ class ProviderTests {
         }
     }
 
+    ; @altrun.argument_optional: like {query|default} in a custom command, "keyword" + Enter completes "keyword ", Enter then runs the
+    ; script without an argument; with text it is passed as usual; a hotkey with nothing selected runs it; other scripts as before
+    static ScriptOptionalArgument() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptOptional." n, a, e)
+        root := A_Temp "\ALTRun-script-optional-test"
+        try DirDelete(root, true)
+        DirCreate(root)
+        root := TestRunner.LongPath(root)
+        FileAppend("; @altrun.title QR`n; @altrun.keyword qr`n; @altrun.argument text or URL`n; @altrun.argument_optional true`n", root "\qr.ahk", "UTF-8")
+        FileAppend("; @altrun.title Need`n; @altrun.keyword nd`n; @altrun.argument a word`n; @altrun.argument_optional no`n", root "\need.ahk", "UTF-8")
+        FileAppend("; @altrun.title Free`n; @altrun.argument some text`n; @altrun.argument_optional yes`n", root "\free.ahk", "UTF-8")
+        FileAppend("; @altrun.title Bare`n; @altrun.keyword br`n; @altrun.argument_optional true`n", root "\bare.ahk", "UTF-8")
+        saved := [ScriptProvider.Folder, ScriptProvider.Scripts, ScriptProvider._checked]
+        savedRun := ScriptProvider.GetOwnPropDesc("Run"), savedShow := SearchWindow.GetOwnPropDesc("Show"), savedUsage := Usage.Days.Clone()
+        ran := [], shown := []
+        try {
+            ScriptProvider.Folder := root
+            ScriptProvider.Load()
+            byName := Map()
+            for script in ScriptProvider.Scripts
+                byName[script.Name] := script
+            eq("read", byName["qr.ahk"].ArgumentOptional "|" byName["need.ahk"].ArgumentOptional "|" byName["free.ahk"].ArgumentOptional "|" byName["bare.ahk"].ArgumentOptional, "1|0|1|0")
+            find(text, name) {
+                for item in ScriptProvider.Search(SearchQuery(text))
+                    if (item.Source.Name = name)
+                        return item
+                return ""
+            }
+            item := find("qr", "qr.ahk")
+            eq("keyword alone: Enter completes", item.Valid "|" item.AutoComplete, "0|qr ")
+            item := find("qr ", "qr.ahk")
+            eq("keyword and space: Enter runs", item.Valid "|" item.Exclusive "|" item.Title, "1|1|QR")
+            eq("keyword and space: the hint", item.Subtitle, I18n.T("Script.ArgumentOptional", "text or URL") " · " I18n.T("Script.Subtitle", "qr.ahk"))
+            ScriptProvider.DefineProp("Run", {Call: (this, script, argument := "") => ran.Push(script.Name "=" argument)})
+            item.OnRun.Call(item)
+            item := find("qr hello", "qr.ahk")
+            item.OnRun.Call(item)
+            eq("run without / with text", ran[1] "|" ran[2] "|" item.Title, "qr.ahk=|qr.ahk=hello|QR: hello")
+            item := find("nd ", "need.ahk")
+            eq("not optional: keyword and space still waits", item.Valid "|" item.AutoComplete, "0|nd ")
+            item := find("free", "free.ahk")
+            eq("no keyword: runs", item.Valid, 1)
+            SearchWindow.DefineProp("Show", {Call: (this, value := "", *) => shown.Push(value)})
+            ScriptProvider.RunFromHotkey("qr.ahk", () => "")
+            ScriptProvider.RunFromHotkey("need.ahk", () => "")
+            eq("hotkey, nothing selected", ran.Length "|" ran[-1] "|" shown.Length "|" shown[1], "3|qr.ahk=|1|nd ")
+        } finally {
+            ScriptProvider.DefineProp("Run", savedRun), SearchWindow.DefineProp("Show", savedShow), Usage.Days := savedUsage
+            ScriptProvider.Folder := saved[1], ScriptProvider.Scripts := saved[2], ScriptProvider._checked := saved[3]
+            try DirDelete(root, true)
+        }
+    }
+
     ; Snippets: the text is searched too
     static SnippetTextSearch() {
         eq := (n, a, e) => TestRunner.Equal("SnippetText." n, a, e)

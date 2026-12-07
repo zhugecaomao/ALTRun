@@ -28,6 +28,7 @@ AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An
 | `@altrun.title 名称` | 显示的名称, 默认用文件名 |
 | `@altrun.keyword 关键字` | 输入完全相同时排在最前面 |
 | `@altrun.argument 提示` | 需要参数: 输入 "关键字 文字", 文字作为第一个参数传给脚本; 只搜到名称时 `Enter` 补全成 "关键字 " |
+| `@altrun.argument_optional true` | 和 `@altrun.argument` 一起写: 参数可以不填, 和 [自定义命令](Custom-Commands-zh#带参数的命令-query) 的 `{query\|clipboard}` 一样。输入 "关键字" 按 `Enter` 补全成 "关键字 ", 再按 `Enter` 不带参数运行, 由脚本决定用什么 (例如剪贴板)。热键运行时没有选中内容也这样运行。实时结果 (`filter`) 不适用 |
 | `@altrun.mode window` | 默认: 正常运行 (有窗口) |
 | `@altrun.mode silent` | 在后台运行, 结束后把输出的最后一行显示成通知 (没有输出时显示 "完成"); 失败时 (退出码不是 0、启动不了、2 分钟后被结束) 显示错误输出的第一行或原因 |
 | `@altrun.mode output` | 在后台运行, 结束后用 `.txt` 的默认程序 (一般是记事本) 打开全部输出; 错误输出空一行接在后面。输出先写到临时文件夹里的文件 (`%TEMP%\ALTRun-script-*.txt`; 满一天后由之后的后台运行删除); 写不进去时 (磁盘满、没有这个文件夹的权限) 显示通知 "无法把输出写到文件" 和原因 |
@@ -101,7 +102,7 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 ```
 
 ## 给脚本设热键
-偏好设置 → 自定义热键 里 **选择...** 也列出脚本 (存成 `"Action": "script:<文件名>"`, 例如 `script:hash.ps1`). 写了 `@altrun.argument` 或 `@altrun.selection` 的脚本把选中的内容作为参数, 检查同上; 没有选中时, 有参数又有关键字的脚本打开搜索窗口并填好关键字. 改了文件名热键就失效: 显示成红字 `(脚本不存在) script:<文件名>`, 重新选一次脚本就好.
+偏好设置 → 自定义热键 里 **选择...** 也列出脚本 (存成 `"Action": "script:<文件名>"`, 例如 `script:hash.ps1`). 写了 `@altrun.argument` 或 `@altrun.selection` 的脚本把选中的内容作为参数, 检查同上; 没有选中时, 有参数又有关键字的脚本打开搜索窗口并填好关键字 (参数可以不填的脚本直接运行). 改了文件名热键就失效: 显示成红字 `(脚本不存在) script:<文件名>`, 重新选一次脚本就好.
 
 ![选择... 里输入 .ps1: 只列出脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
 
