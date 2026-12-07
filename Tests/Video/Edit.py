@@ -87,6 +87,8 @@ TAGLINE2 = "免费 · 开源 · 不联网也能用"
 CLOSING = "ALTRun, 让找东西不再花时间"
 URL = "github.com/zhugecaomao/ALTRun"
 CARD_S, KEY_S, ZOOM_S, MAX_ZOOM = 1.6, 1.3, 0.7, 1.6
+CAPTION_H = 93                                                          # the caption pill: 46 px text, padding (pill())
+CAPTION_ROOM = 180                                                      # screen px kept below a focus rectangle for it (70 px margin + pill, at any zoom)
 
 
 def font_file(bold=False):
@@ -294,6 +296,7 @@ def fit(rect, sw, sh):
     if not rect:
         return (0.0, 0.0, float(sw), float(sh))
     x, y, w, h = rect
+    h = min(h + CAPTION_ROOM, sh - y)                                   # room below for the caption, which would cover the rectangle's bottom
     cw = max(w, h * 16 / 9, sw / MAX_ZOOM)
     cw = min(cw, sw)
     ch = cw * 9 / 16
@@ -341,7 +344,7 @@ def compose(frame, crop, caption=None, caption_alpha=1.0, key=None, key_alpha=1.
             paste_alpha(img, pic, ((W - pic.width) // 2, H - pic.height - 70), caption_alpha)
         if key:
             pic = OVER.key(key)
-            paste_alpha(img, pic, (W - pic.width - 60, H - pic.height - 160), key_alpha)
+            paste_alpha(img, pic, (W - pic.width - 60, H - 70 - CAPTION_H // 2 - pic.height // 2), key_alpha)   # on the caption's line
         img = img.convert("RGB")
     return img
 

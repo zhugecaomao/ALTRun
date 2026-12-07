@@ -191,12 +191,14 @@ class Video {
         return mods (names.Has(key) ? names[key] : StrLen(key) = 1 ? StrLower(key) : "{" key "}")
     }
 
-    ; Types like a person (ms per character, a little uneven); keys at send level 1 so ALTRun's snippets and hotkeys see them
+    ; Types like a person (ms per character, a little uneven); keys at send level 1 so ALTRun's snippets and hotkeys see them.
+    ; Lowercase letters, digits and spaces as real keys: {Text} sends them as Unicode packets, which hotkeys on letters (Type to Search)
+    ; never see. Capitals stay {Text}: a real Shift+A with Caps Lock on would come out lowercase
     static Type(text, ms := 120) {
         Video.Guard()
         SendLevel(1)
         for char in StrSplit(text) {
-            Send("{Text}" char)
+            Send(char = " " ? "{Space}" : RegExMatch(char, "^[a-z0-9]$") ? char : "{Text}" char)
             Sleep(ms + Random(-ms // 4, ms // 3))
         }
         SendLevel(0)
@@ -280,14 +282,34 @@ class Video {
         WinMove(Round(x * k), Round(y * k), Round(w * k), Round(h * k), hwnd)
     }
 
+    ; Explorer on folder, with item select selected and focused (Shell's SelectItem: "explorer /select" left nothing selected on the runner)
     static Explorer(folder, select := "") {
         SplitPath(folder, &name)
-        Run(select != "" ? 'explorer.exe /select,"' folder "\" select '"' : 'explorer.exe "' folder '"')
+        Run('explorer.exe "' folder '"')
         hwnd := WinWait(name " ahk_class CabinetWClass", , 15)
         if !hwnd
             throw Error("Explorer didn't open " folder)
         Sleep(800)
+        if select != ""
+            Video.SelectItem(hwnd, select)
         return hwnd
+    }
+
+    static SelectItem(explorer, item) {
+        loop 20 {
+            for window in ComObject("Shell.Application").Windows {
+                try {
+                    if window.HWND != explorer
+                        continue
+                    view := window.Document
+                    view.SelectItem(view.Folder.ParseName(item), 1 | 4 | 8 | 16)    ; select, deselect the others, show, focus
+                    Sleep(500)
+                    return Video.Log("  selected " item)
+                }
+            }
+            Sleep(250)
+        }
+        throw Error("couldn't select " item " in Explorer")
     }
 
     ; Explorer's file list (the keys go there: Windows 11 may leave the focus in the command bar)
@@ -413,9 +435,19 @@ class Video {
     }
 
     ; A desktop for the video: the runner's terminal windows hidden, the desktop (icons, "Test Mode" text) behind a wallpaper of its own,
-    ; the taskbar as it is. Recent items for the dialogs' folder panel
+    ; the taskbar hidden (English, and a "Start" tooltip). Dialogs the runner left open (System Properties) closed: they are active and
+    ; Guard would stop at them. Recent items for the dialogs' folder panel
     static Backdrop := ""
     static PrepareDesktop() {
+        for window in Video.Initial
+            try {
+                if WinGetProcessName(window) ~= "i)^SystemProperties" {
+                    Video.Log("  closing " WinGetTitle(window) " (" WinGetProcessName(window) ")")
+                    WinClose(window)
+                }
+            }
+        for window in WinGetList("ahk_class Shell_TrayWnd")
+            try WinHide(window)
         for title in ["ahk_class CASCADIA_HOSTING_WINDOW_CLASS", "ahk_class ConsoleWindowClass", "ahk_class PseudoConsoleWindow"]
             for window in WinGetList(title)
                 try WinHide(window)
@@ -644,7 +676,7 @@ class Video {
         Video.FocusSearch(win, 4)
         Video.Highlight("files")
         Video.Key("Space"), Sleep(400)
-        Video.Type("报告 滨江", 200), Sleep(2200)
+        Video.Type("滨江 周报", 200), Sleep(2200)
 
         Video.Shot("02-3")
         Video.Key("Esc"), Video.Hidden(win, 3), Sleep(300)
@@ -863,7 +895,7 @@ class Video {
         Video.Activate(note)
         Video.Focus(note)
         Video.Highlight("snippet")
-        Video.Type("地址: ", 150), Video.Type(";addr", 180), Sleep(1800)
+        Video.Raw("{Enter}"), Video.Type("地址: ", 150), Video.Type(";addr", 180), Sleep(1800)
         Video.Raw("{Enter 2}"), Sleep(300)
         Video.Type(";sig", 180), Sleep(2500)
 
