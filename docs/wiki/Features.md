@@ -2,7 +2,7 @@
 
 # Features
 
-Everything ALTRun does, each with a screenshot and a sentence or two; the "More" link leads to the page with the details and settings. Press `?` in ALTRun for every search syntax and shortcut.
+Everything ALTRun does, each with a screenshot and a sentence or two; the "More" link leads to the page with the details and settings. In ALTRun, the empty search box shows a [usage tip](Usage#usage-tips) in gray, a different one each time, and typing `?` lists every search syntax and shortcut.
 
 ## Search
 
@@ -60,6 +60,15 @@ Lock, sleep, shut down, empty the Recycle Bin, Windows tools and 40+ Settings pa
 ### Cheat sheet
 Type `?` to list every search syntax and shortcut; `? file` filters the list. [More](Usage#search-syntax)
 
+### Handy keys
+- `Ctrl+↑` / `Ctrl+↓`: earlier searches back; type the start first and only those that start with it come up (type `b py`, press `Ctrl+↑` for `b python`, change it to `gg python` and press Enter)
+- `Alt+Enter`: copy the selected item's path / URL / text; `Ctrl+Enter`: show and select it in the file manager
+- `Ctrl+1` to `Ctrl+9`: run row N
+- `Insert`: mark several files, then `→` to open, copy or recycle them together
+- `F2`: Preferences; `F3`: edit the selected item (see [Edit in place](#edit-in-place) below)
+
+Every shortcut: [More](Usage#shortcuts)
+
 ## Acting on results
 
 ### Action panel
@@ -83,9 +92,14 @@ When turned on, the action panel also opens the Explorer context menu, with the 
 ## Your commands and text
 
 ### Custom commands
-Commands for files, folders, programs (with arguments) and web addresses, each with optional keywords; `{query}` takes what you type after the keyword. Add them from Explorer with right-click → Send to → ALTRun. A path many commands share can be named once as an [environment variable](Custom-Commands#altruns-own-environment-variables) of ALTRun's own (`%PROJECTS%`). [More](Custom-Commands)
+Commands for files, folders, programs (with arguments) and web addresses, each with optional keywords; `{query}` takes what you type after the keyword. A path many commands share can be named once as an [environment variable](Custom-Commands#altruns-own-environment-variables) of ALTRun's own (`%PROJECTS%`). [More](Custom-Commands)
 
 ![Custom commands](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands.png)
+
+### Send to ALTRun
+Select files or folders in File Explorer, right-click → Send to → ALTRun, and they become custom commands: with one selected, the edit dialog opens with the name and target filled in, add a keyword and press `Enter`; with several, they're all added at once. A path that starts with one of your [variables](Custom-Commands#writing-paths-with-your-variables) is written with the variable. The menu item is there by default; turn it off in Preferences → General. [More](Custom-Commands#adding-commands)
+
+![Explorer: right-click → Send to → ALTRun](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/sendto.png)
 
 ### Content types and actions on a selection
 Select text, files or a URL in any program and press `Ctrl+Alt+\`. Describe a kind of content once (an order number, PDF files...) and the commands you set for it come first; the same goes for files in the results and copied text. [More](Content-Types)
