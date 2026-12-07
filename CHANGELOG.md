@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.12.02.34]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置已经开着时按 `F2` / `Ctrl+,` (或托盘菜单的 偏好设置), 回到前台并停在原来那一页, 不再跳回第一页
+
+### 修复
+- 测试版 .32 起: 打开再关掉偏好设置后, 在搜索窗口打字或点击时报错 "The control is destroyed" (日志开着时)
+
 ## [2026.12.02.33]
 
 测试版。
@@ -2181,7 +2193,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...HEAD
+[2026.12.02.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...2026.12.02.34
 [2026.12.02.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...2026.12.02.33
 [2026.12.02.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...2026.12.02.32
 [2026.12.02.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...2026.12.02.31

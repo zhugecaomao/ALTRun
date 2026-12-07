@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.02.33"
+    static Version := "2026.12.02.34"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -285,8 +285,8 @@ class App {
     ;---------------------------------------------------------------------------
     ; Commands (tray menu / system commands / hotkeys)
     ;---------------------------------------------------------------------------
-    ; page: page number, or the page's key (e.g. "Prefs.Page.Advanced")
-    static OpenPreferences(page := 1) {
+    ; page: page number, or the page's key (e.g. "Prefs.Page.Advanced"); "" = the first page, or the one shown if Preferences is open
+    static OpenPreferences(page := "") {
         PreferencesWindow.Show(page)
     }
 

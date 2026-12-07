@@ -42,9 +42,10 @@ class PreferencesWindow {
     static _positionReset := false
     static _tileOver := 0                                                  ; the most the page list's content was taller than the list while laying out its tiles (tests)
     ; pageIndex: the page's key (e.g. "Prefs.Page.Advanced"), or its number
-    static Show(pageIndex := 1, x := "", y := "") {
+    ; pageIndex: number or page key; "" = the first page, or the page shown when Preferences is already open (F2, the tray menu)
+    static Show(pageIndex := "", x := "", y := "") {
         if IsObject(PreferencesWindow.Gui) {
-            index := IsInteger(pageIndex) ? pageIndex : PreferencesWindow._PageIndex(pageIndex)
+            index := pageIndex = "" ? 0 : IsInteger(pageIndex) ? pageIndex : PreferencesWindow._PageIndex(pageIndex)
             if (index >= 1 && index <= PreferencesWindow.Pages.Length)
                 PreferencesWindow._SelectRow(index)
             WinActivate("ahk_id " PreferencesWindow.Gui.Hwnd)
@@ -128,7 +129,7 @@ class PreferencesWindow {
         pageList.OnNotify(-12, (ctrl, lParam) => PreferencesWindow._OnPageListDraw(lParam))   ; NM_CUSTOMDRAW: no dotted focus rectangle; the lines between the groups
         for code in [-2, -3, -5, -6]                                        ; NM_CLICK / NM_DBLCLK / NM_RCLICK / NM_RDBLCLK (a fast second click counts as a double-click)
             pageList.OnNotify(code, (ctrl, lParam) => PreferencesWindow._OnPageClick(lParam))
-        PreferencesWindow.PageList := pageList
+        PreferencesWindow.PageList := pageList, PreferencesWindow._pageListHwnd := pageList.Hwnd
         PreferencesWindow._lastInput := ""
         if !PreferencesWindow._watchingInput {                             ; once: the callback checks the window itself (first in line, so it sees every key; returns nothing, so the others still run)
             PreferencesWindow._watchingInput := true
@@ -204,9 +205,10 @@ class PreferencesWindow {
     ; The last key (WM_KEYDOWN / WM_SYSKEYDOWN) or left click the page list got, for the page-switch log: pages switched by ↓ ↑ while
     ; no key was pressed (12-06, over Chrome Remote Desktop). Where it came from (GetCurrentInputMessageSource, Windows 8 and later:
     ; keyboard / mouse / touchpad..., hardware / injected / system) and the message's extra info, which some programs that send keys set
-    static _lastInput := "", _watchingInput := false
+    ; _pageListHwnd: the callback sees every key of ALTRun's windows, also after Preferences closed (a destroyed control throws on .Hwnd)
+    static _lastInput := "", _watchingInput := false, _pageListHwnd := 0
     static _NoteInput(wParam, lParam, msg, hwnd) {
-        if !(IsObject(PreferencesWindow.PageList) && hwnd = PreferencesWindow.PageList.Hwnd && Logger.Enabled)
+        if !(PreferencesWindow._pageListHwnd && hwnd = PreferencesWindow._pageListHwnd && Logger.Enabled)
             return
         source := Buffer(8, 0)
         try DllCall("GetCurrentInputMessageSource", "Ptr", source)
@@ -407,7 +409,7 @@ class PreferencesWindow {
         HotkeyBox.CancelActive()                                            ; closing the window while a hotkey is being recorded: end the recording first and restore ALTRun's hotkeys
         if IsObject(PreferencesWindow.Gui)
             PreferencesWindow.Gui.Destroy()
-        PreferencesWindow.Gui := "", PreferencesWindow._lists := Map()
+        PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0
         PrefsForm.ForgetMoveKeys()
     }
 

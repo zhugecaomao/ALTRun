@@ -603,6 +603,8 @@ class PreferencesTests {
             Logger.Close(), Logger.Enabled := saved[1], Logger.File := saved[2]
             try FileDelete(A_Temp "\ALTRun-test-pagekey.log")
         }
+        PreferencesWindow.Show()                                            ; F2 / the tray menu with Preferences open: stays on the page shown
+        eq("show again keeps the page", PreferencesWindow._page, 2)
         PreferencesWindow._lastInput := {Msg: 0x201, Vk: 1, LParam: 0, Tick: 1000, Device: 2, Origin: 2, Extra: 0xFF515700}
         eq("click text", PreferencesWindow.LastInputText(1016), "last input left click 16 ms ago from mouse, injected, extra 0xFF515700")
         eq("nothing recent", PreferencesWindow.LastInputText(7000), "last input none")
@@ -725,6 +727,15 @@ class PreferencesTests {
         eq("picked theme", picked, target)
         PreferencesWindow._dirty := false
         PreferencesWindow.Close()
+        ; after closing, keys in ALTRun's other windows still pass the input note (log on): no error from the destroyed page list
+        saved := Logger.Enabled, Logger.Enabled := true
+        try {
+            failed := ""
+            try PreferencesWindow._NoteInput(0x41, 0x1E0001, 0x100, A_ScriptHwnd)
+            catch as err
+                failed := err.Message
+            eq("key after closing", failed, "")
+        } finally Logger.Enabled := saved
     }
 
     ; Preferences: after Apply it reopens with "-Preferences page x y"; Help opens each page's Wiki page
