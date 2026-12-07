@@ -213,6 +213,7 @@ class Video {
 
     ; Alt+Space: the search window, shown and ready
     static Show(withKey := true) {
+        Video.HideRunner()
         if withKey
             Video.Key("Alt+Space")
         else
@@ -483,9 +484,7 @@ class Video {
             }
         for window in WinGetList("ahk_class Shell_TrayWnd")
             try WinHide(window)
-        for title in ["ahk_class CASCADIA_HOSTING_WINDOW_CLASS", "ahk_class ConsoleWindowClass", "ahk_class PseudoConsoleWindow"]
-            for window in WinGetList(title)
-                try WinHide(window)
+        Video.HideRunner()
         backdrop := Gui("-Caption +ToolWindow -DPIScale +E0x08000000")     ; WS_EX_NOACTIVATE: never comes forward
         backdrop.BackColor := "2A3560"
         backdrop.MarginX := 0, backdrop.MarginY := 0
@@ -502,6 +501,14 @@ class Video {
             FileCreateShortcut(Video.Root "\" relative, recent "\" name ".lnk")
             FileSetTime(stamp := DateAdd(stamp, -1, "Minutes"), recent "\" name ".lnk")
         }
+    }
+
+    ; The runner's own terminal windows hidden (never closed); again before each search: one came back and was in the window list (w)
+    static HideRunner() {
+        for title in ["ahk_class CASCADIA_HOSTING_WINDOW_CLASS", "ahk_class ConsoleWindowClass", "ahk_class PseudoConsoleWindow"]
+            for window in WinGetList(title)
+                if Video.Has(Video.Initial, window)
+                    try WinHide(window)
     }
 
     static BackdropDown() {
