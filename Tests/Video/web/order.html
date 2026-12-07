@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- A made-up ERP order page for the promo video (chapter 06): served on the runner as http://erp.example.test, not a real system -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单查询 - 示例 ERP</title>
+<style>
+  body { margin: 0; font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; background: #f3f4f6; color: #111827; }
+  header { background: #1e3a8a; color: #fff; padding: 14px 28px; font-size: 18px; display: flex; gap: 28px; align-items: center; }
+  header b { font-size: 20px; }
+  header span { opacity: .75; font-size: 15px; }
+  main { max-width: 980px; margin: 28px auto; }
+  .search { display: flex; gap: 10px; margin-bottom: 20px; }
+  .search input { flex: 1; font-size: 17px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  .search button { font-size: 16px; padding: 0 24px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px 28px; }
+  .card h2 { margin: 0 0 18px; font-size: 22px; display: flex; align-items: center; gap: 14px; }
+  .tag { font-size: 14px; background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 999px; font-weight: normal; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  td { padding: 10px 0; border-bottom: 1px solid #eef0f3; }
+  td:first-child { color: #6b7280; width: 150px; }
+  .steps { display: flex; margin-top: 22px; font-size: 14px; color: #6b7280; }
+  .steps div { flex: 1; border-top: 4px solid #d1d5db; padding-top: 8px; }
+  .steps .done { border-color: #2563eb; color: #1e3a8a; }
+</style>
+</head>
+<body>
+<header><b>示例 ERP</b><span>采购</span><span>库存</span><span>财务</span><span>报表</span></header>
+<main>
+  <div class="search"><input id="po" value=""><button>查询</button></div>
+  <div class="card">
+    <h2><span id="title">订单</span><span class="tag">运输中</span></h2>
+    <table>
+      <tr><td>项目</td><td>滨江大厦</td></tr>
+      <tr><td>供应商</td><td>示例建材有限公司</td></tr>
+      <tr><td>物料</td><td>P.O 42.5 水泥 · 300 吨</td></tr>
+      <tr><td>金额</td><td>¥ 138,000.00</td></tr>
+      <tr><td>下单日期</td><td>2026-12-01</td></tr>
+      <tr><td>预计到货</td><td>2026-12-10</td></tr>
+    </table>
+    <div class="steps"><div class="done">已下单</div><div class="done">已审批</div><div class="done">已发货</div><div>运输中</div><div>已到货</div></div>
+  </div>
+</main>
+<script>
+  var po = new URLSearchParams(location.search).get("po") || "PO20261207";
+  document.getElementById("po").value = po;
+  document.getElementById("title").textContent = "订单 " + po;
+</script>
+</body>
+</html>
