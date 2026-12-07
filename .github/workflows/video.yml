@@ -1,6 +1,7 @@
-# Promo video: records the chapters on a Windows desktop (Tests/Video/Record.ps1 + RecordVideo.ahk) and edits them into one video
-# (Tests/Video/Edit.py). Artifacts: the video, and the raw clips with their event logs (to edit again elsewhere without recording).
-# On pushes that change it (not on main), or run by hand with some chapters only
+# Promo video: records each chapter on a Windows desktop of its own (Tests/Video/Record.ps1 + RecordVideo.ahk, in parallel; one chapter
+# that goes wrong doesn't take the others with it), then edits them into one video (Tests/Video/Edit.py). Artifacts: the video, and each
+# chapter's raw clip with its event log (to edit again elsewhere without recording).
+# On pushes that change it (not on main: Tests/Video/only.txt, when there, names the chapters to record), or run by hand
 name: Video
 
 on:
@@ -26,17 +27,34 @@ concurrency:
 jobs:
   record:
     runs-on: windows-latest
-    timeout-minutes: 90
-    env:
-      CHAPTERS: ${{ inputs.chapters }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
     steps:
       - uses: actions/checkout@v7
 
+      - name: This chapter?
+        id: want
+        shell: pwsh
+        env:
+          CHAPTERS: ${{ inputs.chapters }}
+        run: |
+          $want = "$env:CHAPTERS"
+          if (-not $want -and (Test-Path Tests/Video/only.txt)) { $want = Get-Content Tests/Video/only.txt -Raw }
+          $list = @(-split "$want" | Where-Object { $_ })
+          $skip = $list.Count -and ($list -notcontains '${{ matrix.chapter }}')
+          "skip=$($skip.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($skip) { Write-Host "Chapter ${{ matrix.chapter }} not wanted ($want)" }
+
       - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
+        if: steps.want.outputs.skip != 'true'
         uses: ./.github/actions/setup-ahk
 
       # ffmpeg: a pinned build (gyan.dev's, published on GitHub), checked against its SHA256
       - name: Download ffmpeg
+        if: steps.want.outputs.skip != 'true'
         shell: pwsh
         env:
           FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.zip
@@ -51,11 +69,13 @@ jobs:
           "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Pillow and numpy
+        if: steps.want.outputs.skip != 'true'
         shell: pwsh
         run: python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow numpy
 
       # Programs the chapters open: VS Code (not on the runner). The video goes on without it if this fails (the chapter that needs it fails)
       - name: VS Code
+        if: steps.want.outputs.skip != 'true' && (matrix.chapter == '01' || matrix.chapter == '06')
         continue-on-error: true
         shell: pwsh
         run: choco install vscode --no-progress -y | Select-Object -Last 3
@@ -63,6 +83,7 @@ jobs:
       # The desktop of a Chinese user: Microsoft Pinyin as a second input language (English stays first: new windows type English);
       # Edge in Chinese, without its first-run pages and side bar; the full context menu (Send to); document icons (as screenshots.yml)
       - name: Desktop settings
+        if: steps.want.outputs.skip != 'true'
         continue-on-error: true
         shell: pwsh
         run: |
@@ -92,38 +113,68 @@ jobs:
           Get-WinUserLanguageList | ForEach-Object { "$($_.LanguageTag): $($_.InputMethodTips -join ', ')" }
 
       - name: Display settings                                            # 1920 x 1080 at 150% (see Tests/Screenshots/SetDisplay.ps1)
+        if: steps.want.outputs.skip != 'true'
         shell: pwsh
         run: pwsh -NoProfile -File Tests/Screenshots/SetDisplay.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Scale 150
 
       # The made-up ERP site (chapter 06) on http://erp.example.test, in this step: programs started in a step may not outlive it
       - name: Record
+        if: steps.want.outputs.skip != 'true'
         shell: pwsh
         run: |
           python Tests/Video/Edit.py --wallpaper "$env:RUNNER_TEMP\wallpaper.png"
           $server = Start-Process python -ArgumentList '-m', 'http.server', '80', '--bind', '127.0.0.1', '--directory', 'Tests/Video/web' -PassThru -NoNewWindow -RedirectStandardOutput http.log -RedirectStandardError http.err
-          $chapters = @(-split "$env:CHAPTERS" | Where-Object { $_ })
-          & Tests/Video/Record.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Ffmpeg $env:FFMPEG -OutDir video-raw -Wallpaper "$env:RUNNER_TEMP\wallpaper.png" -Chapters $chapters -TimeoutMinutes 50
+          & Tests/Video/Record.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Ffmpeg $env:FFMPEG -OutDir video-raw -Wallpaper "$env:RUNNER_TEMP\wallpaper.png" -Chapters ${{ matrix.chapter }} -TimeoutMinutes 20
           $code = $LASTEXITCODE
           Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
-          if ($code -ne 0) { Write-Host "::warning::$code chapter(s) failed" }
+          if ($code -ne 0) { throw "chapter ${{ matrix.chapter }} failed" }
+
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.want.outputs.skip != 'true'
+        with:
+          name: raw-${{ matrix.chapter }}
+          path: video-raw
+          compression-level: 0
+
+  # The chapters recorded put together (those that failed are left out), on Windows for the same font as the UI (Microsoft YaHei)
+  edit:
+    needs: record
+    if: always()
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: raw-*
+          path: video-raw
+          merge-multiple: true
+
+      - name: Download ffmpeg
+        shell: pwsh
+        env:
+          FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.zip
+          FFMPEG_SHA256: 04861D3339C5EBE38B56C19A15CF2C0CC97F5DE4FA8910E4D47E5E6404E4A2D4
+        run: |
+          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
+          Invoke-WebRequest $env:FFMPEG_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "ffmpeg archive SHA256 $hash, expected $env:FFMPEG_SHA256" }
+          Expand-Archive $zip "$env:RUNNER_TEMP\ffmpeg" -Force
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName
+          "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Edit
         shell: pwsh
         run: |
+          python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow numpy
+          Get-ChildItem video-raw | Format-Table Name, Length
           python Tests/Video/Edit.py video-raw video-out/ALTRun-promo.mp4
           if ($LASTEXITCODE -ne 0) { throw "Edit.py failed" }
-          Remove-Item video-out/ALTRun-promo-parts/parts.txt -ErrorAction SilentlyContinue
 
       - uses: actions/upload-artifact@v7
-        if: always()
         with:
           name: video
           path: video-out/ALTRun-promo.mp4
-          compression-level: 0
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: video-raw
-          path: video-raw
           compression-level: 0

@@ -47,6 +47,9 @@ class Video {
             for name in Video.Chapters
                 wanted.Push(name)
         DirCreate(Video.OutDir)
+        DetectHiddenWindows(true)                                           ; the runner's own windows (its hidden terminal): never closed or typed into
+        Video.Initial := WinGetList()
+        DetectHiddenWindows(false)
         DllCall("QueryPerformanceFrequency", "Int64*", &freq := 0), Video.Freq := freq
         Video.Log("screen " A_ScreenWidth " x " A_ScreenHeight ", DPI " A_ScreenDPI ", projects in " Video.Root
             . ", VS Code " (FileExist(Video.Code) ? "installed" : "missing") ", recording " (Video.Ctl ? "on" : "off (dry run)"))
@@ -77,6 +80,7 @@ class Video {
     ;---------------------------------------------------------------------------
     ; Recording and the event log
     ;---------------------------------------------------------------------------
+    static Initial := []
     static Freq := 1, Start := 0, Clip := "", Events := [], Recording := false
 
     static Clock() {
@@ -161,11 +165,18 @@ class Video {
     ;---------------------------------------------------------------------------
     ; A key or hotkey: shown as key caps (label, e.g. "Ctrl+Alt+C") and sent so that other scripts' hotkeys see it
     static Key(label, keys := "") {
+        Video.Guard()
         Video.Mark("key", label)
         SendLevel(1)
         Send(keys = "" ? Video.KeysOf(label) : keys)
         SendLevel(0)
         Sleep(250)
+    }
+
+    ; Keys sent without showing them (after the check above)
+    static Raw(keys) {
+        Video.Guard()
+        Send(keys)
     }
 
     static KeysOf(label) {
@@ -182,6 +193,7 @@ class Video {
 
     ; Types like a person (ms per character, a little uneven); keys at send level 1 so ALTRun's snippets and hotkeys see them
     static Type(text, ms := 120) {
+        Video.Guard()
         SendLevel(1)
         for char in StrSplit(text) {
             Send("{Text}" char)
@@ -192,6 +204,7 @@ class Video {
 
     ; Empties the search box without showing a key (Ctrl+A, Backspace)
     static Clear(hwnd := "") {
+        Video.Guard()
         SendLevel(1), Send("^a{Backspace}"), SendLevel(0)
         Sleep(300)
     }
@@ -318,11 +331,21 @@ class Video {
     ; A window of another program that opens after a while (VS Code, Edge): waits, cut out of the video
     static WaitWindow(title, seconds := 40) {
         Video.CutStart()
-        hwnd := WinWait(title, , seconds)
-        if !hwnd
-            throw Error("window didn't open: " title)
-        Video.Activate(hwnd)
-        return hwnd
+        start := A_TickCount
+        while (A_TickCount - start < seconds * 1000) {
+            for hwnd in WinGetList(title)
+                if !Video.Has(Video.Initial, hwnd)                          ; not one the runner had before (its terminal is a Windows Terminal too)
+                    return (Video.Activate(hwnd), hwnd)
+            Sleep(100)
+        }
+        throw Error("window didn't open: " title)
+    }
+
+    ; Keys go to the window in front: never to a window the runner had before the script started (its terminal: Ctrl+C there would stop the job)
+    static Guard() {
+        active := WinExist("A")
+        if (active && Video.Has(Video.Initial, active) && WinGetClass(active) != "Shell_TrayWnd" && WinGetClass(active) != "Progman")
+            throw Error("a window of the runner is in front, no keys sent: [" WinGetClass(active) "] " WinGetTitle(active))
     }
 
     ;---------------------------------------------------------------------------
@@ -426,14 +449,13 @@ class Video {
         Video.Pids := []
         for title in ["ahk_class CabinetWClass", "ahk_class Notepad", "ahk_exe Code.exe", "ahk_exe msedge.exe", "ahk_exe WindowsTerminal.exe", "工作群 ahk_class AutoHotkeyGUI"]
             for window in WinGetList(title)
-                if DllCall("IsWindowVisible", "Ptr", window)
+                if !Video.Has(Video.Initial, window)
                     try WinClose(window)
         Sleep(1500)
         for title in ["ahk_class Notepad", "ahk_exe msedge.exe", "ahk_exe Code.exe"]    ; "Save changes?" and the like
             for window in WinGetList(title)
-                try WinKill(window)
-        if WinExist("ahk_class #32768")
-            try Send("{Esc 3}")
+                if !Video.Has(Video.Initial, window)
+                    try WinKill(window)
         for name in ["notepad.exe", "Code.exe", "msedge.exe", "PING.EXE"]
             while ProcessExist(name)
                 try ProcessClose(name)
@@ -718,7 +740,7 @@ class Video {
             Video.Focus(Video.Around([Video.Rect(win), Video.Rect(popup)]))
         Sleep(3500)
         Video.Key("Esc"), Sleep(400)
-        Send("{Esc}"), Sleep(600)
+        Video.Raw("{Esc}"), Sleep(600)
         Video.Focus()
 
         Video.Shot("03-5")
@@ -788,7 +810,7 @@ class Video {
         Video.Shot("04-4")
         try WinClose(note)
         Sleep(500)
-        try Send("n")                                                       ; Don't save
+        try Video.Raw("n")                                                       ; Don't save
         Sleep(500)
         project := Video.Explorer(Video.Project, "报价单.xlsx")
         Video.Place(project, 260, 120, 1400, 820)
@@ -811,7 +833,7 @@ class Video {
         note := Video.Notepad(Video.Root "\文档\回复王经理.txt")
         Video.Place(note, 160, 200, 1100, 700)
         Video.Activate(note)
-        Send("^{End}")
+        Video.Raw("^{End}")
         Video.Begin("05")
         Sleep(1000)
 
@@ -842,7 +864,7 @@ class Video {
         Video.Focus(note)
         Video.Highlight("snippet")
         Video.Type("地址: ", 150), Video.Type(";addr", 180), Sleep(1800)
-        Send("{Enter 2}"), Sleep(300)
+        Video.Raw("{Enter 2}"), Sleep(300)
         Video.Type(";sig", 180), Sleep(2500)
 
         Video.Shot("05-5")
@@ -884,12 +906,12 @@ class Video {
         Video.Focus(root, 20)
         PostMessage(0x7B, view, -1, , view)                                 ; WM_CONTEXTMENU at the selection (see TakeScreenshots.ahk SendTo)
         if !WinWait("ahk_class #32768", , 4) {
-            Send("+{F10}")
+            Video.Raw("+{F10}")
             if !WinWait("ahk_class #32768", , 5)
                 throw Error("context menu not shown")
         }
         Sleep(1500)
-        Send("n"), Sleep(1500)                                              ; Se&nd to: ALTRun is selected first
+        Video.Raw("n"), Sleep(1500)                                              ; Se&nd to: ALTRun is selected first
         Video.Key("Enter")
         editor := WinWait("自定义命令 ahk_pid " Video.Pid, , 10)
         if !editor
@@ -932,10 +954,10 @@ class Video {
         orders := Video.Notepad(Video.Root "\文档\订单列表.txt")
         Video.Place(orders, 160, 160, 1150, 620)
         Video.Activate(orders)
-        Send("^{Home}{Down 3}{Home}"), Sleep(400)
+        Video.Raw("^{Home}{Down 3}{Home}"), Sleep(400)
         Video.Focus(orders)
         Sleep(800)
-        Send("+{Right 10}"), Sleep(1200)
+        Video.Raw("+{Right 10}"), Sleep(1200)
         Video.Highlight("selection")
         Video.Key("Ctrl+Alt+\", "^!\")
         win := Video.SearchWindow()
@@ -1031,7 +1053,7 @@ class Video {
         Video.Focus()
         try WinClose(note)
         Sleep(500)
-        try Send("n")
+        try Video.Raw("n")
         Sleep(500)
 
         Video.Shot("07-5")
@@ -1053,6 +1075,7 @@ class Video {
 
     ; Pinyin typed into Microsoft Pinyin, then Space picks the first candidate (real keys, not text: the IME takes them)
     static Pinyin(letters) {
+        Video.Guard()
         SendLevel(1)
         for char in StrSplit(letters)
             Send(char), Sleep(130 + Random(-30, 40))
@@ -1079,6 +1102,7 @@ class Video {
 
     ; CapsLock pressed for ms (short: switches Chinese / English; held: Caps Lock), as a person presses it (ALTRun ignores taps under 25 ms)
     static Caps(ms) {
+        Video.Guard()
         Video.Mark("key", "CapsLock")
         SendLevel(1)
         Send("{CapsLock down}"), Sleep(ms), Send("{CapsLock up}")
@@ -1125,7 +1149,7 @@ class Video {
         Sleep(4000), Video.CutEnd()
         Sleep(1500)
         Loop 6
-            Send("{WheelDown}"), Sleep(250)
+            Video.Raw("{WheelDown}"), Sleep(250)
         Sleep(2500)
         Video.End()
     }

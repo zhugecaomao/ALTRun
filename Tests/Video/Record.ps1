@@ -26,7 +26,22 @@ $arguments = @('/ErrorStdOut', 'Tests\Video\RecordVideo.ahk', $OutDir, $Wallpape
 $runner = Start-Process $Ahk -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput "$OutDir\record.log" -RedirectStandardError "$OutDir\record.err"
 $null = $runner.Handle
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+$lastShown = -1
 $ff = $null
+$logPos = 0
+
+# The script's log as it grows, so the job log shows how far it got even if the runner is lost
+function Show-NewLog {
+    try {
+        $fs = [IO.File]::Open("$OutDir\record.log", 'Open', 'Read', 'ReadWrite')
+        [void]$fs.Seek($script:logPos, 'Begin')
+        $reader = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)
+        $text = $reader.ReadToEnd()
+        $script:logPos = $fs.Position
+        $reader.Close()
+        if ($text) { Write-Host -NoNewline $text }
+    } catch { }
+}
 
 function Stop-Clip {
     if (-not $script:ff) { return }
@@ -59,9 +74,11 @@ while (-not $runner.HasExited) {
         Write-Host "stopped"
         Set-Content "$ctl\stopped" 'ok'
     }
+    if ((Get-Date).Second -ne $lastShown) { $lastShown = (Get-Date).Second; Show-NewLog }
     Start-Sleep -Milliseconds 50
 }
 Stop-Clip
 $runner.WaitForExit()
-Get-Content "$OutDir\record.log", "$OutDir\record.err" -ErrorAction SilentlyContinue
+Show-NewLog
+Get-Content "$OutDir\record.err" -ErrorAction SilentlyContinue
 exit $runner.ExitCode
