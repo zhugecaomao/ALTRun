@@ -2,7 +2,7 @@
 
 # 功能一览
 
-ALTRun 的全部功能, 每个配一张截图, 一两句话说明, 细节和设置见 "详情" 链接的页面。按 `?` 可以在程序里查看全部输入语法和快捷键。
+ALTRun 的全部功能, 每个配一张截图, 一两句话说明, 细节和设置见 "详情" 链接的页面。在程序里: 空搜索框会用灰色文字轮流显示一条 [使用提示](Usage-zh#使用提示), 输入 `?` 查看全部输入语法和快捷键。
 
 ## 搜索
 
@@ -60,6 +60,15 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ### 速查表
 输入 `?` 列出全部输入语法和快捷键; `? 文件` 筛选。[详情](Usage-zh#输入语法)
 
+### 常用按键
+- `Ctrl+↑` / `Ctrl+↓`: 调出以前的搜索; 先输入开头再按, 只翻以它开头的 (输入 `b py` 按 `Ctrl+↑` 调出 `b python`, 改成 `gg python` 再回车)
+- `Alt+Enter`: 复制选中项的路径 / 网址 / 文字; `Ctrl+Enter`: 在文件管理器里显示并选中它
+- `Ctrl+1` ~ `Ctrl+9`: 直接执行第 N 行
+- `Insert`: 标记几个文件, 再按 `→` 一起打开、复制、移到回收站
+- `F2`: 偏好设置; `F3`: 编辑选中项 (见下面的 [直接编辑](#直接编辑))
+
+全部快捷键见 [详情](Usage-zh#快捷键)
+
 ## 对结果的操作
 
 ### 操作面板
@@ -83,9 +92,14 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ## 自己的命令和文字
 
 ### 自定义命令
-文件、文件夹、带参数的程序和网址, 可以设关键字; `{query}` 接收关键字后面输入的内容. 在资源管理器里右键 → 发送到 → ALTRun 添加. 很多命令共用的路径可以起个名字, 作为 ALTRun 自己的 [环境变量](Custom-Commands-zh#altrun-自己的环境变量) (`%PROJECTS%`). [详情](Custom-Commands-zh)
+文件、文件夹、带参数的程序和网址, 可以设关键字; `{query}` 接收关键字后面输入的内容. 很多命令共用的路径可以起个名字, 作为 ALTRun 自己的 [环境变量](Custom-Commands-zh#altrun-自己的环境变量) (`%PROJECTS%`). [详情](Custom-Commands-zh)
 
 ![自定义命令](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands.png)
+
+### 发送到 ALTRun
+在资源管理器里选中文件或文件夹, 右键 → 发送到 → ALTRun, 就加成自定义命令: 选中 1 个时弹出编辑对话框, 名称和目标已经填好, 加个关键字按 `Enter`; 选中多个时全部直接添加。路径开头是你的 [环境变量](Custom-Commands-zh#路径改用变量) 时自动写成变量。这个菜单项默认就有, 在 偏好设置 → 通用 里可以关掉。[详情](Custom-Commands-zh#添加)
+
+![资源管理器: 右键 → 发送到 → ALTRun](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/sendto.png)
 
 ### 内容类型和选中内容的操作
 在任何程序里选中文字、文件或网址, 按 `Ctrl+Alt+\`。定义一次某类内容 (订单号、PDF 文件...), 为它设的命令就排在最前, 结果里的文件和复制过的文字也一样。[详情](Content-Types-zh)

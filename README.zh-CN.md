@@ -144,7 +144,6 @@
 [功能一览](https://github.com/zhugecaomao/ALTRun/wiki/Features-zh) ·
 [5 分钟上手](https://github.com/zhugecaomao/ALTRun/wiki/Getting-Started-zh) ·
 [搜索与快捷键](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh) ·
-[小技巧](https://github.com/zhugecaomao/ALTRun/wiki/Tips-zh) ·
 [自定义命令](https://github.com/zhugecaomao/ALTRun/wiki/Custom-Commands-zh) ·
 [文字片段](https://github.com/zhugecaomao/ALTRun/wiki/Snippets-zh) ·
 [对话框快速跳转](https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch-zh) ·
