@@ -5,6 +5,22 @@
 
 ## [未发布]
 
+## [2026.12.02.38]
+
+测试版。
+
+Test build.
+
+### 新增
+- 自定义命令: 从路径新建命令 (发送到、拖进偏好设置、目标旁边的 "..."、在搜索结果的文件或文件夹上按 F3) 时, 目标自动写成你自己的变量, 例如 `LIBRARY` = `%OneDrive%\PPIE\Library` 时, 发送 `...\OneDrive\PPIE\Library\NUS Modules` 得到 `%LIBRARY%\NUS Modules`。只用 偏好设置 → 环境变量 里的变量 (不用 `%OneDrive%` 这类 Windows 变量), 值最长的优先, 只按完整的文件夹匹配, 不分大小写; 只改目标, 不改参数
+- 偏好设置 → 自定义命令 → 更多: 新增 "路径改用变量" 和 "路径展开为完整路径", 改列表当前显示的命令 (跟随筛选), 跳过网址; 改之前先显示要改几条和前几条的改法, 点 确定 / 应用 才保存, 取消则不改
+
+### 改进
+- 偏好设置 → 自定义命令 → 更多: "检查路径" 改名为 "检查路径有效性"; 菜单分组为 检查和两个路径转换 / 导入导出 / 添加示例
+
+### 修复
+- 目标用了变量的命令 (例如 `%exe_vscode%`), 按 Alt+Enter 复制的是展开后的完整路径, 不再是 `%exe_vscode%` 原文 (#829)。Windows 右键菜单、Tab 进入文件夹、标记、拖出、内容类型和编辑也都用展开后的路径; 设置里仍保存 `%变量%` 的写法
+
 ## [2026.12.02.37]
 
 测试版。
@@ -2221,7 +2237,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...HEAD
+[2026.12.02.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...2026.12.02.38
 [2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37
 [2026.12.02.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...2026.12.02.36
 [2026.12.02.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...2026.12.02.35

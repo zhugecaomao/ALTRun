@@ -185,15 +185,16 @@ class SearchSession {
     ToggleMark(item) {
         if !SearchSession.CanMark(item)
             return false
-        key := StrLower(item.Arg)
+        full := item.FullPath()                                             ; %variables% expanded: the same file however it was found (#829)
+        key := StrLower(full)
         if this.Marked.Has(key)
             this.Marked.Delete(key)
         else
-            this.Marked[key] := item.Arg
+            this.Marked[key] := full
         return true
     }
 
-    IsMarked(item) => this.Marked.Count && SearchSession.CanMark(item) && this.Marked.Has(StrLower(item.Arg))
+    IsMarked(item) => this.Marked.Count && SearchSession.CanMark(item) && this.Marked.Has(StrLower(item.FullPath()))
 
     MarkedPaths() {
         paths := []

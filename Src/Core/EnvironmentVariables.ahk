@@ -18,6 +18,7 @@
 ;   EnvironmentVariables.Apply(AppSettings.Data["EnvironmentVariables"])    at start-up, right after AppSettings.Load()
 ;   EnvironmentVariables.Problem(edited, items, original)                   the edit dialog's check: "" or what is wrong
 ;   EnvironmentVariables.StatusText(item, items)                            the Status column of Preferences
+;   EnvironmentVariables.Collapse(path)                                     a full path written with the user's variables (new commands)
 ;===============================================================================
 
 class EnvironmentVariables {
@@ -99,6 +100,41 @@ class EnvironmentVariables {
             if (own = name)                                                 ; case-insensitive, as variable names
                 return false
         return true
+    }
+
+    ; The variables ALTRun set (Marker) with their values now, in list order: [{Name, Value}]. Windows' own variables aren't in it
+    static InEffect() {
+        vars := []
+        for name in StrSplit(EnvGet(EnvironmentVariables.Marker), ";")
+            if (TextTools.Match(name, EnvironmentVariables.NamePattern) && (value := EnvGet(name)) != "")
+                vars.Push({Name: name, Value: value})
+        return vars
+    }
+
+    ; A full path -> the same written with one of the user's variables: "D:\Library\NUS Modules" with LIBRARY = D:\Library gives
+    ; "%LIBRARY%\NUS Modules". Only values that are full paths count (C:\... or \\server\...; not an API key). A value matches a
+    ; whole folder at the start (D:\Library doesn't match D:\Library2) or the whole path (a variable that is a file),
+    ; case-insensitive; the longest wins, the first in the list when two are the same length. No match: path as it is.
+    ; vars: [{Name, Value}], InEffect() by default
+    static Collapse(path, vars := "") {
+        static full := "^(?:[A-Za-z]:(?:[\\/]|$)|\\\\[^\\/])"
+        if !TextTools.Match(path, full)
+            return path
+        best := "", bestLen := 0, bestSkip := 0
+        for var in (vars is Array ? vars : EnvironmentVariables.InEffect()) {
+            value := Trim(var.Value)
+            if !TextTools.Match(value, full)
+                continue
+            folder := RTrim(value, "\/"), length := StrLen(folder)
+            if (length <= bestLen || StrLower(SubStr(path, 1, length)) != StrLower(folder))
+                continue
+            next := SubStr(path, length + 1, 1)
+            if (next != "" && next != "\" && next != "/")
+                continue
+            ; a value ending in \ (C:\ or C:\Work\) already brings the \ that follows it in the path
+            best := var.Name, bestLen := length, bestSkip := (next != "" && folder != value) ? 1 : 0
+        }
+        return (best = "") ? path : "%" best "%" SubStr(path, bestLen + bestSkip + 1)
     }
 
     ; The edit dialog's check: edited among items (the list being edited; original = the item edited, "" for a new one). "" = fine

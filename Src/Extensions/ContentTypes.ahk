@@ -187,9 +187,9 @@ class ContentTypes {
     ; there (a path on a network drive counts as there without asking the network: Path.ExistsOrRemote)
     static ForResult(item) {
         if (!IsObject(item) || !(item.Kind = "file" || item.Kind = "folder") || item.Provider = "Selection" || IsObject(item.OnRun)
-            || item.Arguments != "" || item.WindowArgs || !TextTools.Match(item.Arg, "^(?:[A-Za-z]:\\|\\\\)") || !Path.ExistsOrRemote(item.Arg))
+            || item.Arguments != "" || item.WindowArgs || !TextTools.Match(full := item.FullPath(), "^(?:[A-Za-z]:\\|\\\\)") || !Path.ExistsOrRemote(full))
             return ""
-        return ContentTypes.Classify({Files: [item.Arg]})
+        return ContentTypes.Classify({Files: [full]})
     }
 
     ; Whether one of a File type's extensions is ext (the name only, no disk)

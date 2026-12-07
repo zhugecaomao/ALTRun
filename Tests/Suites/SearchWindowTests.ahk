@@ -858,6 +858,8 @@ class SearchWindowTests {
         eq("file title", command["Title"], "Design Report")
         eq("file type", command["Type"], "File")
         eq("drive root", CustomCommandProvider.FromPath("C:")["Target"], "C:\")
+        command := CustomCommandProvider.FromPath(folder "\PT2415 - Riverside\", [{Name: "PROJECTS", Value: folder}])
+        eq("with the user's variable", command["Title"] "|" command["Target"], "PT2415 - Riverside|%PROJECTS%\PT2415 - Riverside")
 
         savedFile := AppSettings.File, savedCommands := AppSettings.Data["CustomCommands"]
         AppSettings.File := A_Temp "\ALTRunTest.json"
@@ -882,6 +884,12 @@ class SearchWindowTests {
             if (ctrl.Type = "ListView")
                 listView := ctrl
         eq("prefs: list shows them, last selected", listView.GetCount() "|" listView.GetNext(), "3|3")
+        list := PreferencesWindow._lists["CustomCommands"]                  ; More → path conversions: the items shown, changed in place
+        shownItems := list.Shown.Call()
+        shownItems[2]["Target"] := "%PROJECTS%\Design Report.docx"
+        list.Changed.Call([shownItems[2]])
+        eq("prefs: shown, changed in place", shownItems.Length "|" listView.GetText(2, 3) "|" listView.GetNext() "|" working[2]["Target"]
+            , "3|%PROJECTS%\Design Report.docx|3|%PROJECTS%\Design Report.docx")
         PreferencesWindow.Close()
         eq("prefs: closed clears list hooks", PreferencesWindow._lists.Count, 0)
         ToolTip(, , , 20)

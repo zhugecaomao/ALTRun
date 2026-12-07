@@ -46,7 +46,7 @@ class ResultActions {
     static ListFor(item) {
         list := []
         add(titleKey, icon, fn, hint := "") => list.Push(ResultItem(I18n.T(titleKey), hint, {Icon: icon, OnRun: fn}))
-        target := item.Arg
+        target := item.FullPath()                                           ; files and folders: %variables% expanded (#829)
         enter := "Enter"
         for lead in item.LeadActions {                                      ; the user's commands for a selection come first: Enter runs the first
             list.Push(lead)
@@ -196,7 +196,7 @@ class ResultActions {
     static ShellMenuTargets(item, markedPaths) {
         if markedPaths.Length
             return markedPaths
-        return (IsObject(item) && item.Valid && (item.Kind = "file" || item.Kind = "folder")) ? [item.Arg] : []
+        return (IsObject(item) && item.Valid && (item.Kind = "file" || item.Kind = "folder")) ? [item.FullPath()] : []
     }
 
     ;---------------------------------------------------------------------------
@@ -247,7 +247,8 @@ class ResultActions {
     ; Application / file / folder / URL -> opens the edit dialog for a new custom command (a keyword etc. can be added)
     static AddAsCommand(item) {
         commandType := (item.Kind = "folder") ? "Folder" : (item.Kind = "url") ? "Url" : "File"
-        return CustomCommandProvider.Edit("", Map("Title", item.Title, "Type", commandType, "Target", item.Arg, "Arguments", item.Arguments))
+        target := (commandType = "Url") ? item.Arg : EnvironmentVariables.Collapse(item.Arg, CustomCommandProvider.PathVariables())   ; with the user's variables, as from Send To
+        return CustomCommandProvider.Edit("", Map("Title", item.Title, "Type", commandType, "Target", target, "Arguments", item.Arguments))
     }
 
     ; "Copy" of a text result; a clipboard history entry is copied with its formatting (moves to the top, see ClipboardProvider.CopyEntry)

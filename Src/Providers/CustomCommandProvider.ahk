@@ -276,6 +276,7 @@ class CustomCommandProvider {
         hint := (name) => I18n.T("Cmd.Field." name)                        ; the gray description below each field
         target := ItemEditor.Field("Target", "Prefs.Col.Target", "file", true, "", hint("Target"))
         target.FolderWhen := ["Type", "Folder"]                             ; with the type set to "Folder", the browse button chooses a folder
+        target.Collapse := (path) => EnvironmentVariables.Collapse(path, CustomCommandProvider.PathVariables())   ; a chosen path with the user's variables
         return [ItemEditor.Field("Title", "Prefs.Col.Title", "text", true, "", hint("Title"))
               , ItemEditor.Field("Type", "Prefs.Col.Type", "choice", false, types, hint("Type"))
               , target
@@ -803,7 +804,6 @@ class CustomCommandProvider {
         App.Toast(I18n.T("Custom.AddedMany", added) (skipped ? " " I18n.T("Custom.SkippedExisting", skipped) : ""), 3000)
     }
 
-    ; File / folder path -> a new command (name = file name without extension, or folder name)
     ; What "Send to" adds for a path: a shortcut becomes its target, unless the target alone would start differently (#651):
     ; the shortcut has arguments, a working folder other than the target's own folder, or "Run as administrator"
     static SendToTarget(target) {
@@ -833,7 +833,9 @@ class CustomCommandProvider {
         return false
     }
 
-    static FromPath(target) {
+    ; File / folder path -> a new command (name = file name without extension, or folder name). The target is written with the
+    ; user's variables when one covers it ("%LIBRARY%\NUS Modules"; EnvironmentVariables.Collapse). vars: PathVariables() by default
+    static FromPath(target, vars := "") {
         target := RTrim(target, "\/")
         if TextTools.Match(target, "^[A-Za-z]:$")                                ; a whole drive "D:"
             target .= "\"
@@ -842,7 +844,36 @@ class CustomCommandProvider {
         title := isFolder ? fileName : nameNoExt
         if (title = "")
             title := target
+        target := EnvironmentVariables.Collapse(target, IsObject(vars) ? vars : CustomCommandProvider.PathVariables())
         return Map("Title", title, "Type", isFolder ? "Folder" : "File", "Target", target, "Arguments", "", "Keyword", "")
+    }
+
+    ; The user's variables new targets are written with: as edited in Preferences while it is open (saving restarts ALTRun, which
+    ; sets them), else those set now (EnvironmentVariables.InEffect). Windows' own variables (%OneDrive%) are never used
+    static PathVariables() {
+        if !IsObject(PreferencesWindow.Gui)
+            return EnvironmentVariables.InEffect()
+        vars := []
+        for entry in EnvironmentVariables.Resolve(PreferencesWindow.GetPath(PreferencesWindow.Working, "EnvironmentVariables"))
+            if (entry.Reason = "")
+                vars.Push({Name: entry.Name, Value: entry.Value})
+        return vars
+    }
+
+    ; Preferences → Custom Commands → More: a command's target written with the user's variables ("Use Variables in Paths",
+    ; toVariables true: what it has expanded first, so %OneDrive%\Library\x becomes %LIBRARY%\x) or in full ("Expand Variables in
+    ; Paths": %variables% and a leading A_ScriptDir...). "" when it stays the same, and for URLs. A leading *RunAs is kept
+    static ConvertedTarget(command, toVariables, vars := "") {
+        if !(command is Map) || !command.Has("Target") || (command.Has("Type") && command["Type"] = "Url")
+            return ""
+        target := Trim(command["Target"] ""), elevated := ""
+        if (InStr(target, "*RunAs ") = 1)
+            elevated := "*RunAs ", target := SubStr(target, 8)
+        full := EnvironmentVariables.Expand(target)
+        if !toVariables
+            return (full != target) ? elevated full : ""
+        collapsed := EnvironmentVariables.Collapse(full, IsObject(vars) ? vars : CustomCommandProvider.PathVariables())
+        return (collapsed != target && collapsed != full) ? elevated collapsed : ""
     }
 
     ; The command whose target is the same file / folder (comparing paths with variables expanded, case-insensitive), "" if none; commands: the list to search (the one being edited in Preferences)

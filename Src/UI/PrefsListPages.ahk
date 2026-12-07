@@ -13,9 +13,9 @@ class PrefsListPages {
             , (owner, title, item, original) => PrefsListPages.EditCommand(owner, title, item), () => CustomCommandProvider.NewCommand()   ; the edit dialog with "Set Hotkey..." (the Hotkeys list being edited)
             , (item, roots) => CustomCommandProvider.CheckTarget(item, roots), "", true
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.CommandKeys(item)}
-            , PrefsListPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Import / Export (#691)
+            , PrefsListPages._CommandsMenu(PrefsListPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Validate Paths and the conversions, Import / Export (#691)
                 , Skipped: "Cmd.Import.Skipped", Done: "Cmd.Export.Done", FileName: "Custom Commands.csv"
-                , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)})
+                , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)}))
             , {DeletePrompt: (item) => CustomCommandProvider.DeleteQuestion(item, PrefsListPages._WorkingHotkeys())   ; the hotkeys that run it go too
              , AfterDelete: (item) => CustomCommandProvider.RemoveHotkeys(item, PrefsListPages._WorkingHotkeys())   ; (the Hotkeys page redraws when shown)
              , Hint: (item) => CustomCommandProvider.PlaceholderStatus(item, PrefsListPages._WorkingHotkeys())   ; e.g. "{query} empty"
@@ -229,6 +229,50 @@ class PrefsListPages {
     }
 
     static _Field(item, key) => (item is Map && item.Has(key)) ? Trim(item[key] "") : ""
+
+    ; Custom Commands → More: after Validate Paths, the two path conversions, then table (Import / Export)
+    static _CommandsMenu(table) {
+        actions := [{Label: I18n.T("Prefs.UseVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, true)}
+                  , {Label: I18n.T("Prefs.ExpandVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, false)}, "-"]
+        actions.Push(table*)
+        return actions
+    }
+
+    ; "Use Variables in Paths" (toVariables) / "Expand Variables in Paths": the targets of the commands shown (the filter applies;
+    ; not URLs, CustomCommandProvider.ConvertedTarget), after asking with the first few. Like any change in Preferences, saved on
+    ; OK / Apply and dropped on Cancel
+    static ConvertPaths(list, toVariables) {
+        vars := toVariables ? CustomCommandProvider.PathVariables() : ""
+        changes := []
+        for command in list.Shown.Call()
+            if ((target := CustomCommandProvider.ConvertedTarget(command, toVariables, vars)) != "")
+                changes.Push({Command: command, Target: target})
+        title := I18n.T(toVariables ? "Prefs.UseVariables" : "Prefs.ExpandVariables"), owner := " Owner" PreferencesWindow.Gui.Hwnd
+        if !changes.Length {
+            MsgBox(I18n.T(!toVariables ? "Prefs.PathsNone.Expand" : vars.Length ? "Prefs.PathsNone.Use" : "Prefs.PathsNoVariables"), title, "Iconi" owner)
+            return
+        }
+        if (MsgBox(PrefsListPages.ConvertPrompt(changes), title, "OKCancel Icon?" owner) != "OK")
+            return
+        changed := []
+        for change in changes
+            change.Command["Target"] := change.Target, changed.Push(change.Command)
+        list.Changed.Call(changed)
+    }
+
+    ; The question before converting: how many, the first ones (title, old target -> new), then that OK / Apply saves them
+    static ConvertPrompt(changes, listed := 5) {
+        text := I18n.T("Prefs.PathsConfirm", changes.Length)
+        for change in changes {
+            if (A_Index > listed) {
+                text .= "`n`n" I18n.T("Prefs.PathsMore", changes.Length - listed)
+                break
+            }
+            command := change.Command
+            text .= "`n`n" (command.Has("Title") ? command["Title"] : "") ":`n    " command["Target"] "`n→ " change.Target
+        }
+        return text "`n`n" I18n.T("Prefs.PathsSaved")
+    }
 
     ; "Import from a table..." / "Export to CSV..." in the More menu of a list (snippets, custom commands, web searches). kind: the list's own
     ; texts (Title, Columns, None, Skipped, Done: I18n keys), FileName (suggested when exporting), Import: (rows, items) => {Added, Updated,

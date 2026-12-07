@@ -8,6 +8,7 @@
 ;     {Key: "Type",   Label: "Type", Type: "choice", Choices: [["File", "File"], ["Folder", "Folder"]]},
 ;     {Key: "Target", Label: "Target", Type: "file"},      ; text box + "..." to choose a file
 ;       a file field can have Button: {Label, OnClick(controls, g)}: one more button after "..."
+;       and Collapse: (path) => the text the box gets for a chosen path (custom commands: with the user's %variables%)
 ;     {Key: "Text",   Label: "Text", Type: "multiline"},
 ;     {Key: "AutoExpand", Label: "Auto expand", Type: "check"}
 ;   ]
@@ -80,7 +81,7 @@ class ItemEditor {
                     ctrl := g.AddEdit("x+8 ys-3 w" (inputW - 34 - extraW) " r1 -Multi", value)
                     browse := g.AddButton("x+4 yp-1 w30", I18n.T("Prefs.Browse"))
                     kind := field.HasOwnProp("FolderWhen") ? ItemEditor._KindGetter(field.FolderWhen, fields, controls) : field.Type
-                    browse.OnEvent("Click", ItemEditor._Browser(ctrl, kind, g))
+                    browse.OnEvent("Click", ItemEditor._Browser(ctrl, kind, g, field))
                     if extraW
                         g.AddButton("x+4 yp w" (extraW - 4), field.Button.Label).OnEvent("Click", ItemEditor._FieldButton(field.Button, controls, g))
                 case "tags":
@@ -342,8 +343,8 @@ class ItemEditor {
         return 0
     }
 
-    static _Browser(ctrl, kind, owner) {
-        return (*) => ItemEditor._Browse(ctrl, kind, owner)
+    static _Browser(ctrl, kind, owner, field := "") {
+        return (*) => ItemEditor._Browse(ctrl, kind, owner, field)
     }
 
     ; Only when "Browse" is clicked is the other field's current choice looked at: when[2] chooses a folder, otherwise a file
@@ -361,13 +362,14 @@ class ItemEditor {
         return "file"
     }
 
-    static _Browse(ctrl, kind, owner) {
+    ; field.Collapse (optional): the chosen path -> what the box gets (custom commands: written with the user's variables)
+    static _Browse(ctrl, kind, owner, field := "") {
         if HasMethod(kind)
             kind := kind()
         owner.Opt("+OwnDialogs")
         current := Path.Resolve(ctrl.Value)
         selected := (kind = "folder") ? DirSelect("*" current, 3) : FileSelect(3, current)
         if (selected != "")
-            ctrl.Value := selected
+            ctrl.Value := (IsObject(field) && field.HasOwnProp("Collapse")) ? field.Collapse.Call(selected) : selected
     }
 }
