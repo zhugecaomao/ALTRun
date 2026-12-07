@@ -144,6 +144,7 @@ The [Wiki](https://github.com/zhugecaomao/ALTRun/wiki/Home) covers every feature
 [Features](https://github.com/zhugecaomao/ALTRun/wiki/Features) ·
 [Getting started](https://github.com/zhugecaomao/ALTRun/wiki/Getting-Started) ·
 [Search and shortcuts](https://github.com/zhugecaomao/ALTRun/wiki/Usage) ·
+[Tips](https://github.com/zhugecaomao/ALTRun/wiki/Tips) ·
 [Custom commands](https://github.com/zhugecaomao/ALTRun/wiki/Custom-Commands) ·
 [Snippets](https://github.com/zhugecaomao/ALTRun/wiki/Snippets) ·
 [Quick Switch](https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch) ·

@@ -24,6 +24,7 @@ ALTRun is a launcher for Windows modeled on [Alfred](https://www.alfredapp.com/)
 | [Getting started](Getting-Started) | First steps: open the window, launch programs, everyday features, your own commands |
 | [Installation and upgrades](Installation) | Download, winget / Scoop, start with Windows, one-key updates, upgrading from 2.x, uninstalling |
 | [Search and shortcuts](Usage) | Every search syntax, shortcuts, action panel, learned ranking, usage statistics |
+| [Tips](Tips) | Features that are easy to miss, one line each |
 | [Pinned, frequent and recent items](Recent) | Pinned, most often and recently opened items shown when the search box is empty |
 
 ### Search
