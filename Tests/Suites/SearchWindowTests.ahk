@@ -552,6 +552,31 @@ class SearchWindowTests {
     }
 
     ; Large Type can be turned off in Preferences → Features: off for new installs, on for older settings files; when off neither the actions panel nor the cheat sheet lists it
+    ; Alt alone in the search window doesn't start the keyboard mode of its system menu (SC_KEYMENU), other system commands go on
+    ; as usual; once the window is destroyed (exiting) the message handlers don't read its Hwnd ("Gui has no window")
+    static KeyboardMenu() {
+        eq := (n, a, e) => TestRunner.Equal("KeyboardMenu." n, a, e)
+        savedGui := SearchWindow.Gui
+        g := Gui()
+        SearchWindow.Gui := g
+        try {
+            hwnd := g.Hwnd
+            eq("Alt alone", SearchWindow._OnSysCommand(0xF100, 0, 0x112, hwnd), 0)
+            eq("Alt+letter", SearchWindow._OnSysCommand(0xF100, Ord("f"), 0x112, hwnd), 0)
+            eq("Alt+F4 still closes", SearchWindow._OnSysCommand(0xF060, 0, 0x112, hwnd), "")
+            eq("Move still works", SearchWindow._OnSysCommand(0xF012, 0, 0x112, hwnd), "")
+            eq("another window", SearchWindow._OnSysCommand(0xF100, 0, 0x112, A_ScriptHwnd), "")
+            g.Destroy()
+            eq("destroyed: not the window", SearchWindow.IsWindow(hwnd), false)
+            eq("destroyed: activate", SearchWindow._OnActivate(0, 0, 0x6, hwnd), "")
+            eq("destroyed: keyboard menu", SearchWindow._OnSysCommand(0xF100, 0, 0x112, hwnd), "")
+            eq("destroyed: keys", SearchKeys.IsOwnWindow(hwnd), false)
+        } finally {
+            SearchWindow.Gui := savedGui
+            try g.Destroy()
+        }
+    }
+
     static LargeTypeSwitch() {
         eq := (n, a, e) => TestRunner.Equal("LargeTypeSwitch." n, a, e)
         eq("new install off", AppSettings.Defaults()["Features"]["LargeType"]["Enabled"], 0)

@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.02.37]
+
+测试版。
+
+Test build.
+
+### 修复
+- 搜索窗口: 单独按一下 Alt 不再让它进入系统菜单的键盘模式。原来偏好设置在前面时按 Alt+Space 打开搜索窗口, 如果先松开 Alt 再松开 Space, 搜索窗口就进了这个模式: F2、Enter、Esc 没反应, 光标不闪, 打字丢掉第一个字母, 按 ↓ 弹出 "还原 / 移动 / 关闭" 菜单
+- 退出 ALTRun 时偶尔记一条 "Gui has no window" 错误 (窗口已关闭后还收到激活消息), 不再出现
+
 ## [2026.12.02.36]
 
 测试版。
@@ -2211,7 +2221,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...HEAD
+[2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37
 [2026.12.02.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...2026.12.02.36
 [2026.12.02.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...2026.12.02.35
 [2026.12.02.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...2026.12.02.34

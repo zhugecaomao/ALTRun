@@ -142,6 +142,7 @@ class SearchWindow {
         OnMessage(0x20A, (p*) => SearchWindow._OnMouseWheel(p*))            ; WM_MOUSEWHEEL
         OnMessage(0x201, (p*) => SearchWindow._OnLButtonDown(p*))           ; WM_LBUTTONDOWN: drag the window
         OnMessage(0x232, (p*) => SearchWindow._OnMoved(p*))                 ; WM_EXITSIZEMOVE: dragging ended
+        OnMessage(0x112, (p*) => SearchWindow._OnSysCommand(p*))           ; WM_SYSCOMMAND: no keyboard menu (Alt alone)
         OnMessage(0x7E,  (*) => Logger.Debug("Display changed: " MonitorGetCount() " monitor(s)"))   ; WM_DISPLAYCHANGE: to compare with the log when it hangs
 
         g.Show("Hide w" w " h" SearchWindow._WindowHeight(0))
@@ -171,6 +172,13 @@ class SearchWindow {
 
     static IsActive() {
         return IsObject(SearchWindow.Gui) && WinActive("ahk_id " SearchWindow.Gui.Hwnd) ? true : false
+    }
+
+    ; Whether a message is for the search window itself. Messages still come in while ALTRun exits, after the Gui is destroyed
+    ; (reading its Hwnd then throws "Gui has no window"): not the window then
+    static IsWindow(hwnd) {
+        try return IsObject(SearchWindow.Gui) && hwnd = SearchWindow.Gui.Hwnd
+        return false
     }
 
     ; text: the text to search; empty if not given; with "keep the last search" (KeepLastQuery) the last
@@ -430,7 +438,7 @@ class SearchWindow {
 
     ; Dragging the window itself (the blank area around the input box, not the box or the result list) works like dragging a title bar
     static _OnLButtonDown(wParam, lParam, msg, hwnd) {
-        if (!IsObject(SearchWindow.Gui) || hwnd != SearchWindow.Gui.Hwnd)
+        if !SearchWindow.IsWindow(hwnd)
             return
         PostMessage(0xA1, 2, , , "ahk_id " hwnd)                            ; WM_NCLBUTTONDOWN, HTCAPTION
         return 0
@@ -438,7 +446,7 @@ class SearchWindow {
 
     ; Dragging ended: save the position when "remember position" is on (otherwise it only lasts while the window is shown this time)
     static _OnMoved(wParam, lParam, msg, hwnd) {
-        if (!IsObject(SearchWindow.Gui) || hwnd != SearchWindow.Gui.Hwnd || !AppSettings.Appearance["RememberPosition"])
+        if (!SearchWindow.IsWindow(hwnd) || !AppSettings.Appearance["RememberPosition"])
             return
         WinGetPos(&x, &y, &w, &h, "ahk_id " hwnd)
         area := Win.WorkAreaAt(x + w // 2, y + SearchWindow.InputHeight // 2)
@@ -1400,8 +1408,19 @@ class SearchWindow {
         return 0
     }
 
+    ; Alt pressed and released alone in the search window puts it in the keyboard mode of its system menu: F2 / Enter / Esc do nothing,
+    ; the next letter only ends that mode, ↓ opens the menu (Restore, Move...), and the caret stops blinking. Also after the hotkey
+    ; Alt+Space with Preferences in front when Alt is let go before Space: Windows saw Alt go down and up in ALTRun's own windows, and the
+    ; hotkey took the Space between them. The window has no menu to use from the keyboard, so that mode is never started
+    static _OnSysCommand(wParam, lParam, msg, hwnd) {
+        if ((wParam & 0xFFF0) != 0xF100 || !SearchWindow.IsWindow(hwnd))   ; SC_KEYMENU
+            return
+        Logger.Debug("SearchWindow: keyboard menu not started (Alt alone)")
+        return 0
+    }
+
     static _OnActivate(wParam, lParam, msg, hwnd) {
-        if (!IsObject(SearchWindow.Gui) || hwnd != SearchWindow.Gui.Hwnd)
+        if !SearchWindow.IsWindow(hwnd)
             return
         if ((wParam & 0xFFFF) = 0 && AppSettings.Window["HideOnDeactivate"]) {
             if (SearchWindow._hideTimer = "")
