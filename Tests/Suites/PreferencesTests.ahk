@@ -605,16 +605,29 @@ class PreferencesTests {
         }
         PreferencesWindow.Show()                                            ; F2 / the tray menu with Preferences open: stays on the page shown
         eq("show again keeps the page", PreferencesWindow._page, 2)
-        ; the page list left holding the mouse capture after a click (its mouse-up went by while the page was built): released
-        DllCall("SetCapture", "Ptr", PreferencesWindow.PageList.Hwnd)
-        held := DllCall("GetCapture", "Ptr") = PreferencesWindow.PageList.Hwnd
-        PreferencesWindow.ReleaseStaleCapture()
-        eq("stale capture released", (held ? "held" : "not held") " -> " (DllCall("GetCapture", "Ptr") ? "held" : "released"), "held -> released")
-        other := Gui()                                                      ; another window's capture is left alone
-        DllCall("SetCapture", "Ptr", other.Hwnd)
-        PreferencesWindow.ReleaseStaleCapture()
-        eq("other capture kept", DllCall("GetCapture", "Ptr") = other.Hwnd, true)
-        DllCall("ReleaseCapture"), other.Destroy()
+        ; a row chosen while a mouse button is down: the page is built once the click is over (the list's drag loop), keys switch at once
+        savedButtons := PreferencesWindow.ButtonsDown
+        try {
+            PreferencesWindow.ButtonsDown := () => true
+            PreferencesWindow.PageList.Modify(3, "Select Focus")
+            eq("click: page waits", PreferencesWindow._page " " PreferencesWindow._pending, "2 3")
+            PreferencesWindow.BuildPending(true)                            ; the timer while the button is held: still waiting
+            eq("click: still held", PreferencesWindow._page " " PreferencesWindow._pending, "2 3")
+            DllCall("SetCapture", "Ptr", PreferencesWindow.PageList.Hwnd)  ; NM_CLICK: built; a capture still on the list is released
+            PreferencesWindow.BuildPending()
+            eq("click: page built", PreferencesWindow._page " " PreferencesWindow._pending " " (DllCall("GetCapture", "Ptr") ? "held" : "released"), "3 0 released")
+            PreferencesWindow.PageList.Modify(4, "Select Focus")
+            PreferencesWindow._SelectRow(2)                                 ; a page chosen another way replaces the waiting one
+            PreferencesWindow.BuildPending()
+            eq("click: replaced", PreferencesWindow._page " " PreferencesWindow._pending, "2 0")
+            PreferencesWindow.ButtonsDown := () => false
+            PreferencesWindow.PageList.Modify(4, "Select Focus")
+            eq("keys: at once", PreferencesWindow._page " " PreferencesWindow._pending, "4 0")
+        } finally {
+            PreferencesWindow.ButtonsDown := savedButtons
+            PreferencesWindow._pending := 0
+        }
+        PreferencesWindow._SelectRow(2)
         PreferencesWindow._lastInput := {Msg: 0x201, Vk: 1, LParam: 0, Tick: 1000, Device: 2, Origin: 2, Extra: 0xFF515700}
         eq("click text", PreferencesWindow.LastInputText(1016), "last input left click 16 ms ago from mouse, injected, extra 0xFF515700")
         eq("nothing recent", PreferencesWindow.LastInputText(7000), "last input none")

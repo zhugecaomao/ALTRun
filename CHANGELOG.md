@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.36]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置: 用鼠标点左侧页面时, 等这次点击结束 (松开鼠标) 再切换页面; 用键盘切换照旧立即切换。从根上避免 .35 修过的 "点了页面列表后热键 + F2 没反应", 不再需要事后释放鼠标
+
 ## [2026.12.02.35]
 
 测试版。
@@ -2202,7 +2211,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...HEAD
+[2026.12.02.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...2026.12.02.36
 [2026.12.02.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...2026.12.02.35
 [2026.12.02.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...2026.12.02.34
 [2026.12.02.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...2026.12.02.33

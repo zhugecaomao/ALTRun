@@ -129,6 +129,8 @@ class PreferencesWindow {
         pageList.OnNotify(-12, (ctrl, lParam) => PreferencesWindow._OnPageListDraw(lParam))   ; NM_CUSTOMDRAW: no dotted focus rectangle; the lines between the groups
         for code in [-2, -3, -5, -6]                                        ; NM_CLICK / NM_DBLCLK / NM_RCLICK / NM_RDBLCLK (a fast second click counts as a double-click)
             pageList.OnNotify(code, (ctrl, lParam) => PreferencesWindow._OnPageClick(lParam))
+        for code in [-109, -111]                                            ; LVN_BEGINDRAG / LVN_BEGINRDRAG: the click turned into a drag
+            pageList.OnNotify(code, (*) => PreferencesWindow.BuildPending())
         PreferencesWindow.PageList := pageList, PreferencesWindow._pageListHwnd := pageList.Hwnd
         PreferencesWindow._lastInput := ""
         if !PreferencesWindow._watchingInput {                             ; once: the callback checks the window itself (first in line, so it sees every key; returns nothing, so the others still run)
@@ -172,27 +174,37 @@ class PreferencesWindow {
         if ((newState & 0x2) && row != PreferencesWindow._page) {
             if Logger.Enabled
                 Logger.Debug("PreferencesWindow: page " PreferencesWindow._page " -> " row " by the list " PreferencesWindow.InputInfo())
+            if PreferencesWindow.ButtonsDown.Call() {                       ; a click: the page is built once the list is done with it (_pending)
+                PreferencesWindow._pending := row
+                SetTimer(PreferencesWindow._pendingTimer, -300)
+                return
+            }
             PreferencesWindow.SelectPage(row)
-            if (PreferencesWindow._captureTimer = "")
-                PreferencesWindow._captureTimer := () => PreferencesWindow.ReleaseStaleCapture()
-            SetTimer(PreferencesWindow._captureTimer, -100)
         }
     }
 
-    ; A click on the page list switches the page while the button is still down, and while the page is built AutoHotkey handles
-    ; waiting messages: the mouse-up goes by, and the list stays in its own "is this a drag?" loop holding the mouse capture until
-    ; the mouse moves. Whatever runs meanwhile runs inside that loop, where OnMessage sees no keys: the hotkey showed the search
-    ; window, but F2 / Enter / Esc did nothing there until a click (12-07, reproduced on Windows CI: 4 of 5 clicks). Released once
-    ; the button is up, which ends the loop
-    static _captureTimer := ""
-    static ReleaseStaleCapture() {
-        list := PreferencesWindow._pageListHwnd
-        if !(list && DllCall("GetCapture", "Ptr") = list)
+    ; A click selects its row while the button is still down, inside the list's own "is this a drag?" loop. Building the page
+    ; there let AutoHotkey handle the waiting messages, the mouse-up among them, so the loop never saw it and kept the mouse
+    ; capture until the mouse moved; whatever ran meanwhile ran inside that loop, where OnMessage sees no keys: the hotkey showed
+    ; the search window, but F2 / Enter / Esc did nothing there until a click (12-07, reproduced on Windows CI: 4 of 5 clicks).
+    ; So a page chosen by the mouse is built after the click: on NM_CLICK / NM_RCLICK (sent once the loop has ended),
+    ; LVN_BEGINDRAG, or this timer once no button is down (a click that never reports back). Keys and calls switch at once
+    static ButtonsDown := () => GetKeyState("LButton") || GetKeyState("RButton")   ; replaced in tests
+    static _pending := 0, _pendingTimer := () => PreferencesWindow.BuildPending(true)
+    static BuildPending(byTimer := false) {
+        row := PreferencesWindow._pending
+        if !(row && IsObject(PreferencesWindow.Gui))
             return
-        if GetKeyState("LButton", "P")                                      ; still held (a drag): look again
-            return SetTimer(PreferencesWindow._captureTimer, -100)
-        Logger.Debug("PreferencesWindow: the page list still had the mouse capture after the click, released")
-        DllCall("ReleaseCapture")
+        if (byTimer && PreferencesWindow.ButtonsDown.Call())                 ; still held: look again
+            return SetTimer(PreferencesWindow._pendingTimer, -300)
+        PreferencesWindow._pending := 0
+        SetTimer(PreferencesWindow._pendingTimer, 0)
+        if (DllCall("GetCapture", "Ptr") = PreferencesWindow._pageListHwnd) {   ; shouldn't happen any more; logged to see if it does
+            Logger.Warn("PreferencesWindow: the page list still had the mouse capture after the click, released")
+            DllCall("ReleaseCapture")
+        }
+        if (row != PreferencesWindow._page)
+            PreferencesWindow.SelectPage(row)
     }
 
     ; The input around a page switch, for the log: pages were reported to switch now and then while the mouse only moved over the list.
@@ -348,6 +360,7 @@ class PreferencesWindow {
     ; A click on the blank area below the list (not on a row) makes ListView deselect: select the current page again after the mouse is released.
     ; Not right at deselecting: clicking another row also deselects the previous row first, and that row would flash
     static _OnPageClick(lParam) {
+        PreferencesWindow.BuildPending()
         if (NumGet(lParam, 3 * A_PtrSize, "Int") < 0 && !PreferencesWindow.PageList.GetNext())   ; NMITEMACTIVATE.iItem = -1
             PreferencesWindow.PageList.Modify(PreferencesWindow._page, "Select Focus")
     }
@@ -377,7 +390,7 @@ class PreferencesWindow {
     ; page there put the rest of the first page into it (PrefsForm keeps the page being built in static fields). The build that is running
     ; builds and shows the newest page when it is done
     static SelectPage(pageIndex) {
-        PreferencesWindow._page := pageIndex
+        PreferencesWindow._page := pageIndex, PreferencesWindow._pending := 0   ; a page chosen another way replaces one waiting for its click to end
         if PreferencesWindow._building
             return
         Loop {
@@ -428,7 +441,7 @@ class PreferencesWindow {
         HotkeyBox.CancelActive()                                            ; closing the window while a hotkey is being recorded: end the recording first and restore ALTRun's hotkeys
         if IsObject(PreferencesWindow.Gui)
             PreferencesWindow.Gui.Destroy()
-        PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0
+        PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0, PreferencesWindow._pending := 0
         PrefsForm.ForgetMoveKeys()
     }
 
