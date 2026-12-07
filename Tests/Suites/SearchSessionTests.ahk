@@ -159,5 +159,26 @@ class SearchSessionTests {
         eq("past the draft", step(-1, "dra"), "end")
         s.HistoryIndex := 0
         eq("the same text is skipped", step(1, "report"), "budget@2")
+
+        ; With a prefix (the text before the caret, #840): only entries starting with it, in any case; the draft still comes back
+        history := ["b python", "gg news", "B PERL", "notes"]
+        stepFrom(direction, current, prefix := "") {
+            entry := s.HistoryStep(direction, history, current, prefix)
+            if !IsObject(entry)
+                return "end"
+            s.HistoryIndex := entry.Index
+            return entry.Text "@" entry.Index
+        }
+        s.HistoryIndex := 0
+        eq("prefix newest", stepFrom(1, "b p", "b p"), "b python@1")
+        eq("prefix skips others", stepFrom(1, "b python"), "B PERL@3")
+        eq("prefix past the oldest match", stepFrom(1, "B PERL"), "end")
+        eq("prefix newer", stepFrom(-1, "B PERL"), "b python@1")
+        eq("prefix back to the draft", stepFrom(-1, "b python"), "b p@0")
+        s.HistoryIndex := 0
+        eq("no match", stepFrom(1, "xyz", "xyz"), "end")
+        s.HistoryIndex := 0
+        eq("empty prefix: every entry", stepFrom(1, "b p", ""), "b python@1")
+        eq("empty prefix: next", stepFrom(1, "b python"), "gg news@2")
     }
 }

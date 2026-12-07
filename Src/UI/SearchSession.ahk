@@ -38,6 +38,7 @@ class SearchSession {
     ; History browsing (Ctrl+↑ / Ctrl+↓)
     HistoryIndex  := 0           ; which entry of Knowledge.History is shown (1 = most recent), 0 = not browsing
     HistoryDraft  := ""          ; the text in the box before browsing; Ctrl+↓ past the newest entry brings it back
+    HistoryPrefix := ""          ; only entries starting with this (the text before the caret when browsing started; any case)
 
     ; Keeping the last search (KeepLastQuery)
     Last              := ""      ; the search at the last hide: {Text, FileMode, Selected, Time}
@@ -208,17 +209,19 @@ class SearchSession {
     ;---------------------------------------------------------------------------
     ; The entry step away from the one shown, skipping entries equal to current (so each press changes something); going past
     ; the newest entry brings back the text typed before browsing. Returns {Text, Index}, or "" at the oldest / newest end.
+    ; prefix (taken when browsing starts): only entries that start with it, as a shell's history search on the text before the
+    ; cursor ("b py" + Ctrl+↑ finds "b python" without going through every newer search; #840). "" = every entry.
     ; The caller puts the text in the box, then sets HistoryIndex := Index (editing the box resets it)
-    HistoryStep(step, history, current) {
+    HistoryStep(step, history, current, prefix := "") {
         index := this.HistoryIndex
         if (index = 0)
-            this.HistoryDraft := current
+            this.HistoryDraft := current, this.HistoryPrefix := prefix
         Loop {
             index += step
             if (index < 0 || index > history.Length)
                 return ""
             text := index ? history[index] : this.HistoryDraft
-            if (text != current || index = 0)
+            if (index = 0 || text != current && SubStr(text, 1, StrLen(this.HistoryPrefix)) = this.HistoryPrefix)
                 return {Text: text, Index: index}
         }
     }

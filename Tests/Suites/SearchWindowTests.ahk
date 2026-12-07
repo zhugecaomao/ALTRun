@@ -942,9 +942,30 @@ class SearchWindowTests {
             SearchWindow.Input.Value := "report", SearchWindow.Session.HistoryIndex := 0     ; e.g. the restored last search
             SearchWindow.RecallHistory(1)
             eq("same text skipped", SearchWindow.Input.Value, "notes")
+            ; Text before the caret: only entries starting with it (#840); a selection's start counts as the caret
+            caret(value, start, end) {
+                SearchWindow.Input.Value := value, SearchWindow.Session.HistoryIndex := 0
+                SendMessage(0xB1, start, end, SearchWindow.Input.Hwnd)          ; EM_SETSEL
+            }
+            caret("PT", 2, 2)
+            SearchWindow.RecallHistory(1)
+            eq("prefix match", SearchWindow.Input.Value, "pt tools")
+            SearchWindow.RecallHistory(1)
+            eq("prefix: no older match", SearchWindow.Input.Value, "pt tools")
+            SearchWindow.RecallHistory(-1)
+            eq("prefix: back to typed text", SearchWindow.Input.Value, "PT")
+            caret("no tail", 2, 2)
+            SearchWindow.RecallHistory(1)
+            eq("text before the caret only", SearchWindow.Input.Value, "notes")
+            caret("pt tools", 0, -1)                                            ; the restored last search is all selected
+            SearchWindow.RecallHistory(1)
+            eq("all selected: every entry", SearchWindow.Input.Value, "report")
+            caret("zzz", 3, 3)
+            SearchWindow.RecallHistory(1)
+            eq("no match: unchanged", SearchWindow.Input.Value "|" SearchWindow.Session.HistoryIndex, "zzz|0")
             SearchWindow.Session.HistoryIndex := 0, SearchWindow.Session.FileMode := true
             SearchWindow.RecallHistory(1)
-            eq("not in file mode", SearchWindow.Input.Value, "notes")
+            eq("not in file mode", SearchWindow.Input.Value, "zzz")
         } finally {
             SearchWindow.Session.FileMode := false, SearchWindow.Session.HistoryIndex := 0
             SearchWindow.DefineProp("_RunSearch", savedSearch)
