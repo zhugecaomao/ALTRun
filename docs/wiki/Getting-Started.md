@@ -37,7 +37,7 @@ Turn folders, files and web addresses you use often into custom commands, then o
 Save text you type often (signatures, addresses) as snippets and type `;keyword` in any program to expand it, see [Snippets](Snippets).
 
 ## 6. Preferences
-Right-click the notification area icon → Preferences, or press `F2` / `Ctrl+,` in the search window. `F1` (or Help) on any page opens its documentation. Appearance has 22 themes and three densities, see [Themes](Themes).
+Right-click the notification area icon → Preferences, or press `F2` / `Ctrl+,` in the search window; if Preferences is already open, it comes to the front on the page you left it on. `F1` (or Help) on any page opens its documentation. Appearance has 22 themes and three densities, see [Themes](Themes).
 
 ## Next steps
 - [Search and shortcuts](Usage): every search syntax, shortcut and the action panel
