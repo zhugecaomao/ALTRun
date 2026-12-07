@@ -87,6 +87,8 @@ TAGLINE2 = "免费 · 开源 · 不联网也能用"
 CLOSING = "ALTRun, 让找东西不再花时间"
 URL = "github.com/zhugecaomao/ALTRun"
 CARD_S, KEY_S, ZOOM_S, MAX_ZOOM = 1.6, 1.3, 0.7, 1.6
+HOLD_S, CAPTION_MIN_S = 1.0, 2.4                                        # a still screen is cut after HOLD_S; a caption stays CAPTION_MIN_S all the same
+STILL_PIXELS = 60                                                       # of the half-size frame: a caret is 20-40, a character typed 150 or more
 CAPTION_H = 93                                                          # the caption pill: 46 px text, padding (pill())
 CAPTION_ROOM = 180                                                      # screen px kept below a focus rectangle for it (70 px margin + pill, at any zoom)
 
@@ -399,13 +401,31 @@ def chapter(clip, out, number, total):
     out_t = 0.0
     shots = [e for e in clip.events if e["type"] == "shot"]
     keys = [e for e in clip.events if e["type"] == "key"]
+    shot_seen, shot_out = None, 0.0
+    dropped = 0
     for start, end in clip.kept():
         frames = decode(clip.path, clip.t0 + start)
         n = round((end - start) * FPS)
+        previous, still = None, 0.0
         for i, frame in enumerate(frames):
             if i >= n:
                 break
             t = start + i / FPS
+            # Waits in the script (results shown, a page loading) shortened: frames of a still screen past HOLD_S are left out, but not
+            # while the view moves, a key cap shows or the caption is new. "Still": fewer than STILL_PIXELS of every other pixel changed (a caret blinks)
+            sample = frame[::2, ::2].astype(np.int16)
+            if previous is not None and int((np.abs(sample - previous).max(axis=2) > 24).sum()) < STILL_PIXELS:
+                still += 1 / FPS
+            else:
+                still = 0.0
+            previous = sample
+            shot_now = max((e for e in shots if e["t"] / 1000 <= t), key=lambda e: e["t"], default=None)
+            if shot_now is not shot_seen:
+                shot_seen, shot_out = shot_now, out_t
+            if (still > HOLD_S and out_t - moving_at > ZOOM_S and out_t - shot_out > CAPTION_MIN_S
+                    and not any(0 <= t - e["t"] / 1000 < KEY_S for e in keys)):
+                dropped += 1
+                continue
             focus = clip.last("focus", t)
             if focus is not focus_seen:                                 # a new zoom target: move there from where the view is now
                 focus_seen = focus
@@ -428,6 +448,7 @@ def chapter(clip, out, number, total):
                 ka = min(1.0, since / 0.08, (KEY_S - since) / 0.3)
             w.write(compose(frame, current, caption, ca, key["value"] if key else None, ka))
             out_t += 1 / FPS
+    print(f"{clip.name}: {dropped / FPS:.1f} s of still screen left out")
     return w.close()
 
 

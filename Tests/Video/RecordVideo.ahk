@@ -218,6 +218,7 @@ class Video {
         else
             SendLevel(1), Send("!{Space}"), SendLevel(0)
         hwnd := Video.SearchWindow()
+        PostMessage(0x50, 0, 0x04090409, , hwnd)                            ; WM_INPUTLANGCHANGEREQUEST: English (chapter 07 leaves Microsoft Pinyin on)
         Sleep(350)
         return hwnd
     }
@@ -339,8 +340,13 @@ class Video {
         start := A_TickCount
         while (A_TickCount - start < 15000) {                               ; the new Notepad may be another process (Store app): the new window
             for hwnd in WinGetList("ahk_class Notepad")
-                if !Video.Has(before, hwnd)
-                    return (Sleep(600), hwnd)
+                if !Video.Has(before, hwnd) {
+                    Sleep(600)
+                    WinActivate(hwnd), WinWaitActive(hwnd, , 3)
+                    loop 5                                                  ; 150 %: its 11 pt text is hard to read in the video
+                        Send("^{NumpadAdd}"), Sleep(60)
+                    return hwnd
+                }
             Sleep(100)
         }
         throw Error("Notepad didn't open")
@@ -396,6 +402,8 @@ class Video {
 
     static PrepareFiles() {
         try DirDelete(Video.Root, true)
+        if FileExist("D:\CollectGuestLogsTemp")                           ; the runner's own folder next to Projects: hidden, out of the path browsing
+            try FileSetAttrib("+H", "D:\CollectGuestLogsTemp")
         p := "滨江大厦\"
         for relative in [p "会议纪要.docx", p "报价单.xlsx", p "现场照片.jpg",
                          p "报告\滨江大厦 周报 2026-12-04.docx", p "报告\滨江大厦 进度报告 11月.pdf", p "报告\滨江大厦 月度报告 10月.docx",
@@ -586,6 +594,15 @@ class Video {
         Sleep(800)
     }
 
+    ; Today's exchange rates as ALTRun's cache (it reads Frankfurter's reply as it is): its own download comes 90 s after start-up
+    static Rates() {
+        try {
+            Download("https://api.frankfurter.dev/v2/rates?base=EUR", Video.AppDir "\Data\Currency.json")
+            Video.Log("  exchange rates downloaded")
+        } catch as e
+            Video.Log("  exchange rates not downloaded: " e.Message)
+    }
+
     static Close() {
         if Video.Pid
             try ProcessClose(Video.Pid)
@@ -685,7 +702,7 @@ class Video {
         Video.FocusSearch(win, 4)
         Video.Highlight("files")
         Video.Key("Space"), Sleep(400)
-        Video.Type("滨江 周报", 200), Sleep(2200)
+        Video.Type("平面图", 220), Sleep(2200)
 
         Video.Shot("02-3")
         Video.Key("Esc"), Video.Hidden(win, 3), Sleep(300)
@@ -1052,8 +1069,8 @@ class Video {
     ; 07 小工具: calculator, conversions, CapsLock (Chinese / English), system commands, world clock
     ;---------------------------------------------------------------------------
     static Ch07() {
-        Video.Launch()
-        Sleep(4000)                                                         ; exchange rates downloaded at start-up
+        Video.Launch("Light", () => Video.Rates())
+        Sleep(1000)
         Video.Begin("07")
         Sleep(1000)
 
@@ -1081,7 +1098,8 @@ class Video {
         PostMessage(0x50, 0, 0x08040804, , note)                            ; WM_INPUTLANGCHANGEREQUEST: Chinese (Simplified), Microsoft Pinyin
         Sleep(1200)
         Video.ImeChinese(note)
-        Video.Focus(Video.Around([Video.Rect(note), {X: A_ScreenWidth - Round(400 * Video.Scale / 1.5), Y: A_ScreenHeight - Round(70 * Video.Scale / 1.5), W: Round(400 * Video.Scale / 1.5), H: Round(70 * Video.Scale / 1.5)}]))
+        area := Video.Rect(note)
+        Video.Focus({X: area.X, Y: area.Y, W: area.W, H: Round(300 * Video.Scale / 1.5)})   ; the lines typed and the candidate window under them
         Sleep(800)
         Video.Pinyin("jintian"), Sleep(1000)
         Video.Caps(80), Sleep(800)
@@ -1092,6 +1110,8 @@ class Video {
         Video.Type(" ABC", 160), Sleep(800)
         Video.Caps(900), Sleep(1500)
         Video.Focus()
+        PostMessage(0x50, 0, 0x04090409, , note)                            ; English again
+        Sleep(500)
         try WinClose(note)
         Sleep(500)
         try Video.Raw("n")
@@ -1210,7 +1230,7 @@ class Video {
             win := Video.Show(theme = "Light")
             if (theme = "Light")
                 Video.FocusSearch(win, 6)
-            Video.Type("滨江", 200), Sleep(2000)
+            Sleep(2600)                                                     ; the empty box: pinned and recent items show each theme best
             SendLevel(1), Send("{Esc}"), SendLevel(0)
             Video.Hidden(win, 3)
         }
@@ -1236,10 +1256,15 @@ class Video {
         Video.Key("Esc"), Sleep(800)
 
         Video.Shot("09-3")
-        Run("wt.exe")
+        ; in the projects folder, without PowerShell's banner and the runner's user name in the prompt
+        Run("wt.exe -d `"" Video.Root "`" pwsh.exe -NoLogo -NoExit -Command `"function prompt { 'PS ' + (Get-Location).Path + '> ' }`"")
         term := Video.WaitWindow("ahk_exe WindowsTerminal.exe", 20)
         Video.Place(term, 300, 200, 1300, 600)
-        Sleep(1500), Video.CutEnd()
+        Sleep(1500)
+        Video.Activate(term)
+        loop 4                                                              ; larger text
+            Video.Raw("^="), Sleep(150)
+        Sleep(800), Video.CutEnd()
         Video.Focus(term)
         Video.Type("winget install zhugecaomao.ALTRun", 90), Sleep(3000)
         Video.Focus()
