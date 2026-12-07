@@ -117,16 +117,18 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File Tests/Screenshots/SetDisplay.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Scale 150
 
-      # The made-up ERP site (chapter 06) on http://erp.example.test, in this step: programs started in a step may not outlive it
+      # The made-up ERP site (chapter 06) on http://erp.example.test:8017 (port 80 answered 404: the system's own server, it seems), in this
+      # step: programs started in a step may not outlive it
       - name: Record
         if: steps.want.outputs.skip != 'true'
         shell: pwsh
         run: |
           python Tests/Video/Edit.py --wallpaper "$env:RUNNER_TEMP\wallpaper.png"
-          $server = Start-Process python -ArgumentList '-m', 'http.server', '80', '--bind', '127.0.0.1', '--directory', 'Tests/Video/web' -PassThru -NoNewWindow -RedirectStandardOutput http.log -RedirectStandardError http.err
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8017', '--bind', '127.0.0.1', '--directory', 'Tests/Video/web' -PassThru -NoNewWindow -RedirectStandardOutput http.log -RedirectStandardError http.err
           & Tests/Video/Record.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Ffmpeg $env:FFMPEG -OutDir video-raw -Wallpaper "$env:RUNNER_TEMP\wallpaper.png" -Chapters ${{ matrix.chapter }} -TimeoutMinutes 20
           $code = $LASTEXITCODE
           Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
+          if ('${{ matrix.chapter }}' -eq '06') { Get-Content http.log, http.err -ErrorAction SilentlyContinue | Select-Object -Last 10 }
           if ($code -ne 0) { throw "chapter ${{ matrix.chapter }} failed" }
 
       - uses: actions/upload-artifact@v7

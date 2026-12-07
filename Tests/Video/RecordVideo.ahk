@@ -398,6 +398,24 @@ class Video {
         DirCreate(Video.AppDir "\Scripts")
         for name in ["Translate.ahk", "QR Code.ahk", "World Clock.ahk"]       ; from the script library (fy, qr, tz)
             FileCopy(Video.RepoDir "\docs\scripts\" name, Video.AppDir "\Scripts\" name)
+        Video.PrepareCode()
+    }
+
+    ; VS Code as someone uses it: light, larger text, no welcome page, AI side bar or sign-in prompt (a new install opens with all of them)
+    static PrepareCode() {
+        user := A_AppData "\Code\User"
+        DirCreate(user)
+        try FileDelete(user "\settings.json")
+        FileAppend('
+        (
+        {
+            "workbench.colorTheme": "Default Light Modern", "workbench.startupEditor": "none", "workbench.tips.enabled": false,
+            "workbench.welcomePage.walkthroughs.openOnInstall": false, "workbench.secondarySideBar.defaultVisibility": "hidden",
+            "chat.disableAIFeatures": true, "chat.commandCenter.enabled": false, "window.commandCenter": false,
+            "security.workspace.trust.enabled": false, "extensions.ignoreRecommendations": true, "update.mode": "none",
+            "telemetry.telemetryLevel": "off", "editor.fontSize": 17, "editor.minimap.enabled": false
+        }
+        )', user "\settings.json", "UTF-8-RAW")                            ; written as text: Lib\JSON writes true / false as 1 / 0
     }
 
     static PrepareFiles() {
@@ -548,7 +566,7 @@ class Video {
             ),
             "CustomCommands", [
                 Map("Title", "Ping", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k ping {query}", "Keyword", "ping"),
-                Map("Title", "ERP 查订单", "Type", "Url", "Target", "http://erp.example.test/order.html?po={query}", "Arguments", "", "Keyword", "erp", "ContentTypes", "订单号"),
+                Map("Title", "ERP 查订单", "Type", "Url", "Target", "http://erp.example.test:8017/order.html?po={query}", "Arguments", "", "Keyword", "erp", "ContentTypes", "订单号"),
                 Map("Title", "用 VS Code 打开", "Type", "File", "Target", Video.Code, "Arguments", "", "Keyword", "", "ContentTypes", "Markdown"),
                 Map("Title", "ALTRun 脚本库", "Type", "Url", "Target", "https://zhugecaomao.github.io/ALTRun/#scripts", "Arguments", "", "Keyword", "jb")
             ],
