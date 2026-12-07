@@ -20,7 +20,7 @@ ALTRun matches consecutive letters, word initials (`vsc` → Visual Studio Code)
 Start menu, desktop and Microsoft Store apps are indexed automatically, and new programs show up within seconds. `Ctrl+Del` hides one you don't want. [More](Usage#automatic-app-index-updates)
 
 ### Files and folders
-`Space` + a name (or `'name`) searches files: every disk in milliseconds with Everything running, or the built-in index otherwise. `doc report`, `pdf invoice`, `folder name` limit the type; `recent report` searches files you opened recently in any program. [More](File-Search)
+`Space` + a name (or `'name`) searches files: every disk in milliseconds with Everything running, or the built-in index otherwise. `doc report`, `pdf invoice`, `folder name` limit the type; `recent report` searches files you opened recently in any program. `Ctrl+F` carries the search on in Everything's own window, to sort and filter there. [More](File-Search)
 
 ![Files and folders](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/files.png)
 
@@ -112,7 +112,7 @@ Text you use often, with placeholders such as `{date}`, `{clipboard}`, `{cursor}
 ![Snippets](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-snippets.png)
 
 ### Clipboard history
-`Ctrl+Alt+C` lists copied text, files and images; filter, paste, pin, paste as plain text; nothing from password managers is recorded. [More](Clipboard)
+`Ctrl+Alt+C` lists copied text, files and images; filter, paste, pin, paste as plain text; formatted text pastes with its formatting; pressing `Ctrl+C` twice quickly can append to the previous entry (off by default); nothing from password managers is recorded. [More](Clipboard)
 
 ![Clipboard history](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-clipboard.png)
 
@@ -122,14 +122,14 @@ Put any system command, custom command or script on a hotkey, optionally only in
 ![Custom hotkeys](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor.png)
 
 ### Caps Lock switches the input method
-Like on a Mac: a short press switches the input method or its Chinese / English mode; holding it turns Caps Lock on or off. [More](Hotkeys#caps-lock-switches-the-input-method)
+Like on a Mac: a short press switches the input method or its Chinese / English mode; holding it turns Caps Lock on or off. Also in windows running as administrator, once you tick that option. [More](Hotkeys#caps-lock-switches-the-input-method)
 
 ![Caps Lock switches the input method](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-keyboard.png)
 
 ## Dialogs and file managers
 
 ### Quick Switch
-In an Open / Save dialog, `Ctrl+G` jumps to the folder of the file manager you used last: File Explorer, Total Commander, Directory Opus or Arke. [More](Quick-Switch)
+In an Open / Save dialog, `Ctrl+G` jumps to the folder of the file manager you used last: File Explorer, Total Commander, Directory Opus or Arke. With one option ticked, also in dialogs of programs running as administrator. [More](Quick-Switch)
 
 ![Quick Switch](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-quickswitch.png)
 
@@ -141,6 +141,11 @@ A panel next to the dialog lists every open and recently used folder, with your 
 ### File managers
 Open folders in Total Commander, Directory Opus or Arke instead of File Explorer, in a new tab if you like. [More](File-Managers)
 
+### Type to Search and Search Current Folder
+With **Type to Search** on (off by default, Preferences → File Search), typing in File Explorer's file list opens a small panel over the list that searches the folder and its subfolders, and the chosen result is selected in the list as you go, as in Listary; in "This PC" a drive letter goes to that drive. The system command **Search Current Folder** (`SearchHere`), run from File Explorer, Total Commander, Directory Opus or Arke or given a hotkey, searches the current folder in the search window. [More](File-Search#searching-the-current-folder)
+
+![Type to Search: the panel over File Explorer's file list](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
+
 ### Date stamp
 While renaming, `Ctrl+D` adds or updates a date before the extension: `Report.docx` → `Report - 23.09.2026.docx`. [More](Date-Stamp)
 
@@ -149,7 +154,7 @@ While renaming, `Ctrl+D` adds or updates a date before the extension: `Report.do
 ## Scripts and automation
 
 ### Scripts
-Put `.ahk`, `.ps1`, `.py` or `.bat` scripts into the `Scripts\` folder and run them from the search window, with an argument, in the background or with their output shown; ready-made ones are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts). [More](Scripts)
+Put `.ahk`, `.ps1`, `.py` or `.bat` scripts into the `Scripts\` folder and run them from the search window, with an argument, in the background or with their output shown; ready-made ones are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts). A script's settings and API keys go in Preferences → Variables ([Script settings and API keys](Scripts#script-settings-and-api-keys)). [More](Scripts)
 
 ![Scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
 
@@ -191,4 +196,4 @@ How many times you used each feature per day; only counts are kept. [More](Usage
 ![Usage statistics](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-usage.png)
 
 ### Updates, portable data, privacy
-One-key updates that keep your settings; settings and data in the `Data\` folder (next to the program by default); no telemetry. [More](Installation#one-key-updates)
+One-key updates that keep your settings; settings and data in the `Data\` folder (next to the program by default); no telemetry. When something goes wrong, Preferences → Advanced → Troubleshooting → "Report a Problem..." (or type `report`) collects what a bug report needs, without your settings or searches ([How do I report a problem?](FAQ#how-do-i-report-a-problem)). [More](Installation#one-key-updates)
