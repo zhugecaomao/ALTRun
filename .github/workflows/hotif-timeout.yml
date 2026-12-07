@@ -1,0 +1,46 @@
+# How long typing in other programs waits while ALTRun's main thread is busy, with HotIf hotkeys on the letter keys (Type to Search),
+# on a real Windows desktop (Tests\Integration\HotIfTimeoutCheck.ahk). On pull requests that change it or ALTRun.ahk's directives, on
+# main, or run by hand
+name: HotIf Timeout
+
+on:
+  pull_request:
+    paths:
+      - ALTRun.ahk
+      - Tests/Integration/HotIfTimeoutCheck.ahk
+      - .github/workflows/hotif-timeout.yml
+      - .github/actions/setup-ahk/**
+  push:
+    branches: [main]
+    paths:
+      - ALTRun.ahk
+      - Tests/Integration/HotIfTimeoutCheck.ahk
+      - .github/workflows/hotif-timeout.yml
+      - .github/actions/setup-ahk/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                                                            # a new commit on a PR stops the run for the old one
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
+        uses: ./.github/actions/setup-ahk
+
+      - name: Type while a HotIf script is busy
+        shell: pwsh
+        run: |
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\HotIfTimeoutCheck.ahk' `
+                  -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
+          if (-not $proc.WaitForExit(240000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 4 minutes" }
+          Get-Content check.log, check.err -ErrorAction SilentlyContinue
+          if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
