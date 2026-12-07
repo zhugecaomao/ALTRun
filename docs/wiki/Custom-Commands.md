@@ -60,7 +60,7 @@ Preferences → Custom Commands → "More ▾" (to move many commands in at once
 Scripts (`.ahk`, `.ps1`...) don't need importing: copy them into the scripts folder (Preferences → Scripts → Open Scripts Folder) and they show up, see [Scripts](Scripts). To back up everything, copy `ALTRun.json` ([Data files](Data-Files)).
 
 ## Checking paths
-When a folder is renamed or a file is moved, the commands pointing to it stop working. Preferences → Custom Commands → **More ▾ → Validate Paths** checks whether every command's target still exists, shows the result in the "Status" column and selects the first command with a problem; double-click it to fix the path:
+When a folder is renamed or a file is moved, the commands pointing to it stop working. Preferences → Custom Commands → **More ▾ → Validate Paths** checks whether every command's target still exists, shows the result in the "Status" column and selects the first command with a problem; double-click it to fix the path. Right-click a command → **Validate Paths** checks only that one (the result is in its Status column):
 
 | Status | Meaning |
 |---|---|
@@ -204,6 +204,6 @@ For the commands you already have, Preferences → Custom Commands → **More �
 - **Use Variables in Paths**: writes the targets with your variables, also those written with Windows' variables (`%OneDrive%\PPIE\Library\x` → `%LIBRARY%\x`)
 - **Expand Variables in Paths**: writes the targets in full (`%LIBRARY%\x` → `C:\Users\me\OneDrive\PPIE\Library\x`, `A_ScriptDir\Tools` → the folder)
 
-Both change the commands the list shows (type in the filter box first to change only some of them), skip URLs, and first ask with how many will change and the first few. Nothing is saved until you click **OK** or **Apply**; **Cancel** leaves the commands as they were. While Preferences is open, the variables as edited on the Variables page are used.
+Both change the commands the list shows (type in the filter box first to change only some of them; right-click a command to change only that one), skip URLs, and first ask with how many will change and the first few. Nothing is saved until you click **OK** or **Apply**; **Cancel** leaves the commands as they were. While Preferences is open, the variables as edited on the Variables page are used.
 
 The settings keep `%VARIABLE%` as written, so they still work on another PC with other folders. Where a real path is needed, ALTRun expands it: copying the path (`Alt+Enter`), the Windows context menu, `Tab` into a folder, marked files, dragging a result out, content types and Edit.

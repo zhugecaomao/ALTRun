@@ -818,6 +818,10 @@ class PrefsForm {
                 message .= "`n`n" I18n.T("Prefs.CheckSkipped", counts["Skipped"])
             MsgBox(message, pageName, (firstProblem ? "Icon!" : "Iconi") " Owner" PreferencesWindow.Gui.Hwnd)
         }
+        CheckOne(item) {                                                    ; right-click on a row → Validate Paths: just that one, the result in its Status column
+            statuses[ObjPtr(item)] := check(item, Map())
+            Refresh(listView.GetNext())
+        }
         DeleteItem(*) {
             row := listView.GetNext()
             if !row
@@ -890,7 +894,8 @@ class PrefsForm {
             for extra in extraButtons
                 pageActions.Push({Label: extra[1].Label, Click: extra[1].Click, Button: extra[2]})
             for action in (actions is Array ? actions : actions.Call())
-                pageActions.Push(IsObject(action) ? {Label: action.Label, Click: action.Click, Button: actionButton, Checked: action.HasOwnProp("Checked") && action.Checked} : "-")
+                pageActions.Push(IsObject(action) ? {Label: action.Label, Click: action.Click, Button: actionButton, Checked: action.HasOwnProp("Checked") && action.Checked
+                    , Row: action.HasOwnProp("Row") ? action.Row : ""} : "-")
             popup := Menu()
             for entry in PrefsForm.ListMenuEntries(row > 0, pageActions, {Up: CanMove(-1), Down: CanMove(1)}, Option("Duplicate")) {
                 if !IsObject(entry) {
@@ -900,6 +905,7 @@ class PrefsForm {
                 popup.Add(entry.Label, ((entry, *) => (entry.Kind = "Edit") ? EditItem() : (entry.Kind = "Delete") ? DeleteItem()
                     : (entry.Kind = "Duplicate") ? DuplicateItem()
                     : (entry.Kind = "Add") ? AddItem() : (entry.Kind = "MoveUp") ? MoveItem(-1) : (entry.Kind = "MoveDown") ? MoveItem(1)
+                    : (entry.Kind = "Row") ? (IsObject(selected := SelectedItem()) ? entry.Click.Call(list, selected) : "")   ; the right-clicked row only
                     : entry.Click.Call(list, entry.Button)).Bind(entry))
                 if !entry.Enabled
                     popup.Disable(entry.Label)
@@ -944,7 +950,7 @@ class PrefsForm {
         PrefsForm.Add("Button", "x+8 yp w80", I18n.T("Prefs.Delete")).OnEvent("Click", DeleteItem)
         actions := [], actionButton := "", extraButtons := []               ; Check paths, the page's menu, Add examples: one button, or "More" with a menu
         if IsObject(check)
-            actions.Push({Label: I18n.T("Prefs.CheckTargets"), Click: (list, button) => CheckItems(button)})
+            actions.Push({Label: I18n.T("Prefs.CheckTargets"), Click: (list, button) => CheckItems(button), Row: (list, item) => CheckOne(item)})
         if IsObject(menuActions)
             actions.Push(menuActions*)
         if IsObject(examples) {
@@ -977,8 +983,11 @@ class PrefsForm {
 
     ; The right-click menu of a PrefsForm.List: onRow -> Edit (default), Duplicate (with duplicate: the list can copy an item) and Delete
     ; first, then Move Up / Move Down (with their keys; grayed where move = {Up, Down} says it can't); then Add; then pageActions
-    ; ([{Label, Click, Button[, Checked]} or "-"]), after a separator.
-    ; Entries: {Kind: Edit / Duplicate / Delete / MoveUp / MoveDown / Add / Page, Label, Default, Checked, Enabled, Click, Button} or "-"
+    ; ([{Label, Click, Button[, Checked][, Row]} or "-"]), after a separator.
+    ; A page action with Row: (list, item) => ... works on one item: on a row it comes after Move Up / Move Down for that row only (kind Row,
+    ; Click = its Row), as right-click menus do, and not again with the page's actions; on no row it is a page action for the whole list
+    ; (like the More button). Separators left at the start or end, or twice in a row, are dropped.
+    ; Entries: {Kind: Edit / Duplicate / Delete / MoveUp / MoveDown / Row / Add / Page, Label, Default, Checked, Enabled, Click, Button} or "-"
     static ListMenuEntries(onRow, pageActions, move := "", duplicate := false) {
         entry(kind, label, action := "", enabled := true) => {Kind: kind, Label: label, Default: kind = "Edit", Checked: IsObject(action) && action.HasOwnProp("Checked") && action.Checked
             , Enabled: enabled, Click: IsObject(action) ? action.Click : "", Button: IsObject(action) && action.HasOwnProp("Button") ? action.Button : ""}
@@ -990,12 +999,27 @@ class PrefsForm {
             entries.Push(entry("Delete", I18n.T("Prefs.Delete")), "-")
             if IsObject(move)
                 entries.Push(entry("MoveUp", I18n.T("Prefs.MoveUp") "`tAlt+↑", , move.Up), entry("MoveDown", I18n.T("Prefs.MoveDown") "`tAlt+↓", , move.Down), "-")
+            rowActions := 0
+            for action in pageActions
+                if (IsObject(action) && action.HasOwnProp("Row") && IsObject(action.Row))
+                    entries.Push(entry("Row", action.Label, {Click: action.Row})), rowActions += 1
+            if rowActions
+                entries.Push("-")
         }
         entries.Push(entry("Add", I18n.T("Prefs.Add")))
-        if pageActions.Length
-            entries.Push("-")
+        page := []
         for action in pageActions
-            entries.Push(IsObject(action) ? entry("Page", action.Label, action) : "-")
+            if !(onRow && IsObject(action) && action.HasOwnProp("Row") && IsObject(action.Row))
+                page.Push(IsObject(action) ? entry("Page", action.Label, action) : "-")
+        while (page.Length && !IsObject(page[1]))
+            page.RemoveAt(1)
+        while (page.Length && !IsObject(page[-1]))
+            page.Pop()
+        if page.Length
+            entries.Push("-")
+        for item in page
+            if (IsObject(item) || IsObject(entries[-1]))                  ; not two separators in a row
+                entries.Push(item)
         return entries
     }
 

@@ -230,26 +230,27 @@ class PrefsListPages {
 
     static _Field(item, key) => (item is Map && item.Has(key)) ? Trim(item[key] "") : ""
 
-    ; Custom Commands → More: after Validate Paths, the two path conversions, then table (Import / Export)
+    ; Custom Commands → More: after Validate Paths, the two path conversions, then table (Import / Export). Right-click on a row: the
+    ; conversions for that command only (Row)
     static _CommandsMenu(table) {
-        actions := [{Label: I18n.T("Prefs.UseVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, true)}
-                  , {Label: I18n.T("Prefs.ExpandVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, false)}, "-"]
+        actions := [{Label: I18n.T("Prefs.UseVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, true), Row: (list, item) => PrefsListPages.ConvertPaths(list, true, item)}
+                  , {Label: I18n.T("Prefs.ExpandVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, false), Row: (list, item) => PrefsListPages.ConvertPaths(list, false, item)}, "-"]
         actions.Push(table*)
         return actions
     }
 
     ; "Use Variables in Paths" (toVariables) / "Expand Variables in Paths": the targets of the commands shown (the filter applies;
-    ; not URLs, CustomCommandProvider.ConvertedTarget), after asking with the first few. Like any change in Preferences, saved on
-    ; OK / Apply and dropped on Cancel
-    static ConvertPaths(list, toVariables) {
+    ; not URLs, CustomCommandProvider.ConvertedTarget), or of only (the right-clicked command), after asking with the first few. Like
+    ; any change in Preferences, saved on OK / Apply and dropped on Cancel
+    static ConvertPaths(list, toVariables, only := "") {
         vars := toVariables ? CustomCommandProvider.PathVariables() : ""
         changes := []
-        for command in list.Shown.Call()
+        for command in (IsObject(only) ? [only] : list.Shown.Call())
             if ((target := CustomCommandProvider.ConvertedTarget(command, toVariables, vars)) != "")
                 changes.Push({Command: command, Target: target})
         title := I18n.T(toVariables ? "Prefs.UseVariables" : "Prefs.ExpandVariables"), owner := " Owner" PreferencesWindow.Gui.Hwnd
         if !changes.Length {
-            MsgBox(I18n.T(!toVariables ? "Prefs.PathsNone.Expand" : vars.Length ? "Prefs.PathsNone.Use" : "Prefs.PathsNoVariables"), title, "Iconi" owner)
+            MsgBox(PrefsListPages.NoConversionText(toVariables, vars, only), title, "Iconi" owner)
             return
         }
         if (MsgBox(PrefsListPages.ConvertPrompt(changes), title, "OKCancel Icon?" owner) != "OK")
@@ -258,6 +259,18 @@ class PrefsListPages {
         for change in changes
             change.Command["Target"] := change.Target, changed.Push(change.Command)
         list.Changed.Call(changed)
+    }
+
+    ; Why nothing was converted: no variables at all, else for one command (only) why its target stays, else for the list
+    static NoConversionText(toVariables, vars, only := "") {
+        if (toVariables && !vars.Length)
+            return I18n.T("Prefs.PathsNoVariables")
+        if !IsObject(only)
+            return I18n.T(toVariables ? "Prefs.PathsNone.Use" : "Prefs.PathsNone.Expand")
+        title := only.Has("Title") ? only["Title"] : ""
+        if (only.Has("Type") && only["Type"] = "Url")
+            return I18n.T("Prefs.PathNone.Url", title)
+        return I18n.T(toVariables ? "Prefs.PathNone.Use" : "Prefs.PathNone.Expand", title)
     }
 
     ; The question before converting: how many, the first ones (title, old target -> new), then that OK / Apply saves them

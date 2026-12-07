@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.39]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 自定义命令: 在命令上右键时, "检查路径有效性"、"路径改用变量"、"路径展开为完整路径" 只作用于这一条命令 (原来是列表里显示的全部命令), 和右键菜单的惯例一致; 检查的结果显示在它的 "状态" 列, 转换前仍先确认。"更多" 按钮和在空白处右键照旧作用于显示的全部命令。这条命令改不了时说明原因 (没有变量、是网址等)
+
 ## [2026.12.02.38]
 
 测试版。
@@ -2237,7 +2246,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...HEAD
+[2026.12.02.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...2026.12.02.39
 [2026.12.02.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...2026.12.02.38
 [2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37
 [2026.12.02.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...2026.12.02.36
