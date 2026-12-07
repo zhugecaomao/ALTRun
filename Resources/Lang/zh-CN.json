@@ -1047,6 +1047,7 @@
   "Script.Mode.Silent": "后台, 显示通知",
   "Script.Mode.Window": "正常窗口",
   "Script.FilterHint": "要搜索的文字",
+  "Script.ArgumentOptional": "按 Enter 不带参数运行, 或者先输入{1}",
   "Script.Filter.NeedsKeyword": "{1} 是实时结果脚本, 需要关键字: 在脚本里加一行 @altrun.keyword。",
   "Script.Filter.NotForType": "{1}: 实时结果只支持 .ahk、.py 和 .ps1 脚本。",
   "Script.Mode.Filter": "实时结果",

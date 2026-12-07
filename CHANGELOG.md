@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
 
+## [2026.12.02.40]
+
+测试版。
+
+Test build.
+
+### 新增
+- 脚本: 新的头部行 `@altrun.argument_optional true` 让参数可以不填, 和自定义命令的 `{query|clipboard}` 一样: 输入 "关键字" 回车补全成 "关键字 ", 再回车不带参数运行, 由脚本决定用什么 (例如剪贴板); 热键运行时没有选中内容也直接运行。没写这一行的脚本不变
+
 ## [2026.12.02.39]
 
 测试版。
@@ -2249,7 +2258,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.40...HEAD
+[2026.12.02.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...2026.12.02.40
 [2026.12.02.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...2026.12.02.39
 [2026.12.02.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...2026.12.02.38
 [2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37

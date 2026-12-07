@@ -1014,6 +1014,7 @@ class I18n {
         s["Script.Mode.Silent"]         := "Background, notify"
         s["Script.Mode.Output"]         := "Background, Notepad"
         s["Script.FilterHint"]              := "text to search for"
+        s["Script.ArgumentOptional"]        := "Enter runs it without an argument, or type {1} first"   ; "keyword " typed, @altrun.argument_optional
         s["Script.Filter.NeedsKeyword"]     := "{1} gives live results, which need a keyword: add a line @altrun.keyword to the script."
         s["Script.Filter.NotForType"]       := "{1}: live results work with .ahk, .py and .ps1 scripts only."
         s["Script.Mode.Filter"]             := "Live results"

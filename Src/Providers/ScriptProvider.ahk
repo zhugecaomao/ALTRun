@@ -7,6 +7,9 @@
 ;   @altrun.title     name              (the file name by default)
 ;   @altrun.keyword   keyword           comes first when typed exactly
 ;   @altrun.argument  hint text         takes an argument: type "keyword text", and the text is passed to the script as its first argument
+;   @altrun.argument_optional true      the argument may be left out, as {query|default} in a custom command: "keyword" + Enter completes
+;                     "keyword ", Enter then runs the script without an argument (it decides what to use, e.g. the clipboard); a hotkey
+;                     with nothing selected runs it the same way. Not for filter scripts
 ;   @altrun.mode      window | silent | output | filter
 ;                     window (default) runs normally with a window; silent runs in the background and shows the last line of output as a notification when done;
 ;                     output runs in the background and opens all output with the default program for .txt (usually Notepad) when done
@@ -81,7 +84,7 @@ class ScriptProvider {
                 continue
             }
             if (script.Keyword != "" && query.Keyword = script.Keyword && script.Argument != "" && script.Mode != "filter" && query.HasRest) {
-                item := ScriptProvider.ItemFor(script, 150, query.Rest)
+                item := ScriptProvider.ItemFor(script, 150, query.Rest, true)   ; "keyword ": an optional argument can be left out now
                 item.Exclusive := true
                 return [item]
             }
@@ -173,7 +176,8 @@ class ScriptProvider {
     ; A custom hotkey whose Action is "script:<file name>", by the rules of CustomCommandProvider.RunFromHotkey: a script that takes
     ; something (@altrun.argument or @altrun.selection) gets the selection as its argument (several files: one each), if it passes
     ; the panel's checks; the content types aren't checked. Nothing selected: one with an argument and a keyword opens the search
-    ; window with "keyword ", one with an argument and no keyword says so, one with only content types runs without an argument.
+    ; window with "keyword ", one with an argument and no keyword says so, one with only content types or an optional argument
+    ; (@altrun.argument_optional) runs without an argument.
     ; Any other script runs directly, without copying the selection. capture: replaces SelectionActions.Capture in the tests
     static RunFromHotkey(name, capture := "") {
         ScriptProvider._RefreshIfChanged()                                  ; just renamed or added: the folder as it is now
@@ -199,7 +203,7 @@ class ScriptProvider {
                 if IsObject(ScriptProvider.ArgumentProblem(info, script))
                     return App.Notify(I18n.T("Hotkey.SelectionRefused", script.Title), 3000)
                 argument := ScriptProvider.SelectionArgument(info)
-            } else if takesArgument {
+            } else if (takesArgument && !ScriptProvider.ArgumentOptional(script)) {
                 return (script.Keyword != "") ? SearchWindow.Show(script.Keyword " ") : App.Notify(I18n.T("Selection.None"), 2000)
             }
         }
@@ -208,12 +212,15 @@ class ScriptProvider {
         return ScriptProvider.Run(script, argument)
     }
 
-    static ItemFor(script, score, argument := "") {
+    ; keywordTyped: "keyword " was typed (the argument may follow): a script whose argument is optional runs without one on Enter
+    static ItemFor(script, score, argument := "", keywordTyped := false) {
         props := {Kind: "file", Arg: script.Path, Icon: ScriptProvider.IconOf(script), Score: score, Source: script
             , Uid: ScriptProvider.Uid(script), OnRun: (*) => ScriptProvider.Run(script, argument)}
         title := script.Title, subtitle := I18n.T("Script.Subtitle", script.Name)
         if (script.Argument != "" || script.Mode = "filter") {
-            if (argument = "") {
+            if (argument = "" && ScriptProvider.ArgumentOptional(script) && (keywordTyped || script.Keyword = "")) {
+                subtitle := I18n.T("Script.ArgumentOptional", ScriptProvider.HintText(script)) " · " subtitle   ; Enter runs it as it is
+            } else if (argument = "") {
                 props.Valid := (script.Keyword = "")                        ; with a keyword: Enter completes "keyword " so the argument can be typed next
                 props.AutoComplete := (script.Keyword != "") ? script.Keyword " " : ""
                 hint := ScriptProvider.HintText(script)
@@ -223,6 +230,9 @@ class ScriptProvider {
         }
         return ResultItem(title, subtitle, props)
     }
+
+    ; @altrun.argument_optional (ReadScript); false for script objects made without it
+    static ArgumentOptional(script) => script.HasOwnProp("ArgumentOptional") && script.ArgumentOptional
 
     ; What to type after the keyword: @altrun.argument, or for a filter script without one "text to search for"
     static HintText(script) => (script.Argument != "") ? script.Argument : (script.Mode = "filter") ? I18n.T("Script.FilterHint") : ""
@@ -409,7 +419,8 @@ class ScriptProvider {
         ScriptProvider._checked := A_TickCount
     }
 
-    ; Script file -> {Path, Name, Ext, Title, Keyword, Argument, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta}; reads @altrun.xxx in the first 30 lines.
+    ; Script file -> {Path, Name, Ext, Title, Keyword, Argument, ArgumentOptional, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta};
+    ; reads @altrun.xxx in the first 30 lines.
     ; Ext is how it runs: lowercase, "ahk" for an .ah2 too
     static ReadScript(path) {
         SplitPath(path, &name, , &ext, &baseName)
@@ -432,7 +443,10 @@ class ScriptProvider {
             if ((each := Trim(each)) != "")
                 types.Push(each)
         ext := StrLower(ext)
-        return {Path: path, Name: name, Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: Trim(meta["argument"]), Mode: mode, Selection: types
+        argument := Trim(meta["argument"])
+        optional := argument != "" && mode != "filter" && meta.Has("argument_optional") && TextTools.Match(Trim(meta["argument_optional"]), "i)^(true|yes|1)$")
+        return {Path: path, Name: name, Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: argument, ArgumentOptional: optional ? true : false
+              , Mode: mode, Selection: types
               , FilterBy: (StrLower(Trim(meta["filter"])) = "altrun") ? "altrun" : "script"
               , Keys: [FuzzyMatcher.Key(title), (keyword != "") ? FuzzyMatcher.Key(keyword) : "", FuzzyMatcher.PinyinKey(title)]
               , Meta: meta}                                                 ; every @altrun.xxx line, e.g. the script library's description (Preferences → Scripts)
