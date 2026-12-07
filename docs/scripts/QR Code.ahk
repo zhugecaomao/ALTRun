@@ -1,15 +1,17 @@
 ; @altrun.title          QR Code
 ; @altrun.keyword        qr
 ; @altrun.argument       text or URL
+; @altrun.argument_optional true
 ; @altrun.mode           window
 ; @altrun.selection      Text, Url
-; @altrun.description    Generate a QR code offline from the argument or the selected text, with live edit, Copy Image & Save PNG
-; @altrun.description_zh 本地离线生成二维码 (支持传入文本或选中文本)，支持实时编辑、复制图片与保存 PNG
+; @altrun.description    Generate a QR code offline from the argument, the selected text or the clipboard, with live edit, Copy Image & Save PNG
+; @altrun.description_zh 本地离线生成二维码 (支持传入文本、选中文本或剪贴板)，支持实时编辑、复制图片与保存 PNG
 ; @altrun.author         ZhangSanMo
 ; @altrun.network        none
 ;
 ; Type "qr some text" in ALTRun and press Enter to generate a QR code, or select text and choose QR Code in the actions panel
-; (Ctrl+Alt+\). Run without an argument (e.g. by opening the file), it uses the text on the clipboard. Press Esc to close the window.
+; (Ctrl+Alt+\). "qr" + Enter completes "qr "; Enter again uses the text on the clipboard (ALTRun 2026.12.02.40 or later: the
+; argument is optional). Press Esc to close the window.
 #Requires AutoHotkey v2.0
 #SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
