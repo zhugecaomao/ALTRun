@@ -642,7 +642,8 @@ class Video {
     static Ch01() {
         Video.Launch()
         city := Video.Explorer(Video.Root "\城东学校")                     ; windows to switch to later
-        WinMinimize(city)
+        Video.Place(city, 700, 260, 1100, 700)                              ; behind the windows opened later, not minimized: on the runner
+                                                                            ; switching to a minimized Explorer left it behind (not looked into)
         Run('"' A_AhkPath '" "' A_ScriptDir '\FakeChat.ahk"', , , &pid), Video.Pids.Push(pid)
         if (chat := WinWait("工作群 ahk_class AutoHotkeyGUI", , 10))
             WinMinimize(chat)
@@ -699,8 +700,8 @@ class Video {
         Video.Type("城东", 250), Sleep(1500)
         Video.Key("Enter")
         Video.Focus()
-        if (city := WinWait("城东学校 ahk_class CabinetWClass", , 5))
-            WinWaitActive(city, , 5)
+        if !WinWaitActive(city, , 5)
+            Video.Log("  城东学校 not active after the switch")
         Sleep(2000)
         Video.End()
     }
@@ -890,7 +891,7 @@ class Video {
         Video.Key("Esc"), Sleep(800)
         Video.Focus()
 
-        Video.Shot("04-4")
+        Video.CutStart()                                                    ; Notepad's "Save changes?" and the next window opening: left out
         try WinClose(note)
         Sleep(500)
         try Video.Raw("n")                                                       ; Don't save
@@ -899,6 +900,8 @@ class Video {
         Video.Place(project, 260, 120, 1400, 820)
         Video.Activate(project)
         Video.FileList(project)
+        Video.CutEnd()
+        Video.Shot("04-4")
         Sleep(1200)
         Video.Focus(project, 20)
         Video.Key("F2"), Sleep(1200)
@@ -1137,10 +1140,12 @@ class Video {
         Video.Focus()
         PostMessage(0x50, 0, 0x04090409, , note)                            ; English again
         Sleep(500)
+        Video.CutStart()
         try WinClose(note)
         Sleep(500)
         try Video.Raw("n")
         Sleep(500)
+        Video.CutEnd()
 
         Video.Shot("07-5")
         win := Video.Show()
