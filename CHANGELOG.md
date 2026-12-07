@@ -5,6 +5,9 @@
 
 ## [未发布]
 
+### 新增
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
+
 ## [2026.12.02.39]
 
 测试版。

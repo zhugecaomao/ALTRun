@@ -1,22 +1,24 @@
 ; @altrun.title          QR Code
 ; @altrun.keyword        qr
-; @altrun.argument       text or URL (leave empty for clipboard)
+; @altrun.argument       text or URL
 ; @altrun.mode           window
 ; @altrun.selection      Text, Url
-; @altrun.description    Generate a QR code offline from the argument (or clipboard), with live edit, Copy Image & Save PNG
-; @altrun.description_zh 本地离线生成二维码 (支持传入文本、选中文本或剪贴板)，支持实时编辑、复制图片与保存 PNG
+; @altrun.description    Generate a QR code offline from the argument or the selected text, with live edit, Copy Image & Save PNG
+; @altrun.description_zh 本地离线生成二维码 (支持传入文本或选中文本)，支持实时编辑、复制图片与保存 PNG
 ; @altrun.author         ZhangSanMo
 ; @altrun.network        none
 ;
-; Type "qr some text" in ALTRun and press Enter to generate a QR code.
-; Type "qr" alone to use the current clipboard text. Press Esc to close the window.
+; Type "qr some text" in ALTRun and press Enter to generate a QR code, or select text and choose QR Code in the actions panel
+; (Ctrl+Alt+\). Run without an argument (e.g. by opening the file), it uses the text on the clipboard. Press Esc to close the window.
 #Requires AutoHotkey v2.0
 #SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt
 #NoTrayIcon
 
 Chinese := RegExMatch(A_Language, "i)^(0804|0404|0C04|1004|1404)$") > 0
 
-; Initialize GDI+
+; Initialize GDI+. gdiplus.dll is loaded for the whole run first: DllCall alone loads and unloads it around each call, and
+; GdiplusShutdown on exit could then crash (0xc0000005)
+DllCall("LoadLibrary", "Str", "gdiplus", "Ptr")
 si := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
 NumPut("UInt", 1, si)
 if DllCall("gdiplus\GdiplusStartup", "Ptr*", &gdipToken := 0, "Ptr", si, "Ptr", 0) != 0 {
@@ -96,7 +98,7 @@ CopyQrImage(*) {
         MsgBox(Chinese ? "复制失败：无法读取图片。" : "Copy failed: the image can't be read.")
         return
     }
-    if DllCall("OpenClipboard", "Ptr", g.Hwnd) {
+    if QrOpenClipboard() {
         DllCall("EmptyClipboard")
         if DllCall("SetClipboardData", "UInt", 8, "Ptr", dib) {      ; CF_DIB = 8; on success the memory belongs to the clipboard
             btnCopy.Text := Chinese ? "已复制 ✓" : "Copied ✓"
@@ -108,7 +110,18 @@ CopyQrImage(*) {
         DllCall("CloseClipboard")
     } else {
         DllCall("GlobalFree", "Ptr", dib)
+        MsgBox(Chinese ? "复制失败：剪贴板正被其他程序占用，请稍后再试。" : "Copy failed: another program is using the clipboard. Try again in a moment.")
     }
+}
+
+; Another program may have the clipboard open for a moment: try for about 200 ms, as ALTRun does
+QrOpenClipboard() {
+    Loop 10 {
+        if DllCall("OpenClipboard", "Ptr", g.Hwnd)
+            return true
+        Sleep(20)
+    }
+    return false
 }
 
 ; A GDI+ bitmap -> a DIB in memory (the BITMAPINFOHEADER and the pixels), as the clipboard takes it. 0 when it fails.
