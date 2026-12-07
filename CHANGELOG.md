@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.02.32]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置: 打开 "写入调试日志" 时, 从左边列表换页的那一行还记下列表最后收到的按键或点击: 哪个键、多久以前、来自键盘 / 鼠标 / 触摸板, 是硬件输入还是模拟输入, 用来查没有按键却换页的原因
+
 ## [2026.12.02.31]
 
 测试版。
@@ -2163,7 +2172,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...HEAD
+[2026.12.02.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...2026.12.02.32
 [2026.12.02.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...2026.12.02.31
 [2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30
 [2026.12.02.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...2026.12.02.29

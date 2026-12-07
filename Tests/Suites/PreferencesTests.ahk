@@ -589,8 +589,24 @@ class PreferencesTests {
         focused := DllCall("GetFocus", "Ptr")                               ; on opening the focus is in the page list (↑ ↓ switch pages without changing the first page's settings)
         eq("focus on page list", focused = PreferencesWindow.PageList.Hwnd, true)
         info := PreferencesWindow.InputInfo()                              ; the log line of a page switch (pages switched now and then without a click)
-        matched := RegExMatch(info, "^\(buttons: [^,]+, idle keyboard \d+ ms, idle any \d+ ms, prior key [^,]*, cursor row \d+, focus page list, active [01]\)$") > 0
+        matched := RegExMatch(info, "^\(buttons: [^,]+, idle keyboard \d+ ms, idle any \d+ ms, prior key [^,]*, cursor row \d+, focus page list, active [01], last input [^)]*\)$") > 0
         eq("page switch input info", matched ? "ok" : info, "ok")
+        ; the last key / click the page list got: ↓ posted to the list switches to page 2 and is noted (the log is on for the note)
+        saved := [Logger.Enabled, Logger.File], Logger.Enabled := true, Logger.File := A_Temp "\ALTRun-test-pagekey.log"
+        try {
+            PostMessage(0x100, 0x28, 0x01500001, PreferencesWindow.PageList)  ; WM_KEYDOWN ↓: repeat 1, scan 0x50, extended
+            Sleep(100)
+            eq("key switches page", PreferencesWindow._page, 2)
+            text := PreferencesWindow.LastInputText()
+            eq("key noted", RegExMatch(text, "^last input Down \(scan 0x50, extended, repeat 1\) \d+ ms ago from \S+, \S+, extra 0x[0-9A-F]+$") > 0 ? "ok" : text, "ok")
+        } finally {
+            Logger.Close(), Logger.Enabled := saved[1], Logger.File := saved[2]
+            try FileDelete(A_Temp "\ALTRun-test-pagekey.log")
+        }
+        PreferencesWindow._lastInput := {Msg: 0x201, Vk: 1, LParam: 0, Tick: 1000, Device: 2, Origin: 2, Extra: 0xFF515700}
+        eq("click text", PreferencesWindow.LastInputText(1016), "last input left click 16 ms ago from mouse, injected, extra 0xFF515700")
+        eq("nothing recent", PreferencesWindow.LastInputText(7000), "last input none")
+        PreferencesWindow._SelectRow(1)
         ; Gray text in the system's gray text color
         bgr := DllCall("GetSysColor", "Int", 17, "UInt")
         eq("gray text color", Win.GrayText, "c" Format("{:02X}{:02X}{:02X}", bgr & 0xFF, (bgr >> 8) & 0xFF, (bgr >> 16) & 0xFF))
