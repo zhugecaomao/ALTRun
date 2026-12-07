@@ -7,6 +7,7 @@
 - [Getting started](Getting-Started)
 - [Installation and upgrades](Installation)
 - [Search and shortcuts](Usage)
+- [Tips](Tips)
 - [Pinned, frequent and recent items](Recent)
 
 *Search*
@@ -56,6 +57,7 @@
 - [5 分钟上手](Getting-Started-zh)
 - [安装与升级](Installation-zh)
 - [搜索与快捷键](Usage-zh)
+- [小技巧](Tips-zh)
 - [置顶、常用和最近使用](Recent-zh)
 
 *搜索*
