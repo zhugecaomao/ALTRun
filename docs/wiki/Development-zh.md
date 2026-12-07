@@ -39,6 +39,7 @@ Tests\RunTests.ahk  单元测试的入口: 载入程序代码 (设置只在内�
 Tests\Suites\       单元测试, 每个方面一个类 (Core, Provider, SearchWindow, Preferences, Extension, PTTools, DelayedStart, Project)
 Tests\Fixtures\     测试数据: 旧版本的 ALTRun.ini, SPF2M 对照数据 (脚本库的 SPF2M.ahk 用)
 Tests\Screenshots\  自动截图
+Tests\Video\        宣传视频: 在 Windows CI 上录制和剪辑 (见下面 "宣传视频")
 Tests\Bench\       性能测试: 在 Windows 上模拟日常操作, 比较两个版本 (见下面 "性能测试")
 Tests\Tools\SPF2M\  生成 SPF2M 对照数据的 Python 脚本 (在 DOSBox 里运行原来的 SPF2M.EXE, 见其中的 README)
 bucket\ packaging\  Scoop / winget 清单 (见 packaging\README.md)
@@ -219,6 +220,9 @@ Wiki 的源文件在仓库的 `docs/wiki/`, 合并到 `main` 后自动发布到 
 ```
 AutoHotkey64.exe Tests\Screenshots\TakeScreenshots.ahk [输出文件夹] [场景名...]
 ```
+
+### 宣传视频
+宣传视频 (中文界面, 1920 x 1080, 约五分半) 由 **Video** workflow (`.github/workflows/video.yml`) 用 `Tests\Video\` 里的脚本生成, 界面改了可以重新做。`RecordVideo.ahk` 在一台 Windows 机器上演一章 (九章九台并行): 准备一份演示用的 ALTRun 和虚构的文件 ("滨江大厦" 项目, 没有个人或工作相关的内容), 打开这一章要用的程序, 像人一样按键, 把做了什么写进 `<章>.json` (按了哪些键、字幕、要放大的区域、要剪掉的等待)。同时 `Record.ps1` 用 ffmpeg 录屏。然后 `Edit.py` 把片段剪在一起: 标题卡、放大、字幕、按键提示、缩短静止的画面, 再配上背景音乐 (Kevin MacLeod 的 "Funshine", FreePD.com 的公有领域音乐, 从 archive.org 下载并核对 SHA256)。字幕、章节标题和顺序是 `Edit.py` 开头的表: 改了以后手动运行 workflow, 在 `raw_run` 填之前一次运行的编号, 就用那次的录像重新剪, 不用重录 (约 15 分钟, 重录约 40 分钟)。修改 `Tests/Video/` 的推送会全部重录; 只改几章时 `Tests/Video/only.txt` (不要合并到 main) 写要录的章。运行机器自己的窗口 (它的终端) 绝不关闭、不往里输入: 其中一个成了活动窗口时脚本停下这一章。
 
 ## 界面翻译
 英文原文写在 `Src\Core\I18n.ahk` 里 (`s["Prefs.Page.General"] := "General"`), 是所有键的标准; 其它语言是 `Resources\Lang\<代码>.json` (UTF-8), 键和英文一样, 值是翻译。文件里没有的键先找 `_fallback` 指定的语言 (例如繁体中文缺的找简体中文), 最后用英文。
