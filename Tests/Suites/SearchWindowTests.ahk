@@ -890,6 +890,24 @@ class SearchWindowTests {
         list.Changed.Call([shownItems[2]])
         eq("prefs: shown, changed in place", shownItems.Length "|" listView.GetText(2, 3) "|" listView.GetNext() "|" working[2]["Target"]
             , "3|%PROJECTS%\Design Report.docx|3|%PROJECTS%\Design Report.docx")
+        ; right-click on a row → Use Variables in Paths / Expand Variables in Paths: that command only, after asking (answered here)
+        PreferencesWindow.Working["EnvironmentVariables"] := [Map("Name", "ALTRUN_T_SENDTO", "Value", folder)]   ; as edited on the Variables page
+        answer(title) {
+            if !WinExist(title " ahk_class #32770")
+                return SetTimer(answer.Bind(title), -50)
+            asked.Push(WinGetText())
+            ControlClick("Button1")                                         ; OK
+        }
+        asked := []
+        SetTimer(answer.Bind(I18n.T("Prefs.UseVariables")), -50)
+        PrefsListPages.ConvertPaths(list, true, shownItems[1])
+        eq("prefs: row conversion", shownItems[1]["Target"] "|" shownItems[3]["Target"] "|" listView.GetText(1, 3), "%ALTRUN_T_SENDTO%\pt2415 - riverside\|C:\Windows|%ALTRUN_T_SENDTO%\pt2415 - riverside\")
+        eq("prefs: row conversion asked for that one", asked.Length && InStr(asked[1], I18n.T("Prefs.PathsConfirm", 1)) && InStr(asked[1], "Old:") && !InStr(asked[1], "Windows:") ? 1 : 0, 1)
+        SetTimer(answer.Bind(I18n.T("Prefs.ExpandVariables")), -50)
+        PrefsListPages.ConvertPaths(list, false, shownItems[3])
+        eq("prefs: row without variables", asked.Length = 2 && InStr(asked[2], I18n.T("Prefs.PathNone.Expand", "Windows")) ? 1 : 0, 1)
+        eq("no conversion texts", PrefsListPages.NoConversionText(true, []) "|" PrefsListPages.NoConversionText(true, [1]) "|" PrefsListPages.NoConversionText(true, [1], Map("Title", "J", "Type", "Url"))
+            , I18n.T("Prefs.PathsNoVariables") "|" I18n.T("Prefs.PathsNone.Use") "|" I18n.T("Prefs.PathNone.Url", "J"))
         PreferencesWindow.Close()
         eq("prefs: closed clears list hooks", PreferencesWindow._lists.Count, 0)
         ToolTip(, , , 20)

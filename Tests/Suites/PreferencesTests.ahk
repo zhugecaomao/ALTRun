@@ -114,6 +114,14 @@ class PreferencesTests {
         dupText := I18n.T("Prefs.Duplicate")
         eq("duplicate after edit", show(PrefsForm.ListMenuEntries(true, [], "", true)), "Edit:" editText "* Duplicate:" dupText " Delete:" deleteText " - Add:" addText)
         eq("no duplicate on no row", show(PrefsForm.ListMenuEntries(false, [], "", true)), "Add:" addText)
+        ; Actions with Row (Validate Paths, the path conversions): on a row for that row only, after Move; on no row for the whole list
+        rowFn := (*) => "row"
+        page := [{Label: "Check", Click: fn, Button: "b1", Row: rowFn}, {Label: "Use", Click: fn, Row: rowFn}, "-", {Label: "Import", Click: fn, Button: "b2"}, "-", {Label: "Examples", Click: fn}]
+        entries := PrefsForm.ListMenuEntries(true, page)
+        eq("row actions on a row", show(entries), "Edit:" editText "* Delete:" deleteText " - Row:Check Row:Use - Add:" addText " - Page:Import@b2 - Page:Examples")
+        eq("row action click", entries[4].Click = rowFn, true)
+        eq("row actions on no row", show(PrefsForm.ListMenuEntries(false, page)), "Add:" addText " - Page:Check@b1 Page:Use - Page:Import@b2 - Page:Examples")
+        eq("only row actions: no separator left", show(PrefsForm.ListMenuEntries(true, ["-", {Label: "Use", Click: fn, Row: rowFn}, "-"])), "Edit:" editText "* Delete:" deleteText " - Row:Use - Add:" addText)
         commands := [Map("Id", "abc", "Title", "Notepad", "Type", "File", "Target", "notepad.exe", "Keyword", "np", "Types", ["Text"]), Map("Title", "notepad (2)")]
         dup := PrefsListPages.DuplicateCommand(commands[1], commands)
         eq("duplicate: the next free number, case-insensitive", dup["Title"], "Notepad (3)")

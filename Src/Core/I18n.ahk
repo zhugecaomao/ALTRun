@@ -582,6 +582,9 @@ class I18n {
         s["Prefs.PathsSaved"]          := "They are saved when you click OK or Apply; Cancel leaves them as they were."
         s["Prefs.PathsNone.Use"]       := "None of the commands shown has a path your variables can be used in."
         s["Prefs.PathsNone.Expand"]    := "None of the commands shown has a path with variables."
+        s["Prefs.PathNone.Use"]        := "The path of '{1}' can't be written with your variables."   ; right-click on one command
+        s["Prefs.PathNone.Expand"]     := "The path of '{1}' has no variables to expand."
+        s["Prefs.PathNone.Url"]        := "'{1}' is a web address: it is left as it is."
         s["Prefs.PathsNoVariables"]    := "You have no variables yet. Add them on the Variables page, e.g. LIBRARY = D:\Library."
         s["Prefs.Status.OK"]           := "OK"
         s["Prefs.Status.Missing"]      := "Not found"
