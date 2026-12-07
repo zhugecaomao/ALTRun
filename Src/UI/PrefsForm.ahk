@@ -679,7 +679,7 @@ class PrefsForm {
 
     ; List page: a ListView shows the array at path; Add / Edit / Delete use ItemEditor (fields), or an editor of the page's own
     ; (fields = (owner, title, item, original) => the edited item or "")
-    ; Returns the list object: {Items, Insert, Append, Edit, Reload, Selected, View}; its functions are properties, called with .Call
+    ; Returns the list object: {Items, Insert, Append, Edit, Reload, Redraw, Selected, View, Move, Shown, Changed}; its functions are properties, called with .Call
     ; check: optional, (item, roots) => "OK" / "Missing" / "Unavailable" / "Skipped".
     ; When given there is a "Check paths" command, with the results in a "Status" column (the items themselves have no such key)
     ; The filter box right of the buttons: only items containing all the typed words (searched in every column's text, case-insensitive).
@@ -920,7 +920,22 @@ class PrefsForm {
             Refresh()
         }
         RedrawList() => Refresh(listView.GetNext())                          ; the texts again (e.g. a state column), keeping the filter and the selection
-        list := {Items: items, Insert: Insert, Append: Append, Edit: EditExisting, Reload: ReloadList, Redraw: RedrawList, Selected: SelectedItem, View: listView, Move: MoveItem}
+        ShownItems() {                                                      ; the items the list shows now (all, or those the filter lets through)
+            result := []
+            for index in shown
+                result.Push(items[index])
+            return result
+        }
+        ItemsChanged(changed) {                                             ; after the page changed these items in place (Custom Commands: their paths)
+            if !changed.Length
+                return
+            PreferencesWindow.MarkDirty(true)
+            for item in changed
+                Recheck(item)
+            Refresh(listView.GetNext())
+        }
+        list := {Items: items, Insert: Insert, Append: Append, Edit: EditExisting, Reload: ReloadList, Redraw: RedrawList, Selected: SelectedItem, View: listView, Move: MoveItem
+            , Shown: ShownItems, Changed: ItemsChanged}
         PrefsForm.WatchMoveKeys(listView.Hwnd, MoveItem)
         PreferencesWindow._lists[path] := list                              ; items added from outside (AddCommands)
         PrefsForm._y += height - 34

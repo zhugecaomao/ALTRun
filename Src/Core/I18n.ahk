@@ -340,7 +340,7 @@ class I18n {
         s["Help.Selection.Key"]        := "{1} (with text or files selected)"
         s["Help.Selection.Text"]       := "actions for what you selected in any app"
         s["Help.CheckPaths.Key"]       := "Preferences → Custom Commands"
-        s["Help.CheckPaths.Text"]      := "Check Paths"
+        s["Help.CheckPaths.Text"]      := "Validate Paths"
         s["Help.LargeType.Key"]        := "Ctrl+L"
         s["Help.LargeType.Text"]       := "show in large type"
         s["Help.EditFile.Key"]         := "Ctrl+E"
@@ -566,7 +566,7 @@ class I18n {
         s["Prefs.Browse"]              := "..."
         s["Prefs.EditList"]            := "Edit..."
         s["Prefs.DefaultChoice"]       := "{1} (default)"                ; the default option in a drop-down
-        s["Prefs.CheckTargets"]        := "Check Paths"
+        s["Prefs.CheckTargets"]        := "Validate Paths"
         s["Prefs.AddExamples"]         := "Add Examples"                 ; list pages: adds the default items not in the list yet
         s["Prefs.AddBuiltins"]         := "Add Built-ins"                ; the web search engines that come with ALTRun
         s["Prefs.More"]                := "More"                         ; a drop-down button: Windows draws the arrow
@@ -575,6 +575,14 @@ class I18n {
         s["Prefs.CheckAllOk"]          := "All {1} paths exist."
         s["Prefs.CheckResult"]         := "Not found: {1}`nLocation not reachable (drive or network share not connected?): {2}`n`nThey are marked in the Status column. Double-click a command to fix its path."
         s["Prefs.CheckSkipped"]        := "{1} web addresses and shell locations were not checked."
+        s["Prefs.UseVariables"]        := "Use Variables in Paths"       ; Custom Commands → More: D:\Library\x -> %LIBRARY%\x
+        s["Prefs.ExpandVariables"]     := "Expand Variables in Paths"    ; Custom Commands → More: %LIBRARY%\x -> D:\Library\x
+        s["Prefs.PathsConfirm"]        := "Targets to change: {1}"
+        s["Prefs.PathsMore"]           := "... and {1} more"
+        s["Prefs.PathsSaved"]          := "They are saved when you click OK or Apply; Cancel leaves them as they were."
+        s["Prefs.PathsNone.Use"]       := "None of the commands shown has a path your variables can be used in."
+        s["Prefs.PathsNone.Expand"]    := "None of the commands shown has a path with variables."
+        s["Prefs.PathsNoVariables"]    := "You have no variables yet. Add them on the Variables page, e.g. LIBRARY = D:\Library."
         s["Prefs.Status.OK"]           := "OK"
         s["Prefs.Status.Missing"]      := "Not found"
         s["Prefs.Status.Unavailable"]  := "Offline"
@@ -1121,7 +1129,7 @@ class I18n {
         s["Prefs.Type.Folder"]         := "Folder"
         s["Prefs.Type.Command"]        := "Command line"
         s["Prefs.Type.Url"]            := "Web address / link"
-        s["Prefs.CommandsNote"]        := "Double-click to edit. More → Check Paths finds commands whose file or folder was renamed or moved."
+        s["Prefs.CommandsNote"]        := "Double-click to edit. More → Validate Paths finds commands whose file or folder was renamed or moved."
         s["Prefs.VariablesNote"]       := "Double-click to edit. ALTRun's own environment variables: write %NAME% in commands, folders and sync tasks. Programs and scripts started by ALTRun get them too, so scripts' settings and API keys can go here (kept as plain text in ALTRun.json: don't share that file). Windows' own variables are not changed."
         s["Prefs.SnippetAutoExpand"]   := "Expand snippet keywords typed in any app"
         s["Prefs.SnippetAutoExpand.Desc"] := 'Type the prefix and keyword in any program (e.g. "`;sig") and it is replaced by the text. Not in password boxes or the windows below.'

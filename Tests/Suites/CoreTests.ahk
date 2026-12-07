@@ -3169,6 +3169,67 @@ Func | PTTools | PT Tools (AHK)=99
         }
     }
 
+    ; Paths written with the user's variables: new commands (Send To, Browse) and Preferences → Custom Commands → More; and results
+    ; give the full path where Windows needs one (copy, marks, shell menu, content types; #829)
+    static PathVariables() {
+        eq := (n, a, e) => TestRunner.Equal("PathVariables." n, a, e)
+        vars := [{Name: "ONE", Value: "C:\Users\me\OneDrive"}, {Name: "LIB", Value: "C:\Users\me\OneDrive\PPIE\PT LIBRARY"}
+            , {Name: "SAME", Value: "c:\users\me\onedrive\"}, {Name: "KEY", Value: "sk-abc123"}, {Name: "TOOL", Value: "D:\Tools\x.exe"}
+            , {Name: "ROOT", Value: "E:\"}, {Name: "WORK", Value: "F:\Work\"}, {Name: "NET", Value: "\\server\share"}]
+        collapse := (p) => EnvironmentVariables.Collapse(p, vars)
+        eq("longest", collapse("C:\Users\me\OneDrive\PPIE\PT LIBRARY\NUS Modules"), "%LIB%\NUS Modules")
+        eq("case, whole path", collapse("c:\users\ME\onedrive\ppie\pt library"), "%LIB%")
+        eq("folder boundary", collapse("C:\Users\me\OneDrive\PPIE\PT LIBRARY2\x"), "%ONE%\PPIE\PT LIBRARY2\x")
+        eq("not inside a name", collapse("C:\Users\me\OneDriveX\a"), "C:\Users\me\OneDriveX\a")
+        eq("same length: the first", collapse("C:\Users\me\OneDrive\b"), "%ONE%\b")
+        eq("file variable", collapse("D:\Tools\x.exe") "|" collapse("D:\Tools\x.exe.bak"), "%TOOL%|D:\Tools\x.exe.bak")
+        eq("value ending in \", collapse("E:\Data") "|" collapse("F:\Work\a") "|" collapse("F:\Work"), "%ROOT%Data|%WORK%a|%WORK%")
+        eq("network", collapse("\\server\share\x") "|" collapse("\\server\shares\x"), "%NET%\x|\\server\shares\x")
+        eq("not a full path", collapse("notepad.exe") "|" collapse("sk-abc123\x") "|" collapse("%LIB%\x"), "notepad.exe|sk-abc123\x|%LIB%\x")
+        eq("no variables", EnvironmentVariables.Collapse("C:\Users\me\OneDrive\x", []), "C:\Users\me\OneDrive\x")
+
+        ; More → Use Variables in Paths / Expand Variables in Paths: "" = no change
+        convert := (target, toVariables, type := "File") => CustomCommandProvider.ConvertedTarget(Map("Title", "T", "Type", type, "Target", target), toVariables, vars)
+        EnvSet("ALTRUN_T_OD", "C:\Users\me\OneDrive")
+        try {
+            eq("use: through a Windows variable", convert("%ALTRUN_T_OD%\PPIE\PT LIBRARY\x", true), "%LIB%\x")
+            eq("use: full path", convert("C:\Users\me\OneDrive\PPIE\PT LIBRARY\a.exe", true), "%LIB%\a.exe")
+            eq("use: run as admin kept", convert("*RunAs C:\Users\me\OneDrive\a.exe", true), "*RunAs %ONE%\a.exe")
+            eq("use: no variable covers it", convert("G:\Other\x", true) "|" convert("%ALTRUN_T_OD%2\x", true), "|")
+            eq("use: already", convert("%LIB%\x", true), "")
+            eq("use: not URLs", convert("C:\Users\me\OneDrive\x", true, "Url"), "")
+            eq("expand", convert("%ALTRUN_T_OD%\a", false) "|" convert("A_ScriptDir\x", false), "C:\Users\me\OneDrive\a|" A_ScriptDir "\x")
+            eq("expand: run as admin kept", convert("*RunAs %ALTRUN_T_OD%\a.exe", false), "*RunAs C:\Users\me\OneDrive\a.exe")
+            eq("expand: nothing to expand", convert("C:\plain", false) "|" convert("%ALTRUN_T_NONE%\x", false), "|")
+            eq("expand: not URLs", convert("%ALTRUN_T_OD%", false, "Url"), "")
+            items := [Map("Title", "A", "Type", "Folder", "Target", "%ALTRUN_T_OD%\PPIE\PT LIBRARY")]
+            Loop 7
+                items.Push(Map("Title", "C" A_Index, "Type", "File", "Target", "C:\Users\me\OneDrive\c" A_Index ".txt"))
+            changes := []
+            for command in items
+                changes.Push({Command: command, Target: CustomCommandProvider.ConvertedTarget(command, true, vars)})
+            prompt := PrefsListPages.ConvertPrompt(changes)
+            eq("prompt", InStr(prompt, I18n.T("Prefs.PathsConfirm", 8)) = 1 && InStr(prompt, "A:`n    %ALTRUN_T_OD%\PPIE\PT LIBRARY`n→ %LIB%")
+                && InStr(prompt, "C4:") && !InStr(prompt, "C5:") && InStr(prompt, I18n.T("Prefs.PathsMore", 3)) && InStr(prompt, I18n.T("Prefs.PathsSaved")) ? 1 : 0, 1)
+
+            ; results: the full path where Windows needs one, what the user wrote kept in Arg
+            fileItem := ResultItem("f", "", {Kind: "file", Arg: "%ALTRUN_T_OD%\a.txt"})
+            eq("full path", fileItem.FullPath() "|" fileItem.CopyText() "|" fileItem.Arg, "C:\Users\me\OneDrive\a.txt|C:\Users\me\OneDrive\a.txt|%ALTRUN_T_OD%\a.txt")
+            eq("full path: A_ and run as admin", ResultItem("f", "", {Kind: "folder", Arg: "A_ScriptDir\Tools"}).FullPath() "|"
+                . ResultItem("f", "", {Kind: "file", Arg: "*RunAs C:\x.exe"}).FullPath(), A_ScriptDir "\Tools|C:\x.exe")
+            eq("full path: others as they are", ResultItem("u", "", {Kind: "url", Arg: "https://x/%ALTRUN_T_OD%"}).CopyText() "|"
+                . ResultItem("t", "", {Kind: "text", Arg: "%ALTRUN_T_OD%"}).CopyText(), "https://x/%ALTRUN_T_OD%|%ALTRUN_T_OD%")
+            eq("shell menu", ResultActions.ShellMenuTargets(fileItem, [])[1], "C:\Users\me\OneDrive\a.txt")
+            session := SearchSession()
+            session.ToggleMark(fileItem)
+            eq("marked", session.MarkedPaths()[1] "|" session.IsMarked(ResultItem("g", "", {Kind: "file", Arg: "c:\users\me\onedrive\A.TXT"})), "C:\Users\me\OneDrive\a.txt|1")
+            EnvSet("ALTRUN_T_OD", A_Temp)
+            types := ContentTypes.ForResult(ResultItem("d", "", {Kind: "folder", Arg: "%ALTRUN_T_OD%"}))
+            eq("content types", IsObject(types) && types.Kind = "folder" && types.Path = A_Temp, true)
+        } finally
+            EnvSet("ALTRUN_T_OD")
+    }
+
     ; ALTRun's own environment variables (#829): set in this process in list order, the ones a previous ALTRun set removed first,
     ; never over a variable from outside; programs started get them; custom command arguments expand them, typed text not
     static OwnEnvironmentVariables() {
@@ -3190,6 +3251,12 @@ Func | PTTools | PT Tools (AHK)=99
             eq("set", EnvGet("ALTRUN_T_A") "|" EnvGet("ALTRUN_T_B") "|" EnvGet("ALTRUN_T_F") "|" EnvGet("ALTRUN_T_G"), "C:\Base|C:\Base\Sub|" A_ScriptDir "\Tools|%ALTRUN_T_NONE%\x")
             eq("not set", EnvGet("ALTRUN_T_E") "|" (EnvGet("PATH") = pathBefore), "|1")
             eq("marker", EnvGet(marker), "ALTRUN_T_A;ALTRUN_T_B;ALTRUN_T_F;ALTRUN_T_G")
+            inEffect := ""
+            for var in EnvironmentVariables.InEffect()
+                inEffect .= var.Name "=" var.Value "|"
+            eq("in effect", inEffect, "ALTRUN_T_A=C:\Base|ALTRUN_T_B=C:\Base\Sub|ALTRUN_T_F=" A_ScriptDir "\Tools|ALTRUN_T_G=%ALTRUN_T_NONE%\x|")
+            eq("collapse: own ones only", EnvironmentVariables.Collapse("C:\Base\Sub\y") "|" EnvironmentVariables.Collapse("c:\base\z") "|" EnvironmentVariables.Collapse(A_WinDir "\x")
+                , "%ALTRUN_T_B%\y|%ALTRUN_T_A%\z|" A_WinDir "\x")
             eq("own / outside", EnvironmentVariables.IsOutside("altrun_t_a") "|" EnvironmentVariables.IsOutside("PATH") "|" EnvironmentVariables.IsOutside("ALTRUN_T_NONE"), "0|1|0")
             ; a program started gets them (cmd expands its own environment)
             try FileDelete(out)

@@ -76,11 +76,24 @@ class ResultItem {
         }
     }
 
-    ; the text copied to the clipboard
+    ; the text copied to the clipboard: files and folders as FullPath
     CopyText() {
-        if (this.Kind = "text" || this.Kind = "file" || this.Kind = "folder" || this.Kind = "url" || this.Kind = "script")
+        if ((this.Kind = "file" || this.Kind = "folder") && this.Arg != "")
+            return this.FullPath()
+        if (this.Kind = "text" || this.Kind = "url" || this.Kind = "script")
             return (this.Arg != "") ? this.Arg : this.Title
         return this.Title
+    }
+
+    ; A file or folder's path as Windows knows it: a custom command's target keeps what the user wrote (%LIBRARY%\x,
+    ; A_ScriptDir\Tools\x.exe, *RunAs ..., a program name found in PATH), so copying, marking, dragging, the shell menu and the
+    ; content types use this instead (#829). A full path without variables as it is (no disk); other results: Arg
+    FullPath() {
+        if !(this.Kind = "file" || this.Kind = "folder") || this.Arg = ""
+            return this.Arg
+        if (!InStr(this.Arg, "%") && TextTools.Match(this.Arg, "^(?:[A-Za-z]:\\|\\\\)"))
+            return this.Arg
+        return Path.Resolve(this.Arg)
     }
 
     ; the text for Ctrl+L Large Type
