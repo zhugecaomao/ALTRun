@@ -1,7 +1,8 @@
 # Promo video: records each chapter on a Windows desktop of its own (Tests/Video/Record.ps1 + RecordVideo.ahk, in parallel; one chapter
 # that goes wrong doesn't take the others with it), then edits them into one video (Tests/Video/Edit.py). Artifacts: the video, and each
 # chapter's raw clip with its event log (to edit again elsewhere without recording).
-# On pushes that change it (not on main: Tests/Video/only.txt, when there, names the chapters to record), or run by hand
+# On pushes that change it (not on main: Tests/Video/only.txt, when there, names the chapters to record), or run by hand (raw_run: edit an
+# earlier run's chapters again, without recording)
 name: Video
 
 on:
@@ -9,6 +10,10 @@ on:
     inputs:
       chapters:
         description: "Chapters to record, separated by spaces (empty = all, 01 ... 09)"
+        type: string
+        default: ""
+      raw_run:
+        description: "Edit only: the id of an earlier Video run whose recorded chapters (raw-NN artifacts) to edit again"
         type: string
         default: ""
   push:
@@ -40,7 +45,13 @@ jobs:
         shell: pwsh
         env:
           CHAPTERS: ${{ inputs.chapters }}
+          RAW_RUN: ${{ inputs.raw_run }}
         run: |
+          if ($env:RAW_RUN) {
+            "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "Editing run $env:RAW_RUN's chapters again: nothing recorded"
+            exit 0
+          }
           $want = "$env:CHAPTERS"
           if (-not $want -and (Test-Path Tests/Video/only.txt)) { $want = Get-Content Tests/Video/only.txt -Raw }
           $list = @(-split "$want" | Where-Object { $_ })
@@ -144,6 +155,9 @@ jobs:
     if: always()
     runs-on: windows-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read                                                       # the artifacts of another run (raw_run)
     steps:
       - uses: actions/checkout@v7
 
@@ -152,6 +166,8 @@ jobs:
           pattern: raw-*
           path: video-raw
           merge-multiple: true
+          run-id: ${{ inputs.raw_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Download ffmpeg
         shell: pwsh

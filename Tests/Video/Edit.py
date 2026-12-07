@@ -88,6 +88,7 @@ CLOSING = "ALTRun, 让找东西不再花时间"
 URL = "github.com/zhugecaomao/ALTRun"
 CARD_S, KEY_S, ZOOM_S, MAX_ZOOM = 1.6, 1.3, 0.7, 1.6
 HOLD_S, CAPTION_MIN_S = 1.0, 2.4                                        # a still screen is cut after HOLD_S; a caption stays CAPTION_MIN_S all the same
+RESULT_S = 2.2                                                          # and what a wait cut out ends on (the program opened) RESULT_S
 STILL_PIXELS = 60                                                       # of the half-size frame: a caret is 20-40, a character typed 150 or more
 CAPTION_H = 93                                                          # the caption pill: 46 px text, padding (pill())
 CAPTION_ROOM = 180                                                      # screen px kept below a focus rectangle for it (70 px margin + pill, at any zoom)
@@ -401,6 +402,7 @@ def chapter(clip, out, number, total):
     out_t = 0.0
     shots = [e for e in clip.events if e["type"] == "shot"]
     keys = [e for e in clip.events if e["type"] == "key"]
+    results = [e["t"] / 1000 for e in clip.events if e["type"] == "cut" and e.get("value") == "end"]
     shot_seen, shot_out = None, 0.0
     dropped = 0
     for start, end in clip.kept():
@@ -423,7 +425,7 @@ def chapter(clip, out, number, total):
             if shot_now is not shot_seen:
                 shot_seen, shot_out = shot_now, out_t
             if (still > HOLD_S and out_t - moving_at > ZOOM_S and out_t - shot_out > CAPTION_MIN_S
-                    and not any(0 <= t - e["t"] / 1000 < KEY_S for e in keys)):
+                    and not any(0 <= t - e["t"] / 1000 < KEY_S for e in keys) and not any(0 <= t - r < RESULT_S for r in results)):
                 dropped += 1
                 continue
             focus = clip.last("focus", t)
