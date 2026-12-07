@@ -605,6 +605,16 @@ class PreferencesTests {
         }
         PreferencesWindow.Show()                                            ; F2 / the tray menu with Preferences open: stays on the page shown
         eq("show again keeps the page", PreferencesWindow._page, 2)
+        ; the page list left holding the mouse capture after a click (its mouse-up went by while the page was built): released
+        DllCall("SetCapture", "Ptr", PreferencesWindow.PageList.Hwnd)
+        held := DllCall("GetCapture", "Ptr") = PreferencesWindow.PageList.Hwnd
+        PreferencesWindow.ReleaseStaleCapture()
+        eq("stale capture released", (held ? "held" : "not held") " -> " (DllCall("GetCapture", "Ptr") ? "held" : "released"), "held -> released")
+        other := Gui()                                                      ; another window's capture is left alone
+        DllCall("SetCapture", "Ptr", other.Hwnd)
+        PreferencesWindow.ReleaseStaleCapture()
+        eq("other capture kept", DllCall("GetCapture", "Ptr") = other.Hwnd, true)
+        DllCall("ReleaseCapture"), other.Destroy()
         PreferencesWindow._lastInput := {Msg: 0x201, Vk: 1, LParam: 0, Tick: 1000, Device: 2, Origin: 2, Extra: 0xFF515700}
         eq("click text", PreferencesWindow.LastInputText(1016), "last input left click 16 ms ago from mouse, injected, extra 0xFF515700")
         eq("nothing recent", PreferencesWindow.LastInputText(7000), "last input none")
