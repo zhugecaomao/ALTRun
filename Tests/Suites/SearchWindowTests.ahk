@@ -711,6 +711,8 @@ class SearchWindowTests {
         FileSetAttrib("+H", deep "\Archive\Secret")
         options := AppSettings.Feature("FileSearch"), savedEverything := options["UseEverything"]
         options["UseEverything"] := 0
+        savedBudget := FileSearchProvider.DeepBudgetMs
+        FileSearchProvider.DeepBudgetMs := 5000   ; a slow runner (files just created, scanned) can pass 300 ms after one folder, leaving the rest unread
         try {
             eq("deep: own entries first, then the subfolders, best first, not hidden ones", titles(deep "\plan"), "plan.txt|plans 2026.xlsx|old plan.docx")
             items := FileSearchProvider.Search(SearchQuery(deep "\plan"))
@@ -731,7 +733,7 @@ class SearchWindowTests {
             FileSearchProvider.DeepMaxEntries := 2, FileSearchProvider.DeepCacheMs := 0   ; read again, stopping at 2
             eq("deep: at most DeepMaxEntries read", FileSearchProvider.DeepList(deep "\").Length, 2)
         } finally {
-            options["UseEverything"] := savedEverything
+            options["UseEverything"] := savedEverything, FileSearchProvider.DeepBudgetMs := savedBudget
             if IsSet(saved)
                 FileSearchProvider.DeepMaxEntries := saved[1], FileSearchProvider.DeepCacheMs := saved[2]
         }
