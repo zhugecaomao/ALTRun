@@ -60,6 +60,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 | `WebSearchProvider` | `WebSearch` | 网页搜索关键字和兜底搜索 | [Web-Search](Web-Search-zh) |
 | `BookmarkProvider` | `Bookmarks` | 浏览器书签 (`bm`) | [Bookmarks](Bookmarks-zh) |
 | `BrowserHistoryProvider` | `BrowserHistory` | 浏览器历史记录 (`h`), 用 `Lib\Sqlite` 读 | [Bookmarks](Bookmarks-zh) |
+| `SearchHistoryProvider` | `SearchHistory` | 以前的搜索 (`hs`, `Knowledge.History`); 在一行上按 Enter 再运行它的搜索 (`SearchWindow.RerunSearch`) | [Usage](Usage-zh#搜索历史) |
 | `ClipboardProvider` | `Clipboard` | 剪贴板历史 (`clip`); 记录也在这个文件 | [Clipboard](Clipboard-zh) |
 | `SnippetProvider` | `Snippets` | 文字片段 (`snip`); 展开在 `Extensions\SnippetExpander` | [Snippets](Snippets-zh) |
 | `WindowProvider` | `Windows` | 打开的窗口 (`w`) | [Window-Switching](Window-Switching-zh) |

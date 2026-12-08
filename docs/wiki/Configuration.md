@@ -124,7 +124,7 @@ Preferences → Keyboard. Up to settings version 6 these were in `General`.
 | RestoreInput | 1 | With `SwitchToEnglishInput` on, switch back to the previous input method or mode when the window hides (with 1: not needed, and not done, when Windows is set to use a separate input method for each app window; switched back to a Simplified Chinese input method, the window in front is then set to Microsoft Pinyin's default mode, Chinese or English as in Pinyin's settings, however the window hid) |
 | SpaceToRun | 0 | After typing, Space runs the selected result and `Shift+Space` types a space |
 | TabKey | `"Complete"` | What `Tab` does in the search window: `"Complete"` autocompletes (on a folder, browses into it); `"Next"` goes to the next result (`Shift+Tab` the previous one, wrapping around), and `Ctrl+Tab` autocompletes |
-| HistorySize | 30 | How many recent searches to remember |
+| HistorySize | 30 | How many recent searches to remember (`Ctrl+↑` / `Ctrl+↓`, [`hs`](Usage#search-history)) |
 
 ## Appearance
 | Key | Default | Description |
@@ -209,6 +209,13 @@ Also in Preferences → Features → Feature options. Reads the bookmarks of eve
 | Keyword | `h` | Keyword that searches the browser history (`h words`; `h ` lists the most recent pages). History is only searched with the keyword |
 
 Also in Preferences → Features → Feature options. See [Browser history](Bookmarks#browser-history).
+
+### SearchHistory
+| Key | Default | Description |
+|---|---|---|
+| Keyword | `hs` | Keyword that searches your earlier searches (`hs words`; `hs ` lists them all). How many are kept: `Keyboard.HistorySize` |
+
+The keyword is in Preferences → Keyboard, on / off in Preferences → Features. See [Search history](Usage#search-history).
 
 ### Scripts
 | Key | Default | Description |

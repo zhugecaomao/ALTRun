@@ -655,6 +655,25 @@ class CoreTests {
         TestRunner.True("Knowledge.boost prefix", Knowledge.Boost("not", "app:notepad") > 20)
         TestRunner.Equal("Knowledge.history", Knowledge.History[1], "no")
         TestRunner.Equal("Knowledge.history dedupe", Knowledge.History.Length, 1)
+        ; #840: kept as typed (another case is the same search, kept as typed last); learned in lower case; "hs ..." isn't kept
+        Knowledge.Record("  Tr Hello World ", "web:tr")
+        eq("history as typed", Knowledge.History[1] "|" Knowledge.QueryPicks.Has("tr hello world"), "Tr Hello World|1")
+        Knowledge.Record("tr HELLO world", "")
+        eq("history: other case is the same search", Knowledge.History.Length "|" Knowledge.History[1], "2|tr HELLO world")
+        Knowledge.Record("hs py", ""), Knowledge.Record("HS", ""), Knowledge.Record("hsx", "")
+        eq("history search not kept", Knowledge.History.Length "|" Knowledge.History[1], "3|hsx")
+        eq("is history search", Knowledge.IsHistorySearch("hs ") "|" Knowledge.IsHistorySearch("hs py on") "|" Knowledge.IsHistorySearch("hsx") "|" Knowledge.IsHistorySearch("b hs"), "1|1|0|0")
+        AppSettings.Feature("SearchHistory")["Enabled"] := 0
+        eq("is history search: feature off", Knowledge.IsHistorySearch("hs py"), false)
+        AppSettings.Feature("SearchHistory")["Enabled"] := 1
+        eq("remove history, any case", Knowledge.RemoveHistory("HSX") "|" Knowledge.RemoveHistory("hsx") "|" Knowledge.History.Length, "1|0|2")
+        ; PickedIndex: the result chosen most often for exactly this text, else the first (#840)
+        rows := [ResultItem("Notes", "", {Uid: "app:notes"}), ResultItem("Notepad", "", {Uid: "app:notepad"}), ResultItem("Hint", "", {Uid: "x", Valid: false})]
+        eq("picked: chosen for the text", Knowledge.PickedIndex("NO ", rows), 2)
+        Knowledge.QueryPicks["no"]["x"] := 50, Knowledge.QueryPicks["no"]["app:notes"] := 1
+        eq("picked: most often, valid only", Knowledge.PickedIndex("no", rows), 2)
+        eq("picked: nothing learned, the first", Knowledge.PickedIndex("zzz", rows) "|" Knowledge.PickedIndex("no", [ResultItem("Other", "", {Uid: "app:other"})]), "1|1")
+        eq("picked: no results", Knowledge.PickedIndex("no", []), 0)
 
         ; Loading keeps only usable entries (a file edited by hand or cut short)
         picks := Knowledge.ValidPicks(Map("a", Map("Count", 2, "Last", "20260101000000"), "b", Map("Count", "x"), "c", "text", "d", Map("Last", "1")))

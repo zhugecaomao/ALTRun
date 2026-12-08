@@ -804,6 +804,10 @@ class AppSettings {
                     "Enabled", 1,
                     "Keyword", "h"                                          ; "h word" searches browser history (only with the keyword: history is private)
                 ),
+                "SearchHistory", Map(
+                    "Enabled", 1,
+                    "Keyword", "hs"                                         ; "hs words" searches the earlier searches (#840); how many are kept: Keyboard.HistorySize
+                ),
                 "Sync", Map(
                     "Enabled"    , 1,                                       ; the sync tasks (SyncTasks) in the search results
                     "Keyword"    , "sync",                                  ; "sync " lists them all, "sync proj" searches only them

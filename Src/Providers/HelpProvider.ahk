@@ -44,6 +44,7 @@ class HelpProvider {
             ["Admin"      , ""              , "Usage"],
             ["Number"     , ""              , "Usage"],
             ["History"    , ""              , "Usage"],
+            ["SearchHistory", "SearchHistory", "Usage"],
             ["Tab"        , ""              , "Usage"],
             ["Clipboard"  , "Clipboard"     , "Clipboard"],
             ["Snippets"   , "Snippets"      , "Snippets"],
@@ -155,6 +156,7 @@ class HelpProvider {
             case "Terminal":    return [AppSettings.Feature("Terminal")["Prefix"]]
             case "Bookmarks":   return [AppSettings.Feature("Bookmarks")["Keyword"]]
             case "BrowserHistory": return [AppSettings.Feature("BrowserHistory")["Keyword"]]
+            case "SearchHistory": return [AppSettings.Feature("SearchHistory")["Keyword"]]
             case "Windows":     return [AppSettings.Feature("Windows")["Keyword"]]
             case "Selection":   return [Win.HotkeyLabel(AppSettings.General["SelectionHotkey"])]
             case "WebSearch":

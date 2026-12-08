@@ -43,6 +43,7 @@ The ALTRun icon at the right of the search box opens the menu: Preferences, shor
 | `today + 30 days` `2026-12-25 - 2w` / `2026-12-25 - today` | Date arithmetic (units d w m y), with the day of the week; subtracting two dates gives the number of days between them |
 | `bm xxx` | Browser bookmarks only (typing a bookmark name without `bm` finds it too, ranked after apps and commands), see [Browser bookmarks](Bookmarks) |
 | `h xxx` / `h ` | Browser history (Chrome, Edge...), most recently visited first; `h ` alone lists the most recent pages. Only with the keyword, see [Browser history](Bookmarks#browser-history) |
+| `hs xxx` / `hs ` | Your own earlier searches that contain every word (`hs py on` finds `b python`); `Enter` runs one again, `Tab` puts it in the box to change it. See [Search history](#search-history) |
 | `w xxx` / `w ` | Switch to an open window (by title or program name; `w ` alone lists them all); `→` can close the window. Windows whose title matches well also show up without `w` (at most 3). See [Window switching](Window-Switching) |
 | `file report` / `open report` / `'report` | Files and folders only, see [File search](File-Search) |
 | `doc report` `pic logo` `cad plan` | One kind of file only (documents / pictures / CAD...); the kinds can be changed |
@@ -100,6 +101,38 @@ Custom commands are also matched on the folder / file name of their target: if t
 ### Learned ranking
 ALTRun remembers "what you typed → which result you finally picked": if you typed `no` and picked Notepad, Notepad comes first the next time you type `no` or `not`; items you use often move up in general. Press `Ctrl+↑` / `Ctrl+↓` to recall the previous / next search. The learned ranking is saved in `Data\Knowledge.json` and can be reset in Preferences → Advanced.
 
+### Search history
+ALTRun keeps the searches you ran with `Enter` (the text in the box, as you typed it), newest first. There are two ways to get one back:
+
+| | Finds | Good for |
+|---|---|---|
+| `Ctrl+↑` / `Ctrl+↓` in the search box | the searches that **start with** the text before the caret, one at a time (see [Shortcuts](#shortcuts)) | the last few searches, or one whose start you remember |
+| `hs` + words | every search that **contains** all the words, in any order, as a list | an older search you remember a word of |
+
+With `hs`:
+
+| Type | Lists |
+|---|---|
+| `hs ` | every search kept, newest first |
+| `hs py on` | `b python`, `gg python tutorial` (both words, anywhere, any case) |
+| `hs zw` | `g 中文输入法` (pinyin initials, as elsewhere) |
+
+On a row of the list:
+
+| Key | What happens |
+|---|---|
+| `Enter` | The search runs again, as if you typed it and pressed `Enter`: on the result you picked most often for exactly that text before, otherwise the first one. It moves to the top of the history |
+| `Ctrl+Enter`, `Alt+Enter`, `Ctrl+Shift+Enter` | The same search, then that key on its result (reveal, copy, run as administrator) |
+| `Tab` | Puts the search in the box: change it (`b python` → `gg python`) and press `Enter` |
+| `Ctrl+Del` | Removes it from the history (asks first) |
+
+Rules:
+- How many searches are kept: Preferences → Keyboard → **Search history size** (30 by default, up to 1000; 0 keeps none). The same text in another case is one search, kept as typed the last time
+- Only searches run with `Enter` (or a modifier, or the action panel) are kept, not what you only typed. Searches for the history itself (`hs ...`) aren't kept
+- What the search runs again is worked out from the results of the moment: a web search or a command with `{query}` runs with that text; when the result you picked before isn't found any more (a file deleted, a command removed), the first result runs
+- The keyword: Preferences → Keyboard → **History search keyword** (`hs`); turn the feature off in Preferences → Features (**Search history**). `Ctrl+↑` / `Ctrl+↓` work either way
+- The history is in `Data\Knowledge.json` (see [Data files](Data-Files)); Preferences → Advanced → reset the learned ranking clears it
+
 ## Automatic app index updates
 
 ALTRun watches the application index folders: the current user's and all users' Start menus and desktops, including the public desktop and subfolders. When a shortcut is added, removed or renamed, the index is usually rebuilt silently in the background a few seconds later. Rebuilds are at least one minute apart, and pause while the search window is open.
@@ -120,7 +153,7 @@ You normally don't need to do anything. If an app still doesn't appear, check **
 | `Ctrl+1` – `Ctrl+9` | Run the Nth visible row. The Ctrl shortcuts don't fire while AltGr is held (AltGr is Ctrl+Alt to Windows), so AltGr characters such as `#` and `\` on a French keyboard are typed |
 | `↑` `↓` / `Ctrl+P` `Ctrl+N` | Select the previous / next row (`Ctrl+P` `Ctrl+N` work like in terminals and Emacs, so your hands stay on the letter keys) |
 | `PgUp` `PgDn` | Previous / next page (as many rows as the window shows) |
-| `Ctrl+↑` / `Ctrl+↓` | Previous / next search from history (like Alfred); going past the newest restores what you had typed. With text typed in the box, only the searches that start with the text before the caret (any case, like the history search of PowerShell or bash): after searching `b python`, type `b py` and press `Ctrl+↑` to bring it back, change it to `gg python` and press Enter. With an empty box, or the last search kept from before (all selected), it goes through every search |
+| `Ctrl+↑` / `Ctrl+↓` | Previous / next search from history (like Alfred); going past the newest restores what you had typed. With text typed in the box, only the searches that start with the text before the caret (any case, like the history search of PowerShell or bash): after searching `b python`, type `b py` and press `Ctrl+↑` to bring it back, change it to `gg python` and press Enter. With an empty box, or the last search kept from before (all selected), it goes through every search. To find a search by any word, use [`hs`](#search-history) |
 | `Tab` | Autocomplete; on a folder, go into it (the input becomes `path\`) and browse its contents. With Preferences → Keyboard → "Tab key" set to "Select next result", `Tab` / `Shift+Tab` go to the next / previous result (after the last one, back to the first) and `Ctrl+Tab` autocompletes |
 | `Backspace` (browsing a folder: the input ends in `\`, the caret at the end) | Up a level (`C:\Projects\Reports\` → `C:\Projects\`); with a filter typed after the path, it deletes a character as usual |
 | `Insert` | Mark / unmark the selected file or folder and move to the next row (like Total Commander); marked rows have a bar on the left. Then press `→` to act on all marked items: open all, copy / cut (paste in TC or Explorer), copy paths, copy / move to the current folder in TC, Windows context menu (when they are in the same folder), add to custom commands, move to the Recycle Bin |

@@ -5,7 +5,7 @@
 ;   - how often each result was chosen in total and when last (more used = higher)
 ;   - which result an input (and its prefixes) chose (after choosing Notepad for "no", it comes first next time
 ;     for "no" or "not")
-;   - recent search text, recalled with ↑ in the empty search box
+;   - recent search text as typed (any case), recalled with Ctrl+↑ / Ctrl+↓ and searched with "hs" (SearchHistoryProvider)
 ; The data is in Data\Knowledge.json; deleting it only makes the ranking start learning again.
 ;
 ; Usage:
@@ -13,6 +13,8 @@
 ;   Knowledge.Record(queryText, uid)    after running a result
 ;   Knowledge.Boost(queryText, uid)     the bonus when ranking search results
 ;   Knowledge.History                   recent search text (newest first)
+;   Knowledge.RemoveHistory(text)       Ctrl+Del on a search history row
+;   Knowledge.PickedIndex(text, results) the result chosen most often for text (running a search history row again)
 ;   Knowledge.Prune()                   before each save: forgets the results chosen longest ago past MaxPicks / MaxQueries
 ;
 ; The file has a "Version" (none = 1). Version 2 (settings version 7) keys custom commands, snippets and sync tasks by their Id and
@@ -227,8 +229,8 @@ class Knowledge {
     }
 
     static Record(queryText, uid) {
+        Knowledge.AddHistory(Trim(queryText))                               ; as typed: Ctrl+↑ and "hs" bring back "tr Hello World", not "tr hello world"
         queryText := StrLower(Trim(queryText))
-        Knowledge.AddHistory(queryText)
         if (uid = "")
             return Knowledge._SaveLater()
 
@@ -245,8 +247,10 @@ class Knowledge {
         Knowledge._SaveLater()
     }
 
+    ; The same text in another case counts as the same search (= ignores case): it moves to the top as typed this time. A search
+    ; for the history itself ("hs py") isn't kept: running a row of it records the search it runs (SearchWindow.RerunSearch)
     static AddHistory(queryText) {
-        if (queryText = "")
+        if (queryText = "" || Knowledge.IsHistorySearch(queryText))
             return
         for index, previous in Knowledge.History {
             if (previous = queryText) {
@@ -258,6 +262,37 @@ class Knowledge {
         limit := AppSettings.Keyboard["HistorySize"]
         while (Knowledge.History.Length > limit)
             Knowledge.History.Pop()
+    }
+
+    ; "hs ..." with the feature on (off: "hs" may be one of the user's own keywords, kept as any search)
+    static IsHistorySearch(text) {
+        options := AppSettings.Feature("SearchHistory")
+        return options["Enabled"] && SearchQuery(text).MatchKeyword([options["Keyword"]], &rest)
+    }
+
+    ; Ctrl+Del on a search history row; true = it was there (any case)
+    static RemoveHistory(text) {
+        for index, previous in Knowledge.History
+            if (previous = text) {
+                Knowledge.History.RemoveAt(index)
+                Knowledge._SaveLater()
+                return true
+            }
+        return false
+    }
+
+    ; Which of results to run when a search history row runs text again: the one chosen most often for exactly this text
+    ; (QueryPicks), so the ranking of the moment (a new file, an app ranked higher since) doesn't change what it runs; else
+    ; the first, as Enter would. Results without a Uid (web searches) and texts over MaxQueryLen aren't learned: the first, as Enter would
+    static PickedIndex(text, results) {
+        key := StrLower(Trim(text))
+        if !Knowledge.QueryPicks.Has(key)
+            return results.Length ? 1 : 0
+        picks := Knowledge.QueryPicks[key], best := 0, bestCount := 0
+        for index, item in results
+            if (item.Valid && item.Uid != "" && picks.Has(item.Uid) && picks[item.Uid] > bestCount)
+                best := index, bestCount := picks[item.Uid]
+        return best ? best : (results.Length ? 1 : 0)
     }
 
     ; Ranking bonus: how often it is used (up to about +25) + used recently (+5) + chosen for this input and its prefixes (up to about +60)

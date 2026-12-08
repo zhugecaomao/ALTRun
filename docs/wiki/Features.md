@@ -61,7 +61,7 @@ Lock, sleep, shut down, empty the Recycle Bin, Windows tools and 40+ Settings pa
 Type `?` to list every search syntax and shortcut; `? file` filters the list. [More](Usage#search-syntax)
 
 ### Handy keys
-- `Ctrl+↑` / `Ctrl+↓`: earlier searches back; type the start first and only those that start with it come up (type `b py`, press `Ctrl+↑` for `b python`, change it to `gg python` and press Enter)
+- `Ctrl+↑` / `Ctrl+↓`: earlier searches back; type the start first and only those that start with it come up (type `b py`, press `Ctrl+↑` for `b python`, change it to `gg python` and press Enter); `hs py on` lists every earlier search with both words ([Search history](Usage#search-history))
 - `Alt+Enter`: copy the selected item's path / URL / text; `Ctrl+Enter`: show and select it in the file manager
 - `Ctrl+1` to `Ctrl+9`: run row N
 - `Insert`: mark several files, then `→` to open, copy or recycle them together
