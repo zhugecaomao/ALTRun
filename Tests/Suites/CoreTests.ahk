@@ -756,6 +756,19 @@ class CoreTests {
             general["FolderNewTab"] := 1
             tc.Args := '/R="{path}"'
             eq("placeholder: TC still gets /O /T", ActionCatalog.RevealLine(tc, item), tcExe ' /P /R="' item '" /O /T')
+            ; Pulse (#794): --reveal-item and the item when it takes it (no parameters, an existing X:\... path), else the folder
+            pulse := {Exe: "C:\Program Files\Pulse\Pulse.exe", Args: "", Explorer: false}, pulseExe := '"' pulse.Exe '"'
+            ini := A_WinDir "\win.ini"
+            eq("pulse: by its file name, any case", ActionCatalog.IsPulse(pulse) "|" ActionCatalog.IsPulse({Exe: "C:\pulse\x.exe"}), "1|0")
+            eq("pulse: a file, --reveal-item", ActionCatalog.RevealLine(pulse, ini), pulseExe ' --reveal-item "' ini '"')
+            eq("pulse: a folder with \ at the end, without it", ActionCatalog.RevealLine(pulse, A_WinDir "\"), pulseExe ' --reveal-item "' A_WinDir '"')
+            eq("pulse: missing item, the folder", ActionCatalog.RevealLine(pulse, A_WinDir "\no such file.txt"), pulseExe ' "' A_WinDir '"')
+            eq("pulse: not taken", ActionCatalog.PulseRevealable("\\srv\share\a.txt") "|" ActionCatalog.PulseRevealable("C:\")
+                . "|" ActionCatalog.PulseRevealable("C:") "|" ActionCatalog.PulseRevealable("C:\Windows\\win.ini")
+                . "|" ActionCatalog.PulseRevealable("C:/Windows/win.ini") "|" ActionCatalog.PulseRevealable(A_WinDir "\.\win.ini"), "0|0|0|0|0|0")
+            eq("pulse: taken, any case", ActionCatalog.PulseRevealable(StrLower(ini)) "|" ActionCatalog.PulseRevealable(A_WinDir), "1|1")
+            pulse.Args := "--new-window"
+            eq("pulse: with parameters, the folder as before", ActionCatalog.RevealLine(pulse, ini), pulseExe ' --new-window "' A_WinDir '"')
         } finally
             general["FolderNewTab"] := saved
         eq("default off", AppSettings.Defaults()["General"]["FolderNewTab"], 0)

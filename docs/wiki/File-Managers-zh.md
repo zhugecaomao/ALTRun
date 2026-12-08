@@ -12,6 +12,7 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 | Total Commander | `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` | `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板; `/R={path}` 总是在右面板 |
 | Directory Opus | `dopus.exe` 的路径, 需要时加它自己的参数 | 文件夹加在参数后面, 或放在 `{path}` 的位置 |
 | Arke | `C:\Apps\Arke\arke.exe` | 要在新标签页打开文件夹, 文件名必须是 `arke.exe` (见 [Arke](#arke)) |
+| Pulse | `"C:\Program Files\Pulse\pulse.exe"` | 不带参数, 在文件管理器中显示才能选中 (见 [Pulse](#pulse)) |
 | 其他 | 程序和它的参数 | 文件夹加在参数后面, 或放在 `{path}` 的位置 |
 
 参数里的 `{path}` 指定路径放在哪里 (路径有空格时自动加引号)。程序路径有空格时要加引号, 例如 `"C:\Program Files\Arke\arke.exe"`。可以用环境变量: `%LocalAppData%\Programs\Arke\arke.exe`。
@@ -23,7 +24,7 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 | | 资源管理器 | Total Commander | Directory Opus | Arke 0.8.0+ | 其他 |
 |---|---|---|---|---|---|
 | 打开文件夹 (在文件夹上按 `Enter`、文件夹命令) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | 只打开文件夹 |
+| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | 只打开文件夹 ([Pulse](#pulse): ✓) |
 | 在新标签页中打开文件夹 | ✓ (Windows 11 22H2 及以上) | ✓ (加 `/O /T`) | 用它自己的参数 | ✓ (通过它的接口) | 用它自己的参数 |
 | 对话框里按 `Ctrl+G`、自动跳转、对话框打开时跳转 | ✓ | ✓ | ✓ | ✓ | - |
 | 对话框文件夹面板列出的文件夹 | 每个窗口 | 每个窗口的两个面板 | 每个窗口的当前标签页和另一侧 | 每个窗口的当前窗格和另一个窗格 | - |
@@ -70,3 +71,18 @@ ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Wi
 - Arke **以管理员身份运行**而 ALTRun 不是: Windows 不把消息传给权限更高的程序, ALTRun 读不到 Arke 的文件夹 (Arke 在其他文件管理器窗口前面时, `Ctrl+G` 提示没有打开的文件管理器窗口), 打开文件夹改用 `arke.exe "文件夹"`。两个程序用同样的权限运行即可
 - ALTRun 只读 Arke 的状态、请它打开文件夹, 不会通过 Arke 改动文件 (Arke 的接口也不允许)
 - 打开 [日志](Configuration-zh) 后, 日志里有每次读取用的时间 (`Perf: Arke state … ms, … windows`), 以及没能通过接口打开文件夹的原因 (`Arke: didn't open …`)
+
+## Pulse
+[Pulse](https://github.com/jimmgreen/pulse) 可以打开文件夹, 1.0.62 起在文件管理器中显示能选中文件; ALTRun 还读不到它当前打开的文件夹 (`Ctrl+G`, 对话框文件夹面板和上表其它读取的几行), 因为 Pulse 还没有这样的接口.
+
+| 操作 | 结果 |
+|---|---|
+| 在文件夹上按 `Enter`, 文件夹命令 | `pulse.exe "文件夹"`; 在标签页, 新窗口还是已打开的窗口里显示, 由 Pulse 自己的设置决定 |
+| 在文件或文件夹上按 `Ctrl+Enter` (在文件管理器中显示) | `pulse.exe --reveal-item "C:\Data\report.docx"`: Pulse 打开 `C:\Data` 并选中 `report.docx`, Pulse 开着或没开着都可以 |
+
+只有 Pulse 接受时才用 `--reveal-item`; 下面几种情况只打开所在的文件夹, 不选中:
+- **文件管理器** 里 `pulse.exe` 后面带了参数 (Pulse 不接受 `--reveal-item` 和别的参数一起用)
+- 路径是网络路径 (`\\server\share\...`) 或者是盘符本身 (`D:\`)
+- 文件已经不存在
+- 程序的文件名不是 `pulse.exe`
+

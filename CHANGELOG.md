@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 输入 `qr ` (带空格) 再回车用剪贴板里的文字 (需要 2026.12.02.40 起的版本); 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
 
+## [2026.12.02.43]
+
+测试版。
+
+Test build.
+
+### 改进
+- 文件管理器设成 Pulse (1.0.62 起) 时, 在文件管理器中显示 (`Ctrl+Enter`) 打开所在文件夹并选中这一项 (用 `pulse.exe --reveal-item`); **文件管理器** 里 `pulse.exe` 后面带了参数, 或者是网络路径、盘符本身时, 照旧只打开文件夹. 详见 Wiki [文件管理器](https://github.com/zhugecaomao/ALTRun/wiki/File-Managers-zh#pulse) (#794)
+
 ## [2026.12.02.42]
 
 测试版。
@@ -2276,7 +2285,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.42...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.43...HEAD
+[2026.12.02.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.42...2026.12.02.43
 [2026.12.02.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.41...2026.12.02.42
 [2026.12.02.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.40...2026.12.02.41
 [2026.12.02.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...2026.12.02.40

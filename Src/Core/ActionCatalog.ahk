@@ -221,10 +221,13 @@ class ActionCatalog {
 
     ; The file manager's command line for Reveal. Total Commander: /P before a path opens the folder that holds it and selects
     ; it (a file or a folder), also together with /L= / /R=, so it gets the item itself and /P, with or without {path}; without
-    ; /P it opens the path and selects nothing. Other file managers take different arguments: the containing folder
+    ; /P it opens the path and selects nothing. Pulse: --reveal-item (see PulseRevealable). Other file managers take different
+    ; arguments: the containing folder
     static RevealLine(manager, resolved) {
         if ActionCatalog.IsTotalCommander(manager)
             return ActionCatalog.FileManagerLine(manager, resolved, '/P "' resolved '"', "/P")
+        if (ActionCatalog.IsPulse(manager) && manager.Args = "" && ActionCatalog.PulseRevealable(item := RTrim(resolved, "\")))
+            return '"' manager.Exe '" --reveal-item "' item '"'
         folder := ActionCatalog.ParentDir(resolved)
         return ActionCatalog.FileManagerLine(manager, folder, '"' folder '"')
     }
@@ -259,6 +262,14 @@ class ActionCatalog {
 
     static IsTotalCommander(manager) => InStr(Path.Leaf(manager.Exe), "totalcmd") > 0
     static IsArke(manager) => Path.Leaf(manager.Exe) = "arke.exe"
+    static IsPulse(manager) => Path.Leaf(manager.Exe) = "pulse.exe"
+
+    ; Pulse (1.0.62, #794) opens the folder of `pulse.exe --reveal-item <path>` with the item selected, open or not, but only
+    ; with nothing else on its command line and a path it accepts (its reveal_item_entry::ValidTarget): an existing item under
+    ; a drive letter, no UNC path or drive root, no part ending in "." or " "; anything else does nothing, so ALTRun opens the
+    ; containing folder instead
+    static PulseRevealable(target) => TextTools.Match(target, 'i)^[a-z]:\\[^"*/:<>?|]+$') > 0
+        && !(TextTools.Match(target, '\\\\|[. ](\\|$)') > 0) && FileExist(target) != ""
 
     ; The file or folder that Reveal shows. A custom command's program given by name (notepad, chrome.exe) is looked up where Run
     ; finds it: in PATH (Path.Resolve), then under App Paths (Path.AppPath), so Ctrl+Enter opens the program's folder
