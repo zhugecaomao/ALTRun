@@ -894,18 +894,32 @@ class SearchWindowTests {
             , "3|%PROJECTS%\Design Report.docx|3|%PROJECTS%\Design Report.docx")
         ; right-click on a row → Use Variables in Paths / Expand Variables in Paths: that command only, after asking (answered here)
         PreferencesWindow.Working["EnvironmentVariables"] := [Map("Name", "ALTRUN_T_SENDTO", "Value", folder)]   ; as edited on the Variables page
-        answer(title) {
-            if !WinExist(title " ahk_class #32770")
-                return SetTimer(answer.Bind(title), -50)
-            asked.Push(WinGetText())
-            ControlClick("Button1")                                         ; OK
+        ; OK goes as the button's WM_COMMAND: a ControlClick right after the box came up was once lost on CI (main fba2649, like
+        ; #740) and the run hung until its 600 s limit. A box still open after 15 s is closed, so the checks below fail instead,
+        ; and a NOTE says whether the timer saw it and sent OK (a lost OK or a box never seen look the same otherwise)
+        answer(title, started) {
+            hwnd := WinExist(title " ahk_class #32770 ahk_pid " ProcessExist())
+            if !(hwnd && DllCall("IsWindowVisible", "Ptr", hwnd))
+                return (A_TickCount - started < 15000) ? SetTimer(answer.Bind(title, started), -50) : ""
+            asked.Push(WinGetText(hwnd))
+            ok := ControlGetHwnd("Button1", hwnd)                           ; OK
+            PostMessage(0x111, DllCall("GetDlgCtrlID", "Ptr", ok, "Int"), ok, hwnd)   ; WM_COMMAND BN_CLICKED
+            sent[title] := A_TickCount - started
         }
+        giveUp(title) {
+            if (hwnd := WinExist(title " ahk_class #32770 ahk_pid " ProcessExist())) {
+                FileAppend("NOTE SendTo: '" title "' still open after 15 s, " (sent.Has(title) ? "OK sent at " sent[title] " ms" : "never seen by the timer") "; closed`n", "*")
+                WinClose(hwnd)
+            }
+        }
+        ask(title) => (SetTimer(answer.Bind(title, A_TickCount), -50), SetTimer(giveUp.Bind(title), -15000))
+        sent := Map()
         asked := []
-        SetTimer(answer.Bind(I18n.T("Prefs.UseVariables")), -50)
+        ask(I18n.T("Prefs.UseVariables"))
         PrefsListPages.ConvertPaths(list, true, shownItems[1])
         eq("prefs: row conversion", shownItems[1]["Target"] "|" shownItems[3]["Target"] "|" listView.GetText(1, 3), "%ALTRUN_T_SENDTO%\pt2415 - riverside\|C:\Windows|%ALTRUN_T_SENDTO%\pt2415 - riverside\")
         eq("prefs: row conversion asked for that one", asked.Length && InStr(asked[1], I18n.T("Prefs.PathsConfirm", 1)) && InStr(asked[1], "Old:") && !InStr(asked[1], "Windows:") ? 1 : 0, 1)
-        SetTimer(answer.Bind(I18n.T("Prefs.ExpandVariables")), -50)
+        ask(I18n.T("Prefs.ExpandVariables"))
         PrefsListPages.ConvertPaths(list, false, shownItems[3])
         eq("prefs: row without variables", asked.Length = 2 && InStr(asked[2], I18n.T("Prefs.PathNone.Expand", "Windows")) ? 1 : 0, 1)
         eq("no conversion texts", PrefsListPages.NoConversionText(true, []) "|" PrefsListPages.NoConversionText(true, [1]) "|" PrefsListPages.NoConversionText(true, [1], Map("Title", "J", "Type", "Url"))
