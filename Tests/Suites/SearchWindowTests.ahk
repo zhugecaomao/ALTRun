@@ -895,20 +895,25 @@ class SearchWindowTests {
         ; right-click on a row → Use Variables in Paths / Expand Variables in Paths: that command only, after asking (answered here)
         PreferencesWindow.Working["EnvironmentVariables"] := [Map("Name", "ALTRUN_T_SENDTO", "Value", folder)]   ; as edited on the Variables page
         ; OK goes as the button's WM_COMMAND: a ControlClick right after the box came up was once lost on CI (main fba2649, like
-        ; #740) and the run hung until its 600 s limit. A box still open after 15 s is closed, so the checks below fail instead
-        answer(title, deadline) {
+        ; #740) and the run hung until its 600 s limit. A box still open after 15 s is closed, so the checks below fail instead,
+        ; and a NOTE says whether the timer saw it and sent OK (a lost OK or a box never seen look the same otherwise)
+        answer(title, started) {
             hwnd := WinExist(title " ahk_class #32770 ahk_pid " ProcessExist())
             if !(hwnd && DllCall("IsWindowVisible", "Ptr", hwnd))
-                return (A_TickCount < deadline) ? SetTimer(answer.Bind(title, deadline), -50) : ""
+                return (A_TickCount - started < 15000) ? SetTimer(answer.Bind(title, started), -50) : ""
             asked.Push(WinGetText(hwnd))
             ok := ControlGetHwnd("Button1", hwnd)                           ; OK
             PostMessage(0x111, DllCall("GetDlgCtrlID", "Ptr", ok, "Int"), ok, hwnd)   ; WM_COMMAND BN_CLICKED
+            sent[title] := A_TickCount - started
         }
         giveUp(title) {
-            if (hwnd := WinExist(title " ahk_class #32770 ahk_pid " ProcessExist()))
+            if (hwnd := WinExist(title " ahk_class #32770 ahk_pid " ProcessExist())) {
+                FileAppend("NOTE SendTo: '" title "' still open after 15 s, " (sent.Has(title) ? "OK sent at " sent[title] " ms" : "never seen by the timer") "; closed`n", "*")
                 WinClose(hwnd)
+            }
         }
-        ask(title) => (SetTimer(answer.Bind(title, A_TickCount + 15000), -50), SetTimer(giveUp.Bind(title), -15000))
+        ask(title) => (SetTimer(answer.Bind(title, A_TickCount), -50), SetTimer(giveUp.Bind(title), -15000))
+        sent := Map()
         asked := []
         ask(I18n.T("Prefs.UseVariables"))
         PrefsListPages.ConvertPaths(list, true, shownItems[1])
