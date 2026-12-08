@@ -1,0 +1,220 @@
+# Promo video: records each chapter on a Windows desktop of its own (Tests/Video/Record.ps1 + RecordVideo.ahk, in parallel; one chapter
+# that goes wrong doesn't take the others with it), then edits them into one video (Tests/Video/Edit.py). Artifacts: the video, and each
+# chapter's raw clip with its event log (to edit again elsewhere without recording).
+# On pushes that change it (not on main: Tests/Video/only.txt, when there, names the chapters to record), or run by hand (raw_run: edit an
+# earlier run's chapters again, without recording)
+name: Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      chapters:
+        description: "Chapters to record, separated by spaces (empty = all, 01 ... 09)"
+        type: string
+        default: ""
+      raw_run:
+        description: "Edit only: the id of an earlier Video run whose recorded chapters (raw-NN artifacts) to edit again"
+        type: string
+        default: ""
+  push:
+    branches-ignore: [main, 'dependabot/**']
+    paths:
+      - Tests/Video/**
+      - .github/workflows/video.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: This chapter?
+        id: want
+        shell: pwsh
+        env:
+          CHAPTERS: ${{ inputs.chapters }}
+          RAW_RUN: ${{ inputs.raw_run }}
+        run: |
+          if ($env:RAW_RUN) {
+            "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "Editing run $env:RAW_RUN's chapters again: nothing recorded"
+            exit 0
+          }
+          $want = "$env:CHAPTERS"
+          if (-not $want -and (Test-Path Tests/Video/only.txt)) { $want = Get-Content Tests/Video/only.txt -Raw }
+          $list = @(-split "$want" | Where-Object { $_ })
+          $skip = $list.Count -and ($list -notcontains '${{ matrix.chapter }}')
+          "skip=$($skip.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($skip) { Write-Host "Chapter ${{ matrix.chapter }} not wanted ($want)" }
+
+      - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
+        if: steps.want.outputs.skip != 'true'
+        uses: ./.github/actions/setup-ahk
+
+      # ffmpeg: a pinned build (gyan.dev's, published on GitHub), checked against its SHA256
+      - name: Download ffmpeg
+        if: steps.want.outputs.skip != 'true'
+        shell: pwsh
+        env:
+          FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.zip
+          FFMPEG_SHA256: 04861D3339C5EBE38B56C19A15CF2C0CC97F5DE4FA8910E4D47E5E6404E4A2D4
+        run: |
+          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
+          Invoke-WebRequest $env:FFMPEG_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "ffmpeg archive SHA256 $hash, expected $env:FFMPEG_SHA256" }
+          Expand-Archive $zip "$env:RUNNER_TEMP\ffmpeg" -Force
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName
+          "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Pillow and numpy
+        if: steps.want.outputs.skip != 'true'
+        shell: pwsh
+        run: python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow numpy
+
+      # Programs the chapters open: VS Code (not on the runner). The video goes on without it if this fails (the chapter that needs it fails)
+      - name: VS Code
+        if: steps.want.outputs.skip != 'true' && (matrix.chapter == '01' || matrix.chapter == '06')
+        continue-on-error: true
+        shell: pwsh
+        run: choco install vscode --no-progress -y | Select-Object -Last 3
+
+      # The desktop of a Chinese user: Microsoft Pinyin as a second input language (English stays first: new windows type English);
+      # Windows in dark mode; Edge in Chinese, without its first-run pages and side bar; the full context menu (Send to); document icons
+      # (as screenshots.yml)
+      - name: Desktop settings
+        if: steps.want.outputs.skip != 'true'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $personalize = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+          New-Item $personalize -Force | Out-Null
+          foreach ($name in "AppsUseLightTheme", "SystemUsesLightTheme") { New-ItemProperty $personalize -Name $name -Value 0 -PropertyType DWord -Force | Out-Null }
+          $langs = New-WinUserLanguageList en-US
+          $langs.Add("zh-Hans-CN")
+          Set-WinUserLanguageList $langs -Force -WarningAction SilentlyContinue
+          $edge = "HKLM:\SOFTWARE\Policies\Microsoft\Edge"
+          New-Item $edge -Force | Out-Null
+          foreach ($pair in @(@("HideFirstRunExperience", 1), @("HubsSidebarEnabled", 0), @("AutomaticHttpsDefault", 0), @("PromotionalTabsEnabled", 0),
+                              @("DefaultBrowserSettingsCampaignEnabled", 0), @("ShowRecommendationsEnabled", 0), @("Microsoft365CopilotChatIconEnabled", 0),
+                              @("EdgeShoppingAssistantEnabled", 0), @("PersonalizationReportingEnabled", 0), @("SpotlightExperiencesAndRecommendationsEnabled", 0))) {
+            New-ItemProperty $edge -Name $pair[0] -Value $pair[1] -PropertyType DWord -Force | Out-Null
+          }
+          New-ItemProperty $edge -Name ApplicationLocaleValue -Value "zh-CN" -PropertyType String -Force | Out-Null
+          Add-Content "$env:WINDIR\System32\drivers\etc\hosts" "`n127.0.0.1 erp.example.test"
+          New-Item "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" -Value "" -Force | Out-Null
+          $icons = (Resolve-Path Tests/Screenshots/Icons).Path
+          $types = @{ text = "doc docx docm odt rtf"; spreadsheet = "xls xlsx xlsm csv ods"; presentation = "ppt pptx pptm odp" }
+          foreach ($kind in $types.Keys) {
+            $progId = "ALTRunShots.$kind"
+            New-Item "HKCU:\Software\Classes\$progId\DefaultIcon" -Value "$icons\$kind.ico" -Force | Out-Null
+            foreach ($ext in $types[$kind].Split(" ")) { New-Item "HKCU:\Software\Classes\.$ext" -Value $progId -Force | Out-Null }
+          }
+          Stop-Process -Name explorer -Force
+          Start-Sleep -Seconds 5
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep -Seconds 5 }
+          Get-WinUserLanguageList | ForEach-Object { "$($_.LanguageTag): $($_.InputMethodTips -join ', ')" }
+
+      - name: Display settings                                            # 1920 x 1080 at 150% (see Tests/Screenshots/SetDisplay.ps1)
+        if: steps.want.outputs.skip != 'true'
+        shell: pwsh
+        run: pwsh -NoProfile -File Tests/Screenshots/SetDisplay.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Scale 150
+
+      # The made-up ERP site (chapter 06) on http://erp.example.test:8017 (port 80 answered 404: the system's own server, it seems), in this
+      # step: programs started in a step may not outlive it
+      - name: Record
+        if: steps.want.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          python Tests/Video/Edit.py --wallpaper "$env:RUNNER_TEMP\wallpaper.png"
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8017', '--bind', '127.0.0.1', '--directory', 'Tests/Video/web' -PassThru -NoNewWindow -RedirectStandardOutput http.log -RedirectStandardError http.err
+          & Tests/Video/Record.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Ffmpeg $env:FFMPEG -OutDir video-raw -Wallpaper "$env:RUNNER_TEMP\wallpaper.png" -Chapters ${{ matrix.chapter }} -TimeoutMinutes 20
+          $code = $LASTEXITCODE
+          Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
+          if ('${{ matrix.chapter }}' -eq '06') { Get-Content http.log, http.err -ErrorAction SilentlyContinue | Select-Object -Last 10 }
+          if ($code -ne 0) { throw "chapter ${{ matrix.chapter }} failed" }
+
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.want.outputs.skip != 'true'
+        with:
+          name: raw-${{ matrix.chapter }}
+          path: video-raw
+          compression-level: 0
+
+  # The chapters recorded put together (those that failed are left out), on Windows for the same font as the UI (Microsoft YaHei)
+  edit:
+    needs: record
+    if: always()
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read                                                       # the artifacts of another run (raw_run)
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: raw-*
+          path: video-raw
+          merge-multiple: true
+          run-id: ${{ inputs.raw_run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download ffmpeg
+        shell: pwsh
+        env:
+          FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-essentials_build.zip
+          FFMPEG_SHA256: 04861D3339C5EBE38B56C19A15CF2C0CC97F5DE4FA8910E4D47E5E6404E4A2D4
+        run: |
+          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
+          Invoke-WebRequest $env:FFMPEG_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "ffmpeg archive SHA256 $hash, expected $env:FFMPEG_SHA256" }
+          Expand-Archive $zip "$env:RUNNER_TEMP\ffmpeg" -Force
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName
+          "FFMPEG=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      # Background music: "Funshine" by Kevin MacLeod, public domain (CC0) from FreePD.com (closed in 2025; its files kept on archive.org),
+      # checked against its SHA256. The video is made without it if the download fails
+      - name: Music
+        id: music
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MUSIC_URL: https://archive.org/download/freepd/upbeat/Funshine.mp3
+          MUSIC_SHA256: B98B226927367A977377FE4F75D1CF59E4366CA2F444C2C7D23D13E7F506F532
+        run: |
+          Invoke-WebRequest $env:MUSIC_URL -OutFile "$env:RUNNER_TEMP\music.mp3"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\music.mp3" -Algorithm SHA256).Hash
+          if ($hash -ne $env:MUSIC_SHA256) { throw "music SHA256 $hash, expected $env:MUSIC_SHA256" }
+          "file=$env:RUNNER_TEMP\music.mp3" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Edit
+        shell: pwsh
+        env:
+          MUSIC: ${{ steps.music.outputs.file }}
+        run: |
+          python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow numpy
+          Get-ChildItem video-raw | Format-Table Name, Length
+          $music = if ($env:MUSIC) { @("--music", $env:MUSIC) } else { @() }
+          python Tests/Video/Edit.py video-raw video-out/ALTRun-promo.mp4 @music
+          if ($LASTEXITCODE -ne 0) { throw "Edit.py failed" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: video
+          path: video-out/ALTRun-promo.mp4
+          compression-level: 0
