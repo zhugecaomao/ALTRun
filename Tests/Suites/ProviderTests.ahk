@@ -4228,4 +4228,50 @@ class ProviderTests {
         }
         BrowserHistoryProvider.Items := savedItems, BrowserHistoryProvider._loaded := savedLoaded, BrowserHistoryProvider._active := savedActive
     }
+
+    ; "hs words": earlier searches containing every word, newest first; Enter runs one again (Rerun), Tab edits it, Ctrl+Del removes it (#840)
+    static SearchHistory() {
+        eq := (n, a, e) => TestRunner.Equal("SearchHistory." n, a, e)
+        options := AppSettings.Feature("SearchHistory"), keyboard := AppSettings.Keyboard
+        savedHistory := Knowledge.History, savedKeyword := options["Keyword"], savedSize := keyboard["HistorySize"], savedTimer := Knowledge._saveTimer
+        Knowledge._saveTimer := () => 0                                     ; no disk writes in tests
+        texts(list) {
+            out := ""
+            for each in list
+                out .= (out = "" ? "" : "|") (IsObject(each) ? each.Title : each)
+            return out
+        }
+        try {
+            Knowledge.History := ["gg Python tutorial", "hs old", "notes", "b python", "g 中文输入法"]
+            eq("every word, any order and case", texts(SearchHistoryProvider.Matches("ON py", 10)), "gg Python tutorial|b python")
+            eq("a word missing", SearchHistoryProvider.Matches("py notes", 10).Length, 0)
+            eq("pinyin initials", texts(SearchHistoryProvider.Matches("zwsr", 10)), "g 中文输入法")
+            eq("empty: newest first, not the history searches", texts(SearchHistoryProvider.Matches("", 10)), "gg Python tutorial|notes|b python|g 中文输入法")
+            eq("limit", SearchHistoryProvider.Matches("", 2).Length, 2)
+            eq("not without the keyword", SearchHistoryProvider.Search(SearchQuery("python")).Length, 0)
+            hint := SearchHistoryProvider.Search(SearchQuery("hs"))
+            eq("the keyword alone: its hint", hint.Length "|" hint[1].Valid "|" hint[1].AutoComplete, "1|0|hs ")
+            results := SearchHistoryProvider.Search(SearchQuery("HS py"))
+            first := results[1]
+            eq("rows", texts(results), "gg Python tutorial|b python")
+            eq("row: Enter runs it again, Tab edits it", first.Rerun "|" first.AutoComplete "|" first.Valid "|" first.Exclusive "|" first.Uid, "gg Python tutorial|gg Python tutorial|1|1|")
+            eq("row: same score, newest first", first.Score = results[2].Score, true)
+            eq("row: copy the text", first.Actions.Length "|" first.Actions[1].Title, "1|" I18n.T("SearchHistory.CopyText"))
+            eq("row: delete prompt", SearchHistoryProvider.DeletePrompt(first), I18n.T("SearchHistory.ConfirmDelete", "gg Python tutorial"))
+            eq("all with hs and a space", SearchHistoryProvider.Search(SearchQuery("hs ")).Length, 4)
+            none := SearchHistoryProvider.Search(SearchQuery("hs nothing"))
+            eq("no match: says so", none.Length "|" none[1].Valid "|" none[1].Exclusive "|" none[1].Title, "1|0|1|" I18n.T("SearchHistory.NoMatch"))
+            first.Provider := SearchHistoryProvider.Id
+            eq("Ctrl+Del: removed", SearchHistoryProvider.DeleteItem(first) "|" Knowledge.History.Length "|" Knowledge.History[1], "1|4|hs old")
+            eq("Ctrl+Del: gone already", SearchHistoryProvider.DeleteItem(first), false)
+            options["Keyword"] := "his"
+            eq("another keyword", SearchHistoryProvider.Search(SearchQuery("his note")).Length "|" SearchHistoryProvider.Search(SearchQuery("hs note")).Length, "1|0")
+            Knowledge.History := []
+            eq("empty history: says so", SearchHistoryProvider.Search(SearchQuery("his "))[1].Title, I18n.T("SearchHistory.Empty"))
+            keyboard["HistorySize"] := 0
+            eq("history off: says where", SearchHistoryProvider.Search(SearchQuery("his "))[1].Title, I18n.T("SearchHistory.Off"))
+        } finally {
+            Knowledge.History := savedHistory, options["Keyword"] := savedKeyword, keyboard["HistorySize"] := savedSize, Knowledge._saveTimer := savedTimer
+        }
+    }
 }

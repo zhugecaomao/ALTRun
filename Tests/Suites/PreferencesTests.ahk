@@ -1092,7 +1092,7 @@ class PreferencesTests {
                     Loop count
                         expected .= (A_Index = 1 ? "" : " ") first
                     TestRunner.Equal("PreferencesFit." lang " " page.Key " controls aligned", lefts, expected)
-                    TestRunner.Equal("PreferencesFit." lang " " page.Key " control count", count, 4)
+                    TestRunner.Equal("PreferencesFit." lang " " page.Key " control count", count, page.Key = "Prefs.Page.Keyboard" ? 5 : 4)   ; Keyboard: + the history search keyword (#840)
                 }
                 suffix := I18n.T("Prefs.DefaultChoice", "")
                 for ctrl in page.Controls                                   ; every drop-down marks exactly one option "(default)" and shows its longest option in full
@@ -1679,7 +1679,7 @@ class PreferencesTests {
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             lefts := ""
-            for key in ["Prefs.CapsLock", "Prefs.CapsLockNotify", "Prefs.EnglishInput", "Prefs.RestoreInput", "Prefs.SpaceToRun", "Prefs.TabKey", "Prefs.HistorySize"] {
+            for key in ["Prefs.CapsLock", "Prefs.CapsLockNotify", "Prefs.EnglishInput", "Prefs.RestoreInput", "Prefs.SpaceToRun", "Prefs.TabKey", "Prefs.HistorySize", "Prefs.SearchHistoryKeyword"] {
                 ctrl := PreferencesTests._Find(controls, InStr(key, "Notify") || InStr(key, "Restore") || InStr(key, "SpaceToRun") ? "Checkbox" : "Text", I18n.T(key))
                 x := "none"
                 if IsObject(ctrl)
@@ -1690,7 +1690,7 @@ class PreferencesTests {
             title.GetPos(&titleX)
             edge := titleX + PrefsForm.Indent
             step := edge + Win.Scale(PrefsForm.CheckIndent)
-            eq("one left edge, dependent rows one step in", lefts, Format("{1} {2} {1} {2} {1} {1} {1}", edge, step))
+            eq("one left edge, dependent rows one step in", lefts, Format("{1} {2} {1} {2} {1} {1} {1} {1}", edge, step))
             eq("no Space key group label", IsObject(PreferencesTests._Find(controls, "Text", "Space key")), false)
         } finally {
             PreferencesWindow.Close()

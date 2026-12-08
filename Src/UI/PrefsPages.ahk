@@ -232,6 +232,7 @@ class PrefsPages {
         tabLabels := [I18n.T("Prefs.TabKey.Complete"), I18n.T("Prefs.TabKey.Next")]
         tab := PrefsForm.Choice("Keyboard.TabKey", "Prefs.TabKey", ["Complete", "Next"], tabLabels)
         PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", "S", "number")            ; Ctrl+↑ / ↓ recall earlier searches
+        PrefsForm.Field("Features.SearchHistory.Keyword", "Prefs.SearchHistoryKeyword", "S")   ; "hs words" searches them (#840); on / off on the Features page
         PrefsForm.SameWidth(capsLock, english, tab)
     }
 
@@ -446,7 +447,7 @@ class PrefsPages {
         PrefsForm.BeginPage("Prefs.Page.Features", 130, true), page := PrefsForm._current   ; in sections: no group labels; 130: room for "Browser bookmarks"
         PrefsForm.Section("Prefs.EnabledFeatures")
         checks := Map(), update := ""                                       ; feature -> its check box; update: below, grays out the options of features turned off
-        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "Windows", "FileSearch", "Scripts", "Terminal", "System", "Help"]
+        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "FileSearch", "Scripts", "Terminal", "System", "Help"]
         x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // 2   ; two columns across the page: the English names are long, three would wrap
         startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW
         rowH := 20                                                          ; row spacing: at least 4 more than a check box (Chinese and Japanese check boxes are taller)

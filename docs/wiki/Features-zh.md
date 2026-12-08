@@ -61,7 +61,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 输入 `?` 列出全部输入语法和快捷键; `? 文件` 筛选。[详情](Usage-zh#输入语法)
 
 ### 常用按键
-- `Ctrl+↑` / `Ctrl+↓`: 调出以前的搜索; 先输入开头再按, 只翻以它开头的 (输入 `b py` 按 `Ctrl+↑` 调出 `b python`, 改成 `gg python` 再回车)
+- `Ctrl+↑` / `Ctrl+↓`: 调出以前的搜索; 先输入开头再按, 只翻以它开头的 (输入 `b py` 按 `Ctrl+↑` 调出 `b python`, 改成 `gg python` 再回车); `hs py on` 列出含这两个词的所有以前的搜索 ([搜索历史](Usage-zh#搜索历史))
 - `Alt+Enter`: 复制选中项的路径 / 网址 / 文字; `Ctrl+Enter`: 在文件管理器里显示并选中它
 - `Ctrl+1` ~ `Ctrl+9`: 直接执行第 N 行
 - `Insert`: 标记几个文件, 再按 `→` 一起打开、复制、移到回收站

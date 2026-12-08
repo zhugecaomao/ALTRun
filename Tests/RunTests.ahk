@@ -88,6 +88,7 @@
 #Include %A_ScriptDir%\..\Src\Providers\WebSearchProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\BookmarkProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\BrowserHistoryProvider.ahk
+#Include %A_ScriptDir%\..\Src\Providers\SearchHistoryProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\FileSearchProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\TerminalProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\WindowProvider.ahk

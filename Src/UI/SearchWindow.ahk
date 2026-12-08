@@ -12,6 +12,7 @@
 ;   ↑ ↓  Ctrl+P Ctrl+N               up / down one row (moves the selection only, as in Alfred; not mixed with history)
 ;   PgUp PgDn                        up / down one page (VisibleRows rows)
 ;   Ctrl+↑ / Ctrl+↓                  previous / next search in the history; past the newest the typed text comes back
+;   (the history is also searched by its words with the "hs" keyword, SearchHistoryProvider)
 ;   Ctrl+1 ~ Ctrl+9                  run visible row N directly
 ;   Tab                              complete the name; on a folder, browse into it (the box becomes "path\")
 ;                                    with TabKey = "Next": Tab / Shift+Tab = next / previous result (wraps), Ctrl+Tab completes
@@ -818,6 +819,8 @@ class SearchWindow {
                 SearchWindow._SetInput(item.AutoComplete)
             return
         }
+        if (item.Rerun != "")                                               ; a search history row: not recorded itself, the search it runs is
+            return SearchWindow.RerunSearch(item.Rerun, modifier)
         Knowledge.Record(SearchWindow.Input.Value, item.Uid)
         RecentProvider.Remember(item)
         CalculatorProvider.Remember(item)                                   ; the calculation history: only when a result is used, not while typing
@@ -831,6 +834,21 @@ class SearchWindow {
             SearchWindow._SafeRun(() => SearchWindow._RunEnter(item, modifier = "" ? origin : 0))
         else
             SearchWindow._SafeRun(() => ActionCatalog.RunModifier(item, modifier))
+    }
+
+    ; Enter on a search history row ("hs py" -> "b python", #840): the search runs again as if typed, and the result chosen most
+    ; often for it before runs (Knowledge.PickedIndex), with the same modifier (Ctrl+Enter reveals it...). Recorded as that search
+    static RerunSearch(text, modifier := "") {
+        if SearchWindow.IsVisible()
+            SearchWindow._SetInput(text)
+        else                                                                ; the action panel's Run row: the window closed before it ran
+            SearchWindow.Show(text)
+        if Knowledge.IsHistorySearch(text)                                  ; kept by an older version: running it would list itself again
+            return
+        if !(index := Knowledge.PickedIndex(text, SearchWindow.Session.Results))
+            return
+        SearchWindow.Session.Selected := index
+        SearchWindow._Execute(modifier)
     }
 
     ; Enter: after "Search Current Folder" a file / folder is shown in the window it started from (origin; Shift+Enter opens it);

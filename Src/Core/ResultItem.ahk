@@ -21,6 +21,7 @@
 ;   TrailActions actions shown last in the actions panel (a selection without commands: "Add a Command for This Content...")
 ;   Valid        false = can't run (e.g. a hint row); Enter autocompletes instead
 ;   AutoComplete the text Tab completes to
+;   Rerun        a search history row (SearchHistoryProvider): Enter runs this text again as a search (SearchWindow.RerunSearch)
 ;   LargeText    the text for Ctrl+L Large Type, Title if empty; or a function that returns it (worked out only when shown)
 ;   Score        ranking score, higher comes first
 ;   Source       the settings entry the result comes from (the Map of a custom command / snippet / search engine), for editing and deleting
@@ -61,6 +62,7 @@ class ResultItem {
         this.TrailActions := []
         this.Valid        := true
         this.AutoComplete := ""
+        this.Rerun        := ""
         this.LargeText    := ""
         this.Score        := 0
         this.Exclusive    := false

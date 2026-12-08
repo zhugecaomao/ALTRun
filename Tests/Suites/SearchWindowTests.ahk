@@ -990,6 +990,53 @@ class SearchWindowTests {
         }
     }
 
+    ; A search history row ("hs py", #840): Enter isn't recorded itself but runs its search again (RerunSearch), on the result
+    ; chosen most often for it, with the same modifier. Stubs stand in for the search and for running
+    static RerunSearch() {
+        eq := (n, a, e) => TestRunner.Equal("RerunSearch." n, a, e)
+        names := ["_SetInput", "_Execute", "IsVisible", "Show", "RerunSearch"], saved := Map()
+        for name in names
+            saved[name] := SearchWindow.GetOwnPropDesc(name)
+        session := SearchWindow.Session, savedMode := session.Mode, savedResults := session.Results, savedSelected := session.Selected
+        savedHistory := Knowledge.History, savedQueryPicks := Knowledge.QueryPicks, savedTimer := Knowledge._saveTimer
+        Knowledge._saveTimer := () => 0
+        calls := [], rows := [ResultItem("Search Bing", "", {Kind: "url", Arg: "https://bing.com"}), ResultItem("Python", "", {Uid: "app:python"})]
+        try {
+            SearchWindow.DefineProp("_SetInput", {Call: (this, text) => (calls.Push("set " text), session.Results := rows)})
+            SearchWindow.DefineProp("Show", {Call: (this, text := "", *) => (calls.Push("show " text), session.Results := rows)})
+            SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => calls.Push("run " session.Selected " " modifier)})
+            SearchWindow.DefineProp("IsVisible", {Call: (*) => true})
+            Knowledge.QueryPicks := Map()
+            SearchWindow.RerunSearch("b python")
+            eq("nothing learned: the first", calls.Length "|" calls[1] "|" calls[2], "2|set b python|run 1 ")
+            Knowledge.QueryPicks := Map("b python", Map("app:python", 3)), calls.Length := 0
+            SearchWindow.RerunSearch("B Python", "ctrl")
+            eq("the result chosen for it, with the modifier", calls[2], "run 2 ctrl")
+            calls.Length := 0
+            SearchWindow.RerunSearch("hs py")
+            eq("a history search isn't run again", calls.Length "|" calls[1], "1|set hs py")
+            SearchWindow.DefineProp("IsVisible", {Call: (*) => false}), calls.Length := 0
+            SearchWindow.RerunSearch("b python")
+            eq("window closed (action panel): shown again first", calls[1] "|" calls[2], "show b python|run 2 ")
+            rows := [], calls.Length := 0
+            SearchWindow.RerunSearch("gone")
+            eq("no results: nothing runs", calls.Length, 1)
+            ; Enter on a history row: RerunSearch, nothing recorded for "hs py"
+            SearchWindow.DefineProp("_Execute", saved["_Execute"])
+            SearchWindow.DefineProp("RerunSearch", {Call: (this, text, modifier := "") => calls.Push("rerun " text " " modifier)})
+            Knowledge.History := ["b python"], calls.Length := 0
+            session.Mode := "results", session.Results := SearchHistoryProvider.Search(SearchQuery("hs py")), session.Selected := 1
+            SearchWindow._Execute("alt")
+            eq("Enter on a row: its search again", calls.Length "|" calls[1], "1|rerun b python alt")
+            eq("Enter on a row: not recorded", Knowledge.History.Length "|" Knowledge.History[1], "1|b python")
+        } finally {
+            for name in names
+                SearchWindow.DefineProp(name, saved[name])
+            session.Mode := savedMode, session.Results := savedResults, session.Selected := savedSelected
+            Knowledge.History := savedHistory, Knowledge.QueryPicks := savedQueryPicks, Knowledge._saveTimer := savedTimer
+        }
+    }
+
     ; Hiding to run something allows the started program to take the focus (AllowSetForegroundWindow) while the search window is still in the
     ; foreground; other reasons (Esc, the hotkey...) don't, and nothing happens when the window is already hidden
     static HideAllowsForeground() {

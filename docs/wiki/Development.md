@@ -60,6 +60,7 @@ The providers in `Src\Providers\` (`Id` becomes the `Provider` of their results,
 | `WebSearchProvider` | `WebSearch` | Web search keywords and the fallback searches | [Web-Search](Web-Search) |
 | `BookmarkProvider` | `Bookmarks` | Browser bookmarks (`bm`) | [Bookmarks](Bookmarks) |
 | `BrowserHistoryProvider` | `BrowserHistory` | Browser history (`h`), read with `Lib\Sqlite` | [Bookmarks](Bookmarks) |
+| `SearchHistoryProvider` | `SearchHistory` | Earlier searches (`hs`, `Knowledge.History`); a row runs its search again (`SearchWindow.RerunSearch`) | [Usage](Usage#search-history) |
 | `ClipboardProvider` | `Clipboard` | Clipboard history (`clip`); recording is in the same file | [Clipboard](Clipboard) |
 | `SnippetProvider` | `Snippets` | Snippets (`snip`); expansion is `Extensions\SnippetExpander` | [Snippets](Snippets) |
 | `WindowProvider` | `Windows` | Open windows (`w`) | [Window-Switching](Window-Switching) |
