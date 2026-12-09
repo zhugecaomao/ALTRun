@@ -173,13 +173,20 @@ class FileDialogs {
     }
 
     ; An extract window: the folder into its destination box, as typing does (the program reads the box when OK is clicked). No Enter and
-    ; no OK: that would start extracting, which the user does after checking the other options
+    ; no OK: that would start extracting, which the user does after checking the other options.
+    ; A history item picked in the box's list stays selected when only the text changes, and 7-Zip's OK takes the selected item before
+    ; the text (CExtractDialog::OnOK): it extracted to the picked folder while the box showed ours (Windows CI). So the selection is
+    ; cleared first, as 7-Zip's own "..." button does (CB_SETCURSEL -1, which also empties the box); the old text goes back if ours isn't taken
     static FillExtractPath(folder, dialog) {
         if !(box := FileDialogs.ExtractPathBox(dialog))
             return false
         editBox := DllCall("GetWindow", "Ptr", box, "UInt", 5, "Ptr")       ; GW_CHILD: the combo box's edit box
-        try ok := editBox && FileDialogs._SetBoxText(editBox, folder)
-        catch
+        try {
+            saved := ControlGetText(editBox)
+            SendMessage(0x14E, -1, 0, box, , , , , 2000)                    ; CB_SETCURSEL -1
+            if !(ok := editBox && FileDialogs._SetBoxText(editBox, folder))
+                try ControlSetText(saved, editBox)
+        } catch
             ok := false
         if !ok
             Logger.Error("QuickSwitch: the extract window's destination box didn't take " folder)

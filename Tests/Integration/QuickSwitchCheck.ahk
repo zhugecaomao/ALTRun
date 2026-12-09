@@ -19,7 +19,8 @@
 ; dialog must jump to Folder A as it opens (a switch from Explorer isn't involved, so AutoSwitch alone wouldn't jump).
 ; Then the extract windows of 7-Zip and WinRAR (#609; each skipped when not installed, the workflow installs WinRAR): opened after
 ; Explorer, they must not jump by themselves (as they open, or on a switch from Explorer), and Ctrl+G must put Folder A into the
-; destination box and nothing more (the window stays open, nothing is extracted).
+; destination box and nothing more (the window stays open, nothing is extracted); then, with a history item picked in the box's
+; list first, Ctrl+G and OK must extract into Folder A, not the picked folder.
 ; Each way is tried Rounds times; the dialog is sent back to "Start" in between. Prints one line per round (PASS / FAIL) and
 ; ALTRun's QuickSwitch log lines on failure; the exit code is the number of failed rounds.
 ;
@@ -425,6 +426,7 @@ ExtractRound(program) {
         if FileExist(target "a.txt")
             return Fail(name " ctrl+g", 1, "a.txt was extracted into Folder A", logSize)
         Say("PASS " name " ctrl+g: filled the destination in " filledMs " ms, still open, nothing extracted")
+        historyPicked()
     } finally {
         for pid in pids
             try ProcessClose(pid)
@@ -433,6 +435,50 @@ ExtractRound(program) {
 
     box() {                                                                 ; the destination box: Edit1 in both programs
         try return ControlGetText("Edit1", window)
+        return ""
+    }
+
+    ; A destination picked from the box's history list first: on OK 7-Zip reads the list's selected item before the box's text
+    ; (CExtractDialog::OnOK in ExtractDialog.cpp), so after Ctrl+G no item may be left selected, or it extracts to the picked folder.
+    ; Clicks OK: the archive is extracted, into Folder A only if the jump wins; what was extracted is deleted again for the rounds after
+    historyPicked() {
+        hname := name " history picked", picked := Demo "\Start\Picked\"
+        combo := DllCall("GetParent", "Ptr", ControlGetHwnd("Edit1", window), "Ptr")
+        ControlAddItem(picked, combo)
+        ControlChooseIndex(ControlGetItems(combo).Length, combo)            ; as the user choosing it: CB_SETCURSEL + CBN_SELCHANGE
+        Sleep(300)
+        Say("INFO " hname ": before Ctrl+G box [" box() "], selected item " ControlGetIndex(combo))
+        WinActivate(window), WinWaitActive(window, , 3)
+        start := A_TickCount
+        SendLevel(1)
+        SendEvent("^g")
+        SendLevel(0)
+        while (A_TickCount - start < 3000 && box() != target)
+            Sleep(20)
+        Say("INFO " hname ": after Ctrl+G box [" box() "], selected item " ControlGetIndex(combo))
+        PostMessage(0x0111, 1, 0, , window)                                 ; WM_COMMAND IDOK: extract
+        if !WinWaitClose(window, , 15)
+            return Fail(hname, 1, "the extract window didn't close after OK", logSize)
+        inTarget := found(target), inPicked := found(picked)
+        for extracted in [inTarget, inPicked]
+            if (extracted != "") {
+                try FileDelete(extracted)
+                SplitPath(extracted, , &dir)
+                if (dir "\" != target && dir "\" != picked)                 ; a folder 7-Zip made for the archive's name
+                    try DirDelete(dir, true)
+            }
+        try DirDelete(picked, true)
+        if (inPicked != "")
+            return Fail(hname, 1, "a.txt was extracted into the picked history folder [" inPicked "], not Folder A", logSize)
+        if (inTarget = "")
+            return Fail(hname, 1, "a.txt wasn't extracted into Folder A", logSize)
+        Say("PASS " hname ": extracted into Folder A [" inTarget "]")
+    }
+
+    found(folder) {                                                         ; a.txt in folder or a subfolder (7-Zip may add the archive's name), "" if none
+        if DirExist(folder)
+            loop files folder "a.txt", "R"
+                return A_LoopFileFullPath
         return ""
     }
 }

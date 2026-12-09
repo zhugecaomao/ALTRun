@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.2]
+
+测试版。
+
+Test build.
+
+### 修复
+- Quick Switch: 在 7-Zip 的解压窗口里先从目标路径的下拉历史里选过一个文件夹, 再按 `Ctrl+G` (或在文件夹面板里点) 时, 框里显示的是新文件夹, 点确定却解压到了之前选的那个; 现在填路径前先取消下拉里的选中项
+
 ## [2026.12.09.1]
 
 测试版。
@@ -1993,7 +2002,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...HEAD
+[2026.12.09.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...2026.12.09.2
 [2026.12.09.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...2026.12.09.1
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
