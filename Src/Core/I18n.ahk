@@ -504,6 +504,7 @@ class I18n {
         s["BrowserHistory.Unavailable"] := "Browser history needs winsqlite3.dll (Windows 10 or later)"
         s["SearchHistory.Keyword"]     := "Search earlier searches"
         s["SearchHistory.Subtitle"]    := "Earlier search · Enter runs it again, Tab edits it"
+        s["SearchHistory.LastRun"]     := "Last: {1}{2} · Enter runs it again, Tab edits it"   ; {2}: " (Ctrl+Enter)" or ""
         s["SearchHistory.NoMatch"]     := "No earlier search matches"
         s["SearchHistory.Empty"]       := "No earlier searches yet: searches run with Enter are kept"
         s["SearchHistory.Off"]         := "Search history is off: Preferences → Keyboard → Search history size"

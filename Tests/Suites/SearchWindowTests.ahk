@@ -999,18 +999,20 @@ class SearchWindowTests {
     ; chosen most often for it, with the same modifier. Stubs stand in for the search and for running
     static RerunSearch() {
         eq := (n, a, e) => TestRunner.Equal("RerunSearch." n, a, e)
-        names := ["_SetInput", "_Execute", "IsVisible", "Show", "RerunSearch"], saved := Map()
+        names := ["_SetInput", "_Execute", "IsVisible", "Show", "RerunSearch", "_TakeLiveResults"], saved := Map()
         for name in names
             saved[name] := SearchWindow.GetOwnPropDesc(name)
         session := SearchWindow.Session, savedMode := session.Mode, savedResults := session.Results, savedSelected := session.Selected
-        savedHistory := Knowledge.History, savedQueryPicks := Knowledge.QueryPicks, savedTimer := Knowledge._saveTimer
-        Knowledge._saveTimer := () => 0
+        savedHistory := Knowledge.History, savedQueryPicks := Knowledge.QueryPicks, savedRuns := Knowledge.Runs, savedTimer := Knowledge._saveTimer
+        savedInput := SearchWindow.Input, savedWaits := SearchWindow.RerunWaits
+        Knowledge._saveTimer := () => 0, Knowledge.Runs := Map(), SearchWindow.Input := {Value: ""}
+        waiting := false, SearchWindow.RerunWaits := () => waiting
         calls := [], rows := [ResultItem("Search Bing", "", {Kind: "url", Arg: "https://bing.com"}), ResultItem("Python", "", {Uid: "app:python"})]
         try {
-            SearchWindow.DefineProp("_SetInput", {Call: (this, text) => (calls.Push("set " text), session.Results := rows)})
-            SearchWindow.DefineProp("Show", {Call: (this, text := "", *) => (calls.Push("show " text), session.Results := rows)})
+            SearchWindow.DefineProp("_SetInput", {Call: (this, text) => (calls.Push("set " text), SearchWindow.Input.Value := text, session.Results := rows)})
+            SearchWindow.DefineProp("Show", {Call: (this, text := "", *) => (calls.Push("show " text), visible := true, SearchWindow.Input.Value := text, session.Results := rows)})
             SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => calls.Push("run " session.Selected " " modifier)})
-            SearchWindow.DefineProp("IsVisible", {Call: (*) => true})
+            visible := true, SearchWindow.DefineProp("IsVisible", {Call: (*) => visible})
             Knowledge.QueryPicks := Map()
             SearchWindow.RerunSearch("b python")
             eq("nothing learned: the first", calls.Length "|" calls[1] "|" calls[2], "2|set b python|run 1 ")
@@ -1020,9 +1022,41 @@ class SearchWindowTests {
             calls.Length := 0
             SearchWindow.RerunSearch("hs py")
             eq("a history search isn't run again", calls.Length "|" calls[1], "1|set hs py")
-            SearchWindow.DefineProp("IsVisible", {Call: (*) => false}), calls.Length := 0
+            visible := false, calls.Length := 0
             SearchWindow.RerunSearch("b python")
             eq("window closed (action panel): shown again first", calls[1] "|" calls[2], "show b python|run 2 ")
+            ; its last run: that result, with the keys it ran with (Ctrl+Enter opened its folder: again); keys pressed on the row go instead
+            Knowledge.Runs := Map("b python", Map("Uid", "app:python", "How", "ctrl", "Title", "Python")), calls.Length := 0
+            SearchWindow.RerunSearch("b python")
+            eq("last run: its result and keys", calls[2], "run 2 ctrl")
+            calls.Length := 0
+            SearchWindow.RerunSearch("b python", "alt")
+            eq("last run: the keys pressed now", calls[2], "run 2 alt")
+            Knowledge.Runs["b python"]["Uid"] := "app:gone", calls.Length := 0
+            SearchWindow.RerunSearch("b python")
+            eq("last run's result gone: the most chosen, as Enter", calls[2], "run 2 ")
+            ; a filter script's results still to come: waits for them (LiveResultsArrived)
+            live := [ResultItem("Python", "", {Uid: "app:python"}), ResultItem("py", "", {Uid: "script:py"})]
+            Knowledge.Runs["b python"] := Map("Uid", "script:py", "How", "shift", "Title", "py"), waiting := true, calls.Length := 0
+            SearchWindow.DefineProp("_TakeLiveResults", {Call: (*) => session.Results := rows})
+            SearchWindow.RerunSearch("b python")
+            SearchWindow.LiveResultsArrived()
+            eq("live results to come: waits", calls.Length, 1)
+            SearchWindow.DefineProp("_TakeLiveResults", {Call: (*) => session.Results := live})
+            SearchWindow.LiveResultsArrived()
+            eq("its result arrived: runs", calls.Length "|" calls[2] "|" IsObject(SearchWindow._rerun), "2|run 2 shift|0")
+            SearchWindow.DefineProp("_TakeLiveResults", {Call: (*) => session.Results := rows}), calls.Length := 0
+            SearchWindow.RerunSearch("b python")
+            waiting := false
+            SearchWindow.LiveResultsArrived()
+            eq("run ended without it: nothing runs", calls.Length "|" IsObject(SearchWindow._rerun), "1|0")
+            waiting := true, calls.Length := 0
+            SearchWindow.RerunSearch("b python")
+            SearchWindow.Input.Value := "b pyt", waiting := false
+            SearchWindow.DefineProp("_TakeLiveResults", {Call: (*) => session.Results := live})
+            SearchWindow.LiveResultsArrived()
+            eq("typed over meanwhile: nothing runs", calls.Length "|" IsObject(SearchWindow._rerun), "1|0")
+            visible := false
             rows := [], calls.Length := 0
             SearchWindow.RerunSearch("gone")
             eq("no results: nothing runs", calls.Length, 1)
@@ -1038,7 +1072,8 @@ class SearchWindowTests {
             for name in names
                 SearchWindow.DefineProp(name, saved[name])
             session.Mode := savedMode, session.Results := savedResults, session.Selected := savedSelected
-            Knowledge.History := savedHistory, Knowledge.QueryPicks := savedQueryPicks, Knowledge._saveTimer := savedTimer
+            Knowledge.History := savedHistory, Knowledge.QueryPicks := savedQueryPicks, Knowledge.Runs := savedRuns, Knowledge._saveTimer := savedTimer
+            SearchWindow.Input := savedInput, SearchWindow.RerunWaits := savedWaits, SearchWindow._rerun := ""
         }
     }
 

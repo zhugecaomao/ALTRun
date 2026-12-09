@@ -1079,6 +1079,7 @@
   "BrowserHistory.Unavailable": "ブラウザーの履歴には winsqlite3.dll が必要です (Windows 10 以降)",
   "SearchHistory.Keyword": "以前の検索を検索",
   "SearchHistory.Subtitle": "以前の検索 · Enter で再実行、Tab で編集",
+  "SearchHistory.LastRun": "前回: {1}{2} · Enter で同じように再実行、Tab で編集",
   "SearchHistory.NoMatch": "一致する検索履歴はありません",
   "SearchHistory.Empty": "検索履歴はまだありません: Enter で実行した検索が記録されます",
   "SearchHistory.Off": "検索履歴はオフです: 環境設定 → キーボード → 検索履歴の件数",

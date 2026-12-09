@@ -5,16 +5,18 @@
 ;   - how often each result was chosen in total and when last (more used = higher)
 ;   - which result an input (and its prefixes) chose (after choosing Notepad for "no", it comes first next time
 ;     for "no" or "not")
-;   - recent search text as typed (any case), recalled with Ctrl+↑ / Ctrl+↓ and searched with "hs" (SearchHistoryProvider)
+;   - recent search text as typed (any case), recalled with Ctrl+↑ / Ctrl+↓ and searched with "hs" (SearchHistoryProvider),
+;     with the result each one ran last and how (Enter, Ctrl+Enter...), so running it again from "hs" does the same
 ; The data is in Data\Knowledge.json; deleting it only makes the ranking start learning again.
 ;
 ; Usage:
 ;   Knowledge.Load()                    at start-up
-;   Knowledge.Record(queryText, uid)    after running a result
+;   Knowledge.Record(queryText, uid, how, title)   after running a result (how: "" / ctrl / alt / shift / admin, as SearchWindow._Execute)
 ;   Knowledge.Boost(queryText, uid)     the bonus when ranking search results
 ;   Knowledge.History                   recent search text (newest first)
 ;   Knowledge.RemoveHistory(text)       Ctrl+Del on a search history row
-;   Knowledge.PickedIndex(text, results) the result chosen most often for text (running a search history row again)
+;   Knowledge.LastRun(text)             how text was run last: Map(Uid, How, Title) or "" (running a search history row again)
+;   Knowledge.RerunIndex(text, results) the result to run again for text: the one run last, else the one chosen most often
 ;   Knowledge.Prune()                   before each save: forgets the results chosen longest ago past MaxPicks / MaxQueries
 ;
 ; The file has a "Version" (none = 1). Version 2 (settings version 7) keys custom commands, snippets and sync tasks by their Id and
@@ -27,6 +29,7 @@ class Knowledge {
     static QueryPicks  := Map()      ; lower-case input -> Map(uid -> count)
     static History     := []
     static Recent      := []         ; recently opened items (newest first) with how often each was opened (Count), see RecentProvider
+    static Runs        := Map()      ; lower-case search text in History -> Map("Uid", uid, "How", modifier, "Title", title): its last run
     static MaxQueryLen := 20
     static MaxPicks    := 3000       ; past these the oldest are forgotten when saving (Prune), so the file and each save stay small
     static MaxQueries  := 5000
@@ -36,7 +39,7 @@ class Knowledge {
     static _saveTimer  := ""
 
     static Load() {
-        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := []
+        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := [], Knowledge.Runs := Map()
         Knowledge.FileVersion := Knowledge.Version
         if !FileExist(Knowledge.File)
             return
@@ -49,6 +52,7 @@ class Knowledge {
                 for text in data["History"]
                     if (!IsObject(text) && text != "")
                         Knowledge.History.Push(text)
+            Knowledge.Runs := Knowledge.ValidRuns(data.Has("HistoryRuns") ? data["HistoryRuns"] : "")
             if (data.Has("Recent") && data["Recent"] is Array)
                 for entry in data["Recent"]
                     if (entry is Map && entry.Has("Uid")) {
@@ -164,11 +168,22 @@ class Knowledge {
         return valid
     }
 
+    ; text -> Map with Uid, How (one of the modifiers) and Title as text; anything else in a hand-edited file is dropped
+    static ValidRuns(runs) {
+        valid := Map()
+        if (runs is Map)
+            for text, entry in runs
+                if (entry is Map && entry.Has("Uid") && entry.Has("How") && !IsObject(entry["Uid"]) && Knowledge.Hows.Has(entry["How"] ""))
+                    valid[StrLower(text)] := Map("Uid", entry["Uid"] "", "How", entry["How"] "", "Title", entry.Has("Title") && !IsObject(entry["Title"]) ? entry["Title"] "" : "")
+        return valid
+    }
+    static Hows := Map("", 1, "ctrl", 1, "alt", 1, "shift", 1, "admin", 1)
+
     static Save() {
         Knowledge.Prune()
         try {
             JSON.WriteFile(Knowledge.File, Map("Version", Max(Knowledge.Version, Knowledge.FileVersion), "Picks", Knowledge.Picks
-                , "QueryPicks", Knowledge.QueryPicks, "History", Knowledge.History, "Recent", Knowledge.Recent))
+                , "QueryPicks", Knowledge.QueryPicks, "History", Knowledge.History, "HistoryRuns", Knowledge.Runs, "Recent", Knowledge.Recent))
         } catch as e {
             Logger.Error("Knowledge.Save: " e.Message)
         }
@@ -177,6 +192,17 @@ class Knowledge {
     ; Past MaxPicks results, the ones chosen longest ago are forgotten, and what they were chosen for with them; past MaxQueries inputs,
     ; the ones whose results were chosen longest ago. Ties at the cut are kept, so a few more may stay
     static Prune() {
+        if Knowledge.Runs.Count {                                           ; runs of searches no longer in the history
+            kept := Map()
+            for text in Knowledge.History
+                kept[StrLower(text)] := true
+            gone := []
+            for text in Knowledge.Runs
+                if !kept.Has(text)
+                    gone.Push(text)
+            for text in gone
+                Knowledge.Runs.Delete(text)
+        }
         if (Knowledge.Picks.Count > Knowledge.MaxPicks) {
             cutoff := Knowledge._Cutoff(Knowledge.Picks, Knowledge.MaxPicks, (entry) => Knowledge._Last(entry))
             gone := []
@@ -228,9 +254,13 @@ class Knowledge {
         return newest
     }
 
-    static Record(queryText, uid) {
+    ; how: the modifier it ran with ("" Enter, ctrl, alt, shift, admin = Ctrl+Shift+Enter; "" also for an action from the actions
+    ; panel, which can't be told apart later); title: the result's title, shown on its search history row
+    static Record(queryText, uid, how := "", title := "") {
         Knowledge.AddHistory(Trim(queryText))                               ; as typed: Ctrl+↑ and "hs" bring back "tr Hello World", not "tr hello world"
         queryText := StrLower(Trim(queryText))
+        if (queryText != "" && !Knowledge.IsHistorySearch(queryText))
+            Knowledge.Runs[queryText] := Map("Uid", uid, "How", Knowledge.Hows.Has(how) ? how : "", "Title", title)
         if (uid = "")
             return Knowledge._SaveLater()
 
@@ -275,10 +305,38 @@ class Knowledge {
         for index, previous in Knowledge.History
             if (previous = text) {
                 Knowledge.History.RemoveAt(index)
+                if Knowledge.Runs.Has(key := StrLower(previous))
+                    Knowledge.Runs.Delete(key)
                 Knowledge._SaveLater()
                 return true
             }
         return false
+    }
+
+    ; How text was run last (Record): Map("Uid", ..., "How", ..., "Title", ...), or "" when not known (run before this was kept)
+    static LastRun(text) {
+        key := StrLower(Trim(text))
+        return Knowledge.Runs.Has(key) ? Knowledge.Runs[key] : ""
+    }
+
+    ; The result a search history row runs: the one this text ran last (LastRun), else the one chosen most often for it
+    ; (PickedIndex). expected: the Uid it looked for ("" = none known); when that one isn't among results (a filter script's
+    ; live results still to come) the caller may wait for them
+    static RerunIndex(text, results, &expected := "") {
+        expected := ""
+        if IsObject(last := Knowledge.LastRun(text)) && last["Uid"] != "" {
+            expected := last["Uid"]
+            for index, item in results
+                if (item.Valid && item.Uid == expected)
+                    return index
+        }
+        if (expected = "" && Knowledge.QueryPicks.Has(key := StrLower(Trim(text)))) {
+            best := 0
+            for uid, count in Knowledge.QueryPicks[key]
+                if (count > best)
+                    expected := uid, best := count
+        }
+        return Knowledge.PickedIndex(text, results)
     }
 
     ; Which of results to run when a search history row runs text again: the one chosen most often for exactly this text
