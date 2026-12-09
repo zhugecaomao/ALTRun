@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.09.1]
+
+测试版。
+
+Test build.
+
+### 修复
+- 偏好设置 → 键盘: 改 Caps Lock 的切换方式时, 下面的文字不再叠在一起 ("在管理员窗口里也生效" 的说明保持不变, 只是变灰)
+- 偏好设置 → 脚本: 列表下方的脚本详情固定四行高, 选中说明较长的脚本时下面的文字不再移动; 放不下时鼠标停在上面看全文
+
 ## [2026.12.09]
 
 ### Summary
@@ -1983,7 +1993,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...HEAD
+[2026.12.09.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...2026.12.09.1
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30

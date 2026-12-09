@@ -397,7 +397,7 @@ class PrefsListPages {
         editor := PrefsForm.Field("Features.Scripts.Editor", "Prefs.ScriptEditor", "L", "file")
         Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.ScriptEditor.Empty"))   ; empty = Windows' "Edit" for the type, else Notepad (#802)
         PrefsForm.Section("Prefs.Section.ScriptList")
-        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h140 -Multi NoSort Grid ReadOnly"
+        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
         for index, width in [105, 60, 80, 80, 130, 80]   ; the last one (File) fills the rest
             listView.ModifyCol(index, width)
@@ -409,17 +409,15 @@ class PrefsListPages {
         PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := ""   ; created below: not the control of a window closed before
         PrefsListPages._FillScripts()
         PrefsForm.Below(6, listView)
-        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r3 " Win.GrayText " 0x180")   ; at least three lines, taller for a longer text (_ShowScriptDetail);
+        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r4 " Win.GrayText " 0x180")   ; a fixed height: rows moved while the page is shown leave their old text behind;
                                                                             ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: the tooltip of a text cut off gets the mouse
-        PrefsListPages._scriptDetail.GetPos(, , , &minH)
-        PrefsListPages._scriptPage := page, PrefsListPages._scriptDetailMinH := minH
         PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")   ; the whole text when it is cut off (empty: no tooltip)
         PrefsForm.Below(6, PrefsListPages._scriptDetail)
         PrefsForm.Note("Prefs.ScriptsNote")
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    static _scriptList := "", _scriptDetail := "", _scriptPage := "", _scriptDetailMinH := 0, _scriptTip := 0
+    static _scriptList := "", _scriptDetail := "", _scriptTip := 0
 
     ; Below the list: what the selected script is (the script library's @altrun.description, in Chinese for a Chinese UI), what it
     ; needs and where it connects, then its path; nothing selected: empty
@@ -440,13 +438,13 @@ class PrefsListPages {
         return (description != "") ? description "`n" line : line
     }
 
-    ; The note below moves down for a long text, as far as the bottom buttons allow; a text still cut off is shown whole in a tooltip
+    ; A text longer than the note's four lines is cut off there and shown whole in a tooltip
     static _ShowScriptDetail(row) {
         if !IsObject(detail := PrefsListPages._scriptDetail)
             return
         text := (row && row <= ScriptProvider.Scripts.Length) ? PrefsListPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
-        fits := PrefsForm.SetDesc(PrefsListPages._scriptPage, detail, text, PrefsListPages._scriptDetailMinH, PrefsForm.ButtonY - 10)
-        Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, fits ? "" : text)
+        detail.Text := text
+        Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, PrefsForm.TextFits(detail, text) ? "" : text)
     }
 
     ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click), Run, Reveal in File Manager, Copy Path.

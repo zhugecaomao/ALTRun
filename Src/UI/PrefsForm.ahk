@@ -126,30 +126,10 @@ class PrefsForm {
         PrefsForm.Below(10, ctrl)
     }
 
-    ; Changes a description's text on a built page: its height follows the new text and the rows below it move with it
-    ; (a description sized for the longest text leaves an empty line under a shorter one). minH: never shorter (rows below don't
-    ; jump for short texts); maxBottom: the rows below stay above it, the text is cut off instead. false = the text doesn't fit
-    static SetDesc(page, ctrl, text, minH := 0, maxBottom := 0) {
-        ctrl.GetPos(, &y, &w, &h)
-        ctrl.Text := text
-        need := Ceil(Win.TextHeight(ctrl.Hwnd, text, Round(w * A_ScreenDPI / 96)) * 96 / A_ScreenDPI)
-        below := [], lowest := y + h
-        for other in page.Controls {                                        ; only the rows below: e.g. the UAC shield added after it sits beside the check box above
-            other.GetPos(, &top, , &height)
-            if (top >= y + h)
-                below.Push(other), lowest := Max(lowest, top + height)
-        }
-        newH := Max(need, minH)
-        if maxBottom
-            newH := Max(minH, Min(newH, h + maxBottom - lowest))
-        if (newH != h) {
-            for other in below {
-                other.GetPos(, &top)
-                other.Move(, top + newH - h)
-            }
-            ctrl.Move(, , , newH)
-        }
-        return need <= newH
+    ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text in a tooltip
+    static TextFits(ctrl, text) {
+        ctrl.GetPos(, , &w, &h)
+        return Ceil(Win.TextHeight(ctrl.Hwnd, text, Round(w * A_ScreenDPI / 96)) * 96 / A_ScreenDPI) <= h
     }
 
     static DescLink(labelKey) {

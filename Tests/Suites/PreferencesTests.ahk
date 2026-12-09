@@ -28,42 +28,19 @@ class PreferencesTests {
         eq("text csv stays text", TextTools.SplitList("10")[1] is String ? 1 : 0, 1)
     }
 
-    ; A description whose text changes on a built page (Keyboard: "also in administrator windows" says why it is grayed out;
-    ; Scripts: the selected script): its height follows the text, like one added with that text, and only the rows below it move;
-    ; never shorter than minH, and the rows below stay above maxBottom (the text is cut off, SetDesc says so)
-    static SetDesc() {
-        eq := (n, a, e) => TestRunner.Equal("SetDesc." n, a, e)
+    ; A fixed-height note (Scripts: the selected script) cuts a longer text off and shows it in a tooltip: TextFits says when
+    static TextFits() {
+        eq := (n, a, e) => TestRunner.Equal("TextFits." n, a, e)
         g := Gui()
         try {
             g.SetFont("s8")
             long := I18n.T("Prefs.CapsLockElevated.Desc") " " I18n.T("Prefs.CapsLockElevated.Desc")   ; wraps at 200 px in any font
-            desc := g.Add("Text", "x10 y10 w200", long)
-            desc.GetPos(, , , &longH)
-            beside := g.Add("Text", "x220 y12 w50", "x")                ; beside it (like the UAC shield): stays
-            below := g.Add("Text", "x10 y" (10 + longH + 10) " w200", "x")
-            fresh := g.Add("Text", "x10 y400 w200", "Short")
-            fresh.GetPos(, , , &shortH)
-            page := {Controls: [desc, beside, below]}
-            PrefsForm.SetDesc(page, desc, "Short")
-            desc.GetPos(, , , &h), beside.GetPos(, &besideY), below.GetPos(, &belowY)
-            eq("shorter text: one line", h, shortH)
-            eq("rows below move up", belowY, 10 + shortH + 10)
-            eq("control beside stays", besideY, 12)
-            eq("text", desc.Text, "Short")
-            PrefsForm.SetDesc(page, desc, long)
-            desc.GetPos(, , , &h), below.GetPos(, &belowY)
-            eq("longer text again", h, longH)
-            eq("rows below move back", belowY, 10 + longH + 10)
-            below.GetPos(, , , &belowH)
-            eq("fits", PrefsForm.SetDesc(page, desc, "Short", longH) ? 1 : 0, 1)
-            desc.GetPos(, , , &h), below.GetPos(, &belowY)
-            eq("minimum height kept", h "|" belowY, longH "|" (10 + longH + 10))
-            PrefsForm.SetDesc(page, desc, "Short")
-            limit := 10 + shortH + 10 + belowH + 5                      ; room for 5 more pixels only
-            eq("cut off", PrefsForm.SetDesc(page, desc, long, shortH, limit) ? 1 : 0, 0)
-            desc.GetPos(, , , &h), below.GetPos(, &belowY)
-            eq("grows as far as the limit", h "|" (belowY + belowH), (shortH + 5) "|" limit)
-            eq("text when cut off", desc.Text, long)
+            note := g.Add("Text", "x10 y10 w200 r1", "")
+            eq("short", PrefsForm.TextFits(note, "Short") ? 1 : 0, 1)
+            eq("empty", PrefsForm.TextFits(note, "") ? 1 : 0, 1)
+            eq("long", PrefsForm.TextFits(note, long) ? 1 : 0, 0)
+            tall := g.Add("Text", "x10 y40 w200", long)                 ; as tall as the long text: it fits
+            eq("as tall as the text", PrefsForm.TextFits(tall, long) ? 1 : 0, 1)
         } finally
             g.Destroy()
     }
@@ -195,20 +172,18 @@ class PreferencesTests {
         } finally
             I18n.Init(saved)
         ; refilling the list ("Open Scripts Folder") leaves no row selected: the details of the one selected before are cleared
-        savedControls := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptPage, PrefsListPages._scriptDetailMinH, PrefsListPages._scriptTip]
+        savedControls := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptTip]
         window := Gui()
         try {
             PrefsListPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
-            PrefsListPages._scriptDetail := window.AddText("w300 r3 0x180", "Live translation")
-            PrefsListPages._scriptDetail.GetPos(, , , &minH)
-            PrefsListPages._scriptPage := {Controls: [PrefsListPages._scriptList, PrefsListPages._scriptDetail]}, PrefsListPages._scriptDetailMinH := minH
+            PrefsListPages._scriptDetail := window.AddText("w300 r4 0x180", "Live translation")
+            PrefsListPages._scriptDetail.GetPos(, , , &fixedH)
             PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")
             PrefsListPages._FillScripts()
             PrefsListPages._scriptDetail.GetPos(, , , &h)
-            eq("cleared on refill", PrefsListPages._scriptDetail.Value "|" h, "|" minH)
+            eq("cleared on refill", PrefsListPages._scriptDetail.Value "|" h, "|" fixedH)
         } finally {
-            PrefsListPages._scriptList := savedControls[1], PrefsListPages._scriptDetail := savedControls[2], PrefsListPages._scriptPage := savedControls[3]
-            PrefsListPages._scriptDetailMinH := savedControls[4], PrefsListPages._scriptTip := savedControls[5]
+            PrefsListPages._scriptList := savedControls[1], PrefsListPages._scriptDetail := savedControls[2], PrefsListPages._scriptTip := savedControls[3]
             window.Destroy()
         }
     }
@@ -969,11 +944,11 @@ class PreferencesTests {
             limit := PrefsForm.ButtonY - 6
             rightLimit := PrefsForm.ContentX + PrefsForm.ContentW + 3                   ; the thin line below sections (SS_ETCHEDHORZ) is 2 pixels wider
             for index, page in PreferencesWindow.Pages {
-                if (page.Key = "Prefs.Page.Keyboard" && !AppSettings.Keyboard["CapsLock"]) {  ; Caps Lock as usual: "also in administrator windows" is grayed out, with the reason
-                    hint := 0
+                if (page.Key = "Prefs.Page.Keyboard" && !AppSettings.Keyboard["CapsLock"]) {  ; Caps Lock as usual: "also in administrator windows" is grayed out, its description as always
+                    desc := 0
                     for ctrl in page.Controls
-                        hint := hint || (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.CapsLockElevated.NeedsMode"))
-                    TestRunner.True("PreferencesFit." lang " caps lock helper hint", hint)
+                        desc := desc || (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.CapsLockElevated.Desc"))
+                    TestRunner.True("PreferencesFit." lang " caps lock helper description", desc)
                     shieldCheck := "", shield := ""                       ; the UAC shield sits right after the checkbox text, not on top of the checkbox
                     for ctrl in page.Controls {
                         if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.CapsLockElevated"))
