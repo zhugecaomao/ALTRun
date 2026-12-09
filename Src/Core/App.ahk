@@ -632,9 +632,7 @@ class App {
     static _TapUp() {
         App._tapHeld := false
         key := TextTools.Replace(A_ThisHotkey, "i)^~|\s+up$")                  ; "LCtrl" / "RShift"
-        decision := App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey)
-        Logger.Debug("PROBE tap " key " prior " A_PriorKey " held " (A_TickCount - App._tapDownAt) " -> " decision)
-        switch decision {
+        switch App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey) {
             case "show":
                 App._tapLast := 0
                 if (AppSettings.General["DoubleTapNotInGames"] && (reason := App.GameReason(App.GameFacts())) != "")
