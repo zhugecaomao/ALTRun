@@ -61,6 +61,27 @@
     });
   });
 
+  // 点图看大图 (主题、截图、首屏演示): 原图按窗口大小缩放显示; Esc、点图或点外面关闭
+  var viewer = document.getElementById("viewer");                    // theme.html has none
+  if (viewer && viewer.showModal) {
+    var big = viewer.querySelector("img");
+    var show = function (img) {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      viewer.showModal();
+    };
+    document.querySelectorAll(".themes img, #shot, .hero-shot img").forEach(function (img) {
+      img.classList.add("zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.addEventListener("click", function () { show(img); });
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(img); }
+      });
+    });
+    viewer.addEventListener("click", function () { viewer.close(); });
+  }
+
   // 复制命令
   document.querySelectorAll(".copy").forEach(function (button) {
     button.addEventListener("click", function () {
