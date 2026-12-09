@@ -1,5 +1,5 @@
 {
-    "version": "2026.12.02",
+    "version": "2026.12.09",
     "description": "Lightweight, open-source Alfred-style launcher for Windows",
     "homepage": "https://zhugecaomao.github.io/ALTRun/",
     "license": "GPL-3.0-only",
@@ -9,8 +9,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zhugecaomao/ALTRun/releases/download/2026.12.02/ALTRun_v2026.12.02.zip",
-            "hash": "bc15a5aa1553748ff7452e463e13458cd01da38ba6a38273ded2811707c31bcc"
+            "url": "https://github.com/zhugecaomao/ALTRun/releases/download/2026.12.09/ALTRun_v2026.12.09.zip",
+            "hash": "6c19f19b4453ed6c0108851308f53c4c33b00727a9b11d89f202219c30bb1cca"
         }
     },
     "pre_install": [

@@ -11,6 +11,8 @@
 
 **Type to Search in File Explorer, and clipboard history that keeps formatting**: typing in a File Explorer file list can now search that folder and its subfolders in a small panel over the list, as in Listary, with the chosen file selected in the folder as you type (off by default); the new Search Current Folder command opens the same search in the search window. Text copied from web pages, Word or Outlook pastes from clipboard history with its formatting. ALTRun has environment variables of its own for paths and script keys, earlier searches can be found by any word with `hs`, and a Report a Problem window collects what a bug report needs. Snippets no longer type an extra line break after a final `{enter}`, and the Control Panel tools show their real icons.
 
+VirusTotal: 0 / 69 ([report](https://www.virustotal.com/gui/file/a0256eaff2f79e8d9dcb824fd149e28d71df639d3821307f3cee18eefe917c64))
+
 ### Upgrade
 - One-click upgrade: tray icon → Check for Updates → Install Update
 - Installed with Scoop: `scoop update altrun`
@@ -61,6 +63,8 @@
 ### 中文说明
 
 **资源管理器里打字即搜, 剪贴板历史保留格式**: 在资源管理器的文件列表里打字, 可以在列表上的小面板里搜索这个文件夹和它的子文件夹, 和 Listary 一样, 打字时选中的文件在文件夹里同时选中 (默认关闭); 新的 "搜索当前文件夹" 命令在搜索窗口里做同样的搜索. 从网页, Word, Outlook 复制的文字, 从剪贴板历史粘贴时还带着格式. ALTRun 有了自己的环境变量, 用来写路径和脚本的 key; 用 `hs` 可以按任意一个词找以前的搜索; "报告问题" 窗口收集报告问题需要的信息. 文字片段最后的 `{enter}` 后面不再多输入一个换行, 控制面板的几个工具显示了真正的图标.
+
+VirusTotal: 0 / 69 ([报告](https://www.virustotal.com/gui/file/a0256eaff2f79e8d9dcb824fd149e28d71df639d3821307f3cee18eefe917c64))
 
 #### 升级
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
