@@ -273,9 +273,11 @@ class SearchWindowTests {
         plainHighlight := ink("western wave station")                       ; the whole title highlighted: compare with the segmented drawing
         for query in ["", "w", "we", "wes", "west", "wave", "ws", "zzz"]                ; "" / "ws" / "zzz": no highlighted characters
             TestRunner.Equal("HighlightSpacing." query, ink(query), plainHighlight)
-        for key, value in saved
-            if (value != "")
+        for key, value in saved                                             ; the keys it added go again: with only these colors, TypeToSearchPanel._Build
+            if (value != "")                                                ; would skip CreateGdi and paint without its brushes (the full run in Release)
                 gdi[key] := value
+            else
+                gdi.Delete(key)
         DllCall("SelectObject", "Ptr", hdc, "Ptr", oldFont)
         DllCall("SelectObject", "Ptr", hdc, "Ptr", oldBitmap)
         DllCall("DeleteObject", "Ptr", font)
