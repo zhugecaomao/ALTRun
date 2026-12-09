@@ -193,6 +193,7 @@ CtrlClick(n) {
     WinGetPos(&x, &y, &w, &h, Source.Hwnd)
     DllCall("SetCursorPos", "Int", x + w // 2, "Int", y + h - 20)
     Sleep(100)
+    before := LogLength()
     Loop 2 {
         KeyCtrl(true), Sleep(40)
         DllCall("mouse_event", "UInt", 0x2, "Int", 0, "Int", 0, "UInt", 0, "UPtr", 0), Sleep(30)   ; left button down / up
@@ -206,7 +207,12 @@ CtrlClick(n) {
         SendEvent("{Esc}")
         WinWaitClose(shown, , 3)
     }
-    Result("ctrl-click", n, !shown, shown ? "two Ctrl+clicks showed the search window" : "not shown")
+    Sleep(300)
+    probe := ""
+    for line in StrSplit(LogSince(before), "`n", "`r")
+        if InStr(line, "PROBE")
+            probe .= " | " RegExReplace(line, "^.*PROBE ")
+    Result("ctrl-click", n, !shown, (shown ? "two Ctrl+clicks showed the search window" : "not shown") probe)
 }
 
 ; Left Ctrl down or up as a keyboard sends it (not marked as AutoHotkey input, like a person's key)
