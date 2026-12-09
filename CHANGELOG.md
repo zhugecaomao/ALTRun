@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.3]
+
+测试版。
+
+Test build.
+
+### 新增
+- 双击呼出在游戏里不响应: 前台程序独占全屏, 或者藏起光标并锁住鼠标 (游戏转视角时就是这样) 时, 双击 `Ctrl` / `Shift` / 左 `Alt` 不会弹出搜索窗口, 免得游戏里连按 `Ctrl` 下蹲时抢走键盘, 或把独占全屏的游戏切出去; 热键照常可用. 偏好设置 → 通用 → "游戏中不响应双击" (默认打开)
+
 ## [2026.12.09.2]
 
 测试版。
@@ -2002,7 +2011,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...HEAD
+[2026.12.09.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...2026.12.09.3
 [2026.12.09.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...2026.12.09.2
 [2026.12.09.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...2026.12.09.1
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09

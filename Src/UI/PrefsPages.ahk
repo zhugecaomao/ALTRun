@@ -21,6 +21,7 @@ class PrefsPages {
         PrefsForm.Pair(["General.DoubleTap", "Prefs.DoubleTap", "K", "choice", ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
                 , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]]
             , ["General.Language", "Prefs.Language", "K", "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels()])
+        PrefsForm.Check("General.DoubleTapNotInGames", "Prefs.DoubleTapNotInGames")
         PrefsForm.Section("Prefs.Section.Startup")
         for row in [["LaunchAtLogin", "Prefs.LaunchAtLogin"], ["ShowTrayIcon", "Prefs.ShowTrayIcon"], ["SendToMenu", "Prefs.SendToMenu"]
                    , ["StartMenuShortcut", "Prefs.StartMenu"], ["CheckForUpdates", "Prefs.CheckUpdates"]] {  ; writing the debug log is under Advanced → Diagnostics

@@ -19,6 +19,8 @@
 ;               menu: typing still reaches the box (in that mode F2 / Enter / Esc did nothing and the first letter was lost)
 ;   snippet-keys typing ;kk in the first box of a form expands the snippet "one{tab}two{enter}": one, Tab to the second box, two, and
 ;               Enter presses the form's default button (#591)
+;   game        double-tap left Alt over a window that hides the pointer and keeps the mouse in it, as a game turning its view does
+;               (DoubleTapNotInGames, on by default): the search window doesn't show, ALTRun's log says why. Last: it holds the mouse
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
@@ -37,6 +39,7 @@ global PlainMarker := Work "\plain.txt", QueryMarker := Work "\query.txt", Scrip
 global ScriptsDir := AppDir "\Scripts"                                    ; a portable copy (its folder is writable): the Scripts folder is in it
 global Failures := 0, AppPid := 0, Source := "", SourceEdit := "", MenuPid := 0, MenuWin := 0
 global Form := "", FormA := "", FormB := "", FormSubmitted := 0
+global GamePid := 0, GameWin := 0
 OnError(Crashed)
 
 try {
@@ -59,6 +62,8 @@ try {
         AltInBox(A_Index)
     Loop Rounds
         SnippetKeys(A_Index)
+    Loop Rounds
+        GameTap(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -277,6 +282,51 @@ AltInBox(n) {
     LeaveMenu()
 }
 
+; Double-tap over the game window (a process of its own, see StartGame): ignored, with the reason in the log
+GameTap(n) {
+    if !GameWin
+        StartGame()
+    WinActivate(GameWin)
+    if !WinWaitActive(GameWin, , 3)
+        throw Error("the game window didn't come to the front")
+    Sleep(400)                                                              ; its timer hides the pointer and confines the mouse
+    MouseMove(5, 5, 0, "R")                                                 ; a move over it: Windows asks it for the pointer (none)
+    Sleep(200)
+    before := LogLength()
+    TapAlt(), Sleep(120), TapAlt()
+    shown := WinWait(SearchTitle(), , 1.5)
+    if shown {
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    Sleep(300)
+    logged := LogSince(before)
+    reason := RegExMatch(logged, "double-tap ignored, ([^\r\n]*)", &m) ? m[1] : ""
+    Result("game", n, !shown && reason != "", (shown ? "the search window showed" : "not shown") ", "
+        . (reason != "" ? "logged: " reason : "no 'double-tap ignored' in the log") ", pointer " (PointerShowing() ? "showing" : "hidden"))
+}
+
+; A window that, while in front, hides the pointer over it (ShowCursor) and keeps the mouse inside it (ClipCursor), and lets it go
+; when another window comes to the front, as games do
+StartGame() {
+    global GamePid, GameWin
+    FileAppend('#NoTrayIcon`nCoordMode("Mouse", "Screen")`ng := Gui("+AlwaysOnTop -Caption -SysMenu", "HotkeyCheck game")`n'
+        . 'g.BackColor := "000000"`ng.Show("x400 y200 w400 h300")`nDllCall("ShowCursor", "Int", 0)`nheld := false`n'
+        . 'SetTimer(Hold, 50)`nHold() {`n    global held`n    if WinActive(g) {`n        WinGetPos(&x, &y, &w, &h, g)`n'
+        . '        r := Buffer(16), NumPut("Int", x, "Int", y, "Int", x + w, "Int", y + h, r)`n        DllCall("ClipCursor", "Ptr", r), held := true`n'
+        . '    } else if held {`n        DllCall("ClipCursor", "Ptr", 0), held := false`n    }`n}`n'
+        , Work "\game.ahk", "UTF-8")
+    Run('"' A_AhkPath '" "' Work '\game.ahk"', Work, , &GamePid)
+    if !(GameWin := WinWait("HotkeyCheck game ahk_pid " GamePid, , 10))
+        throw Error("the game window didn't open")
+}
+
+PointerShowing() {
+    cursor := Buffer(A_PtrSize = 8 ? 24 : 20, 0)
+    NumPut("UInt", cursor.Size, cursor)
+    return DllCall("GetCursorInfo", "Ptr", cursor) && (NumGet(cursor, 4, "UInt") & 1)
+}
+
 ; ;kk typed in the first box (at SendLevel 1, like a person: the hotstrings ignore other scripts' keys at level 0)
 SnippetKeys(n) {
     global FormSubmitted
@@ -378,6 +428,9 @@ TearDown() {
     try Form.Destroy()
     if MenuPid
         try ProcessClose(MenuPid)
+    if GamePid
+        try ProcessClose(GamePid)
+    DllCall("ClipCursor", "Ptr", 0)                                         ; the mouse free again even if the game was killed holding it
     if AppPid {
         DetectHiddenWindows(true)
         try WinClose("ahk_class AutoHotkey ahk_pid " AppPid)

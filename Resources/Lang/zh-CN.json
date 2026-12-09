@@ -467,6 +467,8 @@
   "Prefs.DoubleTap.LShift": "左 Shift",
   "Prefs.DoubleTap.RShift": "右 Shift",
   "Prefs.DoubleTap.LAlt": "左 Alt",
+  "Prefs.DoubleTapNotInGames": "游戏中不响应双击",
+  "Prefs.DoubleTapNotInGames.Desc": "游戏独占全屏或占着鼠标时, 双击不会呼出 ALTRun (游戏里常按 Ctrl 下蹲)。热键照常可用。",
   "Prefs.Edit": "编辑...",
   "Prefs.EditJson": "编辑 ALTRun.json...",
   "Prefs.EditJson.Desc": "所有设置都在里面, 包括这里没有的; 保存后 ALTRun 自动重新载入",

@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.09.2"
+    static Version := "2026.12.09.3"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -635,7 +635,10 @@ class App {
         switch App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey) {
             case "show":
                 App._tapLast := 0
-                SearchWindow.Toggle()
+                if (AppSettings.General["DoubleTapNotInGames"] && (reason := App.GameReason(App.GameFacts())) != "")
+                    Logger.Debug("App: double-tap ignored, " reason)
+                else
+                    SearchWindow.Toggle()
             case "first": App._tapLast := A_TickCount, App._tapKey := key
             default:      App._tapLast := 0
         }
@@ -648,6 +651,69 @@ class App {
         if (!(priorKey = expected || priorKey = key) || heldMs > App.TapHoldMs)
             return "reset"
         return (sinceLastMs <= App.DoubleTapMs && (firstKey = "" || firstKey = key)) ? "show" : "first"
+    }
+
+    ; Double-tap does nothing while a game is played (General.DoubleTapNotInGames, as WinShun's GameGuard): games use Ctrl to crouch
+    ; and players press it twice in a row; showing the search window took the keyboard from the game, and one in exclusive full screen
+    ; dropped out of it. Hotkeys still work: they are pressed on purpose. Returns why the double-tap is ignored, "" = show.
+    ; facts: from GameFacts(); separate so the rules are unit-tested
+    static GameReason(facts) {
+        if facts.Own                                                        ; ALTRun itself, the desktop, the taskbar: always usable
+            return ""
+        if facts.Exclusive
+            return "exclusive full screen (" facts.Program ")"
+        if !facts.CursorHidden                                              ; the mouse is taken when the game hides the pointer to turn the view
+            return ""
+        if (facts.Confined || facts.Captured)
+            return "the mouse is held by " facts.Program
+        ; Windows' "hide pointer while typing" hides it too, in any window, and looks the same: with that setting on, a page or editor
+        ; at full screen would lose double-tap while typing. Only confinement or capture tells a game apart then
+        if (facts.CoversMonitor && !facts.HideWhileTyping)
+            return "the pointer is hidden by " facts.Program " covering the screen"
+        return ""
+    }
+
+    ; What GameReason looks at, for the window in front now
+    static GameFacts() {
+        facts := {Own: true, Program: "", Exclusive: false, CursorHidden: false, Confined: false, Captured: false, CoversMonitor: false
+                , HideWhileTyping: false}
+        try {
+            front := DllCall("GetForegroundWindow", "Ptr")
+            if (!front || WinGetPID(front) = DllCall("GetCurrentProcessId", "UInt")
+                || TextTools.Match(WinGetClass(front), "^(Progman|WorkerW|Shell_TrayWnd|Shell_SecondaryTrayWnd)$"))
+                return facts
+            facts.Own := false
+            facts.Program := WinGetProcessName(front)
+            notification := 0
+            if (DllCall("shell32\SHQueryUserNotificationState", "Int*", &notification) = 0)
+                facts.Exclusive := (notification = 3)                        ; QUNS_RUNNING_D3D_FULL_SCREEN (not 2, any full-screen program)
+            cursor := Buffer(A_PtrSize = 8 ? 24 : 20, 0)                    ; CURSORINFO
+            NumPut("UInt", cursor.Size, cursor)
+            if DllCall("GetCursorInfo", "Ptr", cursor)
+                facts.CursorHidden := !(NumGet(cursor, 4, "UInt") & 1)      ; not CURSOR_SHOWING
+            clip := Buffer(16)
+            if DllCall("GetClipCursor", "Ptr", clip)                         ; kept to less than the whole desktop
+                facts.Confined := NumGet(clip, 0, "Int") > SysGet(76) || NumGet(clip, 4, "Int") > SysGet(77)
+                    || NumGet(clip, 8, "Int") < SysGet(76) + SysGet(78) || NumGet(clip, 12, "Int") < SysGet(77) + SysGet(79)
+            threadInfo := Buffer(A_PtrSize = 8 ? 72 : 48, 0)                ; GUITHREADINFO: hwndCapture after hwndActive and hwndFocus
+            NumPut("UInt", threadInfo.Size, threadInfo)
+            if DllCall("GetGUIThreadInfo", "UInt", DllCall("GetWindowThreadProcessId", "Ptr", front, "Ptr", 0, "UInt"), "Ptr", threadInfo)
+                facts.Captured := NumGet(threadInfo, 8 + 2 * A_PtrSize, "Ptr") != 0
+            if (WinGetMinMax(front) != 1) {                                 ; all of its monitor, not just maximized (that leaves the taskbar)
+                area := Buffer(16), monitorInfo := Buffer(40, 0)
+                NumPut("UInt", 40, monitorInfo)
+                if (DllCall("GetWindowRect", "Ptr", front, "Ptr", area)
+                    && DllCall("GetMonitorInfo", "Ptr", DllCall("MonitorFromWindow", "Ptr", front, "UInt", 2, "Ptr"), "Ptr", monitorInfo))
+                    facts.CoversMonitor := NumGet(area, 0, "Int") <= NumGet(monitorInfo, 4, "Int") && NumGet(area, 4, "Int") <= NumGet(monitorInfo, 8, "Int")
+                        && NumGet(area, 8, "Int") >= NumGet(monitorInfo, 12, "Int") && NumGet(area, 12, "Int") >= NumGet(monitorInfo, 16, "Int")
+            }
+            vanish := 0
+            if DllCall("SystemParametersInfo", "UInt", 0x1020, "UInt", 0, "Int*", &vanish, "UInt", 0)   ; SPI_GETMOUSEVANISH
+                facts.HideWhileTyping := (vanish != 0)
+        } catch as e {
+            Logger.Debug("App: GameFacts - " e.Message)
+        }
+        return facts
     }
 
     ; Remember the window the hotkey was pressed in first: commands such as TerminalHere work on that window, and {hwnd} / {pid}

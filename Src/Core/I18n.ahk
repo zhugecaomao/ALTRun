@@ -804,6 +804,8 @@ class I18n {
         s["Prefs.DoubleTap.LShift"] := "Left Shift"
         s["Prefs.DoubleTap.RShift"] := "Right Shift"
         s["Prefs.DoubleTap.LAlt"] := "Left Alt"
+        s["Prefs.DoubleTapNotInGames"] := "Ignore double-tap in games"
+        s["Prefs.DoubleTapNotInGames.Desc"] := "While a game runs in exclusive full screen or holds the mouse, double-tapping doesn't open ALTRun (games use Ctrl to crouch). Hotkeys still work."
         s["Prefs.CapsLock"]            := "Caps Lock"
         s["Menu.CheatSheet"]           := "Shortcuts and Syntax"
         s["Status.Open"]               := "Open"
