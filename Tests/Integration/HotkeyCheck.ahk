@@ -20,7 +20,10 @@
 ;   snippet-keys typing ;kk in the first box of a form expands the snippet "one{tab}two{enter}": one, Tab to the second box, two, and
 ;               Enter presses the form's default button (#591)
 ;   game        double-tap left Alt over a window that hides the pointer and keeps the mouse in it, as a game turning its view does
-;               (DoubleTapNotInGames, on by default): the search window doesn't show, ALTRun's log says why. Last: it holds the mouse
+;               (DoubleTapNotInGames, on by default): the search window doesn't show, ALTRun's log says why. It holds the mouse: after
+;               the others that use the menu window
+;   ctrl        (ALTRun restarted with DoubleTap = LCtrl) two left Ctrl taps from the keyboard (keybd_event) show the search window
+;   ctrl-click  Ctrl+click twice in a row, as when picking files one by one in Explorer, doesn't show it: the clicks are other keys
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
@@ -39,7 +42,7 @@ global PlainMarker := Work "\plain.txt", QueryMarker := Work "\query.txt", Scrip
 global ScriptsDir := AppDir "\Scripts"                                    ; a portable copy (its folder is writable): the Scripts folder is in it
 global Failures := 0, AppPid := 0, Source := "", SourceEdit := "", MenuPid := 0, MenuWin := 0
 global Form := "", FormA := "", FormB := "", FormSubmitted := 0
-global GamePid := 0, GameWin := 0
+global GamePid := 0, GameWin := 0, Settings := ""
 OnError(Crashed)
 
 try {
@@ -64,6 +67,11 @@ try {
         SnippetKeys(A_Index)
     Loop Rounds
         GameTap(A_Index)
+    CtrlSetup()
+    Loop Rounds
+        DoubleTapCtrl(A_Index)
+    Loop Rounds
+        CtrlClick(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -82,11 +90,11 @@ Crashed(e, *) {
 }
 
 Setup() {
-    global AppPid, Source, SourceEdit, MenuPid, MenuWin, Form, FormA, FormB
+    global Source, SourceEdit, MenuPid, MenuWin, Form, FormA, FormB, Settings
     try DirDelete(Work, true)
     DirCreate(Work)
     cmd := A_WinDir "\System32\cmd.exe"                                     ; full paths: nothing depends on the working folder
-    settings := Map("SchemaVersion", 7
+    Settings := Map("SchemaVersion", 7
         , "General", Map("Language", "en", "LaunchAtLogin", 0, "CheckForUpdates", 0, "SaveLog", 1, "SendToMenu", 0, "StartMenuShortcut", 0
             , "DoubleTap", "LAlt")
         , "Window", Map("ShowTips", 0)
@@ -106,19 +114,8 @@ Setup() {
     ; "script 2: marker not written", a #32770 of AutoHotkey64.exe in front, an AutoHotkey process left at the end)
     FileAppend("; @altrun.title Write script marker`n; @altrun.selection Text`n#SingleInstance Off`n"
         . 'FileAppend((A_Args.Length ? A_Args[1] : "") "``n", "' ScriptMarker '")`n', ScriptsDir "\marker.ahk", "UTF-8")
-    try DirDelete(AppDir "\Data", true)
-    DirCreate(AppDir "\Data")
-    FileAppend(JSON.Stringify(settings, 4), AppDir "\Data\ALTRun.json", "UTF-8")
     try FileDelete(LogFile)
-
-    Run('"' A_AhkPath '" "' AppDir '\ALTRun.ahk" -Startup', AppDir, , &AppPid)   ; -Startup: no search window
-    DetectHiddenWindows(true)
-    SetTitleMatchMode(2)
-    window := WinWait("ALTRun.ahk ahk_class AutoHotkey ahk_pid " AppPid, , 30)
-    DetectHiddenWindows(false)
-    if !window
-        throw Error("ALTRun didn't start")
-    Sleep(5000)                                                             ; start-up done (hotkeys registered)
+    StartApp()
 
     Source := Gui("+AlwaysOnTop", "HotkeyCheck source")                     ; the program with the selection: an edit box of this script
     SourceEdit := Source.AddEdit("w300 r1", "hello123")
@@ -136,6 +133,84 @@ Setup() {
         throw Error("the menu window didn't open")
     Say("INFO ALTRun pid " AppPid ", " Rounds " round(s) each")
 }
+
+; ALTRun from AppDir with Settings (a fresh Data folder)
+StartApp() {
+    global AppPid
+    try DirDelete(AppDir "\Data", true)
+    DirCreate(AppDir "\Data")
+    FileAppend(JSON.Stringify(Settings, 4), AppDir "\Data\ALTRun.json", "UTF-8")
+    Run('"' A_AhkPath '" "' AppDir '\ALTRun.ahk" -Startup', AppDir, , &AppPid)   ; -Startup: no search window
+    DetectHiddenWindows(true)
+    SetTitleMatchMode(2)
+    window := WinWait("ALTRun.ahk ahk_class AutoHotkey ahk_pid " AppPid, , 30)
+    DetectHiddenWindows(false)
+    if !window
+        throw Error("ALTRun didn't start")
+    Sleep(5000)                                                             ; start-up done (hotkeys registered)
+}
+
+StopApp() {
+    global AppPid
+    if !AppPid
+        return
+    DetectHiddenWindows(true)
+    try WinClose("ahk_class AutoHotkey ahk_pid " AppPid)
+    DetectHiddenWindows(false)
+    if ProcessWaitClose(AppPid, 10)                                         ; still there after 10 s
+        try ProcessClose(AppPid)
+    AppPid := 0
+}
+
+; The game let go of the mouse, ALTRun again with DoubleTap = LCtrl (the rounds before use left Alt)
+CtrlSetup() {
+    global GamePid
+    if GamePid
+        try ProcessClose(GamePid)
+    GamePid := 0
+    DllCall("ClipCursor", "Ptr", 0)
+    StopApp()
+    Settings["General"]["DoubleTap"] := "LCtrl"
+    StartApp()
+    Say("INFO ALTRun restarted with DoubleTap = LCtrl, pid " AppPid)
+}
+
+DoubleTapCtrl(n) {
+    FrontSource()
+    KeyCtrl(true), Sleep(60), KeyCtrl(false), Sleep(120)
+    KeyCtrl(true), Sleep(60), KeyCtrl(false)
+    shown := WinWait(SearchTitle(), , 3)
+    if shown {
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    Result("ctrl", n, shown, shown ? "shown" : "not shown in 3 s")
+}
+
+; Ctrl down, a left click in the source window, Ctrl up; twice, as fast as a person picks two files
+CtrlClick(n) {
+    FrontSource()
+    WinGetPos(&x, &y, &w, &h, Source.Hwnd)
+    DllCall("SetCursorPos", "Int", x + w // 2, "Int", y + h - 20)
+    Sleep(100)
+    Loop 2 {
+        KeyCtrl(true), Sleep(40)
+        DllCall("mouse_event", "UInt", 0x2, "Int", 0, "Int", 0, "UInt", 0, "UPtr", 0), Sleep(30)   ; left button down / up
+        DllCall("mouse_event", "UInt", 0x4, "Int", 0, "Int", 0, "UInt", 0, "UPtr", 0), Sleep(40)
+        KeyCtrl(false)
+        if (A_Index = 1)
+            Sleep(150)
+    }
+    shown := WinWait(SearchTitle(), , 1.5)
+    if shown {
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    Result("ctrl-click", n, !shown, shown ? "two Ctrl+clicks showed the search window" : "not shown")
+}
+
+; Left Ctrl down or up as a keyboard sends it (not marked as AutoHotkey input, like a person's key)
+KeyCtrl(down) => DllCall("keybd_event", "UChar", 0xA2, "UChar", 0x1D, "UInt", down ? 0 : 2, "UPtr", 0)
 
 Plain(n) {
     try FileDelete(PlainMarker)
@@ -431,12 +506,6 @@ TearDown() {
     if GamePid
         try ProcessClose(GamePid)
     DllCall("ClipCursor", "Ptr", 0)                                         ; the mouse free again even if the game was killed holding it
-    if AppPid {
-        DetectHiddenWindows(true)
-        try WinClose("ahk_class AutoHotkey ahk_pid " AppPid)
-        if ProcessWaitClose(AppPid, 10)
-            try ProcessClose(AppPid)
-        AppPid := 0
-    }
+    StopApp()
     try DirDelete(ScriptsDir, true)
 }
