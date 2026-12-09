@@ -52,6 +52,7 @@ Images and files in the history don't get these rows.
 Rules and limits:
 - Only while "Keep history after ALTRun quits" is on (`Persist = 1`), like images; the formatting is saved as a `.fmt` file in the `Clipboard\` folder, next to the images
 - Only text that is recorded: longer than `MaxItemLength` (100,000 characters) isn't, so its formatting isn't read either
+- Text over 20,000 characters is kept without its formatting: the formatting isn't even asked for, because a program like Excel only produces it for a large range when asked, and that can take seconds. The text is recorded as usual and pastes as plain text
 - A format over 2 MB is left out, and if reading the formatting takes over 0.1 s (some programs only produce it when asked, a huge Excel range for one), none is kept: the item still pastes as plain text. Nothing is shown in either case
 - Only HTML and RTF. Other formats a program may put on the clipboard (Office drawing objects, "Embed Source" / OLE objects that only work while that program runs, its own private formats) are not kept; copied files and images are items of their own (see above)
 - Copying the same text again replaces the item, with the new copy's formatting or without any

@@ -2880,7 +2880,7 @@ class ProviderTests {
         root := A_Temp "\ALTRun-clip-formats-test"
         try DirDelete(root, true)
         DirCreate(root)
-        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardData.MaxFormatSize]
+        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardData.MaxFormatSize], savedMaxText := ClipboardData.MaxFormatText
         options := AppSettings.Feature("Clipboard"), savedOptions := [options["Persist"], options["IgnoreApps"]]
         ClipboardProvider.File := root "\ClipboardHistory.json", ClipboardProvider.Folder := root "\Clipboard", ClipboardProvider.Entries := []
         options["Persist"] := 1, options["IgnoreApps"] := []
@@ -2907,6 +2907,11 @@ class ProviderTests {
             ClipboardData.MaxFormatSize := StrLen(html) - 1                 ; larger than the limit: left out
             eq("over the size limit", listed(ClipboardData.ReadFormats("Bold")), "Rich Text Format=" rtf)
             ClipboardData.MaxFormatSize := saved[4]
+            ClipboardData.MaxFormatText := 3                                ; longer text: not asked for at all (a huge Excel copy renders them slowly)
+            eq("text over the length limit: none", listed(ClipboardData.ReadFormats("Bold")), "")
+            ClipboardData.MaxFormatText := 4
+            eq("text at the length limit: read", listed(ClipboardData.ReadFormats("Bold")), "HTML Format=" html "|Rich Text Format=" rtf)
+            ClipboardData.MaxFormatText := savedMaxText
             ClipboardData.Write("plain")
             eq("plain text: none", listed(ClipboardData.ReadFormats("plain")), "")
 
@@ -2977,7 +2982,7 @@ class ProviderTests {
             eq("persist off", ClipboardProvider.Entries[1]["Text"] "|" ClipboardProvider.Entries[1].Has("Formats"), "Memory only|0")
         } finally {
             ClipboardData.Write(userClipboard)
-            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardData.MaxFormatSize := saved[4]
+            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardData.MaxFormatSize := saved[4], ClipboardData.MaxFormatText := savedMaxText
             options["Persist"] := savedOptions[1], options["IgnoreApps"] := savedOptions[2]
             try DirDelete(root, true)
         }

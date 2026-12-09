@@ -79,6 +79,10 @@ class ClipboardData {
     static RichFormats := ["HTML Format", "Rich Text Format"]
     static MaxFormatSize := 2 * 1024 * 1024                                 ; a larger format is left out (a huge Word or Excel copy): the text is still kept
     static ReadBudgetMs := 100                                              ; reading took longer: none are kept (it can't be cut short: GetClipboardData waits for the program)
+    ; Longer text: its formats aren't asked for at all. A large range copied from Excel (and other programs that render on request)
+    ; is only made into HTML / RTF when a program asks, which can hold this thread for seconds before ReadBudgetMs is even checked;
+    ; 20,000 characters is about 1,000 rows of a few columns, past what is usually pasted formatted again
+    static MaxFormatText := 20000
 
     static FormatId(name) => DllCall("RegisterClipboardFormat", "Str", name, "UInt")
 
@@ -88,6 +92,8 @@ class ClipboardData {
     ; (delayed rendering), which can take a while, hence ReadBudgetMs
     static ReadFormats(text) {
         formats := Map(), names := []
+        if (StrLen(text) > ClipboardData.MaxFormatText)
+            return formats
         for name in ClipboardData.RichFormats
             if DllCall("IsClipboardFormatAvailable", "UInt", ClipboardData.FormatId(name))
                 names.Push(name)
