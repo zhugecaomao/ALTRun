@@ -286,6 +286,11 @@ class SearchWindowTests {
     ; icons that aren't a system size (28 px for the compact density etc.) are scaled smoothly to the exact size
     ; Every built-in command has an icon (Wine lacks Control Panel and other shell items, so only checked on Windows)
     static BuiltinIcons() {
+        cplFiles := ""                                                      ; a .cpl file's own icon is the generic file-type one: Control Panel tools use the item's icon
+        for command in SystemProvider.Commands()
+            if TextTools.Match(command["Icon"], "i)\.cpl$")
+                cplFiles .= command["Id"] " "
+        TestRunner.Equal("BuiltinIcons.no .cpl file icons", Trim(cplFiles), "")
         if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
             return
         missing := ""
