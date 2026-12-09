@@ -41,7 +41,7 @@ Images and files in the history don't get these rows.
 - Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
 
 ## Formatted text
-(Since 2026.12.02.1.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. ALTRun keeps two formats with the text, the ones programs paste formatted text from: HTML (`HTML Format`) and RTF (`Rich Text Format`). `→` → "Copy to Clipboard" on the item puts the formatting on the clipboard too.
+(Since 2026.12.09.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. ALTRun keeps two formats with the text, the ones programs paste formatted text from: HTML (`HTML Format`) and RTF (`Rich Text Format`). `→` → "Copy to Clipboard" on the item puts the formatting on the clipboard too.
 
 | You copy | Then paste it from the history into | You get |
 |---|---|---|
