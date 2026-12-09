@@ -3205,13 +3205,13 @@ Func | PTTools | PT Tools (AHK)=99
     ; give the full path where Windows needs one (copy, marks, shell menu, content types; #829)
     static PathVariables() {
         eq := (n, a, e) => TestRunner.Equal("PathVariables." n, a, e)
-        vars := [{Name: "ONE", Value: "C:\Users\me\OneDrive"}, {Name: "LIB", Value: "C:\Users\me\OneDrive\PPIE\PT LIBRARY"}
+        vars := [{Name: "ONE", Value: "C:\Users\me\OneDrive"}, {Name: "LIB", Value: "C:\Users\me\OneDrive\Work\Team Library"}
             , {Name: "SAME", Value: "c:\users\me\onedrive\"}, {Name: "KEY", Value: "sk-abc123"}, {Name: "TOOL", Value: "D:\Tools\x.exe"}
             , {Name: "ROOT", Value: "E:\"}, {Name: "WORK", Value: "F:\Work\"}, {Name: "NET", Value: "\\server\share"}]
         collapse := (p) => EnvironmentVariables.Collapse(p, vars)
-        eq("longest", collapse("C:\Users\me\OneDrive\PPIE\PT LIBRARY\NUS Modules"), "%LIB%\NUS Modules")
-        eq("case, whole path", collapse("c:\users\ME\onedrive\ppie\pt library"), "%LIB%")
-        eq("folder boundary", collapse("C:\Users\me\OneDrive\PPIE\PT LIBRARY2\x"), "%ONE%\PPIE\PT LIBRARY2\x")
+        eq("longest", collapse("C:\Users\me\OneDrive\Work\Team Library\Reports 2026"), "%LIB%\Reports 2026")
+        eq("case, whole path", collapse("c:\users\ME\onedrive\work\team library"), "%LIB%")
+        eq("folder boundary", collapse("C:\Users\me\OneDrive\Work\Team Library2\x"), "%ONE%\Work\Team Library2\x")
         eq("not inside a name", collapse("C:\Users\me\OneDriveX\a"), "C:\Users\me\OneDriveX\a")
         eq("same length: the first", collapse("C:\Users\me\OneDrive\b"), "%ONE%\b")
         eq("file variable", collapse("D:\Tools\x.exe") "|" collapse("D:\Tools\x.exe.bak"), "%TOOL%|D:\Tools\x.exe.bak")
@@ -3224,8 +3224,8 @@ Func | PTTools | PT Tools (AHK)=99
         convert := (target, toVariables, type := "File") => CustomCommandProvider.ConvertedTarget(Map("Title", "T", "Type", type, "Target", target), toVariables, vars)
         EnvSet("ALTRUN_T_OD", "C:\Users\me\OneDrive")
         try {
-            eq("use: through a Windows variable", convert("%ALTRUN_T_OD%\PPIE\PT LIBRARY\x", true), "%LIB%\x")
-            eq("use: full path", convert("C:\Users\me\OneDrive\PPIE\PT LIBRARY\a.exe", true), "%LIB%\a.exe")
+            eq("use: through a Windows variable", convert("%ALTRUN_T_OD%\Work\Team Library\x", true), "%LIB%\x")
+            eq("use: full path", convert("C:\Users\me\OneDrive\Work\Team Library\a.exe", true), "%LIB%\a.exe")
             eq("use: run as admin kept", convert("*RunAs C:\Users\me\OneDrive\a.exe", true), "*RunAs %ONE%\a.exe")
             eq("use: no variable covers it", convert("G:\Other\x", true) "|" convert("%ALTRUN_T_OD%2\x", true), "|")
             eq("use: already", convert("%LIB%\x", true), "")
@@ -3234,14 +3234,14 @@ Func | PTTools | PT Tools (AHK)=99
             eq("expand: run as admin kept", convert("*RunAs %ALTRUN_T_OD%\a.exe", false), "*RunAs C:\Users\me\OneDrive\a.exe")
             eq("expand: nothing to expand", convert("C:\plain", false) "|" convert("%ALTRUN_T_NONE%\x", false), "|")
             eq("expand: not URLs", convert("%ALTRUN_T_OD%", false, "Url"), "")
-            items := [Map("Title", "A", "Type", "Folder", "Target", "%ALTRUN_T_OD%\PPIE\PT LIBRARY")]
+            items := [Map("Title", "A", "Type", "Folder", "Target", "%ALTRUN_T_OD%\Work\Team Library")]
             Loop 7
                 items.Push(Map("Title", "C" A_Index, "Type", "File", "Target", "C:\Users\me\OneDrive\c" A_Index ".txt"))
             changes := []
             for command in items
                 changes.Push({Command: command, Target: CustomCommandProvider.ConvertedTarget(command, true, vars)})
             prompt := PrefsListPages.ConvertPrompt(changes)
-            eq("prompt", InStr(prompt, I18n.T("Prefs.PathsConfirm", 8)) = 1 && InStr(prompt, "A:`n    %ALTRUN_T_OD%\PPIE\PT LIBRARY`n→ %LIB%")
+            eq("prompt", InStr(prompt, I18n.T("Prefs.PathsConfirm", 8)) = 1 && InStr(prompt, "A:`n    %ALTRUN_T_OD%\Work\Team Library`n→ %LIB%")
                 && InStr(prompt, "C4:") && !InStr(prompt, "C5:") && InStr(prompt, I18n.T("Prefs.PathsMore", 3)) && InStr(prompt, I18n.T("Prefs.PathsSaved")) ? 1 : 0, 1)
 
             ; results: the full path where Windows needs one, what the user wrote kept in Arg

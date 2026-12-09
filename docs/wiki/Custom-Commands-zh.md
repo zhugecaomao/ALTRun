@@ -194,15 +194,15 @@ AutoHotkey 脚本里用 `WinGetTitle("ahk_id " A_Args[1])` 就能读这个窗口
 - 点 **确定** 或 **应用** 后生效 (ALTRun 会重启); 应用和文件索引会重建, 因为它们的文件夹可能用到这些变量
 
 ### 路径改用变量
-新建命令会自动用上你的变量。从路径新建命令时 (发送到、把文件拖进偏好设置、目标旁边的 **...** 按钮、在搜索结果的文件或文件夹上按 `F3`), 路径开头是某个变量的值, 目标就写成这个变量: 例如 `LIBRARY` = `%OneDrive%\PPIE\Library`, 发送 `C:\Users\me\OneDrive\PPIE\Library\NUS Modules` 得到目标 `%LIBRARY%\NUS Modules`。
+新建命令会自动用上你的变量。从路径新建命令时 (发送到、把文件拖进偏好设置、目标旁边的 **...** 按钮、在搜索结果的文件或文件夹上按 `F3`), 路径开头是某个变量的值, 目标就写成这个变量: 例如 `LIBRARY` = `%OneDrive%\Documents\Library`, 发送 `C:\Users\me\OneDrive\Documents\Library\Reports 2026` 得到目标 `%LIBRARY%\Reports 2026`。
 - 只用你自己的变量, 不用 Windows 的变量 (`%OneDrive%`); 而且只用值是完整路径的变量 (API key 之类不会用上)
 - 值最长的变量优先; 只按完整的文件夹匹配 (`D:\Library` 不匹配 `D:\Library2`), 不分大小写
 - 值是一个文件的变量 (上面的 `exe_vscode`), 目标正好是这个文件时会用上
 - 只改目标, 参数保持原样
 
 已有的命令: 偏好设置 → 自定义命令 → **更多 ▾**:
-- **路径改用变量**: 目标改写成你的变量, 用 Windows 变量写的也会改 (`%OneDrive%\PPIE\Library\x` → `%LIBRARY%\x`)
-- **路径展开为完整路径**: 目标改写成完整路径 (`%LIBRARY%\x` → `C:\Users\me\OneDrive\PPIE\Library\x`, `A_ScriptDir\Tools` → 实际的文件夹)
+- **路径改用变量**: 目标改写成你的变量, 用 Windows 变量写的也会改 (`%OneDrive%\Documents\Library\x` → `%LIBRARY%\x`)
+- **路径展开为完整路径**: 目标改写成完整路径 (`%LIBRARY%\x` → `C:\Users\me\OneDrive\Documents\Library\x`, `A_ScriptDir\Tools` → 实际的文件夹)
 
 两个都只改列表当前显示的命令 (先在筛选框里输入, 就只改其中一部分; 在命令上右键则只改这一条), 跳过网址, 改之前先显示要改几条和前几条的改法。点 **确定** 或 **应用** 后才保存, 点 **取消** 则命令保持原样。偏好设置开着时, 用的是 "环境变量" 页里正在编辑的变量。
 
