@@ -337,25 +337,26 @@ class ProjectTests {
         TestRunner.True("ScriptLibrary.has scripts (" count ")", count >= 6)
         TestRunner.Equal("ScriptLibrary.problems", problems, "")
         ; the checks themselves, on made-up scripts
-        head := "; @altrun.title T`n; @altrun.description D`n; @altrun.description_zh 说明`n"
+        head0 := "; @altrun.title T`n; @altrun.description D`n; @altrun.description_zh 说明`n", head := head0 "; @altrun.author some-user1`n"
         TestRunner.Equal("ScriptLibrary.check: good", ProjectTests._ScriptProblems("a", head "; @altrun.network example.com`nurl := `"https://example.com`"`nr := ComObject(`"WinHttp.WinHttpRequest.5.1`")"), "")
         TestRunner.Equal("ScriptLibrary.check: web, network none", ProjectTests._ScriptProblems("a", head "; @altrun.network none`nr := ComObject(`"WinHttp.WinHttpRequest.5.1`")"), "a: makes web requests but @altrun.network is none; ")
         TestRunner.Equal("ScriptLibrary.check: host not used", ProjectTests._ScriptProblems("a", head "; @altrun.network example.org`n"), "a: network host example.org isn't used in the script; ")
         TestRunner.Equal("ScriptLibrary.check: key written", ProjectTests._ScriptProblems("a", head "; @altrun.network none`nkey := `"sk-abcdefghijklmnopqrstuvwxyz`""), "a: looks like a key or token is written in it (sk-abc...); ")
         TestRunner.Equal("ScriptLibrary.check: COM ID in braces", ProjectTests._ScriptProblems("a", head "; @altrun.network none`nclsid := `"{557CF406-1A04-11D3-9A73-0000F81EF32E}`""), "")
         TestRunner.Equal("ScriptLibrary.check: key that looks like a GUID", ProjectTests._ScriptProblems("a", head "; @altrun.network none`nkey := `"557cf406-1a04-11d3-9a73-0000f81ef32e:fx`""), "a: looks like a key or token is written in it (557cf4...); ")
-        TestRunner.Equal("ScriptLibrary.check: author", ProjectTests._ScriptProblems("a", head "; @altrun.network none`n; @altrun.author some-user1`n"), "")
-        TestRunner.Equal("ScriptLibrary.check: author not a user name", ProjectTests._ScriptProblems("a", head "; @altrun.network none`n; @altrun.author Some One`n"), "a: @altrun.author isn't a GitHub user name; ")
-        TestRunner.Equal("ScriptLibrary.check: no description", ProjectTests._ScriptProblems("a", "# @altrun.title T`n# @altrun.network none`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: author", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n; @altrun.author some-user1`n"), "")
+        TestRunner.Equal("ScriptLibrary.check: no author", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n"), "a: no @altrun.author; ")
+        TestRunner.Equal("ScriptLibrary.check: author not a user name", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n; @altrun.author Some One`n"), "a: @altrun.author isn't a GitHub user name; ")
+        TestRunner.Equal("ScriptLibrary.check: no description", ProjectTests._ScriptProblems("a", "# @altrun.title T`n# @altrun.network none`n# @altrun.author a`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
         TestRunner.Equal("ScriptLibrary.check: .ahk without #SingleInstance", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n"), "a.ahk: no #SingleInstance; ")
         TestRunner.Equal("ScriptLibrary.check: .ahk with #SingleInstance Off", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n#SingleInstance Off  `; comment`n"), "")
-        TestRunner.Equal("ScriptLibrary.check: description after line 30", ProjectTests._ScriptProblems("a", "; @altrun.title T`n; @altrun.network none`n" StrReplace(Format("{:30}", ""), " ", "`n") "; @altrun.description D`n; @altrun.description_zh 说明`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: description after line 30", ProjectTests._ScriptProblems("a", "; @altrun.title T`n; @altrun.network none`n; @altrun.author a`n" StrReplace(Format("{:30}", ""), " ", "`n") "; @altrun.description D`n; @altrun.description_zh 说明`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
     }
 
     ; What a library script (name, text) lacks or does wrong, as "name: problem; " for each, or ""
     static _ScriptProblems(name, text) {
         meta := ProjectTests._ScriptMeta(text), problems := ""
-        for key in ["title", "description", "description_zh", "network"]
+        for key in ["title", "description", "description_zh", "network", "author"]   ; author: ALTRun's own scripts have zhugecaomao
             if !meta.Has(key) || meta[key] = ""
                 problems .= name ": no @altrun." key "; "
         if (meta.Has("description_zh") && !RegExMatch(meta["description_zh"], "[\x{4E00}-\x{9FFF}]"))

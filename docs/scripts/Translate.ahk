@@ -3,9 +3,10 @@
 ; @altrun.mode           filter
 ; @altrun.description    Live translation: Chinese to English, other languages to Chinese; free with MyMemory, better with your own DeepL API key
 ; @altrun.description_zh 边打字边翻译: 中文译成英文, 其他语言译成中文; 默认用免费的 MyMemory, 设置自己的 DeepL API key 后翻译得更好
+; @altrun.network        api.mymemory.translated.net, api-free.deepl.com, api.deepl.com
 ; @altrun.requires       Optional: DEEPL_AUTH_KEY (a DeepL API key, the free plan is enough) in Preferences → Variables; MyMemory needs nothing
 ; @altrun.requires_zh    可选: 在 偏好设置 → 环境变量 里设 DEEPL_AUTH_KEY (DeepL API key, 免费版就够); MyMemory 不需要
-; @altrun.network        api.mymemory.translated.net, api-free.deepl.com, api.deepl.com
+; @altrun.author         zhugecaomao
 ;
 ; Live translation: "fy text" shows the translation (Chinese -> English, anything else -> Chinese). Enter copies it, Ctrl+Enter
 ; pastes it into the window you came from. The text typed after "fy" is sent to the translation service:

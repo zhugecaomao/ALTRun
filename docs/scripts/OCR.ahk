@@ -1,12 +1,12 @@
 ; @altrun.title          OCR - screenshot to clipboard
 ; @altrun.keyword        ocr
 ; @altrun.mode           silent
-; @altrun.author         sfcboy
 ; @altrun.description    Select a screen area and copy its text to the clipboard: online OCR (Volcengine) with a key, else offline Windows OCR.
 ; @altrun.description_zh 框选屏幕区域, 识别出的文字复制到剪贴板: 有密钥用在线 OCR (火山引擎), 否则用离线的 Windows OCR
 ; @altrun.network        visual.volcengineapi.com
 ; @altrun.requires       Optional: VOLC_AK / VOLC_SK in Preferences → Variables for online OCR (screenshots go to Volcengine); offline: an OCR language pack
 ; @altrun.requires_zh    可选: 在线 OCR 在 偏好设置 → 环境变量 里设 VOLC_AK / VOLC_SK (截图会上传到火山引擎); 离线需要 OCR 语言包
+; @altrun.author         sfcboy
 ;
 ; HOW TO USE / 用法
 ;   Recommended: Preferences > Hotkeys > Add..., action "script:OCR.ahk", e.g. Ctrl+Alt+O.
