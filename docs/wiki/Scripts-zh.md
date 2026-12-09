@@ -205,7 +205,7 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 还没输入时, 那一行会说明用的是哪个服务。MyMemory 当天额度用完、或者 DeepL 不接受 key 时, 显示一行说明, 下面是设置 key 的那一行; 连不上时显示一行错误。MyMemory 返回的是它翻译记忆库里最匹配的一条: 脚本优先用其中的机器翻译, 但短语有时仍会得到不合适的人工记录; 需要可靠的翻译时用 DeepL。要译成别的语言, 改脚本里 `DeepL` 和 `MyMemory` 两部分的 `target` (DeepL 的代码, 例如 `JA`、`DE`、`EN-GB`; MyMemory 的, 例如 `ja`、`de`、`en-GB`)。
 
 ### 例子: Total Commander 命令面板
-[Total Commander](https://www.ghisler.com) 的命令面板: 输入 `tc` 和命令名的一部分 (英文或 TC 界面用的语言, 也认拼音首字母), `Enter` 就在 TC 里执行。列出 TC 的内部命令 (`cm_...`, 读 `TOTALCMD.INC`, 有语言文件时用译名, 例如中文) 和你自己的命令 (`em_...`, 读 `usercmd.ini`, 用菜单文字)。作用于打开 ALTRun 之前的那个 TC 窗口, 没有就用最近用过的 TC 窗口。需要 ALTRun 2026.11.16.4 或更新的版本。
+[Total Commander](https://www.ghisler.com) 的命令面板: 输入 `tc` 和命令名的一部分 (英文或 TC 界面用的语言, 也认拼音首字母), `Enter` 就在 TC 里执行。列出 TC 的内部命令 (`cm_...`, 读 `TOTALCMD.INC`, 有语言文件时用译名, 例如中文) 和你自己的命令 (`em_...`, 读 `usercmd.ini`, 用菜单文字)。作用于打开 ALTRun 之前的那个 TC 窗口, 没有就用最近用过的 TC 窗口。需要 ALTRun 2026.11.23 或更新的版本。
 
 1. 下载 [TC Commands.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/TC%20Commands.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/TC%20Commands.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹)。
 2. 在 TC 里打开 ALTRun, 输入 `tc ` (带空格): 列出命令; 继续输入筛选, `Enter` 执行。

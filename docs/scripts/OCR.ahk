@@ -1,12 +1,12 @@
 ; @altrun.title          OCR - screenshot to clipboard
 ; @altrun.keyword        ocr
 ; @altrun.mode           silent
-; @altrun.author         sfcboy
-; @altrun.description    Select a screen area and recognize its text with online OCR (better accuracy); result goes to the clipboard. Falls back to free offline Windows OCR if no API key or the online call fails.
-; @altrun.description_zh 框选屏幕区域, 用在线 OCR 识别文字 (准确率更高), 结果复制到剪贴板; 未配置密钥或在线失败 (断网等) 时自动回退到免费离线的 Windows OCR
+; @altrun.description    Select a screen area and copy its text to the clipboard: online OCR (Volcengine) with a key, else offline Windows OCR.
+; @altrun.description_zh 框选屏幕区域, 识别出的文字复制到剪贴板: 有密钥用在线 OCR (火山引擎), 否则用离线的 Windows OCR
 ; @altrun.network        visual.volcengineapi.com
-; @altrun.requires       Optional, for online OCR: VOLC_AK / VOLC_SK in Preferences → Variables (use an IAM sub-user allowed only for OCR; screenshots are uploaded to Volcengine, so avoid confidential drawings). Without them: offline Windows OCR (Windows 10 1809+ with an OCR language pack).
-; @altrun.requires_zh    在线 OCR 可选: 在 偏好设置 → 环境变量 里设置 VOLC_AK / VOLC_SK (用只授权 OCR 的 IAM 子用户; 截图会上传到火山引擎, 涉密图纸请勿使用). 未配置则用离线 Windows OCR (需 Windows 10 1809+ 和 OCR 语言包).
+; @altrun.requires       Optional: VOLC_AK / VOLC_SK in Preferences → Variables for online OCR (screenshots go to Volcengine); offline: an OCR language pack
+; @altrun.requires_zh    可选: 在线 OCR 在 偏好设置 → 环境变量 里设 VOLC_AK / VOLC_SK (截图会上传到火山引擎); 离线需要 OCR 语言包
+; @altrun.author         sfcboy
 ;
 ; HOW TO USE / 用法
 ;   Recommended: Preferences > Hotkeys > Add..., action "script:OCR.ahk", e.g. Ctrl+Alt+O.

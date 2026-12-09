@@ -1,10 +1,10 @@
 ; @altrun.title          Save Screenshot
 ; @altrun.keyword        shot
 ; @altrun.mode           silent
-; @altrun.author         sfcboy
 ; @altrun.description    Save the current clipboard image as a PNG file; Save As opens in the current Explorer folder
 ; @altrun.description_zh 把剪贴板里当前的图片另存为 PNG 文件; "另存为"对话框默认打开当前资源管理器所在文件夹
 ; @altrun.network        none
+; @altrun.author         sfcboy
 ;
 ;
 ; Trigger options (pick one or both):

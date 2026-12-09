@@ -16,7 +16,7 @@ Besides the `@altrun.xxx` lines ALTRun reads (title, keyword, mode...), a librar
 | `@altrun.description_zh` | The same in Chinese / 同样的中文说明 |
 | `@altrun.network` | The hosts it connects to, separated by commas, or `none` / 会连接的网站 (逗号分隔), 不联网写 `none` |
 | `@altrun.requires`, `@altrun.requires_zh` | Optional: what it needs (a program, an API key, an ALTRun version) / 可选: 需要什么 (程序、API key、ALTRun 版本) |
-| `@altrun.author` | Optional: your GitHub user name, for a script you contribute; the website shows it / 可选: 投稿的脚本写你的 GitHub 用户名, 网站上会显示 |
+| `@altrun.author` | The GitHub user name of who wrote it (`zhugecaomao` for ALTRun's own); the website shows it / 写的人的 GitHub 用户名 (ALTRun 自己的写 `zhugecaomao`), 网站上会显示 |
 
 Checked by the tests (`ProjectTests.ScriptLibrary`, and syntax in the Tests workflow): only `.ahk`, `.ps1`, `.bat` and `.cmd`; a script that makes web requests names its hosts; no API key or token is written in a script (keys go in environment variables: ALTRun's Preferences → Variables or the user's); a `.ps1` with non-ASCII text is saved with a UTF-8 byte order mark (Windows PowerShell 5 reads files without one as ANSI); a `.bat` / `.cmd` has no byte order mark and non-ASCII text only on `rem` lines (cmd reads it in the console's code page).
 

@@ -5,6 +5,7 @@
 ; @altrun.description    Live results: your running programs with their memory, the largest first; Enter ends every process of the chosen program
 ; @altrun.description_zh 实时结果: 正在运行的程序和占用的内存, 大的在前; 回车结束所选程序的全部进程
 ; @altrun.network        none
+; @altrun.author         zhugecaomao
 ;
 ; Type "kill" and a space in ALTRun, then part of a program's name (pinyin initials and fuzzy matching work as everywhere in ALTRun).
 ; Enter ends all processes of that program at once, like Task Manager's "End task" on each: unsaved work in it is lost.

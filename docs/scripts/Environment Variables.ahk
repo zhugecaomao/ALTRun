@@ -5,6 +5,7 @@
 ; @altrun.description    Live results: the environment variables whose name has what you type; Enter copies the value
 ; @altrun.description_zh 实时结果: 名字含有输入文字的环境变量, 回车复制变量值
 ; @altrun.network        none
+; @altrun.author         zhugecaomao
 ;
 ; Type "envvar path" in ALTRun. While you type, ALTRun runs this script with the text (A_Args[1]) and shows what it
 ; prints: one result per line, title<Tab>subtitle<Tab>arg<Tab>type (or JSON, see the Scripts page in ALTRun's wiki).

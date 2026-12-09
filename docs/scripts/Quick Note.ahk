@@ -5,6 +5,7 @@
 ; @altrun.description    Adds a line with the date and time to a Markdown notes file (Documents\Notes.md unless you choose another)
 ; @altrun.description_zh 把一行带日期时间的笔记追加到 Markdown 笔记文件 (默认 "文档\Notes.md", 可以改)
 ; @altrun.network        none
+; @altrun.author         zhugecaomao
 ;
 ; Type "note call the client back tomorrow" in ALTRun and press Enter: "- 2026-11-17 16:30 call the client back tomorrow" is
 ; added at the end of the notes file, which is created when it doesn't exist yet. Open it like any other file (search "Notes.md").

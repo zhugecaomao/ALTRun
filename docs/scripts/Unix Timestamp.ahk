@@ -4,6 +4,7 @@
 ; @altrun.description    Live results: Unix time now, a timestamp as a date (seconds or milliseconds), or a date as a timestamp; Enter copies
 ; @altrun.description_zh 实时结果: 现在的 Unix 时间戳, 时间戳转成日期 (秒或毫秒), 或日期转成时间戳; 回车复制
 ; @altrun.network        none
+; @altrun.author         zhugecaomao
 ;
 ; Type in ALTRun:
 ;   ts                      now, in seconds and milliseconds

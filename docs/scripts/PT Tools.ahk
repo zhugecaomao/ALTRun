@@ -3,6 +3,7 @@
 ; @altrun.description    Rebar and mesh (BRC) areas, the number of bars required and a calculator; results copy to Excel
 ; @altrun.description_zh 钢筋和钢筋网 (BRC) 面积、所需钢筋根数、计算器; 结果可以复制到 Excel
 ; @altrun.network        none
+; @altrun.author         zhugecaomao
 ;
 ; Type "pttools" in ALTRun. Changing an input updates the results at once; Enter moves to the next box, F1 opens the help
 ; (https://github.com/zhugecaomao/ALTRun/wiki/PT-Tools). The inputs and the window position are kept in "PT Tools.ini" next to this
