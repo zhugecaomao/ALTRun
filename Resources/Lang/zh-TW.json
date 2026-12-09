@@ -346,7 +346,6 @@
   "Prefs.CapsLock.Off": "照常",
   "Prefs.CapsLockElevated": "在系統管理員視窗裡也生效",
   "Prefs.CapsLockElevated.Desc": "用系統管理員權限執行一個小助手 (開啟時確認一次; 和 Quick Switch 共用); ALTRun 本身還是一般權限",
-  "Prefs.CapsLockElevated.NeedsMode": "先在上面選擇 CapsLock 的切換方式",
   "Prefs.CapsLockElevatedWritable": "沒有系統管理員權限的程式也能修改 ALTRun 所在資料夾裡的檔案:\n{1}\n\n這樣的程式可以把那裡的 ALTRun 換掉, 再啟動這個助手, 不經確認就以系統管理員權限執行。建議先把 ALTRun 移到只有系統管理員能修改的資料夾 (例如 C:\\Program Files)。\n\n仍然開啟嗎?",
   "Prefs.AdminHelperFailed": "沒能設定系統管理員視窗的小助手 (可能取消了確認), 這個選項保持關閉。",
   "AdminHelper.Failed": "系統管理員視窗的小助手沒能啟動, 請在 偏好設定 (鍵盤 或 Quick Switch) 裡把它的選項關掉再開啟",

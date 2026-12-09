@@ -824,7 +824,6 @@ class I18n {
         s["Prefs.CapsLockNotify"]      := "Show a notice when caps lock turns on or off"
         s["Prefs.CapsLockElevated"]    := "Also in windows running as administrator"
         s["Prefs.CapsLockElevated.Desc"] := "Runs a small helper with administrator rights (confirm once when turning it on; shared with Quick Switch). ALTRun itself keeps normal rights."
-        s["Prefs.CapsLockElevated.NeedsMode"] := "Choose how Caps Lock switches above first."
         s["Prefs.CapsLockElevatedWritable"] := "Programs without administrator rights can change the files in ALTRun's folder:`n{1}`n`nOne of them could replace ALTRun there and then start this helper, which runs with administrator rights without asking. Move ALTRun to a folder only administrators can change (for example C:\Program Files) first.`n`nTurn it on anyway?"
         s["Prefs.AdminHelperFailed"]   := "The helper for windows running as administrator could not be set up (the confirmation may have been cancelled). The option stays off."
         s["AdminHelper.Failed"]        := "The helper for windows running as administrator could not start. Turn its option off and on again in Preferences (Keyboard or Quick Switch)."
