@@ -397,7 +397,7 @@ class PrefsListPages {
         editor := PrefsForm.Field("Features.Scripts.Editor", "Prefs.ScriptEditor", "L", "file")
         Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.ScriptEditor.Empty"))   ; empty = Windows' "Edit" for the type, else Notepad (#802)
         PrefsForm.Section("Prefs.Section.ScriptList")
-        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h140 -Multi NoSort Grid ReadOnly"
+        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
         for index, width in [105, 60, 80, 80, 130, 80]   ; the last one (File) fills the rest
             listView.ModifyCol(index, width)
