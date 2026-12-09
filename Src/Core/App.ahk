@@ -695,10 +695,13 @@ class App {
             if DllCall("GetClipCursor", "Ptr", clip)                         ; kept to less than the whole desktop
                 facts.Confined := NumGet(clip, 0, "Int") > SysGet(76) || NumGet(clip, 4, "Int") > SysGet(77)
                     || NumGet(clip, 8, "Int") < SysGet(76) + SysGet(78) || NumGet(clip, 12, "Int") < SysGet(77) + SysGet(79)
-            threadInfo := Buffer(A_PtrSize = 8 ? 72 : 48, 0)                ; GUITHREADINFO: hwndCapture after hwndActive and hwndFocus
+            ; Captured, but not by a menu or a move / resize (GUI_INMOVESIZE / INMENUMODE / SYSTEMMENUMODE / POPUPMENUMODE): a lone Alt
+            ; opens a menu bar, whose loop takes the mouse; with the pointer hidden too (no mouse attached, or hidden while typing),
+            ; double-tapping left Alt was ignored over any window with a menu bar (Windows CI)
+            threadInfo := Buffer(A_PtrSize = 8 ? 72 : 48, 0)                ; GUITHREADINFO: flags, then hwndCapture after hwndActive and hwndFocus
             NumPut("UInt", threadInfo.Size, threadInfo)
             if DllCall("GetGUIThreadInfo", "UInt", DllCall("GetWindowThreadProcessId", "Ptr", front, "Ptr", 0, "UInt"), "Ptr", threadInfo)
-                facts.Captured := NumGet(threadInfo, 8 + 2 * A_PtrSize, "Ptr") != 0
+                facts.Captured := NumGet(threadInfo, 8 + 2 * A_PtrSize, "Ptr") != 0 && !(NumGet(threadInfo, 4, "UInt") & 0x1E)
             if (WinGetMinMax(front) != 1) {                                 ; all of its monitor, not just maximized (that leaves the taskbar)
                 area := Buffer(16), monitorInfo := Buffer(40, 0)
                 NumPut("UInt", 40, monitorInfo)
