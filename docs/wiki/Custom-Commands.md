@@ -194,15 +194,15 @@ Rules:
 - Changes take effect when you click **OK** or **Apply** (ALTRun restarts); the app and file indexes are rebuilt, since their folders may use the variables
 
 ### Writing paths with your variables
-New commands use your variables by themselves. When a command is made from a path (Send To, dragging files into Preferences, the **...** button next to Target, `F3` on a file or folder in the results) and the path starts with a variable's value, the Target is written with that variable: with `LIBRARY` = `%OneDrive%\PPIE\Library`, sending `C:\Users\me\OneDrive\PPIE\Library\NUS Modules` gives Target `%LIBRARY%\NUS Modules`.
+New commands use your variables by themselves. When a command is made from a path (Send To, dragging files into Preferences, the **...** button next to Target, `F3` on a file or folder in the results) and the path starts with a variable's value, the Target is written with that variable: with `LIBRARY` = `%OneDrive%\Documents\Library`, sending `C:\Users\me\OneDrive\Documents\Library\Reports 2026` gives Target `%LIBRARY%\Reports 2026`.
 - Only your own variables are used, not Windows' (`%OneDrive%`), and only those whose value is a full path (an API key is never used)
 - The variable with the longest value wins; a value matches whole folders only (`D:\Library` doesn't match `D:\Library2`), case-insensitive
 - A variable whose value is a file (`exe_vscode` above) is used when the target is that file
 - Only the Target; the Arguments are left as they are
 
 For the commands you already have, Preferences → Custom Commands → **More ▾**:
-- **Use Variables in Paths**: writes the targets with your variables, also those written with Windows' variables (`%OneDrive%\PPIE\Library\x` → `%LIBRARY%\x`)
-- **Expand Variables in Paths**: writes the targets in full (`%LIBRARY%\x` → `C:\Users\me\OneDrive\PPIE\Library\x`, `A_ScriptDir\Tools` → the folder)
+- **Use Variables in Paths**: writes the targets with your variables, also those written with Windows' variables (`%OneDrive%\Documents\Library\x` → `%LIBRARY%\x`)
+- **Expand Variables in Paths**: writes the targets in full (`%LIBRARY%\x` → `C:\Users\me\OneDrive\Documents\Library\x`, `A_ScriptDir\Tools` → the folder)
 
 Both change the commands the list shows (type in the filter box first to change only some of them; right-click a command to change only that one), skip URLs, and first ask with how many will change and the first few. Nothing is saved until you click **OK** or **Apply**; **Cancel** leaves the commands as they were. While Preferences is open, the variables as edited on the Variables page are used.
 

@@ -5,455 +5,107 @@
 
 ## [未发布]
 
-### 新增
-- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 输入 `qr ` (带空格) 再回车用剪贴板里的文字 (需要 2026.12.02.40 起的版本); 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
-
-## [2026.12.02.47]
-
-测试版。
-
-Test build.
-
-### 改进
-- 搜索历史 (`hs`) 在一行上按 `Enter` 和上次一样运行: 运行这个搜索上次运行的那一项, 用上次的按键 (上次 `Ctrl+Enter` 打开了所在文件夹, 这次也打开所在文件夹); 这时按 `Ctrl+Enter` 等改用这个键。每一行的副标题显示上次运行的是什么, 例如 `上次: Python (Ctrl+Enter)`。上次那一项找不到时运行对这段文字选得最多的一项, 和 `Enter` 一样 (#840)
-
-### 修复
-- 搜索历史再运行脚本实时结果的搜索时, 等脚本的结果出来再运行, 不再先运行了别的结果; 脚本这次没列出上次那一项时什么都不运行 (#840)
-
-## [2026.12.02.46]
-
-测试版。
-
-Test build.
-
-### 修复
-- Windows 工具里的 **程序和功能**、**系统属性**、**网络连接**、**Windows Defender 防火墙** 显示和控制面板里一样的图标, 不再是通用的 `.cpl` 文件图标
-
-## [2026.12.02.45]
-
-测试版。
-
-Test build.
-
-### 改进
-- 剪贴板历史: 超过 20,000 字的文字只记文字, 不再读它的格式 (HTML / RTF). Excel 复制一大片区域时要现场生成这些格式, 可能让 ALTRun 卡几秒; 文字照常记录, 粘贴时是纯文字
-
-## [2026.12.02.44]
-
-测试版。
-
-Test build.
-
-### 新增
-- 搜索历史可以按任意一个词找: 输入 `hs` 加关键词, 列出含有所有关键词的以前的搜索 (不分先后和大小写, 也支持拼音首字母), 例如 `hs py on` 找到 `b python`; `Enter` 再运行一次 (运行以前对这段文字选得最多的那一项), `Tab` 填回搜索框修改, `Ctrl+Del` 删掉一条. 关键字在 偏好设置 → 键盘 → **搜索历史关键字**, 开关在 偏好设置 → 功能 → **搜索历史**. 详见 Wiki [搜索历史](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#搜索历史) (#840)
-
-### 改进
-- 搜索历史保留原来的大小写: `Ctrl+↑` 调出的是 `tr Hello World`, 不再变成 `tr hello world` (#840)
-
-## [2026.12.02.43]
-
-测试版。
-
-Test build.
-
-### 改进
-- 文件管理器设成 Pulse (1.0.62 起) 时, 在文件管理器中显示 (`Ctrl+Enter`) 打开所在文件夹并选中这一项 (用 `pulse.exe --reveal-item`); **文件管理器** 里 `pulse.exe` 后面带了参数, 或者是网络路径、盘符本身时, 照旧只打开文件夹. 详见 Wiki [文件管理器](https://github.com/zhugecaomao/ALTRun/wiki/File-Managers-zh#pulse) (#794)
-
-## [2026.12.02.42]
-
-测试版。
-
-Test build.
-
-### 改进
-- 搜索框里已经输入了文字时, `Ctrl+↑` / `Ctrl+↓` 只翻以光标前的文字开头的搜索记录 (不分大小写, 和 PowerShell / bash 的历史搜索一样): 以前搜过 `b python`, 输入 `b py` 按 `Ctrl+↑` 就直接调出它, 改了再运行。搜索框是空的或上次的搜索整段选中时, 照旧翻所有记录 (#840)
-
-## [2026.12.02.41]
-
-测试版。
-
-Test build.
-
-### 改进
-- 开着 "打字即搜" 时, ALTRun 一时忙不过来也不会明显拖慢别的程序里的打字: 以前在任何程序里每打一个字母或数字都要等约 0.5 秒, 现在约 0.15 秒 (这期间按的键照常交给当前程序)
-
-## [2026.12.02.40]
-
-测试版。
-
-Test build.
-
-### 新增
-- 脚本: 新的头部行 `@altrun.argument_optional true` 让参数可以不填, 和自定义命令的 `{query|clipboard}` 一样: 输入 "关键字" 回车补全成 "关键字 ", 再回车不带参数运行, 由脚本决定用什么 (例如剪贴板); 热键运行时没有选中内容也直接运行。没写这一行的脚本不变
-
-## [2026.12.02.39]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 自定义命令: 在命令上右键时, "检查路径有效性"、"路径改用变量"、"路径展开为完整路径" 只作用于这一条命令 (原来是列表里显示的全部命令), 和右键菜单的惯例一致; 检查的结果显示在它的 "状态" 列, 转换前仍先确认。"更多" 按钮和在空白处右键照旧作用于显示的全部命令。这条命令改不了时说明原因 (没有变量、是网址等)
-
-## [2026.12.02.38]
-
-测试版。
-
-Test build.
-
-### 新增
-- 自定义命令: 从路径新建命令 (发送到、拖进偏好设置、目标旁边的 "..."、在搜索结果的文件或文件夹上按 F3) 时, 目标自动写成你自己的变量, 例如 `LIBRARY` = `%OneDrive%\PPIE\Library` 时, 发送 `...\OneDrive\PPIE\Library\NUS Modules` 得到 `%LIBRARY%\NUS Modules`。只用 偏好设置 → 环境变量 里的变量 (不用 `%OneDrive%` 这类 Windows 变量), 值最长的优先, 只按完整的文件夹匹配, 不分大小写; 只改目标, 不改参数
-- 偏好设置 → 自定义命令 → 更多: 新增 "路径改用变量" 和 "路径展开为完整路径", 改列表当前显示的命令 (跟随筛选), 跳过网址; 改之前先显示要改几条和前几条的改法, 点 确定 / 应用 才保存, 取消则不改
-
-### 改进
-- 偏好设置 → 自定义命令 → 更多: "检查路径" 改名为 "检查路径有效性"; 菜单分组为 检查和两个路径转换 / 导入导出 / 添加示例
-
-### 修复
-- 目标用了变量的命令 (例如 `%exe_vscode%`), 按 Alt+Enter 复制的是展开后的完整路径, 不再是 `%exe_vscode%` 原文 (#829)。Windows 右键菜单、Tab 进入文件夹、标记、拖出、内容类型和编辑也都用展开后的路径; 设置里仍保存 `%变量%` 的写法
-
-## [2026.12.02.37]
-
-测试版。
-
-Test build.
-
-### 修复
-- 搜索窗口: 单独按一下 Alt 不再让它进入系统菜单的键盘模式。原来偏好设置在前面时按 Alt+Space 打开搜索窗口, 如果先松开 Alt 再松开 Space, 搜索窗口就进了这个模式: F2、Enter、Esc 没反应, 光标不闪, 打字丢掉第一个字母, 按 ↓ 弹出 "还原 / 移动 / 关闭" 菜单
-- 退出 ALTRun 时偶尔记一条 "Gui has no window" 错误 (窗口已关闭后还收到激活消息), 不再出现
-
-## [2026.12.02.36]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置: 用鼠标点左侧页面时, 等这次点击结束 (松开鼠标) 再切换页面; 用键盘切换照旧立即切换。从根上避免 .35 修过的 "点了页面列表后热键 + F2 没反应", 不再需要事后释放鼠标
-
-## [2026.12.02.35]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置开着时, 点了左侧页面列表后马上按热键呼出搜索窗口, 再按 `F2` (或 Enter、Esc) 没有反应, 要点一下窗口才恢复: 点击换页后列表一直占着鼠标, 现在松开鼠标后释放
-
-## [2026.12.02.34]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置已经开着时按 `F2` / `Ctrl+,` (或托盘菜单的 偏好设置), 回到前台并停在原来那一页, 不再跳回第一页
-
-### 修复
-- 测试版 .32 起: 打开再关掉偏好设置后, 在搜索窗口打字或点击时报错 "The control is destroyed" (日志开着时)
-
-## [2026.12.02.33]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置没开时, 从搜索窗口添加或编辑自定义命令、文本片段、搜索引擎、热键、选中文字类型, 编辑窗口不在任务栏上 (Alt+Tab 也看不到): 现在有自己的任务栏按钮; 从偏好设置里打开的照旧归在偏好设置的按钮下
-
-## [2026.12.02.32]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置: 打开 "写入调试日志" 时, 从左边列表换页的那一行还记下列表最后收到的按键或点击: 哪个键、多久以前、来自键盘 / 鼠标 / 触摸板, 是硬件输入还是模拟输入, 用来查没有按键却换页的原因
-
-## [2026.12.02.31]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置: 应用和搜索来源页的 Exclude (regex), 以及 Everything 的 Filter, 改成和 Folders 一样的只读框加 "Edit..." 按钮, 在大窗口里自动换行显示完整内容, 方便查看和修改长的正则
-- 偏好设置: 应用页的 File types 也改成只读框加 "Edit...", 在窗口里每行一个类型 (一行里用逗号分隔也可以)
-
-## [2026.12.02.30]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置和它打开的编辑窗口: 灰色的说明文字改用 Windows 自己的灰色文字颜色, 比原来深一些, 小字更清楚, 高对比度主题下也跟着系统
-
-## [2026.12.02.29]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置: 打开 "写入调试日志" 时, 每次从左边列表换页都记下当时的输入 (按着的鼠标键, 离上次按键和上次任何输入多久, 上一个键, 光标在哪一行, 焦点), 用来查偶尔没有点击就换页的原因
-
-## [2026.12.02.28]
-
-测试版。
-
-Test build.
-
-### 修复
-- 文字片段: 最后一个 `{enter}` / `{tab}` 后面只有换行时不再输入这些换行. 以前在 "自动" 粘贴方式下它们经剪贴板粘贴, 会落到按键之后的焦点上, 例如 PowerPoint 字体框按了 Enter 后, 选中的文本框被换成剪贴板里原来的内容. 要按两次 Enter 写 `{enter}{enter}` (#798)
-
-## [2026.12.02.27]
-
-测试版。
-
-Test build.
-
-### 改进
-- 脚本的设置和 API key (例如 Translate 的 `DEEPL_AUTH_KEY`, OCR 的 `VOLC_AK` / `VOLC_SK`, Quick Note 的 `QUICKNOTE_FILE`) 推荐放在 偏好设置 → 环境变量 里, 不用改 Windows 的设置; 页面说明和 Wiki 写明它们以明文存在 `ALTRun.json` 里, 不要把这个文件发给别人
-- 脚本库的 Translate: "设置 DeepL API key" 这一行改为打开 偏好设置 → 环境变量, 脚本不再改动 Windows 的用户环境变量; 以前存在 Windows 用户环境变量里的 key 仍然能用
-
-## [2026.12.02.26]
-
-测试版。
-
-Test build.
-
-### 新增
-- 一键加日期: 偏好设置里新加 "分隔符", 可以选 `名称 - 日期` (默认)、`名称-日期`、`名称_日期`、`名称 日期` 或 `名称日期` (例如 `snippets20261205`); 选 `名称日期` 时, 只有名字末尾是真实日期才会更新, 项目编号之类的数字不会被当成日期 (#830)
-
-## [2026.12.02.25]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 环境变量: ALTRun 自己的环境变量, 例如 `PROJECTS` = `D:\Demo\Projects`, 在自定义命令、应用和文件搜索的文件夹、Quick Switch 收藏、同步任务里写成 `%PROJECTS%\...`; ALTRun 启动的程序和脚本也能读到, 不改动 Windows 的环境变量 (#829)
-
-### 修复
-- 自定义命令 "参数" 里的 `%环境变量%` 没有展开, 只有 "目标" 里的才展开 (#829)
-
-## [2026.12.02.24]
-
-测试版。
-
-Test build.
-
-### 修复
-- "搜索当前文件夹" (或打字即搜面板的 "在搜索窗口中打开") 之后, 删掉路径改成普通搜索, `Enter` 仍然跑回原来的资源管理器窗口里显示结果: 现在只在搜索框还以那个文件夹开头时这样, 否则照常打开
-
-## [2026.12.02.23]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 文件搜索 → "浏览和搜索文件夹": 浏览文件夹和打字即搜的说明分开, 打字即搜的说明放在它的开关下面, 并写明打字时选中的文件在文件夹里同时选中
-
-## [2026.12.02.22]
-
-测试版。
-
-Test build.
-
-### 修复
-- 资源管理器里打字即搜, 打开面板的第一个字被第二个字替换 (看起来像丢了第一个字): 面板拿到焦点时搜索框里的字被全选了, 现在光标放在字后面 (2026.12.02.18 起)
-
-## [2026.12.02.21]
-
-测试版。
-
-Test build.
-
-### 改进
-- 打字即搜的设置并入偏好设置 → 文件搜索 (原来的 "打字即搜" 页去掉): 最下面一节改名为 "浏览和搜索文件夹", 说明浏览文件夹和打字即搜, 下面是打字即搜的开关 (设置项不变, 原来的设置照常生效); 打字即搜面板 "•••" 里的设置打开这一页。文件搜索页顶部加 "启用文件搜索", 和 "功能" 页的 "文件搜索" 是同一个开关, 关掉时这一页的设置变灰。这一页的几条说明改短
-
-## [2026.12.02.20]
-
-测试版。
-
-Test build.
-
-### 改进
-- 打字即搜只在资源管理器的文件列表里使用, 去掉测试版加的标准列表 (环境变量、服务等窗口里的列表) 支持: 去掉 2026.12.02.13 加的 "在标准列表里启用打字即搜" 设置, 以及 2026.12.02.9 加的在标准列表里 "搜索当前文件夹" 时搜索列表的行; 在这些窗口里 "搜索当前文件夹" 和以前一样提示没有可搜索的文件夹。程序不再读取其他程序的列表内容, 代码少了约 900 行
-
-## [2026.12.02.19]
-
-测试版。
-
-Test build.
-
-### 改进
-- 打字即搜面板参照 Listary 7: `↑` `↓` 到头后回到另一头 (`PgUp` `PgDn` 仍然停在头尾); 选中子文件夹里的结果时, 面板顶上那一行显示它的完整路径 (平时是按键提示)
-
-## [2026.12.02.18]
-
-测试版。
-
-Test build.
-
-### 改进
-- 打字即搜改用自己的小面板, 参照 Listary: 在资源管理器的文件列表或标准列表里打字, 在列表右下角打开一个小面板 (搜索框在列表下边缘, 结果在上面; 上面放不下时反过来), 不再打开搜索窗口, 搜索窗口和对话框的文件夹面板都不受影响。结果是一个列表: 资源管理器里先是当前文件夹的, 后面是子文件夹里的 (右边是所在的子文件夹), 标准列表里是它的行 (右边是其他列); 匹配的字高亮。打字和上下移动时, 选中的结果在原窗口里实时选中 (资源管理器选中这一项, 标准列表选中这一行); `Enter` 打开 (文件用它的程序打开, 文件夹在原窗口里进入; 标准列表: 回到列表), `Esc` 回到原窗口, 结果保持选中, 点别处关闭; "•••" 菜单可以 "在搜索窗口中打开" 同样的搜索 (有全部操作) 和打开设置。面板的搜索框不用输入法, 中文名称用拼音匹配。去掉 2026.12.02.14 加的 "在列表旁边打开搜索窗口" 设置: "搜索当前文件夹" 照常打开搜索窗口 (平常的位置和大小)
-
-## [2026.12.02.17]
-
-测试版。
-
-Test build.
-
-### 改进
-- 代码整理: 偏好设置的页面按左边列表的分组拆成 4 个文件 (通用、搜索来源、列表、工具和高级), 功能不变
-
-## [2026.12.02.16]
-
-测试版。
-
-Test build.
-
-### 新增
-- 报告问题: 偏好设置 → 高级 → 诊断 的 "复制系统信息" 换成 "报告问题..." (也可以搜索 `report` 运行 "报告 ALTRun 的问题"): 窗口里有系统信息、打开了哪些功能, 和最近的警告与错误 (没打开调试日志也记在内存里, 不用先重现问题; 不写到磁盘, 退出就没有); 用户文件夹写成 `%USERPROFILE%`, 不含设置文件、搜索内容和剪贴板; 可以先删改再 "复制", 或 "复制并打开 GitHub 问题页" (表单里填好版本和 Windows 版本)
-
-## [2026.12.02.15]
-
-测试版。
-
-Test build.
-
-### 新增
-- 脚本: 偏好设置 → 脚本 里可以指定脚本文件夹 ("文件夹", 留空是原来的位置; 可以用 `%环境变量%`, 相对路径从程序目录算起), 和编辑脚本用的程序 ("编辑程序", 可以带参数; 留空照旧用 Windows 为该类型登记的 "编辑" 程序, 没有就用记事本); `F3` 和在偏好设置里双击脚本都用它 (#802)
-
-## [2026.12.02.14]
-
-测试版。
-
-Test build.
-
-### 新增
-- 搜索窗口在列表旁边打开 (偏好设置 → 打字即搜 → "在列表旁边打开搜索窗口", 默认开启): 在资源管理器的文件列表或标准列表里打字即搜, 或在那里用 "搜索当前文件夹" 时, 搜索窗口变小 (窄一些, 最多显示 5 行), 在这个列表所在窗口的旁边打开 (优先右边, 放不下放左边或下面; 窗口最大化等都放不下时才盖在列表右下角), 不挡住列表; 位置不记住, 下次平常打开时还是原来的位置和大小
-
-## [2026.12.02.13]
-
-测试版。
-
-Test build.
-
-### 新增
-- 在标准列表里打字即搜 (偏好设置 → 打字即搜 → "在标准列表里启用打字即搜", 默认关闭): 在环境变量、服务、用户配置文件、老程序等的标准列表里输入字母或数字, 不用热键就打开搜索窗口搜索这个列表的行 (和 "搜索当前文件夹" 热键在列表里一样), 输入的字已在搜索框里, `Enter` 在原列表里选中这一行; 下面的 "不搜索的窗口" 列出保留列表自己打字跳转的窗口。资源管理器的文件列表 (有自己的设置)、桌面、老式打开 / 保存对话框、ALTRun 自己的窗口不拦截; 读不到或空的列表把按键还回去
-
-## [2026.12.02.12]
-
-测试版。
-
-Test build.
-
-### 修复
-- 搜索当前文件夹 (`SearchHere`): 资源管理器的文件列表是标准列表 (`SysListView32`, 不常见) 时, 热键搜索的是列表里显示的行, 而不是这个文件夹 (2026.12.02.9 起); 现在知道文件夹时照旧搜索文件夹。桌面、老式打开 / 保存对话框等读不到文件夹的列表仍然搜索列表
-
-## [2026.12.02.11]
-
-测试版。
-
-Test build.
-
-### 改进
-- 显示时切换到英文 (English (US) 键盘): 搜索窗口关闭、切回简体中文输入法后, 前台窗口一律设成微软拼音的默认模式 (微软拼音设置里的 "默认模式", 中文或英文), 不管是按 Esc、运行命令还是点别的窗口关闭的; 原来只有点别的窗口关闭时才设, 而且设的是呼出前的模式。已经是默认模式时不动
-
-## [2026.12.02.10]
-
-测试版。
-
-Test build.
-
-### 修复
-- 显示时切换到英文 (English (US) 键盘): 点别的窗口关闭搜索窗口 (失去焦点) 时, 有时没切回原来的输入法, 所有程序停在英文键盘 (那一刻还没有前台窗口, 现在等它出现再切回); 切回了微软拼音时又常是英文模式 (现在设回呼出前的中文模式)。用 Esc 或运行命令关闭时本来就正常
-
-## [2026.12.02.9]
-
-测试版。
-
-Test build.
-
-### 新增
-- 搜索当前列表: 焦点在标准列表里时 (环境变量、服务、注册表编辑器的右边、事件查看器等), "搜索当前文件夹" (`SearchHere`) 的热键改为搜索这个列表, 和 Listary 一样: 搜索窗口里只有这个列表的行, 按名称 (中文可用拼音) 和其他列过滤, `Enter` 回到原来的窗口并选中这一行。最多读 5000 行; 资源管理器的文件列表、WPF、WinUI 等非标准列表照旧搜索文件夹; 以管理员身份运行的程序会提示读不到
-
-## [2026.12.02.8]
-
-测试版。
-
-Test build.
-
-### 改进
-- 显示时切换到英文 (English (US) 键盘): 日志记录每次切换和切回 (原来的输入法、从哪个窗口读的、切回走的哪条路、没切回的原因、半秒后前台窗口实际的输入法), 用来查其他程序被切成英文后没有切回的问题
-
-## [2026.12.02.7]
-
-测试版。
-
-Test build.
-
-### 新增
-- 打字即搜: 在 "此电脑" 里输入盘符字母, 在那个盘上打开搜索窗口 (`q` → `Q:\`, 接着输入的字就在这个盘里搜); 资源管理器自己的打字跳转只匹配盘的名称, 选不了盘符。不存在或没准备好的盘 (没插卡的读卡器、没放光盘的光驱、没有响应的网络盘) 照旧交给资源管理器
-- 使用提示: 打字即搜关闭时, 提示可以在 偏好设置 → 打字即搜 打开
-
-## [2026.12.02.6]
-
-测试版。
-
-Test build.
-
-### 修复
-- 打字即搜: 小键盘的数字键 (NumLock 打开时) 也会打开搜索窗口, 之前只认主键盘上方的数字键; NumLock 关闭时小键盘照常是方向键
-
-## [2026.12.02.5]
-
-测试版。
-
-Test build.
-
-### 新增
-- 打字即搜 (像 Listary; 偏好设置里新的 "打字即搜" 页, 默认关闭): 在资源管理器窗口的文件列表里输入字母或数字, 打开搜索窗口, 搜索框里是这个文件夹和输入的字, `Enter` 在原来的窗口里选中结果; 重命名时、地址栏 / 搜索框里、菜单打开时、按着 `Ctrl` / `Alt` / `Win` 时不拦截, "此电脑"、库等没有路径的文件夹交给资源管理器; 开启后资源管理器自带的输入名称跳转不再可用
+## [2026.12.09]
+
+### Summary
+
+**Type to Search in File Explorer, and clipboard history that keeps formatting**: typing in a File Explorer file list can now search that folder and its subfolders in a small panel over the list, as in Listary, with the chosen file selected in the folder as you type (off by default); the new Search Current Folder command opens the same search in the search window. Text copied from web pages, Word or Outlook pastes from clipboard history with its formatting. ALTRun has environment variables of its own for paths and script keys, earlier searches can be found by any word with `hs`, and a Report a Problem window collects what a bug report needs. Snippets no longer type an extra line break after a final `{enter}`, and the Control Panel tools show their real icons.
+
+### Upgrade
+- One-click upgrade: tray icon → Check for Updates → Install Update
+- Installed with Scoop: `scoop update altrun`
+- Installed with winget: `winget upgrade zhugecaomao.ALTRun`
+
+### New
+- Type to Search (as in Listary; Preferences → File Search → "Turn on Type to Search in File Explorer", off by default): typing a letter or digit in a File Explorer file list opens a small panel over the list's bottom right corner instead of jumping to a name. It lists the folder's own items first, then, from two characters, the matches in its subfolders with their folder on the right; the matching characters are highlighted, and Chinese names match by pinyin (the panel's box takes no input method). The chosen row is selected in the folder as you type and move; `↑` `↓` go round at the ends, `PgUp` `PgDn` move a page; `Enter` (or a click) opens a file with its program or goes into a folder in that window; `Esc` goes back with the item selected, and clicking elsewhere closes the panel. "•••" → "Open in Search Window" runs the same search there, with all its actions. In "This PC" a drive letter opens the panel on that drive (`q` → `Q:\`). Not while renaming, in the address bar or search box, with a menu open or with `Ctrl` / `Alt` / `Win` held; folders without a path (libraries...) keep Explorer's own typing. While it is on, Explorer's own jump-to-name typing is not available
+- Search Current Folder: while browsing a folder (a path typed in the search box), from two characters the folder's own contents are followed by the matches in all its subfolders (with Everything when it runs; otherwise ALTRun reads the subfolders, at most 0.3 s / 20,000 items, not on network folders). The new system command **Search Current Folder** (`SearchHere`, no hotkey by default) opens the search window on the current folder of File Explorer, Total Commander, Directory Opus or Arke; started from File Explorer, `Enter` shows the result in that window (a folder opens in that tab, a file is selected) and `Shift+Enter` opens it
+- Browsing a folder and Search Current Folder match Chinese names by pinyin initials or full pinyin too (`zb` finds 周报.docx)
+- Clipboard history keeps formatting: text copied with formatting from web pages, Word, Outlook and the like (bold, links, tables...) pastes formatted again from the history, as right after copying. HTML and RTF are kept as `.fmt` files in `Clipboard\`, only with "Keep history after ALTRun quits" on; a format over 2 MB, a read over 0.1 s, or text over 20,000 characters keeps the text only (Excel renders these formats only when asked, which can take seconds for a large range). Formatted items have "Paste as Plain Text" in `→`
+- Preferences → Variables: ALTRun's own environment variables, e.g. `PROJECTS` = `D:\Demo\Projects`, usable as `%PROJECTS%\...` in custom commands (target and arguments), app and file search folders, Quick Switch favorites and sync tasks; programs and scripts started by ALTRun can read them, and Windows' environment variables are not changed. Script settings and API keys (Translate's `DEEPL_AUTH_KEY`, OCR's `VOLC_AK` / `VOLC_SK`, Quick Note's `QUICKNOTE_FILE`) can go here; they are stored in plain text in `ALTRun.json`, so don't share that file. The Translate script's "Set a DeepL API key" now opens this page (a key stored in Windows' user environment variables still works) (#829)
+- Custom commands made from a path (Send To, dragged into Preferences, "..." next to the target, `F3` on a file or folder result) have their target written with your variables, e.g. with `LIBRARY` = `%OneDrive%\Documents\Library`, sending `...\OneDrive\Documents\Library\Reports 2026` gives `%LIBRARY%\Reports 2026`. Only the variables on the Variables page count (not Windows' own such as `%OneDrive%`); the longest value wins and only whole folders match (#829)
+- Preferences → Custom Commands → More: **Use Variables in Paths** and **Expand Variables in Paths** convert the targets of the commands shown (the filter applies, URLs are skipped), after showing how many and the first few; saved with OK / Apply. Right-clicking a command converts or validates only that command (#829)
+- Search history by any word: `hs` plus words lists earlier searches containing all of them (any order and case, pinyin initials too), e.g. `hs py on` finds `b python`; `Enter` does it again the way it ran last time (the same result with the same keys: if `Ctrl+Enter` opened its folder, the folder opens again; the row's subtitle shows it, e.g. "Last: Python (Ctrl+Enter)"), `Tab` puts it back in the box to change, `Ctrl+Del` removes it. The keyword is in Preferences → Keyboard → "History search keyword", the switch in Preferences → Features → "Search history". See the Wiki: [Search history](https://github.com/zhugecaomao/ALTRun/wiki/Usage#search-history) (#840)
+- Report a problem: Preferences → Advanced → Troubleshooting → **Report a Problem...** (or search `report`: "Report a Problem with ALTRun") opens a window with system information, the features turned on and the recent warnings and errors (kept in memory even without the debug log, never written to disk); your user folder is written as `%USERPROFILE%`, and settings, search text and the clipboard are not included. Edit it, then Copy, or "Copy and Open GitHub Issue" (version and Windows version filled in)
+- Update to the test build: search `update test` ("Update to the ALTRun Test Build") or run `ALTRun.exe -Update test` to install the latest test build like an update, to try a fix before the next release. It installs once when asked, never an older version; installed with Scoop / winget or run from source, it opens the test build's download page
+- Scripts: Preferences → Scripts → "Folder" sets the scripts folder (empty = the usual one; `%variables%` work, a relative path starts from the program folder), and "Edit with" the program to edit scripts with (arguments allowed; empty = the editor Windows has registered for the type, else Notepad), used by `F3` and by double-clicking a script in Preferences (#802)
+- Scripts: a new header line `@altrun.argument_optional true` makes the argument optional, as `{query|clipboard}` in a custom command: "keyword" + `Enter` completes to "keyword ", `Enter` again runs the script without an argument (the script decides what to use, e.g. the clipboard), and its hotkey runs it with nothing selected. Scripts without this line are unchanged
+- Date Stamp: a new "Separator": `name - date` (default), `name-date`, `name_date`, `name date` or `namedate` (e.g. `snippets20261205`); with no separator only a real date at the end of the name is updated, so a project number isn't taken for a date (#830)
+- File manager set to Pulse (1.0.62 or later): Show in File Manager (`Ctrl+Enter`) opens the folder with the item selected (`pulse.exe --reveal-item`); with arguments after `pulse.exe` in **File manager**, or for a network path or a drive itself, it opens the folder as before. See the Wiki: [File managers](https://github.com/zhugecaomao/ALTRun/wiki/File-Managers#pulse) (#794)
+- [Script library](https://zhugecaomao.github.io/ALTRun/#scripts): new **QR Code** script (`qr`): makes a QR code offline; type `qr text` + `Enter`, or select text and choose QR Code in the action panel (`Ctrl+Alt+\`); `qr ` (with a space) + `Enter` uses the text on the clipboard. The text can be changed in the window, and the image copied or saved as PNG. The encoder is ported from Project Nayuki's QR Code generator library (MIT). Contributed by ZhangSanMo, thanks (#845)
+
+### Improvements
+- With Type to Search on, typing in other programs is no longer held up noticeably while ALTRun is busy: each letter or digit typed in any program waited up to about 0.5 s, now about 0.15 s (keys pressed meanwhile still go to that program)
+- `Ctrl+↑` / `Ctrl+↓` with text in the search box only go through earlier searches starting with the text before the caret (any case, as in PowerShell and bash): with `b python` searched before, `b py` + `Ctrl+↑` brings it back. An empty box, or the last search left selected, goes through all of them. Earlier searches keep their case: `Ctrl+↑` brings back `tr Hello World`, no longer `tr hello world` (#840)
+- Switch to English (English (US) keyboard): when the search window closes and Simplified Chinese comes back, the window in front is always set to Microsoft Pinyin's default mode (its "Default mode" setting, Chinese or English), however the window closed (`Esc`, running a command, clicking another window); it used to happen only when clicking another window, and set the mode from before. Already in the default mode, nothing changes
+- Preferences opened again with `F2` / `Ctrl+,` (or the tray menu) while it is open comes to the front on the page it was on, instead of the first page
+- Preferences: Apps' and Search Sources' Exclude (regex) and Everything's Filter are a read-only box with **Edit...**, showing the whole text wrapped in a large window, as Folders already were; Apps' File types too, one type per line (commas also work)
+- Preferences: Type to Search's settings moved to the File Search page, in its last section "Browsing and searching folders" (the settings themselves are unchanged); the File Search page starts with "Turn on file search", the same switch as File Search on the Features page, and grays out its settings while it is off. "•••" → settings in the Type to Search panel opens this page
+- Preferences and the edit windows it opens: the gray description text uses Windows' own gray text color, a little darker than before and clearer in small sizes, and following high contrast themes
+- Preferences → Custom Commands → More: "Validate Paths" (was "Check Paths"), and the menu is grouped: validating and the two path conversions / import and export / adding examples
+- The debug log records more for rare problems: every switch to English and back (the input method before, the window it was read from, how it was switched back, why not, and the input method of the window in front half a second later), and for each Preferences page switch from the page list, the input at that moment (mouse buttons down, time since the last key and any input, the last key or click the list got and where it came from)
+
+### Fixes
+- Snippets: line breaks after the last `{enter}` / `{tab}` are no longer typed. In the "Auto" paste mode they were pasted through the clipboard and landed wherever the key had moved the focus, e.g. in PowerPoint, after Enter in the font size box, the selected text box was replaced with what was on the clipboard before. For two Enter presses write `{enter}{enter}` (#798)
+- Custom commands whose target uses a variable (e.g. `%exe_vscode%`): `Alt+Enter` copies the expanded full path, no longer the `%exe_vscode%` text; the Windows context menu, `Tab` into a folder, marking, dragging out, content types and editing use the expanded path too. The settings still keep the `%variable%` form (#829)
+- Custom commands: `%environment variables%` in Arguments are expanded, as they were in Target only (#829)
+- Windows tools: Programs and Features, System Properties, Network Connections and Windows Defender Firewall show the icon Control Panel shows, no longer the generic `.cpl` file icon
+- Windows 7 / 8 / 8.1 consoles (cmd, PowerShell): a snippet over 100 characters or of several lines came out as `^V`. These consoles can't paste with `Ctrl+V`, so text is now always typed there, from clipboard history too (#799)
+- Search window: pressing and releasing Alt alone no longer puts it in the keyboard mode of its system menu. With Preferences in front, `Alt+Space` released Alt first could leave the search window there: `F2`, `Enter` and `Esc` did nothing, the caret stopped blinking, the first letter typed was lost and `↓` opened the Restore / Move / Close menu
+- Preferences: clicking the page list, then showing the search window with the hotkey, left `F2` (or `Enter`, `Esc`) doing nothing until a click: the list kept the mouse after the click. A page chosen with the mouse is now built once the click has ended; keyboard switching is immediate as before
+- Switch to English (English (US) keyboard): closing the search window by clicking another window now and then didn't switch the input method back, leaving every program on the English keyboard (there was no window in front yet at that moment; ALTRun now waits for one); when Microsoft Pinyin did come back it was often in English mode
+- Adding or editing a custom command, snippet, search engine, hotkey or selection type from the search window while Preferences was closed: the edit window had no taskbar button (and no Alt+Tab entry); it has its own now. Those opened from Preferences stay under Preferences' button
+- An occasional "Gui has no window" error in the log when exiting ALTRun is gone
+
+---
+
+### 中文说明
+
+**资源管理器里打字即搜, 剪贴板历史保留格式**: 在资源管理器的文件列表里打字, 可以在列表上的小面板里搜索这个文件夹和它的子文件夹, 和 Listary 一样, 打字时选中的文件在文件夹里同时选中 (默认关闭); 新的 "搜索当前文件夹" 命令在搜索窗口里做同样的搜索. 从网页, Word, Outlook 复制的文字, 从剪贴板历史粘贴时还带着格式. ALTRun 有了自己的环境变量, 用来写路径和脚本的 key; 用 `hs` 可以按任意一个词找以前的搜索; "报告问题" 窗口收集报告问题需要的信息. 文字片段最后的 `{enter}` 后面不再多输入一个换行, 控制面板的几个工具显示了真正的图标.
+
+#### 升级
+- 一键升级: 托盘图标 → 检查更新 → 安装更新
+- 用 Scoop 安装的: `scoop update altrun`
+- 用 winget 安装的: `winget upgrade zhugecaomao.ALTRun`
+
+#### 新增
+- 打字即搜 (像 Listary; 偏好设置 → 文件搜索 → "在资源管理器里启用打字即搜", 默认关闭): 在资源管理器的文件列表里输入字母或数字, 不再跳到名称, 而是在列表右下角打开一个小面板. 先列出这个文件夹自己的, 从两个字起接着列出子文件夹里匹配的 (右边是所在的子文件夹); 匹配的字高亮, 中文名称用拼音匹配 (面板的搜索框不用输入法). 打字和上下移动时, 选中的那一项在文件夹里同时选中; `↑` `↓` 到头后回到另一头, `PgUp` `PgDn` 翻一页; `Enter` (或点一下) 用它的程序打开文件, 文件夹在原窗口里进入; `Esc` 回到原窗口, 这一项保持选中, 点别处关闭面板. "•••" → "在搜索窗口中打开" 在搜索窗口里做同样的搜索 (有全部操作). 在 "此电脑" 里输入盘符字母, 在那个盘上打开面板 (`q` → `Q:\`). 重命名时, 地址栏 / 搜索框里, 菜单打开时, 按着 `Ctrl` / `Alt` / `Win` 时不拦截; 库等没有路径的文件夹照旧用资源管理器自己的打字. 开启后资源管理器自带的输入名称跳转不再可用
+- 搜索当前文件夹: 浏览文件夹 (搜索框里输入路径) 时输入两个字以上, 文件夹自己的内容后面接着列出所有子文件夹里匹配的 (Everything 在运行时用它; 没有时 ALTRun 自己读子文件夹, 最多 0.3 秒 / 20000 项, 网络文件夹不读). 新的系统命令 **搜索当前文件夹** (`SearchHere`, 默认没有热键) 用资源管理器, Total Commander, Directory Opus 或 Arke 当前的文件夹打开搜索窗口; 从资源管理器开始时, `Enter` 在原来的窗口里显示结果 (文件夹在那个标签页打开, 文件被选中), `Shift+Enter` 打开
 - 浏览文件夹和搜索当前文件夹时, 中文名称也能用拼音首字母或全拼匹配 (`zb` 能找到 `周报.docx`)
+- 剪贴板历史保留格式: 从网页, Word, Outlook 等复制的带格式文字 (粗体, 链接, 表格...), 从历史里粘贴时还带着格式, 和刚复制完就粘贴一样. HTML 和 RTF 两种格式存成 `Clipboard\` 里的 `.fmt` 文件, 只在 "退出后保留历史" 打开时保存; 单个格式超过 2 MB, 读取超过 0.1 秒, 或文字超过 20,000 字时只保存文字 (Excel 要别人来要时才现场生成这些格式, 区域大时可能要几秒). 带格式的条目在 `→` 里有 "粘贴为纯文本"
+- 偏好设置 → 环境变量: ALTRun 自己的环境变量, 例如 `PROJECTS` = `D:\Demo\Projects`, 在自定义命令 (目标和参数), 应用和文件搜索的文件夹, Quick Switch 收藏, 同步任务里写成 `%PROJECTS%\...`; ALTRun 启动的程序和脚本也能读到, 不改动 Windows 的环境变量. 脚本的设置和 API key (Translate 的 `DEEPL_AUTH_KEY`, OCR 的 `VOLC_AK` / `VOLC_SK`, Quick Note 的 `QUICKNOTE_FILE`) 可以放在这里; 它们以明文存在 `ALTRun.json` 里, 不要把这个文件发给别人. Translate 脚本的 "设置 DeepL API key" 改为打开这一页 (以前存在 Windows 用户环境变量里的 key 仍然能用) (#829)
+- 从路径新建自定义命令 (发送到, 拖进偏好设置, 目标旁边的 "...", 在文件或文件夹结果上按 `F3`) 时, 目标自动写成你自己的变量, 例如 `LIBRARY` = `%OneDrive%\Documents\Library` 时, 发送 `...\OneDrive\Documents\Library\Reports 2026` 得到 `%LIBRARY%\Reports 2026`. 只用 环境变量 页里的变量 (不用 `%OneDrive%` 这类 Windows 变量), 值最长的优先, 只按完整的文件夹匹配 (#829)
+- 偏好设置 → 自定义命令 → 更多: **路径改用变量** 和 **路径展开为完整路径**, 改列表当前显示的命令 (跟随筛选, 跳过网址), 改之前先显示要改几条和前几条的改法, 点 确定 / 应用 才保存. 在一条命令上右键时只转换或检查这一条 (#829)
+- 按任意一个词找搜索历史: 输入 `hs` 加关键词, 列出含有所有关键词的以前的搜索 (不分先后和大小写, 也支持拼音首字母), 例如 `hs py on` 找到 `b python`; `Enter` 和上次一样再运行一次 (上次那一项, 上次的按键: 上次 `Ctrl+Enter` 打开了所在文件夹, 这次也打开所在文件夹; 每一行的副标题显示上次运行的是什么, 例如 "上次: Python (Ctrl+Enter)"), `Tab` 填回搜索框修改, `Ctrl+Del` 删掉一条. 关键字在 偏好设置 → 键盘 → **搜索历史关键字**, 开关在 偏好设置 → 功能 → **搜索历史**. 详见 Wiki [搜索历史](https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#搜索历史) (#840)
+- 报告问题: 偏好设置 → 高级 → 诊断 → **报告问题...** (也可以搜索 `report` 运行 "报告 ALTRun 的问题") 打开一个窗口, 里面有系统信息, 打开了哪些功能, 和最近的警告与错误 (没打开调试日志也记在内存里, 不写到磁盘); 用户文件夹写成 `%USERPROFILE%`, 不含设置文件, 搜索内容和剪贴板. 可以先删改再 "复制", 或 "复制并打开 GitHub 问题页" (填好版本和 Windows 版本)
+- 升级到测试版: 搜索 `update test` ("升级到 ALTRun 测试版"), 或运行 `ALTRun.exe -Update test`, 像更新一样安装最新的测试版, 用来在下一个正式版之前试用修复. 只在要求时安装一次, 不会退回旧版本; 用 Scoop / winget 安装的或运行源码时打开测试版的下载页面
+- 脚本: 偏好设置 → 脚本 → "文件夹" 指定脚本文件夹 (留空是原来的位置; 可以用 `%变量%`, 相对路径从程序目录算起), "编辑程序" 指定编辑脚本用的程序 (可以带参数; 留空用 Windows 为该类型登记的编辑程序, 没有就用记事本), `F3` 和在偏好设置里双击脚本都用它 (#802)
+- 脚本: 新的头部行 `@altrun.argument_optional true` 让参数可以不填, 和自定义命令的 `{query|clipboard}` 一样: 输入 "关键字" 回车补全成 "关键字 ", 再回车不带参数运行 (由脚本决定用什么, 例如剪贴板); 热键运行时没有选中内容也直接运行. 没写这一行的脚本不变
+- 一键加日期: 新的 "分隔符", 可以选 `名称 - 日期` (默认), `名称-日期`, `名称_日期`, `名称 日期` 或 `名称日期` (例如 `snippets20261205`); 选 `名称日期` 时, 只有名字末尾是真实日期才会更新, 项目编号之类的数字不会被当成日期 (#830)
+- 文件管理器设成 Pulse (1.0.62 起) 时, 在文件管理器中显示 (`Ctrl+Enter`) 打开所在文件夹并选中这一项 (用 `pulse.exe --reveal-item`); **文件管理器** 里 `pulse.exe` 后面带了参数, 或者是网络路径, 盘符本身时, 照旧只打开文件夹. 详见 Wiki [文件管理器](https://github.com/zhugecaomao/ALTRun/wiki/File-Managers-zh#pulse) (#794)
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 输入 `qr ` (带空格) 再回车用剪贴板里的文字; 窗口里可以直接修改文字, 复制图片或保存为 PNG. 编码部分移植自 Project Nayuki 的 QR Code generator library (MIT). 感谢 ZhangSanMo 投稿 (#845)
 
-## [2026.12.02.4]
+#### 改进
+- 开着打字即搜时, ALTRun 一时忙不过来也不会明显拖慢别的程序里的打字: 以前在任何程序里每打一个字母或数字最多要等约 0.5 秒, 现在约 0.15 秒 (这期间按的键照常交给当前程序)
+- 搜索框里已经有文字时, `Ctrl+↑` / `Ctrl+↓` 只翻以光标前的文字开头的搜索记录 (不分大小写, 和 PowerShell / bash 的历史搜索一样): 以前搜过 `b python`, 输入 `b py` 按 `Ctrl+↑` 就调出它. 搜索框是空的或上次的搜索整段选中时, 照旧翻所有记录. 搜索记录保留原来的大小写: `Ctrl+↑` 调出的是 `tr Hello World`, 不再变成 `tr hello world` (#840)
+- 呼出时切换到英文 (英语 (美国) 键盘): 搜索窗口关闭, 切回简体中文输入法后, 前台窗口一律设成微软拼音的默认模式 (微软拼音设置里的 "默认模式", 中文或英文), 不管是按 `Esc`, 运行命令还是点别的窗口关闭的; 原来只有点别的窗口关闭时才设, 而且设的是呼出前的模式. 已经是默认模式时不动
+- 偏好设置已经开着时按 `F2` / `Ctrl+,` (或托盘菜单的 偏好设置), 回到前台并停在原来那一页, 不再跳回第一页
+- 偏好设置: 应用和搜索来源页的 Exclude (regex), 以及 Everything 的 Filter, 改成和 Folders 一样的只读框加 **Edit...**, 在大窗口里自动换行显示完整内容; 应用页的 File types 也一样, 每行一个类型 (用逗号分隔也可以)
+- 偏好设置: 打字即搜的设置并入 文件搜索 页最下面一节 "浏览和搜索文件夹" (设置项不变); 文件搜索页顶部加 "启用文件搜索", 和 "功能" 页的 "文件搜索" 是同一个开关, 关掉时这一页的设置变灰. 打字即搜面板 "•••" 里的设置打开这一页
+- 偏好设置和它打开的编辑窗口: 灰色的说明文字改用 Windows 自己的灰色文字颜色, 比原来深一些, 小字更清楚, 高对比度主题下也跟着系统
+- 偏好设置 → 自定义命令 → 更多: "检查路径" 改名为 "检查路径有效性"; 菜单分组为 检查和两个路径转换 / 导入导出 / 添加示例
+- 调试日志为少见的问题多记一些: 每次切换到英文和切回 (原来的输入法, 从哪个窗口读的, 切回走的哪条路, 没切回的原因, 半秒后前台窗口实际的输入法), 以及偏好设置从左边列表每次换页时的输入 (按着的鼠标键, 离上次按键和上次任何输入多久, 列表最后收到的按键或点击和它的来源)
 
-测试版。
-
-Test build.
-
-### 新增
-- 搜索当前文件夹 (像 Listary): 浏览文件夹 (搜索框里输入路径) 时输入两个字以上, 文件夹自己的内容后面接着列出所有子文件夹里匹配的 (有 Everything 时用它; 没有时读取子文件夹, 最多 0.3 秒 / 20000 项, 网络文件夹不读); 新的系统命令 "搜索当前文件夹" (`SearchHere`, 默认没有热键) 用资源管理器 / Total Commander / Directory Opus / Arke 当前的文件夹打开搜索窗口; 从资源管理器开始时 `Enter` 在原来的窗口里显示结果 (文件夹在那个标签页打开, 文件被选中), `Shift+Enter` 打开
-
-## [2026.12.02.3]
-
-测试版。
-
-Test build.
-
-### 新增
-- 一键升级到测试版: 搜索 `update test` ("升级到 ALTRun 测试版"), 或命令行 `ALTRun.exe -Update test`, 像更新一样安装最新的测试版 (预发行 `test-latest`), 用来在下一个正式版之前试用修复; 只在要求时安装一次, 测试版不比当前版本新时不改动 (不会退回旧版本), 用 Scoop / winget 安装的或运行源码时打开测试版的下载页面
-
-## [2026.12.02.2]
-
-测试版。
-
-Test build.
-
-### 修复
+#### 修复
+- 文字片段: 最后一个 `{enter}` / `{tab}` 后面只有换行时不再输入这些换行. 以前在 "自动" 粘贴方式下它们经剪贴板粘贴, 会落到按键之后的焦点上, 例如 PowerPoint 字体框按了 Enter 后, 选中的文本框被换成剪贴板里原来的内容. 要按两次 Enter 写 `{enter}{enter}` (#798)
+- 目标用了变量的自定义命令 (例如 `%exe_vscode%`), 按 `Alt+Enter` 复制的是展开后的完整路径, 不再是 `%exe_vscode%` 原文; Windows 右键菜单, `Tab` 进入文件夹, 标记, 拖出, 内容类型和编辑也都用展开后的路径. 设置里仍保存 `%变量%` 的写法 (#829)
+- 自定义命令 "参数" 里的 `%环境变量%` 也会展开, 原来只有 "目标" 里的才展开 (#829)
+- Windows 工具里的 **程序和功能**, **系统属性**, **网络连接**, **Windows Defender 防火墙** 显示和控制面板里一样的图标, 不再是通用的 `.cpl` 文件图标
 - Windows 7 / 8 / 8.1 的控制台 (cmd, PowerShell) 里, 超过 100 个字符或多行的片段只出来 `^V`: 这些系统的控制台不支持 `Ctrl+V` 粘贴, 现在在这里总是逐字输入, 剪贴板历史也一样 (#799)
-
-## [2026.12.02.1]
-
-测试版。
-
-Test build.
-
-### 新增
-- 剪贴板历史保留格式: 从网页、Word、Outlook 等复制的带格式文字 (粗体、链接、表格...), 从历史里粘贴时还带着格式, 和刚复制完就粘贴一样 (保存 HTML 和 RTF 两种格式, 存成 `Clipboard\` 里的 `.fmt` 文件; 只在 "退出后保留历史" 打开时保存, 单个格式超过 2 MB 或读取超过 0.1 秒时只保存文字); 带格式的条目在 `→` 里有 "粘贴为纯文本"
+- 搜索窗口: 单独按一下 Alt 不再让它进入系统菜单的键盘模式. 原来偏好设置在前面时按 `Alt+Space` 打开搜索窗口, 如果先松开 Alt 再松开 Space, 搜索窗口就进了这个模式: `F2`, `Enter`, `Esc` 没反应, 光标不闪, 打字丢掉第一个字母, 按 `↓` 弹出 "还原 / 移动 / 关闭" 菜单
+- 偏好设置: 点了左侧页面列表后, 用热键呼出搜索窗口, 再按 `F2` (或 `Enter`, `Esc`) 没有反应, 要点一下窗口才恢复: 点击后列表一直占着鼠标. 现在用鼠标选的页面等这次点击结束再切换; 用键盘切换照旧立即切换
+- 呼出时切换到英文 (英语 (美国) 键盘): 点别的窗口关闭搜索窗口时, 有时没切回原来的输入法, 所有程序停在英文键盘 (那一刻还没有前台窗口, 现在等它出现再切回); 切回微软拼音时又常是英文模式
+- 偏好设置没开时, 从搜索窗口添加或编辑自定义命令, 文本片段, 搜索引擎, 热键, 选中文字类型, 编辑窗口不在任务栏上 (Alt+Tab 也看不到): 现在有自己的任务栏按钮; 从偏好设置里打开的照旧归在偏好设置的按钮下
+- 退出 ALTRun 时偶尔记一条 "Gui has no window" 错误, 不再出现
 
 ## [2026.12.02]
 
@@ -2327,54 +1979,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.47...HEAD
-[2026.12.02.47]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.46...2026.12.02.47
-[2026.12.02.46]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.45...2026.12.02.46
-[2026.12.02.45]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.44...2026.12.02.45
-[2026.12.02.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.43...2026.12.02.44
-[2026.12.02.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.42...2026.12.02.43
-[2026.12.02.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.41...2026.12.02.42
-[2026.12.02.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.40...2026.12.02.41
-[2026.12.02.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.39...2026.12.02.40
-[2026.12.02.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.38...2026.12.02.39
-[2026.12.02.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.37...2026.12.02.38
-[2026.12.02.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.36...2026.12.02.37
-[2026.12.02.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.35...2026.12.02.36
-[2026.12.02.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.34...2026.12.02.35
-[2026.12.02.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.33...2026.12.02.34
-[2026.12.02.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.32...2026.12.02.33
-[2026.12.02.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.31...2026.12.02.32
-[2026.12.02.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.30...2026.12.02.31
-[2026.12.02.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.29...2026.12.02.30
-[2026.12.02.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.28...2026.12.02.29
-[2026.12.02.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.27...2026.12.02.28
-[2026.12.02.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.26...2026.12.02.27
-[2026.12.02.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.25...2026.12.02.26
-[2026.12.02.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.24...2026.12.02.25
-[2026.12.02.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.23...2026.12.02.24
-[2026.12.02.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.22...2026.12.02.23
-[2026.12.02.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.21...2026.12.02.22
-[2026.12.02.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.20...2026.12.02.21
-[2026.12.02.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.19...2026.12.02.20
-[2026.12.02.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.18...2026.12.02.19
-[2026.12.02.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.17...2026.12.02.18
-[2026.12.02.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.16...2026.12.02.17
-[2026.12.02.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.15...2026.12.02.16
-[2026.12.02.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.14...2026.12.02.15
-[2026.12.02.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.13...2026.12.02.14
-[2026.12.02.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.12...2026.12.02.13
-[2026.12.02.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.11...2026.12.02.12
-[2026.12.02.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.10...2026.12.02.11
-[2026.12.02.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.9...2026.12.02.10
-[2026.12.02.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.8...2026.12.02.9
-[2026.12.02.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.7...2026.12.02.8
-[2026.12.02.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.6...2026.12.02.7
-[2026.12.02.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.5...2026.12.02.6
-[2026.12.02.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.4...2026.12.02.5
-[2026.12.02.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.3...2026.12.02.4
-[2026.12.02.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.2...2026.12.02.3
-[2026.12.02.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.1...2026.12.02.2
-[2026.12.02.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02...2026.12.02.1
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...HEAD
+[2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
 [2026.11.26]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.26

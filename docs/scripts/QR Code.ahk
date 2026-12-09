@@ -10,7 +10,7 @@
 ; @altrun.network        none
 ;
 ; Type "qr some text" in ALTRun and press Enter to generate a QR code, or select text and choose QR Code in the actions panel
-; (Ctrl+Alt+\). "qr" + Enter completes "qr "; Enter again uses the text on the clipboard (ALTRun 2026.12.02.40 or later: the
+; (Ctrl+Alt+\). "qr" + Enter completes "qr "; Enter again uses the text on the clipboard (ALTRun 2026.12.09 or later: the
 ; argument is optional). Press Esc to close the window.
 #Requires AutoHotkey v2.0
 #SingleInstance Off                                                         ; run again before the last run ended: no AutoHotkey "already running" prompt

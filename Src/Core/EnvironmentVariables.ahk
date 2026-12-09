@@ -111,8 +111,8 @@ class EnvironmentVariables {
         return vars
     }
 
-    ; A full path -> the same written with one of the user's variables: "D:\Library\NUS Modules" with LIBRARY = D:\Library gives
-    ; "%LIBRARY%\NUS Modules". Only values that are full paths count (C:\... or \\server\...; not an API key). A value matches a
+    ; A full path -> the same written with one of the user's variables: "D:\Library\Reports 2026" with LIBRARY = D:\Library gives
+    ; "%LIBRARY%\Reports 2026". Only values that are full paths count (C:\... or \\server\...; not an API key). A value matches a
     ; whole folder at the start (D:\Library doesn't match D:\Library2) or the whole path (a variable that is a file),
     ; case-insensitive; the longest wins, the first in the list when two are the same length. No match: path as it is.
     ; vars: [{Name, Value}], InEffect() by default

@@ -834,7 +834,7 @@ class CustomCommandProvider {
     }
 
     ; File / folder path -> a new command (name = file name without extension, or folder name). The target is written with the
-    ; user's variables when one covers it ("%LIBRARY%\NUS Modules"; EnvironmentVariables.Collapse). vars: PathVariables() by default
+    ; user's variables when one covers it ("%LIBRARY%\Reports 2026"; EnvironmentVariables.Collapse). vars: PathVariables() by default
     static FromPath(target, vars := "") {
         target := RTrim(target, "\/")
         if TextTools.Match(target, "^[A-Za-z]:$")                                ; a whole drive "D:"
