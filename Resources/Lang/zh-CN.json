@@ -1079,6 +1079,7 @@
   "BrowserHistory.Unavailable": "浏览器历史记录需要 winsqlite3.dll (Windows 10 及以上)",
   "SearchHistory.Keyword": "搜索以前的搜索",
   "SearchHistory.Subtitle": "以前的搜索 · Enter 再运行, Tab 修改",
+  "SearchHistory.LastRun": "上次: {1}{2} · Enter 照样再运行, Tab 修改",
   "SearchHistory.NoMatch": "没有匹配的搜索历史",
   "SearchHistory.Empty": "还没有搜索历史: 按 Enter 运行过的搜索会记下来",
   "SearchHistory.Off": "搜索历史已关闭: 偏好设置 → 键盘 → 搜索历史条数",

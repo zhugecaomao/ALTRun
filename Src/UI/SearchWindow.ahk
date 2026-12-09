@@ -549,6 +549,10 @@ class SearchWindow {
     ; A filter script's live results arrived (ScriptFilter.OnResults): search the same text again, which now takes them; swapped in only
     ; when something changed, keeping the selected row when it is still there (same title and target)
     static LiveResultsArrived() {
+        SearchWindow._TakeLiveResults()
+        SearchWindow._ContinueRerun()                                       ; a search history row waiting for them (RerunSearch)
+    }
+    static _TakeLiveResults() {
         if (!SearchWindow.IsVisible() || SearchWindow.Session.Mode != "results" || SearchWindow.Session.FileMode)
             return
         request := SearchWindow.Session.StartSearch(SearchWindow.Input.Value)
@@ -804,7 +808,7 @@ class SearchWindow {
             source := SearchWindow.Session.ActionSource
             if item.KeepWindow                                              ; it shows something over the window first and closes the window itself (ShellMenu)
                 return SearchWindow._Later(() => SearchWindow._SafeRun(() => item.OnRun.Call(source)))
-            Knowledge.Record(SearchWindow.Session.SavedQuery, source.Uid)
+            Knowledge.Record(SearchWindow.Session.SavedQuery, source.Uid, "", source.Title)   ; an action of the panel: run again as Enter would
             RecentProvider.Remember(source)
             CalculatorProvider.Remember(source)
             Usage.CountItem(source)
@@ -821,7 +825,7 @@ class SearchWindow {
         }
         if (item.Rerun != "")                                               ; a search history row: not recorded itself, the search it runs is
             return SearchWindow.RerunSearch(item.Rerun, modifier)
-        Knowledge.Record(SearchWindow.Input.Value, item.Uid)
+        Knowledge.Record(SearchWindow.Input.Value, item.Uid, modifier, item.Title)
         RecentProvider.Remember(item)
         CalculatorProvider.Remember(item)                                   ; the calculation history: only when a result is used, not while typing
         Usage.CountItem(item)
@@ -836,20 +840,49 @@ class SearchWindow {
             SearchWindow._SafeRun(() => ActionCatalog.RunModifier(item, modifier))
     }
 
-    ; Enter on a search history row ("hs py" -> "b python", #840): the search runs again as if typed, and the result chosen most
-    ; often for it before runs (Knowledge.PickedIndex), with the same modifier (Ctrl+Enter reveals it...). Recorded as that search
+    ; Enter on a search history row ("hs py" -> "b python", #840): the search runs again as if typed, and the result it ran last
+    ; time runs the way it ran then (Knowledge.LastRun: Ctrl+Enter opened its folder, so it does again); a modifier pressed now
+    ; (Ctrl+Enter on the row) goes instead. Without a last run: the result chosen most often for it (Knowledge.RerunIndex).
+    ; Recorded as that search. A filter script's results come later: while its run is going and the result looked for isn't
+    ; there yet, it waits for them (RerunWaitMs, _ContinueRerun); still not there then: the window stays with the results, nothing runs
     static RerunSearch(text, modifier := "") {
+        SearchWindow._rerun := ""
         if SearchWindow.IsVisible()
             SearchWindow._SetInput(text)
         else                                                                ; the action panel's Run row: the window closed before it ran
             SearchWindow.Show(text)
         if Knowledge.IsHistorySearch(text)                                  ; kept by an older version: running it would list itself again
             return
-        if !(index := Knowledge.PickedIndex(text, SearchWindow.Session.Results))
+        last := Knowledge.LastRun(text)
+        SearchWindow._rerun := {Text: SearchWindow.Input.Value, Pressed: modifier, Last: IsObject(last) ? last : Map("Uid", "", "How", "")
+            , Until: A_TickCount + SearchWindow.RerunWaitMs, Waited: false}
+        SearchWindow._ContinueRerun()
+    }
+    static RerunWaitMs := ScriptFilter.TimeoutMs + 1000
+    static _rerun := ""
+
+    ; Runs the result RerunSearch looks for once it is among the results; called again when live results arrive (LiveResultsArrived).
+    ; Found, or none looked for: it runs (else the first result, as Enter would). Not there while a filter script still runs: waits.
+    ; Not there after waiting: nothing runs (something else would be a surprise), the results stay
+    static _ContinueRerun() {
+        rerun := SearchWindow._rerun
+        if !IsObject(rerun)
+            return
+        if (!SearchWindow.IsVisible() || SearchWindow.Input.Value !== rerun.Text || A_TickCount > rerun.Until)
+            return SearchWindow._rerun := ""                                ; hidden, typed over or given up: the results stay as they are
+        results := SearchWindow.Session.Results
+        index := Knowledge.RerunIndex(rerun.Text, results, &expected)
+        found := (expected = "" || index && results[index].Uid == expected)
+        if (!found && SearchWindow.RerunWaits.Call())
+            return rerun.Waited := true                                     ; its live results are still to come
+        SearchWindow._rerun := ""
+        if (!index || !found && rerun.Waited)
             return
         SearchWindow.Session.Selected := index
-        SearchWindow._Execute(modifier)
+        last := rerun.Last                                                  ; its keys go with the result they ran, not one it fell back to
+        SearchWindow._Execute(rerun.Pressed != "" ? rerun.Pressed : (last["Uid"] = "" || results[index].Uid == last["Uid"]) ? last["How"] : "")
     }
+    static RerunWaits := () => ScriptFilter.Busy                            ; replaced in tests
 
     ; Enter: after "Search Current Folder" a file / folder is shown in the window it started from (origin; Shift+Enter opens it);
     ; a file whose content type has an open command runs that command (SelectionActions.OpenActionFor), anything else its default action
@@ -1220,7 +1253,7 @@ class SearchWindow {
         SearchWindow._keepOpen := false
         if !id
             return SearchWindow.AfterMenu()
-        Knowledge.Record(query, source.Uid)
+        Knowledge.Record(query, source.Uid, "", source.Title)
         RecentProvider.Remember(source)
         Usage.CountItem(source)
         SearchWindow.Session.Marked := Map()
@@ -1253,7 +1286,7 @@ class SearchWindow {
         SearchWindow._keepOpen := false
         if action.KeepWindow                                                ; e.g. the Windows context menu: shown at the row, it closes the window itself
             return SearchWindow._Later(() => SearchWindow._SafeRun(() => action.OnRun.Call(item)))
-        Knowledge.Record(SearchWindow.Input.Value, item.Uid)
+        Knowledge.Record(SearchWindow.Input.Value, item.Uid, "", item.Title)
         RecentProvider.Remember(item)
         CalculatorProvider.Remember(item)
         Usage.CountItem(item)

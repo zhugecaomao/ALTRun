@@ -117,19 +117,23 @@ With `hs`:
 | `hs py on` | `b python`, `gg python tutorial` (both words, anywhere, any case) |
 | `hs zw` | `g 中文输入法` (pinyin initials, as elsewhere) |
 
+Each row's subtitle says what `Enter` does: `Last: Python (Ctrl+Enter)` is the result the search ran last time and the keys it ran with (nothing in brackets: plain `Enter`). `Earlier search` means that isn't known: the search last ran in an older version of ALTRun, or its result has no title.
+
 On a row of the list:
 
 | Key | What happens |
 |---|---|
-| `Enter` | The search runs again, as if you typed it and pressed `Enter`: on the result you picked most often for exactly that text before, otherwise the first one. It moves to the top of the history |
-| `Ctrl+Enter`, `Alt+Enter`, `Ctrl+Shift+Enter` | The same search, then that key on its result (reveal, copy, run as administrator) |
+| `Enter` | Does the same as last time: the search runs again, as if you typed it, and the result it ran last time runs with the same keys. Ran `Notes.txt` with `Ctrl+Enter` (its folder opened)? Its folder opens again. Not known (see the subtitle): the result you picked most often for exactly that text, otherwise the first one, as `Enter`. It moves to the top of the history |
+| `Ctrl+Enter`, `Alt+Enter`, `Shift+Enter`, `Ctrl+Shift+Enter` | The same search and result, with this key instead of the one used last time (reveal, copy, the result's `Shift+Enter`, run as administrator) |
 | `Tab` | Puts the search in the box: change it (`b python` → `gg python`) and press `Enter` |
 | `Ctrl+Del` | Removes it from the history (asks first) |
 
 Rules:
 - How many searches are kept: Preferences → Keyboard → **Search history size** (30 by default, up to 1000; 0 keeps none). The same text in another case is one search, kept as typed the last time
 - Only searches run with `Enter` (or a modifier, or the action panel) are kept, not what you only typed. Searches for the history itself (`hs ...`) aren't kept
-- What the search runs again is worked out from the results of the moment: a web search or a command with `{query}` runs with that text; when the result you picked before isn't found any more (a file deleted, a command removed), the first result runs
+- What the search runs again is worked out from the results of the moment: a web search or a command with `{query}` runs with that text. When the result it ran last time isn't found any more (a file deleted, a command removed), the result picked most often for the text runs instead, otherwise the first, with plain `Enter` (the keys of last time belonged to the other result)
+- A run from the action panel (`→`, then an action) or the right-click menu is remembered as `Enter` on that result: the history runs the result again, not the action
+- [Live results of a script](Scripts#live-results) answer a moment later: while the script runs and the result of last time isn't there yet, ALTRun waits for its rows (up to the script's time-out). If the script finishes without that row (it isn't listed today), nothing runs and the rows stay in the window to pick from
 - The keyword: Preferences → Keyboard → **History search keyword** (`hs`); turn the feature off in Preferences → Features (**Search history**). `Ctrl+↑` / `Ctrl+↓` work either way
 - The history is in `Data\Knowledge.json` (see [Data files](Data-Files)); Preferences → Advanced → reset the learned ranking clears it
 

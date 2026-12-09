@@ -4239,6 +4239,7 @@ class ProviderTests {
         eq := (n, a, e) => TestRunner.Equal("SearchHistory." n, a, e)
         options := AppSettings.Feature("SearchHistory"), keyboard := AppSettings.Keyboard
         savedHistory := Knowledge.History, savedKeyword := options["Keyword"], savedSize := keyboard["HistorySize"], savedTimer := Knowledge._saveTimer
+        savedRuns := Knowledge.Runs, Knowledge.Runs := Map()
         Knowledge._saveTimer := () => 0                                     ; no disk writes in tests
         texts(list) {
             out := ""
@@ -4263,6 +4264,12 @@ class ProviderTests {
             eq("row: same score, newest first", first.Score = results[2].Score, true)
             eq("row: copy the text", first.Actions.Length "|" first.Actions[1].Title, "1|" I18n.T("SearchHistory.CopyText"))
             eq("row: delete prompt", SearchHistoryProvider.DeletePrompt(first), I18n.T("SearchHistory.ConfirmDelete", "gg Python tutorial"))
+            ; the subtitle says what Enter runs again: the last run and its keys, else the plain line
+            eq("row: not run since kept", first.Subtitle, I18n.T("SearchHistory.Subtitle"))
+            Knowledge.Runs["b python"] := Map("Uid", "app:python", "How", "ctrl", "Title", "Python")
+            eq("row: its last run", SearchHistoryProvider.Search(SearchQuery("hs py"))[2].Subtitle, I18n.T("SearchHistory.LastRun", "Python", " (Ctrl+Enter)"))
+            eq("subtitle: Enter, no title", SearchHistoryProvider.Subtitle(Map("Uid", "a", "How", "", "Title", "Notes")) "|" SearchHistoryProvider.Subtitle(Map("Uid", "", "How", "alt", "Title", ""))
+                , I18n.T("SearchHistory.LastRun", "Notes", "") "|" I18n.T("SearchHistory.Subtitle"))
             eq("all with hs and a space", SearchHistoryProvider.Search(SearchQuery("hs ")).Length, 4)
             none := SearchHistoryProvider.Search(SearchQuery("hs nothing"))
             eq("no match: says so", none.Length "|" none[1].Valid "|" none[1].Exclusive "|" none[1].Title, "1|0|1|" I18n.T("SearchHistory.NoMatch"))
@@ -4277,6 +4284,7 @@ class ProviderTests {
             eq("history off: says where", SearchHistoryProvider.Search(SearchQuery("his "))[1].Title, I18n.T("SearchHistory.Off"))
         } finally {
             Knowledge.History := savedHistory, options["Keyword"] := savedKeyword, keyboard["HistorySize"] := savedSize, Knowledge._saveTimer := savedTimer
+            Knowledge.Runs := savedRuns
         }
     }
 }

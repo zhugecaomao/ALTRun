@@ -674,6 +674,36 @@ class CoreTests {
         eq("picked: most often, valid only", Knowledge.PickedIndex("no", rows), 2)
         eq("picked: nothing learned, the first", Knowledge.PickedIndex("zzz", rows) "|" Knowledge.PickedIndex("no", [ResultItem("Other", "", {Uid: "app:other"})]), "1|1")
         eq("picked: no results", Knowledge.PickedIndex("no", []), 0)
+        ; Runs: each search's last run, what and how; RerunIndex runs it again, else the one chosen most often (#840)
+        Knowledge.Runs := Map(), Knowledge.History := []
+        Knowledge.Record("B Python", "app:python", "ctrl", "Python")
+        last := Knowledge.LastRun(" b python")
+        eq("last run", last["Uid"] "|" last["How"] "|" last["Title"], "app:python|ctrl|Python")
+        Knowledge.Record("b python", "app:python", "bogus", "Python")
+        eq("last run: unknown keys are Enter", Knowledge.LastRun("b python")["How"], "")
+        Knowledge.Record("b python", "app:python", "ctrl", "Python")
+        Knowledge.Record("hs py", "app:python", "ctrl", "Python")
+        eq("last run: none for a history search, none never run", Knowledge.LastRun("hs py") "|" Knowledge.LastRun("zzz"), "|")
+        rows := [ResultItem("Py docs", "", {Uid: "web:py"}), ResultItem("Python", "", {Uid: "app:python"})]
+        Knowledge.QueryPicks["b python"]["web:py"] := 9
+        eq("rerun: the last run before the most chosen", Knowledge.RerunIndex("b python", rows, &expected) "|" expected, "2|app:python")
+        eq("rerun: last run not among them (yet)", Knowledge.RerunIndex("b python", [rows[1]], &expected) "|" expected, "1|app:python")
+        Knowledge.Runs.Delete("b python")
+        eq("rerun: no last run, the most chosen", Knowledge.RerunIndex("b python", rows, &expected) "|" expected, "1|web:py")
+        eq("rerun: nothing known", Knowledge.RerunIndex("zzz", rows, &expected) "|" expected, "1|")
+        Knowledge.Record("g weather", "", "shift", "Search Google")
+        eq("rerun: last run without a Uid", Knowledge.RerunIndex("g weather", rows, &expected) "|" expected "|" Knowledge.LastRun("g weather")["How"], "1||shift")
+        Knowledge.Record("b python", "app:python", "", "Python")
+        Knowledge.RemoveHistory("B PYTHON")
+        eq("remove history: its run too", Knowledge.Runs.Has("b python"), false)
+        Knowledge.Runs["gone"] := Map("Uid", "x", "How", "", "Title", "")
+        Knowledge.Prune()
+        eq("prune: runs of searches no longer in the history", Knowledge.Runs.Has("gone") "|" Knowledge.Runs.Has("g weather"), "0|1")
+        runs := Knowledge.ValidRuns(Map("A", Map("Uid", "x", "How", "ctrl", "Title", "T"), "b", Map("Uid", "y", "How", "boom"), "c", "text"
+            , "d", Map("Uid", "z", "How", "", "Title", [1]), "e", Map("How", "")))
+        eq("valid runs", runs.Count "|" runs["a"]["How"] "|" runs["a"]["Title"] "|" runs["d"]["Title"], "2|ctrl|T|")
+        eq("valid runs: not a map", Knowledge.ValidRuns("").Count, 0)
+        Knowledge.Runs := Map()
 
         ; Loading keeps only usable entries (a file edited by hand or cut short)
         picks := Knowledge.ValidPicks(Map("a", Map("Count", 2, "Last", "20260101000000"), "b", Map("Count", "x"), "c", "text", "d", Map("Last", "1")))
@@ -1043,7 +1073,7 @@ class CoreTests {
         eq("script path -> file name", Knowledge.NewUids("script:c:\tools\altrun\scripts\backup.ps1", uidMap)[1], "script:backup.ps1")
         eq("others unchanged", Knowledge.NewUids("app:c:\x.lnk", uidMap)[1] "|" Knowledge.NewUids("system:lock", uidMap)[1], "app:c:\x.lnk|system:lock")
 
-        saved := {Picks: Knowledge.Picks, QueryPicks: Knowledge.QueryPicks, Recent: Knowledge.Recent, History: Knowledge.History, File: Knowledge.File
+        saved := {Picks: Knowledge.Picks, QueryPicks: Knowledge.QueryPicks, Recent: Knowledge.Recent, History: Knowledge.History, Runs: Knowledge.Runs, File: Knowledge.File
             , Version: Knowledge.FileVersion, Commands: AppSettings.Data["CustomCommands"]}
         try {
             Knowledge.Picks := Map("custom:file|notepad.exe|", Map("Count", 4, "Last", "20261101120000"), "script:d:\a\scripts\x.ahk", Map("Count", 1, "Last", "20261102120000")
@@ -1079,10 +1109,20 @@ class CoreTests {
                 , Knowledge.File, "UTF-8")
             Knowledge.Load()
             eq("recent counts from the picks", Knowledge.Recent[1]["Count"] "|" Knowledge.Recent[2]["Count"] "|" Knowledge.Recent[3]["Count"], "7|1|3")
+            ; the last run of each search (#840): loaded, and saved only for searches still in the history
+            FileDelete(Knowledge.File)
+            FileAppend('{"Version": 2, "History": ["B Python"], "HistoryRuns": {"b python": {"Uid": "app:python", "How": "ctrl", "Title": "Python"}'
+                . ', "old": {"Uid": "x", "How": ""}}}', Knowledge.File, "UTF-8")
+            Knowledge.Load()
+            eq("history runs loaded", Knowledge.LastRun("B Python")["How"], "ctrl")
+            Knowledge.Save()
+            written := JSON.Parse(FileRead(Knowledge.File, "UTF-8"))["HistoryRuns"]
+            eq("history runs saved", written.Count "|" written["b python"]["Title"], "1|Python")
         } finally {
             for testFile in [Knowledge.File, Knowledge.V1BackupFile]
                 try FileDelete(testFile)
             Knowledge.Picks := saved.Picks, Knowledge.QueryPicks := saved.QueryPicks, Knowledge.Recent := saved.Recent, Knowledge.History := saved.History
+            Knowledge.Runs := saved.Runs
             Knowledge.File := saved.File, Knowledge.FileVersion := saved.Version, AppSettings.Data["CustomCommands"] := saved.Commands
         }
     }

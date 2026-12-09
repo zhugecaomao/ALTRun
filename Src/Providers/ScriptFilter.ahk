@@ -106,6 +106,7 @@ class ScriptFilter {
     }
 
     static Running => ScriptFilter._runningKey != ""
+    static Busy => ScriptFilter.Running || IsObject(ScriptFilter._wanted)   ; running, or a run is about to start (debounce)
 
     ; The command line, by the script's type (Supports); text: passed as the first argument, which PowerShell takes from the
     ; variable named (ALTRUN_QUERY for live results, ALTRUN_ARG for a script item's run), never from the command's text
