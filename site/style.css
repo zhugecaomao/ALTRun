@@ -125,6 +125,10 @@ html[data-lang="zh"] [lang="en"], html[data-lang="en"] [lang="zh"] { display: no
 
 /* 主题 */
 .themes { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }
+.zoomable { cursor: zoom-in; }
+#viewer { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94vh; overflow: visible; }
+#viewer::backdrop { background: rgba(0, 0, 0, .78); }
+#viewer img { display: block; max-width: 96vw; max-height: 94vh; width: auto; height: auto; border-radius: 10px; cursor: zoom-out; }
 .theme { margin: 0; }
 .theme img { border-radius: 8px; border: 1px solid var(--border); }                 /* 按截图原来的比例, 紧凑主题矮一些 */
 .theme figcaption { margin-top: 8px; text-align: center; font-size: 0.92rem; color: var(--muted); }
