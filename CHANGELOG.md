@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **QR Code** 脚本 (`qr`): 离线生成二维码, 不联网; 输入 `qr 文字` 回车, 或选中文字后在动作面板 (`Ctrl+Alt+\`) 里选 QR Code; 输入 `qr ` (带空格) 再回车用剪贴板里的文字 (需要 2026.12.02.40 起的版本); 窗口里可以直接修改文字, 复制图片或保存为 PNG。编码部分移植自 Project Nayuki 的 QR Code generator library (MIT)。感谢 ZhangSanMo 投稿 (#845)
 
+## [2026.12.02.46]
+
+测试版。
+
+Test build.
+
+### 修复
+- Windows 工具里的 **程序和功能**、**系统属性**、**网络连接**、**Windows Defender 防火墙** 显示和控制面板里一样的图标, 不再是通用的 `.cpl` 文件图标
+
 ## [2026.12.02.45]
 
 测试版。
@@ -2306,7 +2315,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.45...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.46...HEAD
+[2026.12.02.46]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.45...2026.12.02.46
 [2026.12.02.45]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.44...2026.12.02.45
 [2026.12.02.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.43...2026.12.02.44
 [2026.12.02.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.02.42...2026.12.02.43
