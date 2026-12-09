@@ -1220,6 +1220,27 @@ class CoreTests {
         eq("keys: left alt only", keys("LAlt"), "LAlt")
         eq("keys: no right alt (AltGr)", keys("RAlt") "|" keys("Alt"), "|")
         eq("keys: unknown", keys("Alt"), "")
+        ; in games (DoubleTapNotInGames): ignored over exclusive full screen or a program holding the mouse, never over ALTRun / the desktop
+        eq("games: default on", AppSettings.Defaults()["General"]["DoubleTapNotInGames"], 1)
+        ignored := (facts) => App.GameReason(facts) != ""
+        eq("games: a normal window", ignored(game()), false)
+        eq("games: exclusive full screen", ignored(game("Exclusive")), true)
+        eq("games: hidden and confined", ignored(game("CursorHidden", "Confined")), true)
+        eq("games: hidden and captured", ignored(game("CursorHidden", "Captured")), true)
+        eq("games: confined but the pointer shows (dragging)", ignored(game("Confined", "Captured")), false)
+        eq("games: hidden, covering the screen", ignored(game("CursorHidden", "CoversMonitor")), true)
+        eq("games: hidden while typing at full screen (Windows' setting)", ignored(game("CursorHidden", "CoversMonitor", "HideWhileTyping")), false)
+        eq("games: hidden while typing, but confined", ignored(game("CursorHidden", "Confined", "HideWhileTyping")), true)
+        eq("games: hidden in a window, not covering", ignored(game("CursorHidden")), false)
+        eq("games: ALTRun / desktop in front", ignored(game("Own", "Exclusive", "CursorHidden", "Confined")), false)
+        eq("games: reason names the program", InStr(App.GameReason(game("Exclusive")), "game.exe") > 0, true)
+        game(props*) {                                                      ; the facts of a window of game.exe, with props set to true
+            facts := {Own: false, Program: "game.exe", Exclusive: false, CursorHidden: false, Confined: false, Captured: false
+                    , CoversMonitor: false, HideWhileTyping: false}
+            for prop in props
+                facts.%prop% := true
+            return facts
+        }
     }
 
     ; Several keywords in the keyword field (comma-separated): web searches, custom commands, snippets work with any of them; hints and completion use the one typed (the first if none)

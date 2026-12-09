@@ -804,6 +804,7 @@ class I18n {
         s["Prefs.DoubleTap.LShift"] := "Left Shift"
         s["Prefs.DoubleTap.RShift"] := "Right Shift"
         s["Prefs.DoubleTap.LAlt"] := "Left Alt"
+        s["Prefs.DoubleTapNotInGames"] := "Ignore double-tap in games"
         s["Prefs.CapsLock"]            := "Caps Lock"
         s["Menu.CheatSheet"]           := "Shortcuts and Syntax"
         s["Status.Open"]               := "Open"
