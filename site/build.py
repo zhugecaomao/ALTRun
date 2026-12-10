@@ -7,7 +7,8 @@ Filled in automatically:
   - the latest version's changes (the section of CHANGELOG.md for the version being downloaded; the Chinese page shows its Chinese
     text, the English page its English summary, with the English details in a section that can be expanded)
   - the width and height of the front page animation demo.png (APNG)
-  - the script library (docs/scripts: the @altrun.xxx lines at the top of each script, see docs/scripts/README.md)
+  - the script library (docs/scripts: the @altrun.xxx lines at the top of each script, see docs/scripts/README.md), and scripts.json:
+    each script's latest version and the contents published before, for ALTRun's update check (site/scripts_manifest.py)
   - the theme builder page theme.html: the keys and defaults of ThemeManager.Defaults(), the density factors, the built-in themes
     (Resources/Themes) and their names, so the page always offers the keys this version of ALTRun reads
 
@@ -24,6 +25,8 @@ import shutil
 import struct
 import urllib.parse
 import urllib.request
+
+import scripts_manifest                                                        # site/scripts_manifest.py (python3 site/build.py puts site/ on the path)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -244,13 +247,15 @@ def script_library():
                    f'<li><span lang="zh">联网: {html.escape(hosts)}</span><span lang="en">Connects to: {html.escape(hosts)}</span></li>')
         requires = (f'<li><span lang="zh">需要: {esc("requires_zh")}</span><span lang="en">Needs: {esc("requires")}</span></li>'
                     if meta.get("requires") else "")
+        version = (f'<li><span lang="zh">版本 {esc("version")}</span><span lang="en">Version {esc("version")}</span></li>'
+                   if meta.get("version") else "")
         author = meta.get("author", "").strip()                                 # contributed scripts: a GitHub user name (checked by the tests)
         author = (f'<li><span lang="zh">作者: </span><span lang="en">By </span><a href="https://github.com/{html.escape(author)}">@{html.escape(author)}</a></li>'
                   if re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", author) else "")
         cards.append(
             f'<article>\n<h3>{esc("title", name)}{keyword}</h3>\n'
             f'<p><span lang="zh">{esc("description_zh")}</span><span lang="en">{esc("description")}</span></p>\n'
-            f'<ul class="facts">{requires}{network}<li>{kind}</li>{author}</ul>\n'
+            f'<ul class="facts">{requires}{network}<li>{kind}</li>{version}{author}</ul>\n'
             f'<p class="get"><a href="https://raw.githubusercontent.com/{REPO}/main/{path}"><span lang="zh">下载</span><span lang="en">Download</span></a>'
             f' · <a href="https://github.com/{REPO}/blob/main/{path}"><span lang="zh">源码</span><span lang="en">Source</span></a>'
             f' · <a href="https://gitee.com/{GITEE_REPO}/blob/main/{path}"><span lang="zh">Gitee 镜像</span><span lang="en">Gitee mirror</span></a></p>\n'
@@ -293,6 +298,8 @@ def main():
         if name.endswith((".png", ".gif")):
             shutil.copy(os.path.join(SHOTS, name), os.path.join(OUT, "images", name))
     shutil.copy(os.path.join(ROOT, "docs", "images", "logo.png"), os.path.join(OUT, "images", "logo.png"))
+    with open(os.path.join(OUT, "scripts.json"), "w", encoding="utf-8") as f:     # the script library's versions, for ALTRun's update check
+        json.dump(scripts_manifest.manifest(), f, ensure_ascii=False, separators=(",", ":"))
     shutil.copy(os.path.join(ROOT, "Resources", "ALTRun.ico"), os.path.join(OUT, "favicon.ico"))
     print(f"Built {OUT}: {info['version']} ({info['size'] or 'size unknown'}), {theme_count} themes, {script_count} scripts, changes {changes_version}")
 

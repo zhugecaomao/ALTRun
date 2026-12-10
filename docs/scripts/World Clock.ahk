@@ -5,6 +5,7 @@
 ; @altrun.description    Live results: the time now in 60 cities, with the date and the difference from yours; Enter copies it
 ; @altrun.description_zh 实时结果: 60 个城市现在的时间、日期和与本地的时差; 回车复制
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Type "tz" and a space in ALTRun, then a city in English or Chinese ("tz london", "tz 东京", or pinyin initials "tz dj").

@@ -4,6 +4,7 @@
 ; @altrun.description    Switches Windows between light and dark mode (apps and the taskbar together)
 ; @altrun.description_zh 在 Windows 的浅色和深色模式之间切换 (应用和任务栏一起)
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Type "dark" in ALTRun and press Enter: light becomes dark, dark becomes light, as in Settings → Personalization → Colors.

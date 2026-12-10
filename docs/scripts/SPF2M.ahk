@@ -3,6 +3,7 @@
 ; @altrun.description    Post-tensioning tendon profiles: the tendon height at each support, with the same results as the SPF2M program; the table copies to Excel
 ; @altrun.description_zh 后张预应力束线型: 各支架处的束高, 结果和 SPF2M 程序一致; 表格可以复制到 Excel
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Type "spf2m" in ALTRun. Changing an input updates the table at once; Enter moves to the next box, F1 opens the help

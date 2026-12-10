@@ -7,6 +7,7 @@
 ; @altrun.description    Generate a QR code offline from the argument, the selected text or the clipboard, with live edit, Copy Image & Save PNG
 ; @altrun.description_zh 本地离线生成二维码 (支持传入文本、选中文本或剪贴板)，支持实时编辑、复制图片与保存 PNG
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         ZhangSanMo
 ;
 ; Type "qr some text" in ALTRun and press Enter to generate a QR code, or select text and choose QR Code in the actions panel

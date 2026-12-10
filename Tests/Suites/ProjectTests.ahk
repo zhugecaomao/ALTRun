@@ -358,7 +358,7 @@ class ProjectTests {
         TestRunner.True("ScriptLibrary.has scripts (" count ")", count >= 6)
         TestRunner.Equal("ScriptLibrary.problems", problems, "")
         ; the checks themselves, on made-up scripts
-        head0 := "; @altrun.title T`n; @altrun.description D`n; @altrun.description_zh 说明`n", head := head0 "; @altrun.author some-user1`n"
+        head0 := "; @altrun.title T`n; @altrun.description D`n; @altrun.description_zh 说明`n; @altrun.version 2026.12.09`n", head := head0 "; @altrun.author some-user1`n"
         TestRunner.Equal("ScriptLibrary.check: good", ProjectTests._ScriptProblems("a", head "; @altrun.network example.com`nurl := `"https://example.com`"`nr := ComObject(`"WinHttp.WinHttpRequest.5.1`")"), "")
         TestRunner.Equal("ScriptLibrary.check: web, network none", ProjectTests._ScriptProblems("a", head "; @altrun.network none`nr := ComObject(`"WinHttp.WinHttpRequest.5.1`")"), "a: makes web requests but @altrun.network is none; ")
         TestRunner.Equal("ScriptLibrary.check: host not used", ProjectTests._ScriptProblems("a", head "; @altrun.network example.org`n"), "a: network host example.org isn't used in the script; ")
@@ -368,18 +368,25 @@ class ProjectTests {
         TestRunner.Equal("ScriptLibrary.check: author", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n; @altrun.author some-user1`n"), "")
         TestRunner.Equal("ScriptLibrary.check: no author", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n"), "a: no @altrun.author; ")
         TestRunner.Equal("ScriptLibrary.check: author not a user name", ProjectTests._ScriptProblems("a", head0 "; @altrun.network none`n; @altrun.author Some One`n"), "a: @altrun.author isn't a GitHub user name; ")
-        TestRunner.Equal("ScriptLibrary.check: no description", ProjectTests._ScriptProblems("a", "# @altrun.title T`n# @altrun.network none`n# @altrun.author a`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: no description", ProjectTests._ScriptProblems("a", "# @altrun.title T`n# @altrun.network none`n# @altrun.version 2026.12.09`n# @altrun.author a`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: no version", ProjectTests._ScriptProblems("a", StrReplace(head, "; @altrun.version 2026.12.09`n") "; @altrun.network none`n"), "a: no @altrun.version; ")
+        TestRunner.Equal("ScriptLibrary.check: version not a date", ProjectTests._ScriptProblems("a", StrReplace(head, "2026.12.09", "1.2") "; @altrun.network none`n"), "a: @altrun.version 1.2 isn't a version like 2026.12.09; ")
+        TestRunner.Equal("ScriptLibrary.check: version with a build number, minimum ALTRun", ProjectTests._ScriptProblems("a", StrReplace(head, "2026.12.09", "2026.12.09.2") "; @altrun.min_altrun 2026.11.23`n; @altrun.network none`n"), "")
+        TestRunner.Equal("ScriptLibrary.check: minimum ALTRun not a version", ProjectTests._ScriptProblems("a", head "; @altrun.min_altrun 2026.11`n; @altrun.network none`n"), "a: @altrun.min_altrun 2026.11 isn't a version like 2026.12.09; ")
         TestRunner.Equal("ScriptLibrary.check: .ahk without #SingleInstance", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n"), "a.ahk: no #SingleInstance; ")
         TestRunner.Equal("ScriptLibrary.check: .ahk with #SingleInstance Off", ProjectTests._ScriptProblems("a.ahk", head "; @altrun.network none`n#Requires AutoHotkey v2.0`n#SingleInstance Off  `; comment`n"), "")
-        TestRunner.Equal("ScriptLibrary.check: description after line 30", ProjectTests._ScriptProblems("a", "; @altrun.title T`n; @altrun.network none`n; @altrun.author a`n" StrReplace(Format("{:30}", ""), " ", "`n") "; @altrun.description D`n; @altrun.description_zh 说明`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
+        TestRunner.Equal("ScriptLibrary.check: description after line 30", ProjectTests._ScriptProblems("a", "; @altrun.title T`n; @altrun.network none`n; @altrun.version 2026.12.09`n; @altrun.author a`n" StrReplace(Format("{:29}", ""), " ", "`n") "; @altrun.description D`n; @altrun.description_zh 说明`n"), "a: no @altrun.description; a: no @altrun.description_zh; ")
     }
 
     ; What a library script (name, text) lacks or does wrong, as "name: problem; " for each, or ""
     static _ScriptProblems(name, text) {
         meta := ProjectTests._ScriptMeta(text), problems := ""
-        for key in ["title", "description", "description_zh", "network", "author"]   ; author: ALTRun's own scripts have zhugecaomao
+        for key in ["title", "description", "description_zh", "network", "version", "author"]   ; author: ALTRun's own scripts have zhugecaomao
             if !meta.Has(key) || meta[key] = ""
                 problems .= name ": no @altrun." key "; "
+        for key in ["version", "min_altrun"]                                ; dates like ALTRun's versions (site/scripts_manifest.py compares them)
+            if (meta.Has(key) && meta[key] != "" && !RegExMatch(meta[key], "^\d{4}\.\d{2}\.\d{2}(\.\d+)?$"))
+                problems .= name ": @altrun." key " " meta[key] " isn't a version like 2026.12.09; "
         if (meta.Has("description_zh") && !RegExMatch(meta["description_zh"], "[\x{4E00}-\x{9FFF}]"))
             problems .= name ": description_zh isn't Chinese; "
         if (meta.Has("requires") != meta.Has("requires_zh"))
