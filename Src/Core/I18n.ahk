@@ -1191,7 +1191,6 @@ class I18n {
         s["Prefs.ClipMaxImages"]       := "Keep images"
         s["Prefs.ClipMaxImages.Desc"]  := "The oldest images are removed first."
         s["Prefs.ClipFillThumbs"]      := "Crop thumbnails to fill the icon"
-        s["Prefs.ClipFillThumbs.Desc"] := "Wide screenshots stay readable. Off: shows the whole image, smaller."
         s["Prefs.ClipSnippets"]        := "Also list matching snippets"
         s["Prefs.ClipMerge"]           := "Press Ctrl+C twice to append to the previous item"
         s["Prefs.ClipMerge.Desc"]      := "Copy one piece, then select the next and press Ctrl+C twice quickly: both become one item, also on the clipboard."
