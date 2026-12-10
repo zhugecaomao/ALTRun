@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.10]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置搜索: 当前页每个匹配的设置左边显示一条高亮色竖条, 一眼看到在哪里; 搜索框里的灰色提示字写明 `Ctrl+F`
+
 ## [2026.12.09.9]
 
 测试版。
@@ -2066,7 +2075,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...HEAD
+[2026.12.09.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...2026.12.09.10
 [2026.12.09.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...2026.12.09.9
 [2026.12.09.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...2026.12.09.8
 [2026.12.09.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...2026.12.09.7

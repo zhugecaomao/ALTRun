@@ -16,6 +16,7 @@ The box above the page list (or `Ctrl+F` anywhere in Preferences) finds a settin
 
 - Type a few letters of a setting's label, check box, button, section title or description, in the language Preferences is shown in. Each word typed has to be in the setting's text or in its page's name: `clipboard keep` finds "Keep items" on the Clipboard page.
 - Pages without a match turn gray in the list; they stay where they are, so the list doesn't move while you type. If the page shown has no match, the first page with one is shown.
+- On the page shown, a bar in the highlight color left of a setting marks each one that matches (a setting whose words match only through the page's name gets no bar).
 - In the box: `↓` / `↑` go to the next / previous page with a match (round at the ends); `Enter` puts the focus on the first matching setting of the page shown; `Esc` empties the box (`Esc` in an empty box closes Preferences, as anywhere in the window).
 - Not searched: what is typed in boxes or chosen in drop-down lists, and the items of list pages (custom commands, snippets, scripts...).
 - The first search after opening Preferences builds every page (pages are otherwise built when first shown), so it can take a moment.

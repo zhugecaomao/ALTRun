@@ -573,7 +573,7 @@ class I18n {
         s["Prefs.Delete"]              := "Delete"
         s["Prefs.Duplicate"]           := "Duplicate..."
         s["Prefs.Filter"]              := "Filter"
-        s["Prefs.Search"]              := "Search settings"           ; the box above the page list (Ctrl+F)
+        s["Prefs.Search"]              := "Search settings (Ctrl+F)"  ; the gray text in the box above the page list
         s["Prefs.Browse"]              := "..."
         s["Prefs.EditList"]            := "Edit..."
         s["Prefs.DefaultChoice"]       := "{1} (default)"                ; the default option in a drop-down

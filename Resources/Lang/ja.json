@@ -319,7 +319,7 @@
   "Prefs.DateSep.Underscore": "名前_日付",
   "Prefs.DateSeparator": "区切り文字",
   "Prefs.Page.Variables": "環境変数",
-  "Prefs.Search": "設定を検索",
+  "Prefs.Search": "設定を検索 (Ctrl+F)",
   "Prefs.Toggle.TypeToSearch": "エクスプローラーで「入力で検索」を有効にする",
   "Prefs.Toggle.TypeToSearch.Desc": "エクスプローラーのファイル一覧で入力すると、名前へのジャンプの代わりに小さなパネルでそのフォルダーとサブフォルダー内を検索します。入力に合わせて、選んだファイルがフォルダー内でも選択されます。",
   "Prefs.VariablesNote": "ダブルクリックで編集します。ALTRun 独自の環境変数: コマンド、フォルダー、同期タスクで %名前% と書いて使います。ALTRun が起動するプログラムやスクリプトからも読めるので、スクリプトの設定や API キーもここに置けます (ALTRun.json に平文で保存されます。このファイルは他人に渡さないでください)。Windows の環境変数は変更しません。",
