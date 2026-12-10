@@ -292,6 +292,24 @@ class Win {
                     "UInt*", bgr, "UInt", 4)
     }
 
+    ; Whether a font is installed, by its name as Windows lists it (e.g. "Segoe UI Variable Text", "Microsoft YaHei UI Light"):
+    ; without it Windows substitutes another font, whose name GetTextFace gives. Asked once per name
+    static FontInstalled(name) {
+        static known := Map()
+        if known.Has(name)
+            return known[name]
+        hdc := DllCall("CreateCompatibleDC", "Ptr", 0, "Ptr")
+        hFont := DllCall("CreateFontW", "Int", -16, "Int", 0, "Int", 0, "Int", 0, "Int", 400, "UInt", 0, "UInt", 0, "UInt", 0
+                       , "UInt", 1, "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0, "Str", name, "Ptr")
+        old := DllCall("SelectObject", "Ptr", hdc, "Ptr", hFont, "Ptr")
+        face := Buffer(64 * 2, 0)
+        DllCall("GetTextFaceW", "Ptr", hdc, "Int", 64, "Ptr", face)
+        DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
+        DllCall("DeleteObject", "Ptr", hFont)
+        DllCall("DeleteDC", "Ptr", hdc)
+        return known[name] := (StrGet(face, "UTF-16") = name)
+    }
+
     ; "RRGGBB" / "#RRGGBB" -> 0x00BBGGRR as GDI uses it
     static ColorToBgr(color) {
         color := LTrim(color, "#")

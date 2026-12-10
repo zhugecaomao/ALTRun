@@ -134,6 +134,26 @@ class ThemeManager {
         return ThemeManager.FontFrom(ThemeManager.Get("FontName"))
     }
 
+    ; The search window's fonts {Rows, Input} (result rows and status bar, search box). With the theme's FontName "auto", on Windows 11
+    ; Segoe UI Variable, made in two cuts: Text for small sizes (the rows), Display for large ones (the box); the box in a lighter weight,
+    ; Semilight, or Light for the CJK UI fonts, which have no Semilight (a large box in the regular weight looked heavy next to the rows).
+    ; Fonts not installed (Windows 10 has no Segoe UI Variable) are skipped. A FontName the theme names is used as it is, for both
+    static SearchFonts(named := ThemeManager.Get("FontName"), installed := (name) => Win.FontInstalled(name)) {
+        base := ThemeManager.FontFrom(named)
+        if (named != "" && named != "auto")
+            return {Rows: base, Input: base}
+        rows := base, input := base
+        if (base = "Segoe UI" && installed("Segoe UI Variable Text") && installed("Segoe UI Variable Display"))
+            rows := "Segoe UI Variable Text", input := "Segoe UI Variable Display"
+        for lighter in [input " Semilight", input " Light"] {
+            if installed(lighter) {
+                input := lighter
+                break
+            }
+        }
+        return {Rows: rows, Input: input}
+    }
+
     ; The theme's FontName -> the actual font: "auto" (or empty) chooses by UI language
     static FontFrom(name) {
         if (name != "" && name != "auto")
