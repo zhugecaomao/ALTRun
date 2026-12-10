@@ -54,6 +54,7 @@ Rules and limits:
 - Only text that is recorded: longer than `MaxItemLength` (100,000 characters) isn't, so its formatting isn't read either
 - Text over 20,000 characters is kept without its formatting: the formatting isn't even asked for, because a program like Excel only produces it for a large range when asked, and that can take seconds. The text is recorded as usual and pastes as plain text
 - A format over 2 MB is left out, and if reading the formatting takes over 0.1 s (some programs only produce it when asked, a huge Excel range for one), none is kept: the item still pastes as plain text. Nothing is shown in either case
+- The `.fmt` files are kept up to 100 MB in all, for the newest entries (one is at most about 4 MB). Past that, older entries lose their formatting when you copy something new: they stay in the history and paste as plain text, and their files are deleted. Pinned entries keep their formatting (it counts toward the 100 MB). Since 2026.12.09.7.
 - Only HTML and RTF. Other formats a program may put on the clipboard (Office drawing objects, "Embed Source" / OLE objects that only work while that program runs, its own private formats) are not kept; copied files and images are items of their own (see above)
 - Copying the same text again replaces the item, with the new copy's formatting or without any
 - On another PC (the history in a synced Data folder with "Save in" set to keep images and long items on this PC only) the `.fmt` files aren't there: those items paste as plain text
