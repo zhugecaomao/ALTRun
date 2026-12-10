@@ -22,7 +22,7 @@
 ;   "image"  an image: "Image" file name, "Width" / "Height"
 ; Text copied with formatting (HTML, RTF: from a browser, Word, a mail program) also has "Formats": a Clipboard\*.fmt file holding them
 ; (ClipboardData.PackFormats); pasting puts them back with the text, so it pastes formatted, as when it was copied. Kept only when the
-; history is saved (Persist = 1), like images
+; history is saved (Persist = 1), like images, and only for the newest entries up to MaxFormatBytes of .fmt files in all (_Trim)
 ;
 ; Settings (ALTRun.json -> Features.Clipboard):
 ;   Enabled / Keyword / Hotkey / MaxItems / MaxItemLength / Persist / IgnoreApps
@@ -437,7 +437,12 @@ class ClipboardProvider {
         ClipboardProvider._SaveLater()
     }
 
-    ; Over the limit, removes the oldest (not pinned ones); images have their own limit (MaxImages); removed image files are cleaned up when saving
+    ; Formatting kept for the newest entries up to this many bytes of .fmt files in all: one can be up to about 4 MB (two formats of
+    ; ClipboardData.MaxFormatSize), and with MaxItems up to 10,000 the folder had no bound
+    static MaxFormatBytes := 100 * 1024 * 1024
+
+    ; Over the limit, removes the oldest (not pinned ones); images have their own limit (MaxImages); then older entries past
+    ; MaxFormatBytes of formatting lose it and paste as plain text (pinned ones keep it). Files no longer used are deleted when saving
     static _Trim() {
         options := AppSettings.Feature("Clipboard"), entries := ClipboardProvider.Entries
         index := entries.Length
@@ -454,6 +459,30 @@ class ClipboardProvider {
             }
             index++
         }
+        total := 0, over := false, dropped := 0
+        for entry in entries {
+            if !entry.Has("Formats")
+                continue
+            size := ClipboardProvider._FormatsSize(entry)
+            over := over || (total + size > ClipboardProvider.MaxFormatBytes)
+            if (over && !ClipboardProvider.IsPinned(entry))
+                entry.Delete("Formats"), entry.Delete("FormatsSize"), dropped++
+            else
+                total += size
+        }
+        if dropped
+            Logger.Debug("ClipboardProvider: formatting of " dropped " older entries dropped (over " ClipboardProvider.MaxFormatBytes " bytes)")
+    }
+
+    ; The size of an entry's .fmt file, kept in the entry (in memory only, not saved); 0 when it can't be read
+    static _FormatsSize(entry) {
+        if !entry.Has("FormatsSize") {
+            try size := FileGetSize(ClipboardProvider.Folder "\" entry["Formats"])
+            catch
+                size := 0
+            entry["FormatsSize"] := size
+        }
+        return entry["FormatsSize"]
     }
 
     static _SameFile(a, b) {
