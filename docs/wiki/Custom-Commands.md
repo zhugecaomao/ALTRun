@@ -60,7 +60,7 @@ Preferences → Custom Commands → "More ▾" (to move many commands in at once
 Scripts (`.ahk`, `.ps1`...) don't need importing: copy them into the scripts folder (Preferences → Scripts → Open Scripts Folder) and they show up, see [Scripts](Scripts). To back up everything, copy `ALTRun.json` ([Data files](Data-Files)).
 
 ## Checking paths
-When a folder is renamed or a file is moved, the commands pointing to it stop working. Preferences → Custom Commands → **More ▾ → Validate Paths** checks whether every command's target still exists, shows the result in the "Status" column and selects the first command with a problem; double-click it to fix the path. Right-click a command → **Validate Paths** checks only that one (the result is in its Status column):
+When a folder is renamed or a file is moved, the commands pointing to it stop working. Preferences → Custom Commands → **More ▾ → Check Paths** checks whether every command's target still exists, shows the result in the "Status" column and selects the first command with a problem; double-click it to fix the path. Right-click a command → **Check Paths** checks only that one (the result is in its Status column):
 
 | Status | Meaning |
 |---|---|
@@ -71,7 +71,7 @@ When a folder is renamed or a file is moved, the commands pointing to it stop wo
 
 For the `Command` type with only a program name (for example `cmd.exe`), the program is looked up in PATH and the programs registered with Windows (App Paths). The results only appear in Preferences; no command is changed or deleted.
 
-The Status column also points out placeholders that won't work, without checking (a path that Validate Paths found missing or offline is shown instead). The edit window explains the same when you click OK and asks whether to save anyway:
+The Status column also points out placeholders that won't work, without checking (a path that Check Paths found missing or offline is shown instead). The edit window explains the same when you click OK and asks whether to save anyway:
 
 | Status | Meaning |
 |---|---|
@@ -143,7 +143,7 @@ Typing only the keyword never runs the command, so you can still type an argumen
 - **`{query|clipboard}`**: the text on the clipboard, joined into one line and at most 200 characters, read as in [web search](Web-Search#searching-the-clipboard) (not read when files are copied, or when a password manager marks it private). The result line shows the text before you press `Enter`. In a file, folder or command line (not a link) the clipboard text gets the same checks as [selected text](Content-Types#what-a-command-cant-take): a line break or a double quote is refused, and so are the characters cmd or PowerShell would run as code when the command line goes through them; the line then says why and can't be run. Text you type yourself is not checked. If the clipboard has no text, the line says "The clipboard has no text"
 - **Found by its name** (not by the keyword): with a keyword, `Enter` completes it to "keyword " as above. Without a keyword, a command with a default runs with it, and a plain `{query}` is replaced by nothing
 - **Selected text first**: from [Actions on selected content](Usage#actions-on-selected-content) (content types) or a [hotkey](Hotkeys), `{query}` becomes the selected text or path, whatever default is written; the default is used only when there is nothing to put there. With a hotkey and nothing selected, a command with a default runs with it (see [Hotkeys](Hotkeys))
-- **Status column**: a plain `{query}` command without a keyword, content type or hotkey shows `{query} empty`, because nothing fills it in; a command with a default (also `{query|}`) doesn't. "Validate Paths" skips paths containing `{query}` in any form
+- **Status column**: a plain `{query}` command without a keyword, content type or hotkey shows `{query} empty`, because nothing fills it in; a command with a default (also `{query|}`) doesn't. "Check Paths" skips paths containing `{query}` in any form
 
 A new installation already has four examples among the default commands: Ping, Google Maps, Send Email (`mailto:{query}`; the address keeps its `@`) and Documents subfolder (`docs folder-name` opens a subfolder of Documents).
 
@@ -155,7 +155,7 @@ A new installation already has four examples among the default commands: Ping, G
 | Window info | Command line | `C:\Tools\WindowInfo.ahk` | `{hwnd}` |
 | Process details | Command line | `powershell.exe` | `-NoExit -Command Get-Process -Id {pid} \| Format-List *` |
 
-In an AutoHotkey script, `WinGetTitle("ahk_id " A_Args[1])` reads that window. Prefer `{hwnd}` to `{pid}`: one program often has several windows, and the handle is the one you were using. They are filled in each time the command runs, also from the actions panel for selected content (`Ctrl+Alt+\`) and when it's pinned or recently used. If that window has been closed meanwhile (or ALTRun was opened from the tray with no window in front), both become empty. "Validate Paths" skips paths containing them.
+In an AutoHotkey script, `WinGetTitle("ahk_id " A_Args[1])` reads that window. Prefer `{hwnd}` to `{pid}`: one program often has several windows, and the handle is the one you were using. They are filled in each time the command runs, also from the actions panel for selected content (`Ctrl+Alt+\`) and when it's pinned or recently used. If that window has been closed meanwhile (or ALTRun was opened from the tray with no window in front), both become empty. "Check Paths" skips paths containing them.
 
 ## Variables in paths
 | Write | Meaning |

@@ -798,7 +798,7 @@ class PrefsForm {
                 message .= "`n`n" I18n.T("Prefs.CheckSkipped", counts["Skipped"])
             MsgBox(message, pageName, (firstProblem ? "Icon!" : "Iconi") " Owner" PreferencesWindow.Gui.Hwnd)
         }
-        CheckOne(item) {                                                    ; right-click on a row → Validate Paths: just that one, the result in its Status column
+        CheckOne(item) {                                                    ; right-click on a row → Check Paths: just that one, the result in its Status column
             statuses[ObjPtr(item)] := check(item, Map())
             Refresh(listView.GetNext())
         }
