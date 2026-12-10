@@ -89,6 +89,10 @@ class SystemProvider {
                 update.Score := score + 1                                   ; with a new version available, searching "update" puts "Update" before "Check for updates"
                 results.Push(update)
             }
+            if (command["Id"] = "CheckUpdate" && IsObject(scripts := ScriptUpdates.PendingItem())) {
+                scripts.Score := score + 0.5                                ; newer library scripts: after ALTRun's own update
+                results.Push(scripts)
+            }
         }
         return results
     }
@@ -126,10 +130,14 @@ class SystemProvider {
         return cache
     }
 
-    ; Results for the empty search box: when a new version was found in the background, "New version available: ALTRun x" (as in Alfred, no popup)
+    ; Results for the empty search box: when a new version was found in the background, "New version available: ALTRun x" (as in Alfred, no popup),
+    ; then newer versions of the script library's scripts (ScriptUpdates)
     static EmptyResults() {
-        update := UpdateChecker.PendingItem()
-        return IsObject(update) ? [update] : []
+        results := []
+        for item in [UpdateChecker.PendingItem(), ScriptUpdates.PendingItem()]
+            if IsObject(item)
+                results.Push(item)
+        return results
     }
 
     static _Runner(id) {

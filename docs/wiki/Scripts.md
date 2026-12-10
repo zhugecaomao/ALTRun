@@ -37,7 +37,20 @@ Comments at the top of a script can hold these settings (the comment markers `;`
 | `@altrun.selection Text, PDF` | [Content types](Content-Types) (built-in or your own, separated by commas): the script is offered in the actions panel (`Ctrl+Alt+\`) of such a selection, after the custom commands, and the selection is passed to it as its first argument (several files: one argument each) |
 | `@altrun.types Text, PDF` | Another name for `@altrun.selection` (the settings call them `ContentTypes`); with both lines, the types of both count |
 
-The optional script-library metadata in the first 30 lines can provide `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` and `@altrun.network`. The selected-script details show the description, requirements and declared hosts; set `@altrun.network none` to state that a script does not connect to the network. The `_zh` fields provide Chinese text when available. These fields describe the script; they do not change how it runs.
+The optional script-library metadata in the first 30 lines can provide `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` and `@altrun.network`. The selected-script details show the description, requirements and declared hosts; set `@altrun.network none` to state that a script does not connect to the network. The `_zh` fields provide Chinese text when available. These fields describe the script; they do not change how it runs. `@altrun.version` (the version, a date) and `@altrun.min_altrun` (the oldest ALTRun it works with) are used for [updates of library scripts](#updates-of-library-scripts); the details show the version.
+
+### Updates of library scripts
+Each library script has a version (`@altrun.version`, a date like ALTRun's versions). With the automatic update check (Preferences → General → "Check for updates automatically", and "Check for Updates" in the tray menu) ALTRun also reads the library's list of versions on the website (`scripts.json`), but only when the Scripts extension is on and your `Scripts\` folder has a library script (one with an `@altrun.network` line). It compares the **contents** of your copies, not only the version line:
+
+| Your copy | What you see |
+|---|---|
+| The newest version | Nothing |
+| An older version of the library, unchanged | **"Script Update Available: Translate"** in the empty search box (typing `update` finds it too). `Enter` updates it; `→`: **Browse Script Library** or **Skip These Versions** (you'll be told again when there is a newer one) |
+| Changed by you (its content isn't any version of the library) | The same row says so, and `Enter` opens the script library to compare: your copy is never replaced |
+
+Several scripts share one row ("Script Updates Available: Translate, OCR"); `Enter` updates the unchanged ones. Preferences → Scripts shows the selected script's version and the newer one below the list, and right-click → **Update to …** updates just that script.
+
+An update downloads the script from this repository on GitHub (raw.githubusercontent.com; the Gitee mirror when that fails), checks its SHA256 against the list, keeps your old copy next to it as `name.ahk.bak` (an older `.bak` is overwritten) and then replaces it. A copy you changed after the check isn't replaced. When the new version connects to websites your copy didn't (`@altrun.network`), it asks first. An update that needs a newer ALTRun (`@altrun.min_altrun`) isn't offered until you update ALTRun. A copy saved with other line endings (for example by git or an editor) still counts as unchanged. Skipped versions are kept in `Data\Update.json`.
 
 ### Examples
 

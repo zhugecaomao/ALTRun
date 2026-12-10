@@ -30,7 +30,7 @@ Preferences → Advanced → Data → "Open Data Folder" opens it.
 | `ClipboardHistory.json` | Clipboard history (text; only here when Preferences → Clipboard → "Save in" isn't "Everything on this PC only"). When it can't be opened at startup it is left alone and read again before anything is saved; one with a format error is kept as `ClipboardHistory.json.bad` | History is cleared |
 | `Clipboard\` | Images, very long items and formatting (`.fmt`) of the clipboard history (only here when "Save in" is "ALTRun Data folder") | Those items no longer show in the history |
 | `Currency.json` | Exchange rates for currency conversion (only once it is turned on) | Downloaded again at the next start |
-| `Update.json` | Time of the last update check, skipped versions | Checked again at the next start |
+| `Update.json` | Time of the last update check, skipped versions (of ALTRun and of library scripts) | Checked again at the next start |
 | `Icons\` | Web search icons saved by "Download Site Icon" | Those engines use the default icon |
 
 Apart from `ALTRun.json`, every file is created at runtime and simply rebuilt if deleted.

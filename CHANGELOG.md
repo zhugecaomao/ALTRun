@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.14]
+
+测试版。
+
+Test build.
+
+### 新增
+- 脚本库的脚本可以检查更新: 自动检查更新时 (Scripts 文件夹里有脚本库的脚本才查) 读取网站的 `scripts.json`, 按文件内容判断, 没改过的旧版本在空搜索框显示 "脚本有更新", Enter 下载 (GitHub, 失败用 Gitee 镜像)、核对 SHA256、原文件保留为 `.bak` 后替换; 你改过的只提示, 不替换; 新版本多连接网站时先询问; 可跳过这些版本。偏好设置 → 脚本 详情显示版本号和新版本, 右键 "更新到 …"
+
 ## [2026.12.09.13]
 
 测试版。
@@ -2102,7 +2111,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...HEAD
+[2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14
 [2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13
 [2026.12.09.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...2026.12.09.12
 [2026.12.09.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...2026.12.09.11

@@ -10,6 +10,7 @@
 ;   UpdateChecker.Check(false, true)   the test build instead (system command UpdateTest, -Update test): asks once, see "Test build" below
 ;   UpdateChecker.PendingItem()        a new version found in the background -> a result in the search window ("" if none)
 ;   UpdateChecker.CleanUp()            at start-up: deletes the old program and temporary files left by the last update
+; Each check (not the test build's) also reads the script library's versions in the background (ScriptUpdates).
 ;
 ; Automatic checks (General.CheckForUpdates) don't pop up, as in Alfred. ALTRun often starts with Windows and keeps running,
 ; so it doesn't only check at start-up: 1 minute after start-up it checks if the last check is at least 1 hour old (so a version released the previous evening
@@ -70,6 +71,8 @@ class UpdateChecker {
         if UpdateChecker._checking
             return
         UpdateChecker._checking := true
+        if !test
+            ScriptUpdates.CheckInBackground()                               ; quietly: newer library scripts show in the search window
         UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install, test))
             , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test)
     }
@@ -149,8 +152,10 @@ class UpdateChecker {
     }
 
     static _Tick(hours := "") {
-        if UpdateChecker.IsDue(UpdateChecker.LoadState()["LastCheck"], A_Now, hours)
+        if UpdateChecker.IsDue(UpdateChecker.LoadState()["LastCheck"], A_Now, hours) {
             UpdateChecker.CheckInBackground()
+            ScriptUpdates.CheckInBackground()                               ; the script library's newer versions, with the same check
+        }
         WinTimer.Set(UpdateChecker._timer, -3600000)
     }
 
@@ -239,8 +244,10 @@ class UpdateChecker {
         App.Notify(I18n.T("Update.Skipped", version), 3000)
     }
 
+    ; {LastCheck, Skip, SkipScripts: Map of a library script's file name -> its skipped version (ScriptUpdates)}
     static LoadState() {
-        state := Map("LastCheck", "", "Skip", "")
+        skipScripts := Map(), skipScripts.CaseSense := "Off"
+        state := Map("LastCheck", "", "Skip", "", "SkipScripts", skipScripts)
         if !FileExist(UpdateChecker.StateFile)
             return state
         try {
@@ -248,6 +255,10 @@ class UpdateChecker {
             for key in ["LastCheck", "Skip"]
                 if (data is Map && data.Has(key))
                     state[key] := String(data[key])
+            if (data is Map && data.Has("SkipScripts") && data["SkipScripts"] is Map)
+                for name, version in data["SkipScripts"]
+                    if (version is String)
+                        skipScripts[name] := version
         } catch as e
             Logger.Warn("UpdateChecker.LoadState: " e.Message " (checking again and forgetting a skipped version)")
         return state
@@ -564,12 +575,17 @@ class UpdateChecker {
 
     static Sha256File(path) {
         data := FileRead(path, "RAW")
+        return UpdateChecker.Sha256Data(data, data.Size)
+    }
+
+    ; The SHA-256 of size bytes at data (a Buffer or an address) as 64 lowercase hex digits
+    static Sha256Data(data, size) {
         hAlg := 0
         if DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &hAlg, "WStr", "SHA256", "Ptr", 0, "UInt", 0, "UInt")
             throw Error("SHA256 is not available.")
         digest := Buffer(32)
         status := DllCall("bcrypt\BCryptHash", "Ptr", hAlg, "Ptr", 0, "UInt", 0
-                        , "Ptr", data, "UInt", data.Size, "Ptr", digest, "UInt", 32, "UInt")
+                        , "Ptr", data, "UInt", size, "Ptr", digest, "UInt", 32, "UInt")
         DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", hAlg, "UInt", 0)
         if status
             throw Error(Format("SHA256 failed (0x{:08X}).", status))

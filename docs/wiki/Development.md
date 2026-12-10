@@ -32,7 +32,7 @@ Src\UI\             SearchWindow (+ SearchSession, SearchKeys, ResultRows, Searc
 Src\Providers\      Search features, one class per feature
 Src\Extensions\     Features outside the search window: SnippetExpander, QuickSwitch (file dialogs; + QuickSwitchPanel, QuickSwitchFavorites,
                     FileDialogs, FileManagers), AutoDate, CapsLockSwitch,
-                    AdminHelper (helper for administrator windows), ContentTypes (what a selection or file is), SelectionActions, CurrencyRates, UpdateChecker,
+                    AdminHelper (helper for administrator windows), ContentTypes (what a selection or file is), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (newer library scripts),
                     RoboSync + SyncJobs + SyncProgress (folder sync with robocopy)
 Resources\          Data shipped with the program (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
 Tests\RunTests.ahk  Unit test runner: loads the code with in-memory settings and runs every suite

@@ -32,7 +32,7 @@ Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRo
 Src\Providers\      搜索功能, 每个功能一个类
 Src\Extensions\     搜索窗口以外的功能: SnippetExpander, QuickSwitch (文件对话框; + QuickSwitchPanel、QuickSwitchFavorites、
                     FileDialogs、FileManagers), AutoDate, CapsLockSwitch,
-                    AdminHelper (helper for administrator windows), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker,
+                    AdminHelper (helper for administrator windows), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (脚本库脚本的新版本),
                     RoboSync + SyncJobs + SyncProgress (用 robocopy 同步文件夹)
 Resources\          随程序发布的数据 (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
 Tests\RunTests.ahk  单元测试的入口: 载入程序代码 (设置只在内存里), 运行所有测试类

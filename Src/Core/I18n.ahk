@@ -1022,6 +1022,9 @@ class I18n {
         s["Prefs.ScriptNeeds"]          := "Needs: {1}"
         s["Prefs.ScriptNetwork"]        := "Connects to: {1}"
         s["Prefs.ScriptNoNetwork"]      := "No network"
+        s["Prefs.ScriptVersion"]           := "Version {1}"
+        s["Prefs.ScriptUpdate"]            := "Update available: {1} (right-click → Update)"
+        s["Prefs.ScriptChanged"]           := "The script library has {1}; this copy was changed, so it isn't updated"
         s["Prefs.NoScripts"]            := "(no scripts yet: double-click to browse the script library)"
         s["Prefs.ScriptsNote"]          := "Optional comments at the top of a script (; # REM :: // all work): @altrun.title name, @altrun.keyword ping, @altrun.argument host name (asks for text after the keyword), @altrun.mode window | silent | output | filter (live results while typing after the keyword), @altrun.selection Text, PDF (offered for such a selection, passed as the argument). Double-click a script to edit it; F1 for details and examples."
         s["Script.Mode.Window"]         := "Window"
@@ -1533,6 +1536,18 @@ class I18n {
         s["Update.Skip"]               := "Skip This Version"
         s["Update.SkipHint"]           := "You'll be notified when a newer version is available"
         s["Update.Skipped"]            := "Skipped {1}"
+
+        ; --- Script library updates (ScriptUpdates) ---
+        s["ScriptUpdate.ItemTitle"]        := "Script Update Available: {1}"
+        s["ScriptUpdate.ItemTitles"]       := "Script Updates Available: {1}"
+        s["ScriptUpdate.ItemInstall"]      := "Enter: Update (the old copy is kept as .bak)  ·  →: Script Library, Skip These Versions"
+        s["ScriptUpdate.ItemSomeChanged"]  := "{1} changed by you: not replaced"
+        s["ScriptUpdate.ItemChanged"]      := "You changed your copy, so it isn't replaced  ·  Enter: Script Library  ·  →: Skip These Versions"
+        s["ScriptUpdate.Skip"]             := "Skip These Versions"
+        s["ScriptUpdate.Action"]           := "Update to {1}"
+        s["ScriptUpdate.NewHosts"]         := "Version {2} of {1} connects to more websites than your copy:`n`n    {3}`n`nUpdate it?"
+        s["ScriptUpdate.Done"]             := "Updated: {1}"
+        s["ScriptUpdate.Failed"]           := "These scripts could not be updated (they are unchanged):"
 
         ; --- QuickSwitch (file dialog path sync) ---
         s["QuickSwitch.TagTC"]         := "Total Commander"
