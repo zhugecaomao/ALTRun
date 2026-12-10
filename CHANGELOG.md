@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.18]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 搜索窗口 → 空搜索框: "显示常用的项目" 旁边加 "清空...", 只把打开次数清零, 最近使用和置顶的项目保留; "显示最近使用的项目" 旁边的 "清空..." 照旧连常用的项目一起清空 (次数记在最近使用的记录里), 确认框写明这一点
+
 ## [2026.12.09.17]
 
 测试版。
@@ -2145,7 +2154,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...HEAD
+[2026.12.09.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...2026.12.09.18
 [2026.12.09.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...2026.12.09.17
 [2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16
 [2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15

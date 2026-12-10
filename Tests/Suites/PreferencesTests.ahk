@@ -1123,32 +1123,35 @@ class PreferencesTests {
                             ctrl.GetPos(&labelX)
                     }
                     TestRunner.Equal("PreferencesFit." lang " keep minutes indented", labelX, checkX = "" ? "?" : checkX + PrefsForm.CheckIndent)
-                    ; the empty search box (#514, #670): Edit... / Clear... each on its check box's row, ending at the right edge of the content; the number
-                    ; boxes in the column of the placeholder box above; nothing running into the buttons; the number labels indented like "Keep the last search for"
+                    ; the empty search box (#514, #670): Edit... / Clear... / Clear... each on its check box's row, ending at the right edge of the content; the number
+                    ; boxes in the column of the placeholder box above; nothing running into the buttons; the number labels indented like "Keep the last search for".
+                    ; The two Clear... have the same text: the frequent items' one comes first
                     found := Map()
                     for ctrl in page.Controls
-                        for key in ["Prefs.ShowPinned", "Prefs.ShowRecent", "Prefs.RecentCount", "Prefs.EditList", "Prefs.ClearRecent", "Prefs.ShowFrequent", "Prefs.FrequentCount"]
-                            if (ctrl.Text = I18n.T(key) && !found.Has(key))
+                        for key in ["Prefs.ShowPinned", "Prefs.ShowRecent", "Prefs.RecentCount", "Prefs.EditList", "Prefs.ClearFrequent", "Prefs.ClearRecent", "Prefs.ShowFrequent", "Prefs.FrequentCount"]
+                            if (ctrl.Text = I18n.T(key) && !found.Has(key)) {
                                 found[key] := ctrl
+                                break
+                            }
                     boxes := []
                     for ctrl in page.Controls
                         if (ctrl.Type = "Edit")
                             boxes.Push(ctrl)                                ; keep minutes, placeholder, number of frequent items, number of recent items
-                    TestRunner.Equal("PreferencesFit." lang " empty box controls", found.Count "|" boxes.Length, "7|4")
-                    if (found.Count = 7 && boxes.Length = 4) {
+                    TestRunner.Equal("PreferencesFit." lang " empty box controls", found.Count "|" boxes.Length, "8|4")
+                    if (found.Count = 8 && boxes.Length = 4) {
                         pos := Map()
                         for key, ctrl in found
                             ctrl.GetPos(&x, &y, &w, &h), pos[key] := {X: x, Y: y, R: x + w, M: y + h / 2}
                         boxes[2].GetPos(&placeholderX), boxes[3].GetPos(&frequentX, &frequentY, , &frequentH), boxes[4].GetPos(&countX, &countY, , &countH)
-                        editPos := pos["Prefs.EditList"], clearPos := pos["Prefs.ClearRecent"]
+                        editPos := pos["Prefs.EditList"], clearPos := pos["Prefs.ClearRecent"], clearFreqPos := pos["Prefs.ClearFrequent"]
                         edge := PrefsForm.ContentX + PrefsForm.ContentW
                         TestRunner.True("PreferencesFit." lang " empty box buttons at the right edge, numbers under the placeholder box ("
-                            editPos.R " " clearPos.R " " placeholderX " " countX " " frequentX ")"
-                            , editPos.R = edge && clearPos.R = edge && countX = placeholderX && frequentX = placeholderX)
+                            editPos.R " " clearFreqPos.R " " clearPos.R " " placeholderX " " countX " " frequentX ")"
+                            , editPos.R = edge && clearFreqPos.R = edge && clearPos.R = edge && countX = placeholderX && frequentX = placeholderX)
                         TestRunner.True("PreferencesFit." lang " empty box buttons on their rows"
-                            , Abs(editPos.M - pos["Prefs.ShowPinned"].M) <= 2 && Abs(clearPos.M - pos["Prefs.ShowRecent"].M) <= 2)
-                        TestRunner.True("PreferencesFit." lang " empty box: room before the buttons (" pos["Prefs.ShowPinned"].R " " pos["Prefs.ShowRecent"].R ")"
-                            , pos["Prefs.ShowPinned"].R <= editPos.X && pos["Prefs.ShowRecent"].R + 4 <= clearPos.X)
+                            , Abs(editPos.M - pos["Prefs.ShowPinned"].M) <= 2 && Abs(clearFreqPos.M - pos["Prefs.ShowFrequent"].M) <= 2 && Abs(clearPos.M - pos["Prefs.ShowRecent"].M) <= 2)
+                        TestRunner.True("PreferencesFit." lang " empty box: room before the buttons (" pos["Prefs.ShowPinned"].R " " pos["Prefs.ShowFrequent"].R " " pos["Prefs.ShowRecent"].R ")"
+                            , pos["Prefs.ShowPinned"].R <= editPos.X && pos["Prefs.ShowFrequent"].R + 4 <= clearFreqPos.X && pos["Prefs.ShowRecent"].R + 4 <= clearPos.X)
                         TestRunner.True("PreferencesFit." lang " empty box: number row below Clear..., label indented ("
                             pos["Prefs.RecentCount"].X " " pos["Prefs.ShowRecent"].X ")"
                             , countY >= clearPos.Y + 20 && pos["Prefs.RecentCount"].X = pos["Prefs.ShowRecent"].X + PrefsForm.CheckIndent
@@ -1156,7 +1159,7 @@ class PreferencesTests {
                         freqPos := pos["Prefs.ShowFrequent"]
                         TestRunner.True("PreferencesFit." lang " empty box: frequent row between Edit... and Clear..., its number below it, label indented ("
                             editPos.Y " " freqPos.Y " " frequentY " " clearPos.Y ")"
-                            , freqPos.Y >= editPos.Y + 20 && frequentY > freqPos.Y && frequentY + frequentH <= clearPos.Y
+                            , freqPos.Y >= editPos.Y + 20 && frequentY >= clearFreqPos.Y + 20 && frequentY + frequentH <= clearPos.Y
                             && pos["Prefs.FrequentCount"].X = freqPos.X + PrefsForm.CheckIndent && pos["Prefs.FrequentCount"].R <= frequentX
                             && Abs(pos["Prefs.FrequentCount"].M - (frequentY + frequentH / 2)) <= 3)
                     }

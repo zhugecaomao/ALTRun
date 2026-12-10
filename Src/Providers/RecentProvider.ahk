@@ -214,11 +214,25 @@ class RecentProvider {
         return false
     }
 
-    ; Clear... in Preferences: forgets all the recently used items and how often they were opened (the pinned ones stay); returns how many there were
+    ; Clear... next to "Show recently used items": forgets all the recently used items and how often they were opened, so the frequent ones go too
+    ; (they are counted from this list; the pinned ones stay); returns how many there were
     static ClearRecent() {
         count := Knowledge.Recent.Length
         if count {
             Knowledge.Recent.Length := 0
+            Knowledge.Save()
+        }
+        return count
+    }
+
+    ; Clear... next to "Show frequently used items": every count starts again at 1, the recently used and pinned items stay; returns how many
+    ; items were frequent. Count is set to 1, not removed: a recent item without one gets it from Picks when loading (Knowledge.Load)
+    static ClearFrequent() {
+        count := RecentProvider.ByCount(Knowledge.Recent).Length
+        if count {
+            for entry in Knowledge.Recent
+                if (entry is Map)
+                    entry["Count"] := 1
             Knowledge.Save()
         }
         return count

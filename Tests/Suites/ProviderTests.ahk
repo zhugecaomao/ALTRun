@@ -2710,6 +2710,13 @@ class ProviderTests {
             uids[entry["Uid"]] := RecentProvider.OpenCount(entry)
         eq("trim: how many, the frequent kept, the old once gone", Knowledge.Recent.Length "|" uids.Get("file:often.txt", 0) "|" uids.Has("file:twice.txt")
             "|" uids.Has("file:once.txt") "|" uids.Has("file:new1.txt") "|" uids.Has("file:new" RecentProvider.Keep ".txt"), RecentProvider.Keep "|4|1|0|0|1")
+        ; Clear... of the frequent items: the counts start again, kept as 1 (a missing count would come back from Picks when loading); the recent list stays
+        before := Knowledge.Recent.Length, frequent := RecentProvider.ByCount(Knowledge.Recent).Length
+        eq("clear frequent: how many, the recent list kept, none frequent, counts kept as 1", (frequent > 0) "|" RecentProvider.ClearFrequent() "|" Knowledge.Recent.Length
+            "|" RecentProvider.ByCount(Knowledge.Recent).Length "|" Knowledge.Recent[Knowledge.Recent.Length]["Count"], "1|" frequent "|" before "|0|1")
+        eq("clear frequent: nothing left", RecentProvider.ClearFrequent(), 0)
+        open("often.txt", 1)
+        eq("clear frequent: counted again", RecentProvider.OpenCount(Knowledge.Recent[1]), 2)
         RecentProvider.ClearRecent()
         open("often.txt", 1)
         eq("clear: counted again", RecentProvider.OpenCount(Knowledge.Recent[1]), 1)

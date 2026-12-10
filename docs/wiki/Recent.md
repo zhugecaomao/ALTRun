@@ -29,7 +29,8 @@ They are listed in this order, and each item shows once, in the first list it be
 - When you update to the version with this feature, the items already in the recent list start from how often each was chosen before (the learned ranking); any other item starts counting the first time you open it
 - The 20 most often opened items are kept even when you open many other things once; past 50 items, the oldest of the rest are forgotten
 - **Remove one**: select it and press `Ctrl+Del` (it also goes from the recent items, and its count starts again)
-- **Start counting again**: **Clear...** next to "Show recently used items" forgets the recent items and their counts (pinned items stay)
+- **Start counting again**: **Clear...** next to "Show frequently used items" sets every count back to the start, so no item is frequent until it is opened twice again; the recently used items and the pinned items stay
+- **Clear...** next to "Show recently used items" clears the frequent items too: they are counted from the recent items (see below)
 
 Example, with 3 frequent and 2 recent items to show:
 
@@ -41,7 +42,7 @@ Example, with 3 frequent and 2 recent items to show:
 - Turn on Preferences → Search Window → Empty search box → "Show recently used items"; the row below, "Number of recent items to show", sets how many (5 by default)
 - Opening an item again moves it to the top
 - **Remove one**: select it and press `Ctrl+Del`
-- **Forget all of them**: **Clear...** next to the check box (pinned items stay; the frequent items are counted again from the start); Preferences → Advanced → "Reset Learned Ranking" clears them too
+- **Forget all of them**: **Clear...** next to the check box. The frequent items are cleared too, as their counts are kept with the recent items; the pinned items stay. Preferences → Advanced → "Reset Learned Ranking" clears them too
 
 ## What can be pinned and remembered
 Only results you can open again later:
