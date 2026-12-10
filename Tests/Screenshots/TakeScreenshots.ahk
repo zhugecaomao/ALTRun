@@ -38,7 +38,7 @@ class Shots {
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file"
-                         , "prefs-window", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
+                         , "prefs-window", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
     static Themes() {
@@ -121,7 +121,8 @@ class Shots {
             ["pinned-editor",    "Light", "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
             ["prefs-features",   "Light", "-Preferences Features", () => Shots.Preferences()],      ; Wiki: settings reference (features)
             ["prefs-applications", "Light", "-Preferences Applications", () => Shots.Preferences()],    ; Wiki: automatic app index updates
-            ["prefs-clipboard",  "Light", "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],   ; Wiki: clipboard history
+            ["prefs-clipboard",  "Light", "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
+            ["prefs-search",     "Light", "-Preferences General", () => Shots.PrefsSearch()],   ; Wiki: settings reference (searching settings)   ; Wiki: clipboard history
             ["prefs-websearch",  "Light", "-Preferences WebSearch", () => Shots.Preferences()],     ; Wiki: web search
             ["websearch-editor", "Light", "-Preferences WebSearch", () => Shots.SyncWindow("Edit...", "Web Search", 1), () => Shots.TwoDictionaries()],   ; Wiki: an engine with two addresses, one per line (#565)
             ["delayedstart", "Light", "", () => Shots.DelayedStartShot(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (script library)
@@ -1488,6 +1489,14 @@ class Shots {
         ControlFocus(list)
         ControlSend("{Home}Translate", list)                                ; the list's type-ahead selects the row starting with it
         Sleep(500)
+        return hwnd
+    }
+
+    ; Preferences with "keep" in its search box: the pages without a match in gray, the first page with one shown
+    static PrefsSearch() {
+        hwnd := Shots.Preferences()
+        ControlSetText("keep", "Edit1", hwnd)                              ; the search box is the window's first box (EN_CHANGE searches)
+        Sleep(2500)                                                         ; the first search builds every page
         return hwnd
     }
 

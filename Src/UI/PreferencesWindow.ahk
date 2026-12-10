@@ -611,7 +611,7 @@ class PreferencesWindow {
                 if (box.Value = "")
                     return
                 box.Value := ""
-                PreferencesWindow._Search()                                 ; (setting Value doesn't raise Change)
+                PreferencesWindow._Search()                                 ; (at once, whether or not Change comes for a change made here)
                 return 0
         }
     }
