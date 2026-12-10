@@ -909,6 +909,7 @@ class I18n {
         s["Prefs.ImportTheme"]          := "Import Theme..."
         s["Prefs.ThemeNamePrompt"]      := "Name of the theme (saved in the Themes folder):"
         s["Prefs.ThemeFileFilter"]      := "Theme files"
+        s["Prefs.ProgramFilter"]        := "Programs (*.exe; *.bat; *.cmd; *.com)"
         s["Prefs.ThemeInvalid"]         := "{1} isn't a theme file ALTRun can read.`n`n{2}"
         s["Prefs.ThemeReplacesBuiltin"] := "'{1}' is the name of a built-in theme: the imported theme will be used in its place. Continue?"
         s["Prefs.ThemeExists"]         := "Theme '{1}' already exists. Replace it?"

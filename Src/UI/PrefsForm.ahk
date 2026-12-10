@@ -406,6 +406,13 @@ class PrefsForm {
         return ctrl
     }
 
+    ; A drop-down that takes typed text: its text without the selection. Resizing it (or setting its text) selects the whole text, and
+    ; Windows shows that highlighted even while another control has the focus
+    static Unselect(ctrl) {
+        if (ctrl.Type = "ComboBox")
+            SendMessage(0x142, 0, 0xFFFF, ctrl)                             ; CB_SETEDITSEL, start -1: no selection
+    }
+
     static ComboValue(text, values, labels, default) {
         text := Trim(text)
         if (text = "")

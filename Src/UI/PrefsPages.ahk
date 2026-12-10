@@ -250,16 +250,16 @@ class PrefsPages {
             , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themes)]
             , ["Prefs.OpenThemes", (*) => PrefsPages.OpenFolder(ThemeManager.UserDir)])
         PrefsForm.Section("Prefs.Section.Size")
-        PrefsForm.Pair(["Appearance.Width", "Prefs.Width", "S", "number"]
-            , ["Appearance.VisibleRows", "Prefs.VisibleRows", "S", "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]])   ; a list: nothing out of range to type
-        for ctrl in PrefsForm._current.Controls                              ; the drop-down Pair just added
-            if (ctrl.Type = "DDL")
-                visible := ctrl
-        density := PrefsForm.Choice("Appearance.Density", "Prefs.Density", ThemeManager.Densities            ; any theme can be scaled (ThemeManager.Scaled)
-            , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")])
+        ; two boxes alike, as the hotkeys on the General page (shortened alike when the right one wouldn't fit), and Density below as wide
+        ; as the left one: one column
+        size := PrefsForm.Pair(["Appearance.Width", "Prefs.Width", "K", "number"]
+            , ["Appearance.VisibleRows", "Prefs.VisibleRows", "K", "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]])   ; a list: nothing out of range to type
+        size.First.GetPos(, , &boxW)
+        PrefsForm.Choice("Appearance.Density", "Prefs.Density", ThemeManager.Densities            ; any theme can be scaled (ThemeManager.Scaled)
+            , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")], boxW)
         PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
         PrefsForm.Section("Prefs.WindowPosition")
-        showOn := PrefsForm.Choice("Appearance.ShowOn", "Prefs.ShowOn", ["Mouse", "Primary", "Active"]
+        PrefsForm.Choice("Appearance.ShowOn", "Prefs.ShowOn", ["Mouse", "Primary", "Active"]
             , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
         remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
         ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
@@ -269,13 +269,6 @@ class PrefsPages {
         update()
         remember.OnEvent("Click", update)
         PrefsPages._appearance := {Remember: remember, Reset: reset, Update: update}
-        PrefsForm.SameWidth(density, showOn)                                ; one column: the two drop-downs
-        ; "Visible results" a little wider than its longest option, and that column ends on the same line as it
-        visible.GetPos(&vx, , &vw), density.GetPos(&dx, , &dw)
-        right := Min(Max(vx + vw + 16, dx + dw), PrefsForm.ContentX + PrefsForm.ContentW)
-        visible.Move(, , right - vx)
-        for ctrl in [density, showOn]
-            ctrl.Move(, , right - dx)
     }
 
     ; the remembered position goes back to the default (takes effect when saved)
@@ -489,8 +482,12 @@ class PrefsPages {
         PrefsForm._y += 4                                                   ; a little less than Gap: this page is full
         terminal := PrefsForm.Pair(["Features.Terminal.Prefix", "Prefs.TerminalPrefix", "S"]
             , ["Features.Terminal.Shell", "Prefs.TerminalShell", "M", "combo", ["cmd", "powershell", "pwsh", "wt"], ["Command Prompt (cmd)", "Windows PowerShell", "PowerShell 7 (pwsh)", "Windows Terminal (wt)"]])
-        terminal.Second.GetPos(&shellX)                                     ; or a program path with arguments: up to the right edge
-        terminal.Second.Move(, , PrefsForm.ContentX + PrefsForm.ContentW - shellX)
+        ; or a program path with arguments: up to "..." at the right edge, which picks the program (as File manager on the General page)
+        terminal.Second.GetPos(&shellX, &shellY)
+        browseX := PrefsForm.ContentX + PrefsForm.ContentW - 30
+        terminal.Second.Move(, , browseX - 4 - shellX)
+        browse := PrefsForm.Add("Button", "x" browseX " y" (shellY - 1) " w30", I18n.T("Prefs.Browse"))
+        browse.OnEvent("Click", (*) => PrefsPages.BrowseShell(terminal.Second))
         added(() => checks["Terminal"].Value)
         ; bookmarks and windows: also in normal search + a keyword that searches only them; browser history: only with its keyword (private)
         for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"]] {
@@ -538,6 +535,21 @@ class PrefsPages {
         }
         return TextTools.JoinList(parts)
     }
+
+    ; "..." beside Shell (Features): picks a program, starting in the folder of the one in the box; the box gets its path, in quotes when
+    ; it has a space (TerminalProvider.Parse), without arguments: they are typed after it
+    static BrowseShell(box) {
+        program := Trim(TerminalProvider.Parse(box.Text).Program, '"')
+        PreferencesWindow.Gui.Opt("+OwnDialogs")
+        selected := FileSelect(3, FileExist(program) ? program : "", I18n.T("Prefs.TerminalShell"), I18n.T("Prefs.ProgramFilter"))
+        if (selected = "")
+            return
+        box.Text := PrefsPages.ShellText(selected)
+        PrefsForm.Unselect(box)
+        PreferencesWindow.MarkDirty()
+    }
+
+    static ShellText(program) => InStr(program, " ") ? '"' program '"' : program
 
     static OpenFolder(folder) {
         DirCreate(folder)

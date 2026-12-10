@@ -5,7 +5,7 @@
 
 ## [未发布]
 
-## [2026.12.09.16]
+## [2026.12.09.17]
 
 测试版。
 
@@ -16,6 +16,19 @@ Test build.
 - 自定义命令等编辑窗口的 "确定" / "取消" 右边和输入框对齐; 热键编辑窗口 "动作" 说明下面的空白缩小
 - 操作面板的 "复制路径" "复制文件" "剪切文件" 等用 ALTRun 自带的复制 / 剪切图标 (原来是空白页图标)
 - 文件夹同步: 偏好设置里显示的日志文件夹用完整路径 (不再是 `C:\Users\XXXX~1\...` 这种短名)
+
+## [2026.12.09.16]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 外观: "窗口宽度" 和 "可见结果" 两个框一样宽、排在同一行, 和 通用 页的热键一行一样; "密度" 和 "窗口宽度" 一样宽, 上下对齐
+- 偏好设置 → 功能: "Shell" 右边加 `...` 按钮选择程序 (和 通用 页的 "文件管理器" 一样)
+
+### 修复
+- 偏好设置 → 功能: 切到这一页时 Shell 框的文字显示为选中 (蓝底)
 
 ## [2026.12.09.15]
 
@@ -2132,7 +2145,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...HEAD
+[2026.12.09.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...2026.12.09.17
 [2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16
 [2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15
 [2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14

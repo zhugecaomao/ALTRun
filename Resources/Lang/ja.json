@@ -570,6 +570,7 @@
   "Prefs.Hotkey.Desc": "2 つ目のキー (既定は Alt+R) は省略可。枠をクリックしてキーを押します。",
   "Prefs.BadPattern": "「{2}」ページの「{1}」は正しい正規表現ではありません:\n{3}\n\n修正してから保存してください。",
   "Prefs.ThemeFileFilter": "テーマ ファイル",
+  "Prefs.ProgramFilter": "プログラム (*.exe; *.bat; *.cmd; *.com)",
   "Prefs.ThemeInvalid": "{1} は ALTRun が読み込めるテーマ ファイルではありません。\n\n{2}",
   "Prefs.ThemeNamePrompt": "テーマの名前 (Themes フォルダーに保存されます):",
   "Prefs.ThemeReplacesBuiltin": "'{1}' は組み込みテーマの名前です。インポートしたテーマが代わりに使われます。続けますか?",
