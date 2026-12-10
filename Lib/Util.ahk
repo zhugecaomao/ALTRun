@@ -487,11 +487,22 @@ class Win {
 
     ; The IME window of the window's focused control (or the window itself), for WM_IME_CONTROL; 0 if not found
     static ImeWindow(hwnd) {
-        info := Buffer(24 + 6 * A_PtrSize, 0)                                ; GUITHREADINFO: find the focused control
-        NumPut("UInt", info.Size, info)
-        threadId := DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
-        focus := DllCall("GetGUIThreadInfo", "UInt", threadId, "Ptr", info) ? NumGet(info, 8 + A_PtrSize, "Ptr") : 0
+        focus := (guiThread := Win.GuiThreadInfo(hwnd)) ? guiThread.Focus : 0
         return DllCall("imm32\ImmGetDefaultIMEWnd", "Ptr", focus ? focus : hwnd, "Ptr")
+    }
+
+    ; The GUI state of the window's thread (GUITHREADINFO): {Flags, Active, Focus, Capture, MenuOrMove}, "" when it can't be read
+    ; (no window: thread 0 would mean the foreground thread). MenuOrMove: the thread is in a move / size or menu loop
+    ; (GUI_INMOVESIZE | GUI_INMENUMODE | GUI_SYSTEMMENUMODE | GUI_POPUPMENUMODE), which takes the keys and the mouse meanwhile
+    static GuiThreadInfo(hwnd) {
+        info := Buffer(24 + 6 * A_PtrSize, 0)                                ; cbSize, flags, 6 window handles, the caret's RECT
+        NumPut("UInt", info.Size, info)
+        if !(hwnd && (threadId := DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt"))
+            && DllCall("GetGUIThreadInfo", "UInt", threadId, "Ptr", info))
+            return ""
+        flags := NumGet(info, 4, "UInt")
+        return {Flags: flags, Active: NumGet(info, 8, "Ptr"), Focus: NumGet(info, 8 + A_PtrSize, "Ptr"), Capture: NumGet(info, 8 + 2 * A_PtrSize, "Ptr")
+            , MenuOrMove: (flags & 0x1E) != 0}
     }
 
     ; The IME's current {Open: open status, Conv: conversion mode}

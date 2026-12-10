@@ -283,6 +283,19 @@ class ExtensionTests {
         eq("not a file list: no window", TypeToSearch.IsFileList(0), false)
         eq("not a file list: another window", TypeToSearch.IsFileList(A_ScriptHwnd), false)
         eq("no focus: no window", TypeToSearch.FocusOf(0), 0)
+        ; Win.GuiThreadInfo, which FocusOf reads (QuickSwitch, FileDialogs, App's game check and the IME too): this thread's own state
+        ; as GetFocus / GetActiveWindow / GetCapture tell it; no window: nothing (thread 0 would be the foreground thread)
+        eq("thread info: no window", Win.GuiThreadInfo(0), "")
+        g := Gui(, "GuiThreadInfo test"), box := g.AddEdit("w200")
+        g.Show("NoActivate")
+        try {
+            box.Focus()
+            info := Win.GuiThreadInfo(g.Hwnd)
+            eq("thread info: this thread's", IsObject(info) ? (info.Focus = DllCall("GetFocus", "Ptr")) "|" (info.Active = DllCall("GetActiveWindow", "Ptr"))
+                "|" (info.Capture = DllCall("GetCapture", "Ptr")) "|" info.MenuOrMove : "none", "1|1|1|0")
+        } finally {
+            g.Destroy()
+        }
         ; From the classes of the window, the focused control and its parent: only File Explorer's file list (the usual one or a
         ; standard list); other lists keep their own typing
         eq("file list: Explorer's", TypeToSearch.IsFileListOf("CabinetWClass", "DirectUIHWND", "SHELLDLL_DefView"), true)

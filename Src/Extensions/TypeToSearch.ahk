@@ -91,16 +91,7 @@ class TypeToSearch {
     }
 
     ; The focused control of the window's thread (GUITHREADINFO), or 0 while a menu is open or the window is being moved or sized
-    static FocusOf(hwnd) {
-        info := Buffer(A_PtrSize = 8 ? 72 : 48, 0)
-        NumPut("UInt", info.Size, info)
-        tid := hwnd ? DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt") : 0
-        if !(tid && DllCall("GetGUIThreadInfo", "UInt", tid, "Ptr", info))
-            return 0
-        if (NumGet(info, 4, "UInt") & 0x1E)                                 ; GUI_INMOVESIZE | GUI_INMENUMODE | GUI_SYSTEMMENUMODE | GUI_POPUPMENUMODE
-            return 0
-        return NumGet(info, 8 + A_PtrSize, "Ptr")                           ; hwndFocus, after cbSize, flags and hwndActive
-    }
+    static FocusOf(hwnd) => ((guiThread := Win.GuiThreadInfo(hwnd)) && !guiThread.MenuOrMove) ? guiThread.Focus : 0
 
     static ClassOf(hwnd) {
         buf := Buffer(512, 0)

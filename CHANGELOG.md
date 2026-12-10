@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.8]
+
+测试版。
+
+Test build.
+
+### 改进
+- 内部: 读取窗口焦点 / 菜单状态的 5 处代码 (打字即搜、Quick Switch、文件对话框日志、游戏里双击检测、输入法切换) 改成共用一个函数, 行为不变
+
 ## [2026.12.09.7]
 
 测试版。
@@ -2048,7 +2057,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...HEAD
+[2026.12.09.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...2026.12.09.8
 [2026.12.09.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...2026.12.09.7
 [2026.12.09.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...2026.12.09.6
 [2026.12.09.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...2026.12.09.5
