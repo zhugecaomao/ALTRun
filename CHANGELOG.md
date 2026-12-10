@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.9]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置: 页面列表上方加了搜索框 (或按 `Ctrl+F`), 按设置上显示的文字查找设置: 没有匹配的页面变灰, 自动显示第一个有匹配的页面; 框里 `↓` `↑` 在有匹配的页面间切换, `Enter` 跳到匹配的设置, `Esc` 清空
+
 ## [2026.12.09.8]
 
 测试版。
@@ -2057,7 +2066,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...HEAD
+[2026.12.09.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...2026.12.09.9
 [2026.12.09.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...2026.12.09.8
 [2026.12.09.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...2026.12.09.7
 [2026.12.09.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...2026.12.09.6

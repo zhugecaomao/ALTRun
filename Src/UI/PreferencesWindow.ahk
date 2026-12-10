@@ -7,6 +7,7 @@
 ;   Cancel   discards the changes (confirms first if there are any); Esc and the close button do the same
 ;   Apply    writes and reloads, and Preferences reopens on the same page at the same position; grayed out without changes
 ;   Help     (F1) opens the Wiki page for the current page
+; The box above the page list (Ctrl+F) searches the settings' labels and descriptions, see Search below.
 ; Settings take effect after reloading (hotkeys, theme, indexes...), so the window flashes on "Apply".
 ;
 ; The pages are built in PrefsPages, PrefsSearchPages, PrefsListPages and PrefsToolPages (one BuildXxx per page, the first time it is shown) with the form helpers in
@@ -71,9 +72,15 @@ class PreferencesWindow {
         g.OnEvent("Escape", (*) => PreferencesWindow.Cancel())
         PreferencesWindow.Gui := g
 
-        ; The page list on the left is built first: the Tab order is list -> the page's controls -> bottom buttons (pages built later have their controls moved before the bottom buttons, see _BuildPage)
+        ; The search box and the page list on the left are built first: the Tab order is box -> list -> the page's controls -> bottom buttons (pages built later have their controls moved before the bottom buttons, see _BuildPage)
         ; A ListView rather than a ListBox: an icon before each page (drawn with the system icon font, see NavIcons); 0x20 full-row select, 0x10000 double buffering
-        pageList := g.AddListView("x12 y12 w160 h" (PrefsForm.ButtonY - 24) " -Hdr -Multi LV0x10020", [""])
+        box := g.AddEdit("x12 y12 w160 r1 -Multi")                          ; not PrefsForm.Add: searching doesn't change the settings
+        Win.SetCueBanner(box.Hwnd, I18n.T("Prefs.Search"))
+        box.OnEvent("Change", (*) => PreferencesWindow._Search())
+        box.GetPos(, , , &boxH)
+        PreferencesWindow._searchBox := box, PreferencesWindow._matches := "", PreferencesWindow._searchTexts := ""
+        listY := 12 + boxH + 6, listH := PrefsForm.ButtonY - 12 - listY     ; the list ends where it did without the box
+        pageList := g.AddListView("x12 y" listY " w160 h" listH " -Hdr -Multi LV0x10020", [""])
         if !IsInteger(pageIndex)
             pageIndex := PreferencesWindow._PageIndex(pageIndex)
         pageIndex := Max(1, Min(pageIndex, PreferencesWindow.Pages.Length))
@@ -110,7 +117,7 @@ class PreferencesWindow {
         } else {
             ; The image list's height is the row height (a roomier sidebar). The rows are measured with an empty image list first, then the
             ; icons are drawn once at the height that makes the rows fill the list, leaving only a few pixels below the last one
-            cellH := PreferencesWindow.PageRowHeight()
+            cellH := PreferencesWindow.PageRowHeight(listH)
             sizer := (NavIcons.FontName() != "") ? NavIcons.EmptyList(cellH) : 0
             if sizer
                 pageList.SetImageList(sizer, 1)
@@ -137,6 +144,7 @@ class PreferencesWindow {
             PreferencesWindow._watchingInput := true
             for msg in [0x100, 0x104, 0x201]                                ; WM_KEYDOWN, WM_SYSKEYDOWN, WM_LBUTTONDOWN
                 OnMessage(msg, (wParam, lParam, msg, hwnd) => PreferencesWindow._NoteInput(wParam, lParam, msg, hwnd), -1)
+            OnMessage(0x100, (wParam, lParam, msg, hwnd) => PreferencesWindow._OnSearchKey(wParam, hwnd))   ; Enter ↓ ↑ Esc in the search box
         }
 
         buttonY := " y" PrefsForm.ButtonY
@@ -150,6 +158,7 @@ class PreferencesWindow {
         PreferencesWindow.ApplyButton := apply
         HotIfWinActive("ahk_id " g.Hwnd)
         Hotkey("F1", (*) => PreferencesWindow.Help())
+        Hotkey("^f", (*) => PreferencesWindow.FocusSearch())
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
@@ -310,8 +319,8 @@ class PreferencesWindow {
     ; The selected row is shown by its highlight only, without a dotted focus rectangle (like the navigation in Windows Settings). Windows decides whether to show focus rectangles
     ; by "whether the keyboard was used recently", so the first time Preferences opens the dots sometimes show and sometimes don't; CDIS_FOCUS is removed before each row is drawn
     ; The icon cell height of the plain page list (without tile view) to start with: 26 (a roomy sidebar), less when all pages wouldn't fit without scrolling
-    ; (a row is about the cell plus 2; the list is ButtonY - 24 high with a 2 px border). _SpareRowHeight then measures the real rows (with NavIcons.EmptyList)
-    static PageRowHeight() => Min(26, (PrefsForm.ButtonY - 24 - 4) // PreferencesWindow.PageKeys.Length - 2)
+    ; (a row is about the cell plus 2; listH: the list's height with a 2 px border). _SpareRowHeight then measures the real rows (with NavIcons.EmptyList)
+    static PageRowHeight(listH) => Min(26, (listH - 4) // PreferencesWindow.PageKeys.Length - 2)
 
     ; How much taller (at 96 DPI) each row of the page list can be so that all rows still fit: the list's client height divided by the rows,
     ; minus the real row height (LVM_GETITEMRECT; Windows adds 1 or 2 pixels to the icon cell depending on the version and theme)
@@ -336,6 +345,11 @@ class PreferencesWindow {
         if (stage = 0x10001) {                                              ; CDDS_ITEMPREPAINT
             offset := 6 * A_PtrSize + 16                                    ; NMCUSTOMDRAW.uItemState
             NumPut("UInt", NumGet(lParam, offset, "UInt") & ~0x10, lParam, offset)   ; CDIS_FOCUS
+            matches := PreferencesWindow._matches                           ; searching: the pages without a match in gray
+            if (IsObject(matches) && !matches.Has(NumGet(lParam, 5 * A_PtrSize + 16, "UPtr") + 1)) {   ; NMCUSTOMDRAW.dwItemSpec: the row (0-based)
+                NumPut("UInt", DllCall("GetSysColor", "Int", 17, "UInt"), lParam, 8 * A_PtrSize + 16)   ; NMLVCUSTOMDRAW.clrText = COLOR_GRAYTEXT
+                return 0x2                                                  ; CDRF_NEWFONT: draw with that color
+            }
         } else if (stage = 0x2 && PreferencesWindow._gapLines.Length) {     ; CDDS_POSTPAINT
             hdc := NumGet(lParam, 4 * A_PtrSize, "Ptr")
             client := Buffer(16, 0)
@@ -442,7 +456,164 @@ class PreferencesWindow {
         if IsObject(PreferencesWindow.Gui)
             PreferencesWindow.Gui.Destroy()
         PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0, PreferencesWindow._pending := 0
+        PreferencesWindow._searchBox := "", PreferencesWindow._matches := "", PreferencesWindow._searchTexts := ""
         PrefsForm.ForgetMoveKeys()
+    }
+
+    ;---------------------------------------------------------------------------
+    ; Search: the box above the page list (Ctrl+F). Pages are built when first shown, so the first search builds all of them (their
+    ; labels, check boxes, buttons, section titles and descriptions are only known then) and keeps their text until the window closes.
+    ; The pages without a match turn gray in the list (they stay where they are, so the list doesn't jump while typing); when the page
+    ; shown has none, the first page with one is shown. In the box ↓ ↑ go to the next / previous page with a match, Enter goes into the
+    ; page to the first matching setting, Esc empties the box (in an empty box it closes Preferences, as anywhere in the window).
+    ; A setting matches when each word typed is in its text or in its page's name ("clipboard max"). Values in the boxes and the items
+    ; of the list pages (commands, snippets...) aren't searched
+    ;---------------------------------------------------------------------------
+    static _searchBox := "", _matches := "", _searchTexts := ""             ; _matches: Map(page number -> its first matching control, or "" for its name only); "" while the box is empty
+
+    static FocusSearch() {
+        if !IsObject(box := PreferencesWindow._searchBox)
+            return
+        box.Focus()
+        SendMessage(0xB1, 0, -1, box)                                       ; EM_SETSEL: all, so typing replaces it
+    }
+
+    static _Search() {
+        if !(IsObject(PreferencesWindow.Gui) && IsObject(PreferencesWindow._searchBox))
+            return
+        text := Trim(PreferencesWindow._searchBox.Value)
+        if (text = "") {
+            PreferencesWindow._matches := ""
+        } else {
+            if !IsObject(PreferencesWindow._searchTexts) {
+                start := Logger.Ms()
+                PreferencesWindow.BuildAll()
+                if !IsObject(PreferencesWindow.Gui)                         ; closed while building (see _BuildPage)
+                    return
+                PreferencesWindow._searchTexts := PreferencesWindow.SearchTexts(PreferencesWindow.Pages)
+                Logger.Debug("Perf: Preferences search: " PreferencesWindow.Pages.Length " pages built in " (Logger.Ms() - start) " ms")
+            }
+            PreferencesWindow._matches := PreferencesWindow.PageMatches(PreferencesWindow._searchTexts, text)
+            if (PreferencesWindow._matches.Count && !PreferencesWindow._matches.Has(PreferencesWindow._page))
+                PreferencesWindow._SelectRow(PreferencesWindow.NextMatch(PreferencesWindow._matches, 0, 1))
+        }
+        DllCall("InvalidateRect", "Ptr", PreferencesWindow._pageListHwnd, "Ptr", 0, "Int", 1)
+    }
+
+    ; Each page's name and the text of its controls, in lower case: [{Page: number, Ctrl: the control or "" for the name, Name, Text}]
+    static SearchTexts(pages) {
+        texts := []
+        for index, page in pages {
+            name := StrLower(page.Name)
+            texts.Push({Page: index, Ctrl: "", Name: name, Text: ""})
+            for ctrl in page.Controls
+                if (PreferencesWindow.Searchable(ctrl.Type) && (text := PreferencesWindow.SearchText(ctrl.Text)) != "")
+                    texts.Push({Page: index, Ctrl: ctrl, Name: name, Text: StrLower(text)})
+        }
+        return texts
+    }
+
+    ; Controls whose text is what they show (not a value typed or chosen: boxes, lists, drop-down lists)
+    static Searchable(type) => TextTools.Match(type, "i)^(Text|CheckBox|Radio|Button|GroupBox|Link)$") > 0
+
+    ; The words a control shows: a link's <a> tags and the & of access keys left out (&& is a real &)
+    static SearchText(text) {
+        text := TextTools.Replace(text, "<[^>]*>")
+        return Trim(StrReplace(StrReplace(StrReplace(text, "&&", "`n"), "&"), "`n", "&"))
+    }
+
+    ; texts (SearchTexts) matching what was typed -> Map(page number -> its first matching control, or "" when only its name matches)
+    static PageMatches(texts, typed) {
+        words := []
+        for word in StrSplit(StrLower(Trim(typed)), " ")
+            if (word != "")
+                words.Push(word)
+        matches := Map()
+        if !words.Length
+            return matches
+        for entry in texts {
+            if (matches.Has(entry.Page) && IsObject(matches[entry.Page]))
+                continue
+            matched := true
+            for word in words
+                if !(InStr(entry.Text, word) > 0 || InStr(entry.Name, word) > 0) {
+                    matched := false
+                    break
+                }
+            if matched
+                matches[entry.Page] := entry.Ctrl
+        }
+        return matches
+    }
+
+    ; The next page with a match after page from (step 1) or before it (step -1), going round at the ends; 0 when there is none
+    static NextMatch(matches, from, step) {
+        pages := []
+        for page in matches                                                 ; a Map lists number keys in order
+            pages.Push(page)
+        if !pages.Length
+            return 0
+        Loop pages.Length {
+            page := pages[step > 0 ? A_Index : pages.Length - A_Index + 1]
+            if (step > 0 ? page > from : page < from)
+                return page
+        }
+        return pages[step > 0 ? 1 : pages.Length]
+    }
+
+    ; The control to put the focus on for a match on the page: the control itself when it takes the focus (check box, button), else the
+    ; one nearest to it up or down (a label's box on its row, the setting above a description, the first setting below a section title);
+    ; for a match in the page's name only, the page's first one. -> "" when the page has none
+    static FocusTarget(controls, target) {
+        best := "", bestDistance := ""
+        if IsObject(target) {
+            target.GetPos(, &targetY, , &targetH)
+            middle := targetY + targetH / 2
+        }
+        for ctrl in controls {
+            if (!ctrl.Enabled || TextTools.Match(ctrl.Type, "i)^(Text|GroupBox|Pic|Picture|Progress|UpDown)$") > 0)
+                continue
+            if !IsObject(target)
+                return ctrl
+            if (ctrl = target)
+                return ctrl
+            ctrl.GetPos(, &y, , &h)
+            distance := Abs(y + h / 2 - middle)
+            if (bestDistance = "" || distance < bestDistance)
+                best := ctrl, bestDistance := distance
+        }
+        return best
+    }
+
+    static _GoToMatch() {
+        matches := PreferencesWindow._matches, page := PreferencesWindow._page
+        if !(IsObject(matches) && matches.Has(page))
+            return
+        if IsObject(ctrl := PreferencesWindow.FocusTarget(PreferencesWindow.Pages[page].Controls, matches[page]))
+            ctrl.Focus()
+    }
+
+    ; Keys in the search box: Enter goes to the match (not the OK button), ↓ ↑ to the next / previous page with one, Esc empties the box
+    static _OnSearchKey(vk, hwnd) {
+        if !(IsObject(box := PreferencesWindow._searchBox) && hwnd = box.Hwnd)
+            return
+        switch vk {
+            case 0x0D:                                                      ; VK_RETURN
+                PreferencesWindow._GoToMatch()
+                return 0
+            case 0x28, 0x26:                                                ; VK_DOWN, VK_UP
+                if !IsObject(PreferencesWindow._matches)
+                    return
+                if (next := PreferencesWindow.NextMatch(PreferencesWindow._matches, PreferencesWindow._page, vk = 0x28 ? 1 : -1))
+                    PreferencesWindow._SelectRow(next)
+                return 0
+            case 0x1B:                                                      ; VK_ESCAPE
+                if (box.Value = "")
+                    return
+                box.Value := ""
+                PreferencesWindow._Search()                                 ; (setting Value doesn't raise Change)
+                return 0
+        }
     }
 
     ; "Send to" while Preferences is open: switch to the Commands page and add the files / folders to the list; they are saved by OK / Apply
