@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.09.5]
+
+测试版。
+
+Test build.
+
+### 改进
+- 调试日志: 内置文件索引扫描时不再每一小段慢了就写一行 (扫网络文件夹时会写几百行), 扫完写一行汇总: 共多少项、用了多久、慢的有几次, 以及最长的一次
+- Wiki 文件搜索 → 常见问题: 服务器上的大共享文件夹建议用 Everything 的文件夹索引, 或者内置索引只收需要的子文件夹
+
 ## [2026.12.09.4]
 
 测试版。
@@ -2020,7 +2030,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...HEAD
+[2026.12.09.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...2026.12.09.5
 [2026.12.09.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...2026.12.09.4
 [2026.12.09.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...2026.12.09.3
 [2026.12.09.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...2026.12.09.2

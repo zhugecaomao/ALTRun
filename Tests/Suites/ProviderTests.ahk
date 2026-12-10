@@ -794,7 +794,8 @@ class ProviderTests {
         options := AppSettings.Feature("FileSearch")
         saved := {Folders: options["ScopeFolders"], Everything: options["UseEverything"], File: FileIndex.File
             , Data: FileIndex.Data, Initials: FileIndex.Initials, InitialsFor: FileIndex._initialsFor
-            , Quiet: FileIndex.WatchQuietMs, Gap: FileIndex.WatchMinGapMs, Idle: FileIndex.SaveIdleMs}
+            , Quiet: FileIndex.WatchQuietMs, Gap: FileIndex.WatchMinGapMs, Idle: FileIndex.SaveIdleMs
+            , Log: [Logger.Enabled, Logger.File, Logger.Immediate]}
         options["ScopeFolders"] := [root], options["UseEverything"] := 0
         FileIndex.File := A_Temp "\ALTRunFileIndexWatch.txt"
         try FileDelete(FileIndex.File)
@@ -809,8 +810,16 @@ class ProviderTests {
         try {
             FileIndex.StartWatching()
             eq("watching", FileIndex._watcher.Count, 1)
+            Logger.Enabled := true, Logger.Immediate := true, Logger.File := A_Temp "\ALTRunFileIndexWatch.log"
+            try FileDelete(Logger.File)
             FileIndex.Rebuild(), waitScan()
             eq("scanned", FileIndex.Count, 1)
+            ; one summary line when the scan ends (a line per run filled the log with hundreds on a network folder, 2026-12-10)
+            Logger.Flush()
+            logText := FileExist(Logger.File) ? FileRead(Logger.File, "UTF-8") : ""
+            eq("scan summary", RegExMatch(logText, "FileIndex: 1 entries, scanned in [\d.]+ s \(\d+ runs, \d+ of them 50 ms or more\)") > 0, true)
+            eq("runs counted", FileIndex._slices >= 1 && FileIndex._longest > 0, true)
+            Logger.Enabled := saved.Log[1], Logger.File := saved.Log[2], Logger.Immediate := saved.Log[3]
             eq("save waits for idle", FileIndex._savePending && !FileExist(FileIndex.File), true)
             FileIndex.SavePending()
             eq("saved on demand", !FileIndex._savePending && FileExist(FileIndex.File) != "", true)
@@ -844,7 +853,9 @@ class ProviderTests {
             FileIndex.File := saved.File
             FileIndex.Data := saved.Data, FileIndex.Initials := saved.Initials, FileIndex._initialsFor := saved.InitialsFor
             FileIndex.WatchQuietMs := saved.Quiet, FileIndex.WatchMinGapMs := saved.Gap, FileIndex.SaveIdleMs := saved.Idle
+            Logger.Enabled := saved.Log[1], Logger.File := saved.Log[2], Logger.Immediate := saved.Log[3]
             try FileDelete(A_Temp "\ALTRunFileIndexWatch.txt")
+            try FileDelete(A_Temp "\ALTRunFileIndexWatch.log")
             try DirDelete(root, true)
         }
     }

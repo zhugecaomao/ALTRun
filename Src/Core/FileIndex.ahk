@@ -44,6 +44,7 @@ class FileIndex {
     static Initials := Map(), _initialsFor := ""
     static Scanning := false
     static _stack := [], _new := "", _newInitials := "", _timer := "", _unreadable := 0, _truncated := false   ; folders that couldn't be read, MaxEntries reached (for the log)
+    static _slices := 0, _slowSlices := 0, _longest := 0                   ; timer runs of this scan, how many took SlowMs or more, the longest (ms): one summary line
 
     static Count => FileIndex.Data.Count
     static Deferred := false                                               ; Everything ran at start-up; the cache isn't read yet
@@ -176,9 +177,12 @@ class FileIndex {
                 FileIndex._stack.Push([resolved, 0])
         }
         FileIndex._new := FileIndex.Entries(), FileIndex._newInitials := Map(), FileIndex._unreadable := 0, FileIndex._truncated := false
+        FileIndex._slices := 0, FileIndex._slowSlices := 0, FileIndex._longest := 0
         FileIndex.Scanning := true
+        ; quiet: on a slow (network) folder nearly every run takes over 50 ms, and a line for each filled the log with hundreds; one
+        ; summary line when the scan ends instead. A run of a second or more still reinstalls the keyboard hook (Logger.OnStall)
         if (FileIndex._timer = "")
-            FileIndex._timer := Logger.Watch("file index scan", () => FileIndex._ScanSome())
+            FileIndex._timer := Logger.Watch("file index scan", () => FileIndex._ScanSome(), true)
         SetTimer(FileIndex._timer, 10)
     }
 
@@ -198,6 +202,7 @@ class FileIndex {
     static _ScanSome() {
         if (FileIndex.Data.Count && !BackgroundWork.CanRun())               ; pause while the search window is open or opening, go on
             return                                                          ; when it closes (the cache write too); with no index yet (first run), scan anyway
+        startMs := Logger.Ms()
         options := AppSettings.Feature("FileSearch")
         exclude := FileIndex._Exclude(options)
         start := A_TickCount
@@ -226,20 +231,34 @@ class FileIndex {
                 FileIndex._unreadable += 1                                  ; e.g. a folder removed during the scan; counted for the log line below
         }
         if FileIndex._stack.Length
-            return
+            return FileIndex._CountSlice(startMs)
         SetTimer(FileIndex._timer, 0)
         FileIndex.Data := found.Seal()
         FileIndex.Initials := initials, FileIndex._initialsFor := found
         FileIndex._SpellLater()
         FileIndex._new := "", FileIndex._newInitials := "", FileIndex.Scanning := false
         FileIndex._SaveWhenIdle()
-        Logger.Debug("FileIndex: " found.Count " entries" (FileIndex._unreadable ? ", " FileIndex._unreadable " folders could not be read" : ""))
+        FileIndex._CountSlice(startMs)
+        Logger.Debug("FileIndex: " found.Count " entries" (FileIndex._unreadable ? ", " FileIndex._unreadable " folders could not be read" : "")
+            . ", scanned in " Round((A_TickCount - FileIndex._lastScan) / 1000, 1) " s (" FileIndex._slices " runs, "
+            . FileIndex._slowSlices " of them " Logger.SlowMs " ms or more)")
+        if (FileIndex._longest >= Logger.SlowMs)                            ; the longest run, as a "Perf: slow" line (BenchDriver reads these)
+            Logger.Debug("Perf: slow file index scan " Round(FileIndex._longest) " ms")
         if FileIndex._truncated                                             ; files beyond the limit are missing from the index without anything else showing it
             Logger.Warn("FileIndex: stopped at MaxEntries (" options["MaxEntries"] "); narrow the indexed folders or raise the limit")
         if IsObject(done := FileIndex._onDone) {
             FileIndex._onDone := "", count := found.Count
             SetTimer(() => done.Call(count), -1)                            ; no dialog inside the scan timer (it would count towards its time)
         }
+    }
+
+    ; One run of the scan timer took the time since startMs (Logger.Ms): for the summary when the scan ends. One folder is read whole,
+    ; so a run lasts longer than its 15 ms when reading a folder is slow (a folder on a company server: some 40 ms each, 2026-12-10)
+    static _CountSlice(startMs) {
+        elapsed := Logger.Ms() - startMs
+        FileIndex._slices += 1, FileIndex._longest := Max(FileIndex._longest, elapsed)
+        if (elapsed >= Logger.SlowMs)
+            FileIndex._slowSlices += 1
     }
 
     ; Matches file names: exact 100 / start 90 / start of a word 80 / contains 60 (see ScoreName).
