@@ -282,7 +282,7 @@ class ApplicationProvider {
         roots := [], isRoot := Map(), isRoot.CaseSense := "Off"
         for folder in options["Folders"] {
             folder := RTrim(Path.Resolve(folder), "\")
-            if (folder != "" && FolderWatcher.IsThere(folder) && !isRoot.Has(key := ApplicationProvider._LongPath(folder)))   ; (an offline network folder isn't waited for)
+            if (folder != "" && FolderWatcher.IsThere(folder) && !isRoot.Has(key := ApplicationProvider.LongPath(folder)))   ; (an offline network folder isn't waited for)
                 roots.Push(folder), isRoot[key] := true
         }
         found := Map()
@@ -292,8 +292,9 @@ class ApplicationProvider {
     }
 
     ; The long form of a path (C:\Users\RUNNER~1\... -> C:\Users\runneradmin\...): Loop Files gives subfolders in their long form, so a
-    ; listed folder written with a short name (%Temp% can be one) is recognized inside another listed folder only this way
-    static _LongPath(path) {
+    ; listed folder written with a short name (%Temp% can be one) is recognized inside another listed folder only this way.
+    ; Also the sync log folder in %Temp%, shown in Preferences
+    static LongPath(path) {
         if !(size := DllCall("GetLongPathNameW", "Str", path, "Ptr", 0, "UInt", 0, "UInt"))
             return path
         buf := Buffer(size * 2)

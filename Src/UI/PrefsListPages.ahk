@@ -369,14 +369,16 @@ class PrefsListPages {
     static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
 
     static BuildWebSearch() {
-        PrefsForm.BeginPage("Prefs.Page.WebSearch", 130)
-        PrefsForm.List("Features.WebSearch.Engines", 320
+        PrefsForm.BeginPage("Prefs.Page.WebSearch", 130, true)              ; in sections like Snippets: the list, then its options with the label at the left edge
+        PrefsForm.Section("Prefs.Section.WebSearch")
+        PrefsForm.List("Features.WebSearch.Engines", 290                    ; 30 px less for the section title
             , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
             , WebSearchProvider.EditorFields(), () => WebSearchProvider.NewEngine(), "", "", true
             , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsListPages.EngineKeys(item)}
             , PrefsListPages._TableMenu({Title: "Web.Import.Title", Columns: "Web.Import.Columns", None: "Web.Import.None"   ; More ▾: Import / Export (#691)
                 , Skipped: "Web.Import.Skipped", Done: "Web.Export.Done", FileName: "Web Searches.csv"
                 , Import: (rows, items) => WebSearchProvider.ImportRows(rows, items), Export: (items) => WebSearchProvider.ExportRows(items)}))
+        PrefsForm.Section("Prefs.Section.Options")
         PrefsForm.Csv("Features.WebSearch.Fallbacks", "Prefs.Fallbacks", "L")
     }
 

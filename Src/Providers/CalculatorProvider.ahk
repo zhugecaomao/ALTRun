@@ -128,7 +128,7 @@ class CalculatorProvider {
         if !CalculatorProvider.IsCalculation(expr)
             return []
         line := Trim(expr) " = " result
-        return [ResultItem(I18n.T("Action.CopyCalculation"), line, {Icon: "res:imageres.dll,-5314", OnRun: (*) => ActionCatalog.CopyText(line)})]
+        return [ResultItem(I18n.T("Action.CopyCalculation"), line, {Icon: ResultActions.CopyIcon, OnRun: (*) => ActionCatalog.CopyText(line)})]
     }
 
     static IsCalculation(expr) => TextTools.Match(expr, "[^\s+\-(]\s*[\+\-\*/\^×÷]") > 0

@@ -38,7 +38,7 @@ class Shots {
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file"
-                         , "prefs-window", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
+                         , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
     static Themes() {

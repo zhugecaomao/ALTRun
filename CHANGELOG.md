@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.12.09.16]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置各页对齐: 高级页、脚本页、自定义主题的按钮行都排满到内容右边缘; 应用程序和搜索来源的 "重建索引" 按钮靠右; 搜索窗口页的 "编辑..." / "清空..." 按钮靠右, 和计算器页的 "清空..." 一样; 网页搜索页分成 "网页搜索" 和 "选项" 两节, "兜底搜索" 的标签靠左, 和文字片段页一样
+- 自定义命令等编辑窗口的 "确定" / "取消" 右边和输入框对齐; 热键编辑窗口 "动作" 说明下面的空白缩小
+- 操作面板的 "复制路径" "复制文件" "剪切文件" 等用 ALTRun 自带的复制 / 剪切图标 (原来是空白页图标)
+- 文件夹同步: 偏好设置里显示的日志文件夹用完整路径 (不再是 `C:\Users\XXXX~1\...` 这种短名)
+
 ## [2026.12.09.15]
 
 测试版。
@@ -2120,7 +2132,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...HEAD
+[2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16
 [2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15
 [2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14
 [2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13

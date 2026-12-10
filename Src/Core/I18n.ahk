@@ -786,6 +786,7 @@ class I18n {
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
         s["Prefs.Section.Options"]        := "Options"
         s["Prefs.Section.Snippets"]       := "Snippets"
+        s["Prefs.Section.WebSearch"]      := "Web searches"
         s["Prefs.TypeShort.File"]         := "File"
         s["Prefs.TypeShort.Folder"]       := "Folder"
         s["Prefs.TypeShort.Command"]      := "Command"

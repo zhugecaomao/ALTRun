@@ -43,7 +43,7 @@ class SearchHistoryProvider {
     static _Item(text, subtitle) {
         return ResultItem(text, subtitle, {Icon: SearchHistoryProvider.Icon, Rerun: text, AutoComplete: text, LargeText: text
             , OnRun: (*) => SearchWindow.RerunSearch(text), Source: {Text: text}, Score: 50, Exclusive: true
-            , Actions: [ResultItem(I18n.T("SearchHistory.CopyText"), "", {Icon: "res:imageres.dll,-5314", OnRun: (*) => ActionCatalog.CopyText(text)})]})
+            , Actions: [ResultItem(I18n.T("SearchHistory.CopyText"), "", {Icon: ResultActions.CopyIcon, OnRun: (*) => ActionCatalog.CopyText(text)})]})
     }
 
     ; What Enter does: the result it ran last time and the keys it ran with ("Last: Reports (Ctrl+Enter)"), or the plain line

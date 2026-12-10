@@ -4,6 +4,8 @@
 
 Icons:
     Sync    two white arrows going round on a blue disc (Folder Sync in the search results)
+    Copy    a white sheet with lines over a blue one (Copy Path / Copy File in the actions panel)
+    Cut     scissors with blue handles (Cut File in the actions panel)
 
 Like make_icon.py, everything is drawn from simple shapes (no fonts, no third-party artwork), and
 small sizes get thicker strokes instead of being scaled down from the large one. A feature icon of
@@ -47,7 +49,42 @@ def design_sync(n, weight):
     return img
 
 
-DESIGNS = {'Sync': design_sync}
+BLUE, DARK_BLUE, GRAY = (59, 130, 246, 255), (29, 99, 196, 255), (148, 163, 184, 255)   # as Clipboard.ico
+STEEL = (100, 116, 139, 255)                                       # the blades: a mid gray, seen on light and dark themes
+
+
+def design_copy(n, weight):
+    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    border, radius = n * 0.05 * weight, n * 0.08
+    d.rounded_rectangle([n * 0.12, n * 0.04, n * 0.64, n * 0.70], radius, fill=BLUE, outline=DARK_BLUE, width=int(border))
+    d.rounded_rectangle([n * 0.34, n * 0.28, n * 0.88, n * 0.96], radius, fill='white', outline=DARK_BLUE, width=int(border))
+    line = n * 0.06 * weight
+    for y, right in ((0.48, 0.76), (0.62, 0.76), (0.76, 0.66)):
+        d.line([(n * 0.46, n * y), (n * right, n * y)], fill=GRAY, width=int(line))
+        for x in (0.46, right):                                    # round ends
+            d.ellipse([n * x - line / 2, n * y - line / 2, n * x + line / 2, n * y + line / 2], fill=GRAY)
+    return img
+
+
+def design_cut(n, weight):
+    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    blade = n * 0.13 * weight
+    for (x0, y0), (x1, y1) in (((0.33, 0.68), (0.74, 0.06)), ((0.67, 0.68), (0.26, 0.06))):
+        d.line([(n * x0, n * y0), (n * x1, n * y1)], fill=STEEL, width=int(blade))
+        d.ellipse([n * x1 - blade / 2, n * y1 - blade / 2, n * x1 + blade / 2, n * y1 + blade / 2], fill=STEEL)
+    pin = n * 0.04 * max(weight, 1.2)
+    d.ellipse([n * 0.5 - pin, n * 0.43 - pin, n * 0.5 + pin, n * 0.43 + pin], fill='white')
+    r, ring = n * 0.205, n * 0.10 * weight
+    for cx in (0.25, 0.75):
+        c = (n * cx, n * 0.775)
+        d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=BLUE)
+        d.ellipse([c[0] - r + ring, c[1] - r + ring, c[0] + r - ring, c[1] + r - ring], fill=(0, 0, 0, 0))
+    return img
+
+
+DESIGNS = {'Sync': design_sync, 'Copy': design_copy, 'Cut': design_cut}
 
 
 def render(design, size):
