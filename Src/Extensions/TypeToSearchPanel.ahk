@@ -28,7 +28,7 @@ class TypeToSearchPanel {
 
     static _gui := "", _box := "", _list := "", _hint := "", _close := "", _more := "", _line := ""
     static _guiHwnd := 0, _boxHwnd := 0, _listHwnd := 0
-    static _source := "", _rows := [], _sel := 0, _up := "", _anchorRect := "", _width := 0
+    static _source := "", _entries := [], _rows := [], _sel := 0, _up := "", _anchorRect := "", _width := 0
     static _rowH := 26, _boxH := 24, _frameH := 2, _fonts := "", _iconRetries := 0
     static _hooked := false, _searchTimer := "", _repaintTimer := "", _closeTimer := "", _locateTimer := ""
 
@@ -57,6 +57,7 @@ class TypeToSearchPanel {
             return
         TypeToSearchPanel._source := source, TypeToSearchPanel._anchorRect := rect, TypeToSearchPanel._up := ""
         TypeToSearchPanel._width := TypeToSearchPanel.PanelWidth(rect.Right - rect.Left)
+        TypeToSearchPanel._entries := TypeToSearchPanel.ReadFolder(source.Folder)
         TypeToSearchPanel._Build()
         TypeToSearchPanel._SetText(typed)
         TypeToSearchPanel._Refresh(true)
@@ -134,6 +135,7 @@ class TypeToSearchPanel {
         TypeToSearchPanel._gui := "", TypeToSearchPanel._box := "", TypeToSearchPanel._list := "", TypeToSearchPanel._hint := ""
         TypeToSearchPanel._close := "", TypeToSearchPanel._more := "", TypeToSearchPanel._line := ""
         TypeToSearchPanel._guiHwnd := 0, TypeToSearchPanel._boxHwnd := 0, TypeToSearchPanel._listHwnd := 0, TypeToSearchPanel._rows := [], TypeToSearchPanel._sel := 0
+        TypeToSearchPanel._entries := []
         try g.Destroy()
         if IsObject(fonts := TypeToSearchPanel._fonts) {
             DllCall("DeleteObject", "Ptr", fonts.Title), DllCall("DeleteObject", "Ptr", fonts.Small)
@@ -156,7 +158,7 @@ class TypeToSearchPanel {
         if !TypeToSearchPanel.IsOpen()
             return
         source := TypeToSearchPanel._source, text := TypeToSearchPanel._box.Value
-        rows := TypeToSearchPanel.FolderRows(source.Folder, text)
+        rows := TypeToSearchPanel.FolderRows(source.Folder, text, TypeToSearchPanel._entries)
         TypeToSearchPanel._rows := rows, TypeToSearchPanel._sel := TypeToSearchPanel.NextItem(rows, 0, 1), TypeToSearchPanel._iconRetries := 0
         list := TypeToSearchPanel._list
         list.Opt("-Redraw")
@@ -171,11 +173,17 @@ class TypeToSearchPanel {
         TypeToSearchPanel._LocateSoon()
     }
 
+    ; The folder's own items, read once when the panel opens and kept until it closes: each key refreshes the rows on the UI
+    ; thread, and on a slow network (VPN) reading the folder again could hold every key. A network folder (UNC, mapped drive) must
+    ; answer FolderThere's time-limited check first, so an offline server gives an empty list rather than Windows' network timeout
+    static ReadFolder(dir, there := (d) => FileSearchProvider.FolderThere(d)) => there(dir) ? FileSearchProvider.ListFolder(dir) : []
+
     ; The folder's own items matching text (all for ""), then from DeepMinChars letters the matches in its subfolders, at most
-    ; MaxPerGroup of each; folders first on ties, Chinese names by pinyin as in the search window's folder browsing
-    static FolderRows(dir, text) {
+    ; MaxPerGroup of each; folders first on ties, Chinese names by pinyin as in the search window's folder browsing. entries: the
+    ; folder's own items (ReadFolder), read here when not given
+    static FolderRows(dir, text, entries := "") {
         rows := [], needle := StrLower(Trim(text)), limit := TypeToSearchPanel.MaxPerGroup
-        entries := FileSearchProvider.ListFolder(dir), scores := Map()
+        entries := IsObject(entries) ? entries : FileSearchProvider.ListFolder(dir), scores := Map()
         for index, entry in entries {
             score := (needle = "") ? 100 : FuzzyMatcher.Score(needle, entry.Name) || FileSearchProvider.PinyinScore(needle, entry)
             if (score > 0)

@@ -370,11 +370,27 @@ class ExtensionTests {
             eq("folder: a subfolder's item shows its folder, not in view", rows[2].Subtitle "|" rows[2].Local "|" rows[1].Subtitle "|" rows[1].Local, "Sub|0||1")
             eq("folder: the item for Enter", rows[2].Item.Kind "|" rows[2].Item.Arg, "file|" dir "Sub\alpha2.txt")
             eq("folder: no match", describe(P.FolderRows(dir, "zzq")), "note")
+            eq("folder: the given items, not read again", describe(P.FolderRows(dir, "", [{Name: "given.txt", Path: dir "given.txt", IsFolder: false}])), "given.txt")
+            eq("read: a folder that answers", describe(P.FolderRows(dir, "", P.ReadFolder(dir, (d) => true))), "Sub,alpha.txt,beta.txt")
+            eq("read: a network folder that doesn't answer: nothing, not read", P.ReadFolder("\\offline\share\", (d) => false).Length, 0)
 
             g := Gui("+ToolWindow", "TypeToSearchPanel test")
             lv := g.AddListView("w400 r6", ["Name"])                        ; stands for the file list: its rectangle places the panel
             g.Show("NoActivate")
             try {
+                ; the folder is read once when the panel opens, not again on each key (one letter: no subfolder search, which reads it too)
+                reads := {N: 0}, listFolder := FileSearchProvider.GetOwnPropDesc("ListFolder"), read := listFolder.Call
+                FileSearchProvider.DefineProp("ListFolder", {Call: (this, d) => (reads.N += (d = dir), read(this, d))})
+                try {
+                    P.OpenFolder(dir, g.Hwnd, lv.Hwnd, "a")
+                    for text in ["b", "", "e"]
+                        P._box.Value := text, P._Refresh()
+                    eq("open: the folder read once, not on each key", reads.N "|" describe(P._rows), "1|beta.txt")
+                    P.Close()
+                    eq("closed: its items let go", P._entries.Length, 0)
+                } finally {
+                    FileSearchProvider.DefineProp("ListFolder", listFolder)
+                }
                 ; opened for real over the list: the box has the key, the first row is chosen; keys typed meanwhile go after it
                 P.OpenFolder(dir, g.Hwnd, lv.Hwnd, "al")
                 eq("open: shown", P.IsOpen() && DllCall("IsWindowVisible", "Ptr", P._guiHwnd), true)

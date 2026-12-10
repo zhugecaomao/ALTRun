@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.6]
+
+测试版。
+
+Test build.
+
+### 改进
+- 资源管理器里的打字即搜面板: 文件夹只在面板打开时读一次, 之后每打一个字不再重新读; 网络文件夹 (UNC, 映射盘) 先限时检查能不能打开, 服务器没响应时面板显示没有匹配, 不再等 Windows 的网络超时. 慢 VPN 上的共享文件夹打字更顺
+
 ## [2026.12.09.5]
 
 测试版。
@@ -2030,7 +2039,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...HEAD
+[2026.12.09.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...2026.12.09.6
 [2026.12.09.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...2026.12.09.5
 [2026.12.09.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...2026.12.09.4
 [2026.12.09.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...2026.12.09.3
