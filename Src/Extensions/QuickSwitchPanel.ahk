@@ -180,7 +180,7 @@ class QuickSwitchPanel {
     static PanelColors() {
         get(key, fallback) => ((value := ThemeManager.Get(key)) != "") ? value : fallback
         background := get("Background", "FFFFFF")
-        return {Background: background, Text: get("Title", "1F1F1F"), Subtitle: get("Subtitle", "808080"), Separator: get("Separator", "E4E4E4")
+        return {Background: background, Text: get("Title", "1F1F1F"), Subtitle: get("Subtitle", "737373"), Separator: get("Separator", "E4E4E4")
               , Selected: get("SelectedBackground", "DDE7F6"), SelectedText: get("SelectedTitle", "000000"), SelectedSubtitle: get("SelectedSubtitle", "4A5568")
               , Dark: QuickSwitchPanel.IsDarkColor(background)}
     }
