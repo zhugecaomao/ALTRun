@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.7]
+
+测试版。
+
+Test build.
+
+### 改进
+- 剪贴板历史: 带格式文字的格式文件 (`Clipboard\*.fmt`) 总共最多保留 100 MB, 留给最新的条目; 超过时较旧条目的格式去掉, 按纯文本粘贴, 固定的条目保留格式. 以前条数多时这个文件夹没有上限 (一条最多约 4 MB)
+
 ## [2026.12.09.6]
 
 测试版。
@@ -2039,7 +2048,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...HEAD
+[2026.12.09.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...2026.12.09.7
 [2026.12.09.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...2026.12.09.6
 [2026.12.09.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...2026.12.09.5
 [2026.12.09.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...2026.12.09.4

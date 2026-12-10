@@ -2888,10 +2888,16 @@ class ProviderTests {
                 list .= name "=" bytes(data) "|"
             return RTrim(list, "|")
         }
+        kept() {                                                            ; "Newest:1|Oldest:0": each entry, whether it has formatting
+            list := ""
+            for entry in ClipboardProvider.Entries
+                list .= entry["Text"] ":" entry.Has("Formats") "|"
+            return RTrim(list, "|")
+        }
         root := A_Temp "\ALTRun-clip-formats-test"
         try DirDelete(root, true)
         DirCreate(root)
-        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardData.MaxFormatSize], savedMaxText := ClipboardData.MaxFormatText
+        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardData.MaxFormatSize, ClipboardProvider.MaxFormatBytes], savedMaxText := ClipboardData.MaxFormatText
         options := AppSettings.Feature("Clipboard"), savedOptions := [options["Persist"], options["IgnoreApps"]]
         ClipboardProvider.File := root "\ClipboardHistory.json", ClipboardProvider.Folder := root "\Clipboard", ClipboardProvider.Entries := []
         options["Persist"] := 1, options["IgnoreApps"] := []
@@ -2986,6 +2992,23 @@ class ProviderTests {
             ClipboardProvider.Entries := [], ClipboardProvider._Load()
             eq("missing file: dropped when read", ClipboardProvider.Entries[2]["Text"] "|" ClipboardProvider.Entries[2].Has("Formats"), "Gone|0")
 
+            ; over MaxFormatBytes in all: the oldest lose their formatting and their files go at the next save; pinned ones keep it
+            ClipboardProvider.Entries := []
+            ClipboardProvider.Add("Old pinned", "", formats), ClipboardProvider.Entries[1]["Pinned"] := 1
+            ClipboardProvider.Add("Oldest", "", formats)
+            oldest := ClipboardProvider.Entries[1]["Formats"], size := FileGetSize(root "\Clipboard\" oldest)
+            ClipboardProvider.MaxFormatBytes := 2 * size
+            ClipboardProvider.Add("Middle", "", formats)
+            eq("cap: within it, all kept", kept(), "Middle:1|Oldest:1|Old pinned:1")
+            ClipboardProvider.Add("Newest", "", formats)
+            eq("cap: the oldest over it dropped, the pinned one kept", kept(), "Newest:1|Middle:1|Oldest:0|Old pinned:1")
+            ClipboardProvider.Save()
+            eq("cap: its file deleted at the save", FileExist(root "\Clipboard\" oldest) ? 1 : 0, 0)
+            eq("cap: pastes as plain text", IsObject(ClipboardProvider.FormatsOf(ClipboardProvider.Entries[3])) ? "formatted" : "plain", "plain")
+            ClipboardProvider.Entries := [], ClipboardProvider._Load()
+            eq("cap: reloaded the same", kept(), "Newest:1|Middle:1|Oldest:0|Old pinned:1")
+            ClipboardProvider.MaxFormatBytes := saved[5]
+
             ; not saved (Persist = 0): no formats
             options["Persist"] := 0
             ClipboardData.SetText("Memory only", formats)
@@ -2993,7 +3016,7 @@ class ProviderTests {
             eq("persist off", ClipboardProvider.Entries[1]["Text"] "|" ClipboardProvider.Entries[1].Has("Formats"), "Memory only|0")
         } finally {
             ClipboardData.Write(userClipboard)
-            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardData.MaxFormatSize := saved[4], ClipboardData.MaxFormatText := savedMaxText
+            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardData.MaxFormatSize := saved[4], ClipboardProvider.MaxFormatBytes := saved[5], ClipboardData.MaxFormatText := savedMaxText
             options["Persist"] := savedOptions[1], options["IgnoreApps"] := savedOptions[2]
             try DirDelete(root, true)
         }
