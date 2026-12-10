@@ -396,7 +396,6 @@
   "Prefs.ClipMaxLength": "最長字數",
   "Prefs.ClipMaxLength.Unit": "字",
   "Prefs.ClipSnippets": "也列出相符的文字片段",
-  "Prefs.ClipSnippets.Desc": "相符的片段排在剪貼簿項目後面, 按 Enter 貼上",
   "Prefs.ClipMerge": "快速按兩次 Ctrl+C: 接到上一個後面",
   "Prefs.ClipMerge.Desc": "先複製一段, 再選取下一段快速按兩次 Ctrl+C: 兩段合成一筆, 剪貼簿裡也是合併後的文字",
   "Prefs.ClipPersist": "結束後保留歷史",

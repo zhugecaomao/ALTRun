@@ -395,7 +395,6 @@
   "Prefs.ClipMaxLength": "最大文字数",
   "Prefs.ClipMaxLength.Unit": "文字",
   "Prefs.ClipSnippets": "一致するスニペットも表示",
-  "Prefs.ClipSnippets.Desc": "一致するスニペットをクリップボードの項目の後に表示します。Enter で貼り付けます。",
   "Prefs.ClipMerge": "Ctrl+C を 2 回押すと前の項目に追加",
   "Prefs.ClipMerge.Desc": "1 つ目をコピーし、次を選択して Ctrl+C を素早く 2 回押すと、両方が 1 つの項目 (クリップボードにも) になります。",
   "Prefs.ClipPersist": "ALTRun 終了後も履歴を保持",

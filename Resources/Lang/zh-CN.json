@@ -395,7 +395,6 @@
   "Prefs.ClipMaxLength": "最长字数",
   "Prefs.ClipMaxLength.Unit": "字",
   "Prefs.ClipSnippets": "也列出匹配的文字片段",
-  "Prefs.ClipSnippets.Desc": "匹配的片段排在剪贴板条目后面, 按 Enter 粘贴",
   "Prefs.ClipMerge": "快速按两次 Ctrl+C: 接到上一条后面",
   "Prefs.ClipMerge.Desc": "先复制一段, 再选中下一段快速按两次 Ctrl+C: 两段合成一条, 剪贴板里也是合并后的文字",
   "Prefs.ClipPersist": "退出后保留历史",
