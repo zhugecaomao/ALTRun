@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.13]
+
+测试版。
+
+Test build.
+
+### 改进
+- SolarizedLight 主题: 选中行的 `Ctrl+N` 提示改成和说明同色 (原来比说明还亮, 对比度 2.74, 现在 4.5)
+
 ## [2026.12.09.12]
 
 测试版。
@@ -2093,7 +2102,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...HEAD
+[2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13
 [2026.12.09.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...2026.12.09.12
 [2026.12.09.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...2026.12.09.11
 [2026.12.09.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...2026.12.09.10
