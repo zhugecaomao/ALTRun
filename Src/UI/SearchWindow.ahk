@@ -85,7 +85,9 @@ class SearchWindow {
         g := Gui("-Caption +AlwaysOnTop +ToolWindow -DPIScale" (SearchWindow._IsWindows11() ? "" : " +Border"), App.Name)
         g.BackColor := background
         g.MarginX := 0, g.MarginY := 0
-        g.SetFont("s" ThemeManager.Get("InputFontSize") " c" ThemeManager.Get("InputText"), ThemeManager.FontName())
+        fonts := ThemeManager.SearchFonts()
+        g.SetFont("s" ThemeManager.Get("InputFontSize") " c" ThemeManager.Get("InputText") " q6", fonts.Input)   ; q6: natural ClearType, as the result rows
+        Logger.Debug("Search window fonts: " fonts.Rows " (rows), " fonts.Input " (search box)")
 
         iconSize := SearchWindow.MenuIconSize(), withIcon := SearchWindow.ShowsMenuIcon()
         searchBox := g.AddEdit("x" pad " y" pad " w" SearchWindow.InputWidth(w, pad, withIcon) " r1 -Multi -E0x200 -VScroll -WantReturn Background" background)

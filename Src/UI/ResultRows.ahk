@@ -15,7 +15,7 @@ class ResultRows {
     static Gdi := Map()
 
     static CreateGdi() {
-        font := ThemeManager.FontName()
+        font := ThemeManager.SearchFonts().Rows
         gdi := ResultRows.Gdi
         gdi["TitleFont"]    := ResultRows._CreateFont(font, ThemeManager.Get("TitleFontSize"), 400)
         gdi["SubtitleFont"] := ResultRows._CreateFont(font, ThemeManager.Get("SubtitleFontSize"), 400)
@@ -60,8 +60,8 @@ class ResultRows {
     static _CreateFont(name, pointSize, weight) {
         height := -Round(pointSize * A_ScreenDPI / 72)
         return DllCall("CreateFontW", "Int", height, "Int", 0, "Int", 0, "Int", 0, "Int", weight
-            , "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 1, "UInt", 0, "UInt", 0, "UInt", 5, "UInt", 0   ; 1 = DEFAULT_CHARSET, 5 = CLEARTYPE_QUALITY
-            , "WStr", name, "Ptr")
+            , "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 1, "UInt", 0, "UInt", 0, "UInt", 6, "UInt", 0   ; 1 = DEFAULT_CHARSET, 6 = CLEARTYPE_NATURAL_QUALITY: letters
+            , "WStr", name, "Ptr")                                          ; at the font's own widths (CLEARTYPE_QUALITY squeezed them to whole pixels: uneven spacing)
     }
 
     ;---------------------------------------------------------------------------

@@ -109,7 +109,7 @@ Colors are always `RRGGBB` (without `#`); font sizes are in pt; sizes are pixels
 
 | Key | Light default | Description |
 |---|---|---|
-| FontName | `auto` | Font; `auto` = Microsoft YaHei UI for a Chinese interface, Yu Gothic UI for Japanese, Segoe UI for English |
+| FontName | `auto` | Font; `auto` = Microsoft YaHei UI for a Chinese interface, Yu Gothic UI for Japanese, Segoe UI for English (on Windows 11 Segoe UI Variable in the search window); the search box in a lighter weight (Semilight, or Light for the Chinese fonts). A font named here is used as it is |
 | InputFontSize | 20 | Search box font size |
 | TitleFontSize | 13 | Result title font size |
 | SubtitleFontSize | 9.5 | Result details font size |
