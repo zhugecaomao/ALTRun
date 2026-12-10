@@ -433,12 +433,10 @@ class FileDialogs {
     static _DialogState(dialog) {
         box := "", focus := "", flags := -1
         try box := ControlGetText("Edit1", "ahk_id " dialog)
-        info := Buffer(A_PtrSize = 8 ? 72 : 48, 0)
-        NumPut("UInt", info.Size, info)
-        if ((tid := DllCall("GetWindowThreadProcessId", "Ptr", dialog, "Ptr", 0, "UInt")) && DllCall("GetGUIThreadInfo", "UInt", tid, "Ptr", info)) {
-            flags := NumGet(info, 4, "UInt")
-            if (focused := NumGet(info, 8 + A_PtrSize, "Ptr"))             ; hwndFocus
-                try focus := WinGetClass("ahk_id " focused)
+        if (guiThread := Win.GuiThreadInfo(dialog)) {
+            flags := guiThread.Flags
+            if guiThread.Focus
+                try focus := WinGetClass("ahk_id " guiThread.Focus)
         }
         return Format(" (0x{:X}), box [{}], focus {}, thread flags 0x{:X}, in front {}", dialog, box, focus, flags, DllCall("GetForegroundWindow", "Ptr") = dialog)
     }

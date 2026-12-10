@@ -400,10 +400,7 @@ class QuickSwitch {
         for key in ["LButton", "RButton", "MButton", "Alt", "Ctrl", "Shift", "LWin", "RWin"]
             if App.IsKeyDown(key)
                 return (QuickSwitch._settledSince := 0, false)
-        info := Buffer(A_PtrSize = 8 ? 72 : 48, 0)                         ; GUITHREADINFO
-        NumPut("UInt", info.Size, info)
-        tid := DllCall("GetWindowThreadProcessId", "Ptr", dialog, "Ptr", 0, "UInt")
-        if (tid && DllCall("GetGUIThreadInfo", "UInt", tid, "Ptr", info) && NumGet(info, 4, "UInt") & 0x1E)   ; GUI_INMOVESIZE | GUI_INMENUMODE | GUI_SYSTEMMENUMODE | GUI_POPUPMENUMODE
+        if ((guiThread := Win.GuiThreadInfo(dialog)) && guiThread.MenuOrMove)
             return (QuickSwitch._settledSince := 0, false)
         if !QuickSwitch._settledSince
             QuickSwitch._settledSince := A_TickCount
