@@ -3,6 +3,7 @@
 ; @altrun.description    Start programs such as OneDrive a few minutes after signing in to Windows, so the desktop is ready sooner (Task Scheduler, no administrator rights)
 ; @altrun.description_zh 登录 Windows 几分钟后再启动 OneDrive 等程序, 让桌面更快可用 (任务计划程序, 不需要管理员权限)
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Type "delayedstart" in ALTRun. Each entry is a Windows Task Scheduler task in the folder \ALTRun\<user name>, started at your

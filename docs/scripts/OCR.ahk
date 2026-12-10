@@ -6,6 +6,7 @@
 ; @altrun.network        visual.volcengineapi.com
 ; @altrun.requires       Optional: VOLC_AK / VOLC_SK in Preferences → Variables for online OCR (screenshots go to Volcengine); offline: an OCR language pack
 ; @altrun.requires_zh    可选: 在线 OCR 在 偏好设置 → 环境变量 里设 VOLC_AK / VOLC_SK (截图会上传到火山引擎); 离线需要 OCR 语言包
+; @altrun.version        2026.12.09
 ; @altrun.author         sfcboy
 ;
 ; HOW TO USE / 用法

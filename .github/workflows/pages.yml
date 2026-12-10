@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                                   # scripts.json lists every content a library script had (site/scripts_manifest.py)
 
       - uses: actions/configure-pages@v6
 

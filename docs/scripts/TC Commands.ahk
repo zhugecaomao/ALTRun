@@ -7,6 +7,7 @@
 ; @altrun.network        none
 ; @altrun.requires       Total Commander; ALTRun 2026.11.23 or later
 ; @altrun.requires_zh    Total Commander; ALTRun 2026.11.23 或更新
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; A command palette for Total Commander in ALTRun: type "tc " and part of a command's name (in English or in the language

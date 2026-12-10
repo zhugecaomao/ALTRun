@@ -26,6 +26,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2                                   # the commit before: a library script changed since then needs a new @altrun.version
 
       - name: Download AutoHotkey v2                                      # pinned (.github/actions/setup-ahk); the weekly run tries the newest release
         uses: ./.github/actions/setup-ahk
@@ -106,6 +108,12 @@ jobs:
             $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
             if (-not $bom -and ($bytes | Where-Object { $_ -gt 127 })) { throw "$($script.Name) has non-ASCII text but no UTF-8 byte order mark" }
           }
+      # ALTRun's update check offers a script when its @altrun.version is higher than the user's copy (site/scripts_manifest.py).
+      # A pull request is checked out as its merge commit, whose first parent is the base branch; a push to main compares with the commit before
+      - name: Script library versions (a changed script has a higher @altrun.version)
+        shell: pwsh
+        run: python site/scripts_manifest.py --check HEAD~1
+
       - name: Run the library's batch script under a Chinese code page (its Chinese text is on rem lines only)
         shell: cmd
         run: |

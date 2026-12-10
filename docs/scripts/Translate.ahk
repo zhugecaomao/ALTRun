@@ -6,6 +6,7 @@
 ; @altrun.network        api.mymemory.translated.net, api-free.deepl.com, api.deepl.com
 ; @altrun.requires       Optional: DEEPL_AUTH_KEY (a DeepL API key, the free plan is enough) in Preferences → Variables; MyMemory needs nothing
 ; @altrun.requires_zh    可选: 在 偏好设置 → 环境变量 里设 DEEPL_AUTH_KEY (DeepL API key, 免费版就够); MyMemory 不需要
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Live translation: "fy text" shows the translation (Chinese -> English, anything else -> Chinese). Enter copies it, Ctrl+Enter

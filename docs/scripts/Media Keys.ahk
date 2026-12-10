@@ -5,6 +5,7 @@
 ; @altrun.description    Live results: play / pause, next and previous track, stop, mute and volume up / down, the commands ALTRun had built in before
 ; @altrun.description_zh 实时结果: 播放 / 暂停、下一首、上一首、停止、静音和音量增减, 也就是 ALTRun 以前内置的这几个命令
 ; @altrun.network        none
+; @altrun.version        2026.12.09
 ; @altrun.author         zhugecaomao
 ;
 ; Type "media" in ALTRun: the seven actions are listed (a few letters narrow them down, "media next" or "media 下一"); Enter runs one.
