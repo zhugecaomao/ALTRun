@@ -320,6 +320,7 @@
   "Prefs.DateSep.Underscore": "名稱_日期",
   "Prefs.DateSeparator": "分隔符號",
   "Prefs.Page.Variables": "環境變數",
+  "Prefs.Search": "搜尋設定",
   "Prefs.Toggle.TypeToSearch": "在檔案總管裡啟用打字即搜",
   "Prefs.Toggle.TypeToSearch.Desc": "在檔案總管裡打字不再跳到名稱, 而是在小面板裡搜尋這個資料夾和子資料夾, 並同步選取檔案",
   "Prefs.VariablesNote": "按兩下編輯。ALTRun 自己的環境變數: 在指令、資料夾、同步工作裡寫成 %名稱% 使用; ALTRun 啟動的程式和指令碼也能讀到, 所以指令碼的設定和 API 金鑰也可以放在這裡 (以明文存在 ALTRun.json 裡, 不要把這個檔案傳給別人)。不會改動 Windows 自己的環境變數",

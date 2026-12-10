@@ -9,6 +9,17 @@ All settings and user data are saved in `Data\ALTRun.json` in the program folder
 - If the file has a syntax error (a missing comma, say), ALTRun tells you where (line and column), keeps the original renamed to `ALTRun.json.bad` and starts with the default settings; fix it and rename it back
 - `SchemaVersion` is the version of the settings format; don't change it by hand. When the format is upgraded, ALTRun converts it automatically and makes a backup
 
+## Searching settings
+The box above the page list (or `Ctrl+F` anywhere in Preferences) finds a setting by the words it shows. Since 2026.12.09.9.
+
+![Preferences with "keep" in the search box: the pages without a match are gray in the page list](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-search.png)
+
+- Type a few letters of a setting's label, check box, button, section title or description, in the language Preferences is shown in. Each word typed has to be in the setting's text or in its page's name: `clipboard keep` finds "Keep items" on the Clipboard page.
+- Pages without a match turn gray in the list; they stay where they are, so the list doesn't move while you type. If the page shown has no match, the first page with one is shown.
+- In the box: `↓` / `↑` go to the next / previous page with a match (round at the ends); `Enter` puts the focus on the first matching setting of the page shown; `Esc` empties the box (`Esc` in an empty box closes Preferences, as anywhere in the window).
+- Not searched: what is typed in boxes or chosen in drop-down lists, and the items of list pages (custom commands, snippets, scripts...).
+- The first search after opening Preferences builds every page (pages are otherwise built when first shown), so it can take a moment.
+
 ## Preferences pages and documentation
 
 The **Help** button at the bottom of Preferences, or `F1`, opens the documentation for the current page. This table lists every Preferences page and its Wiki entry:

@@ -731,8 +731,75 @@ class PreferencesTests {
             if (bind.Path = "Appearance.Theme")
                 picked := bind.Read.Call()
         eq("picked theme", picked, target)
+
+        ; Search: the box above the page list. The text of the controls, the pages that match, going round them
         PreferencesWindow._dirty := false
+        P := PreferencesWindow
+        described(matches) {                                                ; "1=max|2=": each page with a match, its control's Id
+            text := ""
+            for page, ctrl in matches
+                text .= (text = "" ? "" : "|") page "=" (IsObject(ctrl) ? ctrl.Id : "")
+            return text
+        }
+        eq("search text: access keys and link tags", P.SearchText("&Apply") "|" P.SearchText("Save && exit") "|" P.SearchText('See <a href="x">Wiki</a>'), "Apply|Save & exit|See Wiki")
+        eq("searchable: labels yes, boxes no", P.Searchable("CheckBox") "|" P.Searchable("Text") "|" P.Searchable("Edit") "|" P.Searchable("DropDownList"), "1|1|0|0")
+        first := {Id: "max"}, second := {Id: "login"}
+        texts := [{Page: 1, Ctrl: "", Name: "clipboard", Text: ""}, {Page: 1, Ctrl: first, Name: "clipboard", Text: "maximum entries"}
+            , {Page: 2, Ctrl: "", Name: "general", Text: ""}, {Page: 2, Ctrl: second, Name: "general", Text: "launch at login"}]
+        eq("matches: a word of a setting", described(P.PageMatches(texts, "LOGIN")), "2=login")
+        eq("matches: the page's name and a setting's words", described(P.PageMatches(texts, "clip max")), "1=max")
+        eq("matches: the page's name gives its first setting", described(P.PageMatches(texts, "general")), "2=login")
+        eq("matches: every word must be there", described(P.PageMatches(texts, "max login")), "")
+        eq("matches: nothing typed", P.PageMatches(texts, "  ").Count, 0)
+        eq("matches: only a page's name", described(P.PageMatches([{Page: 4, Ctrl: "", Name: "sync", Text: ""}], "syn")), "4=")
+        pages := Map(3, "", 7, "", 12, "")
+        eq("next match: down, round at the end", P.NextMatch(pages, 0, 1) "|" P.NextMatch(pages, 7, 1) "|" P.NextMatch(pages, 12, 1), "3|12|3")
+        eq("next match: up, round at the start", P.NextMatch(pages, 7, -1) "|" P.NextMatch(pages, 3, -1) "|" P.NextMatch(pages, 5, -1), "3|12|3")
+        eq("next match: none", P.NextMatch(Map(), 1, 1), 0)
+
+        ; in the window: typing grays out the pages without a match and shows the first page with one; Enter goes to the setting
+        clipPage := P._PageIndex("Prefs.Page.Clipboard")
+        P.FocusSearch()
+        eq("Ctrl+F: the focus in the box", DllCall("GetFocus", "Ptr") = P._searchBox.Hwnd, true)
+        P._searchBox.Value := StrLower(I18n.T("Prefs.ClipMaxItems"))
+        P._Search()
+        eq("search: the Clipboard page matches", IsObject(P._matches) && P._matches.Has(clipPage), true)
+        eq("search: the first page with a match shown", P._page "|" P.PageList.GetNext(), P.NextMatch(P._matches, 0, 1) "|" P.NextMatch(P._matches, 0, 1))
+        P._SelectRow(clipPage)
+        P._OnSearchKey(0x0D, P._searchBox.Hwnd)                             ; Enter
+        focused := DllCall("GetFocus", "Ptr"), onPage := ""
+        for ctrl in P.Pages[clipPage].Controls
+            if (ctrl.Hwnd = focused)
+                onPage := ctrl
+        eq("Enter: the focus on the setting's box", IsObject(onPage) ? onPage.Type : "elsewhere", "Edit")
+        draw := Buffer(8 * A_PtrSize + 24, 0)                               ; NMLVCUSTOMDRAW of a row
+        NumPut("UInt", 0x10001, draw, 3 * A_PtrSize)
+        other := 0
+        Loop P.Pages.Length
+            if !P._matches.Has(A_Index) && !other
+                other := A_Index
+        NumPut("UPtr", other - 1, draw, 5 * A_PtrSize + 16)
+        eq("draw: a page without a match in gray", P._OnPageListDraw(draw.Ptr) "|" NumGet(draw, 8 * A_PtrSize + 16, "UInt"), "2|" DllCall("GetSysColor", "Int", 17, "UInt"))
+        NumPut("UPtr", clipPage - 1, draw, 5 * A_PtrSize + 16), NumPut("UInt", 0, draw, 8 * A_PtrSize + 16)
+        eq("draw: a page with a match as usual", P._OnPageListDraw(draw.Ptr) "|" NumGet(draw, 8 * A_PtrSize + 16, "UInt"), "0|0")
+        P._OnSearchKey(0x28, P._searchBox.Hwnd)                             ; ↓: the next page with a match
+        eq("down: the next page with a match", P._page, P.NextMatch(P._matches, clipPage, 1))
+        eq("Esc: empties the box, no search", P._OnSearchKey(0x1B, P._searchBox.Hwnd) "|" P._searchBox.Value "|" IsObject(P._matches), "0||0")
+        eq("Esc in an empty box: Preferences handles it (closes)", P._OnSearchKey(0x1B, P._searchBox.Hwnd), "")
+        eq("search changes no setting", P._dirty, false)
         PreferencesWindow.Close()
+        eq("closed: search forgotten", IsObject(P._searchBox) "|" IsObject(P._searchTexts), "0|0")
+        ; the first search in a window just opened builds every page: how long that takes (Windows CI prints it; the box shouldn't feel stuck)
+        P.Show(1, -3000, -3000)
+        try {
+            P._searchBox.Value := "a", start := A_TickCount
+            P._Search()
+            FileAppend("INFO PreferencesSearch: first search built " P.Pages.Length " pages in " (A_TickCount - start) " ms`n", "*")
+            eq("first search: every page built", P.Pages[P.Pages.Length].Built, true)
+        } finally {
+            P._dirty := false
+            P.Close()
+        }
         ; after closing, keys in ALTRun's other windows still pass the input note (log on): no error from the destroyed page list
         saved := Logger.Enabled, Logger.Enabled := true
         try {
