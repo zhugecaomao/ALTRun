@@ -37,7 +37,20 @@ AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An
 | `@altrun.selection Text, PDF` | [内容类型](Content-Types-zh) (内置的或自己的, 用逗号分开): 选中这些类型的内容按 `Ctrl+Alt+\` 时, 操作面板里出现这个脚本 (排在自定义命令后面), 选中的内容作为第一个参数传给它 (多个文件: 每个一个参数) |
 | `@altrun.types Text, PDF` | `@altrun.selection` 的另一个写法 (设置里叫 `ContentTypes`); 两行都写时, 两行的类型都算 |
 
-脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式.
+脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式. `@altrun.version` (版本号, 日期) 和 `@altrun.min_altrun` (最低需要的 ALTRun 版本) 用于 [脚本库脚本的更新](#脚本库脚本的更新); 详情里显示版本号.
+
+### 脚本库脚本的更新
+脚本库的每个脚本都有版本号 (`@altrun.version`, 和 ALTRun 一样是日期)。自动检查更新时 (偏好设置 → 通用 → "自动检查更新", 以及托盘菜单 "检查更新"), ALTRun 也会读取网站上脚本库的版本列表 (`scripts.json`), 但只在脚本扩展打开、`Scripts\` 文件夹里有脚本库的脚本 (有 `@altrun.network` 一行) 时才读。比较的是你的文件**内容**, 不只是版本号那一行:
+
+| 你的文件 | 看到什么 |
+|---|---|
+| 最新版本 | 什么也不显示 |
+| 脚本库的旧版本, 没改过 | 空搜索框下面显示 **"脚本有更新: 翻译"** (输入 `update` 也能找到)。`Enter` 更新; `→`: **浏览脚本库** 或 **跳过这些版本** (有更新的版本时再提醒) |
+| 你改过 (内容不是脚本库的任何一个版本) | 同一行会说明, `Enter` 打开脚本库方便对比: 你的文件不会被替换 |
+
+几个脚本合成一行 ("脚本有更新: 翻译, OCR"), `Enter` 更新其中没改过的。偏好设置 → 脚本 里选中脚本后, 列表下面显示它的版本和新版本, 右键 → **更新到 …** 只更新这一个。
+
+更新时从本仓库在 GitHub 上的文件下载 (raw.githubusercontent.com; 失败时用 Gitee 镜像), 按列表核对 SHA256, 把你原来的文件保留为旁边的 `名字.ahk.bak` (旧的 `.bak` 会被覆盖), 然后替换。检查之后你又改过的文件不会被替换。新版本比你的文件多连接网站时 (`@altrun.network`) 先询问。需要更新版 ALTRun 的脚本 (`@altrun.min_altrun`) 要等 ALTRun 更新后才提示。换行符不同 (例如 git 或编辑器另存) 的文件仍算没改过。跳过的版本记在 `Data\Update.json`。
 
 ### 例子
 

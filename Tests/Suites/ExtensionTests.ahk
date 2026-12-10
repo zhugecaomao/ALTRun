@@ -2560,6 +2560,202 @@ class ExtensionTests {
         try DirDelete(root, true)
     }
 
+    ; Newer versions of the script library's scripts (ScriptUpdates): scripts.json, matching by content, the search row, updating with fake downloads
+    static ScriptLibraryUpdates() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptUpdates." n, a, e)
+        ok := (n, c) => TestRunner.True("ScriptUpdates." n, c)
+        root := A_Temp "\ALTRun-test-script-updates"
+        try DirDelete(root, true)
+        DirCreate(root "\Scripts")
+        root := TestRunner.LongPath(root)
+        sha(text) => (FileAppend(text, root "\hash.tmp", "UTF-8-RAW"), hash := UpdateChecker.Sha256File(root "\hash.tmp"), FileDelete(root "\hash.tmp"), hash)
+        oldText := "; @altrun.title    Demo`r`n; @altrun.network  none`r`n; @altrun.version  2026.12.01`r`nMsgBox(1)`r`n"
+        newText := "; @altrun.title    Demo`r`n; @altrun.network  api.example.com`r`n; @altrun.version  2026.12.20`r`nMsgBox(2)`r`n"
+        oldSha := sha(oldText), newSha := sha(newText)
+        raw := "https://raw.githubusercontent.com/zhugecaomao/ALTRun/abc/docs/scripts/Demo.ahk"
+        mirror := "https://gitee.com/zhugecaomao/ALTRun/raw/main/docs/scripts/Demo.ahk"
+        entry(file, version, hash, extra := "") => '{"file": "' file '", "title": "Demo", "version": "' version '", "network": "api.example.com", "sha256": "' hash '"'
+            . ', "url": "' raw '", "mirror": "' mirror '", "known": ["' oldSha '", "' hash '"]' extra '}'
+
+        ; scripts.json: entries that aren't right are left out; only this repository's raw files and its Gitee mirror are downloaded
+        manifest := ScriptUpdates.ParseManifest('{"format": 1, "scripts": [' entry("Demo.ahk", "2026.12.20", newSha)
+            . ', ' entry("../evil.ahk", "2026.12.20", newSha) ', ' entry("Sub/x.ahk", "2026.12.20", newSha) ', ' entry("notes.txt", "2026.12.20", newSha)
+            . ', ' entry("Bad.ahk", "latest", newSha) ', ' entry("Short.ahk", "2026.12.20", "abc") ', ' entry("Min.ahk", "2026.12.20", newSha, ', "min_altrun": "soon"')
+            . ', {"file": "Foreign.ahk", "version": "2026.12.20", "sha256": "' newSha '", "url": "https://example.com/Foreign.ahk", "mirror": "https://gitee.com/zhugecaomao/ALTRun/raw/../../x"}]}')
+        names := ""
+        for name in manifest
+            names .= name "|"
+        eq("manifest: only the right entries", names, "Demo.ahk|")
+        demo := manifest["demo.AHK"]
+        eq("manifest: case-insensitive names, addresses in order", demo.Version "|" demo.Urls.Length "|" demo.Urls[1] "|" demo.Urls[2], "2026.12.20|2|" raw "|" mirror)
+        eq("manifest: known contents", demo.Known.Has(oldSha) "|" demo.Network, "1|api.example.com")
+        for text in ['{"format": 2, "scripts": []}', '{"scripts": []}', '[]']
+            try {
+                ScriptUpdates.ParseManifest(text)
+                ok("manifest: refused " text, false)
+            } catch
+                ok("manifest: refused " text, true)
+        eq("source: raw file of the repository", ScriptUpdates.IsSource(raw) "|" ScriptUpdates.IsSource("https://raw.githubusercontent.com/zhugecaomao/ALTRunX/a.ahk"), "1|0")
+        eq("source: tricks refused", ScriptUpdates.IsSource(raw "/../x") || ScriptUpdates.IsSource(raw ' x') || ScriptUpdates.IsSource(""), false)
+
+        ; the content decides, not the version line; the other line endings count as the same content
+        FileAppend(oldText, root "\Scripts\Demo.ahk", "UTF-8-RAW")
+        hashes := ScriptUpdates.Hashes(root "\Scripts\Demo.ahk")
+        eq("hashes: as it is and with LF", hashes.Length "|" (hashes[1] = oldSha) "|" (hashes[2] = sha(StrReplace(oldText, "`r`n", "`n"))), "2|1|1")
+        FileAppend(StrReplace(oldText, "`r`n", "`n"), root "\lf.ahk", "UTF-8-RAW")
+        eq("classify: old copy saved with LF", ScriptUpdates.Classify(root "\lf.ahk", demo), "old")
+        FileAppend(oldText "; my change`r`n", root "\changed.ahk", "UTF-8-RAW")
+        eq("classify: changed here", ScriptUpdates.Classify(root "\changed.ahk", demo), "changed")
+        FileAppend(newText, root "\new.ahk", "UTF-8-RAW")
+        eq("classify: the newest", ScriptUpdates.Classify(root "\new.ahk", demo), "current")
+        eq("classify: unreadable", ScriptUpdates.Classify(root "\missing.ahk", demo), "")
+        FileAppend("", root "\empty.ahk")
+        eq("hashes: empty file", ScriptUpdates.Hashes(root "\empty.ahk")[1], "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+
+        script(file, meta) => {Name: file, Path: root "\" file, Title: "Demo", Meta: meta}
+        found(scripts, current := "2026.12.09", skip := "") {
+            text := ""
+            for item in ScriptUpdates.Find(scripts, manifest, current, skip)
+                text .= item.Script.Path "=" (item.Changed ? "changed" : "update") "|"
+            return text
+        }
+        demoScript := script("Scripts\Demo.ahk", Map("version", "2026.12.01", "network", "none"))
+        demoScript.Name := "Demo.ahk"
+        eq("find: unchanged old copy", found([demoScript]), demoScript.Path "=update|")
+        changed := script("changed.ahk", Map()), changed.Name := "Demo.ahk"
+        eq("find: changed copy, no version line", found([changed]), changed.Path "=changed|")
+        same := script("changed.ahk", Map("version", "2026.12.20")), same.Name := "Demo.ahk"
+        eq("find: same version here (changed after the update)", found([same]), "")
+        newer := script("changed.ahk", Map("version", "2027.01.01")), newer.Name := "Demo.ahk"
+        eq("find: newer here", found([newer]), "")
+        current := script("new.ahk", Map()), current.Name := "Demo.ahk"
+        eq("find: up to date", found([current]), "")
+        other := script("Scripts\Demo.ahk", Map()), other.Name := "Mine.ahk"
+        eq("find: not a library script", found([other]), "")
+        skip := Map("Demo.ahk", "2026.12.20")
+        eq("find: version skipped", found([demoScript], , skip), "")
+        skip["Demo.ahk"] := "2026.12.10"
+        eq("find: an older version skipped", found([demoScript], , skip), demoScript.Path "=update|")
+        demo.MinAltrun := "2027.01.01"
+        eq("find: needs a newer ALTRun", found([demoScript]), "")
+        eq("find: this ALTRun is new enough", found([demoScript], "2027.01.01"), demoScript.Path "=update|")
+        demo.MinAltrun := ""
+
+        eq("new hosts", PrefsListPages.JoinNames(ScriptUpdates.NewHosts("none", "a.com, b.com")), "a.com, b.com")
+        eq("new hosts: only the added", PrefsListPages.JoinNames(ScriptUpdates.NewHosts("A.com", "a.com, b.com")), "b.com")
+        eq("new hosts: fewer", ScriptUpdates.NewHosts("a.com, b.com", "none").Length, 0)
+
+        ; the search window row, Preferences → Scripts, skipping (Update.json), updating with fake downloads
+        settings := AppSettings.Feature("Scripts")
+        saved := {Enabled: settings["Enabled"], Folder: ScriptProvider.Folder, Scripts: ScriptProvider.Scripts, Pending: ScriptUpdates.Pending
+            , State: UpdateChecker.StateFile, Ask: ScriptUpdates.AskFn, Notify: ScriptUpdates.NotifyFn, Report: ScriptUpdates.ReportFn
+            , Request: HttpGet.NewRequest, Poll: HttpGet.PollMs, Providers: ProviderRegistry.Providers, Update: UpdateChecker.Pending}
+        fakes := [], asked := [], notes := [], reports := []
+        try {
+            settings["Enabled"] := 1, UpdateChecker.Pending := ""
+            ScriptProvider.Folder := root "\Scripts", ScriptProvider.Load()
+            UpdateChecker.StateFile := root "\Update.json"
+            ScriptUpdates.AskFn := (text) => (asked.Push(text), "Yes")
+            ScriptUpdates.NotifyFn := (text, ms) => notes.Push(text)
+            ScriptUpdates.ReportFn := (text) => reports.Push(text)
+            HttpGet.NewRequest := () => (fakes.Push(r := FakeHttpRequest()), r)
+            HttpGet.PollMs := 10
+            ProviderRegistry.Providers := [SystemProvider, ScriptProvider]
+            eq("library script found", IsObject(ScriptUpdates.LibraryScripts()), true)
+
+            ; the check reads scripts.json in the background
+            ScriptUpdates.Pending := []
+            ok("check: started", ScriptUpdates.CheckInBackground())
+            eq("check: scripts.json on the website", fakes.Length ? fakes[1].Url : "", "https://zhugecaomao.github.io/ALTRun/scripts.json")
+            fakes[1].status := 200, fakes[1].responseText := '{"format": 1, "scripts": [' entry("Demo.ahk", "2026.12.20", newSha) ']}', fakes[1].readyState := 4
+            TestUtil.WaitFor(() => ScriptUpdates.Pending.Length)
+            eq("check: found", ScriptUpdates.Pending.Length ? ScriptUpdates.Pending[1].Entry.Version : "", "2026.12.20")
+
+            results := ProviderRegistry.Search("")
+            eq("row: in the empty search box", results.Length ? results[1].Title : "", "Script Update Available: Demo")
+            ok("row: Enter updates", results.Length && InStr(results[1].Subtitle, ".bak"))
+            eq("row: actions", results.Length ? results[1].Actions.Length : 0, 2)
+            titles := ""
+            for item in ProviderRegistry.Search("update")
+                titles .= item.Title "|"
+            ok("row: for 'update' too", InStr(titles, "Script Update Available: Demo|"))
+            detail := PrefsListPages.ScriptDetail(ScriptProvider.Scripts[1])
+            ok("Preferences: version and update", InStr(detail, I18n.T("Prefs.ScriptVersion", "2026.12.01")) && InStr(detail, I18n.T("Prefs.ScriptUpdate", "2026.12.20")))
+
+            ; a changed copy is only said
+            ScriptUpdates.Pending[1].Changed := true
+            ok("row: changed copy not replaced", InStr(ProviderRegistry.Search("")[1].Subtitle, I18n.T("ScriptUpdate.ItemChanged")) = 1)
+            ok("Preferences: changed copy", InStr(PrefsListPages.ScriptDetail(ScriptProvider.Scripts[1]), I18n.T("Prefs.ScriptChanged", "2026.12.20")))
+            eq("install: nothing for a changed copy", ScriptUpdates.Install(), false)
+            ScriptUpdates.Pending[1].Changed := false
+
+            ; skip these versions: kept in Update.json next to ALTRun's own state
+            pending := ScriptUpdates.Pending.Clone()
+            UpdateChecker.SaveState(Map("LastCheck", "20261210120000", "Skip", "2026.12.01"))
+            ScriptUpdates.Skip()
+            state := UpdateChecker.LoadState()
+            eq("skip: saved", state["LastCheck"] "|" state["Skip"] "|" (state["SkipScripts"].Has("demo.ahk") ? state["SkipScripts"]["demo.ahk"] : ""), "20261210120000|2026.12.01|2026.12.20")
+            eq("skip: row gone", ProviderRegistry.Search("").Length, 0)
+            ScriptUpdates.Pending := pending
+
+            ; update: the raw file first; a failure there tries the mirror; checked, the old copy kept as .bak
+            bytes(text) {
+                size := StrPut(text, "UTF-8") - 1, data := Buffer(size + 1), StrPut(text, data, "UTF-8")
+                body := ComObjArray(0x11, size)
+                Loop size
+                    body[A_Index - 1] := NumGet(data, A_Index - 1, "UChar")
+                return body
+            }
+            n := fakes.Length
+            ok("install: started", ScriptUpdates.Install())
+            eq("install: asks about the new website first", asked.Length && InStr(asked[1], "api.example.com") > 0, true)
+            eq("install: from the raw file", fakes.Length = n + 1 ? fakes[n + 1].Url : "", raw)
+            eq("install: once at a time", ScriptUpdates.Install(), false)
+            fakes[n + 1].status := 404, fakes[n + 1].statusText := "Not Found", fakes[n + 1].readyState := 4
+            TestUtil.WaitFor(() => fakes.Length > n + 1)
+            eq("install: then the mirror", fakes.Length > n + 1 ? fakes[n + 2].Url : "", mirror)
+            fakes[n + 2].status := 200, fakes[n + 2].responseBody := bytes(newText), fakes[n + 2].readyState := 4
+            TestUtil.WaitFor(() => notes.Length || reports.Length)
+            eq("install: done", (notes.Length ? notes[1] : "") "|" reports.Length, I18n.T("ScriptUpdate.Done", "Demo 2026.12.20") "|0")
+            eq("install: new content", FileRead(root "\Scripts\Demo.ahk", "UTF-8"), newText)
+            eq("install: old copy kept", FileRead(root "\Scripts\Demo.ahk.bak", "UTF-8"), oldText)
+            eq("install: no download left, row gone", FileExist(root "\Scripts\Demo.ahk.download") "|" ScriptUpdates.Pending.Length "|" ScriptUpdates._installing, "|0|0")
+            eq("install: scripts read again", ScriptProvider.Scripts.Length ? ScriptProvider.Scripts[1].Meta["version"] : "", "2026.12.20")
+
+            ; a wrong download isn't used; a copy changed since the check isn't replaced
+            FileDelete(root "\Scripts\Demo.ahk"), FileAppend(oldText, root "\Scripts\Demo.ahk", "UTF-8-RAW"), ScriptProvider.Load()
+            ScriptUpdates.Pending := ScriptUpdates.Find(ScriptProvider.Scripts, manifest, "2026.12.09")
+            ScriptUpdates.Pending[1].Entry.Urls := [raw]
+            asked.Length := 0, notes.Length := 0, n := fakes.Length
+            ScriptUpdates.Install()
+            fakes[n + 1].status := 200, fakes[n + 1].responseBody := bytes("tampered"), fakes[n + 1].readyState := 4
+            TestUtil.WaitFor(() => reports.Length)
+            ok("wrong checksum: reported", reports.Length && InStr(reports[1], I18n.T("Update.Corrupt")))
+            eq("wrong checksum: unchanged", FileRead(root "\Scripts\Demo.ahk", "UTF-8") "|" FileExist(root "\Scripts\Demo.ahk.download"), oldText "|")
+            FileAppend(newText, root "\fresh.download", "UTF-8-RAW")
+            FileAppend("; edited`r`n", root "\Scripts\Demo.ahk", "UTF-8-RAW")
+            try {
+                ScriptUpdates.Replace(root "\fresh.download", {Script: ScriptProvider.Scripts[1], Entry: demo})
+                ok("changed meanwhile: not replaced", false)
+            } catch
+                ok("changed meanwhile: not replaced", InStr(FileRead(root "\Scripts\Demo.ahk", "UTF-8"), "; edited"))
+
+            ; nothing to compare: the Scripts extension off, or no library script
+            settings["Enabled"] := 0
+            eq("off: not checked", ScriptUpdates.LibraryScripts() "|" ScriptUpdates.CheckInBackground(), "|0")
+            eq("off: no row", ScriptUpdates.PendingItem(), "")
+            settings["Enabled"] := 1
+            FileDelete(root "\Scripts\*.*"), FileAppend("; @altrun.title Mine`r`nMsgBox(1)`r`n", root "\Scripts\Mine.ahk", "UTF-8-RAW"), ScriptProvider.Load()
+            eq("own scripts only: not checked", ScriptUpdates.LibraryScripts(), "")
+        } finally {
+            settings["Enabled"] := saved.Enabled, ScriptProvider.Folder := saved.Folder, ScriptProvider.Scripts := saved.Scripts
+            ScriptUpdates.Pending := saved.Pending, ScriptUpdates._installing := false, ScriptUpdates._checking := false
+            UpdateChecker.StateFile := saved.State, ScriptUpdates.AskFn := saved.Ask, ScriptUpdates.NotifyFn := saved.Notify, ScriptUpdates.ReportFn := saved.Report
+            HttpGet.NewRequest := saved.Request, HttpGet.PollMs := saved.Poll, ProviderRegistry.Providers := saved.Providers, UpdateChecker.Pending := saved.Update
+            try DirDelete(root, true)
+        }
+    }
+
     ; snippet placeholders
     static SnippetPlaceholders() {
         eq := (n, a, e) => TestRunner.Equal("Placeholders." n, a, e)
