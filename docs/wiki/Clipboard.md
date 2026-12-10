@@ -61,6 +61,7 @@ Rules and limits:
 
 ## Search, pin, paste as plain text, merge
 - **Search the text**: select a text item and press `→` to search it on each site from [Web Search](Web-Search)
+- **Snippets in the list** (off by default, Preferences → Clipboard → "Also list matching snippets"): `clip`, `clip xxx` and the hotkey also list the [snippets](Snippets) that match, after the clipboard items (pinned items still come first). `Enter` pastes the snippet; `F3` / `Ctrl+Del` edit or delete the snippet itself. Handy when the text you need is either something you copied recently or something you saved
 - **Pin**: select an item, press `→` and choose "Pin". Pinned items always stay at the top (with a pin at the bottom right of the icon), are never pushed out when the history is full, and are kept by "Clear Clipboard History"; good for addresses, account names and the like
 - **Paste as plain text**: an item copied with formatting has "Paste as Plain Text" in its `→` panel (see [Formatted text](#formatted-text)). The system command "Paste as Plain Text" pastes the clipboard content without formatting (fonts, colors, tables...) and restores the clipboard afterwards. It's handiest as `Ctrl+Shift+V` in [custom hotkeys](Hotkeys)
 - **Merge copies** (off by default, Preferences → Clipboard → "Press Ctrl+C twice to append to the previous item"): copy one piece, then select the next and press `Ctrl+C` twice quickly; both become one item (separated by a line break) and the clipboard holds the merged text, ready to paste. Like Alfred's Merging, handy for collecting bits from several places. Note: translators such as DeepL also use "press Ctrl+C twice", so with this on both react
@@ -87,6 +88,7 @@ Clipboard history itself is turned on and off with "Record the clipboard history
 | `Images` / `MaxImages` | 1 / 50 | Record images, and how many |
 | `Persist` / `LocalFiles` | 1 / 2 | Keep the history after quitting, and where (see above) |
 | `MergeDoubleCopy` | 0 | `Ctrl+C` twice appends to the previous item |
+| `ShowSnippets` | 0 | Also list matching snippets, after the clipboard items |
 | `IgnoreApps` | KeePass, KeePassXC, 1Password, Bitwarden | Programs whose copies are never recorded |
 
 ## Related pages

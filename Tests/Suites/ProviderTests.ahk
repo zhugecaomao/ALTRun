@@ -2337,11 +2337,13 @@ class ProviderTests {
         data["Features"]["Clipboard"]["Enabled"] := true
         data["Extensions"]["QuickSwitch"]["Enabled"] := true, data["Extensions"]["QuickSwitch"]["Hotkey"] := "^g", data["Extensions"]["QuickSwitch"]["MenuHotkey"] := "^+g"
         data["Extensions"]["AutoDate"]["Enabled"] := true, data["Extensions"]["AutoDate"]["Hotkey"] := "^d"
+        data["Features"]["Snippets"]["Hotkey"] := "^!s"                     ; lists all snippets (#889)
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
-        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[7].Purpose, "Clipboard history|Add the date")
+        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
+        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[8].Purpose, "Clipboard history|All snippets|Add the date")
         data["Features"]["Clipboard"]["Enabled"] := false, data["Extensions"]["QuickSwitch"]["Enabled"] := false, data["Extensions"]["AutoDate"]["Enabled"] := false
+        data["Features"]["Snippets"]["Enabled"] := false
         data["General"]["SecondaryHotkey"] := ""
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data)
@@ -3981,6 +3983,63 @@ class ProviderTests {
         AppSettings.Data["Snippets"] := savedSnippets
         eq("match position", SnippetProvider.TextMatch("abc def", ["DEF", "abc"]), 5)
         eq("no match", SnippetProvider.TextMatch("abc def", ["abc", "xyz"]), 0)
+    }
+
+    ; "Also list matching snippets" (#889): the clipboard history lists the snippets after its items (pinned ones still first) and above
+    ; "Clear"; they stay snippet rows (Provider) for Enter / F3 / Ctrl+Del, also through the registry; off by default
+    static ClipboardSnippets() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardSnippets." n, a, e)
+        clip := AppSettings.Feature("Clipboard"), snip := AppSettings.Feature("Snippets")
+        saved := [ClipboardProvider.Entries, AppSettings.Snippets, clip["ShowSnippets"], clip["Persist"], snip["Enabled"], snip["AutoExpand"]]
+        rows(text) {
+            list := ""
+            for item in ProviderRegistry.SortByScore(ClipboardProvider.Search(SearchQuery(text)))
+                list .= (item.Provider = SnippetProvider.Id ? "S:" : item.Valid ? "C:" : "-:") item.Title "|"
+            return list
+        }
+        try {
+            clip["Persist"] := 0, snip["AutoExpand"] := 0
+            ClipboardProvider.Entries := []
+            ClipboardProvider.Add("older invoice", "")
+            ClipboardProvider.Add("newer note", "")
+            AppSettings.Data["Snippets"] := [Map("Name", "Signature", "Keyword", "sig", "Text", "Best regards")
+                                   , Map("Name", "Invoice footer", "Keyword", "inv", "Text", "Payment within 30 days")]
+            eq("off by default", AppSettings.Defaults()["Features"]["Clipboard"]["ShowSnippets"], 0)
+            clip["ShowSnippets"] := 0
+            eq("off", rows("clip"), "C:newer note|C:older invoice|C:" I18n.T("Clipboard.Clear") "|")
+            clip["ShowSnippets"] := 1
+            eq("on: after the items, above Clear", rows("clip"), "C:newer note|C:older invoice|S:Signature|S:Invoice footer|C:" I18n.T("Clipboard.Clear") "|")
+            ClipboardProvider.SetPinned(ClipboardProvider.Entries[2], true)
+            eq("pinned still first", rows("clip"), "C:older invoice|C:newer note|S:Signature|S:Invoice footer|C:" I18n.T("Clipboard.Clear") "|")
+            eq("filtered", rows("clip inv"), "C:older invoice|S:Invoice footer|")
+            eq("only snippets match", rows("clip sig"), "S:Signature|")
+            item := ClipboardProvider.Search(SearchQuery("clip sig"))[1]
+            eq("a snippet row", item.Exclusive "|" item.Arg "|" (item.Source == AppSettings.Snippets[1]), "1|Best regards|1")
+            found := "", savedProviders := ProviderRegistry.Providers
+            ProviderRegistry.Providers := [ClipboardProvider, SnippetProvider]
+            try {
+                for each in ProviderRegistry.Search("clip sig")
+                    found .= each.Title "=" each.Provider "|"
+            } finally {
+                ProviderRegistry.Providers := savedProviders
+            }
+            eq("through the registry: still a snippet", found, "Signature=" SnippetProvider.Id "|")
+            snip["Enabled"] := 0
+            eq("snippets off", rows("clip sig"), "")
+            snip["Enabled"] := 1
+            ClipboardProvider.Entries := []
+            eq("empty history", rows("clip"), "-:" I18n.T("Clipboard.Empty") "|S:Signature|S:Invoice footer|")
+            Loop ProviderRegistry.MaxResults + 10
+                ClipboardProvider.Add("entry " A_Index, "")
+            list := ClipboardProvider.Search(SearchQuery("clip"))
+            snippets := 0
+            for each in list
+                snippets += each.Provider = SnippetProvider.Id
+            eq("room kept for the snippets", list.Length "|" snippets, ProviderRegistry.MaxResults "|2")
+        } finally {
+            ClipboardProvider.Entries := saved[1], AppSettings.Data["Snippets"] := saved[2]
+            clip["ShowSnippets"] := saved[3], clip["Persist"] := saved[4], snip["Enabled"] := saved[5], snip["AutoExpand"] := saved[6]
+        }
     }
 
     ; A snippet's subtitle starts with what expands it while typing (AHK forum: "a view of all the hotstrings"): ";sig, ;signature · ..."

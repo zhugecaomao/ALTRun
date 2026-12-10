@@ -182,12 +182,13 @@ class PrefsListPages {
                 , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
                 , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))}))
         PrefsForm.Section("Prefs.Section.Options")
-        ; searching and pasting (also for snippets run from the search window), then auto-expansion with the rows that only matter
-        ; while it is on, one step in and grayed out with it (Decisions 12-01)
+        ; opening the list (the hotkey lists all snippets, #889) and searching, pasting (also for snippets run from the search window), then
+        ; auto-expansion with the rows that only matter while it is on, one step in and grayed out with it (Decisions 12-01)
+        opening := PrefsForm.Pair(["Features.Snippets.Hotkey", "Prefs.SnippetHotkey", "K", "hotkey"], ["Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K"])
         PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
-        PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K")
-        PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
+        pasting := PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
             , ["Features.Snippets.PasteDelay", "Prefs.PasteDelay", "K", "number"])
+        PrefsForm.AlignPairRows(opening, pasting)                            ; "Delay (ms)" is wider than "Keyword"
         expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
         PrefsForm.Sub(1), from := page.Controls.Length
         PrefsForm.Field("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K")

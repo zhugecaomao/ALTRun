@@ -173,6 +173,7 @@
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Keyword | `snip` | 只搜索片段的关键字 |
+| Hotkey | (无) | 打开搜索窗口并列出全部片段的热键 (偏好设置 → 文字片段) |
 | SearchText | 1 | 也搜索正文 (至少输入 3 个字符, 每个词都要出现; 只有正文匹配的排在后面) |
 | PasteMode | `Auto` | `Auto` = 100 个字符以内的单行文字直接输入, 其它用剪贴板; `Clipboard` = 剪贴板 + Ctrl+V; `Type` = 逐字输入。Windows 7 / 8 / 8.1 的控制台总是逐字输入 ([粘贴方式](Snippets-zh#粘贴方式)) |
 | PasteDelay | 300 | 粘贴后等待多少毫秒再还原剪贴板 |
@@ -193,6 +194,7 @@
 | MaxImages | 50 | 最多保存多少张图片, 超过时先删最早的 |
 | FillThumbnails | 1 | 图片缩略图 (复制的图片和图片文件) 填满图标方格, 裁出中间部分; 0 = 缩小显示整张图 |
 | MergeDoubleCopy | 0 | 1 = 快速按两次 `Ctrl+C` 时把这次复制的文字接到上一条后面 |
+| ShowSnippets | 0 | 1 = 剪贴板历史 (`clip`、它的热键) 也列出匹配的文字片段, 排在剪贴板条目后面 |
 | IgnoreApps | KeePass、KeePassXC、1Password、Bitwarden | 不记录这些程序复制的内容 (进程名) |
 
 ### Calculator 计算器

@@ -1164,8 +1164,9 @@ class I18n {
         s["Prefs.PasteMode.Type"]      := "Typing the text"
         s["Prefs.PasteMode.Desc"]       := "Automatic types short single-line text and pastes longer text. Delay: wait before restoring the clipboard; raise it if the old clipboard gets pasted."
         s["Prefs.PasteDelay"]           := "Delay (ms)"
-        s["Prefs.SnippetKeyword"]      := "Search keyword"
-        s["Prefs.SnippetKeyword.Desc"] := '"snip sig" searches only snippets, the keyword alone lists all.'
+        s["Prefs.SnippetKeyword"]      := "Keyword"
+        s["Prefs.SnippetHotkey"]       := "Hotkey"
+        s["Prefs.SnippetHotkey.Desc"]  := 'Lists all snippets. Or type the keyword, e.g. "snip sig" searches only snippets.'
         s["Prefs.SnippetSearchText"]   := "Also search snippet text"
         s["Prefs.SnippetSearchText.Desc"] := "With 3+ characters, text matches are listed too, after name and keyword matches."
         s["Prefs.Section.ClipHistory"]   := "Clipboard history"
@@ -1190,7 +1191,7 @@ class I18n {
         s["Prefs.ClipMaxImages"]       := "Keep images"
         s["Prefs.ClipMaxImages.Desc"]  := "The oldest images are removed first."
         s["Prefs.ClipFillThumbs"]      := "Crop thumbnails to fill the icon"
-        s["Prefs.ClipFillThumbs.Desc"] := "Wide screenshots stay readable. Off: shows the whole image, smaller."
+        s["Prefs.ClipSnippets"]        := "Also list matching snippets"
         s["Prefs.ClipMerge"]           := "Press Ctrl+C twice to append to the previous item"
         s["Prefs.ClipMerge.Desc"]      := "Copy one piece, then select the next and press Ctrl+C twice quickly: both become one item, also on the clipboard."
         s["Prefs.ClipIgnoreApps"]      := "Never record from"
@@ -1211,6 +1212,7 @@ class I18n {
         s["Prefs.Other.Show2"]          := "Show ALTRun (second hotkey)"
         s["Prefs.Other.Selection"]      := "Actions on the selection"
         s["Prefs.Other.Clipboard"]      := "Clipboard history"
+        s["Prefs.Other.Snippets"]       := "All snippets"
         s["Prefs.Other.QuickSwitch"]    := "Dialog to the file manager's folder"
         s["Prefs.Other.QSMenu"]         := "Dialog panel's search box"
         s["Prefs.Other.DateStamp"]      := "Add the date"

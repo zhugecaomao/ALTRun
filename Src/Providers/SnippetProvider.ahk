@@ -39,7 +39,20 @@ class SnippetProvider {
         onlySnippets := query.MatchKeyword([options["Keyword"]], &term), full := ""
         if (!onlySnippets && query.StartsKeyword([options["Keyword"]], &full))   ; "sni": the keyword's hint at the end of the list ("snip" alone lists the snippets)
             results.Push(ResultItem.KeywordHint(I18n.T("Snippets.Keyword"), full, SnippetProvider.Icon, true))
-        needle := onlySnippets ? term : query.Text
+        for item in SnippetProvider.Find(onlySnippets ? term : query.Text, onlySnippets, options) {
+            item.Score += onlySnippets ? 30 : 0
+            item.Exclusive := onlySnippets && query.HasRest
+            results.Push(item)
+        }
+        return results
+    }
+
+    ; The snippets matching needle as result rows, in the order of the list (score without the keyword's bonus). all: an empty needle
+    ; lists every snippet ("snip" alone, the clipboard history with "Also list matching snippets"), otherwise it finds none
+    static Find(needle, all := false, options := "") {
+        if !IsObject(options)
+            options := AppSettings.Feature("Snippets")
+        results := []
         tokens := StrSplit(Trim(needle), " ")
         searchText := options["SearchText"] && StrLen(Trim(needle)) >= SnippetProvider.TextMinChars
         for snippet in AppSettings.Snippets {
@@ -47,7 +60,7 @@ class SnippetProvider {
                 continue
             name    := snippet.Has("Name") ? snippet["Name"] : ""
             keyword := snippet.Has("Keyword") ? snippet["Keyword"] : ""
-            score := (onlySnippets && needle = "") ? 50 : FuzzyMatcher.Best(needle, SnippetProvider._MatchTexts(keyword, name))
+            score := (all && Trim(needle) = "") ? 50 : FuzzyMatcher.Best(needle, SnippetProvider._MatchTexts(keyword, name))
             found := searchText ? SnippetProvider.TextMatch(snippet["Text"], tokens) : 0
             if (found && score < SnippetProvider.TextScore)
                 score := SnippetProvider.TextScore
@@ -58,8 +71,7 @@ class SnippetProvider {
             preview := SnippetProvider._Preview(snippet["Text"], found)
             item := ResultItem((name != "") ? name : preview, SnippetProvider.Subtitle(snippet, preview, options), {
                 Kind: "text", Arg: snippet["Text"], Icon: SnippetProvider.Icon,
-                Uid: SnippetProvider.Uid(snippet), Score: score + (onlySnippets ? 30 : 0), Source: snippet,
-                Exclusive: onlySnippets && query.HasRest,
+                Uid: SnippetProvider.Uid(snippet), Score: score, Source: snippet,
                 LargeText: SnippetProvider._ExpandLater(snippet["Text"])   ; only for Ctrl+L: expanding reads the clipboard (history), not wanted on every key
             })
             item.OnRun := (resultItem) => SnippetProvider.Paste(resultItem.Arg)

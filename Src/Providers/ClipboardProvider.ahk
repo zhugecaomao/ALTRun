@@ -118,27 +118,48 @@ class ClipboardProvider {
         }
         icon := ClipboardProvider.Icon
         exclusive := query.HasRest                                          ; after "clip " only the clipboard history is shown
-        if !ClipboardProvider.Entries.Length
-            return [ResultItem(I18n.T("Clipboard.Empty"), I18n.T("Clipboard.EmptyHint", Win.HotkeyLabel(options["Hotkey"])), {Icon: icon, Valid: false, Score: 300, Exclusive: exclusive})]
-
+        snippets := ClipboardProvider._Snippets(term)
         results := []
-        tokens := StrSplit(Trim(term), " ")
-        for pass in [true, false] {                                         ; pinned first, the rest by time
-            for index, entry in ClipboardProvider.Entries {
-                if (ClipboardProvider.IsPinned(entry) != pass || !ClipboardProvider._Matches(ClipboardProvider._SearchText(entry), tokens))
-                    continue
-                item := ClipboardProvider._ToItem(entry, icon, 300 - results.Length * 0.001)
-                item.Exclusive := exclusive
-                results.Push(item)
-                if (results.Length >= ProviderRegistry.MaxResults - 1)
-                    break 2
+        if !ClipboardProvider.Entries.Length {
+            results.Push(ResultItem(I18n.T("Clipboard.Empty"), I18n.T("Clipboard.EmptyHint", Win.HotkeyLabel(options["Hotkey"])), {Icon: icon, Valid: false, Score: 300, Exclusive: exclusive}))
+        } else {
+            room := ProviderRegistry.MaxResults - 1 - snippets.Length       ; one row for "Clear", the snippets after the entries
+            tokens := StrSplit(Trim(term), " ")
+            for pass in [true, false] {                                     ; pinned first, the rest by time
+                for index, entry in ClipboardProvider.Entries {
+                    if (ClipboardProvider.IsPinned(entry) != pass || !ClipboardProvider._Matches(ClipboardProvider._SearchText(entry), tokens))
+                        continue
+                    item := ClipboardProvider._ToItem(entry, icon, 300 - results.Length * 0.001)
+                    item.Exclusive := exclusive
+                    results.Push(item)
+                    if (results.Length >= room)
+                        break 2
+                }
             }
         }
-        if (term = "")
+        for item in snippets {
+            item.Exclusive := exclusive
+            results.Push(item)
+        }
+        if (term = "" && ClipboardProvider.Entries.Length)
             results.Push(ResultItem(I18n.T("Clipboard.Clear"), I18n.T("Clipboard.ClearHint", ClipboardProvider.Entries.Length), {
                 Icon: "res:shell32.dll,-32", Score: 0, Exclusive: exclusive, OnRun: (*) => ClipboardProvider.Clear()
             }))
         return results
+    }
+
+    ; "Also list matching snippets" (#889): the snippets matching term ("clip" alone: all of them), best first and at most half the list,
+    ; to go after the clipboard items (scores 100-102 under their 300, above "Clear"). They stay snippet rows (Provider): Enter pastes the
+    ; snippet, F3 / Ctrl+Del edit and delete it; running one isn't recorded as a clipboard item
+    static _Snippets(term) {
+        if (!AppSettings.Feature("Clipboard")["ShowSnippets"] || !ProviderRegistry.IsEnabled(SnippetProvider))
+            return []
+        found := ProviderRegistry.SortByScore(SnippetProvider.Find(term, true))
+        if (found.Length > (most := ProviderRegistry.MaxResults // 2))
+            found.Length := most
+        for item in found
+            item.Provider := SnippetProvider.Id, item.Score := 100 + item.Score / 100
+        return found
     }
 
     static _Matches(text, tokens) {

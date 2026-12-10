@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.09.14"
+    static Version := "2026.12.09.15"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -521,6 +521,9 @@ class App {
         clipboard := AppSettings.Feature("Clipboard")
         if (clipboard["Enabled"] && clipboard["Hotkey"] != "")
             App._TryHotkey(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
+        snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
+        if (snippets["Enabled"] && snippets["Hotkey"] != "" && Trim(snippets["Keyword"]) != "")
+            App._TryHotkey(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))
 
         ; custom hotkeys: Key -> Action (a system command, Search typing its SearchText, "custom:<Id>" = a custom command, "script:<file name>"
         ; = a script); with a WinTitle only in that window

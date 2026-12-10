@@ -946,7 +946,7 @@ class PreferencesWindow {
     ; Data helpers (pure functions, with unit tests)
     ;---------------------------------------------------------------------------
     ; Every hotkey -> [{Key, Label, WinTitle, Entry}...]: the hotkeys set on other pages that work in every window (OtherHotkeys: the show hotkey,
-    ; the second show hotkey, the selection hotkey, clipboard history when on), and each custom hotkey (Entry = its Map, named as in the Hotkeys
+    ; the second show hotkey, the selection hotkey, clipboard history and snippets when on), and each custom hotkey (Entry = its Map, named as in the Hotkeys
     ; list; WinTitle = the windows it works in, "" = all). Quick switch and date stamp only work in particular windows (two Ctrl+D are fine), so they aren't included.
     ; value(path): reads a setting; Preferences passes one reading its boxes (BoundValue), which may not be applied yet
     static AllHotkeys(data, value := "") {
@@ -982,6 +982,8 @@ class PreferencesWindow {
         add("General.SelectionHotkey", I18n.T("Prefs.SelectionHotkey"), "Prefs.Other.Selection", "Prefs.Page.Selection")
         if value("Features.Clipboard.Enabled")
             add("Features.Clipboard.Hotkey", I18n.T("Prefs.Page.Clipboard"), "Prefs.Other.Clipboard", "Prefs.Page.Clipboard")
+        if value("Features.Snippets.Enabled")
+            add("Features.Snippets.Hotkey", I18n.T("Prefs.Page.Snippets"), "Prefs.Other.Snippets", "Prefs.Page.Snippets")
         if value("Extensions.QuickSwitch.Enabled") {
             add("Extensions.QuickSwitch.Hotkey", I18n.T("Prefs.Page.QuickSwitch"), "Prefs.Other.QuickSwitch", "Prefs.Page.QuickSwitch", false)
             add("Extensions.QuickSwitch.MenuHotkey", I18n.T("Prefs.Page.QSPanel"), "Prefs.Other.QSMenu", "Prefs.Page.QSPanel", false)

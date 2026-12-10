@@ -173,6 +173,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | Key | Default | Description |
 |---|---|---|
 | Keyword | `snip` | Keyword that searches snippets only |
+| Hotkey | (none) | Hotkey that opens the search window listing all snippets (Preferences → Snippets) |
 | SearchText | 1 | Also search the text (at least 3 characters typed, every word must appear; matches only in the text come last) |
 | PasteMode | `Auto` | `Auto` = type single-line text of up to 100 characters, paste the rest via the clipboard; `Clipboard` = clipboard + Ctrl+V; `Type` = type character by character. The console on Windows 7 / 8 / 8.1 always gets typed text ([Paste mode](Snippets#paste-mode)) |
 | PasteDelay | 300 | Milliseconds to wait after pasting before restoring the clipboard |
@@ -193,6 +194,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | MaxImages | 50 | Maximum number of images; the oldest are removed first |
 | FillThumbnails | 1 | Image thumbnails (copied images and image files) fill the icon square, cropped to the middle; 0 = the whole image, shrunk to fit |
 | MergeDoubleCopy | 0 | 1 = pressing `Ctrl+C` twice quickly appends the copied text to the previous item |
+| ShowSnippets | 0 | 1 = clipboard history (`clip`, its hotkey) also lists the matching snippets, after the clipboard items |
 | IgnoreApps | KeePass, KeePassXC, 1Password, Bitwarden | Don't record what these programs copy (process names) |
 
 ### Calculator
