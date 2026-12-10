@@ -569,6 +569,7 @@
   "Prefs.Hotkey.Desc": "第二个呼出热键 (默认 Alt+R) 可以不用。点一下框, 按下组合键",
   "Prefs.BadPattern": "“{2}”页的“{1}”不是有效的正则表达式:\n{3}\n\n改正后再保存。",
   "Prefs.ThemeFileFilter": "主题文件",
+  "Prefs.ProgramFilter": "程序 (*.exe; *.bat; *.cmd; *.com)",
   "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能读取的主题文件。\n\n{2}",
   "Prefs.ThemeNamePrompt": "主题的名称 (保存在 Themes 文件夹):",
   "Prefs.ThemeReplacesBuiltin": "'{1}' 是内置主题的名称, 导入后会代替内置主题。继续吗?",

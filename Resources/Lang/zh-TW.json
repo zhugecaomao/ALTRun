@@ -570,6 +570,7 @@
   "Prefs.Hotkey.Desc": "第二個呼出熱鍵 (預設 Alt+R) 可以不用。點一下框, 按下組合鍵",
   "Prefs.BadPattern": "「{2}」頁的「{1}」不是有效的規則運算式:\n{3}\n\n改正後再儲存。",
   "Prefs.ThemeFileFilter": "主題檔案",
+  "Prefs.ProgramFilter": "程式 (*.exe; *.bat; *.cmd; *.com)",
   "Prefs.ThemeInvalid": "{1} 不是 ALTRun 能讀取的主題檔案。\n\n{2}",
   "Prefs.ThemeNamePrompt": "主題的名稱 (儲存在 Themes 資料夾):",
   "Prefs.ThemeReplacesBuiltin": "'{1}' 是內建主題的名稱, 匯入後會取代內建主題。繼續嗎?",
