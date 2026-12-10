@@ -524,7 +524,7 @@ class PrefsForm {
         if (group != "")
             PrefsForm.ButtonLabel(group)
         x := PrefsForm.InputX(), controls := []
-        buttonW := Min(PrefsForm.ButtonW, (PrefsForm.InputW() - 10 * (specs.Length - 1)) // specs.Length)                    ; narrower buttons when they don't fit after the left column was widened
+        buttonW := (PrefsForm.InputW() - 10 * (specs.Length - 1)) // specs.Length                                          ; the row filled: every row of buttons ends at the right edge of the content
         for spec in specs {
             ctrl := PrefsForm.Add("Button", "x" x " w" buttonW " h" PrefsForm.ButtonH, I18n.T(spec[1]))
             ctrl.OnEvent("Click", spec[2])
@@ -652,13 +652,13 @@ class PrefsForm {
         return ctrl
     }
 
-    ; A number box (width "S") followed by a button (e.g. "Subfolder depth" + "Rebuild index"), with the gray description (of labelKey) below both
+    ; A number box (width "S") and a button at the right edge of the row (e.g. "Subfolder depth" + "Rebuild index"), with the gray description (of labelKey) below both
     static FieldButton(path, labelKey, buttonKey, fn) {
         label := PrefsForm.Label(labelKey)
         rowY := PrefsForm._y
         ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.WidthS " r1 -Multi Number", PreferencesWindow.GetPath(PreferencesWindow.Working, path))
         PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
-        button := PrefsForm.Add("Button", "x" (PrefsForm.InputX() + PrefsForm.WidthS + 12) " y" (rowY - 2) " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(buttonKey))
+        button := PrefsForm.Add("Button", "x" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.ButtonW) " y" (rowY - 2) " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(buttonKey))
         button.OnEvent("Click", fn)
         PrefsForm.BelowInput(labelKey, label, ctrl, button)
         return ctrl

@@ -77,9 +77,9 @@ class HotkeyEditor {
         g.MarginX := 14, g.MarginY := 12
         ui := {Gui: g, Item: item, ActionId: item["Action"], Commands: HotkeyEditor._Commands(commands), InUse: HotkeyEditor._Others(inUse, original)}
 
-        section(key, first := false) {
+        section(key, first := false, gap := 16) {
             g.SetFont("bold")
-            g.AddText("xm " (first ? "" : "y+16 ") "w" w, I18n.T(key))
+            g.AddText("xm " (first ? "" : "y+" gap " ") "w" w, I18n.T(key))
             g.SetFont("norm")
             g.AddText("xm y+3 w" w " h1 0x10")                              ; SS_ETCHEDHORZ
         }
@@ -108,7 +108,7 @@ class HotkeyEditor {
         g.SetFont("s9")
         ui.SetAction := SetAction
 
-        section("HotkeyEditor.Section.SearchText")
+        section("HotkeyEditor.Section.SearchText", , 8)                    ; closer: the description above keeps a second line for a long target, usually empty
         ui.SearchText := g.AddEdit("xm y+8 w" (w - 88) " r1 -Multi", item["SearchText"])
         ui.SearchText.OnEvent("Change", (*) => Update())
         ui.Insert := g.AddButton("x+8 yp-1 w80", I18n.T("HotkeyEditor.Insert"))

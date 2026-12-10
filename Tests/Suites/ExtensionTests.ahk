@@ -759,7 +759,7 @@ class ExtensionTests {
         eq("file names", SyncJobs.FileName(' A/B: "x" '), "A_B_ _x_")
 
         ; Old logs in ALTRun's log folder are deleted; recent ones and other files stay
-        eq("log folder: in TEMP, not in Data", SyncJobs.LogDir, A_Temp "\ALTRun\SyncLogs")
+        eq("log folder: in TEMP (its long form), not in Data", SyncJobs.LogDir, ApplicationProvider.LongPath(A_Temp) "\ALTRun\SyncLogs")
         eq("keep logs 30 days by default", AppSettings.Defaults()["Features"]["Sync"]["KeepLogDays"], 30)
         savedLogDir := SyncJobs.LogDir, SyncJobs.LogDir := A_Temp "\ALTRun-synclogs-test"
         try {

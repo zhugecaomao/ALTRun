@@ -33,7 +33,7 @@ class SyncJobs {
     static Jobs := Map(), Last := Map()                                     ; Key(name) -> the running job / how the last run ended
     static PollMs := 1000, StopWaitMs := 2000
     static StateFile => AppSettings.DataDir "\SyncRunning.json"
-    static LogDir := A_Temp "\ALTRun\SyncLogs"
+    static LogDir := ApplicationProvider.LongPath(A_Temp) "\ALTRun\SyncLogs"   ; the long form: %Temp% can be a short name (C:\Users\RUNNER~1\...), shown in Preferences
     static _pollTimer := () => SyncJobs._Poll()
 
     static Key(name) => StrLower(Trim(name))

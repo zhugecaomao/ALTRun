@@ -79,8 +79,8 @@ class ResultActions {
                 if Path.ExistsOrRemote(target)
                     add("Action.OpenWith", "res:shell32.dll,-3", (*) => ActionCatalog.OpenWith(target))   ; the generic program icon
                 add("Action.Reveal", "folder:", (*) => ActionCatalog.Reveal(target), "Ctrl+Enter")
-                add("Action.CopyPath", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
-                add("Action.CopyName", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(Path.Leaf(target)))
+                add("Action.CopyPath", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
+                add("Action.CopyName", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(Path.Leaf(target)))
                 ResultActions._FileActions(list, target)
                 add("Action.OpenTerminal", "res:imageres.dll,-5323", (*) => TerminalProvider.OpenAt(ActionCatalog.ParentDir(target)))
                 ResultActions._ShellMenuAction(list, [target])
@@ -94,7 +94,7 @@ class ResultActions {
                     list.Push(row)
                 add("Action.OpenTerminal", "res:imageres.dll,-5323", (*) => TerminalProvider.OpenAt(target))
                 add("Action.Reveal", "folder:", (*) => ActionCatalog.Reveal(target), "Ctrl+Enter")
-                add("Action.CopyPath", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
+                add("Action.CopyPath", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
                 ResultActions._FileActions(list, target)
                 ResultActions._ShellMenuAction(list, [target])
                 add("Action.Properties", "res:imageres.dll,-81", (*) => ActionCatalog.ShowProperties(target))
@@ -102,12 +102,12 @@ class ResultActions {
                     add("Action.Recycle", "res:shell32.dll,-32", (*) => ActionCatalog.Recycle(target))
             case "url":
                 add("Action.Open", "url:", (*) => ActionCatalog.OpenUrl(target), enter)
-                add("Action.CopyUrl", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
+                add("Action.CopyUrl", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             case "text":
-                add("Action.Copy", "res:imageres.dll,-5314", ResultActions._CopyFn(item, target), enter)
+                add("Action.Copy", ResultActions.CopyIcon, ResultActions._CopyFn(item, target), enter)
                 add("Action.Paste", "res:imageres.dll,-5314", ResultActions._PasteFn(item, target), "Ctrl+Enter")
             case "script":                                                  ; a filter script's item: Enter runs the script with it (RunTitle)
-                add("Action.Copy", "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(target), "Alt+Enter")
+                add("Action.Copy", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             default:
                 add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
                 if IsObject(item.RunAsAdmin)                                ; the Windows tools (#158)
@@ -155,10 +155,10 @@ class ResultActions {
         manager := FileManagers.FileManagerFolder()
         hint := ResultActions._PasteHint(manager)
         add(I18n.T("Action.OpenAll", count), "res:imageres.dll,-5302", (*) => ResultActions.OpenAll(paths), "Enter")
-        add(I18n.T("Action.CopyFiles", count), "res:imageres.dll,-5314", (*) => ActionCatalog.CopyFiles(paths), hint)
-        add(I18n.T("Action.CutFiles", count), "res:imageres.dll,-5314", (*) => ActionCatalog.CopyFiles(paths, true), hint)
+        add(I18n.T("Action.CopyFiles", count), ResultActions.CopyIcon, (*) => ActionCatalog.CopyFiles(paths), hint)
+        add(I18n.T("Action.CutFiles", count), ResultActions.CutIcon, (*) => ActionCatalog.CopyFiles(paths, true), hint)
         joined := TextTools.Join(paths)
-        add(I18n.T("Action.CopyPaths", count), "res:imageres.dll,-5314", (*) => ActionCatalog.CopyText(joined))
+        add(I18n.T("Action.CopyPaths", count), ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(joined))
         destination := IsObject(manager) ? manager.Path : ""
         if (destination != "" && Path.ExistsOrRemote(destination)) {      ; no wait when the folder is on an offline server
             add(I18n.T("Action.CopyTo", manager.Tag), "folder:", (*) => ActionCatalog.CopyMany(paths, destination), Path.Compact(destination))
@@ -288,8 +288,8 @@ class ResultActions {
             return
         manager := FileManagers.FileManagerFolder()
         hint := ResultActions._PasteHint(manager)
-        list.Push(ResultItem(I18n.T("Action.CopyFile"), hint, {Icon: "res:imageres.dll,-5314", OnRun: (*) => ActionCatalog.CopyFiles([target])}))
-        list.Push(ResultItem(I18n.T("Action.CutFile"), hint, {Icon: "res:imageres.dll,-5314", OnRun: (*) => ActionCatalog.CopyFiles([target], true)}))
+        list.Push(ResultItem(I18n.T("Action.CopyFile"), hint, {Icon: ResultActions.CopyIcon, OnRun: (*) => ActionCatalog.CopyFiles([target])}))
+        list.Push(ResultItem(I18n.T("Action.CutFile"), hint, {Icon: ResultActions.CutIcon, OnRun: (*) => ActionCatalog.CopyFiles([target], true)}))
         destination := IsObject(manager) ? manager.Path : ""
         if (destination = "" || !Path.ExistsOrRemote(destination))
             return
@@ -304,6 +304,10 @@ class ResultActions {
 
     ; The right-click menu's access keys, the letters Explorer uses (#690); fixed, not settable. A letter goes to the first item that
     ; has it, so a file's "Move to Recycle Bin" takes D before "Delete" (the entry). Explorer has Rename (M); ALTRun has no rename
+    ; ALTRun's own copy / cut icons (Resources\Icons; imageres.dll has none that is the same on every Windows version)
+    static CopyIcon => IconCache.Own("Copy", "res:imageres.dll,-5314")
+    static CutIcon => IconCache.Own("Cut", "res:imageres.dll,-5314")
+
     static AccessKeys := [["Action.Open", "O"], ["Action.CopyFile", "C"], ["Action.Copy", "C"], ["Action.CutFile", "T"]
         , ["Action.Recycle", "D"], ["Action.Delete", "D"], ["Action.Properties", "R"]]
 

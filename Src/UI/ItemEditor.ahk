@@ -122,7 +122,7 @@ class ItemEditor {
             Refresh()
         }
 
-        g.AddButton("xm+" (labelW + inputW - 170) " y+18 w80 Default", "OK").OnEvent("Click", OnOk)
+        g.AddButton("xm+" (labelW + 8 + inputW - 170) " y+18 w80 Default", "OK").OnEvent("Click", OnOk)   ; Cancel ends at the right edge of the boxes
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())

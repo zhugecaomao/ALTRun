@@ -54,19 +54,19 @@ class PrefsPages {
         placeholder := PrefsForm.InlineField("Window.Placeholder", "Prefs.Placeholder", "M")
         Win.SetCueBanner(placeholder.Hwnd, I18n.T("Search.Placeholder"))  ; empty shows the default text in gray
         ; what the empty search box lists (#514, #670): [x] pinned items [Edit...] / [x] frequently used items / Number of frequent items to show [N] /
-        ; [x] recently used items [Clear...] / Number of recent items to show [N]; the buttons and the number boxes start at the left edge of the input boxes above
-        x := PrefsForm.InputX()
+        ; [x] recently used items [Clear...] / Number of recent items to show [N]; the number boxes start at the left edge of the input boxes above,
+        ; the buttons end at the right edge of the content (as Clear... of the calculator history)
+        x := PrefsForm.InputX(), buttonX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
         pinned := PrefsForm.Check("Window.ShowPinned", "Prefs.ShowPinned", x)
-        editButton := PrefsPages.RowButton(pinned, x, "Prefs.EditList", (*) => PrefsPages.EditPinned())
+        editButton := PrefsPages.RowButton(pinned, buttonX, "Prefs.EditList", (*) => PrefsPages.EditPinned())
         pinned.GetPos(, &pinnedY), editButton.GetPos(, , , &buttonH)
         PrefsForm._y := Max(PrefsForm._y, pinnedY + buttonH + 4)            ; Edit... is taller than its check box
         frequent := PrefsPages._CountedCheck(x, "Window.ShowFrequent", "Prefs.ShowFrequent", "Window.FrequentCount", "Prefs.FrequentCount")
         recent := PrefsPages._CountedCheck(x, "Window.ShowRecent", "Prefs.ShowRecent", "Window.RecentCount", "Prefs.RecentCount"
             , "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent())
         PrefsForm.AlignLeft(keepFor, placeholder, frequent.Count, recent.Count)   ; the input boxes on this page share one left edge
-        recent.Count.GetPos(&left)
-        editButton.Move(left), recent.Button.Move(left)                    ; Edit... / Clear... in the same column
-        pinned.Move(, , left - 8 - x)                                       ; the check box ends before its button
+        recent.Button.Move(buttonX)                                         ; Edit... / Clear... in the same column
+        pinned.Move(, , buttonX - 8 - x), recent.Check.Move(, , buttonX - 8 - x)   ; the check boxes end before their buttons
         PrefsForm._y -= 5                                                   ; the description right below the number row, like other descriptions
         PrefsForm.Desc("Prefs.ShowRecent", x + PrefsForm.CheckIndent)
     }
