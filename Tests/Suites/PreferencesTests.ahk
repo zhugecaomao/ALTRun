@@ -1080,7 +1080,7 @@ class PreferencesTests {
                 }
                 for right in editButtons
                     TestRunner.True("PreferencesFit." lang " " page.Key " Edit... aligned (" right ")", rights.Has(right))
-                if (page.Key = "Prefs.Page.Snippets") {                   ; Search keyword, Paste by + Delay, Keyword prefix: four boxes alike, the three left ones in one column
+                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey + Keyword, Paste by + Delay, Keyword prefix: five boxes alike, the three left ones in one column, the two right ones in another
                     boxes := []
                     for ctrl in page.Controls {
                         if !((ctrl.Type = "Edit" && !(ControlGetStyle(ctrl) & 0x804)) || ctrl.Type = "DDL")   ; not read-only, not multi-line
@@ -1088,9 +1088,9 @@ class PreferencesTests {
                         ctrl.GetPos(&x, &y, &w)
                         boxes.Push({X: x, Y: y, W: w})
                     }
-                    grid := (boxes.Length >= 4) ? [boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
-                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 4 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W
-                        && grid[1].X = grid[2].X && grid[2].X = grid[4].X && grid[3].X > grid[2].X && grid[2].Y = grid[3].Y)
+                    grid := (boxes.Length >= 5) ? [boxes[boxes.Length - 4], boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
+                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[4].W = grid[5].W
+                        && grid[1].X = grid[3].X && grid[3].X = grid[5].X && grid[2].X = grid[4].X && grid[2].X > grid[1].X && grid[1].Y = grid[2].Y && grid[3].Y = grid[4].Y)
                 }
                 if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." ends where the right column of the pairs ends
                     lineEnd := 0, editRights := Map()
@@ -1971,7 +1971,7 @@ class PreferencesTests {
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             lefts := ""
-            for spec in [["CheckBox", "Prefs.SnippetSearchText"], ["Text", "Prefs.SnippetKeyword"], ["Text", "Prefs.PasteMode"], ["CheckBox", "Prefs.SnippetAutoExpand"]
+            for spec in [["Text", "Prefs.SnippetHotkey"], ["CheckBox", "Prefs.SnippetSearchText"], ["Text", "Prefs.PasteMode"], ["CheckBox", "Prefs.SnippetAutoExpand"]
                        , ["Text", "Prefs.ExpandPrefix"], ["Text", "Prefs.ExpandExclude"]] {
                 ctrl := find(controls, spec[1], spec[2]), x := "none"
                 if IsObject(ctrl)
@@ -1986,6 +1986,9 @@ class PreferencesTests {
                     list := ctrl
             title.GetPos(, &ty), list.GetPos(, &ly)
             eq("title above the list", ty < ly, true)
+            hotkeyEdit := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetHotkey")), hotkeyEdit.GetPos(, &hy)
+            keywordBox := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword")), keywordBox.GetPos(, &ky)
+            eq("hotkey and keyword on one row (#889)", hy = ky, true)
             ui := PrefsListPages._snippetsPage, saved := ui.Expand.Value
             prefix := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.ExpandPrefix"))
             keyword := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword"))

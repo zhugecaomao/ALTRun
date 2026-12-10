@@ -720,6 +720,7 @@ class AppSettings {
                 "Snippets", Map(
                     "Enabled"     , 1,
                     "Keyword"     , "snip",
+                    "Hotkey"      , "",                                     ; opens the search window listing all snippets
                     "SearchText"  , 1,                                      ; also search the text (at least 3 characters)
                     "PasteMode"   , "Auto",                                 ; Auto = short single-line text is typed, the rest goes through the clipboard; Clipboard = clipboard + Ctrl+V; Type = typed character by character
                     "PasteDelay"  , 300,
@@ -739,6 +740,7 @@ class AppSettings {
                     "MaxImages"    , 50,
                     "FillThumbnails", 1,                                    ; image thumbnails fill the icon square (cropped); 0 = the whole image, shrunk to fit
                     "MergeDoubleCopy", 0,                                   ; press Ctrl+C twice quickly: append to the previous entry
+                    "ShowSnippets" , 0,                                     ; the clipboard history ("clip", its hotkey) also lists matching snippets, after the entries
                     "IgnoreApps"   , ["KeePass.exe", "KeePassXC.exe", "1Password.exe", "Bitwarden.exe"]
                 ),
                 "Calculator", Map(

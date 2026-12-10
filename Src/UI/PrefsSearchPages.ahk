@@ -100,6 +100,7 @@ class PrefsSearchPages {
         sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", rightW, "number"])
         PrefsForm.AlignPairRows(opening, sizes)                              ; "Max length" is wider than "Keyword"
         PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
+        PrefsForm.Check("Features.Clipboard.ShowSnippets", "Prefs.ClipSnippets")   ; snippets after the entries (#889)
         PrefsForm.Section("Prefs.Section.ClipSaving")
         persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
         PrefsForm.Sub(1)                                                    ; where and images: only while the history is kept after quitting

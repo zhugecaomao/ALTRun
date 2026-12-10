@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.15]
+
+测试版。
+
+Test build.
+
+### 新增
+- 文字片段可以设热键: 偏好设置 → 文字片段 → "热键", 按下打开搜索窗口并列出全部片段 (默认没有)。剪贴板历史可以同时列出片段: 偏好设置 → 剪贴板历史 → "也列出匹配的文字片段" (默认关闭), 打开后 `clip`、`clip xxx` 和剪贴板热键的列表在剪贴板条目后面列出匹配的片段, 置顶的条目仍排最前; Enter 粘贴片段, F3 / Ctrl+Del 编辑、删除片段本身 (#889)
+
 ## [2026.12.09.14]
 
 测试版。
@@ -2111,7 +2120,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...HEAD
+[2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15
 [2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14
 [2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13
 [2026.12.09.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...2026.12.09.12

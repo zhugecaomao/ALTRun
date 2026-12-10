@@ -163,7 +163,8 @@ class ProviderRegistry {
                 continue
             }
             for item in items {
-                item.Provider := provider.Id
+                if (item.Provider = "")                                     ; a provider may list another one's rows (the clipboard history's snippets)
+                    item.Provider := provider.Id
                 if (item.Uid != "")
                     item.Score += Knowledge.Boost(query.Text, item.Uid)
                 results.Push(item)

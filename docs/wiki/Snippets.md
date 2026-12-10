@@ -1,7 +1,7 @@
 **English** · [中文](Snippets-zh)
 
 # Snippets
-Save text you use often (signatures, addresses, templates...) as snippets. Search by name, keyword or a word in the text, and `Enter` pastes it into the window you were in before opening ALTRun. Type `snip` to list all snippets, `snip xxx` to search snippets only (while typing, e.g. `sni`, a hint at the end of the list completes `snip `).
+Save text you use often (signatures, addresses, templates...) as snippets. Search by name, keyword or a word in the text, and `Enter` pastes it into the window you were in before opening ALTRun. Type `snip` to list all snippets, `snip xxx` to search snippets only (while typing, e.g. `sni`, a hint at the end of the list completes `snip `). To open that list with one key, set a hotkey in Preferences → Snippets (none by default). [Clipboard history](Clipboard) can list matching snippets after its items too: Preferences → Clipboard → "Also list matching snippets".
 
 ![Preferences → Snippets](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets.png)
 
