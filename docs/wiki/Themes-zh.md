@@ -53,6 +53,8 @@
 
 Light 写在程序里, 其它内置主题在 `Resources\Themes\*.json`。这些文件升级时会被替换, 请不要直接修改, 改用下面的自定义主题。
 
+所有内置主题里, 标题、说明和匹配的字 (普通行和选中行) 与背景的对比度都不低于 4.5:1, 也就是 WCAG 对正文的要求 (由测试检查)。灰色的 `Ctrl+1`... 提示有意淡一些。给自己的主题选颜色时, 可以用 [WebAIM 的对比度检查](https://webaim.org/resources/contrastchecker/)。
+
 ## 显示密度
 偏好设置 → 外观 → 大小 → **显示密度**, 对所有主题 (包括自定义主题) 都有效 (设置里是 `Appearance.Density`):
 
@@ -122,7 +124,7 @@ Light 写在程序里, 其它内置主题在 `Resources\Themes\*.json`。这些�
 | InputText | `1F1F1F` | 搜索框文字 |
 | Separator | `E4E4E4` | 搜索框和结果之间的分隔线 |
 | Title | `1F1F1F` | 标题 |
-| Subtitle | `808080` | 说明 |
+| Subtitle | `737373` | 说明 |
 | Shortcut | `A0A0A0` | 快捷键提示 |
 | SelectedBackground | `DDE7F6` | 选中行背景 |
 | SelectedTitle | `000000` | 选中行标题 |

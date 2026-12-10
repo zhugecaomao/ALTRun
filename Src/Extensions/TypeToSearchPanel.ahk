@@ -67,7 +67,7 @@ class TypeToSearchPanel {
     ; -DPIScale: placed by the list's rectangle in real pixels; sizes are converted with Win.Scale
     static _Build() {
         get(key, fallback) => ((value := ThemeManager.Get(key)) != "") ? value : fallback
-        background := get("Background", "FFFFFF"), subtitle := get("Subtitle", "808080")
+        background := get("Background", "FFFFFF"), subtitle := get("Subtitle", "737373")
         fontName := "Segoe UI"
         try fontName := ThemeManager.FontName()
         if (!ResultRows.Gdi.Has("TitleColor") && ThemeManager.Get("TitleFontSize") != "")   ; the colors DrawTitle uses (made when the search window is created)

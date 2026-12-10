@@ -471,7 +471,16 @@ class SearchWindowTests {
             eq(themeName " complete", missing, "")
             for key in ["Background", "Title", "SelectedBackground", "SelectedTitle"]
                 TestRunner.True("Themes." themeName "." key " is RRGGBB", RegExMatch(ThemeManager.Get(key), "^[0-9A-Fa-f]{6}$"))
+            low := ""                                                       ; text readable: WCAG 4.5:1 (the search box's large text 3:1)
+            for pair in [["Title", "Background", 4.5], ["Subtitle", "Background", 4.5], ["Highlight", "Background", 4.5], ["InputText", "Background", 3]
+                       , ["SelectedTitle", "SelectedBackground", 4.5], ["SelectedSubtitle", "SelectedBackground", 4.5], ["SelectedHighlight", "SelectedBackground", 4.5]] {
+                ratio := ThemeManager.Contrast(ThemeManager.Get(pair[1]), ThemeManager.Get(pair[2]))
+                if (ratio < pair[3])
+                    low .= pair[1] " " Round(ratio, 2) " "
+            }
+            eq(themeName " contrast", low, "")
         }
+        eq("contrast: black on white, gray, same", Round(ThemeManager.Contrast("000000", "FFFFFF"), 2) "|" Round(ThemeManager.Contrast("#767676", "FFFFFF"), 2) "|" Round(ThemeManager.Contrast("808080", "808080"), 2), "21.00|4.54|1.00")
         eq("builtin count", ThemeManager.Names().Length, 23)
         TestRunner.True("Themes.Ocean is builtin", ThemeManager.IsBuiltin("Ocean"))
 

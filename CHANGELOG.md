@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.12]
+
+测试版。
+
+Test build.
+
+### 改进
+- 内置主题: 所有主题的标题、说明和匹配的字 (普通行和选中行) 与背景的对比度都不低于 4.5:1 (WCAG 正文标准), 15 个主题只调亮度; Light 的说明颜色 `808080` → `737373`; TokyoNight 匹配的字改用它的黄色 (色弱也能和标题分清); Classic 选中行改深一点的蓝色。`Ctrl+N` 提示仍然淡
+
 ## [2026.12.09.11]
 
 测试版。
@@ -2084,7 +2093,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...HEAD
+[2026.12.09.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...2026.12.09.12
 [2026.12.09.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...2026.12.09.11
 [2026.12.09.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...2026.12.09.10
 [2026.12.09.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...2026.12.09.9

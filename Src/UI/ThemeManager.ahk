@@ -134,6 +134,21 @@ class ThemeManager {
         return ThemeManager.FontFrom(ThemeManager.Get("FontName"))
     }
 
+    ; WCAG 2 contrast ratio of two "RRGGBB" colors, 1 to 21. The built-in themes keep their text at 4.5 or more (WCAG 1.4.3: the titles,
+    ; descriptions and matched letters, in normal and selected rows; tested). Not the Ctrl+N hints (Shortcut): kept light on purpose
+    static Contrast(color1, color2) {
+        luminance(color) {
+            rgb := Integer("0x" LTrim(color, "#")), sum := 0
+            for weight in [[16, 0.2126], [8, 0.7152], [0, 0.0722]] {
+                c := ((rgb >> weight[1]) & 0xFF) / 255
+                sum += weight[2] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+            }
+            return sum
+        }
+        l1 := luminance(color1), l2 := luminance(color2)
+        return (Max(l1, l2) + 0.05) / (Min(l1, l2) + 0.05)
+    }
+
     ; The search window's fonts {Rows, Input} (result rows and status bar, search box). With the theme's FontName "auto", on Windows 11
     ; Segoe UI Variable, made in two cuts: Text for small sizes (the rows), Display for large ones (the box); the box in a lighter weight,
     ; Semilight, or Light for the CJK UI fonts, which have no Semilight (a large box in the regular weight looked heavy next to the rows).
@@ -291,7 +306,7 @@ class ThemeManager {
             "InputText"         , "1F1F1F",
             "Separator"         , "E4E4E4",
             "Title"             , "1F1F1F",
-            "Subtitle"          , "808080",
+            "Subtitle"          , "737373",
             "Shortcut"          , "A0A0A0",
             "SelectedBackground", "DDE7F6",
             "SelectedTitle"     , "000000",

@@ -53,6 +53,8 @@ In Preferences → Appearance, click a theme's thumbnail to pick it (each thumbn
 
 Light is built into the program; the other built-in themes are in `Resources\Themes\*.json`. Those files are replaced on upgrade, so don't edit them; use a custom theme as described below.
 
+In every built-in theme the titles, details and matched letters, in normal and selected rows, stand out from their background by a contrast ratio of at least 4.5:1, the WCAG level for normal text (checked by the tests). The gray `Ctrl+1`... hints are lighter on purpose. When you pick colors for your own theme, a contrast checker such as [WebAIM's](https://webaim.org/resources/contrastchecker/) helps.
+
 ## Density
 Preferences → Appearance → Size → **Density** applies to every theme, custom ones too (`Appearance.Density` in the settings):
 
@@ -122,7 +124,7 @@ Colors are always `RRGGBB` (without `#`); font sizes are in pt; sizes are pixels
 | InputText | `1F1F1F` | Search box text |
 | Separator | `E4E4E4` | Line between the search box and the results |
 | Title | `1F1F1F` | Title |
-| Subtitle | `808080` | Details |
+| Subtitle | `737373` | Details |
 | Shortcut | `A0A0A0` | Shortcut hints |
 | SelectedBackground | `DDE7F6` | Selected row background |
 | SelectedTitle | `000000` | Selected row title |
