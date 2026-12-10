@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.11]
+
+测试版。
+
+Test build.
+
+### 改进
+- 搜索窗口字体: 结果行用自然 ClearType (字距按字体本身的宽度, 不再挤到整像素, 更均匀); Windows 11 上用 Segoe UI Variable (结果行 Text, 搜索框 Display); 搜索框用细一点的字重 (Semilight, 中文字体用 Light)。主题里写了字体名的照写的用
+
 ## [2026.12.09.10]
 
 测试版。
@@ -2075,7 +2084,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...HEAD
+[2026.12.09.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...2026.12.09.11
 [2026.12.09.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...2026.12.09.10
 [2026.12.09.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...2026.12.09.9
 [2026.12.09.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...2026.12.09.8

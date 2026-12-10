@@ -166,6 +166,27 @@ class ProjectTests {
         eq("zh-TW args", I18n.T("Clipboard.ClearHint", 3), "3 筆")
         I18n.Init("en")
         eq("en", I18n.Lang "|" I18n.T("Prefs.Page.General") "|" ThemeManager.FontName(), "en|General|Segoe UI")
+        ; the search window's fonts: Segoe UI Variable on Windows 11 (Text for the rows, Display for the box), the box a lighter weight;
+        ; only fonts that are installed; a font the theme names is used as it is
+        searchFonts(installed, named := "auto") {
+            have := Map()
+            for name in installed
+                have[name] := true
+            fonts := ThemeManager.SearchFonts(named, (name) => have.Has(name))
+            return fonts.Rows " | " fonts.Input
+        }
+        win11 := ["Segoe UI Variable Text", "Segoe UI Variable Display", "Segoe UI Variable Display Semilight", "Segoe UI Variable Display Light", "Segoe UI Semilight"]
+        eq("search fonts: Windows 11", searchFonts(win11), "Segoe UI Variable Text | Segoe UI Variable Display Semilight")
+        eq("search fonts: Windows 10", searchFonts(["Segoe UI Light", "Segoe UI Semilight"]), "Segoe UI | Segoe UI Semilight")
+        eq("search fonts: only one cut of Segoe UI Variable", searchFonts(["Segoe UI Variable Text"]), "Segoe UI | Segoe UI")
+        eq("search fonts: named by the theme", searchFonts(win11, "Consolas"), "Consolas | Consolas")
+        I18n.Init("zh-CN")
+        eq("search fonts: Chinese, no Semilight", searchFonts(["Microsoft YaHei UI Light", "Segoe UI Variable Text", "Segoe UI Variable Display"]), "Microsoft YaHei UI | Microsoft YaHei UI Light")
+        I18n.Init("en")
+        eq("font not installed", Win.FontInstalled("No Such Font 4711"), false)
+        hFont := ResultRows._CreateFont("Segoe UI", 10, 400), logFont := Buffer(92, 0)
+        DllCall("GetObjectW", "Ptr", hFont, "Int", 92, "Ptr", logFont), DllCall("DeleteObject", "Ptr", hFont)
+        eq("result rows: natural ClearType", NumGet(logFont, 26, "UChar"), 6)
         I18n.Init("ko-KR")                                                  ; a language that doesn't exist: English
         eq("unknown", I18n.Lang "|" I18n.T("Prefs.Page.General"), "en|General")
 
