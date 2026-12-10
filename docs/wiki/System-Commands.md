@@ -51,7 +51,7 @@ Type `>command` to run it in a terminal that stays open, for example `>ipconfig 
 The prefix is `>` by default (Preferences → Features → **Terminal prefix**, `Features.Terminal.Prefix`). In the action panel (`→`) of a `>` result, **Run as Administrator** runs the command in an elevated terminal.
 
 ### Terminal program
-Preferences → Features → **Shell** (`Features.Terminal.Shell`) sets the program for `>command`, "Open Terminal Here" and the system command `TerminalHere` (Open Terminal at Current Folder). Pick one from the list, or type a program with its arguments:
+Preferences → Features → **Shell** (`Features.Terminal.Shell`) sets the program for `>command`, "Open Terminal Here" and the system command `TerminalHere` (Open Terminal at Current Folder). Pick one from the list, or type a program with its arguments (`...` picks the program; add the arguments after it):
 
 | Write | `>dir` runs | Open Terminal Here runs (in the folder) |
 |---|---|---|

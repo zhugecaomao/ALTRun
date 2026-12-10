@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.12.09.16]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 外观: "窗口宽度" 和 "可见结果" 两个框一样宽、排在同一行, 和 通用 页的热键一行一样; "密度" 和 "窗口宽度" 一样宽, 上下对齐
+- 偏好设置 → 功能: "Shell" 右边加 `...` 按钮选择程序 (和 通用 页的 "文件管理器" 一样)
+
+### 修复
+- 偏好设置 → 功能: 切到这一页时 Shell 框的文字显示为选中 (蓝底)
+
 ## [2026.12.09.15]
 
 测试版。
@@ -2120,7 +2133,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...HEAD
+[2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16
 [2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15
 [2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14
 [2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13

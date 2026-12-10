@@ -425,6 +425,8 @@ class PreferencesWindow {
             for ctrl in page.Controls
                 if (ctrl.Visible != (index = pageIndex))
                     ctrl.Visible := (index = pageIndex)
+        for ctrl in shown.Controls                                          ; Shell (Features) was shown with its text highlighted, as if selected
+            PrefsForm.Unselect(ctrl)
         ; check boxes and descriptions have a transparent background: repainting without erasing would draw the text twice, making it bold
         PreferencesWindow._ShowMarks(false)                                 ; searching: a bar beside each matching setting of this page (repainted just below)
         DllCall("RedrawWindow", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow._PageArea(), "Ptr", 0, "UInt", 0x185)   ; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW

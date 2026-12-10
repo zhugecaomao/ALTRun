@@ -1059,15 +1059,19 @@ class PreferencesTests {
                         TestRunner.True("PreferencesFit." lang " shield centered on the row", Abs((sy + sh / 2) - (cy + ch / 2)) <= 1)
                     }
                 }
-                if (page.Key = "Prefs.Page.Appearance") {                 ; "Visible results" and the drop-downs below it end on one line
-                    rights := ""
-                    for ctrl in page.Controls
+                if (page.Key = "Prefs.Page.Appearance") {                 ; Window width + Visible results: two boxes alike (as the hotkeys on General), Density below as wide as Window width
+                    drops := [], widthBox := ""
+                    for ctrl in page.Controls {
                         if (ctrl.Type = "DDL")
-                            ctrl.GetPos(&x, , &w), rights .= (rights = "" ? "" : " ") (x + w)
-                    parts := StrSplit(rights, " "), same := parts.Length = 3
-                    for value in parts
-                        same := same && value = parts[1]
-                    TestRunner.True("PreferencesFit." lang " appearance right edges (" rights ")", same)
+                            drops.Push(ctrl)
+                        if (ctrl.Type = "Edit" && (ControlGetStyle(ctrl) & 0x2000) && widthBox = "")   ; ES_NUMBER: Window width
+                            widthBox := ctrl
+                    }
+                    if (IsObject(widthBox) && drops.Length >= 2) {
+                        widthBox.GetPos(&nx, , &nw), drops[1].GetPos(, , &vw), drops[2].GetPos(&dx, , &dw)
+                        TestRunner.True("PreferencesFit." lang " appearance size column (" nx " " nw " " vw " " dx " " dw ")", nw = vw && dx = nx && dw = nw)
+                    } else
+                        TestRunner.True("PreferencesFit." lang " appearance size boxes found", false)
                 }
                 editButtons := [], rights := Map(), previous := ""         ; every list's "Edit..." (after its read-only summary) ends where something else does
                 for ctrl in page.Controls {
@@ -1790,6 +1794,12 @@ class PreferencesTests {
             edge := titleX + PrefsForm.Indent
             eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1}", edge))
             eq("no Animation / Dragging labels", IsObject(PreferencesTests._Find(controls, "Text", "Animation")) " " IsObject(PreferencesTests._Find(controls, "Text", "Dragging")), "0 0")
+            ; Window width + Visible results: two boxes alike as the hotkeys on the General page, Density below as wide as the left one
+            width := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Width")))
+            rows := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.VisibleRows")))
+            density := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Density")))
+            width.GetPos(&wx, &wy, &ww), rows.GetPos(&rx, &ry, &rw), density.GetPos(&dx, , &dw)
+            eq("size row: boxes alike, Density in line", (ww = rw) " " (wy = ry) " " (dx = wx) " " (dw = ww) " " (rx + rw <= Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)), "1 1 1 1 1")
             label := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.CustomThemes"))
             online := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.EditThemeOnline"))
             if (IsObject(label) && IsObject(online)) {
@@ -1862,6 +1872,27 @@ class PreferencesTests {
                     else
                         showWindows := ctrl
                 }
+            ; Shell: "..." picks the program, at the right edge like Edit... of Hidden commands (as File manager on the General page),
+            ; and the box isn't shown with its text highlighted (it was, after being widened)
+            browse := "", editRight := ""
+            shell.GetPos(&sx, &sy, &sw)
+            for ctrl in controls {
+                ctrl.GetPos(&x, &y, &w)
+                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.Browse") && Abs(y - sy) <= 2)
+                    browse := ctrl
+                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList") && editRight = "")
+                    editRight := x + w
+            }
+            eq("shell: a browse button", IsObject(browse), true)
+            if IsObject(browse) {
+                browse.GetPos(&bx2, , &bw)
+                eq("shell: browse at the right edge, the box up to it", (bx2 + bw = editRight) " " (bx2 - (sx + sw)), "1 " Win.Scale(4))
+            }
+            selection := SendMessage(0x140, 0, 0, shell)                     ; CB_GETEDITSEL: start | end << 16
+            eq("shell: text not selected", (selection & 0xFFFF) = (selection >> 16), true)
+            eq("shell text: quoted with a space", PrefsPages.ShellText("C:\Program Files\Git\git-bash.exe") "|" PrefsPages.ShellText("D:\Tools\pwsh.exe")
+                , '"C:\Program Files\Git\git-bash.exe"|D:\Tools\pwsh.exe')
+            eq("shell text: read back", TerminalProvider.Parse(PrefsPages.ShellText("C:\Program Files\Git\git-bash.exe")).Program, '"C:\Program Files\Git\git-bash.exe"')
             state := () => confirm.Enabled " " shell.Enabled " " showBookmarks.Enabled " " showWindows.Enabled " " others.Enabled
             saved := Map()
             for feature in ["System", "Terminal", "Bookmarks", "Windows", "BrowserHistory"]
