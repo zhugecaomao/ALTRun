@@ -9,11 +9,11 @@ class PrefsListPages {
     static BuildCommands() {
         PrefsForm.BeginPage("Prefs.Page.Commands")
         list := PrefsForm.List("CustomCommands", 540
-            , [["Prefs.Col.Title", "Title", 140], ["Prefs.Col.Type", "Type", 70], ["Prefs.Col.Target", "Target", 150], ["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Status", "Status", 70]]   ; Status takes the rest (about 125 px): "Unknown {date}"
+            , [["Prefs.Col.Title", "Title", 140], ["Prefs.Col.Type", "Type", 70], ["Prefs.Col.Target", "Target", 175], ["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Status", "Status", 70]]   ; Status takes the rest (about 100 px): just fits "Unknown {date}"
             , (owner, title, item, original) => PrefsListPages.EditCommand(owner, title, item), () => CustomCommandProvider.NewCommand()   ; the edit dialog with "Set Hotkey..." (the Hotkeys list being edited)
             , (item, roots) => CustomCommandProvider.CheckTarget(item, roots), "", true
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.CommandKeys(item)}
-            , PrefsListPages._CommandsMenu(PrefsListPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Validate Paths and the conversions, Import / Export (#691)
+            , PrefsListPages._CommandsMenu(PrefsListPages._TableMenu({Title: "Cmd.Import.Title", Columns: "Cmd.Import.Columns", None: "Cmd.Import.None"   ; More ▾: Check Paths and the conversions, Import / Export (#691)
                 , Skipped: "Cmd.Import.Skipped", Done: "Cmd.Export.Done", FileName: "Custom Commands.csv"
                 , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)}))
             , {DeletePrompt: (item) => CustomCommandProvider.DeleteQuestion(item, PrefsListPages._WorkingHotkeys())   ; the hotkeys that run it go too
@@ -230,7 +230,7 @@ class PrefsListPages {
 
     static _Field(item, key) => (item is Map && item.Has(key)) ? Trim(item[key] "") : ""
 
-    ; Custom Commands → More: after Validate Paths, the two path conversions, then table (Import / Export). Right-click on a row: the
+    ; Custom Commands → More: after Check Paths, the two path conversions, then table (Import / Export). Right-click on a row: the
     ; conversions for that command only (Row)
     static _CommandsMenu(table) {
         actions := [{Label: I18n.T("Prefs.UseVariables"), Click: (list, *) => PrefsListPages.ConvertPaths(list, true), Row: (list, item) => PrefsListPages.ConvertPaths(list, true, item)}

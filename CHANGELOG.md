@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.4]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 自定义命令: "状态" 列窄一些, 多出来的宽度给 "目标" 列; 更多 → "检查路径有效性" 改回 "检查路径"
+
 ## [2026.12.09.3]
 
 测试版。
@@ -2011,7 +2020,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...HEAD
+[2026.12.09.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...2026.12.09.4
 [2026.12.09.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...2026.12.09.3
 [2026.12.09.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...2026.12.09.2
 [2026.12.09.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...2026.12.09.1
