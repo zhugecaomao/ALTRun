@@ -61,12 +61,14 @@ class PrefsPages {
         editButton := PrefsPages.RowButton(pinned, buttonX, "Prefs.EditList", (*) => PrefsPages.EditPinned())
         pinned.GetPos(, &pinnedY), editButton.GetPos(, , , &buttonH)
         PrefsForm._y := Max(PrefsForm._y, pinnedY + buttonH + 4)            ; Edit... is taller than its check box
-        frequent := PrefsPages._CountedCheck(x, "Window.ShowFrequent", "Prefs.ShowFrequent", "Window.FrequentCount", "Prefs.FrequentCount")
+        frequent := PrefsPages._CountedCheck(x, "Window.ShowFrequent", "Prefs.ShowFrequent", "Window.FrequentCount", "Prefs.FrequentCount"
+            , "Prefs.ClearFrequent", (*) => PrefsPages.ClearFrequent())
         recent := PrefsPages._CountedCheck(x, "Window.ShowRecent", "Prefs.ShowRecent", "Window.RecentCount", "Prefs.RecentCount"
             , "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent())
         PrefsForm.AlignLeft(keepFor, placeholder, frequent.Count, recent.Count)   ; the input boxes on this page share one left edge
-        recent.Button.Move(buttonX)                                         ; Edit... / Clear... in the same column
-        pinned.Move(, , buttonX - 8 - x), recent.Check.Move(, , buttonX - 8 - x)   ; the check boxes end before their buttons
+        frequent.Button.Move(buttonX), recent.Button.Move(buttonX)          ; Edit... / Clear... / Clear... in the same column
+        for check in [pinned, frequent.Check, recent.Check]
+            check.Move(, , buttonX - 8 - x)                                 ; the check boxes end before their buttons
         PrefsForm._y -= 5                                                   ; the description right below the number row, like other descriptions
         PrefsForm.Desc("Prefs.ShowRecent", x + PrefsForm.CheckIndent)
     }
@@ -193,6 +195,16 @@ class PrefsPages {
     }
 
     ; Clear... next to the recently used items: asks first, with how many; done at once (like the clipboard history), pinned items stay
+    ; The frequent items only: their counts start again, the recently used items stay
+    static ClearFrequent() {
+        count := RecentProvider.ByCount(Knowledge.Recent).Length
+        owner := " Owner" PreferencesWindow.Gui.Hwnd
+        if !count
+            return MsgBox(I18n.T("Prefs.ClearFrequent.Nothing"), App.Name, "Iconi" owner)
+        if (MsgBox(I18n.T("Prefs.ClearFrequent.Confirm", count), App.Name, "YesNo Icon? Default2" owner) = "Yes")
+            RecentProvider.ClearFrequent()
+    }
+
     static ClearRecent() {
         count := Knowledge.Recent.Length
         owner := " Owner" PreferencesWindow.Gui.Hwnd
