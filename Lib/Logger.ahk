@@ -50,15 +50,16 @@ class Logger {
     ; Wraps a function with timing (for timers): a run over SlowMs logs "Perf: slow <label> N ms", to find background tasks that stall now and then.
     ; Time spent in an interruption (a hotkey etc.) counts too
     ; A run of StallMs or more calls OnStall(label, ms) (App reinstalls the keyboard hook then: Windows may drop a hook kept waiting)
+    ; quiet: no "Perf: slow" line (OnStall still called), for a task that runs many times in a row and logs a summary itself (the file index scan)
     static SlowMs := 50, StallMs := 1000, OnStall := ""
-    static Watch(label, fn) => (params*) => Logger._Watched(label, fn, params)
+    static Watch(label, fn, quiet := false) => (params*) => Logger._Watched(label, fn, params, quiet)
 
-    static _Watched(label, fn, params) {
+    static _Watched(label, fn, params, quiet := false) {
         start := Logger.Ms()
         try return fn(params*)
         finally {
             elapsed := Logger.Ms() - start
-            if (Logger.Enabled && elapsed >= Logger.SlowMs)
+            if (!quiet && Logger.Enabled && elapsed >= Logger.SlowMs)
                 Logger._Write("DBG", "Perf: slow " label " " Round(elapsed) " ms")
             if (elapsed >= Logger.StallMs && IsObject(Logger.OnStall))
                 try Logger.OnStall.Call(label, elapsed)

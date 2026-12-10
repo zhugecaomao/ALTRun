@@ -2216,7 +2216,7 @@ class CoreTests {
             , App.RepoUrl "/issues/new?template=bug_report.yml&version=2026.12.03&windows=Windows%2011%2024H2%20%2810.0.26100.2894%29")
     }
 
-    ; A background task run over SlowMs logs "Perf: slow"; fast ones don't; return values and parameters as usual
+    ; A background task run over SlowMs logs "Perf: slow"; fast ones and quiet ones don't; return values and parameters as usual
     static SlowTaskLog() {
         eq := (n, a, e) => TestRunner.Equal("SlowTaskLog." n, a, e)
         saved := [Logger.Enabled, Logger.File, Logger.Immediate, Logger.SlowMs, Logger.StallMs, Logger.OnStall]
@@ -2236,12 +2236,15 @@ class CoreTests {
             catch
                 threw := true
             eq("errors still thrown", IsSet(threw), true)
+            quiet := Logger.Watch("quiet task", () => (Sleep(60), "done"), true)   ; quiet: no line (the task logs a summary), stalls still reported
+            eq("quiet returns", quiet(), "done")
             Logger.Flush()
             logText := FileExist(Logger.File) ? FileRead(Logger.File, "UTF-8") : ""
             eq("fast not logged", InStr(logText, "fast task") > 0, false)
             eq("slow logged", RegExMatch(logText, "Perf: slow slow task \d+ ms") > 0, true)
             eq("failing logged too", InStr(logText, "Perf: slow failing task") > 0, true)
-            eq("stalls reported", stalls, "slow task,failing task,")
+            eq("quiet not logged", InStr(logText, "quiet task") > 0, false)
+            eq("stalls reported", stalls, "slow task,failing task,quiet task,")
         } finally {
             try FileDelete(Logger.File)
             Logger.Enabled := saved[1], Logger.File := saved[2], Logger.Immediate := saved[3], Logger.SlowMs := saved[4]
