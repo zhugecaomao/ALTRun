@@ -319,7 +319,7 @@
   "Prefs.DateSep.Underscore": "名称_日期",
   "Prefs.DateSeparator": "分隔符",
   "Prefs.Page.Variables": "环境变量",
-  "Prefs.Search": "搜索设置",
+  "Prefs.Search": "搜索设置 (Ctrl+F)",
   "Prefs.Toggle.TypeToSearch": "在资源管理器里启用打字即搜",
   "Prefs.Toggle.TypeToSearch.Desc": "在资源管理器里打字不再跳到名称, 而是在小面板里搜索这个文件夹和子文件夹, 并同步选中文件",
   "Prefs.VariablesNote": "双击编辑。ALTRun 自己的环境变量: 在命令、文件夹、同步任务里写成 %名称% 使用; ALTRun 启动的程序和脚本也能读到, 所以脚本的设置和 API key 也可以放在这里 (以明文存在 ALTRun.json 里, 不要把这个文件发给别人)。不会改动 Windows 自己的环境变量",

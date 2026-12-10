@@ -752,6 +752,18 @@ class PreferencesTests {
         eq("matches: every word must be there", described(P.PageMatches(texts, "max login")), "")
         eq("matches: nothing typed", P.PageMatches(texts, "  ").Count, 0)
         eq("matches: only a page's name", described(P.PageMatches([{Page: 4, Ctrl: "", Name: "sync", Text: ""}], "syn")), "4=")
+        texts.Push({Page: 1, Ctrl: {Id: "clear"}, Name: "clipboard", Text: "clear at exit"}, {Page: 1, Ctrl: {Id: "mode"}, Name: "clipboard", Text: "max mode"})
+        ids(found) {
+            text := ""
+            for ctrl in found
+                text .= (text = "" ? "" : "|") ctrl.Id
+            return text
+        }
+        eq("bars: each matching setting of the page", ids(P.MatchedControls(texts, 1, "max")), "max|mode")
+        eq("bars: the page's name and a setting's words", ids(P.MatchedControls(texts, 1, "clipboard CLEAR")), "clear")
+        eq("bars: only the page's name, none", ids(P.MatchedControls(texts, 1, "clipboard")), "")
+        eq("bars: another page's settings, none", ids(P.MatchedControls(texts, 2, "max")), "")
+        eq("bars: nothing typed", ids(P.MatchedControls(texts, 1, " ")), "")
         pages := Map(3, "", 7, "", 12, "")
         eq("next match: down, round at the end", P.NextMatch(pages, 0, 1) "|" P.NextMatch(pages, 7, 1) "|" P.NextMatch(pages, 12, 1), "3|12|3")
         eq("next match: up, round at the start", P.NextMatch(pages, 7, -1) "|" P.NextMatch(pages, 3, -1) "|" P.NextMatch(pages, 5, -1), "3|12|3")
@@ -766,6 +778,23 @@ class PreferencesTests {
         eq("search: the Clipboard page matches", IsObject(P._matches) && P._matches.Has(clipPage), true)
         eq("search: the first page with a match shown", P._page "|" P.PageList.GetNext(), P.NextMatch(P._matches, 0, 1) "|" P.NextMatch(P._matches, 0, 1))
         P._SelectRow(clipPage)
+        shown(marks) {                                                      ; the bars visible: "y,h" each
+            text := ""
+            for mark in marks
+                if mark.Visible {
+                    mark.GetPos(, &y, , &h)
+                    text .= (text = "" ? "" : "|") y "," h
+                }
+            return text
+        }
+        expected := ""
+        for ctrl in P.MatchedControls(P._searchTexts, clipPage, P._searchBox.Value) {
+            ctrl.GetPos(, &y, , &h)
+            expected .= (expected = "" ? "" : "|") y "," h
+        }
+        eq("bars: beside the matching settings of the page shown", expected != "" && shown(P._marks) = expected, true)
+        P._marks[1].GetPos(&x, , &w)
+        eq("bars: in the margin left of the page", x + w < PrefsForm.ContentX && x > 172, true)
         P._OnSearchKey(0x0D, P._searchBox.Hwnd)                             ; Enter
         focused := DllCall("GetFocus", "Ptr"), onPage := ""
         for ctrl in P.Pages[clipPage].Controls
@@ -785,6 +814,7 @@ class PreferencesTests {
         P._OnSearchKey(0x28, P._searchBox.Hwnd)                             ; ↓: the next page with a match
         eq("down: the next page with a match", P._page, P.NextMatch(P._matches, clipPage, 1))
         eq("Esc: empties the box, no search", P._OnSearchKey(0x1B, P._searchBox.Hwnd) "|" P._searchBox.Value "|" IsObject(P._matches), "0||0")
+        eq("Esc: no bars", shown(P._marks), "")
         eq("Esc in an empty box: Preferences handles it (closes)", P._OnSearchKey(0x1B, P._searchBox.Hwnd), "")
         eq("search changes no setting", P._dirty, false)
         PreferencesWindow.Close()

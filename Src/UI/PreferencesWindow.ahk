@@ -78,7 +78,7 @@ class PreferencesWindow {
         Win.SetCueBanner(box.Hwnd, I18n.T("Prefs.Search"))
         box.OnEvent("Change", (*) => PreferencesWindow._Search())
         box.GetPos(, , , &boxH)
-        PreferencesWindow._searchBox := box, PreferencesWindow._matches := "", PreferencesWindow._searchTexts := ""
+        PreferencesWindow._searchBox := box, PreferencesWindow._matches := "", PreferencesWindow._searchTexts := "", PreferencesWindow._marks := [], PreferencesWindow._typed := ""
         listY := 12 + boxH + 6, listH := PrefsForm.ButtonY - 12 - listY     ; the list ends where it did without the box
         pageList := g.AddListView("x12 y" listY " w160 h" listH " -Hdr -Multi LV0x10020", [""])
         if !IsInteger(pageIndex)
@@ -426,6 +426,7 @@ class PreferencesWindow {
                 if (ctrl.Visible != (index = pageIndex))
                     ctrl.Visible := (index = pageIndex)
         ; check boxes and descriptions have a transparent background: repainting without erasing would draw the text twice, making it bold
+        PreferencesWindow._ShowMarks(false)                                 ; searching: a bar beside each matching setting of this page (repainted just below)
         DllCall("RedrawWindow", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow._PageArea(), "Ptr", 0, "UInt", 0x185)   ; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW
         Critical(wasCritical)
     }
@@ -456,7 +457,7 @@ class PreferencesWindow {
         if IsObject(PreferencesWindow.Gui)
             PreferencesWindow.Gui.Destroy()
         PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0, PreferencesWindow._pending := 0
-        PreferencesWindow._searchBox := "", PreferencesWindow._matches := "", PreferencesWindow._searchTexts := ""
+        PreferencesWindow._searchBox := "", PreferencesWindow._matches := "", PreferencesWindow._searchTexts := "", PreferencesWindow._marks := [], PreferencesWindow._typed := ""
         PrefsForm.ForgetMoveKeys()
     }
 
@@ -467,9 +468,11 @@ class PreferencesWindow {
     ; shown has none, the first page with one is shown. In the box ↓ ↑ go to the next / previous page with a match, Enter goes into the
     ; page to the first matching setting, Esc empties the box (in an empty box it closes Preferences, as anywhere in the window).
     ; A setting matches when each word typed is in its text or in its page's name ("clipboard max"). Values in the boxes and the items
-    ; of the list pages (commands, snippets...) aren't searched
+    ; of the list pages (commands, snippets...) aren't searched. On the page shown, a bar in the highlight color left of each matching
+    ; setting shows where it is (standard labels and check boxes can't color only the letters that match)
     ;---------------------------------------------------------------------------
     static _searchBox := "", _matches := "", _searchTexts := ""             ; _matches: Map(page number -> its first matching control, or "" for its name only); "" while the box is empty
+    static _marks := [], _typed := ""                                       ; the bars (Text controls, not in any page's Controls), what the matches are for
 
     static FocusSearch() {
         if !IsObject(box := PreferencesWindow._searchBox)
@@ -482,8 +485,10 @@ class PreferencesWindow {
         if !(IsObject(PreferencesWindow.Gui) && IsObject(PreferencesWindow._searchBox))
             return
         text := Trim(PreferencesWindow._searchBox.Value)
+        PreferencesWindow._typed := text
         if (text = "") {
             PreferencesWindow._matches := ""
+            PreferencesWindow._ShowMarks()
         } else {
             if !IsObject(PreferencesWindow._searchTexts) {
                 start := Logger.Ms()
@@ -495,7 +500,9 @@ class PreferencesWindow {
             }
             PreferencesWindow._matches := PreferencesWindow.PageMatches(PreferencesWindow._searchTexts, text)
             if (PreferencesWindow._matches.Count && !PreferencesWindow._matches.Has(PreferencesWindow._page))
-                PreferencesWindow._SelectRow(PreferencesWindow.NextMatch(PreferencesWindow._matches, 0, 1))
+                PreferencesWindow._SelectRow(PreferencesWindow.NextMatch(PreferencesWindow._matches, 0, 1))   ; (shows its bars)
+            else
+                PreferencesWindow._ShowMarks()
         }
         DllCall("InvalidateRect", "Ptr", PreferencesWindow._pageListHwnd, "Ptr", 0, "Int", 1)
     }
@@ -544,6 +551,58 @@ class PreferencesWindow {
                 matches[entry.Page] := entry.Ctrl
         }
         return matches
+    }
+
+    ; The controls of page that match what was typed (SearchTexts' order): as PageMatches, but each needs at least one word in its own
+    ; text (a word that is only in the page's name would mark every setting of that page)
+    static MatchedControls(texts, page, typed) {
+        words := []
+        for word in StrSplit(StrLower(Trim(typed)), " ")
+            if (word != "")
+                words.Push(word)
+        found := []
+        if !words.Length
+            return found
+        for entry in texts {
+            if (entry.Page != page || !IsObject(entry.Ctrl))
+                continue
+            matched := true, own := false
+            for word in words {
+                inText := InStr(entry.Text, word) > 0
+                if !(inText || InStr(entry.Name, word) > 0) {
+                    matched := false
+                    break
+                }
+                own := own || inText
+            }
+            if (matched && own)
+                found.Push(entry.Ctrl)
+        }
+        return found
+    }
+
+    ; The bars beside the matching settings of the page shown: as many as needed (made once, kept hidden), each as high as its control,
+    ; in the margin between the page list and the page (left of ContentX)
+    static _ShowMarks(repaint := true) {
+        if !IsObject(PreferencesWindow.Gui)
+            return
+        found := (IsObject(PreferencesWindow._matches) && IsObject(PreferencesWindow._searchTexts) && PreferencesWindow._page)
+            ? PreferencesWindow.MatchedControls(PreferencesWindow._searchTexts, PreferencesWindow._page, PreferencesWindow._typed) : []
+        bgr := DllCall("GetSysColor", "Int", 13, "UInt")                    ; COLOR_HIGHLIGHT
+        color := Format("{:02X}{:02X}{:02X}", bgr & 0xFF, (bgr >> 8) & 0xFF, (bgr >> 16) & 0xFF)
+        while (PreferencesWindow._marks.Length < found.Length)
+            PreferencesWindow._marks.Push(PreferencesWindow.Gui.Add("Text", "x" (PrefsForm.ContentX - 9) " y0 w3 h10 Hidden Background" color))
+        for index, mark in PreferencesWindow._marks {
+            if (index <= found.Length) {
+                found[index].GetPos(, &y, , &h)
+                mark.Move(, y, , h)
+                mark.Visible := true
+            } else if mark.Visible {
+                mark.Visible := false
+            }
+        }
+        if (repaint && PreferencesWindow._pageListHwnd)
+            DllCall("RedrawWindow", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow._PageArea(), "Ptr", 0, "UInt", 0x185)
     }
 
     ; The next page with a match after page from (step 1) or before it (step -1), going round at the ends; 0 when there is none
