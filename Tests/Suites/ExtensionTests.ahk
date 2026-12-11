@@ -3014,6 +3014,37 @@ class ExtensionTests {
         eq("cleared: made again", WebSearchProvider.FillId(cleared, engines, gh), "gh")
     }
 
+    ; Web search edit dialog: the icon is the icon button beside the title, as for custom commands (no row of its own)
+    static WebSearchIconButton() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchIconButton." n, a, e)
+        fields := WebSearchProvider.EditorFields()
+        keys := ""
+        for field in fields
+            keys .= (keys = "" ? "" : "|") field.Key
+        eq("fields: no Icon row", keys, "Title|Keyword|Url|Id")
+        eq("the title field has the icon button", fields[1].Icon.Key, "Icon")
+        eq("site: the first address", WebSearchProvider.IconSite(Map("Url", " https://a.example/?q={query}`r`nhttps://b.example/?q={query} ")), "https://a.example/?q={query}")
+        eq("site: not a web page", WebSearchProvider.IconSite(Map("Url", "https://")) "|" WebSearchProvider.IconSite(Map("Url", "ftp://x.example")) "|" WebSearchProvider.IconSite(Map()), "||")
+        root := A_Temp "\ALTRun-webicon-test"
+        try DirDelete(root, true)
+        DirCreate(root "\data\Icons")
+        FileAppend("x", root "\data\Icons\a.example.png")
+        savedDir := AppSettings.DataDir
+        AppSettings.DataDir := root "\data"
+        try {
+            eq("preview: own icon", fields[1].Icon.Preview.Call(Map("Id", "x", "Icon", "Icons\a.example.png")), "thumb:" root "\data\Icons\a.example.png")
+            eq("preview: no icon, not built-in: the browser's", fields[1].Icon.Preview.Call(Map("Id", "x", "Icon", "")), "url:")
+            state := {Spec: fields[1].Icon, Value: ""}
+            labels := ""
+            for entry in ItemEditor.IconMenu(state, Map("Url", "https://a.example/?q={query}"))
+                labels .= (labels = "" ? "" : "|") entry.Label (entry.HasOwnProp("Enabled") && !entry.Enabled ? " (off)" : "")
+            eq("menu", labels, I18n.T("Editor.Icon.IsDefault") " (off)||" I18n.T("Editor.Icon.Choose") "|" I18n.T("Web.IconDownload") "|" I18n.T("Editor.Icon.UseDefault") " (off)")
+        } finally {
+            AppSettings.DataDir := savedDir
+            try DirDelete(root, true)
+        }
+    }
+
     ; Actions for the selection: the source of the actions panel by content type
     static SelectionItems() {
         eq := (n, a, e) => TestRunner.Equal("Selection." n, a, e)

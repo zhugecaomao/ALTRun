@@ -14,7 +14,9 @@
 ; Id: optional in the edit dialog; left empty, it is made from the keyword when saving (FillId). Fallbacks and the built-in icons use it.
 ; Icon: the result's icon, a .ico / .png / .exe etc. file (relative paths start from the Data folder) or an IconCache form
 ; (res:, ext: etc.); if not given, built-in engines (by Id) use the icons in Resources\Icons\Web, others the default browser's icon.
-; "Download site icon" in the edit dialog: only when the user clicks does it visit the URL's site (no third-party icon service); the icon found goes into Data\Icons.
+; The icon button at the end of the Title row in the edit dialog (ItemEditor's Icon, as for custom commands) chooses it: an icon file, or
+; "Download Site Icon": only when the user clicks does it visit the URL's site (no third-party icon service); the icon found goes into
+; Data\Icons\<site>.<ext>, shared by the engines and commands of one site.
 ;
 ; Fallbacks: shown when no other feature has results, e.g. "Search Google for 'xxx'".
 ; The list holds engine Ids, or "files" (handed to FileSearchProvider to search files).
@@ -339,10 +341,13 @@ class WebSearchProvider {
     }
 
     static EditorFields() {
-        return [ItemEditor.Field("Title", "Prefs.Col.Title", "text", true)
+        title := ItemEditor.Field("Title", "Prefs.Col.Title", "text", true)
+        title.Icon := {Key: "Icon", Preview: (edited) => WebSearchProvider.IconFor(edited)   ; the icon button beside the title, as for custom commands
+            , Site: (edited) => WebSearchProvider.IconSite(edited)
+            , Download: (address, g) => WebSearchProvider.DownloadWithUi(address, "", g)}
+        return [title
               , ItemEditor.Field("Keyword", "Prefs.Col.Keyword", "text", true, "", I18n.T("Web.Field.Keyword"))
               , WebSearchProvider._UrlField()
-              , WebSearchProvider._IconField()
               , ItemEditor.Field("Id", "Prefs.Col.Id", "text", false, "", I18n.T("Web.Field.Id"))]   ; last: rarely needed (Fallbacks, built-in icons)
     }
 
@@ -375,17 +380,10 @@ class WebSearchProvider {
         return field
     }
 
-    ; The Icon field: text box + Browse + "Download site icon" (finds the site's icon from the URL, stores it in Data\Icons and fills it in)
-    static _IconField() {
-        field := ItemEditor.Field("Icon", "Prefs.Col.Icon", "file", false, "", I18n.T("Web.Field.Icon"))
-        field.Button := {Label: I18n.T("Web.IconDownload"), OnClick: (controls, g) => WebSearchProvider._DownloadClicked(controls, g)}
-        return field
-    }
-
-    static _DownloadClicked(controls, g) {
-        name := controls.Has("Id") && Trim(controls["Id"].Value) != "" ? Trim(controls["Id"].Value) : (controls.Has("Keyword") ? Trim(controls["Keyword"].Value) : "")
-        if ((saved := WebSearchProvider.DownloadWithUi(controls["Url"].Value, name, g)) != "")
-            controls["Icon"].Value := saved
+    ; "Download Site Icon" of the icon button: the first address when it is a web page (http / https), else ""
+    static IconSite(engine) {
+        address := Trim(WebSearchProvider.FirstUrl(engine.Has("Url") ? engine["Url"] : ""))
+        return TextTools.Match(address, "i)^https?://[^/?#{}]") ? address : ""
     }
 
     ; "Download Site Icon" in an edit dialog g: downloads the icon of address's site (the first address) as Data\Icons\<name>.<ext>
