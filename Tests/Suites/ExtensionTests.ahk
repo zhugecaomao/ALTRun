@@ -3048,6 +3048,25 @@ class ExtensionTests {
         }
     }
 
+    ; Web search edit dialog: "Test" beside the URL opens the addresses with the words asked for, as a search would (before saving)
+    static WebSearchTestButton() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchTestButton." n, a, e)
+        urlField := WebSearchProvider.EditorFields()[3]
+        eq("the URL field has the button", urlField.Key "|" urlField.Button.Label "|" HasMethod(urlField.Button.OnClick), "Url|" I18n.T("Web.Test") "|1")
+        engine := Map("Url", "https://a.example/?q={query}`r`n`r`nhttps://b.example/s/{query}")
+        eq("words: every address, encoded", WebSearchProvider.TestTarget(engine, " C# & 中 "), "https://a.example/?q=C%23%20%26%20%E4%B8%AD`nhttps://b.example/s/C%23%20%26%20%E4%B8%AD")
+        eq("empty, no default: nothing to open", WebSearchProvider.TestTarget(engine, " "), "")
+        eq("empty, a default", WebSearchProvider.TestTarget(Map("Url", "https://a.example/?q={query|weather}"), ""), "https://a.example/?q=weather")
+        eq("empty, {query|}: opened with nothing", WebSearchProvider.TestTarget(Map("Url", "https://a.example/{query|}"), ""), "https://a.example/")
+        eq("no address", WebSearchProvider.TestTarget(Map("Url", ""), "x") "|" WebSearchProvider.TestTarget(Map(), "x"), "|")
+        saved := A_Clipboard
+        try {
+            A_Clipboard := ""
+            eq("empty, clipboard default, clipboard empty", WebSearchProvider.TestTarget(Map("Url", "https://a.example/?q={query|clipboard}"), ""), "")
+        } finally
+            A_Clipboard := saved
+    }
+
     ; Web Search page: fallback searches as a list with check boxes (FallbackList); the rows, the saved Ids and when to fill it again
     static WebSearchFallbackRows() {
         eq := (n, a, e) => TestRunner.Equal("WebSearchFallbackRows." n, a, e)

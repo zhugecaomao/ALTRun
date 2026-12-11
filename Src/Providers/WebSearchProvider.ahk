@@ -377,7 +377,38 @@ class WebSearchProvider {
     static _UrlField() {
         field := ItemEditor.Field("Url", "Prefs.Col.Url", "multiline", true, "", I18n.T("Web.Field.Url"))
         field.EditOptions := "r3 -Wrap"
+        field.Button := {Label: I18n.T("Web.Test"), OnClick: (edited, g) => WebSearchProvider.TestInBrowser(edited, g)}
         return field
+    }
+
+    ; "Test" beside the URL in the edit dialog g: asks for search words (the last ones used, "test" at first) and opens the addresses
+    ; with them as a search would (TestTarget), before the engine is saved. Left empty: as typing just the keyword and a space
+    static TestWords := "test"
+    static TestInBrowser(edited, g) {
+        g.Opt("+OwnDialogs")
+        if !WebSearchProvider.Urls(edited.Has("Url") ? edited["Url"] : "").Length
+            return MsgBox(I18n.T("Web.Test.NoUrl"), App.Name, 48)
+        answer := InputBox(I18n.T("Web.Test.Prompt"), I18n.T("Web.Test"), "w360 h130", WebSearchProvider.TestWords)
+        if (answer.Result != "OK")
+            return
+        WebSearchProvider.TestWords := answer.Value
+        if ((target := WebSearchProvider.TestTarget(edited, answer.Value)) != "")
+            ActionCatalog.OpenUrl(target)
+    }
+
+    ; Pure function (but for a {query|clipboard} default, which reads the clipboard): what Test opens, the addresses one per line;
+    ; words "": as the keyword and a space ({query|default}: the default; none: "", nothing to open)
+    static TestTarget(engine, words) {
+        template := engine.Has("Url") ? engine["Url"] : ""
+        words := Trim(words)
+        if (words = "") {
+            if !SearchQuery.PlaceholderDefault(template, &defaultText)
+                return ""
+            words := defaultText
+            if SearchQuery.IsClipboardDefault(words) && (words := WebSearchProvider.ClipboardText()) = ""
+                return ""
+        }
+        return WebSearchProvider.FillAll(template, words)
     }
 
     ; "Download Site Icon" of the icon button: the first address when it is a web page (http / https), else ""

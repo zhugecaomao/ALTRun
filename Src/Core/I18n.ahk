@@ -252,6 +252,9 @@ class I18n {
         s["Web.Open"]                  := "Open {1}"                      ; {query|}: nothing typed after the keyword, opened with nothing in place of {query}
         s["Web.Field.Keyword"]         := "Type the keyword, a space and the search words: e.g. `"g hello`" searches Google for hello. Several keywords: separate them with commas, e.g. `"g, ㅎ`" (handy when you switch keyboard layouts)."
         s["Web.Field.Url"]             := "The address of the results page, with {query} where the search words go, e.g. https://www.google.com/search?q={query}. When nothing is typed after the keyword and a space: {query|weather} searches `"weather`", {query|clipboard} searches the text on the clipboard, {query|} opens it with nothing. One address per line opens several pages at once (at most 10)."
+        s["Web.Test"]                  := "Test"
+        s["Web.Test.Prompt"]           := "Open the addresses with these search words (empty: as typing just the keyword and a space):"
+        s["Web.Test.NoUrl"]            := "Enter the URL first."
         s["Web.IconDownload"]          := "Download Site Icon"
         s["Web.IconBadUrl"]            := "Enter the URL first (starting with http:// or https://)."
         s["Web.IconNotFound"]          := "No usable icon found on {1}. You can save an .ico or .png yourself and pick it with the ... button."
