@@ -2038,7 +2038,7 @@ Japanese interface, usage statistics, ALTRun's own program icon; Preferences red
 ### 修复
 - 大字显示 (Large Type) 和操作提示遇到很长的文字时报错 ("has no method named Destroy")
 
-### 改进
+### 变更
 - **设置文件移到 `Data\` 文件夹**: `ALTRun.json` 从程序目录移到 `Data\ALTRun.json`, 和索引、学习记录、剪贴板历史放在一起, 程序目录里只剩程序文件。升级后第一次启动时自动移动 (连同 `ALTRun.v*.backup.json` 升级备份), 并提示一次; 用 Scoop 安装的也一样, 移到 persist 里的 `Data\`。以后退回旧版本前, 请先把 `Data\ALTRun.json` 移回程序目录
 - README 和 Wiki 的截图改为英文界面, 演示数据换成通用的示例内容
 
@@ -2063,7 +2063,7 @@ One-key updates, SPF2M tendon profiles calculated directly (no DOSBox needed), i
 - 右键 → 发送到 → ALTRun: 选中 1 个文件 / 文件夹时弹出编辑对话框 (名称、类型、目标已填好, 可以改名称、加关键字, 取消则不添加); 选中多个时全部直接添加, 已经有的命令不重复添加
 - 编辑自定义命令的对话框加宽, 长路径和长命令能显示完整; 每个字段 (名称、类型、目标、参数、关键字) 下面加上灰色说明
 
-### 改进
+### 变更
 - 不再附带 DOSBox 和原来的 SPF2M.EXE (`DOSBox.exe`、`SDL.dll`、`SDL_net.dll`、`SPF2M.exe`、`Run.bat`), 发布包小约 4MB。升级后 `Resources\` 里这几个旧文件可以删掉
 - SPF2M 窗口改名为 "SPF2M Post-Tensioning Tendon Profile Calculator"; 钢绞线类型默认 12S; 管道直径留空时显示默认值 (Slab 25、7S 70、12S 90、19S 100、22S 120、31S 130)
 - 搜索记录改用 `Ctrl+↑` / `Ctrl+↓` 前后翻 (和 Alfred 一样), `↑` `↓` 只在结果里移动。以前翻出一条记录、用 `↓` 选到下面的结果后, 按 `↑` 会换成另一条记录, 而不是回到上一行
@@ -2087,7 +2087,7 @@ Choose where the window appears, easier-to-understand Preferences, and a few cal
 - 偏好设置里每个设置下面都有一行灰色的说明 (和 Alfred 一样)
 - 可选的 "呼出窗口时保留上一次的搜索" (偏好设置 → 搜索窗口, 默认关闭, 和 2.x 的 "保留输入" 一样; 从 2.x 升级时沿用原来的设置): 上一次的输入、文件搜索模式和选中的行都保留, 文字全选, `Enter` 再执行一次, 直接输入开始新的搜索
 
-### 改进
+### 变更
 - 偏好设置窗口加高; 搜索窗口的选项 (失去焦点时隐藏、保留上一次的搜索、使用提示等) 从 "通用" 移到新的 "搜索窗口" 页
 
 ### 修复
@@ -2156,7 +2156,7 @@ Smoother typing, easier to get started, and a few useful new features.
 - 9 套内置主题 (跟随系统、浅色、深色、经典、午夜、霜白、石墨、海洋、纸张), 支持自定义主题和 "复制为自定义主题"
 - 设置自动升级: 从旧版本的 `ALTRun.ini` 导入, 之后按设置文件版本号 (`SchemaVersion`, 当前为 4) 逐版本升级
 
-### 改进
+### 变更
 - 代码按模块重新组织: `Lib\` 通用库, `Src\Core|UI|Providers|Extensions` 程序代码, `Resources\` 随程序发布的数据
 - `Res\` 改名为 `Resources\`; 启动时自动把旧 `Res\` 里用户自己放的文件移过去
 - 设置全部保存在 `ALTRun.json`, 运行时数据 (索引、学习记录、剪贴板历史) 放在 `Data\`

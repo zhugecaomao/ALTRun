@@ -34,8 +34,7 @@ SHOTS = os.path.join(ROOT, "docs", "images", "screenshots")
 OUT = os.path.join(ROOT, os.environ.get("SITE_OUT", "_site"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "zhugecaomao/ALTRun")
 SITE_URL = os.environ.get("SITE_URL", "https://zhugecaomao.github.io/ALTRun/").rstrip("/") + "/"
-CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the mirror (.github/workflows/cnb.yml), a day behind at most
-CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the release mirror (packaging/Update-CnbRelease.ps1), faster in mainland China
+CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the mirror, faster in mainland China: releases (packaging/Update-CnbRelease.ps1) and code (.github/workflows/cnb.yml, a day behind at most)
 
 
 def read(*parts):
