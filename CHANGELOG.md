@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.24]
+
+测试版。
+
+Test build.
+
+### 修复
+- 自定义命令: 目标写成 `www.google.com` (没有 `https://`) 时, 图标按钮菜单里的 "下载网站图标" 是灰的, 不能点; 现在 `www.` 开头的网址按 `https://` 下载图标 (目标本身不改). Wiki (自定义命令) 随之更新
+
 ## [2026.12.09.23]
 
 测试版。
@@ -2199,7 +2208,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...HEAD
+[2026.12.09.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...2026.12.09.24
 [2026.12.09.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...2026.12.09.23
 [2026.12.09.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...2026.12.09.22
 [2026.12.09.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...2026.12.09.21
