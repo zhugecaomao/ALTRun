@@ -71,7 +71,7 @@ class SyncProvider {
         logFile := (RoboSync._Get(task, "LogFile") != "") ? RoboSync.Expand(task["LogFile"])
             : SyncJobs.LogDir "\" SyncJobs.FileName(task["Name"]) "_" FormatTime(, "yyyyMMdd") ".log"
         if FileExist(logFile)
-            return Path.OpenText(logFile)
+            return ActionCatalog.ViewText(logFile)
         SplitPath(logFile, , &dir)
         if DirExist(dir)
             return ActionCatalog.OpenFolder(dir)

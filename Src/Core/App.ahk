@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.09.30"
+    static Version := "2026.12.09.31"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -290,14 +290,14 @@ class App {
         PreferencesWindow.Show(page)
     }
 
-    ; Edit Data\ALTRun.json in Notepad directly; reloads after saving
+    ; Edit Data\ALTRun.json directly, in the text editor (ActionCatalog.EditText, #908); reloads after saving
     static EditSettingsFile() {
         App.Notify(I18n.T("Settings.EditHint"), 4000)
         App._settingsTime := FileGetTime(AppSettings.File, "M")
         if (App._watchTimer = "")
             App._watchTimer := Logger.Watch("settings watch", () => App._CheckSettingsChanged())
         WinTimer.Set(App._watchTimer, 1500)
-        Run('notepad.exe "' AppSettings.File '"')
+        ActionCatalog.EditText(AppSettings.File)
     }
 
     static _CheckSettingsChanged() {
@@ -462,7 +462,7 @@ class App {
         Logger.Flush()
         if !FileExist(Logger.File)
             return App.Notify(App.NoLogText(), 5000)
-        Path.OpenText(Logger.File)                                          ; the default program for .log (e.g. Notepad4), Notepad if there is none
+        ActionCatalog.ViewText(Logger.File)                                 ; the text editor, else the default program for .log (e.g. Notepad4), else Notepad
     }
 
     static RevealLog() {

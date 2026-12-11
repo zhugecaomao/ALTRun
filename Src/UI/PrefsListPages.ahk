@@ -488,7 +488,8 @@ class PrefsListPages {
         return text
     }
 
-    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder), the keyword and the editor (#802), the scripts found (double-click edits, EditScript). The check box at the top is
+    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder) and the keyword (#802; the editor is the text editor on the
+    ; General page since #908), the scripts found (double-click edits, EditScript). The check box at the top is
     ; the one on the Features page too (FeatureToggle); with it off the rest is grayed out
     static BuildScripts() {
         PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
@@ -503,8 +504,6 @@ class PrefsListPages {
             , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
             , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
         PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", "S")
-        editor := PrefsForm.Field("Features.Scripts.Editor", "Prefs.ScriptEditor", "L", "file")
-        Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.ScriptEditor.Empty"))   ; empty = Windows' "Edit" for the type, else Notepad (#802)
         PrefsForm.Section("Prefs.Section.ScriptList")
         listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
@@ -560,7 +559,8 @@ class PrefsListPages {
         Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, PrefsForm.TextFits(detail, text) ? "" : text)
     }
 
-    ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click), Run, Update to a newer library version
+    ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click: the text editor), Edit with Windows'
+    ; program for the type when that is another one (ActionCatalog.OtherEditorFor), Run, Update to a newer library version
     ; (an unchanged copy, ScriptUpdates), Reveal in File Manager, Copy Path.
     ; Run: one that takes text after its keyword opens the search window with the keyword typed, as from the search box
     static _ScriptMenu(row, x, y) {
@@ -571,6 +571,8 @@ class PrefsListPages {
         popup := Menu()
         popup.Add(I18n.T("Action.EditFile"), (*) => ScriptProvider.EditScript(script))
         popup.Default := I18n.T("Action.EditFile")
+        if IsObject(other := ActionCatalog.OtherEditorFor(script.Path))
+            popup.Add(I18n.T("Action.EditWith", StrReplace(other.Name, "&", "&&")), (*) => ActionCatalog.EditFile(script.Path))
         popup.Add(I18n.T("Action.Run"), (*) => (script.Argument != "" && script.Keyword != "" && script.Mode != "filter")
             ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script))
         if (IsObject(update := ScriptUpdates.PendingFor(script)) && !update.Changed)

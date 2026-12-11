@@ -35,6 +35,8 @@ class PrefsPages {
         PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab")
         browser := PrefsForm.Field("General.Browser", "Prefs.Browser", "L", "file")
         Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))          ; empty = the default browser (the parameters are explained in the wiki)
+        editor := PrefsForm.Field("General.Editor", "Prefs.TextEditor", "L", "file")   ; scripts, ALTRun.json and logs (#908; on the Scripts page before)
+        Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.TextEditor.Empty"))        ; empty = Windows' program for the type, else Notepad (ActionCatalog.EditText)
     }
 
     ; Search window behavior (the Window group of the settings)

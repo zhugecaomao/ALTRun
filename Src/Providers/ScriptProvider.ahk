@@ -43,7 +43,7 @@ class ScriptProvider {
     static StartFn := (line, done, options) => ChildProcess.Start(line, done, options)   ; replaced in tests
     static EditsElsewhere := true                                           ; F3 opens the script in another program (EditScript), not in a dialog of ALTRun's
     static NotifyFn := (text, ms) => App.Notify(text, ms)
-    static OpenFn := (file) => Path.OpenText(file)
+    static OpenFn := (file) => ActionCatalog.ViewText(file)
 
     static HintIcon := "res:imageres.dll,-5323"                             ; icon of the keyword hint row
     static Folder := ""                                                     ; when not empty, this folder is used (for tests)
@@ -383,19 +383,12 @@ class ScriptProvider {
     ; F3: edit the script (also on a filter script's results)
     static EditItem(item) => ScriptProvider.EditScript(item.Source)
 
-    ; F3, Enter on a filter script's error row and Preferences → Scripts all edit the same way: with Features.Scripts.Editor when set
-    ; (#802; not found: logged, as below), else the program Windows has for "Edit" on the script's type (as Edit in a file's actions panel), else Notepad
+    ; F3, Enter on a filter script's error row and Preferences → Scripts all edit the same way: with the text editor on the General
+    ; page (#802, #908), see ActionCatalog.EditText
     static EditScript(script) {
-        editor := ActionCatalog.SplitCommand(AppSettings.Feature("Scripts")["Editor"])
-        if (editor.Program != "" && (exe := ActionCatalog.ProgramPath(editor.Program, "script editor", "editing with Windows' Edit")) != "")
-            try return (Run(ScriptProvider.EditorCommandLine(exe, editor.Args, script.Path)), false)
-        if IsObject(ActionCatalog.EditorFor(script.Path))
-            try return (ActionCatalog.EditFile(script.Path), false)
-        Run('notepad.exe "' script.Path '"')
+        ActionCatalog.EditText(script.Path)
         return false
     }
-
-    static EditorCommandLine(exe, args, file) => Trim('"' exe '" ' args) ' "' file '"'
 
     static Hidden() => ScriptFilter.Stop()                                  ; the search window hid: end a filter script's run, forget its results
 

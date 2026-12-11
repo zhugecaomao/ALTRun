@@ -173,7 +173,7 @@ ALTRun 会监视应用索引文件夹: 当前用户和所有用户的开始菜�
 | `Ctrl+F` | 把输入的内容交给 Everything 自己的窗口搜索, 在那里筛选, 按大小或日期排序; 没装 Everything 时用 Windows 搜索. 见 [文件搜索](File-Search-zh#在-everything-里继续找) |
 | `Ctrl+Backspace` | 删除前一个词 |
 | `F2` / `Ctrl+,` | 偏好设置 |
-| `F4` | 用记事本编辑 ALTRun.json (保存后自动重新载入) |
+| `F4` | 用文本编辑器编辑 ALTRun.json (偏好设置 → 通用; 没有设置时用记事本), 保存后自动重新载入 |
 | `F1` | 关于 ALTRun: 偏好设置的高级页 (版本、检查更新、项目主页) |
 | `Esc` | 关闭操作面板 / 隐藏窗口 |
 | `Ctrl+Alt+C` (全局) | 剪贴板历史 |

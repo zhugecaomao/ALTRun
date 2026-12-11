@@ -438,7 +438,8 @@ class AppSettings {
         return changed
     }
 
-    ; Settings that moved to the group of their Preferences page in version 7: [old section path, key, new section]
+    ; Settings that moved to the group of their Preferences page: [old section path, key, new section]. In version 7, and later
+    ; ones listed after them (no new settings version needed: MoveGroups runs at every load)
     static MovedKeys := [
         ["General", "HideOnDeactivate", "Window"], ["General", "KeepLastQuery", "Window"], ["General", "KeepLastQueryMinutes", "Window"]
       , ["General", "ShowTips", "Window"], ["Appearance", "StatusBar", "Window"], ["Appearance", "Placeholder", "Window"]
@@ -446,6 +447,7 @@ class AppSettings {
       , ["General", "CapsLock", "Keyboard"], ["General", "CapsLockNotify", "Keyboard"], ["General", "CapsLockElevated", "Keyboard"]
       , ["General", "SwitchToEnglishInput", "Keyboard"], ["General", "RestoreInput", "Keyboard"], ["General", "SpaceToRun", "Keyboard"]
       , ["General", "TabKey", "Keyboard"], ["General", "HistorySize", "Keyboard"]
+      , ["Features.Scripts", "Editor", "General"]                           ; the text editor, for more than scripts (#908)
     ]
 
     ; Moves those settings to their new group: a value only in the old place is moved there; when both places have one (an older ALTRun
@@ -665,6 +667,7 @@ class AppSettings {
                 "FileManager"         , "explorer.exe",
                 "FolderNewTab"        , 0,                                  ; open folders in a new tab: File Explorer (Windows 11 22H2+, a window already open) / Total Commander (/O /T)
                 "Browser"             , "",                                 ; program that opens web pages, parameters can follow; "" = the default browser
+                "Editor"              , "",                                 ; text editor for scripts, ALTRun.json and logs, parameters can follow; "" = Windows' program for the type, else Notepad (#908)
                 "SendToMenu"          , 1,
                 "StartMenuShortcut"   , 1,
                 "CheckForUpdates"     , 1,
@@ -821,8 +824,7 @@ class AppSettings {
                 "Scripts", Map(
                     "Enabled"    , 1,                                       ; scripts in the Scripts\ folder become commands
                     "Keyword"    , "script",                                ; "script backup" searches scripts only, "script " lists them all
-                    "Folder"     , "",                                      ; the Scripts folder; "" = Scripts\ next to ALTRun (portable) or in the user data folder (#802)
-                    "Editor"     , ""                                       ; the program that edits scripts, parameters allowed; "" = Windows' "Edit" for the type, else Notepad (#802)
+                    "Folder"     , ""                                       ; the Scripts folder; "" = Scripts\ next to ALTRun (portable) or in the user data folder (#802)
                 ),
                 "Recent", Map(
                     "Enabled"    , 1,                                       ; always on (not in Preferences): Window.ShowPinned / ShowRecent decide what shows

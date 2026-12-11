@@ -3184,11 +3184,12 @@ class ProviderTests {
             try DirDelete(dir, true)
     }
 
-    ; #802: the Scripts folder can be set (empty = the default), and a program to edit scripts with
+    ; #802: the Scripts folder can be set (empty = the default), and a program to edit scripts with (the text editor on the General page
+    ; since #908, see TextEditor)
     static ScriptFolderAndEditor() {
         eq := (n, a, e) => TestRunner.Equal("ScriptFolderAndEditor." n, a, e)
-        defaults := AppSettings.Defaults()["Features"]["Scripts"]
-        eq("defaults", defaults["Folder"] "|" defaults["Editor"], "|")
+        defaults := AppSettings.Defaults()
+        eq("defaults", defaults["Features"]["Scripts"]["Folder"] "|" defaults["Features"]["Scripts"].Has("Editor") "|" defaults["General"]["Editor"], "|0|")
         eq("empty: default folder", ScriptProvider.DirFor(""), ScriptProvider.DefaultDir)
         eq("spaces: default folder", ScriptProvider.DirFor("  "), ScriptProvider.DefaultDir)
         eq("full path, trailing backslash", ScriptProvider.DirFor("C:\My Scripts\"), "C:\My Scripts")
@@ -3202,10 +3203,47 @@ class ProviderTests {
             eq("tests' folder first", ScriptProvider.Dir, "C:\Test")
         } finally
             ScriptProvider.Folder := saved, setting["Folder"] := savedFolder
-        eq("editor line", ScriptProvider.EditorCommandLine("C:\VS Code\Code.exe", "--reuse-window", "C:\s\a b.ahk"), '"C:\VS Code\Code.exe" --reuse-window "C:\s\a b.ahk"')
-        eq("editor line without parameters", ScriptProvider.EditorCommandLine("C:\npp\notepad++.exe", "", "C:\s\a.ps1"), '"C:\npp\notepad++.exe" "C:\s\a.ps1"')
+        eq("editor line", ActionCatalog.EditorCommandLine("C:\VS Code\Code.exe", "--reuse-window", "C:\s\a b.ahk"), '"C:\VS Code\Code.exe" --reuse-window "C:\s\a b.ahk"')
+        eq("editor line without parameters", ActionCatalog.EditorCommandLine("C:\npp\notepad++.exe", "", "C:\s\a.ps1"), '"C:\npp\notepad++.exe" "C:\s\a.ps1"')
         editor := ActionCatalog.SplitCommand('"C:\VS Code\Code.exe" -n')
         eq("editor setting split", editor.Program "|" editor.Args, "C:\VS Code\Code.exe|-n")
+    }
+
+    ; #908: scripts, ALTRun.json and logs open in the text editor (General.Editor) when it is set and found; otherwise editing uses
+    ; Windows' Edit for the type, else Notepad, and viewing the default program for the type, else Notepad. "Edit with" Windows'
+    ; program only when a text editor is set and Windows' is another one. The old setting under Features.Scripts moves to General
+    static TextEditor() {
+        eq := (n, a, e) => TestRunner.Equal("TextEditor." n, a, e)
+        textFile := A_Temp "\ALTRun-texteditor-test.altrunnone"             ; a type with no Edit verb and no default program
+        FileOpen(textFile, "w").Write("x")
+        general := AppSettings.General, saved := general["Editor"]
+        calls := []
+        runner := (line) => calls.Push(line)
+        open(view) {                                                        ; the one command line it runs
+            calls.Length := 0
+            ActionCatalog.EditText(textFile, view, runner)
+            return (calls.Length = 1) ? calls[1] : calls.Length " calls"
+        }
+        try {
+            general["Editor"] := '"' A_AhkPath '" /ErrorStdOut'
+            eq("set: edits with it, parameters kept", open(false), '"' A_AhkPath '" /ErrorStdOut "' textFile '"')
+            eq("set: views with it too", open(true), '"' A_AhkPath '" /ErrorStdOut "' textFile '"')
+            eq("set: no other editor for a type without Edit", ActionCatalog.OtherEditorFor(textFile), "")
+            general["Editor"] := "C:\ALTRun-no-such-editor\editor.exe"
+            eq("not found: Notepad for a type without Edit", open(false), 'notepad.exe "' textFile '"')
+            eq("not found: viewing opens it with the default program", open(true), '"' textFile '"')
+            general["Editor"] := ""
+            eq("empty: Notepad for a type without Edit", open(false), 'notepad.exe "' textFile '"')
+            eq("empty: viewing opens it with the default program", open(true), '"' textFile '"')
+            eq("empty: no other editor", ActionCatalog.OtherEditorFor(textFile), "")
+        } finally {
+            general["Editor"] := saved
+            try FileDelete(textFile)
+        }
+        data := Map("General", Map("FileManager", "explorer.exe"), "Features", Map("Scripts", Map("Folder", "", "Editor", "C:\npp\notepad++.exe")))
+        eq("old setting moved", AppSettings.MoveGroups(data) "|" data["General"]["Editor"] "|" data["Features"]["Scripts"].Has("Editor"), "1|C:\npp\notepad++.exe|0")
+        data["Features"]["Scripts"]["Editor"] := ""                         ; an older ALTRun filled the old place in with its default
+        eq("new place wins", AppSettings.MoveGroups(data) "|" data["General"]["Editor"] "|" data["Features"]["Scripts"].Has("Editor"), "1|C:\npp\notepad++.exe|0")
     }
 
     static Scripts() {

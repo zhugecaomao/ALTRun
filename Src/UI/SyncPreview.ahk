@@ -294,7 +294,7 @@ class SyncPreview {
         w.Note := g.AddText("w" width " y+4 " Win.GrayText)
         g.SetFont("s9")
         w.Log := g.AddButton("xm y+10 w120", I18n.T("Sync.Action.OpenLog"))
-        w.Log.OnEvent("Click", (*) => Path.OpenText(SyncPreview._LogFile(w)))
+        w.Log.OnEvent("Click", (*) => ActionCatalog.ViewText(SyncPreview._LogFile(w)))
         right := 14 + width
         w.CloseButton := g.AddButton("x" (right - 90) " yp w90 Default", I18n.T("Sync.Preview.Close"))
         w.Stop := g.AddButton("x" (right - 90 - 8 - 90) " yp w90", I18n.T("Sync.Action.Stop"))
