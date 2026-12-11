@@ -1227,6 +1227,11 @@ class PreferencesTests {
                     ctrl.GetPos(&x, &y, &w, &h)
                     bottom := Max(bottom, y + h), right := Max(right, x + w)
                 }
+                if (bottom > limit)                                        ; too tall: where the height goes (fonts differ by language, e.g. YaHei UI is taller), to choose what to shorten
+                    for ctrl in page.Controls {
+                        ctrl.GetPos(, &y, , &h)
+                        FileAppend(Format("INFO PreferencesFit.{} page {}: y {} h {} {} {}`n", lang, index, y, h, ctrl.Type, SubStr(StrReplace(ctrl.Text, "`n", " "), 1, 40)), "*")
+                    }
                 TestRunner.True("PreferencesFit." lang " page " index " (bottom " bottom ", limit " limit ")", bottom <= limit)
                 TestRunner.True("PreferencesFit." lang " page " index " (right " right ", limit " rightLimit ")", right <= rightLimit)
             }
