@@ -113,7 +113,7 @@
 
 
 ## 快速开始
-1. [下载最新版本](https://github.com/zhugecaomao/ALTRun/releases/latest), 解压到任意文件夹, 运行 `ALTRun.exe` (不用安装, 也不需要 AutoHotkey)。也可以用包管理器安装:
+1. [下载最新版本](https://github.com/zhugecaomao/ALTRun/releases/latest), 解压到任意文件夹, 运行 `ALTRun.exe` (不用安装, 也不需要 AutoHotkey; 国内从 [CNB 镜像](https://cnb.cool/altrun.ahk/ALTRun/-/releases) 下载通常更快)。也可以用包管理器安装:
    ```powershell
    winget install zhugecaomao.ALTRun
    # 或者

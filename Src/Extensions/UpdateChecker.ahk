@@ -392,7 +392,8 @@ class UpdateChecker {
     static Host(url) => TextTools.Replace(url, "^[a-z]+://([^/]+).*$", "$1")
 
     ; A background download failed. From the mirror, whatever went wrong, GitHub is tried next (the mirror is a different network).
-    ; When the server answered with an error (the API refused, e.g. its hourly limit, or failed) and another address is left, that one is tried. A network error (no direct connection, a proxy script WinHTTP can't use) would
+    ; When the server answered with an error (the API refused, e.g. its hourly limit, or failed) and another address is left, that
+    ; one is tried. A network error (no direct connection, a proxy script WinHTTP can't use) would
     ; come back the same from the next address, so it goes straight to one more try with AutoHotkey's Download, as before this
     ; download moved to the background; so does a server error from the last address. An HTTP 4xx from the last address would come back the same
     static _DownloadFailed(job, message, zip) {

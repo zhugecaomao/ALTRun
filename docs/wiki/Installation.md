@@ -11,6 +11,7 @@
 ALTRun is portable: there is nothing to install and nothing is written to the registry.
 
 1. Download the latest version from [Releases](https://github.com/zhugecaomao/ALTRun/releases/latest) and unzip it to any folder (for example `D:\Apps\ALTRun`)
+   - In mainland China, the [CNB mirror](https://cnb.cool/altrun.ahk/ALTRun/-/releases) (cnb.cool) has the same files and is usually faster
    - Or clone the repository and double-click `ALTRun.ahk` to run it with AutoHotkey v2
 2. The ALTRun icon appears in the notification area; press `Alt+Space` to open the search window
 3. The first run builds the app index in the background; after a few seconds your Start menu programs can be found
@@ -74,6 +75,7 @@ Details below.
 ### One-key updates
 ALTRun checks GitHub for new versions in the background (at startup and then every 6 hours) (Preferences → General → "Check for updates automatically"). Like Alfred, it doesn't pop up a window: once a new version is found, the empty search box shows **"Update Available: ALTRun x"** when you open the search window, with the current version and the keys on the line below (typing `update` finds it too):
 - `Enter`: **Install Update**. Downloads the new version in the background (ALTRun keeps responding; **Cancel** or `Esc` in the progress window stops it), checks its SHA256 checksum, replaces the program files and restarts automatically. `Data\` (settings and data) and `Themes\` are not touched
+  - Where it downloads from: first the [CNB mirror](https://cnb.cool/altrun.ahk/ALTRun/-/releases) (cnb.cool, faster in mainland China; the same release files, uploaded when a version is released), then GitHub. If the mirror fails in any way (no answer within 1 minute, an error, or a file that doesn't match), it downloads from GitHub instead, so it never takes longer than before by more than that minute. The version number and the SHA256 checksum always come from GitHub, so a file from the mirror is installed only when it is byte for byte the one on GitHub
 - `→`: **Release Notes** (opens this version's notes on GitHub) or **Skip This Version** (you'll be told again when there is a newer one)
 
 After Windows starts, it waits 1 minute (the network may not be up yet) and checks if the last check was more than 1 hour ago, so a version released the day before is found when you start your PC; after that it looks every hour whether 6 hours have passed since the last check. The time of the last check and skipped versions are kept in `Data\Update.json`, so reloading ALTRun after changing settings doesn't check again and again. When there's no network it only writes a log entry and tries again an hour later. The same check also looks for newer versions of the [script library's scripts](Scripts#updates-of-library-scripts) in your Scripts folder.

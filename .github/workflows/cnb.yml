@@ -11,8 +11,6 @@ on:
   schedule:
     - cron: "27 16 * * *"   # UTC
   workflow_dispatch:
-  push:
-    branches: [feat/cnb-mirror]   # TEMPORARY: try it before merging, removed before the merge
 
 permissions:
   contents: read

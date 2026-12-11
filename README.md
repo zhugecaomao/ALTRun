@@ -113,7 +113,7 @@ Every feature, with screenshots: [Features](https://github.com/zhugecaomao/ALTRu
 
 
 ## Getting started
-1. [Download the latest release](https://github.com/zhugecaomao/ALTRun/releases/latest), unzip it to any folder and run `ALTRun.exe` (no installation or AutoHotkey needed). Or install it with a package manager:
+1. [Download the latest release](https://github.com/zhugecaomao/ALTRun/releases/latest), unzip it to any folder and run `ALTRun.exe` (no installation or AutoHotkey needed; in mainland China the [CNB mirror](https://cnb.cool/altrun.ahk/ALTRun/-/releases) is usually faster). Or install it with a package manager:
    ```powershell
    winget install zhugecaomao.ALTRun
    # or
