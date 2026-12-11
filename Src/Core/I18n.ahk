@@ -881,7 +881,7 @@ class I18n {
         s["Prefs.MenuIcon"]            := "Show the menu icon right of the search box"
         s["Prefs.StatusBar.Desc"]      := "At the bottom when there are results: what Enter, Ctrl+Enter, F3 and → do."
         s["Prefs.SendToMenu"]          := "Add to Explorer 'Send to' menu"
-        s["Prefs.SendToMenu.Desc"]     := "Explorer → right-click → Send to → ALTRun adds custom commands: one item opens the editor, several are added at once."
+        s["Prefs.SendToMenu.Desc"]     := "Explorer → right-click → Send to → ALTRun adds them as custom commands."
         s["Prefs.StartMenu"]           := "Add to Start menu"
         s["Prefs.StartMenu.Scoop"]     := "Installed with Scoop: Scoop already adds ALTRun to the Start menu (Scoop Apps)."
         s["Prefs.CheckUpdates"]        := "Check for updates automatically"

@@ -958,7 +958,7 @@
   "Prefs.HotkeySides": "左右の Ctrl / Alt / Shift / Win を区別する",
   "Prefs.HotkeySides.Desc": "これから記録するホットキーは左右を区別します (例: LAlt+Space は左の Alt のみ)。管理者として実行中のウィンドウが前面にあるときは動作しません。",
   "Prefs.SendToMenu": "エクスプローラーの「送る」メニューに追加",
-  "Prefs.SendToMenu.Desc": "エクスプローラーで右クリック → 送る → ALTRun でカスタムコマンドに追加できます。1件選択時は編集画面が開き、複数選択時は一括で追加されます。",
+  "Prefs.SendToMenu.Desc": "エクスプローラーで右クリック → 送る → ALTRun でカスタムコマンドに追加します。",
   "Prefs.SettingsPages": "Windows の設定ページ",
   "Prefs.ShowInNormal": "通常検索にも表示",
   "Prefs.BrowserFolders": "他のブラウザー",

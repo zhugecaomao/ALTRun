@@ -958,7 +958,7 @@
   "Prefs.HotkeySides": "热键区分左右 Ctrl / Alt / Shift / Win",
   "Prefs.HotkeySides.Desc": "之后录制的热键区分左右: 例如 LAlt+Space 只有左 Alt 能触发。管理员身份运行的窗口在前面时无效。",
   "Prefs.SendToMenu": "添加到资源管理器 '发送到' 菜单",
-  "Prefs.SendToMenu.Desc": "资源管理器里右键 → 发送到 → ALTRun 添加自定义命令: 选中 1 个时弹出编辑对话框, 选中多个时全部添加",
+  "Prefs.SendToMenu.Desc": "资源管理器里右键 → 发送到 → ALTRun, 添加为自定义命令。",
   "Prefs.SettingsPages": "Windows 设置页面",
   "Prefs.ShowInNormal": "普通搜索里也显示",
   "Prefs.BrowserFolders": "其他浏览器",

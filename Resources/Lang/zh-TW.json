@@ -959,7 +959,7 @@
   "Prefs.HotkeySides": "熱鍵區分左右 Ctrl / Alt / Shift / Win",
   "Prefs.HotkeySides.Desc": "之後錄製的熱鍵區分左右: 例如 LAlt+Space 只有左 Alt 能觸發。系統管理員身分執行的視窗在前面時無效。",
   "Prefs.SendToMenu": "新增到檔案總管 '傳送到' 選單",
-  "Prefs.SendToMenu.Desc": "檔案總管裡右鍵 → 傳送到 → ALTRun 新增自訂指令: 選取 1 個時彈出編輯對話框, 選取多個時全部新增",
+  "Prefs.SendToMenu.Desc": "檔案總管裡右鍵 → 傳送到 → ALTRun, 新增為自訂指令。",
   "Prefs.SettingsPages": "Windows 設定頁面",
   "Prefs.ShowInNormal": "一般搜尋裡也顯示",
   "Prefs.BrowserFolders": "其他瀏覽器",
