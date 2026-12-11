@@ -5,7 +5,7 @@
 ALTRun collects and uploads nothing: no statistics, telemetry or ads. Searches, clipboard history and learned ranking are processed and stored only on your PC.
 
 ## When ALTRun goes online
-ALTRun itself only goes online to check for updates and install one you choose, to download exchange rates when currency conversion is turned on (off by default), and to download the icon of a web search or a web address custom command when you click "Download Site Icon". When each happens, where to, and how to turn it off: [Security policy → Network connections](https://github.com/zhugecaomao/ALTRun/blob/main/SECURITY.md#network-connections) (the one list, kept with the privacy policy).
+ALTRun itself only goes online to check for updates and install one you choose, to download exchange rates when currency conversion is turned on (off by default), to download the icon of a web search or a web address custom command when you click "Download Site Icon", and to find a website's search address when you click "Find URL..." while editing a web search. When each happens, where to, and how to turn it off: [Security policy → Network connections](https://github.com/zhugecaomao/ALTRun/blob/main/SECURITY.md#network-connections) (the one list, kept with the privacy policy).
 
 | What | Where to | When | Turn it off |
 |---|---|---|---|
@@ -13,6 +13,7 @@ ALTRun itself only goes online to check for updates and install one you choose, 
 | Download an update | cnb.cool (the CNB mirror), api.github.com, github.com | Only after you choose to install one | Don't install from ALTRun |
 | Exchange rates | api.frankfurter.dev | Only with currency conversion on (off by default), when the rates are over 12 hours old | Preferences → Calculator → "Currency conversion" |
 | The icon of a web search or a custom command | That web search's site, or the custom command's web address | Only when you click "Download Site Icon" | Don't click it |
+| A web search's address | The website you type | Only when you click "Find URL..." | Don't click it |
 
 Each is a plain HTTPS request that sends no personal data (like any web request, it shows your IP address to the server).
 

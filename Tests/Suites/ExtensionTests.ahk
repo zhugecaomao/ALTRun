@@ -3052,7 +3052,7 @@ class ExtensionTests {
     static WebSearchTestButton() {
         eq := (n, a, e) => TestRunner.Equal("WebSearchTestButton." n, a, e)
         urlField := WebSearchProvider.EditorFields()[3]
-        eq("the URL field has the button", urlField.Key "|" urlField.Button.Label "|" HasMethod(urlField.Button.OnClick), "Url|" I18n.T("Web.Test") "|1")
+        eq("the URL field has the button", urlField.Key "|" urlField.Button[1].Label "|" HasMethod(urlField.Button[1].OnClick), "Url|" I18n.T("Web.Test") "|1")
         engine := Map("Url", "https://a.example/?q={query}`r`n`r`nhttps://b.example/s/{query}")
         eq("words: every address, encoded", WebSearchProvider.TestTarget(engine, " C# & 中 "), "https://a.example/?q=C%23%20%26%20%E4%B8%AD`nhttps://b.example/s/C%23%20%26%20%E4%B8%AD")
         eq("empty, no default: nothing to open", WebSearchProvider.TestTarget(engine, " "), "")
@@ -3065,6 +3065,58 @@ class ExtensionTests {
             eq("empty, clipboard default, clipboard empty", WebSearchProvider.TestTarget(Map("Url", "https://a.example/?q={query|clipboard}"), ""), "")
         } finally
             A_Clipboard := saved
+    }
+
+    ; Web search edit dialog: "Find URL..." finds the search address a website declares (OpenSearch, else a JSON-LD SearchAction)
+    static WebSearchLookup() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchLookup." n, a, e)
+        labels := ""
+        for button in WebSearchProvider.EditorFields()[3].Button
+            labels .= button.Label "|"
+        eq("URL buttons", labels, I18n.T("Web.Test") "|" I18n.T("Web.Lookup") "|")
+        eq("site of the URL box", WebSearchProvider.SiteOf("https://www.example.com/s?q={query}`nhttps://b.example/") "|" WebSearchProvider.SiteOf("example.org") "|" WebSearchProvider.SiteOf("https://"), "www.example.com|example.org|")
+        eq("opensearch: optional dropped, encodings set", WebSearchProvider.OpenSearchUrl("https://a.example/s?q={searchTerms}&p={startPage?}&ie={inputEncoding}&lang={language}")
+            , "https://a.example/s?q={query}&ie=UTF-8&lang=*")
+        eq("opensearch: in the path", WebSearchProvider.OpenSearchUrl("https://a.example/search/{searchTerms}/{startPage?}"), "https://a.example/search/{query}/")
+        eq("opensearch: unknown parameter / no terms / not http", WebSearchProvider.OpenSearchUrl("https://a.example/?q={searchTerms}&x={google:baseURL}") "|"
+            . WebSearchProvider.OpenSearchUrl("https://a.example/") "|" WebSearchProvider.OpenSearchUrl("ftp://a.example/{searchTerms}"), "||")
+        xml := '<?xml version="1.0"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Stack &amp; Co</ShortName>'
+            . '<Url type="application/x-suggestions+json" template="https://a.example/suggest?q={searchTerms}"/>'
+            . '<Url type="text/html" method="post" template="https://a.example/post"/>'
+            . '<Url template="https://a.example/search?q={searchTerms}&amp;src=os" type="text/html"/></OpenSearchDescription>'
+        found := WebSearchProvider.OpenSearchTemplate(xml)
+        eq("opensearch description", found.Url "|" found.Title, "https://a.example/search?q={query}&src=os|Stack & Co")
+        eq("opensearch: no html url", WebSearchProvider.OpenSearchTemplate('<Url type="application/rss+xml" template="https://a.example/rss?q={searchTerms}"/>'), "")
+        html := '<head><link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="A">'
+            . '<link rel="search" href="/other"><link rel=stylesheet href=/a.css></head>'
+        links := WebSearchProvider.SearchLinks(html, "https://www.example.com/home")
+        eq("search links", links.Length "|" links[1], "1|https://www.example.com/opensearch.xml")
+        ld := '<meta property="og:site_name" content="Example &amp; Co"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite",'
+            . '"url":"https:\/\/b.example\/","potentialAction":{"@type":"SearchAction","target":"https:\/\/b.example\/find?k={search_term_string}&x=1",'
+            . '"query-input":"required name=search_term_string"}}</script>'
+        found := WebSearchProvider.SearchActionTemplate(ld)
+        eq("SearchAction", found.Url "|" found.Title, "https://b.example/find?k={query}&x=1|Example & Co")
+        eq("SearchAction: none", WebSearchProvider.SearchActionTemplate("<html></html>"), "")
+        response(text, finalUrl := "") {
+            body := Buffer(StrPut(text, "UTF-8")), StrPut(text, body, "UTF-8")
+            return {Status: 200, Body: body, Size: body.Size - 1, Url: finalUrl}
+        }
+        notFound := {Status: 404, Body: Buffer(0), Size: 0, Url: ""}
+        pages := Map("https://www.example.com/", response(html), "https://www.example.com/opensearch.xml", response(xml), "https://b.example/", response(ld))
+        asked := []
+        fetch := (target) => (asked.Push(target), pages.Has(target) ? pages[target] : notFound)
+        found := WebSearchProvider.LookupSearch(" www.example.com ", fetch)
+        eq("lookup: opensearch", found.Url "|" asked.Length, "https://a.example/search?q={query}&src=os|2")
+        found := WebSearchProvider.LookupSearch("https://b.example/some/page", fetch)
+        eq("lookup: SearchAction from the home page", found.Url "|" asked[asked.Length], "https://b.example/find?k={query}&x=1|https://b.example/")
+        found := WebSearchProvider.LookupSearch("c.example", fetch)
+        eq("lookup: none", found.HasOwnProp("Error") && InStr(found.Error, "https://c.example") > 0, true)
+        offline(target) {
+            throw Error("offline")
+        }
+        found := WebSearchProvider.LookupSearch("d.example", offline)
+        eq("lookup: offline", found.Error, I18n.T("Web.Lookup.Offline", "https://d.example"))
+        eq("lookup: not a site", WebSearchProvider.LookupSearch("https://", fetch).Error, I18n.T("Web.Lookup.BadSite"))
     }
 
     ; Web Search page: fallback searches as a list with check boxes (FallbackList); the rows, the saved Ids and when to fill it again
