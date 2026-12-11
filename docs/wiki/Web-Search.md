@@ -89,7 +89,7 @@ Preferences → Web Search → "More ▾":
 | Jira | jira | https://jira.example.com/browse/{query} | | |
 
 ## Fallback searches
-When nothing matches, the list shows a few fallback items, by default "Search Google for '...'", "Search files" and "Search Bing for '...'". Change them in Preferences → Web Search → "Fallback searches": engine Ids (the Id field of each engine, see [Adding and editing](#adding-and-editing)) or `files` (file search), separated by commas.
+When nothing matches, the list shows a few fallback items, by default "Search Google for '...'", "Search files" and "Search Bing for '...'". Change them in Preferences → Web Search → "Fallback searches": the list has every engine and "Search files"; check the ones to show, and select one and click Move Up / Move Down to change the order. An engine added above appears at the end of the list, unchecked; a deleted engine leaves it. The setting saves the engines' Ids (see [Adding and editing](#adding-and-editing)).
 
 ## Settings file
 `Features.WebSearch` → `Engines` (the engine list, each with `Id` / `Keyword` / `Title` / `Url` / `Icon`) and `Fallbacks`, see [Settings reference](Configuration#websearch). The whole feature can be turned off in Preferences → Features.

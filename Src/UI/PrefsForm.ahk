@@ -682,6 +682,7 @@ class PrefsForm {
     ;   Hint: a short text for the Status column, shown at once (no check needed) unless a check found the path missing / offline
     ;   DeletePrompt: the question before deleting it ("" = "Delete '<first column>'?"); AfterDelete: called once it is removed
     ;   Duplicate: (item, items) => a copy to prefill the edit dialog with; given, the right-click menu has "Duplicate..." (#695)
+    ;   Changed: () => ..., called after the list is shown again (an item added, edited, deleted, moved, imported; also filtering)
     static List(path, height, columns, fields, newItem, check := "", buttons := "", withFilter := true, examples := "", menuActions := "", options := "") {
         items := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         headers := []
@@ -715,6 +716,8 @@ class PrefsForm {
                 listView.Modify(Min(selectRow, shown.Length), "Select Focus Vis")
             listView.Opt("+Redraw")
             PrefsForm.FitColumns(listView)
+            if Option("Changed")                                            ; the page's controls that show the items (Web Search: the fallback list)
+                options.Changed.Call()
         }
         RowOf(index) {                                                      ; The row showing item index of items, 0 if not shown
             for row, shownIndex in shown

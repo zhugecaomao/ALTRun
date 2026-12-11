@@ -3047,6 +3047,41 @@ class ExtensionTests {
         }
     }
 
+    ; Web Search page: fallback searches as a list with check boxes (FallbackList); the rows, the saved Ids and when to fill it again
+    static WebSearchFallbackRows() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchFallbackRows." n, a, e)
+        show(rows) {
+            text := ""
+            for row in rows
+                text .= (text = "" ? "" : "|") (row.Checked ? "+" : "-") row.Id "=" row.Label
+            return text
+        }
+        files := I18n.T("Prefs.Fallbacks.Files")
+        engines := [Map("Id", "google", "Title", "Google"), Map("Id", "bing", "Title", "Bing"), Map("Id", "gh", "Title", " ")
+            , Map("Id", "", "Title", "No Id"), Map("Id", "Google", "Title", "Twice"), "not a map"]
+        eq("saved first, in order; the rest unchecked", show(PrefsListPages.FallbackRows(engines, ["files", "BING"]))
+            , "+files=" files "|+bing=Bing|-google=Google|-gh=gh")
+        eq("gone and repeated Ids dropped", show(PrefsListPages.FallbackRows(engines, ["old", "google", "Google"]))
+            , "+google=Google|-bing=Bing|-gh=gh|-files=" files)
+        eq("nothing saved", show(PrefsListPages.FallbackRows([], [])), "-files=" files)
+        shown := [{Id: "bing", Checked: false}, {Id: "google", Checked: true}, {Id: "files", Checked: true}]
+        renamed := [Map("Id", "google", "Title", "Google Search"), Map("Id", "bing", "Title", "Bing"), Map("Id", "ddg", "Title", "DuckDuckGo")]
+        rows := PrefsListPages.FallbackRows(renamed, shown)
+        eq("engines edited: checks and order stay, new last", show(rows)
+            , "-bing=Bing|+google=Google Search|+files=" files "|-ddg=DuckDuckGo")
+        ids := ""
+        for id in PrefsListPages.FallbackIds(rows)
+            ids .= id ","
+        eq("saved: the Ids checked, in order", ids, "google,files,")
+        eq("signature: same engines", PrefsListPages.FallbackSignature(renamed) == PrefsListPages.FallbackSignature(renamed.Clone()), true)
+        renamed[1]["Url"] := "https://other.example/?q={query}"
+        before := PrefsListPages.FallbackSignature(renamed)
+        renamed[1]["Url"] := "https://changed.example/?q={query}"
+        eq("signature: the address doesn't count", PrefsListPages.FallbackSignature(renamed) == before, true)
+        renamed[1]["Title"] := "Google"
+        eq("signature: a title counts", PrefsListPages.FallbackSignature(renamed) == before, false)
+    }
+
     ; Actions for the selection: the source of the actions panel by content type
     static SelectionItems() {
         eq := (n, a, e) => TestRunner.Equal("Selection." n, a, e)

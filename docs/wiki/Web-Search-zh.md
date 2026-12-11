@@ -89,7 +89,7 @@ https://www.youdao.com/result?word={query}&lang=en
 | Jira | jira | https://jira.example.com/browse/{query} | | |
 
 ## 兜底搜索
-没有任何结果时, 列表里显示几个兜底项, 默认是 "用 Google 搜索 '...'"、"搜索文件"、"用 Bing 搜索 '...'"。在 偏好设置 → 网页搜索 → "兜底搜索" 里改: 写引擎的 Id (每个引擎的 Id 一项, 见 [添加和修改](#添加和修改)), 或 `files` (文件搜索), 用逗号分隔。
+没有任何结果时, 列表里显示几个兜底项, 默认是 "用 Google 搜索 '...'"、"搜索文件"、"用 Bing 搜索 '...'"。在 偏好设置 → 网页搜索 → "兜底搜索" 里改: 列表里有所有引擎和 "搜索文件", 勾选要显示的; 选中一项点 上移 / 下移 调整顺序。上面新加的引擎出现在列表最后, 不勾选; 删掉的引擎也从列表里去掉。设置里存的是引擎的 Id (见 [添加和修改](#添加和修改))。
 
 ## 设置文件
 `Features.WebSearch` → `Engines` (引擎列表, 每一条 `Id` / `Keyword` / `Title` / `Url` / `Icon`) 和 `Fallbacks`, 见 [设置文件参考](Configuration-zh#websearch-网页搜索)。整个功能可以在 偏好设置 → 功能 里关掉。

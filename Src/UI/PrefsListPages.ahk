@@ -370,6 +370,7 @@ class PrefsListPages {
 
     static BuildWebSearch() {
         PrefsForm.BeginPage("Prefs.Page.WebSearch", 130, true)              ; in sections like Snippets: the list, then its options with the label at the left edge
+        fallbacks := {Update: ""}                                           ; the fallback list below: follows the engines as they are edited
         PrefsForm.Section("Prefs.Section.WebSearch")
         PrefsForm.List("Features.WebSearch.Engines", 290                    ; 30 px less for the section title
             , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
@@ -378,9 +379,113 @@ class PrefsListPages {
             , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsListPages.EngineKeys(item)}
             , PrefsListPages._TableMenu({Title: "Web.Import.Title", Columns: "Web.Import.Columns", None: "Web.Import.None"   ; More ▾: Import / Export (#691)
                 , Skipped: "Web.Import.Skipped", Done: "Web.Export.Done", FileName: "Web Searches.csv"
-                , Import: (rows, items) => WebSearchProvider.ImportRows(rows, items), Export: (items) => WebSearchProvider.ExportRows(items)}))
+                , Import: (rows, items) => WebSearchProvider.ImportRows(rows, items), Export: (items) => WebSearchProvider.ExportRows(items)})
+            , {Changed: () => IsObject(fallbacks.Update) && fallbacks.Update.Call()})
         PrefsForm.Section("Prefs.Section.Options")
-        PrefsForm.Csv("Features.WebSearch.Fallbacks", "Prefs.Fallbacks", "L")
+        fallbacks.Update := PrefsListPages.FallbackList("Features.WebSearch.Engines", "Features.WebSearch.Fallbacks")
+    }
+
+    ; Fallback searches (path: engine Ids or "files", in order) as a list of every engine and "Search files" with check boxes and
+    ; Move Up / Move Down, so nobody needs to know the Ids: saved as the Ids checked, in the list's order. Returns the function
+    ; that updates it after the engines above changed (added, deleted, renamed): checks and order stay, new engines come last
+    static FallbackList(enginesPath, path) {
+        engines := () => PreferencesWindow.GetPath(PreferencesWindow.Working, enginesPath)
+        label := PrefsForm.Label("Prefs.Fallbacks")
+        x := PrefsForm.InputX(), buttonW := 100, listW := PrefsForm.InputW() - buttonW - 8
+        list := PrefsForm.Add("ListView", "x" x " w" listW " r5 Checked -Hdr NoSort -Multi", [I18n.T("Prefs.Col.Title")])
+        top := PrefsForm._y
+        up := PrefsForm.Add("Button", "x" (x + listW + 8) " w" buttonW " h" PrefsForm.ButtonH, I18n.T("Prefs.MoveUp"))
+        PrefsForm._y := top + PrefsForm.ButtonH + 6
+        down := PrefsForm.Add("Button", "x" (x + listW + 8) " w" buttonW " h" PrefsForm.ButtonH, I18n.T("Prefs.MoveDown"))
+        PrefsForm._y := top
+        state := {Rows: [], Signature: PrefsListPages.FallbackSignature(engines()), Filling: false}
+        saved := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        Fill(PrefsListPages.FallbackRows(engines(), (saved is Array) ? saved : []))
+        list.OnEvent("ItemCheck", (*) => state.Filling || PreferencesWindow.MarkDirty())
+        up.OnEvent("Click", (*) => Move(-1))
+        down.OnEvent("Click", (*) => Move(1))
+        PrefsForm.Bind(path, () => PrefsListPages.FallbackIds(Current()))
+        PrefsForm.BelowInput("Prefs.Fallbacks", label, list, up, down)
+        return Update
+
+        Fill(rows, select := 0) {                                           ; filling checks rows: not a change by the user
+            state.Filling := true, state.Rows := rows
+            list.Opt("-Redraw")
+            list.Delete()
+            for row in rows
+                list.Add(row.Checked ? "Check" : "", row.Label)
+            if select
+                list.Modify(select, "Select Focus Vis")
+            list.Opt("+Redraw")
+            PrefsForm.FitColumns(list)                                      ; one column, the width of the list (less a scroll bar when needed)
+            state.Filling := false
+        }
+        Current() {                                                         ; the rows with their check boxes as they are now
+            checked := Map(), row := 0
+            while (row := list.GetNext(row, "C"))
+                checked[row] := true
+            rows := []
+            for index, each in state.Rows
+                rows.Push({Id: each.Id, Label: each.Label, Checked: checked.Has(index)})
+            return rows
+        }
+        Update() {                                                          ; only when an Id or a title changed (filtering the engines calls it too)
+            if ((signature := PrefsListPages.FallbackSignature(engines())) == state.Signature)
+                return
+            state.Signature := signature
+            Fill(PrefsListPages.FallbackRows(engines(), Current()))
+        }
+        Move(delta) {
+            rows := Current()
+            if (!(row := list.GetNext()) || !(target := PrefsForm.MoveIndex(rows, row, delta)))
+                return
+            Fill(rows, target)
+            list.Focus()
+            PreferencesWindow.MarkDirty(true)
+        }
+    }
+
+    ; Pure function: the rows of the fallback list, [{Id, Label, Checked}]: first the ones in previous, in its order (previous: the saved
+    ; Ids, all checked, or the rows shown before [{Id, Checked}]), then the other engines unchecked in the list's order, then "Search files".
+    ; Ids compare case-insensitively (as Fallbacks finds engines); an Id no engine has any more is dropped; engines without an Id aren't listed
+    static FallbackRows(engines, previous) {
+        known := Map(), order := []
+        for engine in engines {
+            if !(engine is Map) || !engine.Has("Id") || (id := Trim(engine["Id"])) = "" || known.Has(key := StrLower(id)) || key = "files"
+                continue
+            title := engine.Has("Title") ? Trim(engine["Title"]) : ""
+            known[key] := {Id: id, Label: (title != "") ? title : id}, order.Push(key)
+        }
+        known["files"] := {Id: "files", Label: I18n.T("Prefs.Fallbacks.Files")}, order.Push("files")
+        rows := [], used := Map()
+        for entry in previous {
+            key := StrLower(Trim(IsObject(entry) ? entry.Id : String(entry)))
+            if (!known.Has(key) || used.Has(key))
+                continue
+            rows.Push({Id: known[key].Id, Label: known[key].Label, Checked: IsObject(entry) ? entry.Checked : true}), used[key] := true
+        }
+        for key in order
+            if !used.Has(key)
+                rows.Push({Id: known[key].Id, Label: known[key].Label, Checked: false})
+        return rows
+    }
+
+    ; The Fallbacks setting from the rows: the Ids checked, in order
+    static FallbackIds(rows) {
+        ids := []
+        for row in rows
+            if row.Checked
+                ids.Push(row.Id)
+        return ids
+    }
+
+    ; What the fallback list shows of the engines (Ids and titles): it is filled again only when this changes
+    static FallbackSignature(engines) {
+        text := ""
+        for engine in engines
+            if (engine is Map)
+                text .= (engine.Has("Id") ? engine["Id"] : "") "`t" (engine.Has("Title") ? engine["Title"] : "") "`n"
+        return text
     }
 
     ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder), the keyword and the editor (#802), the scripts found (double-click edits, EditScript). The check box at the top is

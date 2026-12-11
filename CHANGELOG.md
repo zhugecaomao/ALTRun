@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.25]
+
+测试版。
+
+Test build.
+
+### 改进
+- 网页搜索的 "兜底搜索" 从手写 Id 的逗号文本框改成勾选列表: 列出所有引擎 (显示名称) 和 "搜索文件", 勾选的才显示, 右边 上移 / 下移 调整顺序; 上面新加的引擎排在最后不勾选, 删掉的引擎自动去掉, 不用再接触 Id. 设置文件格式不变 (按顺序存勾选的 Id). Wiki (网页搜索) 随之更新
+
 ## [2026.12.09.24]
 
 测试版。
@@ -2208,7 +2217,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...HEAD
+[2026.12.09.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...2026.12.09.25
 [2026.12.09.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...2026.12.09.24
 [2026.12.09.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...2026.12.09.23
 [2026.12.09.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...2026.12.09.22
