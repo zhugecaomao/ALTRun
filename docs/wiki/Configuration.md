@@ -316,7 +316,8 @@ See [Extensions](Extensions).
 "CustomCommands": [
   { "Id": "k3x9a2mq", "Title": "Desktop", "Type": "Folder", "Target": "A_Desktop", "Arguments": "", "Keyword": "" },
   { "Title": "IP Configuration", "Type": "Command", "Target": "cmd.exe", "Arguments": "/k ipconfig /all", "Keyword": "ipconfig" },
-  { "Title": "ERP order", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "Arguments": "", "Keyword": "erp", "ContentTypes": "PO" }
+  { "Title": "ERP order", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "Arguments": "", "Keyword": "erp", "ContentTypes": "PO" },
+  { "Title": "ALTRun on GitHub", "Type": "Url", "Target": "https://github.com/zhugecaomao/ALTRun", "Arguments": "", "Keyword": "", "Icon": "Icons\\github.com.png" }
 ],
 "ContentTypes": [
   { "Name": "PO", "Kind": "Text", "Pattern": "^PO\\d{8}$" },
@@ -329,6 +330,8 @@ See [Extensions](Extensions).
 For the fields, see [Custom commands](Custom-Commands#fields), [Snippets](Snippets) and [Custom hotkeys](Hotkeys).
 
 `{query}` in a custom command's `Target` / `Arguments` follows the same rules as in web search URLs: `{query|default}`, `{query|clipboard}` and `{query|}` give it a default for when nothing is typed after the keyword. See [Commands with an argument](Custom-Commands#commands-with-an-argument-query).
+
+`Icon` (custom commands, optional): the command's own icon, an `.ico` / `.png` / `.exe` etc. file; a relative path starts from the Data folder (`Icons\\github.com.png` in the file is `Data\Icons\github.com.png`). Without it, the target's icon. Set it with the icon button in the edit dialog, see [Custom commands](Custom-Commands#icon).
 
 `Id` (custom commands, snippets, sync tasks): 8 characters `a-z 0-9`, made by ALTRun, unique in its list. It stays the same when the item is renamed or its target changes: a hotkey runs a custom command by it (`"Action": "custom:<Id>"`), and the learned ranking and recent items follow it. Don't change it by hand; leave it out for an item you add by hand (one is made when ALTRun loads the file). A missing or repeated one is replaced.
 

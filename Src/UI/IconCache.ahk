@@ -92,6 +92,24 @@ class IconCache {
         return IconCache._icons[key]
     }
 
+    ; Reads spec's icon at size x size pixels, not cached: the caller destroys it (DestroyIcon). For icons outside the result list,
+    ; e.g. the icon button of an edit dialog (16 px at 96 DPI). Critical: Size is set for this read only, and no queued read may run meanwhile
+    static LoadAt(spec, size) {
+        if (spec = "" || size <= 0)
+            return 0
+        spec := IconCache.BrowserSpec(spec)
+        wasCritical := A_IsCritical
+        Critical                                                            ; until the end of the thread otherwise: restored below
+        saved := IconCache.Size, IconCache.Size := size
+        hIcon := 0
+        try hIcon := IconCache._Load(IconCache._LoadSpec(spec, IconCache._CacheKey(spec)))
+        finally {
+            IconCache.Size := saved
+            Critical(wasCritical)
+        }
+        return hIcon
+    }
+
     ; After start-up, read the common items' icons in the background (specs in order of priority, at most PrefetchMax):
     ; the first time an item is found its icon appears with the text instead of a moment later (reading a program's
     ; icon takes tens of milliseconds on an old PC). Like the queue of Get, at most about 10 ms per round, and only

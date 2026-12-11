@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.22]
+
+测试版。
+
+Test build.
+
+### 新增
+- 自定义命令可以换图标: 编辑窗口 "名称" 一行最右边的图标按钮显示命令在结果里的图标, 点开菜单: 选择图标文件... (`.ico` / `.png` / `.exe` 等; Data 文件夹里的存相对路径) / 下载网站图标 (网址类型, 只在点它时访问这个网站一次, 存到 `Data\Icons\<网站>.png`) / 使用默认图标. 不占新的一行 (编辑窗口已经到高度上限). 设置文件里是可选的 `"Icon"`, 图标文件不在了就显示回默认图标. 导入 / 导出表格加可选的 "图标" 列. Wiki (自定义命令、设置文件)、隐私和 SECURITY.md 随之更新
+
 ## [2026.12.09.21]
 
 测试版。
@@ -2181,7 +2190,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...HEAD
+[2026.12.09.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...2026.12.09.22
 [2026.12.09.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...2026.12.09.21
 [2026.12.09.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...2026.12.09.20
 [2026.12.09.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...2026.12.09.19

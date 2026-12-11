@@ -332,7 +332,7 @@ class PreferencesTests {
 
         ; the dialog: a new command gets its Id when it opens, the line shows its triggers and follows the keyword typed; Cancel changes nothing
         settings := {Commands: [Map("Id", "taken001", "Title", "A")], Hotkeys: [other], Value: (path) => ""}
-        seen := {Text: "", Typed: "", Fits: false, Button: ""}
+        seen := {Text: "", Typed: "", Fits: false, Button: "", Icon: false}
         try Dialogs()
         finally I18n.Init(savedLang)                                        ; a failure in a dialog doesn't leave the language changed for the tests after this one
 
@@ -340,6 +340,7 @@ class PreferencesTests {
             result := Dialog(CustomCommandProvider.NewCommand(), true)
             eq("new: an Id", IsObject(result) && AppSettings.IsId(result.Command["Id"]) && result.Command["Id"] != "taken001", true)
             eq("new: no Triggers key saved", IsObject(result) && !result.Command.Has("Triggers"), true)
+            eq("new: no Icon key saved (the default icon)", IsObject(result) && !result.Command.Has("Icon"), true)
             eq("new: no hotkeys changed", IsObject(result) && !result.HotkeysChanged && settings.Hotkeys.Length = 1, true)
             eq("line when opened", seen.Text, "Only found by its name in the search")
             eq("line follows the keyword", seen.Typed, "Keyword np")
@@ -349,6 +350,7 @@ class PreferencesTests {
             settings.Hotkeys.Push(hk("^!p"))
             eq("cancelled", Dialog(existing, false), "")
             eq("existing: its hotkey on the line", seen.Text, "Keyword ping · Content types IP · Hotkey Ctrl+Alt+P")
+            eq("icon button at the end of the title row, showing the target's icon", seen.Icon, true)
             for language in I18n.Languages() {                                  ; the line and its button inside the window in every language
                 I18n.Init(language[1])
                 Dialog(existing, false)
@@ -377,11 +379,13 @@ class PreferencesTests {
                     return
                 }
                 g := GuiFromHwnd(hwnd)
-                box := "", fits := true
+                box := "", fits := true, iconButton := ""
                 WinGetClientPos(, , &clientW, &clientH, hwnd)
                 for ctrl in g {
                     ctrl.GetPos(&x, &y, &w, &h)
                     fits := fits && x + w <= clientW && y + h <= clientH
+                    if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.Col.Icon"))
+                        iconButton := ctrl
                     if (ctrl.Type = "Edit" && ControlGetStyle(ctrl) & 0x800)   ; ES_READONLY: the Triggers line
                         box := ctrl
                     if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Cmd.SetHotkey")) {
@@ -392,6 +396,12 @@ class PreferencesTests {
                 }
                 seen.Fits := fits
                 seen.Text := IsObject(box) ? box.Value : "(no line)"
+                seen.Icon := false
+                if IsObject(iconButton) {                                    ; right of the title box, level with it; BM_GETIMAGE: an icon is shown
+                    ControlGetPos(&titleX, &titleY, &titleW, , "Edit1", hwnd)
+                    iconButton.GetPos(&x, &y)
+                    seen.Icon := x >= titleX + titleW && Abs(y - titleY) <= 4 && SendMessage(0xF6, 1, 0, iconButton) != 0
+                }
                 if ok {
                     ControlSetText("np", ControlGetHwnd("Edit4", hwnd))        ; Title, Target, Arguments, Keyword (Type is a drop-down list)
                     Sleep(50)

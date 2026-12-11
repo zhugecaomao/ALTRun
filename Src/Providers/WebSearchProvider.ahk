@@ -156,19 +156,27 @@ class WebSearchProvider {
     ; Search words shown in the result title: shortened when too long
     static Preview(text) => StrLen(text) > 60 ? TextTools.Head(text, 60) "..." : text
 
-    ; The engine's Icon: image files as thumbnails, .ico / .exe etc. with their own icon; when not given or the file doesn't exist,
-    ; built-in engines use their own icon (BuiltinIcon), others the default browser's icon
+    ; The engine's Icon (UserIcon); when not given or the file doesn't exist, built-in engines use their own icon (BuiltinIcon),
+    ; others the default browser's icon
     static IconFor(engine) {
-        spec := engine.Has("Icon") ? Trim(engine["Icon"], " `t`"") : ""
+        icon := WebSearchProvider.UserIcon(engine.Has("Icon") ? engine["Icon"] : "")
+        return (icon != "") ? icon : WebSearchProvider.BuiltinIcon(engine)
+    }
+
+    ; An icon the user chose (the Icon of a web search engine or a custom command) as an IconCache form: image files as thumbnails,
+    ; .ico / .exe etc. with their own icon, IconCache forms (res:, ext:...) as they are; a relative path starts from the Data folder,
+    ; so a downloaded site icon (Data\Icons) moves with the settings. "" when not given or the file doesn't exist
+    static UserIcon(spec) {
+        spec := Trim(spec, " `t`"")
         if (spec = "")
-            return WebSearchProvider.BuiltinIcon(engine)
+            return ""
         if TextTools.Match(spec, "i)^(res|ext|url|folder|thumb|shell):")
             return spec
-        if !TextTools.Match(spec, "i)^([a-z]:\\|\\\\|%|A_)")                    ; relative paths start from the Data folder
+        if !TextTools.Match(spec, "i)^([a-z]:\\|\\\\|%|A_)")
             spec := AppSettings.DataDir "\" spec
         iconFile := Path.Resolve(spec)
         if !FileExist(iconFile)
-            return WebSearchProvider.BuiltinIcon(engine)
+            return ""
         return TextTools.Match(iconFile, "i)\.(png|jpe?g|bmp|gif)$") ? "thumb:" iconFile : iconFile
     }
 
@@ -375,20 +383,29 @@ class WebSearchProvider {
     }
 
     static _DownloadClicked(controls, g) {
-        g.Opt("+OwnDialogs")
-        address := WebSearchProvider.FirstUrl(controls["Url"].Value)
-        if !TextTools.Match(address, "i)^https?://")
-            return MsgBox(I18n.T("Web.IconBadUrl"), App.Name, 48)
         name := controls.Has("Id") && Trim(controls["Id"].Value) != "" ? Trim(controls["Id"].Value) : (controls.Has("Keyword") ? Trim(controls["Keyword"].Value) : "")
+        if ((saved := WebSearchProvider.DownloadWithUi(controls["Url"].Value, name, g)) != "")
+            controls["Icon"].Value := saved
+    }
+
+    ; "Download Site Icon" in an edit dialog g: downloads the icon of address's site (the first address) as Data\Icons\<name>.<ext>
+    ; (name "": from the site), with a wait cursor; returns the file relative to the Data folder, or "" after saying why in a message box
+    static DownloadWithUi(address, name, g) {
+        g.Opt("+OwnDialogs")
+        address := WebSearchProvider.FirstUrl(address)
+        if !TextTools.Match(address, "i)^https?://") {
+            MsgBox(I18n.T("Web.IconBadUrl"), App.Name, 48)
+            return ""
+        }
         cursor := DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", 32514, "Ptr"), "Ptr")   ; IDC_WAIT
         try result := WebSearchProvider.DownloadIcon(address, name)
         catch as e
             result := {Error: e.Message}
         DllCall("SetCursor", "Ptr", cursor)
         if result.HasOwnProp("File")
-            controls["Icon"].Value := result.File
-        else
-            MsgBox(result.Error, App.Name, 48)
+            return result.File
+        MsgBox(result.Error, App.Name, 48)
+        return ""
     }
 
     static NewEngine() {
