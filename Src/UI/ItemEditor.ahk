@@ -23,6 +23,10 @@
 ; hotkey: a hotkey recording box (HotkeyBox, can record middle / side buttons) + a check box "keep the key's own function" (the ~ in front)
 ; A multiline field can have EditOptions: the box's options instead of "r8 +WantTab" (e.g. "r3 -Wrap")
 ; Hint: gray description below the box; Check: (value, editedMap) => warning text; on OK a warning asks "Save anyway?"
+; A text field can have Icon: {Key, Preview(edited), Site(edited), Download(address, g)}: an icon button at the end of its row (it takes
+;   no row of its own) that shows Preview's icon (the icon the record has with the fields as they are now) and opens a menu: Choose
+;   Icon File... / Download Site Icon (only when Site gives an address; Download returns the file or "") / Use Default Icon. The record's
+;   Key is the chosen file (relative to the Data folder when inside it), removed when it is the default icon
 ;
 ; Usage:
 ;   result := ItemEditor.Edit(ownerGui, "Title", fields, itemMap)
@@ -55,7 +59,7 @@ class ItemEditor {
         g := Gui(ItemEditor.OwnerOptions(owner) " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
         g.MarginX := 14, g.MarginY := 12
-        controls := Map(), passBoxes := Map(), infos := []
+        controls := Map(), passBoxes := Map(), infos := [], iconState := ""
         labelW := 110, inputW := 540                                        ; wider, so long paths and command-line arguments are visible in full
 
         ; single-line boxes must have r1: without a row count, an initial text wider than the box (e.g. a long path) makes AHK
@@ -100,7 +104,9 @@ class ItemEditor {
                     passBoxes[field.Key] := g.AddCheckbox("x+14 yp+3", I18n.T("Hotkey.PassThrough"))
                     passBoxes[field.Key].Value := (SubStr(value, 1, 1) = "~") ? 1 : 0
                 default:
-                    ctrl := g.AddEdit("x+8 ys-3 w" inputW " r1 -Multi", value)
+                    ctrl := g.AddEdit("x+8 ys-3 w" (inputW - (field.HasOwnProp("Icon") ? 34 : 0)) " r1 -Multi", value)
+                    if field.HasOwnProp("Icon")
+                        iconState := ItemEditor._IconButton(g, field.Icon, item, () => ReadAll())
             }
             if field.HasOwnProp("Hint") {                                   ; small gray description, as in Preferences
                 indent := (field.Type = "check") ? 18 : 0                   ; check box: aligned with the text after the box
@@ -121,6 +127,15 @@ class ItemEditor {
             }
             Refresh()
         }
+        if IsObject(iconState) {                                            ; the icon follows the fields (a target typed in), shortly after typing stops
+            later := (*) => SetTimer(iconState.Update, -300)
+            for field in fields
+                if (field.Type = "check")
+                    controls[field.Key].OnEvent("Click", later)
+                else if (field.Type != "info" && field.Type != "hotkey")
+                    controls[field.Key].OnEvent("Change", later)
+            ItemEditor.ShowIcon(iconState)
+        }
 
         g.AddButton("xm+" (labelW + 8 + inputW - 170) " y+18 w80 Default", "OK").OnEvent("Click", OnOk)   ; Cancel ends at the right edge of the boxes
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
@@ -131,6 +146,8 @@ class ItemEditor {
         owner.Opt("+Disabled")
         Win.ShowOnScreen(g)
         WinWaitClose("ahk_id " hwnd)
+        if IsObject(iconState)
+            ItemEditor._ReleaseIcon(iconState)
         HotkeyBox.CancelActive()                                            ; the dialog was closed while a hotkey was being recorded
         owner.Opt("-Disabled")
         try WinActivate("ahk_id " owner.Hwnd)
@@ -146,6 +163,8 @@ class ItemEditor {
             for spec in fields
                 if (spec.Type != "info")
                     edited[spec.Key] := ItemEditor._Value(spec, controls[spec.Key], passBoxes)
+            if IsObject(iconState)
+                ItemEditor.PutIcon(edited, iconState)
             return edited
         }
 
@@ -179,6 +198,8 @@ class ItemEditor {
                     return
                 }
             }
+            if IsObject(iconState)
+                ItemEditor.PutIcon(edited, iconState)
             state.Result := edited
             g.Destroy()
         }
@@ -297,6 +318,105 @@ class ItemEditor {
             if (Trim(each) = name)
                 return true
         return false
+    }
+
+    ;---------------------------------------------------------------------------
+    ; The icon button of a field with Icon (see the top of the file)
+    ;---------------------------------------------------------------------------
+    static _IconButton(g, spec, item, readAll) {
+        static BS_ICON := 0x40                                              ; only the icon; the text stays for screen readers
+        state := {Spec: spec, Value: item.Has(spec.Key) ? Trim(item[spec.Key]) : "", ReadAll: readAll, Gui: g, Handle: 0, Closed: false}
+        state.Button := g.AddButton("x+4 yp-1 w30 +" BS_ICON, I18n.T("Prefs.Col.Icon"))
+        state.Button.OnEvent("Click", (*) => ItemEditor._ShowIconMenu(state))
+        state.Update := () => ItemEditor.ShowIcon(state)
+        return state
+    }
+
+    ; The record's icon key from the button: the chosen file, or no key for the default icon
+    static PutIcon(edited, state) {
+        if (state.Value != "")
+            edited[state.Spec.Key] := state.Value
+        else if edited.Has(state.Spec.Key)
+            edited.Delete(state.Spec.Key)
+    }
+
+    ; Shows the icon of the record as edited on the button (16 px at 96 DPI)
+    static ShowIcon(state) {
+        static BM_SETIMAGE := 0xF7, IMAGE_ICON := 1
+        if state.Closed
+            return
+        spec := ""
+        try spec := state.Spec.Preview.Call(state.ReadAll.Call())
+        hIcon := (spec != "") ? IconCache.LoadAt(spec, Round(16 * A_ScreenDPI / 96)) : 0
+        try SendMessage(BM_SETIMAGE, IMAGE_ICON, hIcon, state.Button)
+        catch {                                                             ; closed meanwhile
+            if hIcon
+                DllCall("DestroyIcon", "Ptr", hIcon)
+            return
+        }
+        if state.Handle
+            DllCall("DestroyIcon", "Ptr", state.Handle)
+        state.Handle := hIcon
+    }
+
+    static _ReleaseIcon(state) {
+        state.Closed := true
+        try SetTimer(state.Update, 0)
+        if state.Handle
+            DllCall("DestroyIcon", "Ptr", state.Handle)
+        state.Handle := 0
+    }
+
+    ; The menu of the icon button: [{Label, Enabled, Click}] (Label "" = a separator). First, grayed: the icon chosen, or that it is the default
+    static IconMenu(state, edited) {
+        current := (state.Value != "") ? StrReplace(state.Value, "&", "&&") : I18n.T("Editor.Icon.IsDefault")
+        site := state.Spec.HasOwnProp("Site") ? state.Spec.Site.Call(edited) : ""
+        entries := [{Label: current, Enabled: false, Click: (*) => 0}, {Label: ""}
+            , {Label: I18n.T("Editor.Icon.Choose"), Enabled: true, Click: (*) => ItemEditor._ChooseIcon(state)}]
+        if state.Spec.HasOwnProp("Download")
+            entries.Push({Label: I18n.T("Web.IconDownload"), Enabled: site != "", Click: (*) => ItemEditor._DownloadIcon(state, site)})
+        entries.Push({Label: I18n.T("Editor.Icon.UseDefault"), Enabled: state.Value != "", Click: (*) => ItemEditor.SetIcon(state, "")})
+        return entries
+    }
+
+    static _ShowIconMenu(state) {
+        popup := Menu()
+        for entry in ItemEditor.IconMenu(state, state.ReadAll.Call()) {
+            if (entry.Label = "") {
+                popup.Add()
+                continue
+            }
+            popup.Add(entry.Label, entry.Click)
+            if !entry.Enabled
+                popup.Disable(entry.Label)
+        }
+        state.Button.GetPos(&x, &y, , &h)
+        popup.Show(x, y + h)
+    }
+
+    static SetIcon(state, value) {
+        state.Value := value
+        ItemEditor.ShowIcon(state)
+    }
+
+    static _ChooseIcon(state) {
+        state.Gui.Opt("+OwnDialogs")
+        data := AppSettings.DataDir
+        start := DirExist(data "\Icons") ? data "\Icons\" : data "\"
+        selected := FileSelect(3, start, I18n.T("Editor.Icon.Choose"), I18n.T("Prefs.Col.Icon") " (*.ico; *.png; *.exe; *.jpg; *.jpeg; *.gif; *.bmp)")
+        if (selected != "")
+            ItemEditor.SetIcon(state, ItemEditor.DataRelative(selected, data))
+    }
+
+    ; A file inside the Data folder as a path relative to it (it moves with the settings, e.g. to a USB drive); others as they are
+    static DataRelative(chosen, data) {
+        data := RTrim(data, "\") "\"
+        return (StrLen(chosen) > StrLen(data) && SubStr(chosen, 1, StrLen(data)) = data) ? SubStr(chosen, StrLen(data) + 1) : chosen
+    }
+
+    static _DownloadIcon(state, address) {
+        if ((saved := state.Spec.Download.Call(address, state.Gui)) != "")
+            ItemEditor.SetIcon(state, saved)
     }
 
     ; The field's own button: OnClick(controls, g), controls = field Key -> control

@@ -43,19 +43,19 @@ Existing commands: find one and press `F3` to edit it or `Ctrl+Del` to delete it
 
 ## Importing and exporting
 Preferences → Custom Commands → "More ▾" (to move many commands in at once, e.g. from a spreadsheet, or to share them):
-- **Import from a table**: paste cells copied from Excel, or click "Open File" to read a CSV / TSV file (UTF-8, or the system's default encoding). Columns: Name | Type | Target | Arguments (optional) | Keyword (optional). A header row is skipped
+- **Import from a table**: paste cells copied from Excel, or click "Open File" to read a CSV / TSV file (UTF-8, or the system's default encoding). Columns: Name | Type | Target | Arguments (optional) | Keyword (optional) | Icon (optional, see [Icon](#icon)). A header row is skipped
 - **Type**: `File`, `Folder`, `Command` or `Url` (also the names shown in Preferences, in any interface language, e.g. "Folder" / "文件夹"). Blank or unknown: `Url` when the target is a web address (`https://...`, `www....`), otherwise `File`
 - Rows without a target are skipped; a missing name is taken from the target (the file name without its extension, the folder name, or the address)
-- A row whose name matches an existing command (ignoring case) updates its type, target, arguments and keyword; the command keeps its hotkeys and content types. Other rows are added
+- A row whose name matches an existing command (ignoring case) updates its type, target, arguments and keyword, and its icon when the row has one; the command keeps its hotkeys and content types (and its icon when the row has none). Other rows are added
 - Imported commands are saved when you click OK or Apply in Preferences; Cancel discards them
 - **Export to CSV**: the list as it is in Preferences now (including changes not saved yet), with a header row, UTF-8 with BOM, so Excel opens it directly; edit it there and import it again. The type is written as `File` / `Folder` / `Command` / `Url`, so the file imports the same in any interface language. Hotkeys and content types aren't in the table (they stay with the commands in `ALTRun.json`)
 
-| Name | Type | Target | Arguments | Keyword |
-|---|---|---|---|---|
-| Notepad | File | notepad.exe | | np |
-| Projects | Folder | D:\Projects | | proj |
-| Ping | Command | cmd.exe | /k ping {query} | ping |
-| Jira | Url | https://jira.example.com/browse/{query} | | jira |
+| Name | Type | Target | Arguments | Keyword | Icon |
+|---|---|---|---|---|---|
+| Notepad | File | notepad.exe | | np | |
+| Projects | Folder | D:\Projects | | proj | |
+| Ping | Command | cmd.exe | /k ping {query} | ping | |
+| Jira | Url | https://jira.example.com/browse/{query} | | jira | Icons\jira.example.com.png |
 
 Scripts (`.ahk`, `.ps1`...) don't need importing: copy them into the scripts folder (Preferences → Scripts → Open Scripts Folder) and they show up, see [Scripts](Scripts). To back up everything, copy `ALTRun.json` ([Data files](Data-Files)).
 
@@ -91,12 +91,33 @@ Each field in the edit dialog has a line of gray help text below it.
 | Field | Description |
 |---|---|
 | Title | The name shown in results and used for searching |
+| Icon | Optional: the button at the end of the Title row shows the icon the command has in the results and changes it, see [Icon](#icon). Saved only when you chose one |
 | Type | `File` file / program, `Folder` folder, `Command` program + arguments, `Url` web address / link (a web page, or a link such as `ms-settings:windowsupdate` or `mailto:`) |
 | Target | Path, program or web address. Can contain `{query}`, the text typed after the keyword (see [Commands with an argument](#commands-with-an-argument-query)), for example `https://jira.example.com/browse/{query}` |
 | Arguments | Command-line arguments passed to the program, for example `/k ipconfig /all`. Can contain `{query}` too, also with a default for when nothing is typed after the keyword: `{query\|127.0.0.1}`, `{query\|clipboard}` (the text on the clipboard) or `{query\|}` (run without it); see [Commands with an argument](#commands-with-an-argument-query) |
 | Keyword | Optional. Typing exactly this keyword puts the command first. Several keywords: separate with commas, for example `np, ㅜㅔ` (handy when you switch keyboard layouts: any of them works) |
 | Content types (ContentTypes) | Optional. Content types from Preferences → Content Types (for example `IP, Text files`; pick them from the **Types** menu) the command comes first for when you select something and press `Ctrl+Alt+\` (and in the action panel of such files in the search results; a file type's **Open (Enter)** can also name it), see [Content types](Content-Types#opening-a-type-of-file-with-a-program-of-your-choice) |
 | Triggers | Not saved: one line saying how the command runs besides finding it by name, for example `Keyword ping · Content types IP · Hotkey Ctrl+Alt+P`. **Set Hotkey...** opens the [hotkey window](Hotkeys) for this command (a new command can have one before it is saved); with hotkeys already set it shows a menu to edit or delete each one or add another. The hotkeys are saved with the command when you click **OK** (Cancel drops them too). In Preferences they are saved on **Apply**; from the search window (`F3`) ALTRun restarts if a hotkey changed, so it works at once |
+
+### Icon
+By default a command shows its target's icon: a program's or file's own icon, the folder icon, and for a web address the browser's icon. To give it another one, click the icon button at the end of the **Title** row in the edit dialog. Its menu:
+
+| Menu item | What it does |
+|---|---|
+| (first line, gray) | The icon chosen now: its file, or "Default icon" |
+| **Choose Icon File...** | Pick an `.ico`, `.png`, `.exe`, `.jpg`, `.gif` or `.bmp` file (an `.exe` gives its own icon). A file inside the Data folder is saved as a relative path (for example `Icons\github.com.png`), so it moves with the settings (a USB drive, another PC); others as the full path |
+| **Download Site Icon** | Only for the type `Url` with an `http://` / `https://` address. Visits that website once (its home page, then `/apple-touch-icon.png` and `/favicon.ico`), saves the sharpest icon it finds (PNG / ICO / JPG / GIF / BMP, at most 1 MB) as `Data\Icons\<site>.<extension>`, for example `Icons\github.com.png`, and chooses it. Commands of the same site share the file. Nothing is downloaded unless you click it; no third-party icon service is used. When no icon is found a message says so, and you can save one yourself and use Choose Icon File... |
+| **Use Default Icon** | Back to the target's icon (grayed when it is already the default) |
+
+The button shows the change at once, and follows the type and target as you edit them. The icon is saved when you click **OK** (`"Icon"` in `ALTRun.json`; no key for the default icon). If the file is deleted later, the command shows its default icon again.
+
+Step by step: a link to a GitHub repository with GitHub's own icon
+1. Preferences → Custom Commands → Add... (or `F3` on a result)
+2. Title `ALTRun on GitHub`, Type **Web address / link**, Target `https://github.com/zhugecaomao/ALTRun`
+3. Click the icon button at the end of the Title row → **Download Site Icon**: the button now shows GitHub's icon (saved as `Data\Icons\github.com.png`)
+4. **OK**, then OK / Apply in Preferences
+
+Web searches have their own icon field with the same Download Site Icon, see [Web search](Web-Search#adding-and-editing).
 
 Besides the title and keyword, `File` / `Folder` commands also match the target's file name (without the extension) or folder name: with the Target `D:\Demo\Projects\P1001 - Riverside Park` and the title `Tower A, B, C`, typing `riverside` or `1001` finds it too. At the same match quality, a title match ranks first.
 

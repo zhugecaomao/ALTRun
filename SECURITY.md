@@ -61,7 +61,7 @@ ALTRun itself connects to the internet only in these cases:
 | Check for newer library scripts (reads the script library's list of versions, `scripts.json`) | zhugecaomao.github.io | With the update check above, only when the Scripts extension is on and its folder has a script from the script library | Preferences → General → "Check for updates automatically", or Preferences → Scripts |
 | Download a script update (checked against the SHA256 in that list; the old copy is kept as `.bak`) | raw.githubusercontent.com (this repository), then cnb.cool (its CNB mirror) if that fails | Only after you choose to update a script | Do not update scripts from ALTRun |
 | Exchange rates (reference rates of the ECB and other central banks, saved in `Data\Currency.json`) | api.frankfurter.dev | Only when currency conversion is on (off by default): 1.5 minutes after startup and hourly after, when the last download is over 12 hours old | Preferences → Calculator → "Currency conversion" (`Features.Calculator.Currency`) |
-| Web search icon (saved in `Data\Icons`) | The website in that web search's URL | Only when you click "Download Site Icon" while editing a web search | Do not click it |
+| Web search or custom command icon (saved in `Data\Icons`) | The website in that web search's URL, or in the custom command's web address | Only when you click "Download Site Icon" while editing a web search, or in the icon button's menu while editing a custom command | Do not click it |
 
 These are plain HTTPS requests that send no personal data; like any web request they reveal your IP address to the server. Web searches, release notes and links that you open from ALTRun are opened in your web browser and are subject to the privacy policy of those websites. The Everything integration uses local inter-process communication, not the network.
 
@@ -150,7 +150,7 @@ ALTRun 本身只在以下情况联网:
 | 检查脚本库的新版本 (读取脚本库的版本列表 `scripts.json`) | zhugecaomao.github.io | 和上面的检查更新一起, 只在脚本扩展打开、文件夹里有脚本库的脚本时 | 偏好设置 → 通用 → "自动检查更新", 或 偏好设置 → 脚本 |
 | 下载脚本更新 (核对列表里的 SHA256; 原来的文件保留为 `.bak`) | raw.githubusercontent.com (本仓库), 失败时 cnb.cool (它的 CNB 镜像) | 只在你选择更新脚本之后 | 不在 ALTRun 里更新脚本 |
 | 汇率 (欧洲央行等公布的参考汇率, 存在 `Data\Currency.json`) | api.frankfurter.dev | 只在打开货币换算时 (默认关闭): 启动 1.5 分钟后和之后每小时, 距上次下载满 12 小时才下载 | 偏好设置 → 计算器 → "货币换算" (`Features.Calculator.Currency`) |
-| 网页搜索的图标 (存在 `Data\Icons`) | 这个网页搜索的网址所在的网站 | 只在编辑网页搜索时点了 "下载网站图标" | 不点这个按钮 |
+| 网页搜索或自定义命令的图标 (存在 `Data\Icons`) | 这个网页搜索的网址所在的网站, 或自定义命令的网址所在的网站 | 只在编辑网页搜索时点了 "下载网站图标", 或编辑自定义命令时在图标按钮的菜单里点了它 | 不点它 |
 
 这些都是普通的 HTTPS 请求, 不发送任何个人数据; 和所有网络请求一样, 服务器能看到你的 IP 地址。从 ALTRun 打开的网页搜索、更新说明和链接都在你的浏览器里打开, 适用对应网站的隐私政策。Everything 联动通过本机的进程间通信, 不经过网络。
 

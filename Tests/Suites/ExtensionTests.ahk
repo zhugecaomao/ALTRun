@@ -2886,6 +2886,84 @@ class ExtensionTests {
         eq("round trip", same, true)
     }
 
+    ; A custom command's own icon: chosen with the icon button beside the title (no row of its own), a downloaded site icon or a file;
+    ; relative paths start from the Data folder; a missing file falls back to the target's icon; the button's menu; import / export
+    static CommandIcon() {
+        eq := (n, a, e) => TestRunner.Equal("CommandIcon." n, a, e)
+        root := A_Temp "\ALTRun-commandicon-test"
+        try DirDelete(root, true)
+        DirCreate(root "\data\Icons")
+        FileAppend("x", root "\data\Icons\github.com.png"), FileAppend("x", root "\own.ico")
+        savedDir := AppSettings.DataDir, savedLang := I18n.Lang
+        AppSettings.DataDir := root "\data"
+        I18n.Init("en")
+        try {
+            eq("user icon: none", WebSearchProvider.UserIcon("") "|" WebSearchProvider.UserIcon(' "" '), "|")
+            eq("user icon: relative image -> thumbnail", WebSearchProvider.UserIcon("Icons\github.com.png"), "thumb:" root "\data\Icons\github.com.png")
+            eq("user icon: full path .ico", WebSearchProvider.UserIcon(root "\own.ico"), root "\own.ico")
+            eq("user icon: IconCache form as it is", WebSearchProvider.UserIcon("res:imageres.dll,-114"), "res:imageres.dll,-114")
+            eq("user icon: missing file", WebSearchProvider.UserIcon("Icons\nope.png"), "")
+            github := Map("Title", "ALTRun on GitHub", "Type", "Url", "Target", "https://github.com/zhugecaomao/ALTRun", "Keyword", "")
+            eq("default: the browser's icon", CustomCommandProvider.IconOf(github) "|" CustomCommandProvider._ToItem(github, 0).Icon, "url:|url:")
+            github["Icon"] := "Icons\github.com.png"
+            eq("own icon in the results", CustomCommandProvider._ToItem(github, 0).Icon, "thumb:" root "\data\Icons\github.com.png")
+            eq("own icon in the dialog", CustomCommandProvider.IconOf(github), "thumb:" root "\data\Icons\github.com.png")
+            github["Icon"] := "Icons\deleted.png"
+            eq("own icon gone: the default again", CustomCommandProvider._ToItem(github, 0).Icon, "url:")
+            eq("settings link: gear", CustomCommandProvider.IconOf(Map("Type", "Url", "Target", "ms-settings:display")), "res:imageres.dll,-114")
+            eq("no target yet: no icon", CustomCommandProvider.IconOf(Map("Type", "File", "Target", " ")), "")
+            eq("site: a web page", CustomCommandProvider.IconSite(Map("Type", "Url", "Target", " https://jira.example.com/browse/{query} ")), "https://jira.example.com/browse/{query}")
+            eq("site: not a web page", CustomCommandProvider.IconSite(Map("Type", "Url", "Target", "mailto:a@example.com")) "|" CustomCommandProvider.IconSite(Map("Type", "File", "Target", "https://x.example")), "|")
+
+            fields := CustomCommandProvider.EditorFields()
+            eq("the title field has the icon button", fields[1].Key "|" fields[1].Icon.Key, "Title|Icon")
+            state := {Spec: fields[1].Icon, Value: ""}
+            menuText(entries) {
+                text := ""
+                for entry in entries
+                    text .= (text = "" ? "" : "|") (entry.Label = "" ? "-" : entry.Label (entry.Enabled ? "" : " (off)"))
+                return text
+            }
+            eq("menu: default icon, a web page", menuText(ItemEditor.IconMenu(state, Map("Type", "Url", "Target", "https://github.com/x")))
+                , "Default icon (off)|-|Choose Icon File...|Download Site Icon|Use Default Icon (off)")
+            state.Value := "Icons\R&D.png"
+            eq("menu: own icon, not a web page", menuText(ItemEditor.IconMenu(state, Map("Type", "File", "Target", "notepad.exe")))
+                , "Icons\R&&D.png (off)|-|Choose Icon File...|Download Site Icon (off)|Use Default Icon")
+            edited := Map("Title", "x", "Icon", "old.ico")
+            ItemEditor.PutIcon(edited, state)
+            eq("saved: the chosen icon", edited["Icon"], "Icons\R&D.png")
+            state.Value := ""
+            ItemEditor.PutIcon(edited, state)
+            eq("saved: the default icon removes the key", edited.Has("Icon"), false)
+            eq("relative to the Data folder", ItemEditor.DataRelative(root "\data\Icons\a.png", root "\data") "|" ItemEditor.DataRelative(root "\data\Icons\a.png", root "\data\"), "Icons\a.png|Icons\a.png")
+            eq("outside the Data folder: as it is", ItemEditor.DataRelative(root "\data2\a.png", root "\data") "|" ItemEditor.DataRelative(root "\data", root "\data"), root "\data2\a.png|" root "\data")
+
+            size := IconCache.Size
+            hIcon := IconCache.LoadAt(A_WinDir "\System32\cmd.exe", 16)
+            eq("16 px icon, not cached, Size unchanged", (hIcon != 0) "|" IconCache.IconWidth(hIcon) "|" IconCache.Size, "1|16|" size)
+            if hIcon
+                DllCall("DestroyIcon", "Ptr", hIcon)
+
+            commands := [Map("Id", "cmdaaaa1", "Title", "GitHub", "Type", "Url", "Target", "https://github.com", "Icon", "Icons\github.com.png")]
+            result := CustomCommandProvider.ImportRows([["GitHub", "Url", "https://github.com/zhugecaomao"]   ; no icon in the row: the icon stays
+                , ["Jira", "Url", "https://jira.example.com", "", "j", "Icons\jira.png"]], commands)
+            eq("import: counts", result.Added "/" result.Updated, "1/1")
+            eq("import: icon kept, icon read", commands[1]["Icon"] "|" commands[2]["Icon"] "|" commands[2]["Keyword"], "Icons\github.com.png|Icons\jira.png|j")
+            exported := CustomCommandProvider.ExportRows(commands)
+            eq("export: an icon column", exported[1].Length "|" exported[1][6] "|" exported[2][6], "6|Icon|Icons\github.com.png")
+            again := []
+            CustomCommandProvider.ImportRows(DelimitedText.Parse(DelimitedText.ToCsv(exported)), again)
+            eq("round trip", again[1]["Icon"] "|" again[2]["Icon"], "Icons\github.com.png|Icons\jira.png")
+            noIcon := []
+            CustomCommandProvider.ImportRows([["Notepad", "File", "notepad.exe"]], noIcon)
+            eq("import: no icon, no key", noIcon[1].Has("Icon"), false)
+        } finally {
+            AppSettings.DataDir := savedDir
+            I18n.Init(savedLang)
+            try DirDelete(root, true)
+        }
+    }
+
     ; Web search import / export (#691): merge by name, Ids for new engines, several addresses in one cell, round trip
     static WebSearchImport() {
         eq := (n, a, e) => TestRunner.Equal("WebSearchImport." n, a, e)

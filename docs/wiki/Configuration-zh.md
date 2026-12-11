@@ -316,7 +316,8 @@
 "CustomCommands": [
   { "Id": "k3x9a2mq", "Title": "Desktop", "Type": "Folder", "Target": "A_Desktop", "Arguments": "", "Keyword": "" },
   { "Title": "IP Configuration", "Type": "Command", "Target": "cmd.exe", "Arguments": "/k ipconfig /all", "Keyword": "ipconfig" },
-  { "Title": "ERP order", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "Arguments": "", "Keyword": "erp", "ContentTypes": "PO" }
+  { "Title": "ERP order", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "Arguments": "", "Keyword": "erp", "ContentTypes": "PO" },
+  { "Title": "ALTRun on GitHub", "Type": "Url", "Target": "https://github.com/zhugecaomao/ALTRun", "Arguments": "", "Keyword": "", "Icon": "Icons\\github.com.png" }
 ],
 "ContentTypes": [
   { "Name": "PO", "Kind": "Text", "Pattern": "^PO\\d{8}$" },
@@ -329,6 +330,8 @@
 字段说明见 [自定义命令](Custom-Commands-zh#字段)、[文字片段](Snippets-zh) 和 [自定义热键](Hotkeys-zh)。
 
 自定义命令 `Target` / `Arguments` 里的 `{query}` 和网页搜索网址的规则一样: `{query|默认值}`, `{query|clipboard}` 和 `{query|}` 给出关键字后面没有输入时用的默认值. 见 [带参数的命令](Custom-Commands-zh#带参数的命令-query).
+
+`Icon` (自定义命令, 可选): 命令自己的图标, `.ico` / `.png` / `.exe` 等文件; 相对路径从 Data 文件夹算起 (文件里的 `Icons\\github.com.png` 就是 `Data\Icons\github.com.png`)。没有这一项时用目标的图标。在编辑窗口里用图标按钮设置, 见 [自定义命令](Custom-Commands-zh#图标)。
 
 `Id` (自定义命令、文字片段、同步任务): 8 位 `a-z 0-9`, 由 ALTRun 生成, 在同一个列表里不重复。改名或改目标时不变: 热键按它运行自定义命令 (`"Action": "custom:<Id>"`), 学到的排序和最近使用也跟着它。不要手动改; 手动添加的条目不用写 (ALTRun 读取时会补上)。缺少或重复的会换成新的。
 

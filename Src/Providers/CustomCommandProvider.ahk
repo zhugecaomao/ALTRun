@@ -3,7 +3,10 @@
 ;-------------------------------------------------------------------------------
 ; ALTRun.json -> CustomCommands, each entry:
 ;   { "Title": "display name", "Type": "File|Folder|Command|Url",
-;     "Target": "path / program / URL", "Arguments": "command-line arguments", "Keyword": "optional keyword" }
+;     "Target": "path / program / URL", "Arguments": "command-line arguments", "Keyword": "optional keyword", "Icon": "optional icon" }
+; Icon (optional, saved only when set): an .ico / .png / .exe etc. file chosen with the button beside the title in the edit dialog, or a site
+;   icon it downloaded to Data\Icons (a relative path starts from the Data folder, see WebSearchProvider.UserIcon); without it, the
+;   target's own icon (a URL: the browser's)
 ; Target can start with a built-in variable such as A_Desktop / A_ScriptDir; Target and Arguments can use environment variables such as
 ; %AppData%, including ALTRun's own (Preferences → Variables, see EnvironmentVariables).
 ; An exactly matching Keyword comes first; several can be given, separated by commas ("np, ㅜㅔ"), and any of them works.
@@ -218,10 +221,12 @@ class CustomCommandProvider {
             arguments := SearchQuery.FillPlaceholder(arguments, term)
         }
         switch commandType, false {
-            case "Folder": kind := "folder", icon := CustomCommandProvider._FolderIcon(CustomCommandProvider._Resolve(target))
-            case "Url"   : kind := "url",    icon := TextTools.Match(target, "i)^ms-settings:") ? "res:imageres.dll,-114" : "url:"   ; system settings links use the gear icon
-            default      : kind := "file",   icon := CustomCommandProvider._Resolve(target)
+            case "Folder": kind := "folder"
+            case "Url"   : kind := "url"
+            default      : kind := "file"
         }
+        if ((icon := WebSearchProvider.UserIcon(command.Has("Icon") ? command["Icon"] : "")) = "")
+            icon := CustomCommandProvider._TypeIcon(commandType, target)
         displayTarget := (kind = "url") ? target : CustomCommandProvider._Resolve(target)
         subtitle := Trim(displayTarget " " arguments)
         if (notRunnable != "")                                              ; {query|clipboard}: why the clipboard can't be used now
@@ -257,6 +262,32 @@ class CustomCommandProvider {
         return text
     }
 
+    ; The icon a command shows without an Icon of its own: its target's (a URL: the browser's)
+    static _TypeIcon(commandType, target) {
+        switch commandType, false {
+            case "Folder": return CustomCommandProvider._FolderIcon(CustomCommandProvider._Resolve(target))
+            case "Url"   : return TextTools.Match(target, "i)^ms-settings:") ? "res:imageres.dll,-114" : "url:"   ; system settings links use the gear icon
+            default      : return CustomCommandProvider._Resolve(target)
+        }
+    }
+
+    ; The icon a command shows in the results, for the icon button of the edit dialog (command: the fields as edited): its Icon,
+    ; else its target's ({query} left empty, nothing read from the clipboard)
+    static IconOf(command) {
+        if ((icon := WebSearchProvider.UserIcon(command.Has("Icon") ? command["Icon"] : "")) != "")
+            return icon
+        target := Trim(command.Has("Target") ? command["Target"] : "")
+        if (target = "")
+            return ""
+        return CustomCommandProvider._TypeIcon(command.Has("Type") ? command["Type"] : "File", SearchQuery.FillPlaceholder(target, ""))
+    }
+
+    ; "Download Site Icon" of the icon button: the command's address when it is a web page (http / https), else ""
+    static IconSite(command) {
+        target := Trim(command.Has("Target") ? command["Target"] : "")
+        return ((command.Has("Type") ? command["Type"] : "File") = "Url" && TextTools.Match(target, "i)^https?://[^/?#{}]")) ? target : ""
+    }
+
     ; folders on network locations use the generic folder icon directly (no network access, and a dot in the name doesn't make it a file)
     static _FolderIcon(folder) {
         return IconCache.FolderIcon(folder)
@@ -277,7 +308,11 @@ class CustomCommandProvider {
         target := ItemEditor.Field("Target", "Prefs.Col.Target", "file", true, "", hint("Target"))
         target.FolderWhen := ["Type", "Folder"]                             ; with the type set to "Folder", the browse button chooses a folder
         target.Collapse := (path) => EnvironmentVariables.Collapse(path, CustomCommandProvider.PathVariables())   ; a chosen path with the user's variables
-        return [ItemEditor.Field("Title", "Prefs.Col.Title", "text", true, "", hint("Title"))
+        title := ItemEditor.Field("Title", "Prefs.Col.Title", "text", true, "", hint("Title"))
+        title.Icon := {Key: "Icon", Preview: (edited) => CustomCommandProvider.IconOf(edited)   ; the icon button beside the title (no row of its own: the dialog is at its height limit)
+            , Site: (edited) => CustomCommandProvider.IconSite(edited)
+            , Download: (address, g) => WebSearchProvider.DownloadWithUi(address, "", g)}  ; named after the site (Icons\github.com.png): commands of one site share it
+        return [title
               , ItemEditor.Field("Type", "Prefs.Col.Type", "choice", false, types, hint("Type"))
               , target
               , ItemEditor.Field("Arguments", "Prefs.Col.Arguments", "text", false, "", hint("Arguments"))
@@ -406,10 +441,10 @@ class CustomCommandProvider {
     }
 
     ;---------------------------------------------------------------------------
-    ; Import / export (Preferences → Custom Commands → More, #691): table columns Name | Type | Target | Arguments (optional) | Keyword (optional)
+    ; Import / export (Preferences → Custom Commands → More, #691): table columns Name | Type | Target | Arguments (optional) | Keyword (optional) | Icon (optional)
     ;---------------------------------------------------------------------------
     ; Pure function: merges rows (the result of DelimitedText.Parse) into commands (in place). A row with the name of a command
-    ; (case-insensitive) updates its type, target, arguments and keyword; its Id stays, so the hotkeys and content types that run it
+    ; (case-insensitive) updates its type, target, arguments and keyword, and its icon when the row has one; its Id stays, so the hotkeys and content types that run it
     ; keep working. Other rows are appended (they get an Id when saved). A header first row is skipped; rows without a target are skipped.
     ; Without a name: the target's file / folder name. Type: File / Folder / Command / Url or its name in any interface language;
     ; blank or unknown: Url for an address (https://, www.), else File. Returns {Added, Updated, Skipped}
@@ -418,7 +453,7 @@ class CustomCommandProvider {
         for index, row in rows {
             if (index = 1 && CustomCommandProvider.IsHeaderRow(row))
                 continue
-            cell := DelimitedText.Cells(row, 5)
+            cell := DelimitedText.Cells(row, 6)
             name := cell[1], target := cell[3]
             if (target = "") {
                 result.Skipped++
@@ -430,6 +465,8 @@ class CustomCommandProvider {
                 name := (kind = "Url" || bareName = "") ? SubStr(target, 1, 40) : (kind = "Folder" ? fileName : bareName)
             }
             fields := Map("Title", name, "Type", kind, "Target", target, "Arguments", cell[4], "Keyword", cell[5])
+            if (cell[6] != "")                                              ; no icon in the row: an icon the command has stays
+                fields["Icon"] := cell[6]
             existing := ""
             for command in commands
                 if (command is Map && command.Has("Title") && Trim(command["Title"]) = name) {
@@ -464,11 +501,11 @@ class CustomCommandProvider {
     ; The exported table: the header (column names in the current interface language), then the commands; Type as saved
     ; (File / Folder / Command / Url), so the file imports the same in any language
     static ExportRows(commands) {
-        rows := [[I18n.T("Prefs.Col.Title"), I18n.T("Prefs.Col.Type"), I18n.T("Prefs.Col.Target"), I18n.T("Prefs.Col.Arguments"), I18n.T("Prefs.Col.Keyword")]]
+        rows := [[I18n.T("Prefs.Col.Title"), I18n.T("Prefs.Col.Type"), I18n.T("Prefs.Col.Target"), I18n.T("Prefs.Col.Arguments"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Icon")]]
         field := (command, key, fallback := "") => command.Has(key) ? command[key] : fallback
         for command in commands
             if (command is Map)
-                rows.Push([field(command, "Title"), field(command, "Type", "File"), field(command, "Target"), field(command, "Arguments"), field(command, "Keyword")])
+                rows.Push([field(command, "Title"), field(command, "Type", "File"), field(command, "Target"), field(command, "Arguments"), field(command, "Keyword"), field(command, "Icon")])
         return rows
     }
 
