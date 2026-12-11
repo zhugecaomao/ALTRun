@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.29]
+
+测试版。
+
+Test build.
+
+### 新增
+- 适配 ZSDesk 文件管理器 (#902, 0.3.6 及以上): 读取每个 ZSDesk 窗口当前显示的标签页的文件夹 (它给 Listary 准备的隐藏窗口的文字, 不启动程序、不碰剪贴板), Ctrl+G 快速跳转、自动跳转、对话框文件夹面板、在此处打开终端、搜索当前文件夹、复制 / 移动到当前文件夹都能用; 文件管理器设成 ZSDesk.exe (不带参数) 时 Ctrl+Enter 用 `/select,` 打开所在文件夹并选中. 双栏只读当前显示的那一栏. Wiki (文件管理器等)、README、网站和偏好设置的说明随之更新
+
 ## [2026.12.09.28]
 
 测试版。
@@ -2244,7 +2253,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...HEAD
+[2026.12.09.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...2026.12.09.29
 [2026.12.09.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...2026.12.09.28
 [2026.12.09.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...2026.12.09.27
 [2026.12.09.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...2026.12.09.26

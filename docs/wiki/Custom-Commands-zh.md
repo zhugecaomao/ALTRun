@@ -121,7 +121,7 @@
 
 搜索时除了名称和关键字, `File` / `Folder` 类型还会匹配目标的文件名 (不含扩展名) 或文件夹名: Target 是 `D:\Demo\Projects\P1001 - Riverside Park`, 名称是 `Tower A, B, C`, 输入 `riverside` 或 `1001` 也能找到。同样的匹配程度, 名称匹配排在前面。
 
-文件夹用 偏好设置 → 通用 → 文件管理器 打开 (默认资源管理器, 也可以设为 Total Commander、Directory Opus、Arke 等, 见 [文件管理器](File-Managers-zh)); 那里勾选 "在新标签页中打开文件夹" 时, 在已打开的资源管理器窗口 (Windows 11 22H2 及以上)、Total Commander 或 Arke 里用新标签页打开。
+文件夹用 偏好设置 → 通用 → 文件管理器 打开 (默认资源管理器, 也可以设为 Total Commander、Directory Opus、Arke、ZSDesk 等, 见 [文件管理器](File-Managers-zh)); 那里勾选 "在新标签页中打开文件夹" 时, 在已打开的资源管理器窗口 (Windows 11 22H2 及以上)、Total Commander 或 Arke 里用新标签页打开。
 
 ## 带参数的命令 ({query})
 一条命令对应很多值: `ping 10.0.0.1`、`jira ABC-123`、`maps 樟宜机场`。在放值的地方写 `{query}`; 需要的话再给一个默认值, 只输入关键字加空格时用: `{query|默认值}`、`{query|clipboard}` 或 `{query|}`。

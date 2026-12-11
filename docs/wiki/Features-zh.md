@@ -129,7 +129,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ## 对话框和文件管理器
 
 ### 对话框快速跳转
-在打开 / 保存对话框里按 `Ctrl+G`, 跳到最近用过的文件管理器的文件夹: 资源管理器、Total Commander、Directory Opus 或 Arke。勾选一个选项后, 以管理员身份运行的程序的对话框里也能跳。[详情](Quick-Switch-zh)
+在打开 / 保存对话框里按 `Ctrl+G`, 跳到最近用过的文件管理器的文件夹: 资源管理器、Total Commander、Directory Opus、Arke 或 ZSDesk。勾选一个选项后, 以管理员身份运行的程序的对话框里也能跳。[详情](Quick-Switch-zh)
 
 ![对话框快速跳转](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-quickswitch.png)
 
@@ -139,7 +139,7 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 ![对话框文件夹面板](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/quickswitch-favorites.png)
 
 ### 文件管理器
-文件夹可以改在 Total Commander、Directory Opus 或 Arke 里打开, 也可以开新标签页。[详情](File-Managers-zh)
+文件夹可以改在 Total Commander、Directory Opus、Arke 或 ZSDesk 里打开, 也可以开新标签页。[详情](File-Managers-zh)
 
 ### 打字即搜和搜索当前文件夹
 打开 **打字即搜** 后 (默认关闭, 偏好设置 → 文件搜索), 在资源管理器的文件列表里直接打字, 列表上弹出一个小面板搜索这个文件夹和它的子文件夹, 选中的结果在列表里同时选中, 和 Listary 一样; 在 "此电脑" 里按盘符字母进入那个盘。系统命令 **搜索当前文件夹** (`SearchHere`) 在资源管理器、Total Commander、Directory Opus 或 Arke 里运行, 或者给它设个热键, 用搜索窗口搜当前文件夹。[详情](File-Search-zh#搜索当前文件夹)

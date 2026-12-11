@@ -43,7 +43,7 @@ class TerminalProvider {
         TerminalProvider._Start(shell, TerminalProvider.OpenLine(shell, folder), folder)
     }
 
-    ; The folder open in Explorer / Total Commander / Directory Opus / Arke (the window active before ALTRun was shown)
+    ; The folder open in Explorer / Total Commander / Directory Opus / Arke / ZSDesk (the window active before ALTRun was shown)
     static OpenAtCurrentFolder() {
         folder := FileManagers.FolderOfWindow(App.PreviousWindow)
         if (folder = "")
