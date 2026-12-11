@@ -282,10 +282,15 @@ class CustomCommandProvider {
         return CustomCommandProvider._TypeIcon(command.Has("Type") ? command["Type"] : "File", SearchQuery.FillPlaceholder(target, ""))
     }
 
-    ; "Download Site Icon" of the icon button: the command's address when it is a web page (http / https), else ""
+    ; "Download Site Icon" of the icon button: the command's address when it is a web page (http / https), else "". An address written
+    ; without the scheme ("www.google.com", which import also takes as a web address, see ImportType) is fetched over https
     static IconSite(command) {
         target := Trim(command.Has("Target") ? command["Target"] : "")
-        return ((command.Has("Type") ? command["Type"] : "File") = "Url" && TextTools.Match(target, "i)^https?://[^/?#{}]")) ? target : ""
+        if ((command.Has("Type") ? command["Type"] : "File") != "Url")
+            return ""
+        if TextTools.Match(target, "i)^www\.[^/?#{}]")
+            target := "https://" target
+        return TextTools.Match(target, "i)^https?://[^/?#{}]") ? target : ""
     }
 
     ; folders on network locations use the generic folder icon directly (no network access, and a dot in the name doesn't make it a file)

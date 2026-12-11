@@ -2914,6 +2914,8 @@ class ExtensionTests {
             eq("no target yet: no icon", CustomCommandProvider.IconOf(Map("Type", "File", "Target", " ")), "")
             eq("site: a web page", CustomCommandProvider.IconSite(Map("Type", "Url", "Target", " https://jira.example.com/browse/{query} ")), "https://jira.example.com/browse/{query}")
             eq("site: not a web page", CustomCommandProvider.IconSite(Map("Type", "Url", "Target", "mailto:a@example.com")) "|" CustomCommandProvider.IconSite(Map("Type", "File", "Target", "https://x.example")), "|")
+            eq("site: www. without the scheme -> https", CustomCommandProvider.IconSite(Map("Type", "Url", "Target", " www.google.com ")) "|" CustomCommandProvider.IconSite(Map("Type", "Url", "Target", "WWW.example.com/x")), "https://www.google.com|https://WWW.example.com/x")
+            eq("site: www. but not a web address type, a bare domain, www. alone", CustomCommandProvider.IconSite(Map("Type", "File", "Target", "www.google.com")) "|" CustomCommandProvider.IconSite(Map("Type", "Url", "Target", "google.com")) "|" CustomCommandProvider.IconSite(Map("Type", "Url", "Target", "www.")), "||")
 
             fields := CustomCommandProvider.EditorFields()
             eq("the title field has the icon button", fields[1].Key "|" fields[1].Icon.Key, "Title|Icon")
