@@ -2579,15 +2579,15 @@ class ExtensionTests {
         newText := "; @altrun.title    Demo`r`n; @altrun.network  api.example.com`r`n; @altrun.version  2026.12.20`r`nMsgBox(2)`r`n"
         oldSha := sha(oldText), newSha := sha(newText)
         raw := "https://raw.githubusercontent.com/zhugecaomao/ALTRun/abc/docs/scripts/Demo.ahk"
-        mirror := "https://gitee.com/zhugecaomao/ALTRun/raw/main/docs/scripts/Demo.ahk"
+        mirror := "https://cnb.cool/altrun.ahk/ALTRun/-/git/raw/main/docs/scripts/Demo.ahk"
         entry(file, version, hash, extra := "") => '{"file": "' file '", "title": "Demo", "version": "' version '", "network": "api.example.com", "sha256": "' hash '"'
             . ', "url": "' raw '", "mirror": "' mirror '", "known": ["' oldSha '", "' hash '"]' extra '}'
 
-        ; scripts.json: entries that aren't right are left out; only this repository's raw files and its Gitee mirror are downloaded
+        ; scripts.json: entries that aren't right are left out; only this repository's raw files and its CNB mirror are downloaded
         manifest := ScriptUpdates.ParseManifest('{"format": 1, "scripts": [' entry("Demo.ahk", "2026.12.20", newSha)
             . ', ' entry("../evil.ahk", "2026.12.20", newSha) ', ' entry("Sub/x.ahk", "2026.12.20", newSha) ', ' entry("notes.txt", "2026.12.20", newSha)
             . ', ' entry("Bad.ahk", "latest", newSha) ', ' entry("Short.ahk", "2026.12.20", "abc") ', ' entry("Min.ahk", "2026.12.20", newSha, ', "min_altrun": "soon"')
-            . ', {"file": "Foreign.ahk", "version": "2026.12.20", "sha256": "' newSha '", "url": "https://example.com/Foreign.ahk", "mirror": "https://gitee.com/zhugecaomao/ALTRun/raw/../../x"}]}')
+            . ', {"file": "Foreign.ahk", "version": "2026.12.20", "sha256": "' newSha '", "url": "https://example.com/Foreign.ahk", "mirror": "https://cnb.cool/altrun.ahk/ALTRun/-/git/raw/../../x"}]}')
         names := ""
         for name in manifest
             names .= name "|"
