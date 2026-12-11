@@ -21,7 +21,8 @@
 ; OmitEmpty: true = an empty value removes the key instead of saving "" (an optional key most records don't have)
 ; A file field can have FolderWhen: ["Type", "Folder"] = when another field (Type) is set to Folder, "Browse" chooses a folder instead
 ; hotkey: a hotkey recording box (HotkeyBox, can record middle / side buttons) + a check box "keep the key's own function" (the ~ in front)
-; A multiline field can have EditOptions: the box's options instead of "r8 +WantTab" (e.g. "r3 -Wrap")
+; A multiline field can have EditOptions: the box's options instead of "r8 +WantTab" (e.g. "r3 -Wrap"), and Button: {Label,
+;   OnClick(edited, g)}: a button at the right of the box's first line, given the record with the fields as they are now (Web Search: Test)
 ; Hint: gray description below the box; Check: (value, editedMap) => warning text; on OK a warning asks "Save anyway?"
 ; A text field can have Icon: {Key, Preview(edited), Site(edited), Download(address, g)}: an icon button at the end of its row (it takes
 ;   no row of its own) that shows Preview's icon (the icon the record has with the fields as they are now) and opens a menu: Choose
@@ -70,7 +71,10 @@ class ItemEditor {
             value := item.Has(field.Key) ? item[field.Key] : ""
             switch field.Type {
                 case "multiline":
-                    ctrl := g.AddEdit("x+8 ys-3 w" inputW " +Multi " (field.HasOwnProp("EditOptions") ? field.EditOptions : "r8 +WantTab"), value)
+                    buttonW := field.HasOwnProp("Button") ? 88 : 0
+                    ctrl := g.AddEdit("x+8 ys-3 w" (inputW - buttonW) " +Multi " (field.HasOwnProp("EditOptions") ? field.EditOptions : "r8 +WantTab"), value)
+                    if buttonW
+                        g.AddButton("x+8 yp-1 w80", field.Button.Label).OnEvent("Click", ItemEditor._EditedButton(field.Button, () => ReadAll(), g))
                 case "check":
                     ctrl := g.AddCheckbox("x+8 ys w" inputW, field.Label)
                     ctrl.Value := value ? 1 : 0
@@ -420,6 +424,10 @@ class ItemEditor {
     }
 
     ; The field's own button: OnClick(controls, g), controls = field Key -> control
+    static _EditedButton(button, read, g) {
+        return (*) => button.OnClick.Call(read(), g)
+    }
+
     static _FieldButton(button, controls, g) {
         return (*) => button.OnClick.Call(controls, g)
     }

@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.27]
+
+测试版。
+
+Test build.
+
+### 新增
+- 网页搜索的编辑窗口在网址框右边加 "测试" 按钮: 输入搜索词 (第一次是 test; 留空 = 只输入关键字加空格) 点 OK, 不用保存就用框里现在的网址打开, 和真正搜索时同样的浏览器和编码; 网址为空时提示先填写. Wiki (网页搜索) 随之更新
+
 ## [2026.12.09.26]
 
 测试版。
@@ -2226,7 +2235,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...HEAD
+[2026.12.09.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...2026.12.09.27
 [2026.12.09.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...2026.12.09.26
 [2026.12.09.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...2026.12.09.25
 [2026.12.09.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...2026.12.09.24
