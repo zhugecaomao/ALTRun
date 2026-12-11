@@ -117,7 +117,7 @@ Step by step: a link to a GitHub repository with GitHub's own icon
 3. Click the icon button at the end of the Title row → **Download Site Icon**: the button now shows GitHub's icon (saved as `Data\Icons\github.com.png`)
 4. **OK**, then OK / Apply in Preferences
 
-Web searches have their own icon field with the same Download Site Icon, see [Web search](Web-Search#adding-and-editing).
+Web searches have the same icon button, see [Web search](Web-Search#adding-and-editing).
 
 Besides the title and keyword, `File` / `Folder` commands also match the target's file name (without the extension) or folder name: with the Target `D:\Demo\Projects\P1001 - Riverside Park` and the title `Tower A, B, C`, typing `riverside` or `1001` finds it too. At the same match quality, a title match ranks first.
 

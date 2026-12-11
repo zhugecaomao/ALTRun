@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.23]
+
+测试版。
+
+Test build.
+
+### 改进
+- 网页搜索的编辑窗口改用和自定义命令一样的图标按钮 ("名称" 一行最右边, 显示引擎的图标; 菜单: 选择图标文件... / 下载网站图标 / 使用默认图标), 去掉原来占两三行的图标一项, 窗口矮了一截. 下载的图标改按网站命名 (`Data\Icons\<网站>.png`), 和自定义命令共用; 以前下载的图标照常使用. 图标路径不能再在框里手打, `res:` 这类写法改在 ALTRun.json 里写. Wiki (网页搜索、设置文件) 和 SECURITY.md 随之更新
+
 ## [2026.12.09.22]
 
 测试版。
@@ -2190,7 +2199,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...HEAD
+[2026.12.09.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...2026.12.09.23
 [2026.12.09.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...2026.12.09.22
 [2026.12.09.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...2026.12.09.21
 [2026.12.09.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...2026.12.09.20
