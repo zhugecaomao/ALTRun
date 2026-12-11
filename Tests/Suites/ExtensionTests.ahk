@@ -2048,6 +2048,38 @@ class ExtensionTests {
         eq("closed: no windows", Arke.Windows().Length "|" Arke.Open("D:\x", true), "0|0")
     }
 
+    ; ZSDesk (#902): the folder of each window is the text of its child window made for Listary (FakeZSDesk stands in): the jump /
+    ; terminal / panel entry points; a search or a virtual location gives no folder
+    static ZSDeskFileManager() {
+        eq := (n, a, e) => TestRunner.Equal("ZSDesk." n, a, e)
+        cn := Chr(0x9879) Chr(0x76EE)
+        eq("folder path: as given", FileManagers.FolderPath(" D:\Work\" cn "\ ") "|" FileManagers.FolderPath("\\srv\share"), "D:\Work\" cn "|\\srv\share")
+        eq("folder path: a drive keeps its \", FileManagers.FolderPath("E:") "|" FileManagers.FolderPath("e:\"), "E:\|e:\")
+        eq("folder path: not a path", FileManagers.FolderPath("") "|" FileManagers.FolderPath("::{20D04FE0-3AEA-1069-A2D8-08002B30309D}")
+            . "|" FileManagers.FolderPath("shell:Downloads") "|" FileManagers.FolderPath("relative\x"), "|||")
+        if WinExist("ahk_class " FileManagers.ZSDeskClass)                  ; a real ZSDesk is open on this PC: leave it alone
+            return FileAppend("NOTE ZSDesk: window tests skipped, a ZSDesk window is open`n", "*")
+        eq("no window: no folder", FileManagers.ZSDeskFolder(), "")
+        fake := FakeZSDesk("D:\Work\" cn "\")
+        try {
+            eq("window found by its class", WinExist("ahk_class " FileManagers.ZSDeskClass), fake.Hwnd)
+            eq("is a file manager", FileManagers.IsFileManager(fake.Hwnd), true)
+            eq("its folder", FileManagers.ZSDeskFolder() "|" FileManagers.ZSDeskFolder(fake.Hwnd), "D:\Work\" cn "|D:\Work\" cn)
+            eq("terminal here", FileManagers.FolderOfWindow(fake.Hwnd), "D:\Work\" cn)
+            folders := ""
+            for entry in QuickSwitchFavorites.MenuFolders(false)
+                if (entry.Group = "open" && entry.Tag = "ZSDesk")
+                    folders .= entry.Path "|"
+            eq("panel", folders, "D:\Work\" cn "|")
+            fake.Folder := ""
+            eq("a search: no folder", FileManagers.FolderOfWindow(fake.Hwnd), "")
+            fake.Folder := "\\srv\share\" StrRepeat("a", 300)
+            eq("a long path", StrLen(FileManagers.ZSDeskFolder(fake.Hwnd)), 12 + 300)
+        } finally
+            fake.Close()
+        eq("closed", FileManagers.ZSDeskFolder() "|" FileManagers.IsFileManager(fake.Hwnd), "|0")
+    }
+
     ; The panel follows the dialog by a comparison every PollMs too (maximized / restored, Win+arrows: no MOVESIZE events, #693). A placement
     ; that read a stale frame used to stay: the poll placed the panel again only when the dialog's window rect changed (probe 11-29: a moment
     ; after a restore the panel was placed by the maximized frame, then stayed over the title bar). Now compared with the frame it was placed by

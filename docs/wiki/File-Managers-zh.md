@@ -1,7 +1,7 @@
 [English](File-Managers) · **中文**
 
 # 文件管理器
-ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文件夹, 给 [对话框快速跳转](Quick-Switch-zh)、[对话框文件夹面板](Quick-Switch-Panel-zh)、"在此处打开终端" 和动作面板用。完整支持资源管理器、Total Commander、Directory Opus 和 Arke (0.8.0 及以上); 其他能在命令行接收文件夹路径的文件管理器可以用来打开文件夹。
+ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文件夹, 给 [对话框快速跳转](Quick-Switch-zh)、[对话框文件夹面板](Quick-Switch-Panel-zh)、"在此处打开终端" 和动作面板用。完整支持资源管理器、Total Commander、Directory Opus、Arke (0.8.0 及以上) 和 ZSDesk (0.3.6 及以上); 其他能在命令行接收文件夹路径的文件管理器可以用来打开文件夹。
 
 ## 选择文件管理器
 偏好设置 → 通用 → **文件管理器**: 填程序, 后面可以带参数 (设置项 `General.FileManager`, 见 [设置文件参考](Configuration-zh))。找不到这个程序时用资源管理器打开 (日志里有记录)。
@@ -12,6 +12,7 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 | Total Commander | `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` | `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板; `/R={path}` 总是在右面板 |
 | Directory Opus | `dopus.exe` 的路径, 需要时加它自己的参数 | 文件夹加在参数后面, 或放在 `{path}` 的位置 |
 | Arke | `C:\Apps\Arke\arke.exe` | 要在新标签页打开文件夹, 文件名必须是 `arke.exe` (见 [Arke](#arke)) |
+| ZSDesk | `"C:\Program Files\ZSDesk\ZSDesk.exe"` | 不带参数, 在文件管理器中显示才能选中 (见 [ZSDesk](#zsdesk)) |
 | Pulse | `"C:\Program Files\Pulse\pulse.exe"` | 不带参数, 在文件管理器中显示才能选中 (见 [Pulse](#pulse)) |
 | 其他 | 程序和它的参数 | 文件夹加在参数后面, 或放在 `{path}` 的位置 |
 
@@ -21,19 +22,19 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 
 ## 各文件管理器支持什么
 
-| | 资源管理器 | Total Commander | Directory Opus | Arke 0.8.0+ | 其他 |
-|---|---|---|---|---|---|
-| 打开文件夹 (在文件夹上按 `Enter`、文件夹命令) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | 只打开文件夹 ([Pulse](#pulse): ✓) |
-| 在新标签页中打开文件夹 | ✓ (Windows 11 22H2 及以上) | ✓ (加 `/O /T`) | 用它自己的参数 | ✓ (通过它的接口) | 用它自己的参数 |
-| 对话框里按 `Ctrl+G`、自动跳转、对话框打开时跳转 | ✓ | ✓ | ✓ | ✓ | - |
-| 对话框文件夹面板列出的文件夹 | 每个窗口 | 每个窗口的两个面板 | 每个窗口的当前标签页和另一侧 | 每个窗口的当前窗格和另一个窗格 | - |
-| "在此处打开终端" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | - |
-| "搜索当前文件夹" (`SearchHere`) | ✓, `Enter` 在那个窗口里显示结果 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | - |
-| [打字即搜](File-Search-zh#搜索当前文件夹): 在文件列表里直接打字搜索这个文件夹 (默认关闭) | ✓ | - | - | - | - |
-| 动作面板: 复制 / 移动到 ... 当前的文件夹 | ✓ | ✓ | ✓ | ✓ | - |
+| | 资源管理器 | Total Commander | Directory Opus | Arke 0.8.0+ | ZSDesk 0.3.6+ | 其他 |
+|---|---|---|---|---|---|---|
+| 打开文件夹 (在文件夹上按 `Enter`、文件夹命令) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | ✓ (`/select,`) | 只打开文件夹 ([Pulse](#pulse): ✓) |
+| 在新标签页中打开文件夹 | ✓ (Windows 11 22H2 及以上) | ✓ (加 `/O /T`) | 用它自己的参数 | ✓ (通过它的接口) | 由它自己的设置决定 | 用它自己的参数 |
+| 对话框里按 `Ctrl+G`、自动跳转、对话框打开时跳转 | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| 对话框文件夹面板列出的文件夹 | 每个窗口 | 每个窗口的两个面板 | 每个窗口的当前标签页和另一侧 | 每个窗口的当前窗格和另一个窗格 | 每个窗口显示的标签页 | - |
+| "在此处打开终端" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| "搜索当前文件夹" (`SearchHere`) | ✓, `Enter` 在那个窗口里显示结果 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | - |
+| [打字即搜](File-Search-zh#搜索当前文件夹): 在文件列表里直接打字搜索这个文件夹 (默认关闭) | ✓ | - | - | - | - | - |
+| 动作面板: 复制 / 移动到 ... 当前的文件夹 | ✓ | ✓ | ✓ | ✓ | ✓ | - |
 
-从 `Ctrl+G` 往下这几行 (读当前文件夹) 和 **文件管理器** 设置无关: 文件管理器设成资源管理器时, 如果最近用的是 Total Commander 或 Arke, `Ctrl+G` 照样跳到它的文件夹。ALTRun 按窗口从前到后找到第一个文件管理器窗口, 所以用的是最近用过的那个。
+从 `Ctrl+G` 往下这几行 (读当前文件夹) 和 **文件管理器** 设置无关: 文件管理器设成资源管理器时, 如果最近用的是 Total Commander、Arke 或 ZSDesk, `Ctrl+G` 照样跳到它的文件夹。ALTRun 按窗口从前到后找到第一个文件管理器窗口, 所以用的是最近用过的那个。
 
 ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Windows 剪贴板历史里):
 
@@ -43,6 +44,7 @@ ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Wi
 | Total Commander | 它的 `WM_COPYDATA` 接口 (TC 8.0 及以上) | 0.5 秒 |
 | Directory Opus | 它自带的 `dopusrt.exe /info …,paths` (在正在运行的 `dopus.exe` 旁边); 结果 1.5 秒内重复使用 | 3 秒 |
 | Arke | 它的 `WM_COPYDATA` 接口 (`state`), 一次请求得到所有窗口; Arke 0.9.1 起不带选中的文件, 选中几千个文件时也很快 | 0.5 秒 |
+| ZSDesk | 它在每个窗口里给 Listary 准备的隐藏窗口 (`ZSDesk.Listary.Folder.v1`) 的文字; 不启动程序 | - |
 
 ## Arke
 [Arke](https://github.com/Koimsurai/Arke) 0.8.0 及以上提供给启动器和脚本用的接口, ALTRun 用的就是它, Arke 里不用做任何设置。更早的版本仍然可以打开文件夹 (`arke.exe "D:\Folder"`), 但 ALTRun 读不到它当前的文件夹。
@@ -71,6 +73,23 @@ ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Wi
 - Arke **以管理员身份运行**而 ALTRun 不是: Windows 不把消息传给权限更高的程序, ALTRun 读不到 Arke 的文件夹 (Arke 在其他文件管理器窗口前面时, `Ctrl+G` 提示没有打开的文件管理器窗口), 打开文件夹改用 `arke.exe "文件夹"`。两个程序用同样的权限运行即可
 - ALTRun 只读 Arke 的状态、请它打开文件夹, 不会通过 Arke 改动文件 (Arke 的接口也不允许)
 - 打开 [日志](Configuration-zh) 后, 日志里有每次读取用的时间 (`Perf: Arke state … ms, … windows`), 以及没能通过接口打开文件夹的原因 (`Arke: didn't open …`)
+
+## ZSDesk
+多标签文件管理器 [ZSDesk](https://github.com/qiu7824/zsdesk) (0.3.6 及以上) 在每个窗口里都准备好了当前显示的标签页的文件夹, 给 Listary 的快速切换用; ALTRun 读的也是它, ZSDesk 里不用做任何设置 (不需要装它的 Listary 插件)。
+
+1. 偏好设置 → 通用 → **文件管理器**: 填 `"C:\Program Files\ZSDesk\ZSDesk.exe"` (你的 `ZSDesk.exe` 所在的位置), 不带参数。点 **确定**
+
+| 你做什么 | 结果 |
+|---|---|
+| 在文件夹上按 `Enter`、文件夹命令 | `ZSDesk.exe "文件夹"`; 开标签页还是开窗口由 ZSDesk 自己的设置决定 |
+| 在文件或文件夹上按 `Ctrl+Enter` (在文件管理器中显示) | `ZSDesk.exe /select,"C:\Data\report.docx"`: ZSDesk 打开 `C:\Data` 并选中 `report.docx` |
+| 在 Word 里按 `Ctrl+O`, 再按 `Ctrl+G` | 对话框跳到 ZSDesk 当前显示的标签页的文件夹 |
+| 看这个对话框下面的文件夹面板 | 每个 ZSDesk 窗口一行 "ZSDesk" |
+| 加一个 [自定义热键](Hotkeys-zh), 动作 `TerminalHere`, 窗口填 `ahk_class ZSDesk.Native.Explorer`, 在 ZSDesk 里按它 | 在那个文件夹打开终端 |
+
+- 只读当前显示的标签页: ZSDesk 双栏时每个窗口也只读一个文件夹。搜索结果、此电脑等虚拟位置、还没打开完的标签页没有文件夹
+- 只在 **文件管理器** 里 `ZSDesk.exe` 后面没有参数、而且不是整个磁盘 (`D:\`) 时用 `/select,`; 否则打开它所在的文件夹
+- **在新标签页中打开文件夹** 对 ZSDesk 不起作用: 它的命令行没有这个开关
 
 ## Pulse
 [Pulse](https://github.com/jimmgreen/pulse) 可以打开文件夹, 1.0.62 起在文件管理器中显示能选中文件; ALTRun 还读不到它当前打开的文件夹 (`Ctrl+G`, 对话框文件夹面板和上表其它读取的几行), 因为 Pulse 还没有这样的接口.

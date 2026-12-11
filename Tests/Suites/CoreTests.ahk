@@ -818,6 +818,15 @@ class CoreTests {
             eq("pulse: taken, any case", ActionCatalog.PulseRevealable(StrLower(ini)) "|" ActionCatalog.PulseRevealable(A_WinDir), "1|1")
             pulse.Args := "--new-window"
             eq("pulse: with parameters, the folder as before", ActionCatalog.RevealLine(pulse, ini), pulseExe ' --new-window "' A_WinDir '"')
+            ; ZSDesk (#902): /select, as File Explorer, for a file or a folder (no \ at the end: \" would escape the quote); a drive root: the drive
+            zs := {Exe: "D:\Tools\ZSDesk\ZSDesk.exe", Args: "", Explorer: false}, zsExe := '"' zs.Exe '"'
+            eq("zsdesk: by its file name, any case", ActionCatalog.IsZSDesk(zs) "|" ActionCatalog.IsZSDesk({Exe: "C:\zsdesk\x.exe"}), "1|0")
+            eq("zsdesk: a file", ActionCatalog.RevealLine(zs, item), zsExe ' /select,"' item '"')
+            eq("zsdesk: a folder, without \ at the end", ActionCatalog.RevealLine(zs, "C:\Demo\Sub\"), zsExe ' /select,"C:\Demo\Sub"')
+            eq("zsdesk: a share", ActionCatalog.RevealLine(zs, "\\srv\share\a b.txt"), zsExe ' /select,"\\srv\share\a b.txt"')
+            eq("zsdesk: a drive root: no /select", ActionCatalog.RevealLine(zs, "D:\"), zsExe ' "' ActionCatalog.ParentDir("D:\") '"')
+            zs.Args := "--new-window"
+            eq("zsdesk: with parameters, the folder as before", ActionCatalog.RevealLine(zs, item), zsExe ' --new-window "' folder '"')
         } finally
             general["FolderNewTab"] := saved
         eq("default off", AppSettings.Defaults()["General"]["FolderNewTab"], 0)

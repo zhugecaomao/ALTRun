@@ -25,7 +25,7 @@
 | `EmptyRecycle` | 清空回收站 (执行前确认) |
 | `MonitorOff` | 关闭显示器 |
 | `ShowIP` | 显示 IP 地址 |
-| `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke; 见 [文件管理器](File-Managers-zh)) |
+| `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke、ZSDesk; 见 [文件管理器](File-Managers-zh)) |
 | `SearchHere` | 搜索当前文件夹: 在前台窗口当前的文件夹和子文件夹里搜索; 从资源管理器开始时 `Enter` 在那个窗口里显示结果 (见 [搜索当前文件夹](File-Search-zh#搜索当前文件夹)) |
 | **剪贴板文字** (处理后放回剪贴板) | |
 | `TextUpper` `TextLower` `TextTitle` | 大写 / 小写 / 首字母大写 |

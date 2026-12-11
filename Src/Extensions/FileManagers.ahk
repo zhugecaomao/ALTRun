@@ -2,12 +2,12 @@
 ; FileManagers.ahk - the current folder of file managers (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Reads, without touching the clipboard, the folder open in Total Commander (its WM_COPYDATA interface), Directory Opus
-; (dopusrt.exe /info), Arke (Lib\Arke.ahk) and File Explorer windows, which of them was used last, and Windows'
-; recently used folders. Used by Quick Switch, "terminal here" and the result actions.
+; (dopusrt.exe /info), Arke (Lib\Arke.ahk), ZSDesk (the text of its folder window, ZSDeskFolder) and File Explorer windows,
+; which of them was used last, and Windows' recently used folders. Used by Quick Switch, "terminal here" and the result actions.
 ;
 ; Usage:
 ;   FileManagers.FileManagerFolder()        {Path, Tag} of the file manager used last
-;   FileManagers.FolderOfWindow(hwnd)       current folder of a TC / Opus / Arke / Explorer window (read only, for "terminal here")
+;   FileManagers.FolderOfWindow(hwnd)       current folder of a TC / Opus / Arke / ZSDesk / Explorer window (read only, for "terminal here")
 ;   FileManagers.RecentFolders(n)           the n most recently used folders (opened files count by their folder)
 ;===============================================================================
 
@@ -97,6 +97,7 @@ class FileManagers {
                 case "TTOTAL_CMD"   : return {Path: FileManagers.TotalCmdFolder(hwnd), Tag: "Total Commander", Hwnd: hwnd}
                 case "dopus.lister" : return {Path: FileManagers.DOpusFolder(hwnd), Tag: "Directory Opus", Hwnd: hwnd}
                 case "ArkeWindow"   : return {Path: Arke.Folder(hwnd), Tag: "Arke", Hwnd: hwnd}
+                case FileManagers.ZSDeskClass: return {Path: FileManagers.ZSDeskFolder(hwnd), Tag: "ZSDesk", Hwnd: hwnd}
                 case "CabinetWClass": return {Path: FileManagers.ExplorerFolder(hwnd), Tag: I18n.T("QuickSwitch.TagExplorer"), Hwnd: hwnd}
             }
         }
@@ -106,7 +107,8 @@ class FileManagers {
     static IsFileManager(hwnd) {
         className := ""
         try className := WinGetClass("ahk_id " hwnd)
-        return className = "TTOTAL_CMD" || className = "dopus.lister" || className = "ArkeWindow" || className = "CabinetWClass"
+        return className = "TTOTAL_CMD" || className = "dopus.lister" || className = "ArkeWindow" || className = FileManagers.ZSDeskClass
+            || className = "CabinetWClass"
     }
 
     static FolderOfWindow(hwnd) {
@@ -116,9 +118,40 @@ class FileManagers {
             case "TTOTAL_CMD"   : return FileManagers.TotalCmdFolder(hwnd)
             case "dopus.lister" : return FileManagers.DOpusFolder(hwnd)
             case "ArkeWindow"   : return Arke.Folder(hwnd)
+            case FileManagers.ZSDeskClass: return FileManagers.ZSDeskFolder(hwnd)
             case "CabinetWClass": return FileManagers.ExplorerFolder(hwnd)
         }
         return ""
+    }
+
+    ;---------------------------------------------------------------------------
+    ; ZSDesk (#902): each of its file windows (class ZSDesk.Native.Explorer) has a hidden child window (ZSDesk.Listary.Folder.v1,
+    ; made for Listary's Quick Switch, ZSDesk 0.3.6+) whose text is the folder of the tab shown, once it has opened; empty for a
+    ; search, a virtual location or while it is still opening. Read directly: no program started, no clipboard
+    ;---------------------------------------------------------------------------
+    static ZSDeskClass := "ZSDesk.Native.Explorer", ZSDeskFolderClass := "ZSDesk.Listary.Folder.v1"
+
+    ; The folder of a ZSDesk window (hwnd 0 = the frontmost one), "" when it shows none
+    static ZSDeskFolder(hwnd := 0) {
+        if !(hwnd := hwnd ? hwnd : WinExist("ahk_class " FileManagers.ZSDeskClass))
+            return ""
+        if !(endpoint := DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", 0, "Str", FileManagers.ZSDeskFolderClass, "Ptr", 0, "Ptr"))
+            return ""
+        length := DllCall("GetWindowTextLengthW", "Ptr", endpoint, "Int")
+        if (length <= 0 || length >= 32768)
+            return ""
+        text := Buffer((length + 1) * 2, 0)
+        DllCall("GetWindowTextW", "Ptr", endpoint, "Ptr", text, "Int", length + 1, "Int")
+        return FileManagers.FolderPath(StrGet(text))
+    }
+
+    ; Pure function: a folder path as the file managers give it -> the form used here: a drive root "D:\", else no "\" at the
+    ; end; "" unless it is a real path (a drive or a \\server share; no shell: / ::{GUID} locations)
+    static FolderPath(text) {
+        text := Trim(text)
+        if !TextTools.Match(text, "^([A-Za-z]:(\\|$)|\\\\[^\\])")
+            return ""
+        return TextTools.Match(text, "^[A-Za-z]:\\?$") ? SubStr(text, 1, 2) "\" : RTrim(text, "\")
     }
 
     ;---------------------------------------------------------------------------

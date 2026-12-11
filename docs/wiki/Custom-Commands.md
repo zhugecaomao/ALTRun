@@ -121,7 +121,7 @@ Web searches have the same icon button, see [Web search](Web-Search#adding-and-e
 
 Besides the title and keyword, `File` / `Folder` commands also match the target's file name (without the extension) or folder name: with the Target `D:\Demo\Projects\P1001 - Riverside Park` and the title `Tower A, B, C`, typing `riverside` or `1001` finds it too. At the same match quality, a title match ranks first.
 
-Folders open in Preferences → General → File manager (Explorer by default; Total Commander, Directory Opus, Arke and others work too, see [File managers](File-Managers)); "Open folders in a new tab" there opens them in a new tab of an Explorer window already open (Windows 11 22H2 or later), of Total Commander or of Arke.
+Folders open in Preferences → General → File manager (Explorer by default; Total Commander, Directory Opus, Arke, ZSDesk and others work too, see [File managers](File-Managers)); "Open folders in a new tab" there opens them in a new tab of an Explorer window already open (Windows 11 22H2 or later), of Total Commander or of Arke.
 
 ## Commands with an argument ({query})
 One command for many values: `ping 10.0.0.1`, `jira ABC-123`, `maps Changi Airport`. Write `{query}` where the value goes, and optionally a default for when you type only the keyword and a space: `{query|default}`, `{query|clipboard}` or `{query|}`.

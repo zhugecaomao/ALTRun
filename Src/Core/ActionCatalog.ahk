@@ -221,13 +221,16 @@ class ActionCatalog {
 
     ; The file manager's command line for Reveal. Total Commander: /P before a path opens the folder that holds it and selects
     ; it (a file or a folder), also together with /L= / /R=, so it gets the item itself and /P, with or without {path}; without
-    ; /P it opens the path and selects nothing. Pulse: --reveal-item (see PulseRevealable). Other file managers take different
+    ; /P it opens the path and selects nothing. Pulse: --reveal-item (see PulseRevealable). ZSDesk: /select, as File Explorer
+    ; (without parameters of its own in the setting; a drive root opens the folder). Other file managers take different
     ; arguments: the containing folder
     static RevealLine(manager, resolved) {
         if ActionCatalog.IsTotalCommander(manager)
             return ActionCatalog.FileManagerLine(manager, resolved, '/P "' resolved '"', "/P")
         if (ActionCatalog.IsPulse(manager) && manager.Args = "" && ActionCatalog.PulseRevealable(item := RTrim(resolved, "\")))
             return '"' manager.Exe '" --reveal-item "' item '"'
+        if (ActionCatalog.IsZSDesk(manager) && manager.Args = "" && !TextTools.Match(item := RTrim(resolved, "\"), "^[A-Za-z]:$|^\\\\[^\\]*$"))
+            return '"' manager.Exe '" /select,"' item '"'                    ; as explorer.exe /select (#902); not a drive root: "C:\" would end in \"
         folder := ActionCatalog.ParentDir(resolved)
         return ActionCatalog.FileManagerLine(manager, folder, '"' folder '"')
     }
@@ -263,6 +266,7 @@ class ActionCatalog {
     static IsTotalCommander(manager) => InStr(Path.Leaf(manager.Exe), "totalcmd") > 0
     static IsArke(manager) => Path.Leaf(manager.Exe) = "arke.exe"
     static IsPulse(manager) => Path.Leaf(manager.Exe) = "pulse.exe"
+    static IsZSDesk(manager) => Path.Leaf(manager.Exe) = "zsdesk.exe"
 
     ; Pulse (1.0.62, #794) opens the folder of `pulse.exe --reveal-item <path>` with the item selected, open or not, but only
     ; with nothing else on its command line and a path it accepts (its reveal_item_entry::ValidTarget): an existing item under

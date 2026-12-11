@@ -1,7 +1,7 @@
 **English** · [中文](File-Managers-zh)
 
 # File managers
-ALTRun opens folders in the file manager you choose, and reads the folder open in it for [Quick Switch](Quick-Switch), the [Dialog Folder Panel](Quick-Switch-Panel), "Open terminal here" and the action panel. File Explorer, Total Commander, Directory Opus and Arke (0.8.0 or later) are supported in full; any other file manager that takes a folder on its command line can open folders.
+ALTRun opens folders in the file manager you choose, and reads the folder open in it for [Quick Switch](Quick-Switch), the [Dialog Folder Panel](Quick-Switch-Panel), "Open terminal here" and the action panel. File Explorer, Total Commander, Directory Opus, Arke (0.8.0 or later) and ZSDesk (0.3.6 or later) are supported in full; any other file manager that takes a folder on its command line can open folders.
 
 ## Choosing the file manager
 Preferences → General → **File manager**: the program, optionally followed by its parameters (setting `General.FileManager`, see [Settings reference](Configuration)). When the program isn't found, File Explorer opens the folder (noted in the log).
@@ -12,6 +12,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | Total Commander | `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` | `/O` the window already open, `/T` a new tab, `/S` the active panel; `/R={path}` always the right panel |
 | Directory Opus | the path of `dopus.exe`, with its own parameters if you want | the folder is added after the parameters, or where `{path}` is |
 | Arke | `C:\Apps\Arke\arke.exe` | the file name must be `arke.exe` for folders in a new tab (see [Arke](#arke)) |
+| ZSDesk | `"C:\Program Files\ZSDesk\ZSDesk.exe"` | without parameters, so Reveal can select the item (see [ZSDesk](#zsdesk)) |
 | Pulse | `"C:\Program Files\Pulse\pulse.exe"` | without parameters, so Reveal can select the item (see [Pulse](#pulse)) |
 | Others | the program, with its parameters | the folder is added after the parameters, or where `{path}` is |
 
@@ -21,19 +22,19 @@ Preferences → General → **File manager**: the program, optionally followed b
 
 ## What works with each file manager
 
-| | File Explorer | Total Commander | Directory Opus | Arke 0.8.0+ | Others |
-|---|---|---|---|---|---|
-| Open a folder (`Enter` on a folder, folder commands) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Reveal in File Manager (`Ctrl+Enter`): the folder, with the item selected | ✓ | ✓ (ALTRun adds `/P`) | the folder only | with "new tab": ✓; else the folder only | the folder only ([Pulse](#pulse): ✓) |
-| Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | ✓ (asked through its interface) | its own parameters |
-| `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | - |
-| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window | - |
-| "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | - |
-| "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
-| [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - |
-| Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | - |
+| | File Explorer | Total Commander | Directory Opus | Arke 0.8.0+ | ZSDesk 0.3.6+ | Others |
+|---|---|---|---|---|---|---|
+| Open a folder (`Enter` on a folder, folder commands) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Reveal in File Manager (`Ctrl+Enter`): the folder, with the item selected | ✓ | ✓ (ALTRun adds `/P`) | the folder only | with "new tab": ✓; else the folder only | ✓ (`/select,`) | the folder only ([Pulse](#pulse): ✓) |
+| Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | ✓ (asked through its interface) | its own settings | its own parameters |
+| `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window | the tab shown of every window | - |
+| "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
+| [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - |
+| Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | ✓ | - |
 
-The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander or Arke window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
+The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
 
 How ALTRun reads the folder, without the clipboard (the paths don't appear in Windows clipboard history):
 
@@ -43,6 +44,7 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 | Total Commander | its `WM_COPYDATA` interface (TC 8.0 or later) | 0.5 s |
 | Directory Opus | its own `dopusrt.exe /info …,paths` (next to the running `dopus.exe`); a result is reused for 1.5 s | 3 s |
 | Arke | its `WM_COPYDATA` interface (`state`), one request for all its windows; from Arke 0.9.1 without the selected files, so it stays fast with thousands selected | 0.5 s |
+| ZSDesk | the text of a hidden window it keeps in each of its windows for Listary (`ZSDesk.Listary.Folder.v1`); no program started | - |
 
 ## Arke
 [Arke](https://github.com/Koimsurai/Arke) 0.8.0 and later has an interface for launchers and scripts; ALTRun uses it, and there's nothing to turn on in Arke. Older versions still open folders (`arke.exe "D:\Folder"`), but ALTRun can't read their current folder.
@@ -71,6 +73,23 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 - Arke running **as administrator** while ALTRun isn't: Windows doesn't pass the messages up, so ALTRun can't read Arke's folders (`Ctrl+G` says no file manager window is open while Arke is in front of the others), and opening falls back to `arke.exe "folder"`. Run both with the same rights
 - ALTRun only reads Arke's state and asks it to open a folder; it never changes files through Arke (Arke's interface doesn't allow it either)
 - With [logging](Configuration) on, the log shows how long each read took (`Perf: Arke state … ms, … windows`) and why a folder wasn't opened through the interface (`Arke: didn't open …`)
+
+## ZSDesk
+[ZSDesk](https://github.com/qiu7824/zsdesk), a tabbed file manager, has in each of its windows (0.3.6 or later) the folder of the tab shown, ready for Listary's Quick Switch; ALTRun reads the same thing, and there's nothing to turn on in ZSDesk (its Listary plugin isn't needed).
+
+1. Preferences → General → **File manager**: `"C:\Program Files\ZSDesk\ZSDesk.exe"` (where your `ZSDesk.exe` is), without parameters. Click **OK**
+
+| You do | What happens |
+|---|---|
+| `Enter` on a folder, folder commands | `ZSDesk.exe "folder"`; ZSDesk's own settings decide between a tab and a window |
+| `Ctrl+Enter` on a file or folder (Reveal in File Manager) | `ZSDesk.exe /select,"C:\Data\report.docx"`: ZSDesk opens `C:\Data` with `report.docx` selected |
+| In Word press `Ctrl+O`, then `Ctrl+G` | the dialog jumps to the folder of the ZSDesk tab shown |
+| Look at the folder panel below that dialog | each ZSDesk window has a row "ZSDesk" |
+| Add a [custom hotkey](Hotkeys) with the action `TerminalHere` and the window `ahk_class ZSDesk.Native.Explorer`, then press it in ZSDesk | a terminal opens in that folder |
+
+- Only the tab shown is read: in ZSDesk's dual-pane layout, one folder per window. A search, This PC and other virtual locations, and a tab still opening give no folder
+- Reveal uses `/select,` only when **File manager** has no parameters after `ZSDesk.exe` and the item isn't a drive itself (`D:\`); otherwise it opens the folder that holds the item.
+- **Open folders in a new tab** doesn't change ZSDesk: its command line has no switch for it
 
 ## Pulse
 [Pulse](https://github.com/jimmgreen/pulse) opens folders, and from 1.0.62 Reveal in File Manager selects the item; ALTRun can't read the folder open in it yet (`Ctrl+G`, the Dialog Folder Panel and the other reading rows above), as Pulse has no interface for that.

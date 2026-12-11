@@ -51,7 +51,7 @@
 <td width="50%"><img src="docs/images/screenshots/actions.png" alt="操作面板"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>对话框快速跳转 (Quick Switch)</b>: 打开 / 保存对话框一键跳到资源管理器、Total Commander、Directory Opus 或 Arke 里打开的文件夹 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch-zh">详情</a>)</td>
+<td width="50%" align="center"><b>对话框快速跳转 (Quick Switch)</b>: 打开 / 保存对话框一键跳到资源管理器、Total Commander、Directory Opus、Arke 或 ZSDesk 里打开的文件夹 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch-zh">详情</a>)</td>
 <td width="50%" align="center"><b>选中内容的操作</b>: 在任何程序里选中文字、文件或网址, 按 <code>Ctrl+Alt+\</code>, 为这类内容设的命令排在最前 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Content-Types-zh">详情</a>)</td>
 </tr>
 <tr>
