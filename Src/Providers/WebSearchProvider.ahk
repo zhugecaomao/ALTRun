@@ -11,7 +11,8 @@
 ; {query|} (an empty default) opens the URL with nothing in place of {query}, e.g. "https://www.baidu.com/s?wd={query|}" opens the site.
 ; The default is used only with a space after the keyword and no search words ("g "); only the keyword ("g") offers completion.
 ; The rules are shared with custom commands (SearchQuery.PlaceholderDefault / FillPlaceholder).
-; Id: optional in the edit dialog; left empty, it is made from the keyword when saving (FillId). Fallbacks and the built-in icons use it.
+; Id: not in the edit dialog; a new engine gets one from its keyword when saving (FillId), an engine edited keeps its own (ALTRun.json or
+; an imported table can set it). Fallbacks and the built-in icons use it.
 ; Icon: the result's icon, a .ico / .png / .exe etc. file (relative paths start from the Data folder) or an IconCache form
 ; (res:, ext: etc.); if not given, built-in engines (by Id) use the icons in Resources\Icons\Web, others the default browser's icon.
 ; The icon button at the end of the Title row in the edit dialog (ItemEditor's Icon, as for custom commands) chooses it: an icon file, or
@@ -347,11 +348,10 @@ class WebSearchProvider {
             , Download: (address, g) => WebSearchProvider.DownloadWithUi(address, "", g)}
         return [title
               , ItemEditor.Field("Keyword", "Prefs.Col.Keyword", "text", true, "", I18n.T("Web.Field.Keyword"))
-              , WebSearchProvider._UrlField()
-              , ItemEditor.Field("Id", "Prefs.Col.Id", "text", false, "", I18n.T("Web.Field.Id"))]   ; last: rarely needed (Fallbacks, built-in icons)
+              , WebSearchProvider._UrlField()]                            ; no Id field: a new engine gets one from its keyword (FillId), an engine edited keeps its own
     }
 
-    ; The edit dialog (Preferences and F3 in the results): an empty Id is made from the keyword (FillId). engines: the list the
+    ; The edit dialog (Preferences and F3 in the results): a new engine's Id is made from the keyword (FillId). engines: the list the
     ; engine is in, original: the engine edited ("" when new)
     static Edit(owner, title, item, engines, original := "") {
         edited := ItemEditor.Edit(owner, title, WebSearchProvider.EditorFields(), item)

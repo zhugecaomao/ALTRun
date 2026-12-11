@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.26]
+
+测试版。
+
+Test build.
+
+### 改进
+- 网页搜索的编辑窗口去掉 Id 一行 (兜底搜索已改成勾选列表, 不再需要手写 Id): 新加的引擎点 OK 时按关键字生成 Id, 已有的引擎保留自己的 Id. 想自己定 Id 用导入表格的 Id 列或改 ALTRun.json. Wiki (网页搜索) 随之更新
+
 ## [2026.12.09.25]
 
 测试版。
@@ -2217,7 +2226,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...HEAD
+[2026.12.09.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...2026.12.09.26
 [2026.12.09.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...2026.12.09.25
 [2026.12.09.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...2026.12.09.24
 [2026.12.09.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...2026.12.09.23
