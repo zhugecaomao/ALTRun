@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.19]
+
+测试版。
+
+Test build.
+
+### 新增
+- 国内下载镜像 CNB ([cnb.cool/altrun.ahk/ALTRun](https://cnb.cool/altrun.ahk/ALTRun/-/releases)): 每次发布的正式版和测试版都放一份同样的 zip; 一键更新先从 CNB 下载, 1 分钟内没下完、出错或文件和 GitHub 给的 SHA256 对不上, 就改从 GitHub 下载; 版本号和 SHA256 仍然只从 GitHub 读取。README、Wiki (安装与升级、常见问题、隐私与网络访问) 和官网下载处加了 CNB 链接
+
 ## [2026.12.09.18]
 
 测试版。
@@ -2154,7 +2163,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...HEAD
+[2026.12.09.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...2026.12.09.19
 [2026.12.09.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...2026.12.09.18
 [2026.12.09.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...2026.12.09.17
 [2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16

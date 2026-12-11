@@ -45,7 +45,7 @@ Tests\Tools\SPF2M\  生成 SPF2M 对照数据的 Python 脚本 (在 DOSBox 里�
 bucket\ packaging\  Scoop / winget 清单 (见 packaging\README.md)
 docs\               Wiki 源文件 (docs\wiki, 合并后自动发布)、截图 (docs\images)
 site\               官网模板和生成脚本 (发布到 GitHub Pages)
-.github\            GitHub Actions (测试、截图、发布、Wiki、官网、同步到 Gitee)、Issue / PR 模板
+.github\            GitHub Actions (测试、截图、发布、Wiki、官网、同步到 Gitee / CNB)、Issue / PR 模板
 ```
 
 `Src\Providers\` 里的搜索功能 (`Id` 会写进它们结果的 `Provider`, 多数也是设置里 `Features` 下的键):
@@ -263,7 +263,7 @@ AutoHotkey64.exe Tests\Screenshots\TakeScreenshots.ahk [输出文件夹] [场景
 3. 合并到 main 后会自动跑一次检查构建 (`publish = false`); 再在 main 上运行 **Release**, `publish = true`
 4. 这次运行成功后, **Release notice** 工作流 (`.github/workflows/release-notice.yml`, `packaging/Release-Notice.sh`) 在 Release 说明里用 `(#N)` 引用的每个 issue 下评论: 只发给开着的 issue (不想通知就先关掉), 不发给 PR; 仓库所有者开的 issue (从论坛转录的) 也发; issue 标题或正文有汉字就用中文, 否则用英文; 每个 issue 每个版本只发一次 (评论里有隐藏标记); 不关 issue. 只有这个 job 能写 issue, 在 Release 之后单独运行, 失败不影响发布; 运行摘要列出每个 issue 的结果. 发布后 Release 运行失败、或有 issue 评论失败时, 手动运行 (Actions → Release notice, `dry_run` 默认开着, 只列出要发的评论). 测试版不评论
 
-Release workflow 在 Windows 上依次: 读版本号 → 下载 AutoHotkey 和 Ahk2Exe (固定版本, 核对 SHA256) → 单元测试 (只在发布正式版时; 测试版的同一个提交由 Tests workflow 测试) → 编译 `ALTRun.exe` → 配置了 SignPath 时签名 → 检查程序图标 → 用 2.x 的 `ALTRun.ini` 做升级测试 → 编译后的程序做单实例测试 → 打包 `ALTRun_v<版本>.zip`。`publish = true` 时再: 从 CHANGELOG 取这一节作为 Release 说明 → 用 VirusTotal 扫描 `ALTRun.exe` (`packaging/Scan-VirusTotal.ps1`, secret `VT_API_KEY`; 扫的就是要发布的那个文件: 有引擎报恶意、或 15 分钟没出结果就停在这里, 什么都不发布; 看过运行摘要里的报告确认是误报后, 勾 `allow_detections` 重新运行; `virustotal` 可以在测试版上也扫; 结果和报告链接在运行摘要里; 没有引擎报毒时, `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 也随清单的提交写进 CHANGELOG 的这一节, `packaging/Add-VirusTotalLine.ps1`) → 创建 GitHub Release (一键更新核对的 SHA256 由 GitHub 给出) → 更新 `packaging/` 里的 Scoop 和 winget 清单并提交到 main → 配置了 `WINGET_TOKEN` 时向 winget-pkgs 提交新版本 (`packaging/Submit-Winget.ps1`: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR; 失败时用 **Submit to winget** 工作流重新提交已发布的版本)。
+Release workflow 在 Windows 上依次: 读版本号 → 下载 AutoHotkey 和 Ahk2Exe (固定版本, 核对 SHA256) → 单元测试 (只在发布正式版时; 测试版的同一个提交由 Tests workflow 测试) → 编译 `ALTRun.exe` → 配置了 SignPath 时签名 → 检查程序图标 → 用 2.x 的 `ALTRun.ini` 做升级测试 → 编译后的程序做单实例测试 → 打包 `ALTRun_v<版本>.zip`。`publish = true` 时再: 从 CHANGELOG 取这一节作为 Release 说明 → 用 VirusTotal 扫描 `ALTRun.exe` (`packaging/Scan-VirusTotal.ps1`, secret `VT_API_KEY`; 扫的就是要发布的那个文件: 有引擎报恶意、或 15 分钟没出结果就停在这里, 什么都不发布; 看过运行摘要里的报告确认是误报后, 勾 `allow_detections` 重新运行; `virustotal` 可以在测试版上也扫; 结果和报告链接在运行摘要里; 没有引擎报毒时, `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 也随清单的提交写进 CHANGELOG 的这一节, `packaging/Add-VirusTotalLine.ps1`) → 创建 GitHub Release (一键更新核对的 SHA256 由 GitHub 给出) → 配置了 secret `CNB_TOKEN` 时把同一个标签和 zip 放到 CNB 镜像 (`packaging/Update-CnbRelease.ps1`, 测试版的 `test-latest` 也放; 一键更新先从那里下载; 失败时 Release 照常, 每晚的 **Sync to CNB** 工作流 `.github/workflows/cnb.yml` 会把最新正式版和 `test-latest` 补上) → 更新 `packaging/` 里的 Scoop 和 winget 清单并提交到 main → 配置了 `WINGET_TOKEN` 时向 winget-pkgs 提交新版本 (`packaging/Submit-Winget.ps1`: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR; 失败时用 **Submit to winget** 工作流重新提交已发布的版本)。
 
 ## 性能测试
 GitHub → Actions → **Bench** → Run workflow: 在 GitHub 的 Windows 虚拟机上用真实的按键模拟日常操作, 比较两个版本

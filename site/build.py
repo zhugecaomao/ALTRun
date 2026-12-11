@@ -35,6 +35,7 @@ OUT = os.path.join(ROOT, os.environ.get("SITE_OUT", "_site"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "zhugecaomao/ALTRun")
 SITE_URL = os.environ.get("SITE_URL", "https://zhugecaomao.github.io/ALTRun/").rstrip("/") + "/"
 GITEE_REPO = os.environ.get("GITEE_REPO", "zhugecaomao/ALTRun")            # the mirror (.github/workflows/gitee.yml), a day behind at most
+CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the release mirror (packaging/Update-CnbRelease.ps1), faster in mainland China
 
 
 def read(*parts):
@@ -56,7 +57,7 @@ def release_info():
     """最新版本; 取不到 (本地没有网络等) 时用源码里的版本号, 链接指向 Releases 页"""
     version = re.search(r'static Version := "([^"]+)"', read("Src", "Core", "App.ahk")).group(1)
     info = {"version": version, "date": "", "url": f"https://github.com/{REPO}/releases/latest",
-            "size": "", "downloads": ""}
+            "size": "", "downloads": "", "cnb": f"https://cnb.cool/{CNB_REPO}/-/releases"}
     try:
         latest = api("/releases/latest")
         info["version"] = latest["tag_name"]
@@ -65,6 +66,7 @@ def release_info():
         if zips:
             info["url"] = zips[0]["browser_download_url"]
             info["size"] = f"{zips[0]['size'] / 1024:.0f} KB"
+            info["cnb"] = f"https://cnb.cool/{CNB_REPO}/-/releases/download/{latest['tag_name']}/{zips[0]['name']}"   # the same file
         total, page = 0, 1
         while True:
             releases = api(f"/releases?per_page=100&page={page}")
@@ -275,6 +277,7 @@ def main():
         "VERSION": info["version"],
         "DATE": info["date"],
         "DOWNLOAD_URL": info["url"],
+        "CNB_URL": info["cnb"],
         "SIZE": info["size"] or "< 1 MB",
         "DOWNLOADS": info["downloads"] or "—",
         "THEME_COUNT": str(theme_count),

@@ -11,6 +11,7 @@
 ALTRun 是绿色软件, 不需要安装, 不写注册表。
 
 1. 从 [Releases](https://github.com/zhugecaomao/ALTRun/releases/latest) 下载最新版本, 解压到任意文件夹 (例如 `D:\Apps\ALTRun`)
+   - 国内可以从 [CNB 镜像](https://cnb.cool/altrun.ahk/ALTRun/-/releases) (cnb.cool) 下载, 文件相同, 通常更快
    - 或者克隆仓库, 双击 `ALTRun.ahk` 用 AutoHotkey v2 运行
 2. 运行后托盘出现 ALTRun 图标, 按 `Alt+Space` 呼出搜索窗口
 3. 第一次运行会在后台建立应用索引, 几秒后就能搜到开始菜单里的程序
@@ -74,6 +75,7 @@ scoop install altrun
 ### 一键更新
 ALTRun 在后台到 GitHub 检查新版本 (启动时和之后每 6 小时一次) (偏好设置 → 通用 → "自动检查更新")。和 Alfred 一样不弹窗: 发现新版本后, 呼出搜索窗口时空搜索框下面会显示一条 **"发现新版本: ALTRun x"** (下面一行是当前版本和按键说明) (输入 `更新` / `update` 也能找到):
 - `Enter`: **安装更新**。在后台下载新版本 (下载时 ALTRun 照常响应; 进度窗口里点 **取消** 或按 `Esc` 可以停止), 核对 SHA256 校验值, 替换程序文件后自动重新启动。`Data\` (设置和数据)、`Themes\` 不会改动
+  - 从哪里下载: 先从 [CNB 镜像](https://cnb.cool/altrun.ahk/ALTRun/-/releases) (cnb.cool, 国内更快; 发布新版本时上传的同一个文件), 再从 GitHub。镜像出任何问题 (1 分钟内没有响应、出错、文件对不上), 就改从 GitHub 下载, 所以最多比以前多等这 1 分钟。版本号和 SHA256 校验值始终从 GitHub 读取, 镜像上的文件和 GitHub 上的一字节不差才会安装
 - `→`: **更新说明** (打开 GitHub 上这个版本的说明), 或 **跳过此版本** (有更新的版本时再提醒)
 
 开机后先等 1 分钟 (网络可能还没连上), 离上次检查满 1 小时就检查, 所以每天开机就能发现前一天发布的版本; 之后每小时看一下离上次检查是否满 6 小时。检查的时间和跳过的版本记在 `Data\Update.json`, 改完设置重新载入 ALTRun 不会反复检查。网络不通时只写日志, 一小时后再试。同一次检查也会看 Scripts 文件夹里 [脚本库的脚本](Scripts-zh#脚本库脚本的更新) 有没有新版本。
