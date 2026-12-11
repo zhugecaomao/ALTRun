@@ -519,7 +519,8 @@ class ActionCatalog {
         return true
     }
 
-    ; The "Edit" program Windows has registered for this file type ("Edit" in the context menu) -> {Name, Icon}; "" if none
+    ; The "Edit" program Windows has registered for this file type ("Edit" in the context menu) -> {Name, Icon, Exe}; "" if none.
+    ; Exe: the program's path, "" when Windows doesn't give one that exists
     static EditorFor(target) {
         static ASSOCSTR_COMMAND := 1, ASSOCSTR_EXECUTABLE := 2, ASSOCSTR_FRIENDLYAPPNAME := 4
         SplitPath(target, , , &ext)
@@ -529,8 +530,9 @@ class ActionCatalog {
         if (ActionCatalog.AssocString(ASSOCSTR_COMMAND, "." ext, "edit") = "")
             return ""
         exe := ActionCatalog.AssocString(ASSOCSTR_EXECUTABLE, "." ext, "edit")
-        return {Name: ActionCatalog.AssocString(ASSOCSTR_FRIENDLYAPPNAME, "." ext, "edit")
-              , Icon: (exe != "" && FileExist(exe)) ? exe : A_WinDir "\notepad.exe"}
+        exe := (exe != "" && FileExist(exe)) ? exe : ""
+        return {Name: ActionCatalog.AssocString(ASSOCSTR_FRIENDLYAPPNAME, "." ext, "edit"), Exe: exe
+              , Icon: (exe != "") ? exe : A_WinDir "\notepad.exe"}
     }
 
     ; AssocQueryStringW: the command, program or program name of a verb ("edit") of a file type (".ahk"); "" if none
@@ -551,6 +553,43 @@ class ActionCatalog {
     ; Opens with the registered editor (like "Edit" in the context menu)
     static EditFile(target) {
         Run('edit "' Path.Resolve(target) '"')
+    }
+
+    ; The text files ALTRun opens all go to one program (#908): scripts (F3, Preferences → Scripts), ALTRun.json (F4, Edit ALTRun.json...)
+    ; and, with view, logs and a script's output. With the text editor set (General.Editor, parameters allowed): that program; not found:
+    ; logged, and the rest as without it. Without it, editing uses the program Windows has for "Edit" on the type (.json usually has
+    ; none), else Notepad; viewing uses the default program for the type (.log may be set to a log viewer), else Notepad.
+    ; runner is passed only by tests (instead of Run)
+    static EditText(file, view := false, runner := "") {
+        runner := IsObject(runner) ? runner : Run
+        if ((exe := ActionCatalog.TextEditorPath()) != "")
+            try return runner(ActionCatalog.EditorCommandLine(exe, ActionCatalog.SplitCommand(AppSettings.General["Editor"]).Args, file))
+        if view
+            return Path.OpenText(file, runner)
+        if IsObject(ActionCatalog.EditorFor(file))
+            try return runner('edit "' Path.Resolve(file) '"')
+        runner('notepad.exe "' file '"')
+    }
+
+    static ViewText(file) => ActionCatalog.EditText(file, true)
+
+    ; The text editor's full path, "" when none is set or it isn't found (logged)
+    static TextEditorPath() {
+        editor := ActionCatalog.SplitCommand(AppSettings.General["Editor"])
+        return (editor.Program = "") ? "" : ActionCatalog.ProgramPath(editor.Program, "text editor", "using Windows' program for the type")
+    }
+
+    static EditorCommandLine(exe, args, file) => Trim('"' exe '" ' args) ' "' file '"'
+
+    ; With a text editor set: the other program that can edit the file, Windows' "Edit" for its type, when that is a different
+    ; program -> {Name, Icon, Exe} (Name: its own name, else the file name); "" if there is none or it is the same one
+    static OtherEditorFor(file) {
+        if ((editorExe := ActionCatalog.TextEditorPath()) = "" || !IsObject(other := ActionCatalog.EditorFor(file)) || other.Exe = ""
+            || StrLower(other.Exe) = StrLower(editorExe))
+            return ""
+        if (other.Name = "")
+            other.Name := Path.Leaf(other.Exe)
+        return other
     }
 
     static OpenWith(target) {

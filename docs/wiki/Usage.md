@@ -173,7 +173,7 @@ You normally don't need to do anything. If an app still doesn't appear, check **
 | `Ctrl+F` | Search what you typed in Everything's own window, to filter and sort by size or date there; Windows Search when Everything isn't installed. See [File search](File-Search#continuing-in-everything) |
 | `Ctrl+Backspace` | Delete the previous word |
 | `F2` / `Ctrl+,` | Preferences |
-| `F4` | Edit ALTRun.json in Notepad (reloaded automatically when saved) |
+| `F4` | Edit ALTRun.json in the text editor (Preferences → General; Notepad when none is set), reloaded automatically when saved |
 | `F1` | About ALTRun: the Advanced page of Preferences (version, check for updates, project page) |
 | `Esc` | Close the action panel / hide the window |
 | `Ctrl+Alt+C` (global) | Clipboard history |

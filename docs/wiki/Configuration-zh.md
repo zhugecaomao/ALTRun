@@ -102,6 +102,7 @@
 | FileManager | `explorer.exe` | 打开文件夹用的程序, 后面可以带参数, 例如 `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (Total Commander: `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板) 或 `C:\Apps\Arke\arke.exe`; 各文件管理器支持什么: [文件管理器](File-Managers-zh); 程序路径有空格时加引号。参数里的 `{path}` 指定路径放在哪里: 打开文件夹时是这个文件夹; 在文件管理器中显示 (`Ctrl+Enter`) 时, Total Commander 是那个文件或文件夹本身 (ALTRun 自动加 `/P`, Total Commander 打开所在的文件夹并选中它), 其他文件管理器是所在的文件夹。例如 Total Commander 总在右侧面板打开: `TOTALCMD64.exe /O /T /R={path}`。路径有空格时自动加引号, `{path}` 已经写在引号里时不再加, 所以 `/R={path}` 和 `/R="{path}"` 都可以。不写 `{path}` 时和以前一样把路径加在参数后面。可以用环境变量, 例如 `%OneDrive%\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S`; 找不到这个程序时用资源管理器打开文件夹 (记在日志里) |
 | FolderNewTab | `0` | 1 = 在新标签页中打开文件夹 (偏好设置 → 通用 → "在新标签页中打开文件夹")。资源管理器: 在最近用过的资源管理器窗口 (显示 ALTRun 之前在前台的那个, 没有就用当前虚拟桌面上最前面的那个) 里开新标签页, "在文件管理器中显示" 时选中那个文件; 要 Windows 11 22H2 及以上, 没有打开的资源管理器窗口、网络文件夹 0.5 秒内没有响应 (服务器离线) 或者不成功时, 和以前一样新开窗口。Total Commander: 参数里没有 `/O /T` 时自动加上。Arke (0.8.0 及以上, FileManager 的文件名是 `arke.exe`): 通过 Arke 的接口, 在显示 ALTRun 之前在前台的 Arke 窗口 (没有就用最近用过的那个) 里开新标签页, "在文件管理器中显示" 时选中文件; 没有打开的 Arke 窗口或它没有回应时照旧运行 `arke.exe "文件夹"` (见 [文件管理器](File-Managers-zh#arke))。其他文件管理器: 在 FileManager 里填它自己的参数 |
 | Browser | 空 | 打开网页 (书签、浏览器历史记录、网页搜索、网址类的自定义命令、选中文字里的链接、帮助页面) 用的程序, 后面可以带参数, 例如 `"C:\Apps\Vivaldi\vivaldi.exe" --new-window`; 路径有空格时加引号。可以用环境变量。留空 = 默认浏览器; 找不到这个程序时用默认浏览器打开 (记在日志里)。只有 `http` / `https` 网址用它, 其他链接 (`mailto:`、`ms-settings:` 等) 交给 Windows 登记的程序。网页结果显示这个浏览器的图标 |
+| Editor | `""` | 文本编辑器 (偏好设置 → 通用 → "文本编辑器"): 编辑脚本 (`F3`, 偏好设置 → 脚本 里双击) 和 `ALTRun.json` (`F4`, 偏好设置 → 高级 → "编辑 ALTRun.json..."), 打开 ALTRun 的日志, 同步任务的日志和 `output` 脚本的输出. 可以带参数, 例如 `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; 路径有空格要加引号; 可以用环境变量. 空, 或者找不到这个程序 (记在日志里) 时: 编辑用 Windows 为该文件类型登记的 **Edit** 程序 (`.json` 一般没有), 没有就用记事本; 日志和输出用该类型的默认程序打开, 没有就用记事本. 以前的版本放在 `Features.Scripts.Editor` (偏好设置 → 脚本 → "编辑程序"), 载入时自动搬过来 |
 | SendToMenu | 1 | 添加到资源管理器的 "发送到" 菜单 |
 | StartMenuShortcut | 1 | 添加到开始菜单 |
 | CheckForUpdates | 1 | 启动时和之后每 6 小时在后台检查一次 GitHub 上的新版本, 有新版本时显示在搜索窗口里, 见 [一键更新](Installation-zh#一键更新) |
@@ -237,7 +238,6 @@
 |---|---|---|
 | Keyword | `script` | `script 备份` 只搜脚本, `script ` 列出全部脚本 (只输入 `script` 不带空格时, 照常显示名字里有这个词的命令) |
 | Folder | `""` | 脚本文件夹; 空 = 下面说的默认位置。可以用 `%环境变量%`, 相对路径从程序目录算起 (偏好设置 → 脚本 → 文件夹) |
-| Editor | `""` | 编辑脚本用的程序 (`F3`、偏好设置 → 脚本 里双击), 可以带参数, 例如 `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; 空 = Windows 为该文件类型登记的 **Edit** 程序, 没有就用记事本 |
 
 脚本放在程序目录的 `Scripts\` 里 (程序目录不能写入时在 `%APPDATA%\ALTRun\Scripts\`), 写法见 [脚本扩展](Scripts-zh)。
 

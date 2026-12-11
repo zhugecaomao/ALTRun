@@ -40,7 +40,7 @@ If the report shows nothing useful, the debug log has more detail:
 ### How do I send a debug log?
 1. Preferences → Advanced → Troubleshooting → tick "Write a debug log", click Apply
 2. Reproduce the problem
-3. Back in Preferences → Advanced, click "Open Log" (or type `log` in the search box and run "Open ALTRun Log"): `%Temp%\ALTRun.log` opens in the default program for `.log` files (Notepad unless you changed it)
+3. Back in Preferences → Advanced, click "Open Log" (or type `log` in the search box and run "Open ALTRun Log"): `%Temp%\ALTRun.log` opens in the text editor set in Preferences → General, or, when none is set, in the default program for `.log` files (Notepad unless you changed it)
 4. Copy the lines around the time of the problem into your [issue](https://github.com/zhugecaomao/ALTRun/issues/new/choose), together with the report from "Report a Problem..." (see above). The log never contains what you type in the search box, but it does contain file paths and program names: remove anything private first
 
 ### ALTRun is slow or doesn't respond right after Windows starts

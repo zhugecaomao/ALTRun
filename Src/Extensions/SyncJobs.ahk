@@ -99,7 +99,7 @@ class SyncJobs {
             return SyncPreview.Finish(job, code) || SyncJobs._Failed(task["Name"], code, job.LogFile)
         result := SyncJobs.ReadPreview(job.LogFile)
         if !IsObject(result.Summary)
-            return Path.OpenText(job.LogFile)
+            return ActionCatalog.ViewText(job.LogFile)
         SyncPreview.Show(task, result, {Run: options.HasOwnProp("Run") && options.Run, Confirm: false})
     }
 
@@ -164,7 +164,7 @@ class SyncJobs {
 
     static _Failed(name, code, logFile) {
         if (MsgBox(I18n.T("Sync.Failed", name, code) "`n`n" I18n.T("Sync.OpenLog"), App.Name, "YesNo Icon!") = "Yes")
-            Path.OpenText(logFile)
+            ActionCatalog.ViewText(logFile)
     }
 
     ; The task as robocopy runs it: without a log file of its own, the default one (appended to, a file a day); a preview logs to a
