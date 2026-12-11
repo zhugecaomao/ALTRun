@@ -38,6 +38,8 @@ class ActionCatalog {
         if (modifier = "alt")
             return ActionCatalog.CopyText(item.CopyText())
         if (modifier = "ctrl") {
+            if IsObject(item.OnReveal)                                      ; a command that stands for a file (Open ALTRun Log): its folder
+                return item.OnReveal.Call(item)
             switch item.Kind {
                 case "file", "folder": return ActionCatalog.Reveal(item.Arg)
                 case "text"          : return ActionCatalog.PasteText(item.Arg)

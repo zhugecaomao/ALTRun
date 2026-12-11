@@ -169,6 +169,7 @@ Optional:
 | Kind | `file` / `folder` / `url` / `text` / empty; decides the default action and the action panel |
 | Arg / Arguments | Target and command-line arguments |
 | OnRun | A custom run function, takes precedence over Kind |
+| RunAsAdmin / OnReveal | For a result with its own OnRun: what `Ctrl+Shift+Enter` (run as administrator) and `Ctrl+Enter` (reveal a file it stands for, e.g. Open ALTRun Log) do; each also adds its row to the action panel |
 | Actions | Extra action panel items |
 | LeadActions | Action panel items shown before the built-in ones (the custom commands for a selection, see `SelectionActions`) |
 | Uid | Unique id for learned ranking and de-duplication |

@@ -428,6 +428,7 @@ class I18n {
         s["Sys.UpdateTestHint"]        := "Try fixes and new features before the next release"
         s["Sys.About"]                 := "About ALTRun"
         s["Sys.Log"]                   := "Open ALTRun Log"
+        s["Sys.NoLog"]                 := 'No log yet: turn on "{1}" in Preferences → {2}'
         s["Sys.ReportProblem"]         := "Report a Problem with ALTRun"
         s["Sys.Lock"]                  := "Lock Screen"
         s["Sys.Sleep"]                 := "Sleep"

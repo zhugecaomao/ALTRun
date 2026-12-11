@@ -1230,6 +1230,7 @@
   "Sys.IPCopied": "IP 位址 (第一個已複製)",
   "Sys.Lock": "鎖定螢幕",
   "Sys.Log": "開啟 ALTRun 記錄檔",
+  "Sys.NoLog": "還沒有記錄檔: 在 偏好設定 → {2} 勾選「{1}」",
   "Sys.ReportProblem": "回報 ALTRun 的問題",
   "Sys.Logoff": "登出",
   "Sys.MonitorOff": "關閉顯示器",

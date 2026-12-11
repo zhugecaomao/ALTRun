@@ -17,6 +17,34 @@ class SearchWindowTests {
                 , SearchKeys.EnterModifier(SubStr(combo, 1, 1) = "1", SubStr(combo, 2, 1) = "1", SubStr(combo, 3, 1) = "1"), expected)
     }
 
+    ; Ctrl+Enter on a command that stands for a file (Open ALTRun Log): its OnReveal, also as a row of the actions panel;
+    ; a command without one runs as with Enter. No log yet: the notice names the check box and the page that turn it on
+    static CommandReveal() {
+        eq := (n, a, e) => TestRunner.Equal("CommandReveal." n, a, e)
+        logItem := ""
+        for item in SystemProvider.Search(SearchQuery("open altrun log"))
+            if (item.Uid = "system:Log")
+                logItem := item
+        if !TestRunner.True("CommandReveal.log found", IsObject(logItem))
+            return
+        eq("log can reveal", IsObject(logItem.OnReveal), true)
+        calls := []
+        item := ResultItem("a", "", {OnRun: (*) => calls.Push("run"), OnReveal: (*) => calls.Push("reveal")})
+        ActionCatalog.RunModifier(item, "ctrl")
+        plain := ResultItem("b", "", {OnRun: (*) => calls.Push("run")})
+        ActionCatalog.RunModifier(plain, "ctrl")
+        eq("ctrl: reveal, then run without OnReveal", calls.Length "|" calls[1] "|" calls[2], "2|reveal|run")
+        rows(result) {
+            text := ""
+            for action in ResultActions.ListFor(result)
+                text .= action.Title "=" action.Subtitle "|"
+            return text
+        }
+        eq("panel row", InStr(rows(item), I18n.T("Action.Reveal") "=Ctrl+Enter|") > 0, true)
+        eq("no panel row without OnReveal", InStr(rows(plain), I18n.T("Action.Reveal")), 0)
+        eq("no log notice names the check box", InStr(App.NoLogText(), I18n.T("Prefs.SaveLog")) > 0, true)
+    }
+
     ; What dragging a result out takes: a local / network file or folder path; all marked ones when it is marked; nothing for
     ; URLs, text, Store apps (shell:) or custom commands with {hwnd} / {pid}
     static DragPaths() {

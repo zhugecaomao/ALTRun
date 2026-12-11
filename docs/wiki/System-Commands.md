@@ -17,7 +17,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `CheckUpdate` | Check for ALTRun Updates |
 | `UpdateTest` | Update to the ALTRun Test Build: installs the newest test build to try a fix before the next release (see [One-key updates](Installation#one-key-updates)) |
 | `About` | About ALTRun: opens the Advanced page of Preferences (version, project page, check for updates) |
-| `Log` | Open ALTRun Log |
+| `Log` | Open ALTRun Log; `Ctrl+Enter` opens the folder it is in, with the log selected. Without a log yet, it says where to turn one on (Preferences → Advanced, "Write a debug log") |
 | `Quit` | Quit ALTRun |
 | **System** | |
 | `Lock` `Sleep` `Hibernate` | Lock Screen / Sleep / Hibernate |

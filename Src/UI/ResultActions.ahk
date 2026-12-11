@@ -112,6 +112,8 @@ class ResultActions {
                 add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
                 if IsObject(item.RunAsAdmin)                                ; the Windows tools (#158)
                     add("Action.RunAsAdmin", "res:imageres.dll,-78", (*) => item.RunAsAdmin.Call(item), "Ctrl+Shift+Enter")
+                if IsObject(item.OnReveal)                                  ; a command that stands for a file (Open ALTRun Log)
+                    add("Action.Reveal", "folder:", (*) => item.OnReveal.Call(item), "Ctrl+Enter")
         }
 
         ; text in the clipboard history: after Copy / Paste, the commands and scripts for its content types, as for selected text

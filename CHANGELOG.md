@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.30]
+
+测试版。
+
+Test build.
+
+### 修复
+- 搜索 "打开 ALTRun 日志" 时按 `Ctrl+Enter` 不再又打开一次日志, 而是打开日志所在的文件夹并选中它 (动作面板也有这一行); 还没有日志时提示到 偏好设置 → 高级 勾选 "写入调试日志", 不再什么都不做 (#908)
+
 ## [2026.12.09.29]
 
 测试版。
@@ -2253,7 +2262,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...HEAD
+[2026.12.09.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...2026.12.09.30
 [2026.12.09.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...2026.12.09.29
 [2026.12.09.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...2026.12.09.28
 [2026.12.09.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...2026.12.09.27
