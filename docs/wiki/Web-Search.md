@@ -34,8 +34,8 @@ Preferences → Web Search: double-click an engine in the list to edit it, or cl
 | Title | Shown in the result, for example "Search Google for ..." |
 | Keyword | Type it followed by a space to search this site. Several keywords: separate them with commas, for example `g, ㅎ, google` (handy when you switch keyboard layouts: any of them works); hints and completion use the one you typed. In an action panel (the selection hotkey, `→`), typing a keyword finds that engine's row too (`g` → "Search Google") |
 | URL | The address of the results page; `{query}` is replaced by what you typed (encoded). With a non-empty `{query\|default}`, the keyword and a space with no search words searches the default value, for example `https://www.bing.com/search?q={query\|weather}` searches "weather" when you type `bing `; with the default `clipboard` (`https://www.google.com/search?q={query\|clipboard}`), the text on the clipboard is searched. An empty default (`{query\|}`) opens the URL with nothing in place of `{query}`: `https://www.baidu.com/s?wd={query\|}` opens Baidu when you type `bd `. Typing only the keyword (`bing`) never uses the default, it completes to `bing `. [Custom commands](Custom-Commands#commands-with-an-argument-query) follow the same rules. Several lines, one address per line, open several pages at once: see [Opening several pages at once](#opening-several-pages-at-once) |
-| Id | A name (Latin letters) that identifies the engine, used by fallback searches |
 | Icon | Optional: an `.ico`, `.png` or `.exe` file; a relative path starts from the Data folder. **Download Site Icon** visits the website in the URL once, saves its icon in `Data\Icons` and fills this in. Empty = the built-in icon (the engines above have one) or the browser icon |
+| Id | Optional, the last field. A short name (letters, digits, `-` and `_`) that identifies the engine: [fallback searches](#fallback-searches) list engines by it, and the built-in engines find their icon by it. Leave it empty and it is made from the first keyword when you click OK (`gh` → `gh`; if another engine has it, `gh2`; a keyword with no Latin letters or digits → `web`). An Id that is already there stays when you change the keyword, so fallback searches keep working; clear it to make it again |
 
 Examples:
 
@@ -89,7 +89,7 @@ Preferences → Web Search → "More ▾":
 | Jira | jira | https://jira.example.com/browse/{query} | | |
 
 ## Fallback searches
-When nothing matches, the list shows a few fallback items, by default "Search Google for '...'", "Search files" and "Search Bing for '...'". Change them in Preferences → Web Search → "Fallback searches": engine Ids or `files` (file search), separated by commas.
+When nothing matches, the list shows a few fallback items, by default "Search Google for '...'", "Search files" and "Search Bing for '...'". Change them in Preferences → Web Search → "Fallback searches": engine Ids (the Id field of each engine, see [Adding and editing](#adding-and-editing)) or `files` (file search), separated by commas.
 
 ## Settings file
 `Features.WebSearch` → `Engines` (the engine list, each with `Id` / `Keyword` / `Title` / `Url` / `Icon`) and `Fallbacks`, see [Settings reference](Configuration#websearch). The whole feature can be turned off in Preferences → Features.

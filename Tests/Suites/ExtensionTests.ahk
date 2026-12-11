@@ -2916,6 +2916,26 @@ class ExtensionTests {
         eq("round trip", same, true)
     }
 
+    ; Web search edit dialog: the Id is optional (last field, with a hint); left empty it is made from the keyword, an Id given stays
+    static WebSearchFillId() {
+        eq := (n, a, e) => TestRunner.Equal("WebSearchFillId." n, a, e)
+        fields := WebSearchProvider.EditorFields()
+        last := fields[fields.Length]
+        eq("Id last, optional, with a hint", last.Key "|" last.Required "|" (last.HasOwnProp("Hint") && last.Hint != ""), "Id|0|1")
+        google := Map("Id", "google", "Keyword", "g", "Title", "Google")
+        gh := Map("Id", "gh", "Keyword", "gh", "Title", "GitHub")
+        engines := [google, gh]
+        added := Map("Id", "", "Keyword", "gh, ㅎ", "Title", "GitHub Code")
+        eq("new: from the first keyword, unique", WebSearchProvider.FillId(added, engines), "gh2")
+        eq("new: no letters", WebSearchProvider.FillId(Map("Id", " ", "Keyword", "两"), engines), "web")
+        eq("new: no Id key", WebSearchProvider.FillId(Map("Keyword", "Wiki"), engines), "wiki")
+        edited := Map("Id", "google", "Keyword", "gg", "Title", "Google")       ; keyword changed: the Id stays (Fallbacks use it)
+        eq("kept", WebSearchProvider.FillId(edited, engines, google), "google")
+        eq("trimmed", WebSearchProvider.FillId(Map("Id", " my-id ", "Keyword", "x"), engines), "my-id")
+        cleared := Map("Id", "", "Keyword", "gh", "Title", "GitHub")            ; its own old Id doesn't count as taken
+        eq("cleared: made again", WebSearchProvider.FillId(cleared, engines, gh), "gh")
+    }
+
     ; Actions for the selection: the source of the actions panel by content type
     static SelectionItems() {
         eq := (n, a, e) => TestRunner.Equal("Selection." n, a, e)
