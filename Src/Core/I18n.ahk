@@ -890,7 +890,7 @@ class I18n {
         s["Prefs.FileManager"]         := "File manager"
         s["Prefs.FileManager.Desc"]     := 'Program that opens folders, e.g. Total Commander, Directory Opus, Arke or ZSDesk; parameters allowed, {path} = the path. Default: explorer.exe. <a href="{1}">Examples</a>'
         s["Prefs.FolderNewTab"] := "Open folders in a new tab"
-        s["Prefs.FolderNewTab.Desc"] := "File Explorer (Windows 11 22H2+) and Arke (0.8.0+): a new tab in the last window used. Total Commander: adds /O /T. Others: add their parameters above."
+        s["Prefs.FolderNewTab.Desc"] := "File Explorer (Win 11 22H2+), Arke (0.8.0+) and Total Commander; others: add their parameters above."
         s["Prefs.Browser"]             := "Browser"
         s["Prefs.Browser.Empty"]     := "Default browser"
         s["Prefs.TextEditor"]          := "Text editor"
@@ -1043,7 +1043,7 @@ class I18n {
         s["Prefs.ScriptsNote"]          := "Optional comments at the top of a script (; # REM :: // all work): @altrun.title name, @altrun.keyword ping, @altrun.argument host name (asks for text after the keyword), @altrun.mode window | silent | output | filter (live results while typing after the keyword), @altrun.selection Text, PDF (offered for such a selection, passed as the argument). Double-click a script to edit it in the text editor (General page); F1 for details and examples."
         s["Script.Mode.Window"]         := "Window"
         s["Script.Mode.Silent"]         := "Background, notify"
-        s["Script.Mode.Output"]         := "Background, Notepad"
+        s["Script.Mode.Output"]         := "Background, editor"
         s["Script.FilterHint"]              := "text to search for"
         s["Script.ArgumentOptional"]        := "Enter runs it without an argument, or type {1} first"   ; "keyword " typed, @altrun.argument_optional
         s["Script.Filter.NeedsKeyword"]     := "{1} gives live results, which need a keyword: add a line @altrun.keyword to the script."
