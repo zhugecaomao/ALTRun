@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.28]
+
+测试版。
+
+Test build.
+
+### 新增
+- 网页搜索的编辑窗口在 "测试" 下面加 "查找网址...": 输入网站 (如 stackoverflow.com) 点 OK, 从网站首页声明的 OpenSearch 描述或 schema.org SearchAction 找到搜索网址, 填进网址框 (名称为空时填上网站名称); 网站没声明时提示手动做法. 只在点 OK 时访问那个网站一次. Wiki (网页搜索、隐私、常见问题) 和 SECURITY.md 随之更新
+
 ## [2026.12.09.27]
 
 测试版。
@@ -2235,7 +2244,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...HEAD
+[2026.12.09.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...2026.12.09.28
 [2026.12.09.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...2026.12.09.27
 [2026.12.09.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...2026.12.09.26
 [2026.12.09.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...2026.12.09.25

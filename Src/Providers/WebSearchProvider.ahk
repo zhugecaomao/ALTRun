@@ -377,7 +377,8 @@ class WebSearchProvider {
     static _UrlField() {
         field := ItemEditor.Field("Url", "Prefs.Col.Url", "multiline", true, "", I18n.T("Web.Field.Url"))
         field.EditOptions := "r3 -Wrap"
-        field.Button := {Label: I18n.T("Web.Test"), OnClick: (edited, g) => WebSearchProvider.TestInBrowser(edited, g)}
+        field.Button := [{Label: I18n.T("Web.Test"), OnClick: (edited, g, *) => WebSearchProvider.TestInBrowser(edited, g)}
+            , {Label: I18n.T("Web.Lookup"), OnClick: (edited, g, controls) => WebSearchProvider.LookupWithUi(edited, g, controls)}]
         return field
     }
 
@@ -409,6 +410,166 @@ class WebSearchProvider {
                 return ""
         }
         return WebSearchProvider.FillAll(template, words)
+    }
+
+    ;---------------------------------------------------------------------------
+    ; Find URL... (Lookup) in the edit dialog: the search address a website declares, so it needn't be found by hand
+    ;---------------------------------------------------------------------------
+    static MaxDescriptionBytes := 256 * 1024
+
+    ; "Find URL..." beside the URL: asks for the website (the site of the URL box at first), finds its search address (LookupSearch)
+    ; and puts it into the URL box, and its name into an empty Title box; or says that none was found. Online only when clicked
+    static LookupWithUi(edited, g, controls) {
+        g.Opt("+OwnDialogs")
+        answer := InputBox(I18n.T("Web.Lookup.Prompt"), I18n.T("Web.Lookup"), "w360 h130", WebSearchProvider.SiteOf(edited.Has("Url") ? edited["Url"] : ""))
+        if (answer.Result != "OK" || Trim(answer.Value) = "")
+            return
+        cursor := DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", 32514, "Ptr"), "Ptr")   ; IDC_WAIT
+        try found := WebSearchProvider.LookupSearch(answer.Value)
+        catch as e
+            found := {Error: e.Message}
+        DllCall("SetCursor", "Ptr", cursor)
+        if found.HasOwnProp("Error")
+            return MsgBox(found.Error, App.Name, 48)
+        controls["Url"].Value := found.Url
+        if (found.Title != "" && controls.Has("Title") && Trim(controls["Title"].Value) = "")
+            controls["Title"].Value := found.Title
+        controls["Url"].Focus()
+    }
+
+    ; The website of a URL box or of what was typed: "stackoverflow.com" from "https://stackoverflow.com/search?q={query}", "" if none
+    static SiteOf(text) {
+        address := Trim(WebSearchProvider.FirstUrl(text))
+        return TextTools.Match(address, "i)^(?:https?://)?([a-z0-9][^/?#{}\s:]*\.[^/?#{}\s:]+)", &m) ? m[1] : ""
+    }
+
+    ; The search address a website declares: an OpenSearch description (<link rel="search"> on its home page), else a schema.org
+    ; SearchAction (JSON-LD). site: "example.com" or an address on it. Returns {Url (with {query}), Title} or {Error: message}.
+    ; fetch is passed only by tests (instead of the network)
+    static LookupSearch(site, fetch := "") {
+        fetch := IsObject(fetch) ? fetch : (target) => WebSearchProvider._Fetch(target)
+        site := Trim(site)
+        if !TextTools.Match(site, "i)^[a-z][a-z0-9+.\-]*://")
+            site := "https://" site
+        if !TextTools.Match(site, "i)^(https?://[^/?#{}\s]+)", &m)
+            return {Error: I18n.T("Web.Lookup.BadSite")}
+        origin := RTrim(m[1], ":"), home := ""
+        try {
+            response := fetch(origin "/")
+            if (response.Status = 200 && response.Size && response.Size <= WebSearchProvider.MaxPageBytes)
+                home := StrGet(response.Body, Min(response.Size, 512 * 1024), "UTF-8"), pageUrl := response.Url != "" ? response.Url : origin "/"
+        } catch
+            return {Error: I18n.T("Web.Lookup.Offline", origin)}
+        if (home = "")
+            return {Error: I18n.T("Web.Lookup.NotFound", origin)}
+        for description in WebSearchProvider.SearchLinks(home, pageUrl) {
+            try response := fetch(description)
+            catch
+                continue
+            if (response.Status != 200 || !response.Size || response.Size > WebSearchProvider.MaxDescriptionBytes)
+                continue
+            found := WebSearchProvider.OpenSearchTemplate(StrGet(response.Body, response.Size, "UTF-8"))
+            if IsObject(found) {
+                Logger.Debug("WebSearch: found " found.Url " in " description)
+                return found
+            }
+        }
+        if IsObject(found := WebSearchProvider.SearchActionTemplate(home)) {
+            Logger.Debug("WebSearch: found " found.Url " on " origin " (SearchAction)")
+            return found
+        }
+        Logger.Debug("WebSearch: no search address found on " origin)
+        return {Error: I18n.T("Web.Lookup.NotFound", origin)}
+    }
+
+    ; Pure function: the OpenSearch descriptions a page names in <link rel="search" type="application/opensearchdescription+xml">, as full URLs
+    static SearchLinks(html, pageUrl) {
+        links := [], pos := 1
+        while (pos := TextTools.Match(html, "is)<link\b[^>]*>", &m, pos)) {
+            tag := m[0], pos += StrLen(tag)
+            href := StrReplace(WebSearchProvider._Attribute(tag, "href"), "&amp;", "&")
+            if (href = "" || !TextTools.Match(WebSearchProvider._Attribute(tag, "rel"), "i)(^|\s)search(\s|$)")
+                || !InStr(WebSearchProvider._Attribute(tag, "type"), "opensearchdescription"))
+                continue
+            if !WebSearchProvider._Contains(links, href := WebSearchProvider._Absolute(href, pageUrl))
+                links.Push(href)
+        }
+        return links
+    }
+
+    ; Pure function: {Url, Title} from an OpenSearch description: the template of its <Url type="text/html"> (GET), its <ShortName>; "" if none
+    static OpenSearchTemplate(xml) {
+        title := TextTools.Match(xml, "is)<ShortName>\s*(.*?)\s*</ShortName>", &m) ? WebSearchProvider._XmlText(m[1]) : ""
+        pos := 1
+        while (pos := TextTools.Match(xml, "is)<Url\b[^>]*>", &m, pos)) {
+            tag := m[0], pos += StrLen(tag)
+            if (WebSearchProvider._Attribute(tag, "type") != "text/html" || !TextTools.Match(WebSearchProvider._Attribute(tag, "method"), "i)^(get)?$"))
+                continue
+            if ((address := WebSearchProvider.OpenSearchUrl(WebSearchProvider._XmlText(WebSearchProvider._Attribute(tag, "template")))) != "")
+                return {Url: address, Title: title}
+        }
+        return ""
+    }
+
+    ; Pure function: an OpenSearch template as a web search URL: {searchTerms} -> {query}; optional parameters ({name?}) dropped;
+    ; {inputEncoding} / {outputEncoding} = UTF-8, {language} = *, {startIndex} / {startPage} = 1, {count} = 10. "" when it has no
+    ; {searchTerms}, isn't http(s), or needs another parameter
+    static OpenSearchUrl(template) {
+        template := Trim(template)
+        if (!InStr(template, "{searchTerms}") || !TextTools.Match(template, "i)^https?://[^/?#{}]"))
+            return ""
+        if TextTools.Match(template, "^(?:[^?{]|\{[^{}]*\})*\?", &q) {           ; the query's "?", not the one of a {name?} in the path
+            at := StrLen(q[0])
+            query := ""
+            for pair in StrSplit(SubStr(template, at + 1), "&")
+                if (pair != "" && !TextTools.Match(pair, "^[^=]*=\{[^{}]*\?\}$"))
+                    query .= (query = "" ? "" : "&") pair
+            template := SubStr(template, 1, at - 1) (query = "" ? "" : "?" query)
+        }
+        template := TextTools.Replace(template, "\{[^{}]*\?\}")
+        for name, value in Map("searchTerms", "{query}", "inputEncoding", "UTF-8", "outputEncoding", "UTF-8", "language", "*"
+                , "startIndex", "1", "startPage", "1", "count", "10")
+            if (name != "searchTerms")
+                template := StrReplace(template, "{" name "}", value, true)
+        template := StrReplace(template, "{searchTerms}", "{query}", true)
+        return TextTools.Match(StrReplace(template, "{query}"), "[{}]") ? "" : template
+    }
+
+    ; Pure function: {Url, Title} from a schema.org SearchAction in a page's JSON-LD ("target" / "urlTemplate" with the "query-input"
+    ; name in braces, e.g. https://example.com/s?q={search_term_string}); Title: the page's og:site_name. "" if none
+    static SearchActionTemplate(html) {
+        if (!InStr(html, "SearchAction") || !TextTools.Match(html, 'i)"query-input"\s*:\s*"(?:required\s+)?name=(\w+)', &m))
+            return ""
+        name := m[1], pos := 1
+        while (pos := TextTools.Match(html, '"(?:urlTemplate|target)"\s*:\s*"((?:[^"\\]|\\.)*)"', &m, pos)) {
+            pos += StrLen(m[0])
+            address := StrReplace(WebSearchProvider._JsonText(m[1]), "{" name "}", "{query}")
+            if (InStr(address, "{query}") && TextTools.Match(address, "i)^https?://[^/?#{}]") && !TextTools.Match(StrReplace(address, "{query}"), "[{}\s]")) {
+                title := ""
+                pos := 1
+                while (pos := TextTools.Match(html, "is)<meta\b[^>]*>", &t, pos)) {
+                    pos += StrLen(t[0])
+                    if (WebSearchProvider._Attribute(t[0], "property") = "og:site_name") {
+                        title := WebSearchProvider._XmlText(WebSearchProvider._Attribute(t[0], "content"))
+                        break
+                    }
+                }
+                return {Url: address, Title: title}
+            }
+        }
+        return ""
+    }
+
+    static _XmlText(text) {
+        for entity, char in Map("&lt;", "<", "&gt;", ">", "&quot;", '"', "&apos;", "'", "&#39;", "'", "&amp;", "&")
+            text := StrReplace(text, entity, char)
+        return Trim(text)
+    }
+
+    static _JsonText(text) {
+        while TextTools.Match(text, "i)\\u([0-9a-f]{4})", &m)
+            text := StrReplace(text, m[0], Chr(Integer("0x" m[1])))
+        return StrReplace(StrReplace(StrReplace(text, "\/", "/"), '\"', '"'), "\\", "\")
     }
 
     ; "Download Site Icon" of the icon button: the first address when it is a web page (http / https), else ""
