@@ -2996,12 +2996,13 @@ class ExtensionTests {
         eq("round trip", same, true)
     }
 
-    ; Web search edit dialog: the Id is optional (last field, with a hint); left empty it is made from the keyword, an Id given stays
+    ; Web search edit dialog: no Id field; a new engine's Id is made from the keyword, an engine edited keeps its Id
     static WebSearchFillId() {
         eq := (n, a, e) => TestRunner.Equal("WebSearchFillId." n, a, e)
-        fields := WebSearchProvider.EditorFields()
-        last := fields[fields.Length]
-        eq("Id last, optional, with a hint", last.Key "|" last.Required "|" (last.HasOwnProp("Hint") && last.Hint != ""), "Id|0|1")
+        hasId := false
+        for field in WebSearchProvider.EditorFields()
+            hasId := hasId || field.Key = "Id"
+        eq("no Id field", hasId, false)
         google := Map("Id", "google", "Keyword", "g", "Title", "Google")
         gh := Map("Id", "gh", "Keyword", "gh", "Title", "GitHub")
         engines := [google, gh]
@@ -3023,7 +3024,7 @@ class ExtensionTests {
         keys := ""
         for field in fields
             keys .= (keys = "" ? "" : "|") field.Key
-        eq("fields: no Icon row", keys, "Title|Keyword|Url|Id")
+        eq("fields: no Icon row", keys, "Title|Keyword|Url")
         eq("the title field has the icon button", fields[1].Icon.Key, "Icon")
         eq("site: the first address", WebSearchProvider.IconSite(Map("Url", " https://a.example/?q={query}`r`nhttps://b.example/?q={query} ")), "https://a.example/?q={query}")
         eq("site: not a web page", WebSearchProvider.IconSite(Map("Url", "https://")) "|" WebSearchProvider.IconSite(Map("Url", "ftp://x.example")) "|" WebSearchProvider.IconSite(Map()), "||")
