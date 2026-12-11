@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.09.29"
+    static Version := "2026.12.09.30"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -457,11 +457,22 @@ class App {
         return text
     }
 
+    ; No log yet ("Write a debug log" off): say where to turn it on, rather than doing nothing (Preferences asks in a message box first)
     static OpenLog() {
         Logger.Flush()
-        if FileExist(Logger.File)
-            Path.OpenText(Logger.File)                                      ; the default program for .log (e.g. Notepad4), Notepad if there is none
+        if !FileExist(Logger.File)
+            return App.Notify(App.NoLogText(), 5000)
+        Path.OpenText(Logger.File)                                          ; the default program for .log (e.g. Notepad4), Notepad if there is none
     }
+
+    static RevealLog() {
+        Logger.Flush()
+        if !FileExist(Logger.File)
+            return App.Notify(App.NoLogText(), 5000)
+        ActionCatalog.Reveal(Logger.File)
+    }
+
+    static NoLogText() => I18n.T("Sys.NoLog", I18n.T("Prefs.SaveLog"), I18n.T("Prefs.Page.Advanced"))
 
     ;---------------------------------------------------------------------------
     ; Startup helpers

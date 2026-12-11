@@ -83,7 +83,8 @@ class SystemProvider {
             results.Push(ResultItem(command["Title"], command["Subtitle"], {
                 Icon: command["Icon"], Uid: "system:" command["Id"], Score: score, Source: command,
                 OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload"),
-                RunAsAdmin: command.Has("RunAsAdmin") ? SystemProvider._AdminRunner(command["Id"]) : ""
+                RunAsAdmin: command.Has("RunAsAdmin") ? SystemProvider._AdminRunner(command["Id"]) : "",
+                OnReveal: command.Has("Reveal") ? command["Reveal"] : ""
             }))
             if (command["Id"] = "CheckUpdate" && IsObject(update := UpdateChecker.PendingItem())) {
                 update.Score := score + 1                                   ; with a new version available, searching "update" puts "Update" before "Check for updates"
@@ -240,6 +241,7 @@ class SystemProvider {
         add("UpdateTest"  , "Sys.UpdateTest"  , appIcon                 , () => UpdateChecker.Check(false, true), false, "Sys.UpdateTestHint")
         add("About"       , "Sys.About"       , appIcon                 , () => App.About())
         add("Log"         , "Sys.Log"         , "res:imageres.dll,-102" , () => App.OpenLog())
+        list[list.Length]["Reveal"] := (*) => App.RevealLog()              ; Ctrl+Enter: the folder of the log, with it selected
         add("ReportProblem", "Sys.ReportProblem", appIcon               , () => ProblemReport.Show())
         add("Quit"        , "Sys.Quit"        , "res:imageres.dll,-98"  , () => App.Quit())
 

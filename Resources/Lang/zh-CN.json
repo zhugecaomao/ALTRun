@@ -1229,6 +1229,7 @@
   "Sys.IPCopied": "IP 地址 (第一个已复制)",
   "Sys.Lock": "锁定屏幕",
   "Sys.Log": "打开 ALTRun 日志",
+  "Sys.NoLog": "还没有日志: 在 偏好设置 → {2} 勾选 \"{1}\"",
   "Sys.ReportProblem": "报告 ALTRun 的问题",
   "Sys.Logoff": "注销",
   "Sys.MonitorOff": "关闭显示器",

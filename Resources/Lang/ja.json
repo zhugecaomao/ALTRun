@@ -1229,6 +1229,7 @@
   "Sys.IPCopied": "IP アドレス (先頭のものをコピーしました)",
   "Sys.Lock": "画面をロック",
   "Sys.Log": "ALTRun ログを開く",
+  "Sys.NoLog": "まだログがありません: 環境設定 → {2} で「{1}」をオンにしてください",
   "Sys.ReportProblem": "ALTRun の問題を報告",
   "Sys.Logoff": "サインアウト",
   "Sys.MonitorOff": "ディスプレイの電源を切る",

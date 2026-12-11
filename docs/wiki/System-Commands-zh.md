@@ -17,7 +17,7 @@
 | `CheckUpdate` | 检查更新 |
 | `UpdateTest` | 升级到 ALTRun 测试版: 安装最新的测试版, 在下一个正式版之前试用修复 (见 [一键更新](Installation-zh#一键更新)) |
 | `About` | 关于 ALTRun: 打开偏好设置的高级页 (版本、项目主页、检查更新) |
-| `Log` | 打开 ALTRun 日志 |
+| `Log` | 打开 ALTRun 日志; `Ctrl+Enter` 打开日志所在的文件夹并选中它. 还没有日志时提示在哪里打开 (偏好设置 → 高级, "写入调试日志") |
 | `Quit` | 退出 ALTRun |
 | **系统** | |
 | `Lock` `Sleep` `Hibernate` | 锁屏 / 睡眠 / 休眠 |

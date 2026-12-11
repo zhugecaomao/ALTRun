@@ -14,6 +14,8 @@
 ;   OnRun        the function fn(item) for the default action (Enter); empty = the default action for Kind
 ;   RunAsAdmin   the function fn(item) that runs it as administrator (Ctrl+Shift+Enter, "Run as Administrator" in the actions panel),
 ;                for a result with its own OnRun (the built-in Windows tools, #158); a file result needs none (ActionCatalog.CanRunElevated)
+;   OnReveal     the function fn(item) for Ctrl+Enter ("Reveal in File Manager" in the actions panel) on a result with its own OnRun that
+;                stands for a file (Open ALTRun Log); a file or folder result needs none (it reveals Arg)
 ;   WindowArgs   true = Arg / Arguments contain {hwnd} / {pid} (a custom command), filled in only when it runs (ActionCatalog.ForWindow)
 ;   RunTitle     OnRun's name in the actions panel (e.g. "Paste image"); when set it is the first row of the panel
 ;   Actions      extra actions [{Title, Subtitle, Icon, Run: fn(item)}], shown in the actions panel
@@ -56,6 +58,7 @@ class ResultItem {
         this.Uid          := ""
         this.OnRun        := ""
         this.RunAsAdmin   := ""
+        this.OnReveal     := ""
         this.RunTitle     := ""
         this.Actions      := []
         this.LeadActions  := []

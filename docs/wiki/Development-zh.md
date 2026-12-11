@@ -169,6 +169,7 @@ ALTRun 空闲时应该不占 CPU。只要设置了**任何一个** `SetTimer` �
 | Kind | `file` / `folder` / `url` / `text` / 空; 决定默认操作和操作面板 |
 | Arg / Arguments | 目标和命令行参数 |
 | OnRun | 自定义的执行函数, 优先于 Kind |
+| RunAsAdmin / OnReveal | 有自己 OnRun 的结果: `Ctrl+Shift+Enter` (以管理员身份运行) 和 `Ctrl+Enter` (打开它代表的文件所在的文件夹, 例如 "打开 ALTRun 日志") 做什么; 设了就在动作面板加对应的一行 |
 | Actions | 额外的操作面板项 |
 | LeadActions | 排在内置操作前面的操作面板项 (选中内容的自定义命令, 见 `SelectionActions`) |
 | Uid | 学习排序和去重用的唯一标识 |
