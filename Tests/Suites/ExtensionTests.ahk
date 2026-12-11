@@ -2372,7 +2372,12 @@ class ExtensionTests {
         eq("zip", release.ZipUrl, "https://github.com/zhugecaomao/ALTRun/releases/download/2026.10.01/ALTRun_v2026.10.01.zip")
         eq("sha256", release.Sha256, digest)
         eq("zip in the API", release.AssetUrl, "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/704518218")
-        eq("download sources: API first, then the link", UpdateChecker.DownloadSources(release).Length "|" UpdateChecker.DownloadSources(release)[2].Url, "2|" release.ZipUrl)
+        eq("CNB mirror: the same tag and zip", release.MirrorUrl, "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/v2026.10.01/ALTRun_v2026.10.01.zip")
+        sources := UpdateChecker.DownloadSources(release)
+        eq("download sources: the mirror, the API, then the link", sources.Length "|" sources[1].Url "|" sources[1].Mirror "|" sources[2].Url "|" sources[3].Url
+            , "3|" release.MirrorUrl "|1|" release.AssetUrl "|" release.ZipUrl)
+        for tag in ["../x", "a b", "a/b", "x..y", "-x"]
+            eq("CNB mirror: no address for the tag " tag, UpdateChecker.ParseRelease('{"tag_name": "' tag '", "assets": [{"name": "ALTRun_v2026.10.01.zip"}]}').MirrorUrl, "")
         release := UpdateChecker.ParseRelease('{"tag_name": "2026.10.01", "assets": [{"name": "ALTRun_v2026.10.01.zip", "browser_download_url": "https://x/a.zip", "digest": null}]}')
         eq("no digest", release.Sha256 "|" release.Page, "|" UpdateChecker.ReleasePage)
         ok("no digest -> no install", !UpdateChecker.CanInstall(release))
@@ -2400,6 +2405,7 @@ class ExtensionTests {
         eq("test build: version from the zip", test.Version, "2026.12.02.2")
         eq("test build: page, zip, SHA256", test.Page "|" test.ZipUrl "|" test.Sha256
             , "https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest|https://github.com/zhugecaomao/ALTRun/releases/download/test-latest/ALTRun_v2026.12.02.2.zip|" digest)
+        eq("test build: CNB mirror", test.MirrorUrl, "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/test-latest/ALTRun_v2026.12.02.2.zip")
         eq("test build: newer than its release, older than the next", (UpdateChecker.Compare(test.Version, "2026.12.02") > 0) "|" (UpdateChecker.Compare(test.Version, "2026.12.05") < 0), "1|1")
         message := ""
         try UpdateChecker.ParseRelease('{"tag_name": "test-latest", "assets": [{"name": "notes.txt"}]}')

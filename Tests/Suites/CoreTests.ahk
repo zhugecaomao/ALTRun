@@ -2065,6 +2065,24 @@ class CoreTests {
                     fakes[n].status := 12029, fakes[n].readyState := 4
                     TestUtil.WaitFor(() => asked.Length)
                     eq("API network error: Download() of the link at once", (fakes.Length - n) "|" downloads.Length "|" (downloads.Length ? downloads[1] : ""), "0|1|" release.ZipUrl)
+                    ; the CNB mirror first, with a shorter limit: a network error there (another network than GitHub's) moves on to GitHub in the background
+                    asked.Length := 0, downloads.Length := 0
+                    viaMirror := viaApi.Clone(), viaMirror.MirrorUrl := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/2999.01.01/ALTRun_v2999.01.01.zip"
+                    UpdateChecker.Install(viaMirror), n := fakes.Length
+                    eq("mirror: asked first, no headers, shorter limit", fakes[n].Url "|" fakes[n].Headers.Count "|" (UpdateChecker.MirrorTimeoutMs < UpdateChecker.DownloadTimeoutMs)
+                        , viaMirror.MirrorUrl "|0|1")
+                    fakes[n].status := 12029, fakes[n].readyState := 4
+                    TestUtil.WaitFor(() => fakes.Length > n)
+                    eq("mirror network error: then GitHub's API, not Download()", fakes.Length > n ? fakes[n + 1].Url "|" downloads.Length : "", viaApi.AssetUrl "|0")
+                    UpdateChecker.CancelInstall()
+                    ; a zip from the mirror that doesn't match GitHub's SHA256 (a mirror behind GitHub): GitHub's zip instead, verified too
+                    UpdateChecker.Install(viaMirror), n := fakes.Length
+                    fakes[n].status := 200, fakes[n].responseBody := body, fakes[n].readyState := 4
+                    TestUtil.WaitFor(() => fakes.Length > n)
+                    eq("mirror wrong checksum: then GitHub's API, nothing asked yet", fakes.Length > n ? fakes[n + 1].Url "|" asked.Length : "", viaApi.AssetUrl "|0")
+                    fakes[n + 1].status := 200, fakes[n + 1].responseBody := body, fakes[n + 1].readyState := 4
+                    TestUtil.WaitFor(() => asked.Length)
+                    eq("mirror wrong checksum: GitHub's zip verified (wrong here too)", asked.Length && InStr(asked[1], I18n.T("Update.Corrupt")) > 0, true)
                 } finally
                     UpdateChecker.downloadFn := savedDownload
                 Hud.Hide()

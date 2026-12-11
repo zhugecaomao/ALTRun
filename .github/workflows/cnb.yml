@@ -1,0 +1,93 @@
+# Syncs the main branch and all tags to the CNB mirror (cnb.cool), and checks that the latest release and the test build are there
+# too: the Release workflow puts each one there right away (packaging/Update-CnbRelease.ps1); this puts back what a failed run left out.
+# ALTRun's update downloads the zip from CNB first (people in mainland China reach it faster than GitHub) and checks GitHub's SHA256.
+# First add in the repository's Settings -> Secrets and variables -> Actions:
+#   CNB_TOKEN   (Secret)   a CNB access token for the repository, with repo-code and repo-release set to read-write
+#   CNB_REPO    (Variable) optional, group/repository on CNB, default altrun.ahk/ALTRun
+# Does nothing without CNB_TOKEN. Runs once a night (00:27 Singapore time, after Gitee) and by hand (Actions -> Sync to CNB -> Run workflow).
+name: Sync to CNB
+
+on:
+  schedule:
+    - cron: "27 16 * * *"   # UTC
+  workflow_dispatch:
+  push:
+    branches: [feat/cnb-mirror]   # TEMPORARY: try it before merging, removed before the merge
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cnb-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_CNB: ${{ secrets.CNB_TOKEN != '' }}                         # the token itself only goes to the steps that use it
+      CNB_REPO: ${{ vars.CNB_REPO || 'altrun.ahk/ALTRun' }}
+    steps:
+      - name: Check secret
+        if: env.HAS_CNB != 'true'
+        run: echo "CNB_TOKEN is not set, skipping."
+
+      - uses: actions/checkout@v7
+        if: env.HAS_CNB == 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Push main and tags to CNB
+        if: env.HAS_CNB == 'true'
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          # the token goes with every request: CNB answers "Repository Not Found" instead of asking for it, so git would never send it
+          basic=$(printf 'cnb:%s' "$CNB_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          auth="http.https://cnb.cool/.extraHeader=Authorization: Basic $basic"   # for these pushes only, not kept in the git config
+          remote="https://cnb.cool/${CNB_REPO}.git"
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt $attempt failed, retrying in $((attempt * 15)) s..."
+              sleep $((attempt * 15))
+            done
+            echo "::error::Failed after 3 attempts: $*"
+            return 1
+          }
+          git fetch --tags --force origin
+          retry git -c "$auth" push --force "$remote" "refs/remotes/origin/main:refs/heads/main"
+          retry git -c "$auth" push --force "$remote" "refs/tags/*:refs/tags/*"
+
+      # the latest release and test-latest, from GitHub's own files and notes; the same zip already there only has its notes rewritten
+      - name: Latest release and test build on CNB
+        if: env.HAS_CNB == 'true'
+        shell: pwsh
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $failed = $false
+          $latest = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
+          foreach ($tag in @($latest, 'test-latest')) {
+            try {
+              $info = gh release view $tag --repo $env:GITHUB_REPOSITORY --json name,body,assets | ConvertFrom-Json
+              if ($LASTEXITCODE) { Write-Host "No GitHub release $tag"; $global:LASTEXITCODE = 0; continue }
+              $zipName = @($info.assets.name | Where-Object { $_ -match '^ALTRun_v[\d.]+\.zip$' })[0]
+              if (-not $zipName) { Write-Host "$tag has no zip"; continue }
+              $dir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP "cnb-$tag") -Force
+              gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $zipName --dir $dir --clobber
+              if ($LASTEXITCODE) { throw "gh release download $tag failed" }
+              $info.body | Set-Content (Join-Path $dir notes.md) -Encoding UTF8
+              $sha = git rev-parse "refs/tags/$tag^{commit}"
+              $extra = if ($tag -eq 'test-latest') { @{ Prerelease = $true } } else { @{ Latest = $true } }
+              ./packaging/Update-CnbRelease.ps1 -Tag $tag -Zip (Join-Path $dir $zipName) -Notes (Join-Path $dir notes.md) -Title $info.name -Sha $sha @extra
+            } catch {
+              Write-Host "::error::$tag on CNB: $_"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }

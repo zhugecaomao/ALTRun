@@ -15,6 +15,7 @@
 # Chinese summary, and into that CHANGELOG.md section with the manifests' commit (packaging/Add-VirusTotalLine.ps1).
 # After publishing, the Scoop (bucket/altrun.json) and winget (packaging/winget) manifests are updated to the new version and committed to main;
 # with the WINGET_TOKEN secret (a GitHub token with public_repo scope) wingetcreate also submits the new version to winget-pkgs.
+# With the CNB_TOKEN secret, the release (or test-latest) also goes to the CNB mirror (packaging/Update-CnbRelease.ps1, .github/workflows/cnb.yml).
 name: Release
 run-name: ${{ inputs.publish && 'Publish release' || 'Test build' }}
 
@@ -74,6 +75,7 @@ jobs:
       # only whether the secrets are set; each secret goes to the one step that uses it, not to every step of the job
       HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
       HAS_WINGET: ${{ secrets.WINGET_TOKEN != '' }}
+      HAS_CNB: ${{ secrets.CNB_TOKEN != '' }}
     steps:
       # Git on Windows converts text files from LF to CRLF by default (core.autocrlf), so the README, LICENSE and JSON in the package
       # would differ byte for byte from the repository / source ZIP. Turn the conversion off so the package's files match the repository exactly
@@ -344,6 +346,25 @@ jobs:
           $version = "${{ steps.version.outputs.version }}"
           gh release create $version "build/ALTRun_v$version.zip" --repo "${{ github.repository }}" `
             --title "ALTRun - v$version" --notes-file build/notes.md --target "${{ github.sha }}"
+
+      # The CNB mirror (cnb.cool, packaging/Update-CnbRelease.ps1): the same tag and zip, which the update downloads first in mainland
+      # China's favour and checks against GitHub's SHA256. When it fails, the update downloads from GitHub and "Sync to CNB" puts it back at night
+      - name: Update the CNB mirror
+        if: env.HAS_CNB == 'true' && (inputs.publish || github.ref == 'refs/heads/main')
+        continue-on-error: true
+        shell: pwsh
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ vars.CNB_REPO }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $zip = "build/ALTRun_v$version.zip"
+          if ("${{ inputs.publish }}" -eq "true") {
+            ./packaging/Update-CnbRelease.ps1 -Tag $version -Zip $zip -Notes build/notes.md -Title "ALTRun - v$version" -Sha "${{ github.sha }}" -Latest
+          } else {
+            $notes = if (Test-Path build/test-notes.md) { "build/test-notes.md" } else { "build/notes.md" }   # written by Update-TestRelease.ps1
+            ./packaging/Update-CnbRelease.ps1 -Tag test-latest -Zip $zip -Notes $notes -Title "Test build $version" -Sha "${{ github.sha }}" -Prerelease
+          }
 
       - name: Update Scoop and winget manifests
         if: inputs.publish

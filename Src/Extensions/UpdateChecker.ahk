@@ -20,7 +20,10 @@
 ;
 ; One-click update ("Update now" when a new version is found):
 ;   1. download ALTRun_v<version>.zip from the Release in the background (HttpGet with follow: ALTRun keeps responding; a progress
-;      window with Cancel; at most DownloadTimeoutMs for each address). First from GitHub's API (the asset's "url" with Accept:
+;      window with Cancel; at most DownloadTimeoutMs for each address). First from the CNB mirror (cnb.cool, MirrorUrl: the same
+;      tag and zip, uploaded by the Release workflow, packaging/Update-CnbRelease.ps1), which people in mainland China reach faster
+;      than GitHub; it gets MirrorTimeoutMs, and anything going wrong there (an error, no answer, a zip that doesn't match GitHub's
+;      SHA256) moves on to GitHub. The version and the SHA256 always come from GitHub. Then from GitHub's API (the asset's "url" with Accept:
 ;      application/octet-stream), then from the Release's download link: the link (github.com/.../releases/download/...) goes through
 ;      GitHub's web front end, which took 9 ~ 11 s to answer and sometimes gave up with 504 during GitHub's incidents of November 2026,
 ;      while the API answered in under half a second (and an API refusal, e.g. its hourly limit of 60 requests without an account, only
@@ -47,6 +50,7 @@ class UpdateChecker {
     static ReleasePage := "https://github.com/zhugecaomao/ALTRun/releases"
     static AssetApiUrl := "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/"   ; + the asset's number
     static RepoUrl     := "https://github.com/zhugecaomao/ALTRun/"
+    static MirrorUrl   := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/"   ; + tag "/" zip name; CNB's API needs an account, this link doesn't
     ; The download is kept, verified, extracted and copied from here: next to the program, not in %TEMP%, where any program with normal rights
     ; could swap the files between the SHA256 check and the copy (a privilege gain when ALTRun runs as administrator from a protected folder).
     ; One-click updates need the program folder writable anyway (CanInstall)
@@ -63,6 +67,7 @@ class UpdateChecker {
     static StartupHours := 1                                                ; at start-up: check when the last check is this many hours old
     static Pending     := ""                                                ; a new version found in the background (the result of ParseRelease + Mode)
     static DownloadTimeoutMs := 5 * 60 * 1000                               ; the zip is about 1.3 MB: minutes only on a very slow network
+    static MirrorTimeoutMs := 60 * 1000                                     ; the mirror is tried first: a stuck one mustn't hold the update for minutes
     static _timer      := "", _checking := false, _installing := ""
 
     ; Downloads the release info in the background (ALTRun doesn't hang) and reports when done; clicking again during a check doesn't start another
@@ -280,14 +285,15 @@ class UpdateChecker {
         return HttpGet.Start(test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fail)
     }
 
-    ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, Sha256} ("" without zip / SHA256); AssetUrl: the
-    ; zip in GitHub's API. A tag that isn't a version (test-latest) takes the version from the zip's name (ALTRun_v2026.12.02.2.zip)
+    ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, MirrorUrl, Sha256} ("" without zip / SHA256); AssetUrl:
+    ; the zip in GitHub's API; MirrorUrl: the same tag and zip on CNB. A tag that isn't a version (test-latest) takes the version from the
+    ; zip's name (ALTRun_v2026.12.02.2.zip)
     static ParseRelease(text) {
         data := JSON.Parse(text)
         if !(data is Map) || !data.Has("tag_name") || data["tag_name"] = ""
             throw Error("Cannot find 'tag_name' in the GitHub response.")
         tag := Trim(data["tag_name"], "vV ")
-        release := {Version: tag, Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", Sha256: ""}
+        release := {Version: tag, Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", MirrorUrl: "", Sha256: ""}
         ; The page is opened with Run and the zip is downloaded: only addresses in this repository are used, whatever
         ; else the response says (the SHA256 comes from the same response, so it only catches a broken download)
         if data.Has("html_url") && UpdateChecker.InRepo(data["html_url"])
@@ -304,6 +310,9 @@ class UpdateChecker {
                     release.AssetUrl := asset["url"]
                 if asset.Has("digest") && TextTools.Match(asset["digest"], "i)^sha256:([0-9a-f]{64})$", &m)
                     release.Sha256 := StrLower(m[1])
+                ; built from the fixed address, the tag and the zip's name (both checked), never from an address in the response
+                if TextTools.Match(data["tag_name"], "^[0-9A-Za-z][0-9A-Za-z._-]*$") && !InStr(data["tag_name"], "..")
+                    release.MirrorUrl := UpdateChecker.MirrorUrl data["tag_name"] "/" asset["name"]
                 break
             }
         }
@@ -356,13 +365,16 @@ class UpdateChecker {
         UpdateChecker._StartDownload(job, zip, 1)
     }
 
-    ; Where the zip is downloaded from, in order: [{Url, Headers}...]. GitHub's API needs a User-Agent and, for the file itself rather
-    ; than its description, Accept: application/octet-stream; it then redirects to the same download server as the link
+    ; Where the zip is downloaded from, in order: [{Url, Headers, Mirror}...]: the CNB mirror, GitHub's API, the link. GitHub's API needs
+    ; a User-Agent and, for the file itself rather than its description, Accept: application/octet-stream; it then redirects to the
+    ; same download server as the link
     static DownloadSources(release) {
         sources := []
+        if (release.HasOwnProp("MirrorUrl") && release.MirrorUrl != "")
+            sources.Push({Url: release.MirrorUrl, Headers: "", Mirror: true})
         if (release.HasOwnProp("AssetUrl") && release.AssetUrl != "")
-            sources.Push({Url: release.AssetUrl, Headers: Map("Accept", "application/octet-stream", "User-Agent", App.Name "/" App.Version)})
-        sources.Push({Url: release.ZipUrl, Headers: ""})
+            sources.Push({Url: release.AssetUrl, Headers: Map("Accept", "application/octet-stream", "User-Agent", App.Name "/" App.Version), Mirror: false})
+        sources.Push({Url: release.ZipUrl, Headers: "", Mirror: false})
         return sources
     }
 
@@ -370,19 +382,23 @@ class UpdateChecker {
         source := job.Sources[index]
         job.Source := index, job.Via := UpdateChecker.Host(source.Url)
         job.Request := HttpGet.Start(source.Url, (file) => UpdateChecker._Downloaded(job, file)
-            , (message) => UpdateChecker._DownloadFailed(job, message, zip), UpdateChecker.DownloadTimeoutMs, zip, true, source.Headers)
+            , (message) => UpdateChecker._DownloadFailed(job, message, zip)
+            , source.Mirror ? UpdateChecker.MirrorTimeoutMs : UpdateChecker.DownloadTimeoutMs, zip, true, source.Headers)
     }
+
+    ; The mirror failed (any way): GitHub next. The mirror is never the last source (the link always follows)
+    static _FromMirror(job) => job.Source < job.Sources.Length && job.Sources[job.Source].Mirror
 
     static Host(url) => TextTools.Replace(url, "^[a-z]+://([^/]+).*$", "$1")
 
-    ; A background download failed. When the server answered with an error (the API refused, e.g. its hourly limit, or failed) and
-    ; another address is left, that one is tried. A network error (no direct connection, a proxy script WinHTTP can't use) would
+    ; A background download failed. From the mirror, whatever went wrong, GitHub is tried next (the mirror is a different network).
+    ; When the server answered with an error (the API refused, e.g. its hourly limit, or failed) and another address is left, that one is tried. A network error (no direct connection, a proxy script WinHTTP can't use) would
     ; come back the same from the next address, so it goes straight to one more try with AutoHotkey's Download, as before this
     ; download moved to the background; so does a server error from the last address. An HTTP 4xx from the last address would come back the same
     static _DownloadFailed(job, message, zip) {
         if (UpdateChecker._installing != job)
             return
-        if (job.Source < job.Sources.Length && TextTools.Match(message, "^HTTP ")) {
+        if UpdateChecker._FromMirror(job) || (job.Source < job.Sources.Length && TextTools.Match(message, "^HTTP ")) {
             next := job.Sources[job.Source + 1]
             Logger.Warn("UpdateChecker: download from " job.Via " failed (" message "), trying " UpdateChecker.Host(next.Url))
             return UpdateChecker._StartDownload(job, zip, job.Source + 1)
@@ -425,6 +441,12 @@ class UpdateChecker {
         Logger.Debug("Perf: update download " (A_TickCount - job.Started) " ms (" job.Via ")")
         try {
             actual := UpdateChecker.Sha256File(zip)
+            if (actual != release.Sha256 && UpdateChecker._FromMirror(job)) {   ; e.g. a test build the mirror hasn't caught up with: GitHub's zip instead
+                next := job.Sources[job.Source + 1]
+                Logger.Warn("UpdateChecker: the zip from " job.Via " doesn't match GitHub's SHA256, trying " UpdateChecker.Host(next.Url))
+                try FileDelete(zip)
+                return UpdateChecker._StartDownload(job, zip, job.Source + 1)
+            }
             if (actual != release.Sha256)
                 throw Error("SHA256 does not match (expected " release.Sha256 ", got " actual ").")
             try job.Progress["Text"].Value := I18n.T("Update.Installing", release.Version), job.Progress["Cancel"].Enabled := false
