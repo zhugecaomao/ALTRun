@@ -50,7 +50,7 @@ Each library script has a version (`@altrun.version`, a date like ALTRun's versi
 
 Several scripts share one row ("Script Updates Available: Translate, OCR"); `Enter` updates the unchanged ones. Preferences → Scripts shows the selected script's version and the newer one below the list, and right-click → **Update to …** updates just that script.
 
-An update downloads the script from this repository on GitHub (raw.githubusercontent.com; the Gitee mirror when that fails), checks its SHA256 against the list, keeps your old copy next to it as `name.ahk.bak` (an older `.bak` is overwritten) and then replaces it. A copy you changed after the check isn't replaced. When the new version connects to websites your copy didn't (`@altrun.network`), it asks first. An update that needs a newer ALTRun (`@altrun.min_altrun`) isn't offered until you update ALTRun. A copy saved with other line endings (for example by git or an editor) still counts as unchanged. Skipped versions are kept in `Data\Update.json`.
+An update downloads the script from this repository on GitHub (raw.githubusercontent.com; the CNB mirror, cnb.cool, when that fails), checks its SHA256 against the list, keeps your old copy next to it as `name.ahk.bak` (an older `.bak` is overwritten) and then replaces it. A copy you changed after the check isn't replaced. When the new version connects to websites your copy didn't (`@altrun.network`), it asks first. An update that needs a newer ALTRun (`@altrun.min_altrun`) isn't offered until you update ALTRun. A copy saved with other line endings (for example by git or an editor) still counts as unchanged. Skipped versions are kept in `Data\Update.json`.
 
 ### Examples
 

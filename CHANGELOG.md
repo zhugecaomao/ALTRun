@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.20]
+
+测试版。
+
+Test build.
+
+### 改进
+- 脚本库的脚本更新: GitHub (raw.githubusercontent.com) 下载失败时, 备用地址从 Gitee 镜像换成 CNB 镜像 (cnb.cool/altrun.ahk/ALTRun), 和一键更新用同一个镜像; 下载的文件照旧核对网站列表里的 SHA256. SECURITY.md 和 Wiki (脚本) 随之更新; 官网页脚和脚本库每个脚本的镜像链接也从 Gitee 换成 CNB
+
 ## [2026.12.09.19]
 
 测试版。
@@ -2163,7 +2172,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...HEAD
+[2026.12.09.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...2026.12.09.20
 [2026.12.09.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...2026.12.09.19
 [2026.12.09.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...2026.12.09.18
 [2026.12.09.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...2026.12.09.17

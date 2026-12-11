@@ -2,7 +2,7 @@
 ; ScriptUpdates.ahk - newer versions of the script library's scripts in the Scripts folder (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; The website publishes scripts.json (site/scripts_manifest.py) with each library script's newest version, its SHA-256, where to
-; download it (raw.githubusercontent.com at the commit the site was built from, then the Gitee mirror) and the SHA-256 of every
+; download it (raw.githubusercontent.com at the commit the site was built from, then the CNB mirror) and the SHA-256 of every
 ; content it had before ("known"). With the automatic update check (UpdateChecker._Tick, and a manual check) ALTRun reads it too,
 ; only when the Scripts extension is on and its folder has a library script (one with @altrun.network, which every library
 ; script has had since that line was required; a user's own script doesn't name the hosts it connects to).
@@ -23,7 +23,7 @@
 
 class ScriptUpdates {
     static ManifestUrl := App.Website "scripts.json"
-    static Sources := ["https://raw.githubusercontent.com/zhugecaomao/ALTRun/", "https://gitee.com/zhugecaomao/ALTRun/raw/"]   ; the only addresses a script is downloaded from
+    static Sources := ["https://raw.githubusercontent.com/zhugecaomao/ALTRun/", "https://cnb.cool/altrun.ahk/ALTRun/-/git/raw/"]   ; the only addresses a script is downloaded from
     static TimeoutMs := 60000
     static Pending := []                                                    ; [{Script, Entry, Changed}] from the last check
     static HashFn := (path) => ScriptUpdates.Hashes(path)                   ; replaced in tests

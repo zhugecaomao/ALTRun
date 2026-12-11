@@ -50,7 +50,7 @@ AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An
 
 几个脚本合成一行 ("脚本有更新: 翻译, OCR"), `Enter` 更新其中没改过的。偏好设置 → 脚本 里选中脚本后, 列表下面显示它的版本和新版本, 右键 → **更新到 …** 只更新这一个。
 
-更新时从本仓库在 GitHub 上的文件下载 (raw.githubusercontent.com; 失败时用 Gitee 镜像), 按列表核对 SHA256, 把你原来的文件保留为旁边的 `名字.ahk.bak` (旧的 `.bak` 会被覆盖), 然后替换。检查之后你又改过的文件不会被替换。新版本比你的文件多连接网站时 (`@altrun.network`) 先询问。需要更新版 ALTRun 的脚本 (`@altrun.min_altrun`) 要等 ALTRun 更新后才提示。换行符不同 (例如 git 或编辑器另存) 的文件仍算没改过。跳过的版本记在 `Data\Update.json`。
+更新时从本仓库在 GitHub 上的文件下载 (raw.githubusercontent.com; 失败时用 CNB 镜像 cnb.cool), 按列表核对 SHA256, 把你原来的文件保留为旁边的 `名字.ahk.bak` (旧的 `.bak` 会被覆盖), 然后替换. 检查之后你又改过的文件不会被替换. 新版本比你的文件多连接网站时 (`@altrun.network`) 先询问. 需要更新版 ALTRun 的脚本 (`@altrun.min_altrun`) 要等 ALTRun 更新后才提示. 换行符不同 (例如 git 或编辑器另存) 的文件仍算没改过. 跳过的版本记在 `Data\Update.json`.
 
 ### 例子
 

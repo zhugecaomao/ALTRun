@@ -9,9 +9,9 @@ scripts.json tells ALTRun which version of each library script is the latest, an
   {"format": 1, "scripts": [{"file": "Translate.ahk", "title": "Translate", "keyword": "fy", "version": "2026.12.09",
     "min_altrun": "", "network": "api.mymemory.translated.net, ...", "sha256": "...", "size": 1234,
     "url": "https://raw.githubusercontent.com/<repo>/<commit>/docs/scripts/Translate.ahk",
-    "mirror": "https://gitee.com/<repo>/raw/main/docs/scripts/Translate.ahk",
+    "mirror": "https://cnb.cool/<cnb repo>/-/git/raw/main/docs/scripts/Translate.ahk",
     "known": ["<sha256 of an earlier published version>", ...]}]}
-"url" names the commit the site was built from, so the file matches "sha256"; the Gitee mirror is a day behind at most, so a
+"url" names the commit the site was built from, so the file matches "sha256"; the CNB mirror (.github/workflows/cnb.yml) is a day behind at most, so a
 download from it is only kept when its SHA-256 matches. "known" needs the whole history: the Pages workflow checks out with fetch-depth 0.
 """
 import hashlib
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = "docs/scripts"
 EXTENSIONS = (".ahk", ".ps1", ".bat", ".cmd")
 REPO = os.environ.get("GITHUB_REPOSITORY", "zhugecaomao/ALTRun")
-GITEE_REPO = os.environ.get("GITEE_REPO", "zhugecaomao/ALTRun")
+CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # must match ScriptUpdates.Sources, which ALTRun checks
 HEADER = re.compile(r"^\s*(?:;|#|//|::|rem\b)\s*@altrun\.(\w+)\s+(.*?)\s*$", re.I)
 VERSION = re.compile(r"^\d{4}\.\d{2}\.\d{2}(?:\.\d+)?$")
 
@@ -88,7 +88,7 @@ def manifest():
             "version": meta.get("version", ""), "min_altrun": meta.get("min_altrun", ""), "network": meta.get("network", ""),
             "sha256": digest, "size": len(data),
             "url": f"https://raw.githubusercontent.com/{REPO}/{commit}/{path}",
-            "mirror": f"https://gitee.com/{GITEE_REPO}/raw/main/{path}",
+            "mirror": f"https://cnb.cool/{CNB_REPO}/-/git/raw/main/{path}",
             "known": sorted(published_hashes(name) - {digest}),
         })
     return {"format": 1, "scripts": scripts}

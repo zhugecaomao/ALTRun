@@ -34,8 +34,7 @@ SHOTS = os.path.join(ROOT, "docs", "images", "screenshots")
 OUT = os.path.join(ROOT, os.environ.get("SITE_OUT", "_site"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "zhugecaomao/ALTRun")
 SITE_URL = os.environ.get("SITE_URL", "https://zhugecaomao.github.io/ALTRun/").rstrip("/") + "/"
-GITEE_REPO = os.environ.get("GITEE_REPO", "zhugecaomao/ALTRun")            # the mirror (.github/workflows/gitee.yml), a day behind at most
-CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the release mirror (packaging/Update-CnbRelease.ps1), faster in mainland China
+CNB_REPO = os.environ.get("CNB_REPO", "altrun.ahk/ALTRun")                 # the mirror, faster in mainland China: releases (packaging/Update-CnbRelease.ps1) and code (.github/workflows/cnb.yml, a day behind at most)
 
 
 def read(*parts):
@@ -260,7 +259,7 @@ def script_library():
             f'<ul class="facts">{requires}{network}<li>{kind}</li>{version}{author}</ul>\n'
             f'<p class="get"><a href="https://raw.githubusercontent.com/{REPO}/main/{path}"><span lang="zh">下载</span><span lang="en">Download</span></a>'
             f' · <a href="https://github.com/{REPO}/blob/main/{path}"><span lang="zh">源码</span><span lang="en">Source</span></a>'
-            f' · <a href="https://gitee.com/{GITEE_REPO}/blob/main/{path}"><span lang="zh">Gitee 镜像</span><span lang="en">Gitee mirror</span></a></p>\n'
+            f' · <a href="https://cnb.cool/{CNB_REPO}/-/blob/main/{path}"><span lang="zh">CNB 镜像</span><span lang="en">CNB mirror</span></a></p>\n'
             f'</article>')
     return len(cards), "\n".join(cards)
 
