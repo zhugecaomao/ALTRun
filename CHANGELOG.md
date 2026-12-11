@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.21]
+
+测试版。
+
+Test build.
+
+### 改进
+- 网页搜索: 编辑引擎时 Id 不再必填, 挪到最后一行, 下面加一行说明 (兜底搜索里用的名称); 留空时点 OK 按第一个关键字生成 (`gh` → `gh`, 重名时 `gh2`), 和从表格导入的规则相同. 已有的 Id 改关键字时不变, 兜底搜索照常. Wiki (网页搜索) 随之更新
+
 ## [2026.12.09.20]
 
 测试版。
@@ -2172,7 +2181,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...HEAD
+[2026.12.09.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...2026.12.09.21
 [2026.12.09.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...2026.12.09.20
 [2026.12.09.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...2026.12.09.19
 [2026.12.09.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...2026.12.09.18

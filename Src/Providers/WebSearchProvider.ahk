@@ -11,6 +11,7 @@
 ; {query|} (an empty default) opens the URL with nothing in place of {query}, e.g. "https://www.baidu.com/s?wd={query|}" opens the site.
 ; The default is used only with a space after the keyword and no search words ("g "); only the keyword ("g") offers completion.
 ; The rules are shared with custom commands (SearchQuery.PlaceholderDefault / FillPlaceholder).
+; Id: optional in the edit dialog; left empty, it is made from the keyword when saving (FillId). Fallbacks and the built-in icons use it.
 ; Icon: the result's icon, a .ico / .png / .exe etc. file (relative paths start from the Data folder) or an IconCache form
 ; (res:, ext: etc.); if not given, built-in engines (by Id) use the icons in Resources\Icons\Web, others the default browser's icon.
 ; "Download site icon" in the edit dialog: only when the user clicks does it visit the URL's site (no third-party icon service); the icon found goes into Data\Icons.
@@ -333,8 +334,29 @@ class WebSearchProvider {
         return [ItemEditor.Field("Title", "Prefs.Col.Title", "text", true)
               , ItemEditor.Field("Keyword", "Prefs.Col.Keyword", "text", true, "", I18n.T("Web.Field.Keyword"))
               , WebSearchProvider._UrlField()
-              , ItemEditor.Field("Id", "Prefs.Col.Id", "text", true)
-              , WebSearchProvider._IconField()]
+              , WebSearchProvider._IconField()
+              , ItemEditor.Field("Id", "Prefs.Col.Id", "text", false, "", I18n.T("Web.Field.Id"))]   ; last: rarely needed (Fallbacks, built-in icons)
+    }
+
+    ; The edit dialog (Preferences and F3 in the results): an empty Id is made from the keyword (FillId). engines: the list the
+    ; engine is in, original: the engine edited ("" when new)
+    static Edit(owner, title, item, engines, original := "") {
+        edited := ItemEditor.Edit(owner, title, WebSearchProvider.EditorFields(), item)
+        if IsObject(edited)
+            WebSearchProvider.FillId(edited, engines, original)
+        return edited
+    }
+
+    ; Pure function: gives engine an Id from its keyword when it has none (NewId, unique among the other engines). An Id that is
+    ; there stays, even when the keyword changes: Fallbacks refer to it
+    static FillId(engine, engines, original := "") {
+        if (engine.Has("Id") && Trim(engine["Id"]) != "")
+            return engine["Id"] := Trim(engine["Id"])
+        others := []
+        for each in engines
+            if IsObject(each) && !(IsObject(original) && ObjPtr(each) = ObjPtr(original)) && ObjPtr(each) != ObjPtr(engine)
+                others.Push(each)
+        return engine["Id"] := WebSearchProvider.NewId(engine.Has("Keyword") ? engine["Keyword"] : "", others)
     }
 
     ; The Url field: a few lines, one address per line; long addresses don't wrap (each line is one address) and scroll
@@ -447,7 +469,7 @@ class WebSearchProvider {
         engine := item.Source
         if !IsObject(engine)
             return false
-        edited := ItemEditor.Edit(ItemEditor.Owner(), I18n.T("Prefs.Page.WebSearch"), WebSearchProvider.EditorFields(), engine)
+        edited := WebSearchProvider.Edit(ItemEditor.Owner(), I18n.T("Prefs.Page.WebSearch"), engine, WebSearchProvider.Engines(), engine)
         if !IsObject(edited)
             return false
         for key, value in edited

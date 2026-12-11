@@ -373,7 +373,8 @@ class PrefsListPages {
         PrefsForm.Section("Prefs.Section.WebSearch")
         PrefsForm.List("Features.WebSearch.Engines", 290                    ; 30 px less for the section title
             , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
-            , WebSearchProvider.EditorFields(), () => WebSearchProvider.NewEngine(), "", "", true
+            , (owner, title, item, original := "") => WebSearchProvider.Edit(owner, title, item, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.WebSearch.Engines"), original)
+            , () => WebSearchProvider.NewEngine(), "", "", true
             , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsListPages.EngineKeys(item)}
             , PrefsListPages._TableMenu({Title: "Web.Import.Title", Columns: "Web.Import.Columns", None: "Web.Import.None"   ; More ▾: Import / Export (#691)
                 , Skipped: "Web.Import.Skipped", Done: "Web.Export.Done", FileName: "Web Searches.csv"
