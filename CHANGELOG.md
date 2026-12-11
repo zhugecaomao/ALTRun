@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.09.31]
+
+测试版。
+
+Test build.
+
+### 改进
+- 文本编辑器设置移到 偏好设置 → 通用 → 程序 ("Text editor"), 原来在脚本页 ("Edit with"), 已设置的会自动搬过来. 它现在用于编辑脚本 (`F3`, 双击) 和 ALTRun.json (`F4`, "编辑 ALTRun.json..."), 也用于打开 ALTRun 日志, 同步任务日志和 output 脚本的输出; 以前 ALTRun.json 总是用记事本打开. 没有设置时和以前一样: 编辑用 Windows 为该类型登记的 "编辑" 程序 (没有就用记事本), 日志用该类型的默认程序 (没有就用记事本) (#908)
+- 偏好设置 → 脚本 的右键菜单: 设置了文本编辑器, 而 Windows 为该类型登记的 "编辑" 是另一个程序时, 多一项 "用 <程序> 编辑" (#908)
+
 ## [2026.12.09.30]
 
 测试版。
@@ -2262,7 +2272,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...HEAD
+[2026.12.09.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...2026.12.09.31
 [2026.12.09.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...2026.12.09.30
 [2026.12.09.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...2026.12.09.29
 [2026.12.09.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...2026.12.09.28
