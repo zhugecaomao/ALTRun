@@ -5,6 +5,9 @@
 
 ## [未发布]
 
+### 改进
+- README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
+
 ## [2026.12.09.31]
 
 测试版。

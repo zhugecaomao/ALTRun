@@ -7,6 +7,14 @@
 # A pre-release is never GitHub's "latest" release, and everything that looks for a new version asks for that one (releases/latest
 # or gh release view without a tag): the update check in ALTRun, Scoop's checkver, the README links, the site, the release notice
 # and winget never see it.
+#
+# Replacing the zip loses its download count, so before the zip is replaced or deleted, its downloads are added to a line in the release
+# notes that GitHub doesn't show (an HTML comment), which site/build.py adds to the website's and the README badge's downloads:
+#   <!-- altrun-test-downloads: N counted: <asset id>=<count>,... -->
+# N = the downloads of all the zips replaced so far; "counted" = the zips (asset id) whose downloads N already has, and how many. The line
+# is written to the release before anything is replaced, so a run that stops halfway loses nothing: a zip still there adds only what it
+# got since it was counted, here and in build.py, and a run again (or the next test build) counts nothing twice. Without the line (the
+# first run, or someone removed it) N starts at 0; the downloads replaced before this line existed are not known
 param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Zip,
@@ -33,19 +41,50 @@ $testNotes = Join-Path (Split-Path $Notes) 'test-notes.md'
 $intro + '' + $body | Set-Content $testNotes -Encoding UTF8
 $title = "Test build $Version"
 
-$assets = gh release view $Tag --repo $Repository --json assets --jq '.assets[].name' 2>$null
+$markPattern = '<!--\s*altrun-test-downloads:\s*(\d+)(?:\s+counted:\s*([\d=,]*))?\s*-->'   # site/build.py reads the same line (TEST_DOWNLOADS)
+
+$json = gh api "repos/$Repository/releases/tags/$Tag" 2>$null
 if ($LASTEXITCODE) {
     $global:LASTEXITCODE = 0
     Write-Host "Creating the pre-release $Tag"
     Invoke-Gh release create $Tag $Zip --repo $Repository --prerelease --latest=false --target $Sha --title $title --notes-file $testNotes
 } else {
+    $release = $json | Out-String | ConvertFrom-Json
+    $oldNotes = [string]$release.body
+
+    # Every zip on the release now is replaced or deleted below: add what each got since it was last counted
+    $total, $before = [long]0, @{}
+    if ($oldNotes -match $markPattern) {
+        $total = [long]$Matches[1]
+        foreach ($pair in ([string]$Matches[2] -split ',')) {
+            if ($pair -match '^(\d+)=(\d+)$') { $before[$Matches[1]] = [long]$Matches[2] }
+        }
+    }
+    $counted = foreach ($asset in @($release.assets)) {
+        $id, $count = [string]$asset.id, [long]$asset.download_count
+        $since = if ($before.ContainsKey($id)) { $count - $before[$id] } else { $count }
+        $total += [math]::Max($since, [long]0)
+        "$id=$count"
+    }
+    $mark = "<!-- altrun-test-downloads: $total" + $(if ($counted) { " counted: " + (@($counted) -join ',') }) + " -->"
+    Write-Host "Test build downloads so far: $total ($mark)"
+
+    # Written before anything is replaced; the visible notes stay those of the test build that is still there
+    $markNotes = Join-Path (Split-Path $Notes) 'test-notes-mark.md'
+    $kept = if ($oldNotes -match $markPattern) { $oldNotes -replace $markPattern, $mark } else { $oldNotes.TrimEnd() + "`n`n" + $mark }
+    Set-Content $markNotes $kept -Encoding UTF8 -NoNewline
+    Invoke-Gh release edit $Tag --repo $Repository --notes-file $markNotes
+
     Write-Host "Moving $Tag to $Sha and replacing the zip"
     Invoke-Gh api -X PATCH "repos/$Repository/git/refs/tags/$Tag" -f "sha=$Sha" -F force=true --silent
     Invoke-Gh release upload $Tag $Zip --repo $Repository --clobber
     $zipName = Split-Path $Zip -Leaf
-    foreach ($name in @($assets)) {
+    foreach ($name in @($release.assets.name)) {
         if ($name -and $name -ne $zipName) { Invoke-Gh release delete-asset $Tag $name --repo $Repository --yes }
     }
-    Invoke-Gh release edit $Tag --repo $Repository --prerelease --latest=false --title $title --notes-file $testNotes
+    # The new notes with the same line (test-notes.md, without it, goes to the CNB mirror too)
+    $githubNotes = Join-Path (Split-Path $Notes) 'test-notes-github.md'
+    @(Get-Content $testNotes -Encoding UTF8) + '' + $mark | Set-Content $githubNotes -Encoding UTF8
+    Invoke-Gh release edit $Tag --repo $Repository --prerelease --latest=false --title $title --notes-file $githubNotes
 }
 Write-Host "https://github.com/$Repository/releases/tag/$Tag"
