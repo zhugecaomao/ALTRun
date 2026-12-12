@@ -23,35 +23,54 @@ jobs:
           token = os.environ.get("CNB_TOKEN", "")
           print("token set:", bool(token))
           base = "https://api.cnb.cool/events/" + os.environ["CNB_REPO"] + "/-/"
+          import gzip
+          def parse(raw):
+              """one JSON value, NDJSON, or several JSON values back to back"""
+              if raw[:2] == b"\x1f\x8b":
+                  raw = gzip.decompress(raw)
+              text = raw.decode("utf-8", "replace").strip()
+              out, i, dec = [], 0, json.JSONDecoder()
+              while i < len(text):
+                  while i < len(text) and text[i] in " \r\n\t,":
+                      i += 1
+                  if i >= len(text):
+                      break
+                  v, i = dec.raw_decode(text, i)
+                  out.extend(v if isinstance(v, list) else [v])
+              return out
+          info = collections.Counter()
           def get(date, auth=True):
               headers = {"Accept": "application/vnd.cnb.api+json", "User-Agent": "altrun-probe"}
               if auth and token:
                   headers["Authorization"] = "Bearer " + token
               try:
                   with urllib.request.urlopen(urllib.request.Request(base + date, headers=headers), timeout=30) as r:
-                      return r.status, json.load(r)
+                      raw = r.read()
+                      info[f"content-type={r.headers.get('Content-Type')} encoding={r.headers.get('Content-Encoding')}"] += 1
+                      try:
+                          return r.status, parse(raw)
+                      except Exception as e:
+                          return f"unparsed {type(e).__name__} bytes={len(raw)} starts={raw[:1]!r}", None
               except urllib.error.HTTPError as e:
                   return e.code, None
               except Exception as e:
                   return type(e).__name__, None
           def events(data):
-              if isinstance(data, list):
-                  return data
-              if isinstance(data, dict):
-                  for k in ("events", "data", "items", "list"):
-                      if isinstance(data.get(k), list):
-                          return data[k]
-              return []
+              out = []
+              for v in data or []:
+                  if isinstance(v, dict) and "type" in v:
+                      out.append(v)
+                  elif isinstance(v, dict):
+                      for k in ("events", "data", "items", "list"):
+                          if isinstance(v.get(k), list):
+                              out.extend(v[k])
+              return out
           shapes = set()
           def report(date, auth=True):
               status, data = get(date, auth)
               evs = events(data)
-              if isinstance(data, dict):
-                  shapes.add("dict keys=" + ",".join(sorted(data)))
-              elif isinstance(data, list):
-                  shapes.add("list")
               kinds = collections.Counter(f"{e.get('type')}/{(e.get('payload') or e).get('action', '')}" for e in evs if isinstance(e, dict))
-              if evs or status != 200:
+              if evs or status not in (200, 404):
                   print(f"{date}: status={status} events={len(evs)} {dict(kinds)}")
               for e in evs:
                   if not isinstance(e, dict) or e.get("type") != "ReleaseEvent":
@@ -67,7 +86,7 @@ jobs:
           print("\n== without token (one day) ==")
           print("status:", get((today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"), auth=False)[0])
           print("\n== daily, last 45 days ==")
-          for d in range(45, 0, -1):
+          for d in range(20, 0, -1):
               report((today - datetime.timedelta(days=d)).strftime("%Y-%m-%d"))
           print("\n== hourly, last 36 hours (UTC hours, and the same hours read as UTC+8) ==")
           seen = set()
@@ -77,4 +96,4 @@ jobs:
               if key not in seen:
                   seen.add(key)
                   report(key)
-          print("\nresponse shapes:", shapes)
+          print("\nresponses:", dict(info))
