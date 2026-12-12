@@ -6,7 +6,7 @@
 | `winget/*.yaml` | winget 清单 (zip 里的便携版 ALTRun.exe)。2026-11 已收录到 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs): `winget install zhugecaomao.ALTRun` |
 | `Update-Manifests.ps1` | 把两个清单更新到新版本 (版本号、下载地址、SHA256) |
 | `Release-Notice.sh` | 正式版发布后, 在 Release 说明里 `(#N)` 引用的开着的 issue 下评论 (`.github/workflows/release-notice.yml`, 见 Wiki Development 的 "发布流程") |
-| `Update-TestRelease.ps1` | 测试版 (main 上 `publish = false` 的 Release 运行) 放到固定的预发行 `test-latest`, 不登录 GitHub 也能下载: 第一次新建, 以后移动标签、换 zip、改说明 (不重建, 免得关注 Releases 的人每次都收到通知); 预发行不是 "latest", 检查更新、Scoop、网站、Release notice 都不会读到它 |
+| `Update-TestRelease.ps1` | 测试版 (main 上 `publish = false` 的 Release 运行) 放到固定的预发行 `test-latest`, 不登录 GitHub 也能下载: 第一次新建, 以后移动标签、换 zip、改说明 (不重建, 免得关注 Releases 的人每次都收到通知); 预发行不是 "latest", 检查更新、Scoop、网站、Release notice 都不会读到它。换掉 zip 会清零它的下载次数, 所以换之前先把下载次数累加进发布说明里一行不显示的注释 (`<!-- altrun-test-downloads: N counted: ... -->`), 网站和 README 的下载数 (`site/build.py`) 加上它 |
 | `Submit-Winget.ps1` | 向 winget-pkgs 提交新版本: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR |
 
 ## 发布新版本时
