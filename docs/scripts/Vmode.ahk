@@ -4,7 +4,7 @@
 ; @altrun.mode           filter
 ; @altrun.description    Live conversion: type "v 123.22" (keyword, space, amount) and the Chinese uppercase amount (RMB, precise to fen) appears as you type. Enter copies it, Ctrl+Enter pastes it.
 ; @altrun.description_zh 边打字边转换: 输入 "v 123.22" (关键字, 空格, 金额) 实时显示中文大写金额 (精确到分); 回车复制, Ctrl+Enter 粘贴
-; @altrun.network        none                                                ; this script is offline only
+; @altrun.network        none                                               
 ; @altrun.version        2026.12.13
 ; @altrun.author         sfcboy
 ;
