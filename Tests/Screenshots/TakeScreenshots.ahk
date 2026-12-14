@@ -10,7 +10,7 @@
 ; The output folder defaults to docs\images\screenshots; no scene names = all scenes; "-scene" = all but these;
 ; "normal-scale" / "-normal-scale" = the scenes in Shots.NormalScale / all but them; "themes" / "-themes" = the theme-... scenes / all but them.
 ; The "demo" scenes aren't single shots: every frame of a sequence goes to %Temp%\ALTRunDemoFrames\<scene> (frames.txt, each line: file name Tab ms shown),
-; and MakeDemo.py (run by MakeDemos.ps1) turns each folder into the animation <scene>.png: demo.png on the README front page, demo-quickswitch.png etc. for the features. RoundCorners.py adds the rounded corners; before the shots SetDisplay.ps1 sets the screen to
+; and MakeDemo.py (run by MakeDemos.ps1) turns each folder into the animation <scene>.png: demo.png on the README front page (demo-dark.png in GitHub's dark mode), demo-quickswitch.png etc. for the features. RoundCorners.py adds the rounded corners; before the shots SetDisplay.ps1 sets the screen to
 ; 1920 x 1080 at 150% scaling (see screenshots.yml), and the coordinates below scale by Shots.Scale. The Preferences and Quick Switch shots
 ; (Shots.NormalScale) are too big at 150%, so screenshots.yml sets the scaling back to 100% and takes them separately.
 ; GitHub Actions' "Screenshots" workflow runs it on Windows and commits the screenshots back to the branch.
@@ -85,6 +85,7 @@ class Shots {
             ["pttools",     "Light", "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
             ["spf2m",       "Light", "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
             ["demo",        "Light", "", () => Shots.Demo(), () => Shots.PrepareDemo()],
+            ["demo-dark",   "Dark",  "", () => Shots.Demo("demo-dark"), () => Shots.PrepareDemo()],   ; the same in the Dark theme: the README shows it in GitHub's dark mode
             ["demo-quickswitch", "Light", "", () => Shots.DemoQuickSwitch(), () => Shots.WriteRecentFolders()],   ; feature animations (README, site, Wiki)
             ["demo-clipboard",   "Light", "", () => Shots.DemoClipboard(), () => Shots.WriteClipboard()],
             ["demo-snippets",    "Light", "", () => Shots.DemoSnippets()],
@@ -814,12 +815,12 @@ class Shots {
     }
 
     ; The animation on the README front page: 7 scenes (applications, actions panel, files, clipboard history, window switching, calculator, system commands)
-    static Demo() {
+    static Demo(name := "demo") {
         hwnd := Shots.SearchWindow()
         Shots.OpenSampleWindows()
         WinActivate(hwnd)
         Shots.WaitPainted(hwnd, 10)
-        Shots.FramesStart("demo", Shots.Around([Shots.SearchRegion(hwnd)]))
+        Shots.FramesStart(name, Shots.Around([Shots.SearchRegion(hwnd)]))
         frame(ms, keys := "") => Shots.Frame(ms)                           ; keys: the key pressed for this step (the status bar shows it)
         type(text, ms) {
             ControlSend("{Text}" text, "Edit1", hwnd)
