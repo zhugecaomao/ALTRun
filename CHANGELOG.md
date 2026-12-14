@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.32]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置里列表上方的筛选框也按拼音匹配中文, 和搜索窗口一样: 首字母 (`sjc` → 时间戳, 也可以是中间一段) 或全拼 (`shijian`); 只是字母按顺序出现不算 (#907)
+
 ## [2026.12.09.31]
 
 测试版。
@@ -2273,7 +2282,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...HEAD
+[2026.12.09.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...2026.12.09.32
 [2026.12.09.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...2026.12.09.31
 [2026.12.09.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...2026.12.09.30
 [2026.12.09.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...2026.12.09.29
