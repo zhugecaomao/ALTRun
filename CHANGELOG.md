@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.34]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置里的列表可以选中多行 (`Ctrl` / `Shift` + 单击, `Ctrl+A` 选中显示的全部行) 一次删除: 按 `Delete` 键 (单选也能用)、删除 按钮或右键菜单的 删除, 只问一次, 列出共几项和前 10 项; 自定义命令页还列出一起删除的热键. 选中多行时 编辑、复制一份...、上移 / 下移 不起作用 (#907)
+
 ## [2026.12.09.33]
 
 测试版。
@@ -2291,7 +2300,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...HEAD
+[2026.12.09.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...2026.12.09.34
 [2026.12.09.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...2026.12.09.33
 [2026.12.09.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...2026.12.09.32
 [2026.12.09.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...2026.12.09.31

@@ -392,6 +392,7 @@ class I18n {
         s["Custom.SkippedExisting"]    := "{1} were already there."
         s["Custom.Exists"]             := "'{1}' is already a custom command - edit it here."
         s["Custom.ConfirmDeleteHotkeys"] := "Delete '{1}'?`n`nThe hotkeys that run it are deleted too: {2}"
+        s["Custom.ConfirmDeleteHotkeysMany"] := "The hotkeys that run them are deleted too: {1}"
         s["Cmd.Field.Title"]           := "Shown in results. Searching matches the title and its pinyin initials."
         s["Cmd.Field.Type"]            := "File: open a file or run a program. Folder: open in the file manager. Command line: a program plus arguments. Web address / link: a web page, or a link such as ms-settings:windowsupdate or mailto:."
         s["Cmd.Field.Target"]           := "Path, program or web address. Variables work, e.g. A_Desktop\Projects or %OneDrive%\Documents. File and folder names are searched too."
@@ -614,6 +615,7 @@ class I18n {
         s["Prefs.Status.UseQuery"]     := "Use {query}"                  ; {selection} written in a command: commands get the selection through {query}
         s["Prefs.Status.Unknown"]      := "Unknown {1}"                  ; another {word}: stays as written, e.g. "Unknown {date}"
         s["Prefs.ConfirmDelete"]       := "Delete '{1}'?"
+        s["Prefs.ConfirmDeleteMany"]   := "Delete these {1} items?"
         s["Prefs.Hotkey.Search"]       := "Search: {1}"
         s["Prefs.Hotkey.Run"]          := "Run: {1}"
         s["Prefs.Required"]            := "'{1}' cannot be empty."

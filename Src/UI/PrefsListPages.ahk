@@ -18,6 +18,7 @@ class PrefsListPages {
                 , Import: (rows, items) => CustomCommandProvider.ImportRows(rows, items), Export: (items) => CustomCommandProvider.ExportRows(items)}))
             , {DeletePrompt: (item) => CustomCommandProvider.DeleteQuestion(item, PrefsListPages._WorkingHotkeys())   ; the hotkeys that run it go too
              , AfterDelete: (item) => CustomCommandProvider.RemoveHotkeys(item, PrefsListPages._WorkingHotkeys())   ; (the Hotkeys page redraws when shown)
+             , DeleteNote: (items) => CustomCommandProvider.DeleteManyNote(items, PrefsListPages._WorkingHotkeys())   ; several at once
              , Hint: (item) => CustomCommandProvider.PlaceholderStatus(item, PrefsListPages._WorkingHotkeys())   ; e.g. "{query} empty"
              , Duplicate: (item, items) => PrefsListPages.DuplicateCommand(item, items)})
         PrefsForm._current.OnShow := () => list.Redraw.Call()               ; a hotkey set on the Hotkeys page meanwhile can give a {query} command its text

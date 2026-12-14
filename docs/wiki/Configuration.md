@@ -50,6 +50,17 @@ Lists that use the standard Preferences list editor share the same context menu.
 
 - With a row selected: **Edit** (the default command, also available by double-clicking), **Delete**, **Move Up** / **Move Down**, **Add**, then any actions specific to that page.
 - With no row selected: **Add** and the page-specific actions remain available; **Edit**, **Delete** and the moves are omitted.
+- With several rows selected: only **Delete** (all of them), **Add** and the page's actions work; the others are grayed.
+
+**Deleting several at once** (since 2026.12.09.34): select several rows with `Ctrl+click` / `Shift+click` (or `Ctrl+A` for all rows shown), then press `Delete` (also with one row), the **Delete** button or **Delete** in the menu. You're asked once, with how many and the first 10 names; on the Custom Commands page the question also names the hotkeys that run them, which are deleted with them. Nothing is saved until OK / Apply, so Cancel brings them back.
+
+| You want to delete | Do this |
+|---|---|
+| A few rows | `Ctrl+click` each, then `Delete` |
+| A range | click the first, `Shift+click` the last, then `Delete` |
+| Every row containing a word | type it in the filter box, `Ctrl+A`, `Delete`: only the rows shown are selected |
+
+With several rows selected, **Edit**, **Duplicate...**, Move Up / Move Down (`Alt+↑` / `Alt+↓`) and the actions for one row do nothing; click one row to use them again.
 
 **Changing the order** (since 2026.11.25): select a row and press `Alt+↑` / `Alt+↓`, or use **Move Up** / **Move Down** in the menu (the menu shows the keys). The order is the order in the settings file, and for example the order of your commands in the [actions panel of a selection](Usage#actions-on-selected-content) and of the "Search with" rows. Moving works in every list on this page's editor (custom commands, content types, snippets, web search engines, hotkeys, folder sync), and is saved with OK / Apply like any other change.
 
