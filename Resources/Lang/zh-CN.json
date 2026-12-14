@@ -1029,6 +1029,8 @@
   "Prefs.TypeShort.Folder": "文件夹",
   "Prefs.TypeShort.Url": "链接",
   "Prefs.UseEverything": "Everything 运行时用它搜索",
+  "Prefs.EverythingMatchPath": "匹配路径",
+  "Prefs.EverythingMatchPath.Desc": "文件搜索 (file、' 或空格开头) 时, 词也匹配路径里的文件夹名",
   "Prefs.Version": "版本 {1}",
   "Prefs.VisibleRows": "显示结果行数",
   "Prefs.Width": "窗口宽度 (像素)",

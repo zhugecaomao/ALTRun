@@ -116,6 +116,23 @@ Everything 运行时, 文件搜索原样交给它 (通过 IPC): ALTRun 不解析
 
 Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `doc 报告` 用上面的扩展名. Everything 1.5 还有很多函数和修饰符 (例如 `start-with:` / `end-with:`, 也可以写 `startwith:` / `endwith:`, 图片宽高, 媒体时长), 有些在 1.4 里不能用. 日期也一样: `dm:last7days` 和 `dm:thisweek` 两个版本都能用, 更短的 `dm:7days` 和 `dm:pastweek` 只有 1.5 能用. 完整说明 (按 Everything 1.5 写): [Search Syntax](https://www.voidtools.com/support/everything/search_syntax/), [Search Functions](https://www.voidtools.com/support/everything/search_functions/), [Search Modifiers](https://www.voidtools.com/support/everything/search_modifiers/).
 
+### 按文件夹路径匹配
+默认只匹配名称, 和 Everything 一样: 如果也匹配文件夹, 一个短词会带出这个名字的文件夹里的所有文件. 想按所在的文件夹找文件时 (只对 Everything 有效; 内置索引只按名称匹配):
+
+| 输入 (文件搜索模式) | 作用 | 能找到 `H:\portable\vscode\code.exe` 吗 |
+|---|---|---|
+| `'portable\ code` | 带 `\` 的词按完整路径匹配, `portable\` 就是名称以 portable 结尾的文件夹 | 能 |
+| `'path:portable code` | `path:` 只作用于后面一个词, 路径里任何位置都算 (也会找到 `H:\portable-old\...`) | 能 |
+| `'portable \ code` | `\` 前面有空格, 成了三个词, portable 只匹配名称 | 不能 |
+| `'portable code` | 只匹配名称 | 不能 (除非勾选了 **匹配路径**) |
+| 勾选 **匹配路径** 后的 `'portable code` | 每个词在完整路径里任何位置都算 | 能 |
+
+**匹配路径** (2026.12.09.36 起): 偏好设置 → 搜索来源 → Everything → **匹配路径** (`EverythingMatchPath`), 默认不勾.
+- 用于文件搜索模式: 先输入 `空格` 或 `'`, 或用关键字 (`file `, `folder `, 类型关键字如 `doc `)
+- 不用于普通搜索里的文件结果 (仍只找名称以输入开头的) 和浏览文件夹时的搜索 (否则匹配这个词的文件夹下面的所有东西都会匹配)
+- 名称匹配的结果仍排在前面, 只靠文件夹匹配的排在后面
+- Everything 窗口里的 "匹配路径" 选项不影响 ALTRun 的结果: ALTRun 每次查询都带自己的选项. `Ctrl+F` 打开 Everything 的窗口, 那里用它自己的选项
+
 ## 浏览文件夹
 在搜索框里输入路径, 列出这个文件夹里的内容 (文件夹在前), 路径最后一段用来过滤:
 
@@ -207,6 +224,7 @@ ALTRun 自动选择:
 | QuotePrefix | 1 | 以 `'` 开头只搜文件和文件夹 |
 | MaxResults | 30 | 只搜文件时最多显示几条 |
 | UseEverything | 1 | Everything 在运行时用它搜索 |
+| EverythingMatchPath | `0` | `1`: 文件搜索模式下词也匹配路径里的文件夹, 见 [按文件夹路径匹配](#按文件夹路径匹配) |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | 追加在 Everything 搜索后面的条件, `!` 表示排除 (Everything 搜索语法) |
 | EverythingPath | 空 | Everything 程序 (或它所在文件夹) 的位置, 只用于 "在 Everything 中搜索" 和 `Ctrl+F`; 留空自动查找, 见 [找到 Everything](#找到-everything) |
 | ScopeFolders | 桌面, 文档, 下载 | 内置索引扫描的文件夹, 可以用 [路径变量](Custom-Commands-zh#路径里可以用的变量) |

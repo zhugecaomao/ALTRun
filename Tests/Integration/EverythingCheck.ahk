@@ -49,6 +49,22 @@ class EverythingCheck {
 
         EverythingCheck.Check("no results for a name nobody has", Everything.Query(name "_nothing_like_it", 10).Length = 0)
 
+        ; Match path (#909): the test folder's name is in the path of both test items, not in their names. Skipped with the base
+        ; branch's Lib (the comparison run) when it has no flags yet
+        SplitPath(folder, &parentName)
+        words := parentName " " name
+        EverythingCheck.Check("the folder's name with the name: nothing without match path", Everything.Query(words, 10, Everything.SORT_NAME, 2000).Length = 0, words)
+        if Everything.HasOwnProp("MATCHPATH") {
+            found := Map()
+            for item in Everything.Query(words, 10, Everything.SORT_NAME, 2000, Everything.MATCHPATH)
+                found[StrLower(item.Path)] := true
+            EverythingCheck.Check("match path: both found by the folder's name", found.Count = 2 && found.Has(StrLower(filePath)) && found.Has(StrLower(dirPath))
+                , found.Count " results")
+        }
+        ; The program of the running Everything (FileSearchProvider.FindEverythingExe, #909)
+        exe := Everything.HasOwnProp("ExePath") ? Everything.ExePath() : "(no ExePath)"
+        EverythingCheck.Check("program of the running Everything", RegExMatch(exe, "i)\\Everything(64)?\.exe$") > 0 && FileExist(exe), exe)
+
         ; How long a query takes once the index is ready (information only: a CI runner is no PC). Timed with the
         ; performance counter: A_TickCount only moves in 15.6 ms steps
         times := []

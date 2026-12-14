@@ -116,6 +116,23 @@ When Everything is running, file searches go to it unchanged (over IPC): ALTRun 
 
 Everything's own macros such as `doc:` use Everything's lists; ALTRun's `doc report` uses the extensions above. Everything 1.5 adds many more functions and modifiers (for example `start-with:` / `end-with:`, also written `startwith:` / `endwith:`, image width and height, media length); some don't work in 1.4. Dates too: `dm:last7days` and `dm:thisweek` work in both, the shorter `dm:7days` and `dm:pastweek` only in 1.5. The full references (they describe Everything 1.5): [Search Syntax](https://www.voidtools.com/support/everything/search_syntax/), [Search Functions](https://www.voidtools.com/support/everything/search_functions/), [Search Modifiers](https://www.voidtools.com/support/everything/search_modifiers/).
 
+### Matching the folder path
+By default the words match names only, as in Everything: if they also matched folders, a short word would bring up every file in a folder of that name. To find a file by the folder it is in (Everything only; the built-in index only matches names):
+
+| You type (file search mode) | What it does | Finds `H:\portable\vscode\code.exe`? |
+|---|---|---|
+| `'portable\ code` | A word with `\` matches the full path, so `portable\` means a folder whose name ends in portable | Yes |
+| `'path:portable code` | `path:` applies to the next word only, anywhere in the path (also `H:\portable-old\...`) | Yes |
+| `'portable \ code` | A space before `\` makes three words; portable then has to be in the name | No |
+| `'portable code` | Names only | No (unless **Match path** is on) |
+| `'portable code` with **Match path** on | Every word anywhere in the full path | Yes |
+
+**Match path** (since 2026.12.09.36): Preferences → Search Sources → Everything → **Match path** (`EverythingMatchPath`), off by default.
+- Works in file search mode: `Space` or `'` first, or a keyword (`file `, `folder `, a type keyword such as `doc `)
+- Not for the files in normal results (they keep to names starting with what you type) nor for searching inside a browsed folder (everything below a folder matching the word would match)
+- Results whose name matches still come first; those found only through their folders follow
+- The "Match Path" option in Everything's own window doesn't change ALTRun's results: each query ALTRun sends brings its own options. `Ctrl+F` opens Everything's window, where its own option applies
+
 ## Browsing folders
 Type a path in the search box to list what's in that folder (folders first); the last part of the path filters the list:
 
@@ -207,6 +224,7 @@ Preferences → File Search (on / off, the same switch as "File search" on the F
 | QuotePrefix | 1 | Input starting with `'` searches files and folders only |
 | MaxResults | 30 | Maximum number of results when searching files only |
 | UseEverything | 1 | Use Everything when it's running |
+| EverythingMatchPath | `0` | `1`: in file search mode the words also match the folders in the path, see [Matching the folder path](#matching-the-folder-path) |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | Conditions added to every Everything search; `!` excludes (Everything search syntax) |
 | EverythingPath | empty | Location of Everything's program (or its folder), only used for "Search in Everything" and `Ctrl+F`; leave empty to find it automatically, see [Finding Everything](#finding-everything) |
 | ScopeFolders | Desktop, Documents, Downloads | Folders the built-in index scans; [path variables](Custom-Commands#variables-in-paths) work |

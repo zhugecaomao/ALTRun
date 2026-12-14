@@ -10,12 +10,14 @@
 ; Usage:
 ;   if Everything.IsRunning()
 ;       for item in Everything.Query("report", 30)      ; -> [{Path, IsFolder}]
+;   Everything.Query("projects code", 30, , , Everything.MATCHPATH)   ; the words anywhere in the full path
 ;
 ; Sort constants (sort parameter): 1 = name ascending, 14 = date modified descending (most recent first)
 ;===============================================================================
 
 class Everything {
     static SORT_NAME := 1, SORT_DATE_MODIFIED_DESC := 14
+    static MATCHPATH := 0x4                                                 ; search flag: the words match the full path, as Everything's "Match Path" (#909)
     static _replyId := 0x414C5400, _listening := false
     ; The queries waiting for their reply: reply id -> "" until the reply has come, then its results. One slot per query, since a
     ; query can start while another waits (the wait handles messages, and a keystroke handled then may start a new search)
@@ -45,8 +47,10 @@ class Everything {
         return 0
     }
 
-    ; Returns [{Path, IsFolder}]; an empty array when Everything isn't running or times out (the reason is in LastProblem)
-    static Query(search, maxResults := 30, sort := 14, timeoutMs := 1000) {
+    ; Returns [{Path, IsFolder}]; an empty array when Everything isn't running or times out (the reason is in LastProblem).
+    ; flags: EVERYTHING_IPC_MATCHCASE 1, MATCHWHOLEWORD 2, MATCHPATH 4, REGEX 8. The options ticked in Everything's own window
+    ; don't apply to IPC queries: each query brings its own
+    static Query(search, maxResults := 30, sort := 14, timeoutMs := 1000, flags := 0) {
         Everything.LastProblem := ""
         everythingHwnd := Everything._Window()
         if !everythingHwnd
@@ -62,7 +66,7 @@ class Everything {
         ; EVERYTHING_IPC_QUERY2: 7 DWORDs + the UTF-16 search text (with the terminating 0)
         size := 28 + (StrLen(search) + 1) * 2
         query := Buffer(size, 0)
-        NumPut("UInt", A_ScriptHwnd, "UInt", replyId, "UInt", 0, "UInt", 0
+        NumPut("UInt", A_ScriptHwnd, "UInt", replyId, "UInt", flags, "UInt", 0
              , "UInt", maxResults, "UInt", 0x4, "UInt", sort, query)            ; 0x4 = REQUEST_FULL_PATH_AND_NAME
         StrPut(search, query.Ptr + 28, "UTF-16")
 

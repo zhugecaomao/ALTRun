@@ -76,6 +76,7 @@ class PrefsSearchPages {
         pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
         PrefsForm.LinkDesc(I18n.T("Prefs.EverythingPinyin", pinyinHelp), PrefsForm.ContentX)                    ; the section's description: how to make Everything support pinyin (to compare with the pinyin note in the built-in index section)
         PrefsForm.Check("Features.FileSearch.UseEverything", "Prefs.UseEverything", , I18n.T(Everything.IsRunning() ? "Prefs.Running" : "Prefs.NotRunning"))            ; whether it is running now
+        PrefsForm.Check("Features.FileSearch.EverythingMatchPath", "Prefs.EverythingMatchPath", , I18n.T("Prefs.EverythingMatchPath.Desc"))   ; #909
         PrefsForm.TextButton("Features.FileSearch.EverythingFilter", "Prefs.EverythingFilter")
         location := PrefsForm.Field("Features.FileSearch.EverythingPath", "Prefs.EverythingPath", "L", "folder")
         found := FileSearchProvider.FindEverythingExe("")                  ; shown while the box is empty: what is used without a path (#909)

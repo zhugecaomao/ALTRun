@@ -1029,6 +1029,8 @@
   "Prefs.TypeShort.Folder": "フォルダー",
   "Prefs.TypeShort.Url": "リンク",
   "Prefs.UseEverything": "Everything が実行中なら使用する",
+  "Prefs.EverythingMatchPath": "パスも検索",
+  "Prefs.EverythingMatchPath.Desc": "ファイル検索 (file、' またはスペースで開始) で、語がパス中のフォルダー名にも一致",
   "Prefs.Version": "バージョン {1}",
   "Prefs.VisibleRows": "表示する結果行数",
   "Prefs.Width": "ウィンドウ幅 (px)",
