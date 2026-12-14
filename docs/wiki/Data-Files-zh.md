@@ -23,7 +23,7 @@
 | `ALTRun.json.bad` | 设置文件格式有错误时, 原文件改成这个名字保留下来 (并提示可以用 `ALTRun.json.bak` 恢复), 修好后改回 `ALTRun.json`。文件根本打不开时 (别的程序正在用, 或者云端文件离线) 不改名: ALTRun 先试一两秒, 然后问要重试还是退出, 什么都不改 | 没有影响 |
 | `AppIndex.json` | 应用索引 | 启动时重新扫描 |
 | `FileIndex.bin` | 内置文件索引 (没有 Everything 时用) | 后台重新扫描 |
-| `Knowledge.json` | 学习排序、搜索历史、最近使用的项目 (置顶的项目在 `ALTRun.json` 里) | 排序要重新学, 最近使用清空 |
+| `Knowledge.json` | 学习排序、搜索历史、最近使用的项目 (置顶的项目在 `ALTRun.json` 里)、上次看到运行的 Everything 的位置 (用于 [Ctrl+F](File-Search-zh#找到-everything)) | 排序要重新学, 最近使用清空, 便携版 Everything 要再运行一次 |
 | `CalcHistory.json` | 计算历史 (偏好设置 → 计算器 勾选 "记住计算" 时才有), 最多 50 条 | 历史清空 |
 | `Knowledge.v1.backup.json` | 转换成设置版本 7 的格式 (自定义命令、文字片段、同步任务按 `Id` 记) 之前的 `Knowledge.json` | 没有影响; 和 `ALTRun.v6.backup.json` 一起用来退回旧版本, 见 [常见问题](FAQ-zh#怎样退回旧版本) |
 | `Usage.json` | 使用统计 (每天每个功能用了几次) | 统计从零开始 |

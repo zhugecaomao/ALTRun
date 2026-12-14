@@ -1072,6 +1072,8 @@ class I18n {
         s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."
         s["Prefs.EverythingPath"]       := "Location"
         s["Prefs.EverythingPath.Desc"] := "Only for 'Search in Everything'. Leave empty to find it automatically."
+        s["Prefs.EverythingPath.Found"] := "Found: {1}"
+        s["Prefs.EverythingPath.None"] := "Not found: Windows Search is used"
         ; Applications
         s["Prefs.AppFolders"]           := "Folders"
         s["Prefs.AppFolders.Desc"]     := "Folders searched for apps and shortcuts. Variables such as A_Desktop or %AppData% work."

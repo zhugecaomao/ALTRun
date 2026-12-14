@@ -69,9 +69,31 @@ A keyword becomes Everything syntax, so Everything shows the same kind of result
 | `report` (normal search) | `report` |
 | nothing | Opens Everything's window |
 
-- Everything is found where it is usually installed (Program Files, `%LocalAppData%\Everything`, next to ALTRun.exe); set **EverythingPath** if yours is elsewhere (see [Settings](#settings)). Everything doesn't need to be running: it starts
+- Everything doesn't need to be running: it starts. See [Finding Everything](#finding-everything) for how ALTRun finds its program
 - Without Everything, `Ctrl+F` and the action search with Windows Search instead (`folder budget` becomes `kind:folder budget`)
 - Quotes are removed from what you typed, as Everything's command line can't take them
+
+### Finding Everything
+For `Ctrl+F` and "Search '...' in Everything", ALTRun needs Everything's program. It takes the first of these (since 2026.12.09.35; before, only 1 and the folders of 4 were looked at, and a portable Everything gave Windows Search):
+
+| # | Where | Notes |
+|---|---|---|
+| 1 | Preferences → Search Sources → Everything → **Location** (`EverythingPath`) | The program, or its folder (`Everything.exe` or `Everything64.exe` in it). A path that isn't there is skipped |
+| 2 | The Everything running now | Any version and place: a portable one, 1.5 alpha (`Everything64.exe`) |
+| 3 | The Everything last seen running | Remembered in `Knowledge.json` in the [Data folder](Data-Files), not in the settings; used when it is still there |
+| 4 | The usual folders | `Program Files\Everything`, `Program Files (x86)\Everything`, `%LocalAppData%\Everything`, `Program Files\Everything 1.5a`, next to ALTRun.exe |
+| 5 | A shortcut to it in the Start menu or on the desktop | From the [app index](Usage#automatic-app-index-updates) (Start menu and desktop shortcuts) |
+
+Not found: Windows Search instead (see below). While **Location** is empty, the box shows in gray what is found (`Found: D:\Tools\Everything\Everything.exe`) or `Not found: Windows Search is used`.
+
+| Situation | `Ctrl+F` / "Search in Everything" |
+|---|---|
+| Everything installed normally, not running after a restart | Works: found in 4 (or 5), and started |
+| A portable Everything, running | Works (2) |
+| The same portable Everything after a restart, not started | Works if ALTRun has seen it running before (3) and it is still in the same place |
+| A portable Everything ALTRun has never seen running, or moved (another drive letter) | Windows Search, until it runs once with ALTRun open, or set **Location** |
+
+The lookup is repeated after a few seconds, so a Location you set, or an Everything you start, counts without restarting ALTRun. The remembered path is never written to `ALTRun.json`: a path that changes (a USB drive's letter, an upgrade to `Everything64.exe`) would otherwise stay there and come first.
 
 ## Everything search syntax
 When Everything is running, file searches go to it unchanged (over IPC): ALTRun doesn't parse this syntax, and the built-in index doesn't understand it. Type it in file search mode (`Space` first, or a keyword such as `file `). The most useful parts:
@@ -186,7 +208,7 @@ Preferences → File Search (on / off, the same switch as "File search" on the F
 | MaxResults | 30 | Maximum number of results when searching files only |
 | UseEverything | 1 | Use Everything when it's running |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | Conditions added to every Everything search; `!` excludes (Everything search syntax) |
-| EverythingPath | empty | Location of Everything.exe, only used for "Search in Everything"; leave empty to find it automatically |
+| EverythingPath | empty | Location of Everything's program (or its folder), only used for "Search in Everything" and `Ctrl+F`; leave empty to find it automatically, see [Finding Everything](#finding-everything) |
 | ScopeFolders | Desktop, Documents, Downloads | Folders the built-in index scans; [path variables](Custom-Commands#variables-in-paths) work |
 | ScopeDepth | 4 | Subfolder depth of the built-in index |
 | ScopeExclude | `node_modules`, `.git`, `.svn`, `.hg`, `__pycache__`, `.venv`, `venv`, `.tox`, `.cache`, `.idea`, `.vs`, Recycle Bin | Folders the built-in index skips (regular expression, matched against the full path). By default it skips code repositories, Python virtual environments and developer tool caches: they often hold tens of thousands of files that would fill up MaxEntries, and none of them are documents you look for |

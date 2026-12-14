@@ -27,6 +27,17 @@ class Everything {
 
     static IsRunning() => Everything._Window() != 0
 
+    ; The program of the Everything running now (its IPC window's process: Everything.exe, or Everything64.exe for the 1.5 alphas),
+    ; "" when none runs. Works for an Everything running as administrator too (PROCESS_QUERY_LIMITED_INFORMATION)
+    static ExePath() {
+        if !(hwnd := Everything._Window())
+            return ""
+        pid := 0
+        DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "UInt*", &pid)
+        try return pid ? ProcessGetPath(pid) : ""
+        return ""
+    }
+
     static _Window() {
         for cls in Everything.WindowClasses
             if (hwnd := DllCall("FindWindowW", "Str", cls, "Ptr", 0, "Ptr"))

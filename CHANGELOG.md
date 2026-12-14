@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.35]
+
+测试版。
+
+Test build.
+
+### 修复
+- `Ctrl+F` 和 "在 Everything 中搜索" 找不到便携版或装在别处的 Everything 时改用了 Windows 搜索: 现在依次找 安装位置 设置 (也可以只填文件夹, 也认 `Everything64.exe`)、正在运行的 Everything、上次看到运行的 Everything (记在 Knowledge.json, 重启后它没启动也能用)、常见安装位置 (含 1.5a)、开始菜单 / 桌面的快捷方式; 过几秒重新查找, 不用重启 ALTRun. 安装位置 留空时用灰字显示找到的程序 (#909)
+
 ## [2026.12.09.34]
 
 测试版。
@@ -2300,7 +2309,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...HEAD
+[2026.12.09.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...2026.12.09.35
 [2026.12.09.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...2026.12.09.34
 [2026.12.09.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...2026.12.09.33
 [2026.12.09.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...2026.12.09.32

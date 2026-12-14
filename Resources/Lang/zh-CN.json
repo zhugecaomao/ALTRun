@@ -489,6 +489,8 @@
   "Prefs.EverythingFilter.Desc": "附加在每次 Everything 搜索后面; ! 表示排除, 例如 !C:\\Windows\\",
   "Prefs.EverythingPath": "安装位置",
   "Prefs.EverythingPath.Desc": "只用于 '在 Everything 中搜索'; 留空自动查找",
+  "Prefs.EverythingPath.Found": "已找到: {1}",
+  "Prefs.EverythingPath.None": "没找到, 改用 Windows 搜索",
   "Prefs.EverythingPinyin": "用拼音搜中文文件名, 要先在 Everything 里打开拼音: <a href=\"{1}\">查看设置方法</a>",
   "Prefs.ExpandExclude": "不展开的窗口",
   "Prefs.ExpandExclude.Help": "这些窗口里不自动展开片段, 每行一个: ahk_exe 程序.exe、ahk_class 窗口类名或者标题的一部分, 例如 ahk_exe mstsc.exe (远程桌面)、ahk_exe KeePass.exe。\n\n密码框和 ALTRun 自己的搜索窗口里也一律不展开。",

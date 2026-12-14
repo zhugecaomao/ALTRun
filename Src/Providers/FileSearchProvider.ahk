@@ -576,23 +576,52 @@ class FileSearchProvider {
         return Trim(text)
     }
 
+    ; Everything's program for "Search in Everything" and Ctrl+F, "" = not found (Windows Search instead). Looked up again after
+    ; a few seconds, not once for good: a path set in Preferences, or an Everything started or moved meanwhile, counts without
+    ; restarting ALTRun (the row is built for each default file result, so not on every call). The one found running is
+    ; remembered in Knowledge.json, for after a restart when it doesn't start with Windows (#909)
     static _EverythingExe() {
-        static cached := ""
-        if (cached != "")
-            return (cached = "-") ? "" : cached
-        configured := Path.Resolve(AppSettings.Feature("FileSearch")["EverythingPath"])
-        candidates := []
+        static found := "", checked := 0
+        if (checked && A_TickCount - checked < 3000)
+            return found
+        result := FileSearchProvider.FindEverythingExe(AppSettings.Feature("FileSearch")["EverythingPath"])
+        if (result.Source = "running")
+            Knowledge.RememberEverything(result.Path)
+        found := result.Path, checked := A_TickCount
+        return found
+    }
+
+    ; The first of (#909): 1. configured (EverythingPath: the program, or a folder with Everything.exe / Everything64.exe); 2. the
+    ; Everything running now; 3. the one last seen running (Knowledge.EverythingExe), if still there; 4. the usual folders (1.4, 1.5,
+    ; the 1.5 alphas' "Everything 1.5a", next to ALTRun); 5. a Start menu / desktop shortcut to it (the application index).
+    ; -> {Path, Source: setting / running / remembered / folder / shortcut, or ""}. sources: {Running, Remembered, Folders, Apps}
+    ; in place of the real ones (tests)
+    static FindEverythingExe(configured, sources := "") {
+        static Names := ["Everything.exe", "Everything64.exe"]
+        has(name) => IsObject(sources) && sources.HasOwnProp(name)
+        isFile(exe) => exe != "" && FileExist(exe) && !InStr(FileExist(exe), "D")
+        configured := Path.Resolve(configured)
         if (configured != "")
-            candidates.Push(DirExist(configured) ? configured "\Everything.exe" : configured)
-        for folder in [A_ScriptDir, A_ProgramFiles "\Everything", EnvGet("ProgramFiles(x86)") "\Everything", EnvGet("LocalAppData") "\Everything"]
-            candidates.Push(folder "\Everything.exe")
-        for candidate in candidates {
-            if FileExist(candidate) {
-                cached := candidate
-                return candidate
-            }
+            for exe in (DirExist(configured) ? [RTrim(configured, "\") "\" Names[1], RTrim(configured, "\") "\" Names[2]] : [configured])
+                if isFile(exe)
+                    return {Path: exe, Source: "setting"}
+        if isFile(running := has("Running") ? sources.Running : Everything.ExePath())
+            return {Path: running, Source: "running"}
+        if isFile(remembered := has("Remembered") ? sources.Remembered : Knowledge.EverythingExe)
+            return {Path: remembered, Source: "remembered"}
+        folders := has("Folders") ? sources.Folders : [A_ScriptDir, A_ProgramFiles "\Everything", EnvGet("ProgramFiles(x86)") "\Everything"
+            , EnvGet("LocalAppData") "\Everything", A_ProgramFiles "\Everything 1.5a"]
+        for folder in folders
+            for name in Names
+                if isFile(folder "\" name)
+                    return {Path: folder "\" name, Source: "folder"}
+        for entry in (has("Apps") ? sources.Apps : ApplicationProvider.Apps) {
+            if !(entry is Map && entry.Has("Target"))
+                continue
+            exe := TextTools.Match(entry["Target"], "i)\.lnk$") && entry.Has("Detail") ? entry["Detail"] : entry["Target"]   ; a shortcut: its target (and arguments)
+            if (TextTools.Match(exe, "i)^(.*\\Everything(?:64)?\.exe)(?:\s|$)", &m) && isFile(m[1]))
+                return {Path: m[1], Source: "shortcut"}
         }
-        cached := "-"
-        return ""
+        return {Path: "", Source: ""}
     }
 }
