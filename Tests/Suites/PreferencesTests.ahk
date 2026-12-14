@@ -1738,13 +1738,15 @@ class PreferencesTests {
                     step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
                     eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
-                    ; the beam values two per row (as the hotkeys on the General page), the right boxes in one column
+                    ; the beam values two per row (as the hotkeys on the General page): cover / max spacing, prefix / sizes (written H16);
+                    ; four boxes as wide, at most as a hotkey box, in two columns
                     box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
                     spacing := box("Prefs.MaxBarSpacing"), sizes := box("Prefs.BarSizes"), prefix := box("Prefs.BarPrefix"), coverEdit := box("Prefs.RebarCover")
                     if (IsObject(spacing) && IsObject(sizes) && IsObject(prefix) && IsObject(coverEdit)) {
-                        coverEdit.GetPos(&c1x, &c1y), spacing.GetPos(&s1x, &s1y), sizes.GetPos(&b1x, &b1y), prefix.GetPos(&p1x, &p1y)
-                        eq("cover and max spacing on one row, sizes and prefix on the next", (c1y = s1y) " " (b1y = p1y) " " (b1y > c1y), "1 1 1")
-                        eq("left boxes in one column, right boxes in one column", (c1x = b1x) " " (s1x = p1x), "1 1")
+                        coverEdit.GetPos(&c1x, &c1y, &c1w), spacing.GetPos(&s1x, &s1y, &s1w), sizes.GetPos(&b1x, &b1y, &b1w), prefix.GetPos(&p1x, &p1y, &p1w)
+                        eq("cover and max spacing on one row, prefix and sizes on the next", (c1y = s1y) " " (b1y = p1y) " " (p1y > c1y), "1 1 1")
+                        eq("cover and prefix in the left column, max spacing and sizes in the right one", (c1x = p1x) " " (s1x = b1x) " " (s1x > c1x + c1w), "1 1 1")
+                        eq("four boxes as wide, at most as a hotkey box", (c1w = s1w && s1w = p1w && p1w = b1w) " " (c1w <= Win.Scale(PrefsForm.WidthK)), "1 1")
                         bound := ""
                         for bind in PreferencesWindow.Binds
                             if (bind.Path = "Features.Calculator.BarSizes")

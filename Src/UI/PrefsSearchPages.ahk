@@ -192,12 +192,12 @@ class PrefsSearchPages {
         structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
         PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
         first := page.Controls.Length + 1
-        ; two per row, as the hotkeys on the General page: cover / max spacing, bar sizes / prefix; the left boxes start in one column,
-        ; Bar sizes as wide as a few sizes need, and the right boxes line up (their labels right-aligned against them); one description
-        ; for each row (Pair shows the left one's)
-        beamRow := PrefsForm.Pair([base "RebarCover", "Prefs.RebarCover", "S", "number"], [base "MaxBarSpacing", "Prefs.MaxBarSpacing", "S", "number"])
-        barRow := PrefsForm.Pair([base "BarSizes", "Prefs.BarSizes", 150, "numbers"], [base "BarPrefix", "Prefs.BarPrefix", "S"])
-        PrefsForm.AlignPairRows(beamRow, barRow)
+        ; two per row, as the hotkeys on the General page: cover / max spacing, prefix / sizes (the prefix first, as bars are written:
+        ; H16); four boxes alike, at most as wide as a hotkey box (Pair narrows both columns alike when the right one wouldn't fit, and
+        ; the second row takes the first row's widths and right column); one description for each row (Pair shows the left one's)
+        beamRow := PrefsForm.Pair([base "RebarCover", "Prefs.RebarCover", "K", "number"], [base "MaxBarSpacing", "Prefs.MaxBarSpacing", "K", "number"])
+        barRow := PrefsForm.Pair([base "BarPrefix", "Prefs.BarPrefix", "K"], [base "BarSizes", "Prefs.BarSizes", "K", "numbers"])
+        PrefsForm.AlignPairRows(beamRow, barRow)                            ; in case the second row's right label is the wider one
         PrefsForm.Sub(0)
         beam := []
         Loop page.Controls.Length - first + 1
