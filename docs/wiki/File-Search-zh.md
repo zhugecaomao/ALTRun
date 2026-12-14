@@ -73,6 +73,14 @@ ALTRun 只显示一个短列表, 用来快速打开. 要按大小或日期筛选
 - 没有 Everything 时, `Ctrl+F` 和面板里的这一项改用 Windows 搜索 (`folder 预算` 换成 `kind:folder 预算`)
 - 输入里的引号会去掉, Everything 的命令行不能带引号
 - 勾选了 [匹配路径](#按文件夹路径匹配) 时, 打开 Everything 窗口会带上 `-matchpath` (2026.12.09.36 起), 它也按完整路径匹配, 和 ALTRun 找到的一样. 不勾时什么都不带, 用 Everything 窗口自己的 "匹配路径" 选项
+- **Everything 会记住**: `-matchpath` 会勾上 Everything 窗口里的 搜索 → 匹配路径, 和你自己在那里勾选一样, 之后的搜索和重启后都保持 (存在它的 `Everything.ini` 里, `match_path=1`; Everything 1.4 和 1.5 都试过). 在 ALTRun 里取消勾选不会让 Everything 那边也取消: 要在 Everything 窗口里取消 搜索 → 匹配路径. ALTRun 自己的结果不受它影响
+
+| ALTRun 里 | `Ctrl+F` 打开 Everything 时带 | 之后 Everything 的 "匹配路径" |
+|---|---|---|
+| 勾选匹配路径 | `-matchpath -s "..."` | 勾上, 并且一直保持 |
+| 不勾 | `-s "..."` | 保持原样 (以前的 `Ctrl+F` 勾上的话, 仍然勾着) |
+
+- 运行的是 1.5 alpha 的独立实例 (`1.5a`) 时会加上 `-instance "1.5a"`, 打开的是它的窗口, 不会另起一个 Everything
 
 ### 找到 Everything
 `Ctrl+F` 和 "在 Everything 中搜索" 要用 Everything 的程序. ALTRun 按下面的顺序找, 用第一个找到的 (2026.12.09.35 起; 以前只看 1 和 4 里的文件夹, 便携版会改用 Windows 搜索):
@@ -139,7 +147,7 @@ Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `do
 - 用于文件搜索模式: 先输入 `空格` 或 `'`, 或用关键字 (`file `, `folder `, 类型关键字如 `doc `)
 - 不用于普通搜索里的文件结果 (仍只找名称以输入开头的) 和浏览文件夹时的搜索 (否则匹配这个词的文件夹下面的所有东西都会匹配)
 - 名称匹配的结果仍排在前面, 只靠文件夹匹配的排在后面
-- Everything 窗口里的 "匹配路径" 选项不影响 ALTRun 的结果: ALTRun 每次查询都带自己的选项. 勾选匹配路径时, `Ctrl+F` 和 "在 Everything 中搜索" 打开 Everything 窗口会带上 `-matchpath`, 看到的是同样的文件 (见 [在 Everything 里继续找](#在-everything-里继续找))
+- Everything 窗口里的 "匹配路径" 选项不影响 ALTRun 的结果: ALTRun 每次查询都带自己的选项. 勾选匹配路径时, `Ctrl+F` 和 "在 Everything 中搜索" 打开 Everything 窗口会带上 `-matchpath`, 看到的是同样的文件; 之后 Everything 自己窗口里的 "匹配路径" 也一直勾着 (见 [在 Everything 里继续找](#在-everything-里继续找))
 - 勾选时只想让某个词匹配名称: 用 `nopath:`, 例如 `'portable nopath:code`
 
 ## 浏览文件夹
