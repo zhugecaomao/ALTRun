@@ -442,7 +442,6 @@
   "Prefs.Currency": "貨幣換算",
   "Prefs.Currency.Desc": "100 usd to sgd。每天從 frankfurter.dev 下載一次央行匯率, 這是 GitHub 之外唯一會自己連線的網站",
   "Prefs.RmbUppercase": "附帶人民幣大寫金額",
-  "Prefs.RmbUppercase.Desc": "每個計算結果下面多一行大寫金額。也可以直接輸入 \"123.22 大寫\" 或 \"v123.22\"。",
   "Prefs.Section.CalcHistory": "計算歷史",
   "Prefs.CalcHistory": "記住計算 (按 Enter 時)",
   "Prefs.CalcHistoryCount": "顯示筆數",

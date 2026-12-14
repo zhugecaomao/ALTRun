@@ -995,7 +995,6 @@ class I18n {
         s["Prefs.Currency"]            := "Currency conversion"
         s["Prefs.Currency.Desc"]       := "100 usd to sgd. Downloads central bank rates from frankfurter.dev once a day, the only site besides GitHub that ALTRun visits on its own."
         s["Prefs.RmbUppercase"]        := "Add amount in Chinese uppercase (RMB)"
-        s["Prefs.RmbUppercase.Desc"]   := 'One more row under each calculation result: the amount in Chinese uppercase, rounded to fen (1200*3 → 叁仟陆佰元整). "123.22 大写" and "v123.22" convert an amount with this off too.'
         s["Prefs.Section.CalcHistory"] := "History"
         s["Prefs.CalcHistory"] := "Remember calculations (on Enter)"
         s["Prefs.CalcHistoryCount"] := "Rows shown"
