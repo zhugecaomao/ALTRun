@@ -1844,6 +1844,8 @@ class ProviderTests {
         eq("search", FileSearchProvider.EverythingCommandLine(exe, "folder:budget", false), '"' exe '" -s "folder:budget"')
         eq("match path", FileSearchProvider.EverythingCommandLine(exe, "portable code", true), '"' exe '" -matchpath -s "portable code"')
         eq("no text: just the window", FileSearchProvider.EverythingCommandLine(exe, "", true), '"' exe '"')
+        eq("a named instance running (1.5a)", FileSearchProvider.EverythingCommandLine(exe, "plan", false, "1.5a"), '"' exe '" -instance "1.5a" -s "plan"')
+        eq("a named instance, no text", FileSearchProvider.EverythingCommandLine(exe, "", false, "1.5a"), '"' exe '" -instance "1.5a"')
     }
 
     ; Where Everything's program is for "Search in Everything" / Ctrl+F (#909): the setting (a file or a folder, Everything64.exe

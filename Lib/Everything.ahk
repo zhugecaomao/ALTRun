@@ -29,6 +29,15 @@ class Everything {
 
     static IsRunning() => Everything._Window() != 0
 
+    ; The named instance of the Everything running now ("1.5a" for the 1.5 alphas), "" for the default one or none. Its program run
+    ; without -instance would start (or talk to) the default instance, a second Everything
+    static Instance() {
+        for cls in Everything.WindowClasses
+            if DllCall("FindWindowW", "Str", cls, "Ptr", 0, "Ptr")
+                return (open := InStr(cls, "_(")) ? SubStr(cls, open + 2, StrLen(cls) - open - 2) : ""   ; "..._(1.5a)" -> "1.5a"
+        return ""
+    }
+
     ; The program of the Everything running now (its IPC window's process: Everything.exe, or Everything64.exe for the 1.5 alphas),
     ; "" when none runs. Works for an Everything running as administrator too (PROCESS_QUERY_LIMITED_INFORMATION)
     static ExePath() {

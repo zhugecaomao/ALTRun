@@ -61,6 +61,8 @@ class EverythingCheck {
             EverythingCheck.Check("match path: both found by the folder's name", found.Count = 2 && found.Has(StrLower(filePath)) && found.Has(StrLower(dirPath))
                 , found.Count " results")
         }
+        if Everything.HasOwnProp("Instance")
+            EverythingCheck.Log("INFO instance: '" Everything.Instance() "'")
         ; The program of the running Everything (FileSearchProvider.FindEverythingExe, #909)
         exe := Everything.HasOwnProp("ExePath") ? Everything.ExePath() : "(no ExePath)"
         EverythingCheck.Check("program of the running Everything", RegExMatch(exe, "i)\\Everything(64)?\.exe$") > 0 && FileExist(exe), exe)
@@ -77,7 +79,7 @@ class EverythingCheck {
 
         ; Everything's window from its command line, as Ctrl+F opens it (#909): -s alone matches names, -matchpath the full path too.
         ; Last, so the window doesn't slow the queries timed above. The count comes from the window; when it can't be read, logged only
-        if (Everything.HasOwnProp("MATCHPATH") && FileExist(exe)) {
+        if (Everything.HasOwnProp("MATCHPATH") && Everything.HasOwnProp("Instance") && FileExist(exe)) {
             plain := EverythingCheck.WindowCount(exe, '-s "' words '"')
             withPath := EverythingCheck.WindowCount(exe, '-matchpath -s "' words '"')
             again := EverythingCheck.WindowCount(exe, '-s "' words '"')
@@ -92,11 +94,14 @@ class EverythingCheck {
     }
 
     ; Runs Everything with args, then the number of results its search window shows: from the status bar ("2 objects"), else
-    ; the result list; "" when neither can be read
+    ; the result list; "" when neither can be read. With the instance running: without it a named instance's program starts a
+    ; second, default Everything, which outlives this script and keeps the workflow's Start-Process -Wait (it waits for child
+    ; processes too) from ever returning
     static WindowCount(exe, args) {
         static WindowClass := "ahk_class ^EVERYTHING(_\(1\.5a\))?$"
         SetTitleMatchMode("RegEx"), DetectHiddenWindows(false)
-        Run('"' exe '" ' args)
+        instance := Everything.HasOwnProp("Instance") ? Everything.Instance() : ""
+        Run('"' exe '"' (instance != "" ? ' -instance "' instance '"' : "") " " args)
         if !(hwnd := WinWait(WindowClass, , 10))
             return ""
         Sleep(1500)                                                         ; the search runs and the status bar follows

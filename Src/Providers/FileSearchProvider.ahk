@@ -534,14 +534,16 @@ class FileSearchProvider {
     }
 
     ; Everything's search window with search (-s: a new window, or the one already open, gets the text); just the window when search is ""
-    static OpenEverything(exe, search) => Run(FileSearchProvider.EverythingCommandLine(exe, search, AppSettings.Feature("FileSearch")["EverythingMatchPath"]))
+    static OpenEverything(exe, search) => Run(FileSearchProvider.EverythingCommandLine(exe, search, AppSettings.Feature("FileSearch")["EverythingMatchPath"], Everything.Instance()))
 
     ; With Match path on (#909), the window searches the full path too (-matchpath), so it finds what ALTRun found; off, nothing is
-    ; passed and Everything's own option stays as it is
-    static EverythingCommandLine(exe, search, matchPath) {
+    ; passed and Everything's own option stays as it is (-matchpath stays on in that window afterwards, as if ticked there).
+    ; instance: the named instance running ("1.5a"), so its window opens instead of a second Everything starting
+    static EverythingCommandLine(exe, search, matchPath, instance := "") {
+        line := '"' exe '"' (instance != "" ? ' -instance "' instance '"' : "")
         if (search = "")
-            return '"' exe '"'
-        return '"' exe '"' (matchPath ? " -matchpath" : "") ' -s "' search '"'
+            return line
+        return line (matchPath ? " -matchpath" : "") ' -s "' search '"'
     }
 
     ; "Search in Everything" (Windows Search without Everything) for the actions panel of a file result: the same as the fallback row,
