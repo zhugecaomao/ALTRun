@@ -1837,6 +1837,15 @@ class ProviderTests {
     }
 
     ; Chinese file names Everything finds with pinyin on: sorted by pinyin initials (a little below a direct match of the same tier), with the matching characters highlighted
+    ; Everything's command line for Ctrl+F / "Search in Everything": -matchpath only with Match path on (#909), just the window without text
+    static EverythingCommandLine() {
+        eq := (n, a, e) => TestRunner.Equal("EverythingCommandLine." n, a, e)
+        exe := "C:\Program Files\Everything\Everything.exe"
+        eq("search", FileSearchProvider.EverythingCommandLine(exe, "folder:budget", false), '"' exe '" -s "folder:budget"')
+        eq("match path", FileSearchProvider.EverythingCommandLine(exe, "portable code", true), '"' exe '" -matchpath -s "portable code"')
+        eq("no text: just the window", FileSearchProvider.EverythingCommandLine(exe, "", true), '"' exe '"')
+    }
+
     ; Where Everything's program is for "Search in Everything" / Ctrl+F (#909): the setting (a file or a folder, Everything64.exe
     ; too), the one running, the one last seen running, the usual folders, a shortcut in the application index, in that order;
     ; a path that isn't there is skipped

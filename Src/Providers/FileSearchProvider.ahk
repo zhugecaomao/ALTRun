@@ -534,7 +534,15 @@ class FileSearchProvider {
     }
 
     ; Everything's search window with search (-s: a new window, or the one already open, gets the text); just the window when search is ""
-    static OpenEverything(exe, search) => Run('"' exe '"' (search != "" ? ' -s "' search '"' : ""))
+    static OpenEverything(exe, search) => Run(FileSearchProvider.EverythingCommandLine(exe, search, AppSettings.Feature("FileSearch")["EverythingMatchPath"]))
+
+    ; With Match path on (#909), the window searches the full path too (-matchpath), so it finds what ALTRun found; off, nothing is
+    ; passed and Everything's own option stays as it is
+    static EverythingCommandLine(exe, search, matchPath) {
+        if (search = "")
+            return '"' exe '"'
+        return '"' exe '"' (matchPath ? " -matchpath" : "") ' -s "' search '"'
+    }
 
     ; "Search in Everything" (Windows Search without Everything) for the actions panel of a file result: the same as the fallback row,
     ; with the shortcut as its second line

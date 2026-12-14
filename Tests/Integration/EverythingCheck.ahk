@@ -74,7 +74,48 @@ class EverythingCheck {
             times.Push(Round(EverythingCheck.NowMs() - t, 1))
         }
         EverythingCheck.Log("query time over 20 queries: median " EverythingCheck.Median(times) " ms, max " Max(times*) " ms")
+
+        ; Everything's window from its command line, as Ctrl+F opens it (#909): -s alone matches names, -matchpath the full path too.
+        ; Last, so the window doesn't slow the queries timed above. The count comes from the window; when it can't be read, logged only
+        if (Everything.HasOwnProp("MATCHPATH") && FileExist(exe)) {
+            plain := EverythingCheck.WindowCount(exe, '-s "' words '"')
+            withPath := EverythingCheck.WindowCount(exe, '-matchpath -s "' words '"')
+            again := EverythingCheck.WindowCount(exe, '-s "' words '"')
+            if (plain = "" || withPath = "")
+                EverythingCheck.Log("INFO the window's result count can't be read: " plain " / " withPath)
+            else
+                EverythingCheck.Check("window: -s matches names, -matchpath the path too", plain = 0 && withPath = 2, plain " / " withPath)
+            EverythingCheck.Log("INFO a plain -s after -matchpath finds " again " (2: the option stays on in that window)")
+            EverythingCheck.CloseWindows()
+        }
         ExitApp(EverythingCheck.Failures)
+    }
+
+    ; Runs Everything with args, then the number of results its search window shows: from the status bar ("2 objects"), else
+    ; the result list; "" when neither can be read
+    static WindowCount(exe, args) {
+        static WindowClass := "ahk_class ^EVERYTHING(_\(1\.5a\))?$"
+        SetTitleMatchMode("RegEx"), DetectHiddenWindows(false)
+        Run('"' exe '" ' args)
+        if !(hwnd := WinWait(WindowClass, , 10))
+            return ""
+        Sleep(1500)                                                         ; the search runs and the status bar follows
+        text := ""
+        try text := StatusBarGetText(1, hwnd)
+        if RegExMatch(text, "^\s*([\d,.]+)", &m)
+            return StrReplace(StrReplace(m[1], ","), ".") + 0
+        try
+            for ctrl in WinGetControls(hwnd)
+                if InStr(ctrl, "SysListView32") = 1
+                    return SendMessage(0x1004, 0, 0, ctrl, hwnd)            ; LVM_GETITEMCOUNT
+        EverythingCheck.Log("INFO status bar: '" text "'")
+        return ""
+    }
+
+    static CloseWindows() {
+        SetTitleMatchMode("RegEx"), DetectHiddenWindows(false)
+        while (hwnd := WinExist("ahk_class ^EVERYTHING(_\(1\.5a\))?$")) && A_Index <= 5
+            WinClose(hwnd), Sleep(200)
     }
 
     ; Classes of the top-level windows whose class starts with EVERYTHING (the IPC window is hidden)
