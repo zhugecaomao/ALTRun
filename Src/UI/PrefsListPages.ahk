@@ -44,27 +44,41 @@ class PrefsListPages {
         return ItemEditor.Edit(owner, title, [name, ItemEditor.Field("Value", "Prefs.Col.Value", "text", true, "", I18n.T("EnvVar.Hint.Value"))], item)
     }
 
-    ; Duplicate on the Commands page (#695): a copy of the command named "<title> (2)" (the first number no other command has; "A (2)"
-    ; gives "A (3)", not "A (2) (2)"), without its Id (it gets one of its own: the hotkeys and content types that use the original keep
-    ; using it) and without its keyword (two commands with one keyword would both match it)
+    ; Duplicate on the Commands page (#695): a copy of the command named "<title> (2)" (see _CopyName), without its Id (it gets one of
+    ; its own: the hotkeys and content types that use the original keep using it) and without its keyword (two commands with one keyword
+    ; would both match it)
     static DuplicateCommand(command, commands) {
         copy := PreferencesWindow.DeepCopy(command)
         if copy.Has("Id")
             copy.Delete("Id")
         copy["Keyword"] := ""
-        title := copy.Has("Title") ? Trim(copy["Title"]) : ""
-        if (title = "")
+        return PrefsListPages._CopyName(copy, commands, "Title")
+    }
+
+    ; Duplicate on the Snippets page (#907): a copy named "<name> (2)", without its keyword (auto-expansion would have two snippets for
+    ; one abbreviation, and only the last in the list would expand)
+    static DuplicateSnippet(snippet, snippets) {
+        copy := PreferencesWindow.DeepCopy(snippet)
+        copy["Keyword"] := ""
+        return PrefsListPages._CopyName(copy, snippets, "Name")
+    }
+
+    ; The copy's name gets the first number no other item has: "A" -> "A (2)", and "A (2)" gives "A (3)", not "A (2) (2)"; an empty
+    ; name stays empty
+    static _CopyName(copy, items, field) {
+        name := copy.Has(field) ? Trim(copy[field]) : ""
+        if (name = "")
             return copy
-        stem := TextTools.Replace(title, "\s\(\d{1,3}\)$")            ; not a year: "Report (2026)" stays
+        stem := TextTools.Replace(name, "\s\(\d{1,3}\)$")              ; not a year: "Report (2026)" stays
         taken := Map()
         taken.CaseSense := false
-        for each in commands
-            if (each is Map && each.Has("Title"))
-                taken[Trim(each["Title"])] := true
+        for each in items
+            if (each is Map && each.Has(field))
+                taken[Trim(each[field])] := true
         n := 2
         while taken.Has(stem " (" n ")")
             n++
-        copy["Title"] := stem " (" n ")"
+        copy[field] := stem " (" n ")"
         return copy
     }
 
@@ -180,7 +194,8 @@ class PrefsListPages {
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.SnippetKeys(item)}
             , PrefsListPages._TableMenu({Title: "Snippet.Import.Title", Columns: "Snippet.Import.Columns", None: "Snippet.Import.None"   ; More ▾: Import / Export, then Add Examples
                 , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
-                , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))}))
+                , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))})
+            , {Duplicate: (item, items) => PrefsListPages.DuplicateSnippet(item, items)})
         PrefsForm.Section("Prefs.Section.Options")
         ; opening the list (the hotkey lists all snippets, #889) and searching, pasting (also for snippets run from the search window), then
         ; auto-expansion with the rows that only matter while it is on, one step in and grayed out with it (Decisions 12-01)
