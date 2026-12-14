@@ -26,7 +26,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshots/demo.png" width="700" alt="ALTRun: 输入即搜、操作面板、单位换算、文件搜索">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/demo-dark.png">
+    <img src="docs/images/screenshots/demo.png" width="700" alt="ALTRun: 输入即搜、操作面板、单位换算、文件搜索">
+  </picture>
 </p>
 
 

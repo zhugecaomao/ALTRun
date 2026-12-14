@@ -26,7 +26,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshots/demo.png" width="700" alt="ALTRun: type to search, open the action panel, convert units and search files">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/demo-dark.png">
+    <img src="docs/images/screenshots/demo.png" width="700" alt="ALTRun: type to search, open the action panel, convert units and search files">
+  </picture>
 </p>
 
 
