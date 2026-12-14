@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.33]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 片段 的右键菜单多一项 "复制一份...": 打开编辑对话框, 内容是这个片段的副本, 名称后面加上还没用过的编号 (`Signature (2)`), 关键字留空 (两个片段用同一个关键字时只有一个能自动展开); 按 确定 才加进列表 (#907)
+
 ## [2026.12.09.32]
 
 测试版。
@@ -2282,7 +2291,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...HEAD
+[2026.12.09.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...2026.12.09.33
 [2026.12.09.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...2026.12.09.32
 [2026.12.09.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...2026.12.09.31
 [2026.12.09.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...2026.12.09.30

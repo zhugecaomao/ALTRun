@@ -110,6 +110,13 @@ class PreferencesTests {
         eq("duplicate of a copy: no (2) (2)", PrefsListPages.DuplicateCommand(Map("Title", "Notepad (2)"), commands)["Title"], "Notepad (3)")
         eq("duplicate: a year in the title kept", PrefsListPages.DuplicateCommand(Map("Title", "Report (2026)"), [])["Title"], "Report (2026) (2)")
         eq("duplicate: no title", PrefsListPages.DuplicateCommand(Map("Title", ""), [])["Title"], "")
+        snippets := [Map("Name", "Signature", "Keyword", "sig, signature", "Text", "Best regards", "AutoExpand", 0), Map("Name", "Signature (2)", "Keyword", "", "Text", "x")]
+        copy := PrefsListPages.DuplicateSnippet(snippets[1], snippets)
+        eq("duplicate snippet: the next free name, no keyword, the rest copied", copy["Name"] "|" copy["Keyword"] "|" copy["Text"] "|" copy["AutoExpand"]
+            , "Signature (3)||Best regards|0")
+        eq("duplicate snippet: the original unchanged", snippets[1]["Name"] "|" snippets[1]["Keyword"], "Signature|sig, signature")
+        eq("duplicate snippet: names, not titles, are compared", PrefsListPages.DuplicateSnippet(Map("Name", "A", "Title", "A (2)"), [Map("Title", "A (2)")])["Name"], "A (2)")
+        eq("duplicate snippet: no name", PrefsListPages.DuplicateSnippet(Map("Text", "x"), snippets).Has("Name"), false)
         items := ["a", "b", "c"]
         eq("move down", PrefsForm.MoveIndex(items, 1, 1) "|" items[1] items[2] items[3], "2|bac")
         eq("move up", PrefsForm.MoveIndex(items, 3, -1) "|" items[1] items[2] items[3], "2|bca")

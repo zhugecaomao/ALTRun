@@ -12,6 +12,14 @@ Save text you use often (signatures, addresses, templates...) as snippets. Searc
 | Text | Required. What gets pasted; can be several lines and use the placeholders below. Words in the text are searchable too (type at least 3 characters; turn it off in Preferences if you don't want this) |
 | AutoExpand | Type `;keyword` in any program and it's replaced by the text right away |
 
+**Copying a snippet** (since 2026.12.09.33): Preferences → Snippets → right-click a snippet → **Duplicate...** opens the edit dialog with a copy of it, to change into a new snippet, for example the same text in another language.
+
+- **Name**: the original's name with the next free number: `Signature (2)`; copying `Signature (2)` gives `Signature (3)`, not `Signature (2) (2)`; `Report (2026)` is taken as a year and gives `Report (2026) (2)`
+- **Text** and **AutoExpand**: copied as they are
+- **Keyword**: left empty, since two snippets with one keyword would both be found and only one of them would expand; type a new one
+
+OK adds the copy to the list (saved with OK / Apply in Preferences); Cancel adds nothing and the original stays as it was. Custom commands have the same menu entry, see [Custom Commands](Custom-Commands).
+
 ## Placeholders
 Replaced when pasting:
 
