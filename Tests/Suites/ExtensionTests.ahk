@@ -2142,6 +2142,50 @@ class ExtensionTests {
         }
     }
 
+    ; Another thread can hide the panel while it is placed (the dialog closed or went to the back, from a timer or a window event): its
+    ; controls are gone then. Placing used to go on with them: "String has no method Move" in _ResizePanel (CI 12-14). Hidden while the
+    ; layout is read and while the panel is resized; an error of the placing itself, with the panel still there, still comes through
+    static QuickSwitchPanelHiddenWhilePlacing() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchPanelHiddenWhilePlacing." n, a, e)
+        dialog := Gui(, "QuickSwitch hidden while placing dialog")
+        saved := [QuickSwitch.Options, QuickSwitch._placeTimer, QuickSwitchPanel.GetOwnPropDesc("_Layout"), QuickSwitchPanel.GetOwnPropDesc("_ResizePanel")]
+        layout := saved[3].Call, resize := saved[4].Call
+        try {
+            QuickSwitch.Options := Map("RecentFolders", 0, "Favorites", [])
+            QuickSwitch._placeTimer := () => 0
+            dialog.Show("x150 y120 w500 h300"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            place := () => (QuickSwitchPanel._panelWidth := 1, QuickSwitchPanel._PlacePanel(dialog.Hwnd))   ; a new width: placing resizes the panel
+            result := () => (IsObject(QuickSwitchPanel._panel) ? "shown" : "hidden") " " QuickSwitchPanel._placing
+            for step in ["_Layout", "_ResizePanel"] {
+                QuickSwitchPanel._BuildPanel(dialog.Hwnd), QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+                if (step = "_Layout")                                       ; hidden after the panel was found and before it is resized
+                    QuickSwitchPanel.DefineProp("_Layout", {Call: (this, rect) => (r := layout(this, rect), QuickSwitchPanel.HidePanel(), r)})
+                else
+                    QuickSwitchPanel.DefineProp("_ResizePanel", {Call: (this, width) => (QuickSwitchPanel.HidePanel(), resize(this, width))})
+                err := ""
+                try place()
+                catch as e
+                    err := e.Message
+                QuickSwitchPanel.DefineProp(step, saved[step = "_Layout" ? 3 : 4])
+                eq("hidden during " step ": no error, the panel stays hidden", err " | " result(), " | hidden 0")
+            }
+            ; the panel still there: an error while placing comes through as before
+            QuickSwitchPanel._BuildPanel(dialog.Hwnd), QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+            QuickSwitchPanel.DefineProp("_ResizePanel", {Call: (this, width) => (QuickSwitchPanel._panelSearch := "", resize(this, width))})
+            err := ""
+            try place()
+            catch as e
+                err := e.Message
+            QuickSwitchPanel.DefineProp("_ResizePanel", saved[4])
+            eq("an error with the panel still there comes through", (InStr(err, "Move") > 0) " " QuickSwitchPanel._placing, "1 0")
+        } finally {
+            QuickSwitchPanel.DefineProp("_Layout", saved[3]), QuickSwitchPanel.DefineProp("_ResizePanel", saved[4])
+            QuickSwitchPanel.HidePanel()
+            QuickSwitch.Options := saved[1], QuickSwitch._placeTimer := saved[2]
+            dialog.Destroy()
+        }
+    }
+
     ; A check still running holds back the next one (a timer doesn't start again until its last run is over; the first AutoSwitch after
     ; a dialog opens took up to 2.6 s on Windows CI). A switch to Explorer and back meanwhile was seen as the dialog staying in front,
     ; so it didn't jump (QuickSwitchCheck "activate 1", now and then): the windows the foreground events reported count as if checked

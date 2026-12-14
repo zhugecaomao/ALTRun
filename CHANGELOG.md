@@ -8,6 +8,15 @@
 ### 改进
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 
+## [2026.12.09.38]
+
+测试版。
+
+Test build.
+
+### 修复
+- 快速切换面板: 面板正在跟着对话框调整位置和宽度时, 对话框恰好关闭或切到后面 (面板随之关闭), 偶尔会出现一条错误提示 (日志里是 "String has no method Move"); 现在面板关了就停止调整 (#922)
+
 ## [2026.12.09.37]
 
 测试版。
@@ -2333,7 +2342,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.38...HEAD
+[2026.12.09.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...2026.12.09.38
 [2026.12.09.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...2026.12.09.37
 [2026.12.09.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...2026.12.09.36
 [2026.12.09.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...2026.12.09.35

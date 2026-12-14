@@ -30,7 +30,9 @@ class QuickSwitchPanel {
         QuickSwitchPanel._PlacePanel(dialog)
     }
 
+    static _panelGen := 0                                                   ; counts the panels hidden: a placing that sees it change stops (see _PlacePanel)
     static HidePanel() {
+        QuickSwitchPanel._panelGen++
         if IsObject(QuickSwitchPanel._panel)
             try QuickSwitchPanel._panel.Destroy()
         QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1, QuickSwitchPanel._panelFrame := ""
@@ -456,19 +458,25 @@ class QuickSwitchPanel {
     ; Placing can call itself (a new width or row count lists the folders again, and _ShowFolders places the panel), and another thread can
     ; place it meanwhile; by then the dialog may be maximized or restored. Such a call only asks the running one to place once more, by the
     ; frame as it is then: the outer call used to finish with the layout it had read before, over the inner one's (probe 11-29: a dialog
-    ; maximized for a moment between two polls, the panel left over the title bar of the restored dialog)
+    ; maximized for a moment between two polls, the panel left over the title bar of the restored dialog).
+    ; Another thread can also hide the panel meanwhile (the dialog closed or went to the back): its controls are gone, and the placing
+    ; stops. An error then, from a control already destroyed or no longer there, is that and nothing else: not passed on (CI 12-14:
+    ; "String has no method Move" in _ResizePanel). Any other error still is
     static _placing := false, _placeAgain := false
     static _PlacePanel(dialog) {
         if QuickSwitchPanel._placing
             return QuickSwitchPanel._placeAgain := true
-        QuickSwitchPanel._placing := true
+        QuickSwitchPanel._placing := true, gen := QuickSwitchPanel._panelGen
         try {
             Loop 3 {                                                        ; at most: a pass that resizes asks for one more, which then doesn't
                 QuickSwitchPanel._placeAgain := false
                 QuickSwitchPanel._PlaceOnce(dialog)
-                if !QuickSwitchPanel._placeAgain
+                if (!QuickSwitchPanel._placeAgain || gen != QuickSwitchPanel._panelGen)
                     break
             }
+        } catch as e {
+            if (gen = QuickSwitchPanel._panelGen)                           ; still the same panel: a real error
+                throw e
         } finally QuickSwitchPanel._placing := false
     }
 
