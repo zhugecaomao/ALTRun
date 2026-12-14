@@ -658,6 +658,17 @@ class SearchWindowTests {
         eq("all words, any column", PrefsForm.FilterMatch("devices  system32", cells), true)
         eq("missing word", PrefsForm.FilterMatch("devices notepad", cells), false)
         eq("not across columns", PrefsForm.FilterMatch("printersfile", cells), false)
+        ; #907: Chinese text by pinyin, as in the search window
+        zh := ["时间戳", "Text", "{date}", "sjc"]
+        eq("pinyin initials", PrefsForm.FilterMatch("sjc", ["时间戳", "Text"]), true)
+        eq("pinyin initials inside", PrefsForm.FilterMatch("jc", ["时间戳"]), true)
+        eq("full pinyin", PrefsForm.FilterMatch("shijian", ["时间戳"]), true)
+        eq("full pinyin, case-insensitive", PrefsForm.FilterMatch("ShiJian", ["时间戳"]), true)
+        eq("pinyin and text", PrefsForm.FilterMatch("sjc date", zh), true)
+        eq("Chinese characters as typed", PrefsForm.FilterMatch("时间", zh), true)
+        eq("pinyin that doesn't match", PrefsForm.FilterMatch("wx", ["时间戳", "Text"]), false)
+        eq("letters in order are not enough", PrefsForm.FilterMatch("sic", ["时间戳"]), false)
+        eq("no pinyin for Latin text", PrefsForm.FilterMatch("dp", ["Devices and Printers"]), false)
 
         ; Custom commands page: typing in the filter box shows only matching rows; filtering isn't a settings change
         saved := AppSettings.Data["CustomCommands"]

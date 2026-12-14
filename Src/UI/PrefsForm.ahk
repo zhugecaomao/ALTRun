@@ -1103,7 +1103,8 @@ class PrefsForm {
         return {Added: added, Skipped: skipped}
     }
 
-    ; Filter box: shown only when every word of filter (separated by spaces) appears in some column, case-insensitive; all shown when empty
+    ; Filter box: shown only when every word of filter (separated by spaces) appears in some column, case-insensitive, or, for a
+    ; word of Latin letters, a column with Chinese in it matches it by pinyin (#907); all shown when empty
     static FilterMatch(filter, cells) {
         filter := Trim(filter)
         if (filter = "")
@@ -1112,9 +1113,33 @@ class PrefsForm {
         for cell in cells
             text .= cell "`n"
         for word in StrSplit(filter, " ")
-            if (word != "" && !InStr(text, word))
+            if (word != "" && !InStr(text, word) && !PrefsForm.PinyinMatch(StrLower(word), cells))
                 return false
         return true
+    }
+
+    ; As in the search window: the pinyin initials ("sjc" -> 时间戳) or full pinyin ("shijian") anywhere in the text. Not letters in
+    ; order (FuzzyMatcher's weakest tier, 30), which would let a filter keep rows that have nothing to do with the word
+    static PinyinMatch(word, cells) {
+        if !TextTools.Match(word, "^[a-z]+$")
+            return false
+        for cell in cells
+            if (IsObject(key := PrefsForm._PinyinKeyOf(cell)) && FuzzyMatcher.ScoreKey(word, key) >= 40)
+                return true
+        return false
+    }
+
+    ; Pinyin keys of the cells (Pinyin.Spell is too slow to redo for every row on each key press), kept while Preferences is used
+    static _pinyinKeys := Map()
+    static _PinyinKeyOf(cell) {
+        if (cell = "" || !TextTools.Match(cell, "[\x{3400}-\x{9FFF}]"))
+            return ""
+        if !PrefsForm._pinyinKeys.Has(cell) {
+            if (PrefsForm._pinyinKeys.Count > 5000)
+                PrefsForm._pinyinKeys := Map()
+            PrefsForm._pinyinKeys[cell] := FuzzyMatcher.PinyinKey(cell)
+        }
+        return PrefsForm._pinyinKeys[cell]
     }
 
     static Cell(item, key) {

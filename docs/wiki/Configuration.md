@@ -61,6 +61,18 @@ Lists that use the standard Preferences list editor share the same context menu.
 
 The menu provides the same commands as the buttons below the list and its **More** menu (Move Up / Move Down are only in the menu). Page-specific actions vary by list and may include checking entries, importing or other operations.
 
+**Filter box**: lists with a box above them show only the rows that contain every word you type (words separated by spaces, in any column, any order, case-insensitive). A word of Latin letters also matches Chinese text by pinyin, as in the search window (since 2026.12.09.32): the initials anywhere in it, or the full pinyin.
+
+| Type | Shows a row with |
+|---|---|
+| `date` | `{date}` in any column |
+| `sjc` or `jc` | 时间戳 (initials shi jian chuo; `jc` = 间戳) |
+| `shijian` | 时间戳 (full pinyin of 时间) |
+| `sjc date` | 时间戳 in one column and `{date}` in another |
+| `sic` | not 时间戳: letters only in order (s-i-c) are not enough, so a filter does not keep unrelated rows |
+
+While the box has text, Move Up / Move Down are grayed (see above). Clear the box to see every row again.
+
 ## Structure
 ```jsonc
 {
