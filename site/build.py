@@ -2,7 +2,11 @@
 """Builds the ALTRun website (GitHub Pages): the site/index.html template + data from the repository -> _site/
 
 Filled in automatically:
-  - the latest version, release date, download link and zip size, total downloads (GitHub API; the version in App.ahk if it can't be read)
+  - the latest version, release date, download link and zip size, total downloads: the releases plus the test builds (GitHub API; the version
+    in App.ahk if it can't be read)
+  - the README's Release and Downloads badges, badges/release.svg and badges/downloads.svg, and downloads.json with the numbers behind them;
+    when the GitHub API can't be read, the numbers of the site online now (its downloads.json). The README's fixed badges (AutoHotkey,
+    Windows, license) are in docs/images/badges, drawn once by: python3 site/build.py --badges
   - the theme screenshots (docs/images/screenshots/theme-*.png; order and names from ThemeManager.ahk / I18n.ahk / Resources/Lang/zh-CN.json)
   - the latest version's changes (the section of CHANGELOG.md for the version being downloaded; the Chinese page shows its Chinese
     text, the English page its English summary, with the English details in a section that can be expanded)
@@ -17,12 +21,14 @@ Python standard library only. Local preview:
 Environment variables: GITHUB_REPOSITORY (default zhugecaomao/ALTRun), GITHUB_TOKEN (optional, avoids the API rate limit), SITE_OUT (default _site),
                        SITE_URL (the site's address; link previews need the full URL; default https://zhugecaomao.github.io/ALTRun/)
 """
+import datetime
 import html
 import json
 import os
 import re
 import shutil
 import struct
+import sys
 import urllib.parse
 import urllib.request
 
@@ -52,31 +58,121 @@ def api(path):
         return json.load(response)
 
 
+# The test build's pre-release (test-latest) loses a zip's downloads when packaging/Update-TestRelease.ps1 replaces it; before that the
+# script adds them to a line in the release notes, an HTML comment GitHub doesn't show: <!-- altrun-test-downloads: N counted: id=n,... -->
+# N = the downloads of the zips replaced so far; counted = the zips (asset id) whose downloads N already has, and how many it has of each
+TEST_DOWNLOADS = re.compile(r"<!--\s*altrun-test-downloads:\s*(\d+)(?:\s+counted:\s*([\d=,]*))?\s*-->")
+
+
+def release_downloads(release):
+    """A release's downloads: its zips', plus for test-latest the replaced zips' kept in its notes. A zip counted there that is still
+    there (the script stopped before replacing it) adds only what came since"""
+    total, counted = 0, {}
+    mark = TEST_DOWNLOADS.search(release.get("body") or "")
+    if mark:
+        total = int(mark.group(1))
+        counted = {int(asset): int(count) for asset, count in re.findall(r"(\d+)=(\d+)", mark.group(2) or "")}
+    return total + sum(max(a["download_count"] - counted.get(a["id"], 0), 0) for a in release["assets"])
+
+
 def release_info():
-    """最新版本; 取不到 (本地没有网络等) 时用源码里的版本号, 链接指向 Releases 页"""
+    """最新版本; 取不到 (本地没有网络等) 时用源码里的版本号, 链接指向 Releases 页. stable / test: 正式版和测试版的下载次数, 取不到时 None"""
     version = re.search(r'static Version := "([^"]+)"', read("Src", "Core", "App.ahk")).group(1)
     info = {"version": version, "date": "", "url": f"https://github.com/{REPO}/releases/latest",
-            "size": "", "downloads": "", "cnb": f"https://cnb.cool/{CNB_REPO}/-/releases"}
+            "size": "", "cnb": f"https://cnb.cool/{CNB_REPO}/-/releases", "latest": False, "stable": None, "test": None}
     try:
         latest = api("/releases/latest")
         info["version"] = latest["tag_name"]
         info["date"] = latest["published_at"][:10]
+        info["latest"] = True                                # the version is the latest release's, not the source's (maybe a test build's)
         zips = [a for a in latest["assets"] if a["name"].lower().endswith(".zip")]
         if zips:
             info["url"] = zips[0]["browser_download_url"]
             info["size"] = f"{zips[0]['size'] / 1024:.0f} KB"
             info["cnb"] = f"https://cnb.cool/{CNB_REPO}/-/releases/download/{latest['tag_name']}/{zips[0]['name']}"   # the same file
-        total, page = 0, 1
+        stable, test, page = 0, 0, 1
         while True:
             releases = api(f"/releases?per_page=100&page={page}")
-            total += sum(a["download_count"] for r in releases if not r["prerelease"] for a in r["assets"])   # not the test builds (test-latest)
+            for r in releases:
+                if r["prerelease"]:
+                    test += release_downloads(r)             # the test builds (test-latest)
+                else:
+                    stable += release_downloads(r)
             if len(releases) < 100:
                 break
             page += 1
-        info["downloads"] = f"{total:,}"
+        info["stable"], info["test"] = stable, test
     except Exception as e:                                   # noqa: BLE001 - the site is built anyway, just missing a few numbers
         print("GitHub API unavailable, using fallback values:", e)
     return info
+
+
+def published_downloads():
+    """downloads.json of the site online now (the last build's numbers), or None"""
+    try:
+        request = urllib.request.Request(SITE_URL + "downloads.json", headers={"User-Agent": "altrun-site"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.load(response)
+        if all(isinstance(data.get(key), int) for key in ("total", "stable", "test")) and isinstance(data.get("version"), str):
+            return data
+        print("downloads.json online has no numbers:", data)
+    except Exception as e:                                   # noqa: BLE001
+        print("downloads.json online unavailable:", e)
+    return None
+
+
+def downloads_data(info):
+    """The numbers for the site, the badges and downloads.json: this build's from the GitHub API, else the last build's (online), else None"""
+    if info["stable"] is not None and info["latest"]:
+        return {"total": info["stable"] + info["test"], "stable": info["stable"], "test": info["test"], "version": info["version"],
+                "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    return published_downloads()
+
+
+# Badges in the style of shields.io's "flat": a grey label, the value on a colour, white text in Verdana 11px. The width of the text,
+# from Verdana's character widths at 11px (other characters: 7); textLength makes the text fill it in whatever font the viewer has
+VERDANA = dict(zip(" !\"#$%&'()*+,-./0123456789:;<=>?@", [3.9, 4.6, 5.5, 9.2, 7.0, 12.0, 8.0, 3.0, 5.0, 5.0, 7.0, 9.2, 4.0, 5.0, 4.0, 5.0]
+                   + [7.0] * 10 + [5.0, 5.0, 9.2, 9.2, 9.2, 6.0, 11.0]))
+VERDANA.update(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [7.5, 7.5, 7.7, 8.5, 7.0, 6.3, 8.5, 8.3, 4.6, 5.0, 7.6, 6.1, 9.3, 8.2, 8.7, 6.6, 8.7, 7.7,
+                                                  7.5, 6.8, 8.0, 7.5, 10.9, 7.5, 6.8, 7.5]))
+VERDANA.update(zip("abcdefghijklmnopqrstuvwxyz", [6.7, 6.9, 5.8, 6.9, 6.6, 3.9, 6.9, 7.0, 3.0, 3.8, 6.5, 3.0, 10.7, 7.0, 6.7, 6.9, 6.9, 4.7,
+                                                  5.7, 4.3, 7.0, 6.5, 9.0, 6.5, 6.5, 5.8]))
+VERDANA.update({"[": 5.0, "]": 5.0, "_": 7.0, "|": 5.0, "—": 11.0})
+# AutoHotkey's logo from Simple Icons (https://simpleicons.org, CC0), 24 x 24
+AUTOHOTKEY_LOGO = ("M20.514.508V.51H1.803C1.053.51.079 1.135 0 2.27v17.133h.002v2.325c.08 1.136 1.05 1.763 1.8 1.763h1.505l.002-.002h18.869"
+                   "c1.256-.053 1.766-1.066 1.822-1.699v-3.023h-.002V2.209c-.056-.633-.567-1.648-1.824-1.701h-1.66zM3.412 1.623h17.154c.898 0 "
+                   "1.618.72 1.618 1.617v16.64c0 .898-.72 1.62-1.618 1.62H3.412a1.616 1.616 0 01-1.619-1.62V3.24c0-.897.722-1.617 1.62-1.617z"
+                   "m3.315 12.412l-1.895 5.037h.703l.526-1.467h2.02l.497 1.467h.744l-1.824-5.037h-.771zm8.43.008v5.037h.679v-1.767l.793-.758 "
+                   "1.76 2.525h.884l-2.154-3.002 2.098-2.035h-.94l-2.441 2.441v-2.441h-.68zm-5.153.027v5.037h.682v-2.351h2.628v2.351h.682V14.07"
+                   "h-.682v2.084h-2.628V14.07h-.682zm-2.926.717h.014l.742 2.217H6.271l.807-2.217z")
+
+
+def badge(label, value, color, logo=""):
+    """A badge as SVG text: label on grey, value on color (#rrggbb), with a white 14 x 14 logo (an SVG path in a 24 x 24 box) before the label"""
+    def width(text):
+        return round(sum(VERDANA.get(c, 7.0) for c in text))
+    left = 17 if logo else 0                                 # the logo at x 5, the label 3 after it
+    label_w, value_w = width(label), width(value)
+    lw, vw = label_w + 10 + left, value_w + 10
+    title = html.escape(f"{label}: {value}")
+
+    def text(x, w, content):
+        content = html.escape(content)
+        return (f'<text x="{x}" y="15" fill="#010101" fill-opacity=".3" textLength="{w}">{content}</text>'
+                f'<text x="{x}" y="14" textLength="{w}">{content}</text>')
+    icon = (f'<svg x="5" y="3" width="14" height="14" viewBox="0 0 24 24"><path fill="#fff" d="{logo}"/></svg>') if logo else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{lw + vw}" height="20" role="img" aria-label="{title}"><title>{title}</title>'
+            f'<clipPath id="r"><rect width="{lw + vw}" height="20" rx="3" fill="#fff"/></clipPath>'
+            f'<g clip-path="url(#r)"><rect width="{lw}" height="20" fill="#555"/><rect x="{lw}" width="{vw}" height="20" fill="{color}"/></g>'
+            f'<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">'
+            f'{text(left + lw / 2 - left / 2, label_w, label)}{text(lw + vw / 2, value_w, value)}</g>{icon}</svg>\n')
+
+
+def fixed_badges():
+    """The README's badges that don't change: {file name in docs/images/badges: SVG}"""
+    return {"autohotkey.svg": badge("AutoHotkey", "v2.0", "#334455", AUTOHOTKEY_LOGO),
+            "platform.svg": badge("platform", "Windows 10 | 11", "#0078d6"),
+            "license.svg": badge("license", "GPL-3.0", "#007ec6")}
 
 
 def inline(text):
@@ -265,7 +361,16 @@ def script_library():
 
 
 def main():
+    if "--badges" in sys.argv[1:]:                           # the fixed badges: drawn again only when one changes
+        folder = os.path.join(ROOT, "docs", "images", "badges")
+        os.makedirs(folder, exist_ok=True)
+        for name, svg in fixed_badges().items():
+            with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
+                f.write(svg)
+        print("Wrote", ", ".join(fixed_badges()), "in", folder)
+        return
     info = release_info()
+    downloads = downloads_data(info)
     changes_version, changes = latest_changes(info["version"])
     theme_count, themes = theme_gallery()
     script_count, scripts = script_library()
@@ -278,7 +383,7 @@ def main():
         "DOWNLOAD_URL": info["url"],
         "CNB_URL": info["cnb"],
         "SIZE": info["size"] or "< 1 MB",
-        "DOWNLOADS": info["downloads"] or "—",
+        "DOWNLOADS": f"{downloads['total']:,}" if downloads else "—",
         "THEME_COUNT": str(theme_count),
         "THEMES": themes,
         "SCRIPTS": scripts,
@@ -303,7 +408,18 @@ def main():
     with open(os.path.join(OUT, "scripts.json"), "w", encoding="utf-8") as f:     # the script library's versions, for ALTRun's update check
         json.dump(scripts_manifest.manifest(), f, ensure_ascii=False, separators=(",", ":"))
     shutil.copy(os.path.join(ROOT, "Resources", "ALTRun.ico"), os.path.join(OUT, "favicon.ico"))
-    print(f"Built {OUT}: {info['version']} ({info['size'] or 'size unknown'}), {theme_count} themes, {script_count} scripts, changes {changes_version}")
+    # The README's Release and Downloads badges; without numbers this time or last time, the version in App.ahk and "—"
+    os.makedirs(os.path.join(OUT, "badges"))
+    version = info["version"] if info["latest"] or not downloads else downloads["version"]
+    for name, svg in (("release.svg", badge("release", ("v" if version[:1].isdigit() else "") + version, "#007ec6")),
+                      ("downloads.svg", badge("downloads", f"{downloads['total']:,}" if downloads else "—", "#4c1"))):
+        with open(os.path.join(OUT, "badges", name), "w", encoding="utf-8") as f:
+            f.write(svg)
+    if downloads:                                            # the numbers behind them, and the ones the next build keeps when it can't read GitHub
+        with open(os.path.join(OUT, "downloads.json"), "w", encoding="utf-8") as f:
+            json.dump(downloads, f, indent=2)
+    print(f"Built {OUT}: {info['version']} ({info['size'] or 'size unknown'}), {theme_count} themes, {script_count} scripts, changes {changes_version}, "
+          + (f"{downloads['total']:,} downloads ({downloads['stable']:,} + {downloads['test']:,} test builds, {downloads['updated']})" if downloads else "downloads unknown"))
 
 
 if __name__ == "__main__":

@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zhugecaomao/ALTRun/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/zhugecaomao/ALTRun?label=release"></a>
-  <a href="https://github.com/zhugecaomao/ALTRun/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zhugecaomao/ALTRun/total"></a>
+  <a href="https://github.com/zhugecaomao/ALTRun/releases/latest"><img alt="Release" src="https://zhugecaomao.github.io/ALTRun/badges/release.svg"></a>
+  <a href="https://github.com/zhugecaomao/ALTRun/releases"><img alt="Downloads" src="https://zhugecaomao.github.io/ALTRun/badges/downloads.svg"></a>
   <a href="https://github.com/zhugecaomao/ALTRun/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/zhugecaomao/ALTRun/actions/workflows/tests.yml/badge.svg?branch=main"></a>
-  <a href="https://www.autohotkey.com/"><img alt="AutoHotkey v2" src="https://img.shields.io/badge/AutoHotkey-v2.0-334455?logo=autohotkey"></a>
-  <img alt="Windows" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6">
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/github/license/zhugecaomao/ALTRun"></a>
+  <a href="https://www.autohotkey.com/"><img alt="AutoHotkey v2" src="docs/images/badges/autohotkey.svg"></a>
+  <img alt="Windows" src="docs/images/badges/platform.svg">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="docs/images/badges/license.svg"></a>
 </p>
 
 <p align="center">

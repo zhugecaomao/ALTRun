@@ -5,7 +5,7 @@
 #   - when the site, screenshots, script library, changelog or themes change on main (the theme builder reads ThemeManager.ahk,
 #     Resources/Themes and the default window width in AppSettings.ahk)
 #   - after the Release workflow succeeds (new version, download links, file size, release notes)
-#   - once a day (download counts)
+#   - once a day (download counts, and the README's Release and Downloads badges: _site/badges)
 # The site's content comes from site/ and the data in the repository; each deployment leaves a record under Deployments on the repository's home page.
 name: Publish site
 
