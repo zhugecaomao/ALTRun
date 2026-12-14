@@ -706,6 +706,8 @@ class I18n {
         s["Prefs.FileDefaultLimit"]     := "Files in normal results"
         s["Prefs.FileMaxResults"]       := "File search results"
         s["Prefs.UseEverything"]       := "Use Everything when it is running"
+        s["Prefs.EverythingMatchPath"] := "Match path"
+        s["Prefs.EverythingMatchPath.Desc"] := "In file search (file, ' or Space first), words also match folder names in the path"
         s["Prefs.EverythingFilter"]     := "Filter"
         s["Prefs.EverythingFilter.Desc"] := "Added to every Everything search. ! excludes, e.g. !C:\Windows\"
         s["Prefs.ScopeFolders"]         := "Folders"

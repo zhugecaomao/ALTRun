@@ -96,7 +96,7 @@ jobs:
           & $everything -exit
           Wait-Process -Name everything -Timeout 30 -ErrorAction SilentlyContinue
           Write-Host "--- index settings Everything saved:"
-          Select-String '^(folders|auto_include_fixed_volumes)=' $config | ForEach-Object { $_.Line }
+          Select-String '^(folders|auto_include_fixed_volumes|match_path)=' $config | ForEach-Object { $_.Line }
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
 
       - name: Named instance 1.5a (the 1.5 alphas)

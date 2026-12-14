@@ -786,6 +786,7 @@ class AppSettings {
                     "UseEverything"      , 1,                               ; while Everything runs, query the whole disk over IPC
                     "EverythingFilter"   , "!C:\Windows\ !\AppData\ !\$Recycle.Bin\",
                     "EverythingPath"     , "",                              ; where Everything.exe is; empty = find it (only used for "Search in Everything")
+                    "EverythingMatchPath", 0,                               ; file search mode: the words match the full path in Everything (#909)
                     "ScopeFolders"       , ["A_Desktop", "A_MyDocuments", "%UserProfile%\Downloads"],   ; what the built-in index covers when there is no Everything
                     "ScopeDepth"         , 4,
                     "ScopeExclude"       , "i)\\(node_modules|\.git|\.svn|\.hg|__pycache__|\.venv|venv|\.tox|\.cache|\.idea|\.vs|\$RECYCLE\.BIN)(\\|$)",   ; code repositories, virtual environments, IDE caches: often tens of thousands of files that would fill MaxEntries

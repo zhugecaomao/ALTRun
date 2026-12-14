@@ -49,6 +49,24 @@ class EverythingCheck {
 
         EverythingCheck.Check("no results for a name nobody has", Everything.Query(name "_nothing_like_it", 10).Length = 0)
 
+        ; Match path (#909): the test folder's name is in the path of both test items, not in their names. Skipped with the base
+        ; branch's Lib (the comparison run) when it has no flags yet
+        SplitPath(folder, &parentName)
+        words := parentName " " name
+        EverythingCheck.Check("the folder's name with the name: nothing without match path", Everything.Query(words, 10, Everything.SORT_NAME, 2000).Length = 0, words)
+        if Everything.HasOwnProp("MATCHPATH") {
+            found := Map()
+            for item in Everything.Query(words, 10, Everything.SORT_NAME, 2000, Everything.MATCHPATH)
+                found[StrLower(item.Path)] := true
+            EverythingCheck.Check("match path: both found by the folder's name", found.Count = 2 && found.Has(StrLower(filePath)) && found.Has(StrLower(dirPath))
+                , found.Count " results")
+        }
+        if Everything.HasOwnProp("Instance")
+            EverythingCheck.Log("INFO instance: '" Everything.Instance() "'")
+        ; The program of the running Everything (FileSearchProvider.FindEverythingExe, #909)
+        exe := Everything.HasOwnProp("ExePath") ? Everything.ExePath() : "(no ExePath)"
+        EverythingCheck.Check("program of the running Everything", RegExMatch(exe, "i)\\Everything(64)?\.exe$") > 0 && FileExist(exe), exe)
+
         ; How long a query takes once the index is ready (information only: a CI runner is no PC). Timed with the
         ; performance counter: A_TickCount only moves in 15.6 ms steps
         times := []
@@ -58,7 +76,51 @@ class EverythingCheck {
             times.Push(Round(EverythingCheck.NowMs() - t, 1))
         }
         EverythingCheck.Log("query time over 20 queries: median " EverythingCheck.Median(times) " ms, max " Max(times*) " ms")
+
+        ; Everything's window from its command line, as Ctrl+F opens it (#909): -s alone matches names, -matchpath the full path too.
+        ; Last, so the window doesn't slow the queries timed above. The count comes from the window; when it can't be read, logged only
+        if (Everything.HasOwnProp("MATCHPATH") && Everything.HasOwnProp("Instance") && FileExist(exe)) {
+            plain := EverythingCheck.WindowCount(exe, '-s "' words '"')
+            withPath := EverythingCheck.WindowCount(exe, '-matchpath -s "' words '"')
+            again := EverythingCheck.WindowCount(exe, '-s "' words '"')
+            if (plain = "" || withPath = "")
+                EverythingCheck.Log("INFO the window's result count can't be read: " plain " / " withPath)
+            else
+                EverythingCheck.Check("window: -s matches names, -matchpath the path too", plain = 0 && withPath = 2, plain " / " withPath)
+            EverythingCheck.Log("INFO a plain -s after -matchpath finds " again " (2: the option stays on in that window)")
+            EverythingCheck.CloseWindows()
+        }
         ExitApp(EverythingCheck.Failures)
+    }
+
+    ; Runs Everything with args, then the number of results its search window shows: from the status bar ("2 objects"), else
+    ; the result list; "" when neither can be read. With the instance running: without it a named instance's program starts a
+    ; second, default Everything, which outlives this script and keeps the workflow's Start-Process -Wait (it waits for child
+    ; processes too) from ever returning
+    static WindowCount(exe, args) {
+        static WindowClass := "ahk_class ^EVERYTHING(_\(1\.5a\))?$"
+        SetTitleMatchMode("RegEx"), DetectHiddenWindows(false)
+        instance := Everything.HasOwnProp("Instance") ? Everything.Instance() : ""
+        Run('"' exe '"' (instance != "" ? ' -instance "' instance '"' : "") " " args)
+        if !(hwnd := WinWait(WindowClass, , 10))
+            return ""
+        Sleep(1500)                                                         ; the search runs and the status bar follows
+        text := ""
+        try text := StatusBarGetText(1, hwnd)
+        if RegExMatch(text, "^\s*([\d,.]+)", &m)
+            return StrReplace(StrReplace(m[1], ","), ".") + 0
+        try
+            for ctrl in WinGetControls(hwnd)
+                if InStr(ctrl, "SysListView32") = 1
+                    return SendMessage(0x1004, 0, 0, ctrl, hwnd)            ; LVM_GETITEMCOUNT
+        EverythingCheck.Log("INFO status bar: '" text "'")
+        return ""
+    }
+
+    static CloseWindows() {
+        SetTitleMatchMode("RegEx"), DetectHiddenWindows(false)
+        while (hwnd := WinExist("ahk_class ^EVERYTHING(_\(1\.5a\))?$")) && A_Index <= 5
+            WinClose(hwnd), Sleep(200)
     }
 
     ; Classes of the top-level windows whose class starts with EVERYTHING (the IPC window is hidden)

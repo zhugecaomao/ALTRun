@@ -72,6 +72,7 @@ ALTRun 只显示一个短列表, 用来快速打开. 要按大小或日期筛选
 - Everything 不用先运行, 会自动启动. ALTRun 怎么找到它的程序见 [找到 Everything](#找到-everything)
 - 没有 Everything 时, `Ctrl+F` 和面板里的这一项改用 Windows 搜索 (`folder 预算` 换成 `kind:folder 预算`)
 - 输入里的引号会去掉, Everything 的命令行不能带引号
+- 勾选了 [匹配路径](#按文件夹路径匹配) 时, 打开 Everything 窗口会带上 `-matchpath` (2026.12.09.36 起), 它也按完整路径匹配, 和 ALTRun 找到的一样. 不勾时什么都不带, 用 Everything 窗口自己的 "匹配路径" 选项
 
 ### 找到 Everything
 `Ctrl+F` 和 "在 Everything 中搜索" 要用 Everything 的程序. ALTRun 按下面的顺序找, 用第一个找到的 (2026.12.09.35 起; 以前只看 1 和 4 里的文件夹, 便携版会改用 Windows 搜索):
@@ -113,8 +114,33 @@ Everything 运行时, 文件搜索原样交给它 (通过 IPC): ALTRun 不解析
 | `dm:` / `dc:` | 修改 / 创建日期 | `dm:today`, `dm:thisweek`, `dm:last7days`, `dm:2026-07-01..2026-07-31` |
 | `content:` | 文件内容: 慢, 和别的条件一起用 | `ext:txt content:发票` |
 | `regex:` | 正则表达式 | `regex:^报告.*\.pdf$` |
+| `case:` | 区分大小写 | `case:README` (不找 `readme`) |
+| `ww:` | 全字匹配 | `ww:plan` 找到 `tower plan.dwg`, 不找 `planning.docx` |
+| `wfn:` | 整个文件名 | `wfn:code.exe` (不找 `vscode.exe`) |
+| `nopath:` | 只匹配名称, 勾选了匹配路径也一样 | `portable nopath:code` |
+| `diacritics:` | 区分重音符号 (`é` 不等于 `e`) | `diacritics:café` |
+
+**搜索选项**: Everything "搜索" 菜单里的选项, ALTRun 只为 [匹配路径](#按文件夹路径匹配) 做了设置. 区分大小写、全字匹配、区分重音符号和正则表达式在需要时写进搜索里 (上表的 `case:`, `ww:`, `diacritics:`, `regex:`), 作用于一个词, 用 `< >` 可以作用于一组: 每次搜索都打开的话会妨碍输入 (全字匹配时输入一半的词什么都找不到; 正则里 `.` 和 `(` 有别的意思). Everything 自己窗口里勾的选项不影响 ALTRun 的结果: ALTRun 每次查询都带自己的选项. 每次搜索都要加的条件 (大小, 排除的文件夹) 写在 **过滤条件** (`EverythingFilter`, 见 [设置](#设置)) 里, 例如 `!\node_modules\ size:>1kb`.
 
 Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `doc 报告` 用上面的扩展名. Everything 1.5 还有很多函数和修饰符 (例如 `start-with:` / `end-with:`, 也可以写 `startwith:` / `endwith:`, 图片宽高, 媒体时长), 有些在 1.4 里不能用. 日期也一样: `dm:last7days` 和 `dm:thisweek` 两个版本都能用, 更短的 `dm:7days` 和 `dm:pastweek` 只有 1.5 能用. 完整说明 (按 Everything 1.5 写): [Search Syntax](https://www.voidtools.com/support/everything/search_syntax/), [Search Functions](https://www.voidtools.com/support/everything/search_functions/), [Search Modifiers](https://www.voidtools.com/support/everything/search_modifiers/).
+
+### 按文件夹路径匹配
+默认只匹配名称, 和 Everything 一样: 如果也匹配文件夹, 一个短词会带出这个名字的文件夹里的所有文件. 想按所在的文件夹找文件时 (只对 Everything 有效; 内置索引只按名称匹配):
+
+| 输入 (文件搜索模式) | 作用 | 能找到 `H:\portable\vscode\code.exe` 吗 |
+|---|---|---|
+| `'portable\ code` | 带 `\` 的词按完整路径匹配, `portable\` 就是名称以 portable 结尾的文件夹 | 能 |
+| `'path:portable code` | `path:` 只作用于后面一个词, 路径里任何位置都算 (也会找到 `H:\portable-old\...`) | 能 |
+| `'portable \ code` | `\` 前面有空格, 成了三个词, portable 只匹配名称 | 不能 |
+| `'portable code` | 只匹配名称 | 不能 (除非勾选了 **匹配路径**) |
+| 勾选 **匹配路径** 后的 `'portable code` | 每个词在完整路径里任何位置都算 | 能 |
+
+**匹配路径** (2026.12.09.36 起): 偏好设置 → 搜索来源 → Everything → **匹配路径** (`EverythingMatchPath`), 默认不勾.
+- 用于文件搜索模式: 先输入 `空格` 或 `'`, 或用关键字 (`file `, `folder `, 类型关键字如 `doc `)
+- 不用于普通搜索里的文件结果 (仍只找名称以输入开头的) 和浏览文件夹时的搜索 (否则匹配这个词的文件夹下面的所有东西都会匹配)
+- 名称匹配的结果仍排在前面, 只靠文件夹匹配的排在后面
+- Everything 窗口里的 "匹配路径" 选项不影响 ALTRun 的结果: ALTRun 每次查询都带自己的选项. 勾选匹配路径时, `Ctrl+F` 和 "在 Everything 中搜索" 打开 Everything 窗口会带上 `-matchpath`, 看到的是同样的文件 (见 [在 Everything 里继续找](#在-everything-里继续找))
+- 勾选时只想让某个词匹配名称: 用 `nopath:`, 例如 `'portable nopath:code`
 
 ## 浏览文件夹
 在搜索框里输入路径, 列出这个文件夹里的内容 (文件夹在前), 路径最后一段用来过滤:
@@ -207,6 +233,7 @@ ALTRun 自动选择:
 | QuotePrefix | 1 | 以 `'` 开头只搜文件和文件夹 |
 | MaxResults | 30 | 只搜文件时最多显示几条 |
 | UseEverything | 1 | Everything 在运行时用它搜索 |
+| EverythingMatchPath | `0` | `1`: 文件搜索模式下词也匹配路径里的文件夹, 见 [按文件夹路径匹配](#按文件夹路径匹配) |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | 追加在 Everything 搜索后面的条件, `!` 表示排除 (Everything 搜索语法) |
 | EverythingPath | 空 | Everything 程序 (或它所在文件夹) 的位置, 只用于 "在 Everything 中搜索" 和 `Ctrl+F`; 留空自动查找, 见 [找到 Everything](#找到-everything) |
 | ScopeFolders | 桌面, 文档, 下载 | 内置索引扫描的文件夹, 可以用 [路径变量](Custom-Commands-zh#路径里可以用的变量) |

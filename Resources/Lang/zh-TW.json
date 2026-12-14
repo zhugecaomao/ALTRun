@@ -1030,6 +1030,8 @@
   "Prefs.TypeShort.Folder": "資料夾",
   "Prefs.TypeShort.Url": "連結",
   "Prefs.UseEverything": "Everything 執行時用它搜尋",
+  "Prefs.EverythingMatchPath": "比對路徑",
+  "Prefs.EverythingMatchPath.Desc": "檔案搜尋 (file、' 或空格開頭) 時, 詞也比對路徑裡的資料夾名稱",
   "Prefs.Version": "版本 {1}",
   "Prefs.VisibleRows": "顯示結果列數",
   "Prefs.Width": "視窗寬度 (像素)",

@@ -358,7 +358,7 @@ class FileSearchProvider {
             return [hint]
         }
         results := []
-        for found in FileSearchProvider.Query(term, options["MaxResults"], false, scope) {
+        for found in FileSearchProvider.Query(term, options["MaxResults"], false, scope, options["EverythingMatchPath"]) {
             item := FileSearchProvider._ToItem(found, 150 - A_Index * 0.01)
             item.Exclusive := exclusive
             item.Actions.Push(FileSearchProvider.FullSearchAction(term, scope))
@@ -417,9 +417,11 @@ class FileSearchProvider {
     ; Returns [{Path, IsFolder, Score}], sorted by how well they match
     ; preferPrefix: default results keep only name-start / word-start matches, avoiding piles of files that merely "contain" the text
     ; scope:        true = folders only (folder budget); an entry of TypeFilters = only files with those extensions (doc report)
+    ; matchPath:    with Everything, the words match the full path (EverythingMatchPath, #909: only file search mode, not the default
+    ;               results, which keep to the name with startwith:, nor browsing a folder, where everything below a matching folder would match)
     ; Everything returns results by modification time; taking only the first limit, the folder with the best name match but not
     ; modified recently (e.g. when a short word matches lots of files) would not get in, so fetch more (EverythingFetch) and pick by name match
-    static Query(term, limit, preferPrefix, scope := false) {
+    static Query(term, limit, preferPrefix, scope := false, matchPath := false) {
         options := AppSettings.Feature("FileSearch")
         needle := StrLower(Trim(term))
         filter := IsObject(scope) ? scope : "", foldersOnly := !IsObject(scope) && scope
@@ -427,9 +429,10 @@ class FileSearchProvider {
             found := []
             search := (preferPrefix ? "startwith:" : "") FileSearchProvider._ScopePrefix(scope) FileSearchProvider._EverythingTerm(term) " " options["EverythingFilter"]
             fetch := preferPrefix ? limit * 4 : Max(limit, FileSearchProvider.EverythingFetch)
+            flags := (matchPath && !preferPrefix) ? Everything.MATCHPATH : 0   ; ranked by the name all the same: name matches first, path-only ones (50) after
             scoreNeedle := FileSearchProvider.ScoreNeedle(needle)
             seen := Map()
-            for item in Everything.Query(Trim(search), fetch, Everything.SORT_DATE_MODIFIED_DESC, FileSearchProvider.EverythingTimeoutMs) {
+            for item in Everything.Query(Trim(search), fetch, Everything.SORT_DATE_MODIFIED_DESC, FileSearchProvider.EverythingTimeoutMs, flags) {
                 SplitPath(item.Path, &name)
                 found.Push({Path: item.Path, IsFolder: item.IsFolder, Score: FileSearchProvider.NameScore(scoreNeedle, name)})
                 seen[StrLower(item.Path)] := true
@@ -443,7 +446,7 @@ class FileSearchProvider {
             ; when Everything didn't answer (busy), not a second wait. Each query takes Everything 16-22 ms (1.4 / 1.5 on a CI runner)
             if (answered && !complete && !IsObject(scope) && !scope && !TextTools.Match(term, "i)(^|\s)(folder|file|files|ext):")) {   ; not when folder: / ext: etc. is already given
                 folderSearch := (preferPrefix ? "startwith:" : "") "folder:" FileSearchProvider._EverythingTerm(term) " " options["EverythingFilter"]
-                for item in Everything.Query(Trim(folderSearch), 50, Everything.SORT_DATE_MODIFIED_DESC, FileSearchProvider.EverythingTimeoutMs) {
+                for item in Everything.Query(Trim(folderSearch), 50, Everything.SORT_DATE_MODIFIED_DESC, FileSearchProvider.EverythingTimeoutMs, flags) {
                     if seen.Has(StrLower(item.Path))
                         continue
                     SplitPath(item.Path, &name)
@@ -531,7 +534,17 @@ class FileSearchProvider {
     }
 
     ; Everything's search window with search (-s: a new window, or the one already open, gets the text); just the window when search is ""
-    static OpenEverything(exe, search) => Run('"' exe '"' (search != "" ? ' -s "' search '"' : ""))
+    static OpenEverything(exe, search) => Run(FileSearchProvider.EverythingCommandLine(exe, search, AppSettings.Feature("FileSearch")["EverythingMatchPath"], Everything.Instance()))
+
+    ; With Match path on (#909), the window searches the full path too (-matchpath), so it finds what ALTRun found; off, nothing is
+    ; passed and Everything's own option stays as it is (-matchpath stays on in that window afterwards, as if ticked there).
+    ; instance: the named instance running ("1.5a"), so its window opens instead of a second Everything starting
+    static EverythingCommandLine(exe, search, matchPath, instance := "") {
+        line := '"' exe '"' (instance != "" ? ' -instance "' instance '"' : "")
+        if (search = "")
+            return line
+        return line (matchPath ? " -matchpath" : "") ' -s "' search '"'
+    }
 
     ; "Search in Everything" (Windows Search without Everything) for the actions panel of a file result: the same as the fallback row,
     ; with the shortcut as its second line

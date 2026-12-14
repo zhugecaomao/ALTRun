@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.09.36]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 搜索来源 → Everything → "匹配路径" (默认不勾): 勾选后文件搜索模式 (`空格` / `'` / `file` 等关键字开头) 的词也匹配路径里的文件夹, 和 Everything 的 "匹配路径" 一样, 不用再写 `\` 或 `path:`; 名称匹配的仍排在前面. 普通搜索里的文件结果和浏览文件夹时的搜索不受影响. Everything 窗口里勾的 "匹配路径" 不影响 ALTRun 的查询; 勾选时 `Ctrl+F` / "在 Everything 中搜索" 打开的 Everything 窗口也带上 `-matchpath`, 结果和 ALTRun 一致; 运行中的是 1.5 alpha 的命名实例 (1.5a) 时带上 `-instance`, 不会另起一个 Everything (#909)
+
 ## [2026.12.09.35]
 
 测试版。
@@ -2309,7 +2318,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...HEAD
+[2026.12.09.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...2026.12.09.36
 [2026.12.09.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...2026.12.09.35
 [2026.12.09.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...2026.12.09.34
 [2026.12.09.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...2026.12.09.33
