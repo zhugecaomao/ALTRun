@@ -73,6 +73,14 @@ A keyword becomes Everything syntax, so Everything shows the same kind of result
 - Without Everything, `Ctrl+F` and the action search with Windows Search instead (`folder budget` becomes `kind:folder budget`)
 - Quotes are removed from what you typed, as Everything's command line can't take them
 - With [Match path](#matching-the-folder-path) on, Everything's window is opened with `-matchpath` (since 2026.12.09.36), so it matches the full path as ALTRun did and shows the same files. With it off nothing is passed, and the "Match Path" option of Everything's own window applies
+- **Everything remembers it**: `-matchpath` ticks Search → Match Path in Everything's own window, as if you had ticked it there, and Everything keeps it for its next searches and after a restart (`match_path=1` in its `Everything.ini`; checked with Everything 1.4 and 1.5). Turning Match path off in ALTRun doesn't untick it in Everything: untick Search → Match Path in Everything's window. ALTRun's own results don't depend on it either way
+
+| In ALTRun | `Ctrl+F` opens Everything with | Everything's Match Path afterwards |
+|---|---|---|
+| Match path on | `-matchpath -s "..."` | Ticked, and stays ticked |
+| Match path off | `-s "..."` | As it was (if it was ticked by an earlier `Ctrl+F`, still ticked) |
+
+- With the 1.5 alpha running as its own instance (`1.5a`), `-instance "1.5a"` is added, so its window opens instead of a second Everything starting
 
 ### Finding Everything
 For `Ctrl+F` and "Search '...' in Everything", ALTRun needs Everything's program. It takes the first of these (since 2026.12.09.35; before, only 1 and the folders of 4 were looked at, and a portable Everything gave Windows Search):
@@ -139,7 +147,7 @@ By default the words match names only, as in Everything: if they also matched fo
 - Works in file search mode: `Space` or `'` first, or a keyword (`file `, `folder `, a type keyword such as `doc `)
 - Not for the files in normal results (they keep to names starting with what you type) nor for searching inside a browsed folder (everything below a folder matching the word would match)
 - Results whose name matches still come first; those found only through their folders follow
-- The "Match Path" option in Everything's own window doesn't change ALTRun's results: each query ALTRun sends brings its own options. With Match path on, `Ctrl+F` and "Search in Everything" open Everything's window with `-matchpath`, so it shows the same files (see [Continuing in Everything](#continuing-in-everything))
+- The "Match Path" option in Everything's own window doesn't change ALTRun's results: each query ALTRun sends brings its own options. With Match path on, `Ctrl+F` and "Search in Everything" open Everything's window with `-matchpath`, so it shows the same files; Everything then keeps Match Path ticked in its own window (see [Continuing in Everything](#continuing-in-everything))
 - Only to search the name of one word while it is on: `nopath:`, for example `'portable nopath:code`
 
 ## Browsing folders

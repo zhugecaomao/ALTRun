@@ -537,7 +537,8 @@ class FileSearchProvider {
     static OpenEverything(exe, search) => Run(FileSearchProvider.EverythingCommandLine(exe, search, AppSettings.Feature("FileSearch")["EverythingMatchPath"], Everything.Instance()))
 
     ; With Match path on (#909), the window searches the full path too (-matchpath), so it finds what ALTRun found; off, nothing is
-    ; passed and Everything's own option stays as it is (-matchpath stays on in that window afterwards, as if ticked there).
+    ; passed and Everything's own option stays as it is. -matchpath ticks Match Path in Everything's window as if ticked there, and
+    ; Everything saves it (match_path=1, seen with 1.4 and 1.5 on CI): turning ALTRun's option off doesn't untick it (Wiki).
     ; instance: the named instance running ("1.5a"), so its window opens instead of a second Everything starting
     static EverythingCommandLine(exe, search, matchPath, instance := "") {
         line := '"' exe '"' (instance != "" ? ' -instance "' instance '"' : "")
