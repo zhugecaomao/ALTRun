@@ -487,8 +487,10 @@ class PreferencesTests {
                     ControlSetText("Notepad", ControlGetHwnd("Edit1", hwnd))
                     ControlSetText("notepad.exe", ControlGetHwnd("Edit2", hwnd))
                     for ctrl in g                                           ; the button (the line's description mentions "OK" too)
-                        if (ctrl.Type = "Button" && ctrl.Text = "OK")
-                            PostMessage(0xF5, 0, 0, ctrl)                   ; BM_CLICK
+                        if (ctrl.Type = "Button" && ctrl.Text = "OK") {
+                            PostMessage(0xF5, 0, 0, ctrl)                   ; BM_CLICK; then stop: the dialog may close before the next control is read
+                            break
+                        }
                 } else
                     WinClose(hwnd)
             }
@@ -531,8 +533,10 @@ class PreferencesTests {
                 if !(hwnd := Shown("AutoHotkeyGUI"))
                     return SetTimer(PressOk, -100)
                 for ctrl in GuiFromHwnd(hwnd)
-                    if (ctrl.Type = "Button" && ctrl.Text = "OK")
-                        PostMessage(0xF5, 0, 0, ctrl)                       ; BM_CLICK
+                    if (ctrl.Type = "Button" && ctrl.Text = "OK") {
+                        PostMessage(0xF5, 0, 0, ctrl)                       ; BM_CLICK; then stop: the dialog may close before the next control is read
+                        break
+                    }
                 SetTimer(AnswerQuestion, -200)
             }
             AnswerQuestion() {
@@ -1724,21 +1728,47 @@ class PreferencesTests {
                 controls := page("Prefs.Page.Calculator")
                 toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), remember := find(controls, "CheckBox", "Prefs.CalcHistory")
                 cover := find(controls, "Text", "Prefs.RebarCover"), rows := find(controls, "Text", "Prefs.CalcHistoryCount")
-                structural := find(controls, "CheckBox", "Prefs.StructuralCalc")
-                found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover) " " IsObject(rows) " " IsObject(structural)
-                eq("controls found", found, "1 1 1 1 1")
-                if (found = "1 1 1 1 1") {
-                    toggle.GetPos(&tx), remember.GetPos(&rx), structural.GetPos(&sx), cover.GetPos(&cx), rows.GetPos(&nx)
-                    eq("check boxes at the toggle's left edge", rx " " sx, tx " " tx)
+                structural := find(controls, "CheckBox", "Prefs.StructuralCalc"), rmb := find(controls, "CheckBox", "Prefs.RmbUppercase")
+                found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover) " " IsObject(rows) " " IsObject(structural) " " IsObject(rmb)
+                eq("controls found", found, "1 1 1 1 1 1")
+                if (found = "1 1 1 1 1 1") {
+                    toggle.GetPos(&tx), remember.GetPos(&rx), structural.GetPos(&sx), cover.GetPos(&cx), rows.GetPos(&nx), rmb.GetPos(&ux)
+                    eq("check boxes at the toggle's left edge", rx " " sx " " ux, tx " " tx " " tx)
+                    eq("uppercase amount: grayed out with the calculator off", rmb.Enabled, 0)
                     step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
                     eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
+                    ; the beam values two per row (as the hotkeys on the General page): cover / max spacing, prefix / sizes (written H16);
+                    ; four boxes 120 wide, in two columns
+                    box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
+                    spacing := box("Prefs.MaxBarSpacing"), sizes := box("Prefs.BarSizes"), prefix := box("Prefs.BarPrefix"), coverEdit := box("Prefs.RebarCover")
+                    if (IsObject(spacing) && IsObject(sizes) && IsObject(prefix) && IsObject(coverEdit)) {
+                        coverEdit.GetPos(&c1x, &c1y, &c1w), spacing.GetPos(&s1x, &s1y, &s1w), sizes.GetPos(&b1x, &b1y, &b1w), prefix.GetPos(&p1x, &p1y, &p1w)
+                        eq("cover and max spacing on one row, prefix and sizes on the next", (c1y = s1y) " " (b1y = p1y) " " (p1y > c1y), "1 1 1")
+                        eq("cover and prefix in the left column, max spacing and sizes in the right one", (c1x = p1x) " " (s1x = b1x) " " (s1x > c1x + c1w), "1 1 1")
+                        eq("four boxes 120 wide", c1w " " s1w " " p1w " " b1w, Win.Scale(120) " " Win.Scale(120) " " Win.Scale(120) " " Win.Scale(120))
+                        bound := ""
+                        for bind in PreferencesWindow.Binds
+                            if (bind.Path = "Features.Calculator.BarSizes")
+                                bound := bind.Read.Call()
+                        eq("bar sizes saved as numbers", (bound is Array && bound.Length) ? Type(bound[1]) : "?", "Integer")
+                    } else
+                        eq("beam value boxes found", IsObject(spacing) " " IsObject(sizes) " " IsObject(prefix) " " IsObject(coverEdit), "1 1 1 1")
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Calculator")
                 if IsObject(check)
                     press(check)
                 eq("on via Features: rows still follow Remember", state(), "toggle 11 | currency 1 | clear 1 | rows 0 | cover 1")
+                if IsObject(rmb) {
+                    eq("uppercase amount: on with the calculator", rmb.Enabled, 1)
+                    press(rmb)
+                    bound := ""
+                    for bind in PreferencesWindow.Binds
+                        if (bind.Path = "Features.Calculator.RmbUppercase")
+                            bound := bind.Read.Call()
+                    eq("uppercase amount: saved as checked", bound, 1)
+                }
                 PreferencesWindow.Show("Prefs.Page.Calculator")
                 if IsObject(remember)
                     press(remember)
@@ -1816,7 +1846,7 @@ class PreferencesTests {
                     seen.Style := ControlGetStyle(ctrl), ctrl.Value := "x`r`ny"
             for ctrl in GuiFromHwnd(hwnd)
                 if (ctrl.Type = "Button" && ctrl.Text = "OK")
-                    PostMessage(0xF5, 0, 0, ctrl)                           ; BM_CLICK
+                    return PostMessage(0xF5, 0, 0, ctrl)                    ; BM_CLICK; then stop: the dialog may close before the next control is read
         }
         GiveUp() {
             if (hwnd := WinExist("Long Text Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist()))

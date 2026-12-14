@@ -623,11 +623,12 @@ class PrefsForm {
             return PrefsForm.DropDown(x, path, values, labels, size)
         if (kind = "combo")
             return PrefsForm.Combo(x, path, values, labels, size)
-        text := (kind = "csv") ? TextTools.JoinList(current) : current
+        text := (kind = "csv" || kind = "numbers") ? TextTools.JoinList(current) : current
         ctrl := PrefsForm.Add("Edit", "x" x " w" PrefsForm.Width(size) " r1 -Multi" (kind = "number" ? " Number" : ""), text)
         switch kind {
             case "number": PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
             case "csv":    PrefsForm.Bind(path, () => TextTools.SplitList(ctrl.Value))
+            case "numbers": PrefsForm.Bind(path, () => TextTools.SplitList(ctrl.Value, true))   ; a list of numbers (bar sizes), saved as numbers
             default:       PrefsForm.Bind(path, () => ctrl.Value)
         }
         return ctrl

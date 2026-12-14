@@ -8,6 +8,8 @@
 ; Unit conversion (Lib\Units.ahk): "10 km in mi", "100 f to c", "20 mpa in psi"...; currency conversion "100 usd to sgd"
 ; needs Features.Calculator.Currency (off by default; exchange rates downloaded daily from frankfurter.dev, see CurrencyRates).
 ; Number bases: "0xFF" / "0b1010" / "0o17" show decimal, hex and binary; "255 in hex" / "0xff to dec" / "10 in bin" / "8 in oct".
+; Amounts in Chinese uppercase (RMB, Lib\RmbAmount.ahk; #914): "123.22 大写" / "v123.22" (as in Chinese input methods' V mode) ->
+;       壹佰贰拾叁元贰角贰分; with Features.Calculator.RmbUppercase on, a row with it under every calculation result too (rounded to fen).
 ; Dates: "today + 30 days" / "2026-12-25 - 2 weeks" / "today + 3 months" (units d w m y, or 天 周 月 年);
 ;       "2026-12-25 - today" gives the days between two dates. today can also be now / 今天.
 ; History (Features.Calculator.History, off by default; #583): a calculation is remembered when its result is used (Enter / an action),
@@ -35,6 +37,8 @@ class CalculatorProvider {
             return bases
         if (dates := CalculatorProvider._Dates(query.Text)).Length
             return dates
+        if (amount := CalculatorProvider._Amount(query.Text)).Length         ; before units: "rmb" is a currency there
+            return amount
         if IsObject(conversion := Units.Parse(query.Text))
             return CalculatorProvider._Convert(conversion)
         expression := query.Text
@@ -54,6 +58,8 @@ class CalculatorProvider {
             Kind: "text", Arg: text, Icon: IconCache.Own("Calculator", "res:imageres.dll,-182"), Score: 200, LargeText: text
             , Expression: typed, Actions: CalculatorProvider.CopyCalculation(typed, text)
         }))
+        if (AppSettings.Feature("Calculator")["RmbUppercase"] && (amount := RmbAmount.FromValue(value)) != "")
+            results.Push(CalculatorProvider._RmbItem(amount, 199))          ; after the result, before the structural rows (ties keep their order)
         if AppSettings.Feature("Calculator")["StructuralCalc"]
             CalculatorProvider._AddStructural(results, value)
         if CalculatorProvider.HistoryOn()
@@ -223,6 +229,29 @@ class CalculatorProvider {
             return [ResultItem(I18n.T("Calc.Currency"), I18n.T("Calc.RatesNotYet"), {Icon: icon, Score: 150, Valid: false})]
         codes := (missing.Length = 2 && missing[1] != missing[2]) ? missing[1] ", " missing[2] : missing[1]
         return [ResultItem(I18n.T("Calc.Currency"), I18n.T("Calc.NoRate", codes), {Icon: icon, Score: 150, Valid: false})]
+    }
+
+    ; "123.22 大写" (大寫 too) / "v123.22" -> the amount in Chinese uppercase. The v form only with the number right after it
+    ; and no hint when it isn't an amount ("v1.2.3" is a version, "v2" may be the start of a name); "... 大写" says what is wrong
+    static _Amount(text) {
+        static reasons := Map("Format", "Calc.Rmb.Format", "Decimals", "Calc.Rmb.Decimals", "TooBig", "Calc.Rmb.TooBig")
+        text := Trim(text)
+        if TextTools.Match(text, "^[vV]([¥￥]?\d[\d,.]*)$", &m)
+            return ((parsed := RmbAmount.Parse(m[1])).Error = "") ? [CalculatorProvider._RmbItem(parsed.Amount)] : []
+        if !TextTools.Match(text, "^([¥￥]?\s*\d[\d,.]*)\s*大[写寫]$", &m)
+            return []
+        parsed := RmbAmount.Parse(m[1])
+        if (parsed.Error != "")
+            return [ResultItem(I18n.T("Calc.Rmb"), I18n.T(reasons[parsed.Error]), {Icon: IconCache.Own("Calculator", "res:imageres.dll,-182")
+                , Score: 150, Valid: false})]
+        return [CalculatorProvider._RmbItem(parsed.Amount)]
+    }
+
+    ; Enter copies the uppercase text; the subtitle shows the amount it was made from (rounded to fen for a calculation)
+    static _RmbItem(amount, score := 200) {
+        upper := RmbAmount.Upper(amount)
+        return ResultItem(upper, I18n.T("Calc.Rmb") " · ¥" Calc.Thousands(amount), {Kind: "text", Arg: upper, LargeText: upper
+            , Icon: IconCache.Own("Calculator", "res:imageres.dll,-182"), Score: score})
     }
 
     static _Item(text, subtitle, score := 200) {

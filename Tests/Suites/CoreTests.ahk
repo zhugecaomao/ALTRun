@@ -365,6 +365,72 @@ class CoreTests {
             options[key] := value
     }
 
+    ; Amounts in Chinese uppercase (RMB, #914): the rules for amounts in words (a 0 between digits is one 零, also across 万 / 亿;
+    ; 整 only without fen; below 1 yuan no 零元), "123.22 大写" / "v123.22", and the row under calculation results when it is on
+    static CalculatorRmb() {
+        eq := (n, a, e) => TestRunner.Equal("CalculatorRmb." n, a, e)
+        for pair in [["0", "零元整"], ["0.00", "零元整"], ["0.05", "伍分"], ["0.5", "伍角整"], ["0.50", "伍角整"], ["0.56", "伍角陆分"]
+                , ["1", "壹元整"], ["1.05", "壹元零伍分"], ["1.2", "壹元贰角整"], ["1.20", "壹元贰角整"], ["10", "壹拾元整"], ["15", "壹拾伍元整"]
+                , ["101", "壹佰零壹元整"], ["110", "壹佰壹拾元整"], ["1001", "壹仟零壹元整"], ["1010", "壹仟零壹拾元整"]
+                , ["123.22", "壹佰贰拾叁元贰角贰分"], ["325.04", "叁佰贰拾伍元零肆分"], ["1409.50", "壹仟肆佰零玖元伍角整"]
+                , ["1680.32", "壹仟陆佰捌拾元叁角贰分"], ["6007.14", "陆仟零柒元壹角肆分"], ["100000", "壹拾万元整"]
+                , ["100500", "壹拾万零伍佰元整"], ["107000.53", "壹拾万零柒仟元伍角叁分"], ["10001000", "壹仟万零壹仟元整"]
+                , ["20005000", "贰仟万零伍仟元整"], ["10100000", "壹仟零壹拾万元整"], ["100000000", "壹亿元整"], ["100000001", "壹亿零壹元整"]
+                , ["110000000", "壹亿壹仟万元整"], ["1000010000", "壹拾亿零壹万元整"], ["1000000100", "壹拾亿零壹佰元整"]
+                , ["999999999999.99", "玖仟玖佰玖拾玖亿玖仟玖佰玖拾玖万玖仟玖佰玖拾玖元玖角玖分"], ["007", "柒元整"]]
+            eq("upper " pair[1], RmbAmount.Upper(pair[1]), pair[2])
+        for bad in ["", "-5", "1.234", "1,000", "1000000000000", ".5", "5.", "1e3", "1.2.3"]
+            eq("upper not an amount: " bad, RmbAmount.Upper(bad), "")
+        for pair in [[10 / 3, "3.33"], [2 / 3, "0.67"], [1200 * 3, "3600"], [0.125, "0.13"], [0, "0"], [-1, ""], [0.001, ""], [1e12, ""]
+                , [999999999999.99, "999999999999.99"]]
+            eq("from value " pair[1], RmbAmount.FromValue(pair[1]), pair[2])
+        parse := (text) => ((p := RmbAmount.Parse(text)).Error != "") ? "!" p.Error : p.Amount
+        for pair in [["123.22", "123.22"], ["¥1,000.5", "1000.5"], ["￥ 12", "12"], ["1,234,567", "1234567"], ["00.5", "0.5"]
+                , ["1.234", "!Decimals"], ["1234567890123", "!TooBig"], ["1,00", "!Format"], ["12,3456", "!Format"], ["1.2.3", "!Format"], ["", "!Format"]]
+            eq("parse " pair[1], parse(pair[1]), pair[2])
+
+        options := AppSettings.Feature("Calculator"), saved := [options["RmbUppercase"], options["StructuralCalc"], options["History"]]
+        try {
+            options["RmbUppercase"] := 0, options["StructuralCalc"] := 0, options["History"] := 0
+            titles(text) {
+                list := ""
+                for item in CalculatorProvider.Search(SearchQuery(text))
+                    list .= (list = "" ? "" : "|") item.Title
+                return list
+            }
+            ; typed forms, with the setting off too
+            eq("大写", titles("123.22 大写"), "壹佰贰拾叁元贰角贰分")
+            eq("大寫, ¥ and separators", titles("¥1,000.50大寫"), "壹仟元伍角整")
+            eq("v form", titles("v10001000"), "壹仟万零壹仟元整")
+            eq("V form", titles("V0.05"), "伍分")
+            row := CalculatorProvider.Search(SearchQuery("v1234.5"))[1]
+            eq("Enter copies the uppercase text", row.Arg "|" row.Kind, "壹仟贰佰叁拾肆元伍角整|text")
+            eq("subtitle: the amount", row.Subtitle, I18n.T("Calc.Rmb") " · ¥1,234.5")
+            eq("v form: not an amount, no row", titles("v1.2.3") "|" titles("v1.234") "|" titles("v 12") "|" titles("vx12"), "|||")
+            for pair in [["1.234 大写", "Decimals"], ["1234567890123 大写", "TooBig"], ["1,00 大写", "Format"]] {
+                rows := CalculatorProvider.Search(SearchQuery(pair[1]))
+                eq("大写 hint " pair[2], (rows.Length = 1) ? rows[1].Subtitle "|" rows[1].Valid : "rows " rows.Length, I18n.T("Calc.Rmb." pair[2]) "|0")
+            }
+            eq("rmb is still a currency", CalculatorProvider._Amount("100 usd to rmb").Length, 0)
+            ; under calculation results when on
+            eq("off: no row under a result", titles("1200*3+450.5"), "4,050.5")
+            options["RmbUppercase"] := 1
+            eq("on: below the result", titles("1200*3+450.5"), "4,050.5|肆仟零伍拾元伍角整")
+            eq("on: rounded to fen", titles("10/3"), "3.33|叁元叁角叁分")
+            eq("on: = with one number", titles("=123.22"), "123.22|壹佰贰拾叁元贰角贰分")
+            eq("on: negative, none", titles("1-3"), "-2")
+            eq("on: a plain number isn't a calculation", titles("2024"), "")
+            eq("on: not for units, bases, dates", titles("10 km in m") "|" titles("255 in hex"), "10,000 m|FF")
+            options["StructuralCalc"] := 1
+            rows := CalculatorProvider.Search(SearchQuery("300*2"))
+            eq("on: before the structural rows", rows.Length " " rows[2].Title " " (rows[2].Score >= rows[3].Score), "4 陆佰元整 1")
+            sorted := ProviderRegistry.SortByScore(rows)
+            eq("on: sorted, still second", sorted[2].Title, "陆佰元整")
+        } finally {
+            options["RmbUppercase"] := saved[1], options["StructuralCalc"] := saved[2], options["History"] := saved[3]
+        }
+    }
+
     ; Calculation history (#583): remembered when a result is used, listed below results and with "=" alone; Ctrl+Del / Clear
     static CalculatorHistory() {
         eq := (n, a, e) => TestRunner.Equal("CalculatorHistory." n, a, e)

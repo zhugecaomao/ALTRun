@@ -22,6 +22,7 @@
 #Include %A_ScriptDir%\..\Lib\Everything.ahk
 #Include %A_ScriptDir%\..\Lib\Arke.ahk
 #Include %A_ScriptDir%\..\Lib\Units.ahk
+#Include %A_ScriptDir%\..\Lib\RmbAmount.ahk
 #Include %A_ScriptDir%\..\Lib\ClipboardData.ahk
 #Include %A_ScriptDir%\..\Lib\FileDrag.ahk
 #Include %A_ScriptDir%\..\Lib\Dialogs.ahk

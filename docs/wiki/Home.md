@@ -33,7 +33,7 @@ ALTRun is a launcher for Windows modeled on [Alfred](https://www.alfredapp.com/)
 | [Web search](Web-Search) | Keywords such as `g` / `bd`, adding your own engines, fallback searches |
 | [Browser bookmarks](Bookmarks) | Search, open and copy bookmark URLs; search the browser history (`h`) |
 | [Window switching](Window-Switching) | Find an open window and switch to it |
-| [Calculator](Calculator) | Expressions, unit and currency conversion, structural calculations |
+| [Calculator](Calculator) | Expressions, unit and currency conversion, amounts in Chinese uppercase, structural calculations |
 | [System commands and terminal](System-Commands) | Every system command (lock, shut down...); `>` runs a command |
 
 ### Your commands and text

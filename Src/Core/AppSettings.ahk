@@ -749,6 +749,7 @@ class AppSettings {
                 "Calculator", Map(
                     "Enabled"       , 1,
                     "StructuralCalc", 0,                                    ; beam main bars / steel area below the result
+                    "RmbUppercase"  , 0,                                    ; the amount in Chinese uppercase (RMB) below each calculation result (#914)
                     "RebarCover"    , 40,                                   ; cover (mm, each side)
                     "MaxBarSpacing" , 300,                                  ; maximum spacing of main bars (mm)
                     "BarSizes"      , [13, 16, 20, 25, 32],                 ; bar diameters listed in the steel area row (mm)

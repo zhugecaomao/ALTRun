@@ -225,6 +225,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | Key | Default | Description |
 |---|---|---|
 | StructuralCalc | 0 | Add beam main bar / rebar area results below the result, see [Calculator](Calculator) |
+| RmbUppercase | 0 | Add the amount in Chinese uppercase (RMB) below each calculation result, see [Amount in Chinese uppercase](Calculator#amount-in-chinese-uppercase-rmb) |
 | RebarCover | 40 | Structural results: rebar cover (mm, each side) |
 | MaxBarSpacing | 300 | Structural results: maximum main bar spacing (mm) |
 | BarSizes | `[13, 16, 20, 25, 32]` | Structural results: bar diameters (mm) listed in the rebar area line |

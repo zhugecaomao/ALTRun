@@ -162,9 +162,9 @@ class PrefsSearchPages {
             ClipboardProvider.Clear()
     }
 
-    ; Calculator in sections: currency conversion, the history, structural calculation (beam main bars / steel area) and its parameters.
-    ; The check box at the top is the one on the Features page too (FeatureToggle); with it off the rest is grayed out, except
-    ; Clear... (the history is still saved)
+    ; Calculator in sections: currency conversion and the amount in Chinese uppercase, the history, structural calculation (beam
+    ; main bars / steel area) and its parameters. The check box at the top is the one on the Features page too (FeatureToggle);
+    ; with it off the rest is grayed out, except Clear... (the history is still saved)
     static BuildCalculator() {
         base := "Features.Calculator."
         PrefsForm.BeginPage("Prefs.Page.Calculator", 150, true), page := PrefsForm._current
@@ -173,6 +173,7 @@ class PrefsSearchPages {
         toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
         after := page.Controls.Length
         PrefsForm.Check(base "Currency", "Prefs.Currency")
+        PrefsForm.Check(base "RmbUppercase", "Prefs.RmbUppercase")
         ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row
         PrefsForm.Section("Prefs.Section.CalcHistory")
         x := PrefsForm.LabelX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
@@ -191,10 +192,12 @@ class PrefsSearchPages {
         structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
         PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
         first := page.Controls.Length + 1
-        PrefsForm.Field(base "RebarCover", "Prefs.RebarCover", "S", "number")               ; one row per item: labels and input boxes each aligned
-        PrefsForm.Field(base "MaxBarSpacing", "Prefs.MaxBarSpacing", "S", "number")
-        PrefsForm.Csv(base "BarSizes", "Prefs.BarSizes", "M", true)
-        PrefsForm.Field(base "BarPrefix", "Prefs.BarPrefix", "S")
+        ; two per row, as the hotkeys on the General page: cover / max spacing, prefix / sizes (the prefix first, as bars are written:
+        ; H16); four boxes 120 wide, narrower than a hotkey box (Pair narrows both columns alike when the right one wouldn't fit, and
+        ; the second row takes the first row's widths and right column); one description for each row (Pair shows the left one's)
+        beamRow := PrefsForm.Pair([base "RebarCover", "Prefs.RebarCover", 120, "number"], [base "MaxBarSpacing", "Prefs.MaxBarSpacing", 120, "number"])
+        barRow := PrefsForm.Pair([base "BarPrefix", "Prefs.BarPrefix", 120], [base "BarSizes", "Prefs.BarSizes", 120, "numbers"])
+        PrefsForm.AlignPairRows(beamRow, barRow)                            ; in case the second row's right label is the wider one
         PrefsForm.Sub(0)
         beam := []
         Loop page.Controls.Length - first + 1
