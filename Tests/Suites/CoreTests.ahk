@@ -1083,7 +1083,7 @@ class CoreTests {
         eq("others unchanged", Knowledge.NewUids("app:c:\x.lnk", uidMap)[1] "|" Knowledge.NewUids("system:lock", uidMap)[1], "app:c:\x.lnk|system:lock")
 
         saved := {Picks: Knowledge.Picks, QueryPicks: Knowledge.QueryPicks, Recent: Knowledge.Recent, History: Knowledge.History, Runs: Knowledge.Runs, File: Knowledge.File
-            , Version: Knowledge.FileVersion, Commands: AppSettings.Data["CustomCommands"]}
+            , Everything: Knowledge.EverythingExe, Version: Knowledge.FileVersion, Commands: AppSettings.Data["CustomCommands"]}
         try {
             Knowledge.Picks := Map("custom:file|notepad.exe|", Map("Count", 4, "Last", "20261101120000"), "script:d:\a\scripts\x.ahk", Map("Count", 1, "Last", "20261102120000")
                 , "script:c:\b\scripts\x.ahk", Map("Count", 2, "Last", "20261103120000"))
@@ -1127,11 +1127,19 @@ class CoreTests {
             Knowledge.Save()
             written := JSON.Parse(FileRead(Knowledge.File, "UTF-8"))["HistoryRuns"]
             eq("history runs saved", written.Count "|" written["b python"]["Title"], "1|Python")
+            ; the Everything last seen running (#909): kept through a save and a load
+            Knowledge.EverythingExe := "D:\Tools\Everything\Everything.exe"
+            Knowledge.Save(), Knowledge.Load()
+            eq("everything path saved and loaded", Knowledge.EverythingExe, "D:\Tools\Everything\Everything.exe")
+            FileDelete(Knowledge.File)
+            FileAppend('{"Version": 2, "EverythingExe": ["not a path"]}', Knowledge.File, "UTF-8")
+            Knowledge.Load()
+            eq("everything path: not a text, none", Knowledge.EverythingExe, "")
         } finally {
             for testFile in [Knowledge.File, Knowledge.V1BackupFile]
                 try FileDelete(testFile)
             Knowledge.Picks := saved.Picks, Knowledge.QueryPicks := saved.QueryPicks, Knowledge.Recent := saved.Recent, Knowledge.History := saved.History
-            Knowledge.Runs := saved.Runs
+            Knowledge.Runs := saved.Runs, Knowledge.EverythingExe := saved.Everything
             Knowledge.File := saved.File, Knowledge.FileVersion := saved.Version, AppSettings.Data["CustomCommands"] := saved.Commands
         }
     }

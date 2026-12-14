@@ -23,7 +23,7 @@ Preferences → Advanced → Data → "Open Data Folder" opens it.
 | `ALTRun.json.bad` | When the settings file has a format error, the original is kept under this name (and ALTRun offers `ALTRun.json.bak`); fix it and rename it back to `ALTRun.json`. A file that can't be opened at all (another program is using it, or a cloud file is offline) is not renamed: ALTRun tries for a couple of seconds, then asks whether to try again or quit, and changes nothing | No effect |
 | `AppIndex.json` | App index | Rescanned at startup |
 | `FileIndex.bin` | Built-in file index (used without Everything) | Rescanned in the background |
-| `Knowledge.json` | Learned ranking, search history, recent items (pinned items are in `ALTRun.json`) | Ranking has to be learned again, recent items are cleared |
+| `Knowledge.json` | Learned ranking, search history, recent items (pinned items are in `ALTRun.json`), where the Everything last seen running is (for [Ctrl+F](File-Search#finding-everything)) | Ranking has to be learned again, recent items are cleared, a portable Everything has to run once again |
 | `CalcHistory.json` | Calculation history (only with Preferences → Calculator → "Remember calculations" on), at most 50 | History is cleared |
 | `Knowledge.v1.backup.json` | `Knowledge.json` before it was converted to the format of settings version 7 (custom commands, snippets and sync tasks by their `Id`) | No effect; use it with `ALTRun.v6.backup.json` to go back to an older version, see [FAQ](FAQ#how-do-i-go-back-to-an-older-version) |
 | `Usage.json` | Usage statistics (how often each feature was used each day) | Statistics start from zero |

@@ -69,9 +69,31 @@ ALTRun 只显示一个短列表, 用来快速打开. 要按大小或日期筛选
 | `报告` (普通搜索) | `报告` |
 | 什么都没输入 | 打开 Everything 的窗口 |
 
-- Everything 在常见的安装位置找 (Program Files, `%LocalAppData%\Everything`, ALTRun.exe 旁边); 装在别处时设置 **EverythingPath** (见 [设置](#设置)). Everything 不用先运行, 会自动启动
+- Everything 不用先运行, 会自动启动. ALTRun 怎么找到它的程序见 [找到 Everything](#找到-everything)
 - 没有 Everything 时, `Ctrl+F` 和面板里的这一项改用 Windows 搜索 (`folder 预算` 换成 `kind:folder 预算`)
 - 输入里的引号会去掉, Everything 的命令行不能带引号
+
+### 找到 Everything
+`Ctrl+F` 和 "在 Everything 中搜索" 要用 Everything 的程序. ALTRun 按下面的顺序找, 用第一个找到的 (2026.12.09.35 起; 以前只看 1 和 4 里的文件夹, 便携版会改用 Windows 搜索):
+
+| # | 位置 | 说明 |
+|---|---|---|
+| 1 | 偏好设置 → 搜索来源 → Everything → **安装位置** (`EverythingPath`) | 程序, 或它所在的文件夹 (里面的 `Everything.exe` 或 `Everything64.exe`). 不存在就跳过 |
+| 2 | 正在运行的 Everything | 任何版本和位置都行: 便携版, 1.5 alpha (`Everything64.exe`) |
+| 3 | 上次看到正在运行的 Everything | 记在 [数据文件夹](Data-Files-zh) 的 `Knowledge.json` 里, 不写进设置; 文件还在才用 |
+| 4 | 常见的安装位置 | `Program Files\Everything`, `Program Files (x86)\Everything`, `%LocalAppData%\Everything`, `Program Files\Everything 1.5a`, ALTRun.exe 旁边 |
+| 5 | 开始菜单或桌面上指向它的快捷方式 | 来自 [应用索引](Usage-zh#应用索引自动更新) (开始菜单和桌面的快捷方式) |
+
+都没找到时改用 Windows 搜索 (见下). **安装位置** 留空时, 框里用灰字显示找到的程序 (`已找到: D:\Tools\Everything\Everything.exe`) 或 `没找到, 改用 Windows 搜索`.
+
+| 情况 | `Ctrl+F` / "在 Everything 中搜索" |
+|---|---|
+| 正常安装的 Everything, 重启后没有运行 | 能用: 在 4 (或 5) 找到, 会启动它 |
+| 便携版 Everything, 正在运行 | 能用 (2) |
+| 同一个便携版, 重启后没有启动 | ALTRun 以前看到它运行过 (3), 而且位置没变, 就能用 |
+| ALTRun 从没看到运行过的便携版, 或者换了位置 (U 盘盘符变了) | 改用 Windows 搜索; 在 ALTRun 开着时运行它一次, 或者设置 **安装位置** |
+
+过几秒会重新查找, 所以设置了安装位置或启动了 Everything 以后不用重启 ALTRun. 记下的路径不会写进 `ALTRun.json`: 路径会变 (U 盘盘符, 升级后变成 `Everything64.exe`), 写进设置的话会一直留在那里, 而且排在最前面.
 
 ## Everything 搜索语法
 Everything 运行时, 文件搜索原样交给它 (通过 IPC): ALTRun 不解析这些语法, 内置索引也不支持. 在文件搜索模式里输入 (先按 `空格`, 或用 `file ` 等关键字). 最常用的:
@@ -186,7 +208,7 @@ ALTRun 自动选择:
 | MaxResults | 30 | 只搜文件时最多显示几条 |
 | UseEverything | 1 | Everything 在运行时用它搜索 |
 | EverythingFilter | `!C:\Windows\ !\AppData\ !\$Recycle.Bin\` | 追加在 Everything 搜索后面的条件, `!` 表示排除 (Everything 搜索语法) |
-| EverythingPath | 空 | Everything.exe 的位置, 只用于 "在 Everything 中搜索"; 留空自动查找 |
+| EverythingPath | 空 | Everything 程序 (或它所在文件夹) 的位置, 只用于 "在 Everything 中搜索" 和 `Ctrl+F`; 留空自动查找, 见 [找到 Everything](#找到-everything) |
 | ScopeFolders | 桌面, 文档, 下载 | 内置索引扫描的文件夹, 可以用 [路径变量](Custom-Commands-zh#路径里可以用的变量) |
 | ScopeDepth | 4 | 内置索引的子文件夹深度 |
 | ScopeExclude | `node_modules`, `.git`, `.svn`, `.hg`, `__pycache__`, `.venv`, `venv`, `.tox`, `.cache`, `.idea`, `.vs`, 回收站 | 内置索引跳过的文件夹 (正则, 对完整路径). 默认跳过代码仓库, Python 虚拟环境和开发工具的缓存: 里面动辄上万个文件, 会占满 MaxEntries, 也没有要找的文档 |

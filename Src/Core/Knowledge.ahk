@@ -30,6 +30,7 @@ class Knowledge {
     static History     := []
     static Recent      := []         ; recently opened items (newest first) with how often each was opened (Count), see RecentProvider
     static Runs        := Map()      ; lower-case search text in History -> Map("Uid", uid, "How", modifier, "Title", title): its last run
+    static EverythingExe := ""       ; the program of the Everything last seen running, for "Search in Everything" when it isn't (#909)
     static MaxQueryLen := 20
     static MaxPicks    := 3000       ; past these the oldest are forgotten when saving (Prune), so the file and each save stay small
     static MaxQueries  := 5000
@@ -39,7 +40,7 @@ class Knowledge {
     static _saveTimer  := ""
 
     static Load() {
-        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := [], Knowledge.Runs := Map()
+        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := [], Knowledge.Runs := Map(), Knowledge.EverythingExe := ""
         Knowledge.FileVersion := Knowledge.Version
         if !FileExist(Knowledge.File)
             return
@@ -53,6 +54,8 @@ class Knowledge {
                     if (!IsObject(text) && text != "")
                         Knowledge.History.Push(text)
             Knowledge.Runs := Knowledge.ValidRuns(data.Has("HistoryRuns") ? data["HistoryRuns"] : "")
+            if (data.Has("EverythingExe") && !IsObject(data["EverythingExe"]))
+                Knowledge.EverythingExe := data["EverythingExe"] ""
             if (data.Has("Recent") && data["Recent"] is Array)
                 for entry in data["Recent"]
                     if (entry is Map && entry.Has("Uid")) {
@@ -183,7 +186,8 @@ class Knowledge {
         Knowledge.Prune()
         try {
             JSON.WriteFile(Knowledge.File, Map("Version", Max(Knowledge.Version, Knowledge.FileVersion), "Picks", Knowledge.Picks
-                , "QueryPicks", Knowledge.QueryPicks, "History", Knowledge.History, "HistoryRuns", Knowledge.Runs, "Recent", Knowledge.Recent))
+                , "QueryPicks", Knowledge.QueryPicks, "History", Knowledge.History, "HistoryRuns", Knowledge.Runs, "Recent", Knowledge.Recent
+                , "EverythingExe", Knowledge.EverythingExe))
         } catch as e {
             Logger.Error("Knowledge.Save: " e.Message)
         }
@@ -373,6 +377,14 @@ class Knowledge {
             }
         }
         return boost
+    }
+
+    ; The Everything seen running (FileSearchProvider.EverythingExe): saved only when it changed
+    static RememberEverything(exe) {
+        if (exe = "" || exe = Knowledge.EverythingExe)                      ; = ignores case, as Windows paths do
+            return
+        Knowledge.EverythingExe := exe
+        Knowledge._SaveLater()
     }
 
     ; Writes once after several commands in a row; not while the search window is open (typing), so typing never stalls

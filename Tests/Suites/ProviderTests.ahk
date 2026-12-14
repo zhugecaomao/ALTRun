@@ -1837,6 +1837,48 @@ class ProviderTests {
     }
 
     ; Chinese file names Everything finds with pinyin on: sorted by pinyin initials (a little below a direct match of the same tier), with the matching characters highlighted
+    ; Where Everything's program is for "Search in Everything" / Ctrl+F (#909): the setting (a file or a folder, Everything64.exe
+    ; too), the one running, the one last seen running, the usual folders, a shortcut in the application index, in that order;
+    ; a path that isn't there is skipped
+    static FindEverythingExe() {
+        eq := (n, a, e) => TestRunner.Equal("FindEverythingExe." n, a, e)
+        root := A_Temp "\ALTRun-everything-test"
+        try DirDelete(root, true)
+        for dir in ["setting", "portable", "remembered", "installed", "alpha", "linked"]
+            DirCreate(root "\" dir)
+        for name in ["setting\Everything.exe", "portable\Everything.exe", "remembered\Everything.exe", "installed\Everything.exe", "alpha\Everything64.exe", "linked\Everything.exe"]
+            FileAppend("", root "\" name)
+        none := {Running: "", Remembered: "", Folders: [], Apps: []}
+        find(configured, sources) {
+            result := FileSearchProvider.FindEverythingExe(configured, sources)
+            return result.Source ":" StrReplace(result.Path, root "\")
+        }
+        with(changes) {                                                     ; none, with some sources given
+            sources := {Running: none.Running, Remembered: none.Remembered, Folders: none.Folders, Apps: none.Apps}
+            for name, value in changes.OwnProps()
+                sources.%name% := value
+            return sources
+        }
+        try {
+            all := with({Running: root "\portable\Everything.exe", Remembered: root "\remembered\Everything.exe", Folders: [root "\installed"]})
+            eq("the setting first", find(root "\setting\Everything.exe", all), "setting:setting\Everything.exe")
+            eq("setting: a folder", find(root "\setting\", all), "setting:setting\Everything.exe")
+            eq("setting: a folder with Everything64.exe", find(root "\alpha", all), "setting:alpha\Everything64.exe")
+            eq("setting not there: the running one", find(root "\gone\Everything.exe", all), "running:portable\Everything.exe")
+            eq("then the remembered one", find("", with({Remembered: root "\remembered\Everything.exe", Folders: [root "\installed"]})), "remembered:remembered\Everything.exe")
+            eq("remembered but gone: the usual folders", find("", with({Remembered: root "\gone\Everything.exe", Folders: [root "\none", root "\installed"]})), "folder:installed\Everything.exe")
+            eq("a folder with Everything64.exe", find("", with({Folders: [root "\alpha"]})), "folder:alpha\Everything64.exe")
+            apps := [Map("Title", "Notepad", "Target", "C:\Windows\notepad.exe", "Detail", "")
+                , Map("Title", "Everything", "Target", "C:\Start Menu\Everything.lnk", "Detail", root "\linked\Everything.exe -startup")]
+            eq("a shortcut in the application index", find("", with({Apps: apps})), "shortcut:linked\Everything.exe")
+            eq("a program in the application index", find("", with({Apps: [Map("Title", "Everything", "Target", root "\linked\Everything.exe")]})), "shortcut:linked\Everything.exe")
+            eq("a shortcut to a program that is gone", find("", with({Apps: [Map("Title", "E", "Target", "C:\E.lnk", "Detail", root "\gone\Everything.exe")]})), ":")
+            eq("not a file named like it", find("", with({Apps: [Map("Title", "E", "Target", "C:\E.lnk", "Detail", root "\linked\NotEverything.exe")]})), ":")
+            eq("nothing: Windows Search", find("", none), ":")
+        } finally
+            try DirDelete(root, true)
+    }
+
     static FileSearchPinyin() {
         eq := (n, a, e) => TestRunner.Equal("FileSearchPinyin." n, a, e)
         score := (needle, name) => FileSearchProvider.NameScore(needle, name)

@@ -489,6 +489,8 @@
   "Prefs.EverythingFilter.Desc": "すべての Everything 検索に追加されます。! で除外、例: !C:\\Windows\\",
   "Prefs.EverythingPath": "場所",
   "Prefs.EverythingPath.Desc": "「Everything で検索」でのみ使用します。空欄の場合は自動的に検出します。",
+  "Prefs.EverythingPath.Found": "検出: {1}",
+  "Prefs.EverythingPath.None": "見つかりません: Windows 検索を使います",
   "Prefs.EverythingPinyin": "中国語のファイル名をピンインで探すには、Everything でピンインを有効にします: <a href=\"{1}\">設定方法</a>",
   "Prefs.ExpandExclude": "展開しないウィンドウ",
   "Prefs.ExpandExclude.Help": "これらのウィンドウではスニペットを展開しません。1 行に 1 つ: ahk_exe プログラム.exe、ahk_class クラス名、またはタイトルの一部 (例: ahk_exe mstsc.exe (リモート デスクトップ)、ahk_exe KeePass.exe)。\n\nパスワード欄と ALTRun の検索ウィンドウでも展開しません。",
