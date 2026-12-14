@@ -20,7 +20,7 @@
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
 ;@Ahk2Exe-Set Comments, An effective launcher for Windows
-;@Ahk2Exe-SetVersion 2026.12.09.36
+;@Ahk2Exe-SetVersion 2026.12.09.37
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2026 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
@@ -46,6 +46,7 @@
 #Include Lib\Everything.ahk
 #Include Lib\Arke.ahk
 #Include Lib\Units.ahk
+#Include Lib\RmbAmount.ahk
 #Include Lib\ClipboardData.ahk
 #Include Lib\FileDrag.ahk
 #Include Lib\Dialogs.ahk

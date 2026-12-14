@@ -162,9 +162,9 @@ class PrefsSearchPages {
             ClipboardProvider.Clear()
     }
 
-    ; Calculator in sections: currency conversion, the history, structural calculation (beam main bars / steel area) and its parameters.
-    ; The check box at the top is the one on the Features page too (FeatureToggle); with it off the rest is grayed out, except
-    ; Clear... (the history is still saved)
+    ; Calculator in sections: currency conversion and the amount in Chinese uppercase, the history, structural calculation (beam
+    ; main bars / steel area) and its parameters. The check box at the top is the one on the Features page too (FeatureToggle);
+    ; with it off the rest is grayed out, except Clear... (the history is still saved)
     static BuildCalculator() {
         base := "Features.Calculator."
         PrefsForm.BeginPage("Prefs.Page.Calculator", 150, true), page := PrefsForm._current
@@ -173,6 +173,7 @@ class PrefsSearchPages {
         toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
         after := page.Controls.Length
         PrefsForm.Check(base "Currency", "Prefs.Currency")
+        PrefsForm.Check(base "RmbUppercase", "Prefs.RmbUppercase")
         ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row
         PrefsForm.Section("Prefs.Section.CalcHistory")
         x := PrefsForm.LabelX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS

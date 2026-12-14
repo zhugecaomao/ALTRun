@@ -51,6 +51,37 @@ Calculation results never go into the recently used items of the empty search bo
 
 ![Calculation history below the result](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/calculator-history.png)
 
+## Amount in Chinese uppercase (RMB)
+For cheques, invoices and expense forms in mainland China: an amount written in Chinese uppercase numerals (大写金额), following the People's Bank of China's rules for amounts in words. `Enter` copies it, `Ctrl+Enter` pastes it into the window you came from.
+
+There are two ways:
+- **Typed**, always available: the amount followed by `大写` (or `大寫`), or `v` right before the amount, as in the V mode of Chinese input methods
+- **Under every calculation result**: tick "Add amount in Chinese uppercase (RMB)" in Preferences → Calculator (`Features.Calculator.RmbUppercase`, off by default). A row with the result in uppercase then follows each calculation, below the result and above the structural results, rounded to fen (0.01)
+
+| You type | You get |
+|---|---|
+| `123.22 大写` | 壹佰贰拾叁元贰角贰分 |
+| `v123.22` | 壹佰贰拾叁元贰角贰分 |
+| `¥1,000.50 大写` | 壹仟元伍角整 (`¥` / `￥` in front and thousands separators are fine) |
+| `v10001000` | 壹仟万零壹仟元整 |
+| `v0.05` | 伍分 |
+| `1200*3+450.5` (setting on) | 4,050.5, and below it 肆仟零伍拾元伍角整 |
+| `10/3` (setting on) | 3.33, and below it 叁元叁角叁分 (rounded to fen) |
+| `=123.22` (setting on) | a single number needs `=` to be a calculation |
+
+How the amount is written:
+- A 0 between digits is written 零, several 0s in a row one 零, also across 万 and 亿: 10001000 → 壹仟万零壹仟元整, 100500 → 壹拾万零伍佰元整, 325.04 → 叁佰贰拾伍元零肆分
+- 拾 keeps its 壹: 10 → 壹拾元整
+- An amount without fen ends in 整 (1409.50 → 壹仟肆佰零玖元伍角整); one with fen doesn't
+- Below 1 yuan there is no 零元: 0.05 → 伍分, 0.5 → 伍角整
+- 0 → 零元整
+
+When there is no result:
+- `v` only works with the number right after it, and gives nothing when what follows isn't an amount (`v1.2.3`, `v 12`), so version numbers and names starting with v aren't disturbed
+- With `大写` a hint row says what is wrong: more than 2 decimals, more than 12 integer digits (above 千亿), or a number that isn't written as `1234.56` / `1,234.56`
+- Under calculation results there is no row for a negative result, one above 12 integer digits, or one that rounds to 0 (0.001); none for unit, base and date conversions either
+- `rmb` remains a currency for conversion: `100 usd to rmb` converts dollars to yuan
+
 ## Unit and currency conversion
 Syntax: number + unit + `in` / `to` / `=` / `->` / `转` + target unit; units are case-insensitive, and `m²` can be written `m2`. For example `10 km in mi`, `5ft to cm`, `100 f to c`, `3 亩 in m2`, `1 GB to MB`, `300 kN to kip`, `20 MPa in psi`. `Enter` copies the number.
 

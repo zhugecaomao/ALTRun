@@ -8,6 +8,15 @@
 ### 改进
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 
+## [2026.12.09.37]
+
+测试版。
+
+Test build.
+
+### 新增
+- 计算器: 人民币大写金额. 输入 `123.22 大写` (或 `大寫`) 或 `v123.22` (和输入法的 V 模式一样) 显示 "壹佰贰拾叁元贰角贰分", `Enter` 复制; 偏好设置 → 计算器 勾选 "附带人民币大写金额" (默认不勾) 后, 每个计算结果下面也多一行大写金额 (按分四舍五入). 按人民银行的写法: 中间的 0 写 "零" (10001000 → 壹仟万零壹仟元整), 没有分的以 "整" 结尾, 不足 1 元不写 "零元" (0.05 → 伍分); 可以带 `¥` 和千分位逗号, 整数最多 12 位. Wiki (计算器、配置、用法) 随之更新 (#914)
+
 ## [2026.12.09.36]
 
 测试版。
@@ -2321,7 +2330,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...HEAD
+[2026.12.09.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...2026.12.09.37
 [2026.12.09.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...2026.12.09.36
 [2026.12.09.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...2026.12.09.35
 [2026.12.09.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...2026.12.09.34
