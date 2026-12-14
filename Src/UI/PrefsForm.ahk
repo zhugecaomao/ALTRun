@@ -681,6 +681,7 @@ class PrefsForm {
     ;   RowColor: the row's text color as a COLORREF (0xBBGGRR), "" = the normal color (drawn with NM_CUSTOMDRAW)
     ;   Hint: a short text for the Status column, shown at once (no check needed) unless a check found the path missing / offline
     ;   DeletePrompt: the question before deleting it ("" = "Delete '<first column>'?"); AfterDelete: called once it is removed
+    ;   DeleteNote: (items) => a line added to the question when several are deleted at once ("" = none)
     ;   Duplicate: (item, items) => a copy to prefill the edit dialog with; given, the right-click menu has "Duplicate..." (#695)
     ;   Changed: () => ..., called after the list is shown again (an item added, edited, deleted, moved, imported; also filtering)
     static List(path, height, columns, fields, newItem, check := "", buttons := "", withFilter := true, examples := "", menuActions := "", options := "") {
@@ -688,7 +689,7 @@ class PrefsForm {
         headers := []
         for column in columns
             headers.Push(I18n.T(column[1]))
-        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (height - 40) " -Multi NoSort Grid", headers)
+        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (height - 40) " NoSort Grid", headers)   ; several rows can be selected (Ctrl / Shift, Ctrl+A), to delete them at once (#907)
         for index, column in columns
             listView.ModifyCol(index, column[3])
         pageName := PrefsForm._current.Name
@@ -743,9 +744,14 @@ class PrefsForm {
                 return ItemEditor.Edit(PreferencesWindow.Gui, pageName, fields, item)
             return fields.Call(PreferencesWindow.Gui, pageName, item, original)
         }
-        SelectedItem() {                                                    ; the item of the selected row, "" when none
-            row := listView.GetNext()
-            return row ? items[shown[row]] : ""
+        SelectedItem() {                                                    ; the item of the selected row, "" when none or several are selected
+            return (listView.GetCount("S") = 1) ? items[shown[listView.GetNext()]] : ""
+        }
+        SelectedRows() {                                                    ; the selected rows, top to bottom
+            rows := [], row := 0
+            while (row := listView.GetNext(row))
+                rows.Push(row)
+            return rows
         }
         Insert(item) {                                                      ; Opens the edit dialog (item = the prefilled content) and adds the result to the list on OK
             edited := EditWith(item)
@@ -771,9 +777,9 @@ class PrefsForm {
             }
         }
         EditItem(*) {
-            row := listView.GetNext()
-            if !row
+            if (listView.GetCount("S") != 1)                                ; none, or several: which one to edit isn't clear
                 return
+            row := listView.GetNext()
             index := shown[row]
             edited := EditWith(ItemEditor.WithDefaults(items[index], newItem()), items[index])
             if IsObject(edited) {
@@ -812,25 +818,41 @@ class PrefsForm {
             statuses[ObjPtr(item)] := check(item, Map())
             Refresh(listView.GetNext())
         }
-        DeleteItem(*) {
-            row := listView.GetNext()
-            if !row
+        DeleteItem(*) {                                                     ; the selected rows (Delete button / key, right-click), after one question
+            rows := SelectedRows()
+            if !rows.Length
                 return
-            item := items[shown[row]]
-            prompt := Option("DeletePrompt") ? options.DeletePrompt.Call(item) : ""
-            if (MsgBox((prompt != "") ? prompt : I18n.T("Prefs.ConfirmDelete", listView.GetText(row, 1)), pageName, "YesNo Icon? Owner" PreferencesWindow.Gui.Hwnd) != "Yes")
+            picked := [], names := []
+            for row in rows
+                picked.Push(items[shown[row]]), names.Push(listView.GetText(row, 1))
+            if (rows.Length = 1) {
+                prompt := Option("DeletePrompt") ? options.DeletePrompt.Call(picked[1]) : ""
+                question := (prompt != "") ? prompt : I18n.T("Prefs.ConfirmDelete", names[1])
+            } else
+                question := PrefsForm.DeleteManyQuestion(names, Option("DeleteNote") ? options.DeleteNote.Call(picked) : "")
+            if (MsgBox(question, pageName, "YesNo Icon? Owner" PreferencesWindow.Gui.Hwnd) != "Yes")
                 return
-            items.RemoveAt(shown[row])
+            Loop rows.Length                                                ; from the bottom up, so the rows above keep their items' places
+                items.RemoveAt(shown[rows[rows.Length - A_Index + 1]])
             if Option("AfterDelete")
-                options.AfterDelete.Call(item)
+                for item in picked
+                    options.AfterDelete.Call(item)
             PreferencesWindow.MarkDirty()
-            Refresh(row)
+            Refresh(rows[1])
+        }
+        OnListKey(lParam) {                                                 ; LVN_KEYDOWN: Delete deletes the selected rows, Ctrl+A selects all rows shown
+            static VK_DELETE := 0x2E
+            key := NumGet(lParam, A_PtrSize * 3, "UShort")                  ; NMLVKEYDOWN.wVKey
+            if (key = VK_DELETE && !GetKeyState("Ctrl") && !GetKeyState("Alt") && !GetKeyState("Shift"))
+                DeleteItem()
+            else if (key = Ord("A") && GetKeyState("Ctrl") && !GetKeyState("Alt"))
+                listView.Modify(0, "Select")
         }
         ; Move Up / Move Down (right-click menu, Alt+↑ / Alt+↓ in the list; #653): e.g. the order of the commands in the selection's
         ; actions panel. Not while filtered: the row above on screen may not be the item before
         CanMove(delta) {
             row := listView.GetNext()
-            return row && !(IsObject(filterBox) && filterBox.Value != "") && shown[row] + delta >= 1 && shown[row] + delta <= items.Length
+            return row && listView.GetCount("S") = 1 && !(IsObject(filterBox) && filterBox.Value != "") && shown[row] + delta >= 1 && shown[row] + delta <= items.Length
         }
         MoveItem(delta) {
             if !CanMove(delta)
@@ -878,8 +900,13 @@ class PrefsForm {
         ; Right-click (also the Menu key / Shift+F10): the same commands as the buttons below the list. On a row: Edit (the default,
         ; like double-click) and Delete; then Add and the page's own buttons and actions (each given the button it belongs to)
         ShowContextMenu(ctrl, row, isRightClick, x, y) {
-            if row
-                listView.Modify(row, "Select Focus")
+            if row {                                                        ; on a row of the selection the selection stays, on another row just that one
+                selected := false
+                for each in SelectedRows()
+                    selected := selected || each = row
+                if !selected
+                    listView.Modify(0, "-Select"), listView.Modify(row, "Select Focus")
+            }
             pageActions := []
             for extra in extraButtons
                 pageActions.Push({Label: extra[1].Label, Click: extra[1].Click, Button: extra[2]})
@@ -887,7 +914,7 @@ class PrefsForm {
                 pageActions.Push(IsObject(action) ? {Label: action.Label, Click: action.Click, Button: actionButton, Checked: action.HasOwnProp("Checked") && action.Checked
                     , Row: action.HasOwnProp("Row") ? action.Row : ""} : "-")
             popup := Menu()
-            for entry in PrefsForm.ListMenuEntries(row > 0, pageActions, {Up: CanMove(-1), Down: CanMove(1)}, Option("Duplicate")) {
+            for entry in PrefsForm.ListMenuEntries(row > 0, pageActions, {Up: CanMove(-1), Down: CanMove(1)}, Option("Duplicate"), listView.GetCount("S") > 1) {
                 if !IsObject(entry) {
                     popup.Add()
                     continue
@@ -907,6 +934,7 @@ class PrefsForm {
             popup.Show(x, y)
         }
         listView.OnEvent("ContextMenu", ShowContextMenu)
+        listView.OnNotify(-155, (ctrl, lParam) => OnListKey(lParam))        ; LVN_KEYDOWN
         if Option("RowColor")
             listView.OnNotify(-12, (ctrl, lParam) => RowDraw(lParam))       ; NM_CUSTOMDRAW
         Refresh()
@@ -972,27 +1000,27 @@ class PrefsForm {
     }
 
     ; The right-click menu of a PrefsForm.List: onRow -> Edit (default), Duplicate (with duplicate: the list can copy an item) and Delete
-    ; first, then Move Up / Move Down (with their keys; grayed where move = {Up, Down} says it can't); then Add; then pageActions
+    ; first (with several rows selected only Delete works: it deletes them all; the others are grayed), then Move Up / Move Down (with their keys; grayed where move = {Up, Down} says it can't); then Add; then pageActions
     ; ([{Label, Click, Button[, Checked][, Row]} or "-"]), after a separator.
     ; A page action with Row: (list, item) => ... works on one item: on a row it comes after Move Up / Move Down for that row only (kind Row,
     ; Click = its Row), as right-click menus do, and not again with the page's actions; on no row it is a page action for the whole list
     ; (like the More button). Separators left at the start or end, or twice in a row, are dropped.
     ; Entries: {Kind: Edit / Duplicate / Delete / MoveUp / MoveDown / Row / Add / Page, Label, Default, Checked, Enabled, Click, Button} or "-"
-    static ListMenuEntries(onRow, pageActions, move := "", duplicate := false) {
+    static ListMenuEntries(onRow, pageActions, move := "", duplicate := false, several := false) {
         entry(kind, label, action := "", enabled := true) => {Kind: kind, Label: label, Default: kind = "Edit", Checked: IsObject(action) && action.HasOwnProp("Checked") && action.Checked
             , Enabled: enabled, Click: IsObject(action) ? action.Click : "", Button: IsObject(action) && action.HasOwnProp("Button") ? action.Button : ""}
         entries := []
         if onRow {
-            entries.Push(entry("Edit", I18n.T("Prefs.Edit")))
+            entries.Push(entry("Edit", I18n.T("Prefs.Edit"), , !several))
             if duplicate
-                entries.Push(entry("Duplicate", I18n.T("Prefs.Duplicate")))
-            entries.Push(entry("Delete", I18n.T("Prefs.Delete")), "-")
+                entries.Push(entry("Duplicate", I18n.T("Prefs.Duplicate"), , !several))
+            entries.Push(entry("Delete", I18n.T("Prefs.Delete") "`tDel"), "-")
             if IsObject(move)
-                entries.Push(entry("MoveUp", I18n.T("Prefs.MoveUp") "`tAlt+↑", , move.Up), entry("MoveDown", I18n.T("Prefs.MoveDown") "`tAlt+↓", , move.Down), "-")
+                entries.Push(entry("MoveUp", I18n.T("Prefs.MoveUp") "`tAlt+↑", , move.Up && !several), entry("MoveDown", I18n.T("Prefs.MoveDown") "`tAlt+↓", , move.Down && !several), "-")
             rowActions := 0
             for action in pageActions
                 if (IsObject(action) && action.HasOwnProp("Row") && IsObject(action.Row))
-                    entries.Push(entry("Row", action.Label, {Click: action.Row})), rowActions += 1
+                    entries.Push(entry("Row", action.Label, {Click: action.Row}, !several)), rowActions += 1
             if rowActions
                 entries.Push("-")
         }
@@ -1011,6 +1039,20 @@ class PrefsForm {
             if (IsObject(item) || IsObject(entries[-1]))                  ; not two separators in a row
                 entries.Push(item)
         return entries
+    }
+
+    ; The question before deleting several rows at once: how many, the first-column texts of the first ones, then note (e.g. the
+    ; hotkeys that go too) if any
+    static DeleteManyQuestion(names, note := "", listed := 10) {
+        text := I18n.T("Prefs.ConfirmDeleteMany", names.Length) "`n"
+        for name in names {
+            if (A_Index > listed) {
+                text .= "`n" I18n.T("Prefs.PathsMore", names.Length - listed)
+                break
+            }
+            text .= "`n- " name
+        }
+        return (note != "") ? text "`n`n" note : text
     }
 
     ; Swaps items[index] with its neighbour index + delta; returns the new index, 0 when there is no such neighbour

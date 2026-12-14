@@ -2455,6 +2455,9 @@ class ProviderTests {
         eq("hotkeys of a command", CustomCommandProvider.HotkeysFor(commands[1], hotkeys).Length, 2)
         eq("question names them", CustomCommandProvider.DeleteQuestion(commands[1], hotkeys), "Delete 'Notepad'?`n`nThe hotkeys that run it are deleted too: Ctrl+Alt+N, Ctrl+Alt+M")
         eq("no hotkey: the usual question", CustomCommandProvider.DeleteQuestion(Map("Id", "none0001", "Title", "X"), hotkeys), "")
+        eq("several: the hotkeys of all of them", CustomCommandProvider.DeleteManyNote([commands[1], Map("Id", "none0001"), Map("Id", "other001")], hotkeys)
+            , "The hotkeys that run them are deleted too: Ctrl+Alt+N, Ctrl+Alt+M, Ctrl+Alt+C")
+        eq("several, no hotkey: no note", CustomCommandProvider.DeleteManyNote([Map("Id", "none0001"), Map("Title", "no Id")], hotkeys), "")
         removed := CustomCommandProvider.RemoveHotkeys(commands[1], hotkeys)
         eq("removed in place", removed.Length "|" hotkeys.Length "|" hotkeys[1]["Action"] "|" hotkeys[2]["Action"], "2|2|custom:gone0001|custom:other001")
 

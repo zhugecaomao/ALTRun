@@ -75,7 +75,7 @@ class PreferencesTests {
         }
         fn := (*) => ""
         page := [{Label: "Check", Click: fn, Button: "b1"}, "-", {Label: "Import", Click: fn, Button: "b2", Checked: true}]
-        editText := I18n.T("Prefs.Edit"), deleteText := I18n.T("Prefs.Delete"), addText := I18n.T("Prefs.Add")
+        editText := I18n.T("Prefs.Edit"), deleteText := I18n.T("Prefs.Delete") "`tDel", addText := I18n.T("Prefs.Add")
         eq("on a row", show(PrefsForm.ListMenuEntries(true, page)), "Edit:" editText "* Delete:" deleteText " - Add:" addText " - Page:Check@b1 - Page:Import+@b2")
         eq("no row", show(PrefsForm.ListMenuEntries(false, page)), "Add:" addText " - Page:Check@b1 - Page:Import+@b2")
         eq("no page actions", show(PrefsForm.ListMenuEntries(false, [])), "Add:" addText)
@@ -91,6 +91,16 @@ class PreferencesTests {
         dupText := I18n.T("Prefs.Duplicate")
         eq("duplicate after edit", show(PrefsForm.ListMenuEntries(true, [], "", true)), "Edit:" editText "* Duplicate:" dupText " Delete:" deleteText " - Add:" addText)
         eq("no duplicate on no row", show(PrefsForm.ListMenuEntries(false, [], "", true)), "Add:" addText)
+        ; Several rows selected (#907): the same entries, only Delete (all of them), Add and the page's actions work
+        entries := PrefsForm.ListMenuEntries(true, [{Label: "Use", Click: fn, Row: fn}, {Label: "Import", Click: fn}], {Up: true, Down: true}, true, true)
+        enabled := ""
+        for entry in entries
+            enabled .= IsObject(entry) ? entry.Kind "=" entry.Enabled " " : ""
+        eq("several: only Delete, Add and page actions", Trim(enabled), "Edit=0 Duplicate=0 Delete=1 MoveUp=0 MoveDown=0 Row=0 Add=1 Page=1")
+        eq("one: all of them", PrefsForm.ListMenuEntries(true, [], {Up: true, Down: true}, true)[2].Enabled, true)
+        question := PrefsForm.DeleteManyQuestion(["a", "b", "c"], "", 2)
+        eq("delete several: count, the first names, how many more", question, I18n.T("Prefs.ConfirmDeleteMany", 3) "`n`n- a`n- b`n" I18n.T("Prefs.PathsMore", 1))
+        eq("delete several: a note last", PrefsForm.DeleteManyQuestion(["a", "b"], "note"), I18n.T("Prefs.ConfirmDeleteMany", 2) "`n`n- a`n- b`n`nnote")
         ; Actions with Row (Check Paths, the path conversions): on a row for that row only, after Move; on no row for the whole list
         rowFn := (*) => "row"
         page := [{Label: "Check", Click: fn, Button: "b1", Row: rowFn}, {Label: "Use", Click: fn, Row: rowFn}, "-", {Label: "Import", Click: fn, Button: "b2"}, "-", {Label: "Examples", Click: fn}]
@@ -156,6 +166,67 @@ class PreferencesTests {
         } finally {
             AppSettings.Data["CustomCommands"] := savedCommands
             PreferencesWindow.Close()
+        }
+    }
+
+    ; Preferences → Custom Commands with two rows selected (#907): Alt+↑ and Edit do nothing, the Delete key asks once, naming both,
+    ; and Yes deletes both
+    static PreferencesListMultiDelete() {
+        eq := (n, a, e) => TestRunner.Equal("PreferencesListMultiDelete." n, a, e)
+        savedCommands := AppSettings.Data["CustomCommands"]
+        AppSettings.Data["CustomCommands"] := []
+        for title in ["One", "Two", "Three", "Four"]
+            AppSettings.Data["CustomCommands"].Push(Map("Id", "md" A_Index "k2m4x", "Title", title, "Type", "File", "Target", "notepad.exe", "Arguments", "", "Keyword", ""))
+        seen := {Question: ""}
+        PreferencesWindow.Show("Prefs.Page.Commands", -3000, -3000)
+        try {
+            list := PreferencesWindow._lists["CustomCommands"]
+            titles() {
+                text := ""
+                for item in list.Items
+                    text .= item["Title"] " "
+                return Trim(text)
+            }
+            Sleep(400)                                                      ; only changes 300 ms after opening count (see PreferencesWindow.Show)
+            list.View.Modify(1, "Select Focus"), list.View.Modify(3, "Select")
+            eq("two selected", list.View.GetCount("S"), 2)
+            eq("selected item: none of several", list.Selected.Call(), "")
+            PostMessage(0x104, 0x26, 0x20000001, list.View)                 ; WM_SYSKEYDOWN Alt+↑
+            Sleep(100)
+            eq("alt+up with two selected: nothing", titles(), "One Two Three Four")
+            SetTimer(Answer, -100)
+            SetTimer(GiveUp, -15000)                                        ; no question: closed, so the test fails instead of hanging the run
+            PostMessage(0x100, 0x2E, 0x01530001, list.View)                 ; WM_KEYDOWN Delete
+            Loop 60
+                if (titles() = "Two Four" || A_Index = 60)
+                    break
+                else
+                    Sleep(50)
+            SetTimer(GiveUp, 0)
+            eq("asked once, naming both", (InStr(seen.Question, I18n.T("Prefs.ConfirmDeleteMany", 2)) > 0) "|" (InStr(seen.Question, "- One") > 0)
+                "|" (InStr(seen.Question, "- Three") > 0) "|" (InStr(seen.Question, "- Two") > 0), "1|1|1|0")
+            eq("both deleted", titles(), "Two Four")
+            eq("a change", PreferencesWindow._dirty, true)
+            eq("the row where they were selected", list.View.GetCount("S") "|" list.View.GetNext(), "1|1")
+        } finally {
+            AppSettings.Data["CustomCommands"] := savedCommands
+            PreferencesWindow.Close()
+        }
+        Shown() {
+            DetectHiddenWindows(false)
+            hwnd := WinExist("ahk_class #32770 ahk_pid " ProcessExist())
+            return (hwnd && DllCall("IsWindowVisible", "Ptr", hwnd)) ? hwnd : 0
+        }
+        Answer() {
+            if !(box := Shown())
+                return SetTimer(Answer, -100)
+            seen.Question := WinGetText(box)
+            PostMessage(0x111, 6, 0, box)                                   ; WM_COMMAND IDYES
+        }
+        GiveUp() {
+            SetTimer(Answer, 0)
+            if (box := Shown())
+                WinClose(box)
         }
     }
 

@@ -800,6 +800,15 @@ class CustomCommandProvider {
         return (keys = "") ? "" : I18n.T("Custom.ConfirmDeleteHotkeys", command["Title"], keys)
     }
 
+    ; Several commands deleted at once in Preferences (#907): the line naming the hotkeys that run any of them, "" when none
+    static DeleteManyNote(commands, hotkeys) {
+        keys := ""
+        for command in commands
+            for entry in CustomCommandProvider.HotkeysFor(command, hotkeys)
+                keys .= (keys = "" ? "" : ", ") HotkeyBox.Label(entry.Has("Key") ? entry["Key"] : "")
+        return (keys = "") ? "" : I18n.T("Custom.ConfirmDeleteHotkeysMany", keys)
+    }
+
     ; Removes the hotkeys that run this command from hotkeys (in place: the list Preferences shows) and returns them
     static RemoveHotkeys(command, hotkeys) {
         removed := CustomCommandProvider.HotkeysFor(command, hotkeys)
