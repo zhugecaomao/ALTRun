@@ -1738,6 +1738,20 @@ class PreferencesTests {
                     step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
                     eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
+                    ; the beam values two per row (as the hotkeys on the General page), the right boxes in one column
+                    box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
+                    spacing := box("Prefs.MaxBarSpacing"), sizes := box("Prefs.BarSizes"), prefix := box("Prefs.BarPrefix"), coverEdit := box("Prefs.RebarCover")
+                    if (IsObject(spacing) && IsObject(sizes) && IsObject(prefix) && IsObject(coverEdit)) {
+                        coverEdit.GetPos(&c1x, &c1y), spacing.GetPos(&s1x, &s1y), sizes.GetPos(&b1x, &b1y), prefix.GetPos(&p1x, &p1y)
+                        eq("cover and max spacing on one row, sizes and prefix on the next", (c1y = s1y) " " (b1y = p1y) " " (b1y > c1y), "1 1 1")
+                        eq("left boxes in one column, right boxes in one column", (c1x = b1x) " " (s1x = p1x), "1 1")
+                        bound := ""
+                        for bind in PreferencesWindow.Binds
+                            if (bind.Path = "Features.Calculator.BarSizes")
+                                bound := bind.Read.Call()
+                        eq("bar sizes saved as numbers", (bound is Array && bound.Length) ? Type(bound[1]) : "?", "Integer")
+                    } else
+                        eq("beam value boxes found", IsObject(spacing) " " IsObject(sizes) " " IsObject(prefix) " " IsObject(coverEdit), "1 1 1 1")
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Calculator")

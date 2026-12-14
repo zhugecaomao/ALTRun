@@ -995,6 +995,7 @@ class I18n {
         s["Prefs.Currency"]            := "Currency conversion"
         s["Prefs.Currency.Desc"]       := "100 usd to sgd. Downloads central bank rates from frankfurter.dev once a day, the only site besides GitHub that ALTRun visits on its own."
         s["Prefs.RmbUppercase"]        := "Add amount in Chinese uppercase (RMB)"
+        s["Prefs.RmbUppercase.Desc"]   := 'One more row under each calculation result: the amount in Chinese uppercase, rounded to fen (1200*3 → 叁仟陆佰元整). "123.22 大写" and "v123.22" convert an amount with this off too.'
         s["Prefs.Section.CalcHistory"] := "History"
         s["Prefs.CalcHistory"] := "Remember calculations (on Enter)"
         s["Prefs.CalcHistoryCount"] := "Rows shown"
@@ -1024,13 +1025,11 @@ class I18n {
         s["Prefs.Toggle.Calculator.Desc"] := 'Type a calculation such as "12*(3+4)" or "=2^10", Enter copies the result. Also units ("10 km in mi"), number bases ("255 in hex") and dates ("today + 30 days").'
         s["Prefs.Section.Structural"]   := "Structural results"
         s["Prefs.RebarCover"]           := "Rebar cover (mm)"
-        s["Prefs.RebarCover.Desc"]      := "Each side, from the beam edge."
+        s["Prefs.RebarCover.Desc"]      := "Cover on each side, from the beam edge; main bars are added while their spacing is larger than the max spacing."
         s["Prefs.MaxBarSpacing"]        := "Max spacing (mm)"
-        s["Prefs.MaxBarSpacing.Desc"]   := "Main bars are added while the spacing is larger than this."
         s["Prefs.BarSizes"]             := "Bar sizes (mm)"
-        s["Prefs.BarSizes.Desc"]        := "Diameters for the As row, comma-separated, e.g. 10, 12, 16, 20, 25, 32."
+        s["Prefs.BarSizes.Desc"]        := "Diameters for the As row, comma-separated, e.g. 10, 12, 16, 20, 25, 32; the prefix is written before the size, e.g. H, T, Y or Φ."
         s["Prefs.BarPrefix"]            := "Bar prefix"
-        s["Prefs.BarPrefix.Desc"]       := "Written before the size, e.g. H, T, Y or Φ."
         s["Prefs.ScriptsFolder"]        := "Open Scripts Folder"
         s["Prefs.ScriptsFolder.Desc"]   := "Ready-made scripts to download are in the script library."
         s["Prefs.ScriptLibrary"]        := "Browse Script Library"
