@@ -5,6 +5,9 @@
 
 ## [未发布]
 
+### 新增
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **File2Ahk** 脚本 (`file2ahk`): 把任意文件 (图标、DLL 等) 转成 AutoHotkey v2 代码, 运行 `Extract_<名字>(路径)` 就还原成文件, 用来把文件带在脚本里; 输入 `file2ahk`, 或选中文件后在动作面板 (`Ctrl+Alt+\`) 里选, 也可以把文件拖到窗口上; 结果可以保存为 .ahk 或复制. 不联网. 思路来自 Robert Eding 的 File2Ahk (AutoHotkey v1), 代码重写. Base64 每 1000 行一段字符串 (原来一整段时, 1.5 MB 以上的文件生成的代码会让 AutoHotkey 加载时栈溢出)
+
 ### 改进
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 - README 的演示动画跟着 GitHub 的深浅色模式切换: 深色模式显示深色主题的演示 (`demo-dark.png`, 截图流程和 `demo.png` 一起生成). Wiki (开发) 随之更新
