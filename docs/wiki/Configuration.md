@@ -6,6 +6,8 @@ All settings and user data are saved in `Data\ALTRun.json` in the program folder
 
 **Which settings did I change?** Preferences → Advanced → Troubleshooting → "Changed Settings..." lists the settings in `ALTRun.json` that differ from the defaults, one per line as `setting: default → now` (for example `General.SecondaryHotkey: "!r" → ""`). Lists such as custom commands or snippets show only how many items they have (`CustomCommands: [12] → [18]`); a line starting with `+` is a key this version doesn't use (a typo, or one left by an older version). Changes not yet applied in Preferences aren't included. Useful before "Restore Defaults..." or when you compare two PCs; "Report a Problem..." includes the same list without the text values (see [How do I report a problem?](FAQ#how-do-i-report-a-problem)).
 
+![Changed Settings](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/changed-settings.png)
+
 - Missing entries are filled in with their defaults automatically, so you only need to write what you change
 - A number outside the range a setting works in (a window width of 50, say) is moved to the nearest allowed value, and one that isn't a number gets the default; each change is written to the log
 - If the file has a syntax error (a missing comma, say), ALTRun tells you where (line and column), keeps the original renamed to `ALTRun.json.bad` and starts with the default settings; fix it and rename it back
