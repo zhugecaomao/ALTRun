@@ -1,5 +1,6 @@
 # Syncs the main branch and all tags to the CNB mirror (cnb.cool), and checks that the latest release and the test build are there
 # too: the Release workflow puts each one there right away (packaging/Update-CnbRelease.ps1); this puts back what a failed run left out.
+# CNB's main is GitHub's main plus one commit made here for the README's images (see "README images for CNB").
 # ALTRun's update downloads the zip from CNB first (people in mainland China reach it faster than GitHub) and checks GitHub's SHA256.
 # First add in the repository's Settings -> Secrets and variables -> Actions:
 #   CNB_TOKEN   (Secret)   a CNB access token for the repository, with repo-code and repo-release set to read-write
@@ -36,6 +37,40 @@ jobs:
         with:
           fetch-depth: 0
 
+      # CNB shows the README from main, but its page doesn't show three of its images: it leaves the dark demo's <source srcset>
+      # as written (resolved against the page's address, 404), and its Content-Security-Policy (img-src) blocks images from
+      # github.io, where the Release and Downloads badges are. So CNB's main is GitHub's main plus one commit made here and replaced
+      # each night: the srcset as a CNB address, the two badges copied from the website into docs/images/badges (their numbers a day
+      # behind at most). GitHub's files stay as they are; the Release workflow only pushes tags to CNB, so it leaves this commit alone.
+      # Whatever can't be done keeps GitHub's version (a warning, not a failed sync).
+      - name: README images for CNB
+        if: env.HAS_CNB == 'true'
+        run: |
+          git checkout --quiet --detach refs/remotes/origin/main
+          raw="https://cnb.cool/${CNB_REPO}/-/git/raw/main"
+          site="https://zhugecaomao.github.io/ALTRun/badges"
+          readmes=(README.md README.zh-CN.md)
+          for readme in "${readmes[@]}"; do
+            grep -q 'srcset="docs/' "$readme" || echo "::warning::$readme has no srcset=\"docs/...\" left to rewrite for CNB"
+            sed -i "s#srcset=\"docs/#srcset=\"$raw/docs/#g" "$readme"
+          done
+          for name in release downloads; do
+            file="docs/images/badges/$name.svg"
+            if curl -fsSL --retry 3 --max-time 30 -o "$file" "$site/$name.svg" && grep -q '<svg' "$file"; then
+              sed -i "s#$site/$name.svg#$file#g" "${readmes[@]}"
+              grep -q "src=\"$file\"" README.md || echo "::warning::README.md has no $site/$name.svg to point at the copy"
+            else
+              rm -f "$file"
+              echo "::warning::Couldn't copy $site/$name.svg; CNB keeps GitHub's address, which it doesn't show"
+            fi
+          done
+          git add "${readmes[@]}" docs/images/badges
+          git diff --cached --quiet && { echo "::warning::Nothing to change for CNB"; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "CNB mirror: README images (dark demo, Release and Downloads badges)" \
+            -m "Made by .github/workflows/cnb.yml each night on top of GitHub's main; not on GitHub."
+          git log --oneline -1 --stat
+
       - name: Push main and tags to CNB
         if: env.HAS_CNB == 'true'
         env:
@@ -56,7 +91,7 @@ jobs:
             return 1
           }
           git fetch --tags --force origin
-          retry git -c "$auth" push --force "$remote" "refs/remotes/origin/main:refs/heads/main"
+          retry git -c "$auth" push --force "$remote" "HEAD:refs/heads/main"           # GitHub's main + the commit above
           retry git -c "$auth" push --force "$remote" "refs/tags/*:refs/tags/*"
 
       # the latest release and test-latest, from GitHub's own files and notes; the same zip already there only has its notes rewritten
