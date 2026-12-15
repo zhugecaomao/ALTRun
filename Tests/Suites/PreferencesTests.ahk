@@ -1419,6 +1419,25 @@ class PreferencesTests {
             eq("copyright", InStr(texts, "© 2013–" SubStr(App.Version, 1, 4) " zhugecaomao") > 0, true)
             eq("settings file row removed", InStr(texts, AppSettings.File), 0)
             eq("data folder: one line, path ellipsis", IsObject(folder) && (ControlGetStyle(folder) & 0x8100) = 0x8100, true)
+            changedButton := PreferencesTests._Find(PreferencesWindow.Pages[PreferencesWindow._page].Controls, "Button", I18n.T("Prefs.ChangedSettings"))
+            eq("changed settings button", IsObject(changedButton), true)
+            ; the window it opens: every changed setting with its value, read-only; opening it again brings back the same window
+            ProblemReport.ShowChanged(PreferencesWindow.Gui)
+            try {
+                hwnd := ProblemReport._changedGui.Hwnd
+                ProblemReport.ShowChanged(PreferencesWindow.Gui)
+                eq("one window", ProblemReport._changedGui.Hwnd, hwnd)
+                eq("title", WinGetTitle("ahk_id " hwnd), I18n.T("Changed.Title"))
+                box := ""
+                for ctrl in ProblemReport._changedGui
+                    if (ctrl.Type = "Edit")
+                        box := ctrl
+                eq("lines", StrReplace(box.Value, "`r`n", "`n"), ProblemReport.ChangedLines(AppSettings.ChangedSettings(AppSettings.Data), true))
+                eq("read-only", (ControlGetStyle(box) & 0x800) = 0x800, true)   ; ES_READONLY
+            } finally {
+                try ProblemReport._changedGui.Destroy()
+                ProblemReport._changedGui := ""
+            }
         } finally {
             PreferencesWindow.Close()
         }

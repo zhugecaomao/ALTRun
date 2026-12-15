@@ -12,6 +12,16 @@
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 - README 的演示动画跟着 GitHub 的深浅色模式切换: 深色模式显示深色主题的演示 (`demo-dark.png`, 截图流程和 `demo.png` 一起生成). Wiki (开发) 随之更新
 
+## [2026.12.09.39]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 高级 → 诊断 加 "改过的设置...": 列出 ALTRun.json 里和默认值不同的设置 (每行 `设置: 默认值 → 现在的值`, 列表只显示有几项, `+` 是这个版本不用的键)
+- "报告问题" 里加上改过的设置: 只有设置名, 值只写数字和开关, 文字类的值 (路径、命令) 和列表内容不写
+
 ## [2026.12.09.38]
 
 测试版。
@@ -2346,7 +2356,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.38...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.39...HEAD
+[2026.12.09.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.38...2026.12.09.39
 [2026.12.09.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...2026.12.09.38
 [2026.12.09.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...2026.12.09.37
 [2026.12.09.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...2026.12.09.36
