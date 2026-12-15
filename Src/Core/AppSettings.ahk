@@ -622,6 +622,39 @@ class AppSettings {
         return changed
     }
 
+    ; The settings in data that differ from defaults (Preferences → Advanced → "Changed Settings..." and Report a Problem), in key order
+    ; -> [{Path: "General.Hotkey", Kind, Value, Default}...]. Kind "value": a number or text; "list": an array, compared as a whole
+    ; (Value / Default = how many items, the items themselves are the user's commands, snippets, API keys...); "extra": a key the
+    ; defaults don't have (a typo, or one an older version wrote), Default "". A missing key isn't listed: loading fills it in
+    static ChangedSettings(data, defaults := "", prefix := "") {
+        if !IsObject(defaults)
+            defaults := AppSettings.Defaults()
+        list := []
+        for key, value in data {
+            fullKey := prefix key
+            if (fullKey = "SchemaVersion")
+                continue
+            if !defaults.Has(key) {
+                list.Push({Path: fullKey, Kind: "extra", Value: value, Default: ""})
+                continue
+            }
+            standard := defaults[key]
+            if (value is Map && standard is Map) {
+                if !standard.Count                                          ; a place ALTRun remembers something in (where the sync window was), not settings
+                    continue
+                for each in AppSettings.ChangedSettings(value, standard, fullKey ".")
+                    list.Push(each)
+            } else if (value is Array && standard is Array) {
+                if (JSON.Stringify(value) !== JSON.Stringify(standard))
+                    list.Push({Path: fullKey, Kind: "list", Value: value.Length, Default: standard.Length})
+            } else if (value is Number && standard is Number) ? (value != standard)
+                    : (IsObject(value) || IsObject(standard) || value !== standard) {     ; text case-sensitively: "!space" isn't "!Space"
+                list.Push({Path: fullKey, Kind: "value", Value: value, Default: standard})
+            }
+        }
+        return list
+    }
+
     static _MergeDefaults(target, defaults) {
         changed := false
         for key, defaultValue in defaults {

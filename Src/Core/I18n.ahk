@@ -1519,6 +1519,9 @@ class I18n {
         s["Report.OpenIssue"]          := "Copy and Open GitHub Issue"
         s["Report.Close"]              := "Close"
         s["Report.Copied"]             := "Report copied: paste it into the issue"
+        s["Prefs.ChangedSettings"]     := "Changed Settings..."
+        s["Changed.Title"]             := "Changed Settings"
+        s["Changed.Note"]              := "The {1} settings in ALTRun.json that differ from the defaults (changes not yet applied in Preferences aren't included). Each line: setting: default → now; [n] is a list of n items; + is a setting this version doesn't use."
         s["Prefs.NoLog"]               := 'There is no log yet. Tick "Write a debug log", click Apply, then reproduce the problem.'
         s["Prefs.Version"]             := "Version {1}"
         s["App.Admin"]                 := "Administrator"

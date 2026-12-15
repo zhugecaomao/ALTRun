@@ -2315,6 +2315,30 @@ class CoreTests {
         eq("Windows 7", ProblemReport.WindowsName("6.1.7601"), "Windows 7 (6.1.7601)")
         eq("issue url", ProblemReport.IssueUrl("2026.12.03", "Windows 11 24H2 (10.0.26100.2894)")
             , App.RepoUrl "/issues/new?template=bug_report.yml&version=2026.12.03&windows=Windows%2011%2024H2%20%2810.0.26100.2894%29")
+
+        eq("changed section", InStr(text, "`nSettings changed from the defaults (") > 0, true)
+    }
+
+    ; Settings that differ from the defaults: numbers and text (case-sensitive), lists as a whole (counts only), keys the defaults
+    ; don't have; nested sections; SchemaVersion and what ALTRun remembers (an empty default Map) skipped; the report shows numbers only,
+    ; the window every value
+    static ChangedSettings() {
+        eq := (n, a, e) => TestRunner.Equal("ChangedSettings." n, a, e)
+        eq("defaults unchanged", AppSettings.ChangedSettings(AppSettings.Defaults()).Length, 0)
+        defaults := Map("SchemaVersion", 8, "General", Map("Hotkey", "!Space", "SaveLog", 0, "Width", 700, "Language", "auto")
+            , "Hidden", ["a"], "Same", ["x", Map("k", 1)], "Pos", Map("X", 1), "Remembered", Map())
+        data := Map("SchemaVersion", 7, "General", Map("Hotkey", "!space", "SaveLog", 1, "Width", 700.0, "Language", "auto", "Old", "C:\Tools")
+            , "Hidden", ["a", "b"], "Same", ["x", Map("k", 1)], "Pos", 5, "Remembered", Map("Left", 10))
+        list := AppSettings.ChangedSettings(data, defaults)
+        text := ""
+        for each in list
+            text .= each.Kind " " each.Path " " (IsObject(each.Value) ? Type(each.Value) : each.Value) "|"
+        eq("found", text, "value General.Hotkey !space|extra General.Old C:\Tools|value General.SaveLog 1|list Hidden 2|value Pos 5|")
+        eq("report", ProblemReport.ChangedLines(list, false)
+            , "General.Hotkey: changed`n+ General.Old`nGeneral.SaveLog: 0 → 1`nHidden: [1] → [2]`nPos: changed`n")
+        eq("window", ProblemReport.ChangedLines(list, true)
+            , 'General.Hotkey: "!Space" → "!space"`n+ General.Old = "C:\Tools"`nGeneral.SaveLog: 0 → 1`nHidden: [1] → [2]`nPos: Map → 5`n')
+        eq("none", ProblemReport.ChangedLines([], false), "(none)`n")
     }
 
     ; A background task run over SlowMs logs "Perf: slow"; fast ones and quiet ones don't; return values and parameters as usual

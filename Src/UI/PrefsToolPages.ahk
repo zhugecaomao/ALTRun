@@ -177,13 +177,15 @@ class PrefsToolPages {
         PrefsForm._y -= 2                                                   ; below the description of the buttons, a little apart from it
         PrefsForm.Desc("", PrefsForm.InputX(), I18n.T("Prefs.DataFolderNote"))
 
-        ; What a problem report needs: the debug log (moved here from the General page, next to opening the log) and Report a Problem
+        ; What a problem report needs: the debug log (moved here from the General page, next to opening the log), Report a Problem and
+        ; the settings changed from the defaults
         PrefsForm.Section("Prefs.Group.Diagnostics")
         PrefsForm.Check("General.SaveLog", "Prefs.SaveLog")
         PrefsForm._y += 4
         PrefsForm.Buttons(""
             , ["Prefs.OpenLog", (*) => PrefsToolPages._OpenLog()]
-            , ["Prefs.ReportProblem", (*) => ProblemReport.Show(PreferencesWindow.Gui)])
+            , ["Prefs.ReportProblem", (*) => ProblemReport.Show(PreferencesWindow.Gui)]
+            , ["Prefs.ChangedSettings", (*) => ProblemReport.ShowChanged(PreferencesWindow.Gui)])
 
         PrefsForm.Section("Prefs.Section.Reset")
         PrefsForm.Buttons(""

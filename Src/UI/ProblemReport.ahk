@@ -4,22 +4,27 @@
 ; Opened from Preferences → Advanced → Troubleshooting and by the system command "Report a Problem". The text is the system info
 ; (App.SystemInfo), the features turned on, whether the debug log is on, and the last warnings and errors (Logger.Recent: kept in
 ; memory even while the log is off, so they are there the first time a problem happens; before, a report needed "turn the log on and
-; do it again", #154 #751 #793). Never ALTRun.json, search text or clipboard contents; the user folder in paths becomes %USERPROFILE%.
+; do it again", #154 #751 #793) and the settings changed from the defaults: their names, and the values only of numbers (on / off
+; included); text, which may be a path or a command, only as "changed", lists only as how many items. Never ALTRun.json, search text or
+; clipboard contents; the user folder in paths becomes %USERPROFILE%.
 ; The text can be edited before it is copied (it may hold folder and file names). "Copy and Open GitHub" copies it and opens the bug
 ; report form with the version and Windows filled in (the text itself goes on the clipboard: a long URL would be cut off).
 ;
 ; Usage:
 ;   ProblemReport.Show([owner])
+;   ProblemReport.ShowChanged([owner])     Preferences → Advanced → "Changed Settings...": the same list with every value, to read here
 ;===============================================================================
 
 class ProblemReport {
-    static _gui := ""
+    static _gui := "", _changedGui := ""
 
     ; The report: system info, features, log state, recent warnings and errors (the newest last), the user folder hidden
     static Text(recent := Logger.Recent) {
         text := App.SystemInfo()
         text .= "Features on: " ProblemReport.FeaturesOn(AppSettings.Data) "`n"
         text .= "Debug log: " (AppSettings.General["SaveLog"] ? "on" : "off") "`n`n"
+        changed := AppSettings.ChangedSettings(AppSettings.Data)
+        text .= "Settings changed from the defaults (" changed.Length "):`n" ProblemReport.ChangedLines(changed, false) "`n"
         text .= "Recent warnings and errors (" recent.Length "):`n"
         for line in recent
             text .= line "`n"
@@ -39,6 +44,21 @@ class ProblemReport {
                     names .= (names = "" ? "" : ", ") name
         }
         return names = "" ? "(none)" : names
+    }
+
+    ; AppSettings.ChangedSettings -> one line each, "setting: default → now"; [n] = a list of n items, "+ setting" = a key the defaults
+    ; don't have. values false (the report, which is shared): text values are left out ("changed"), only numbers are shown
+    static ChangedLines(list, values := true) {
+        show := (v) => IsObject(v) ? Type(v) : (v is Number) ? v "" : '"' v '"'
+        text := ""
+        for each in list {
+            line := (each.Kind = "list") ? each.Path ": [" each.Default "] → [" each.Value "]"
+                : (each.Kind = "extra") ? "+ " each.Path (values ? " = " show(each.Value) : "")
+                : (values || (each.Value is Number && each.Default is Number)) ? each.Path ": " show(each.Default) " → " show(each.Value)
+                : each.Path ": changed"
+            text .= line "`n"
+        }
+        return (text = "") ? "(none)`n" : text
     }
 
     ; C:\Users\Alex\... -> %USERPROFILE%\... (any letter case): the user name stays out of the report
@@ -97,6 +117,33 @@ class ProblemReport {
         Win.ShowOnScreen(g)
         SendMessage(0xB1, 0, 0, box.Hwnd)                                   ; EM_SETSEL: nothing selected (the Edit selects all on focus)
         github.Focus()
+    }
+
+    ; Preferences → Advanced → "Changed Settings...": the saved settings that differ from the defaults, with their values (only read here,
+    ; nothing is copied or sent; the report has the shareable list)
+    static ShowChanged(owner := "") {
+        if IsObject(ProblemReport._changedGui) {
+            try return WinActivate("ahk_id " ProblemReport._changedGui.Hwnd)
+            ProblemReport._changedGui := ""
+        }
+        changed := AppSettings.ChangedSettings(AppSettings.Data)
+        w := 560
+        g := Gui((IsObject(owner) ? "+Owner" owner.Hwnd " " : "") "-MinimizeBox", I18n.T("Changed.Title"))
+        g.SetFont("s9", ThemeManager.FontName())
+        g.MarginX := 14, g.MarginY := 12
+        g.AddText("xm w" w, I18n.T("Changed.Note", changed.Length))
+        g.SetFont("s9", "Consolas")
+        box := g.AddEdit("xm y+8 w" w " r18 ReadOnly", StrReplace(ProblemReport.ChangedLines(changed, true), "`n", "`r`n"))
+        g.SetFont("s9", ThemeManager.FontName())
+        close := g.AddButton("x" (14 + w - 90) " y+12 w90 Default", I18n.T("Report.Close"))
+        done := (*) => (ProblemReport._changedGui := "", g.Destroy())
+        close.OnEvent("Click", done)
+        g.OnEvent("Close", done)
+        g.OnEvent("Escape", done)
+        ProblemReport._changedGui := g
+        Win.ShowOnScreen(g)
+        SendMessage(0xB1, 0, 0, box.Hwnd)                                   ; EM_SETSEL: nothing selected
+        close.Focus()
     }
 
     static _Copy(box) {
