@@ -22,16 +22,18 @@ class WindowPicker {
     static _targets := Map(), _drag := "", _frame := "", _hooked := false
     ; Like WinSpy++'s "Minimize WinSpy++": while dragging, the window of the crosshair and its owners (Preferences) are made fully
     ; transparent, so a window they cover can be picked too. The check box of the list editor (AddHideBox) sets it, for this session
-    static HideOwn := true, BoxSize := 34
+    static HideOwn := true, BoxSize := 38
 
     ; The finder tool, like WinSpy++'s: a sunken box with the crosshair in it; while dragging, the box is empty and the mouse is the crosshair
     static Add(g, options, onPick) {
         for hwnd in [WindowPicker._targets*]                                ; finders of windows closed since
             if !DllCall("IsWindow", "Ptr", hwnd)
                 WindowPicker._targets.Delete(hwnd)
-        size := WindowPicker.BoxSize, icon := 24, gap := (size - icon) // 2      ; (g scales them by DPI)
+        size := WindowPicker.BoxSize                                        ; (g scales it by DPI)
         box := g.AddText(options " w" size " h" size " +0x100 +E0x200")     ; SS_NOTIFY (clicks are the box's, not its window's), WS_EX_CLIENTEDGE: sunken
-        pic := g.AddPicture("xp+" gap " yp+" gap " w" icon " h" icon " +0x100", "HICON:*" WindowPicker._CrossIcon())   ; in the box's middle
+        pic := g.AddPicture("xp yp +0x100", "HICON:*" WindowPicker._CrossIcon())
+        box.GetPos(&boxX, &boxY), pic.GetPos(, , &iconW, &iconH)           ; an icon control takes the icon's own size (the cursor's, 32 at 100%)
+        pic.Move(boxX + (size - iconW) // 2, boxY + (size - iconH) // 2)    ; in the box's middle
         target := {Box: box, Pic: pic, OnPick: onPick}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
         Win.AddTooltip(box.Hwnd, I18n.T("WindowPicker.Tip")), Win.AddTooltip(pic.Hwnd, I18n.T("WindowPicker.Tip"))
