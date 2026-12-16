@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.16.1]
+
+测试版。
+
+Test build.
+
+### 修复
+- 编辑网页搜索 / 自定义命令时点 "查找网址..." 或 "下载网站图标", 网站很慢或连不上时 ALTRun 整个卡住 (最长约 26 秒, 窗口不重绘、热键也不响应): 现在在后台等待, 窗口照常响应, 等待时按钮变灰, 再点一次不会重复查找; 等待中关掉编辑窗口就停止
+
 ## [2026.12.16]
 
 ### Summary
@@ -2101,7 +2110,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...HEAD
+[2026.12.16.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...2026.12.16.1
 [2026.12.16]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.16
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02

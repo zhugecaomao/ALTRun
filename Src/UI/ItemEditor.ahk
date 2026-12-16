@@ -22,10 +22,10 @@
 ; A file field can have FolderWhen: ["Type", "Folder"] = when another field (Type) is set to Folder, "Browse" chooses a folder instead
 ; hotkey: a hotkey recording box (HotkeyBox, can record middle / side buttons) + a check box "keep the key's own function" (the ~ in front)
 ; A multiline field can have EditOptions: the box's options instead of "r8 +WantTab" (e.g. "r3 -Wrap"), and Button: {Label,
-;   OnClick(edited, g, controls)} or an array of them: buttons at the right of the box, one below the other, given the record with the
-;   fields as they are now and the boxes by key (to fill some in; Web Search: Test, Find URL...)
+;   OnClick(edited, g, controls, button)} or an array of them: buttons at the right of the box, one below the other, given the record with
+;   the fields as they are now, the boxes by key (to fill some in; Web Search: Test, Find URL...) and the button clicked
 ; Hint: gray description below the box; Check: (value, editedMap) => warning text; on OK a warning asks "Save anyway?"
-; A text field can have Icon: {Key, Preview(edited), Site(edited), Download(address, g)}: an icon button at the end of its row (it takes
+; A text field can have Icon: {Key, Preview(edited), Site(edited), Download(address, g, button)}: an icon button at the end of its row (it takes
 ;   no row of its own) that shows Preview's icon (the icon the record has with the fields as they are now) and opens a menu: Choose
 ;   Icon File... / Download Site Icon (only when Site gives an address; Download returns the file or "") / Use Default Icon. The record's
 ;   Key is the chosen file (relative to the Data folder when inside it), removed when it is the default icon
@@ -421,15 +421,16 @@ class ItemEditor {
     }
 
     static _DownloadIcon(state, address) {
-        if ((saved := state.Spec.Download.Call(address, state.Gui)) != "")
+        if ((saved := state.Spec.Download.Call(address, state.Gui, state.Button)) != "")
             ItemEditor.SetIcon(state, saved)
     }
 
-    ; The field's own button: OnClick(controls, g), controls = field Key -> control
+    ; A multiline field's button: OnClick(edited, g, controls, the button), controls = field Key -> control
     static _EditedButton(button, read, g, controls) {
-        return (*) => button.OnClick.Call(read(), g, controls)
+        return (control, *) => button.OnClick.Call(read(), g, controls, control)
     }
 
+    ; A file field's own button: OnClick(controls, g)
     static _FieldButton(button, controls, g) {
         return (*) => button.OnClick.Call(controls, g)
     }

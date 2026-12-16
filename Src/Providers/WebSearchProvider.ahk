@@ -320,13 +320,29 @@ class WebSearchProvider {
         return false
     }
 
-    ; GETs a URL: {Status, Body (Buffer), Size, Url (after redirects)}; throws if it can't connect
-    static _Fetch(target) {
-        request := ComObject("WinHttp.WinHttpRequest.5.1")
+    static NewRequest := () => ComObject("WinHttp.WinHttpRequest.5.1")    ; replaced by a fake request in the tests
+    static FetchTimeoutMs := 26000, PollMs := 20                            ; the whole request: what the four time-outs below add up to
+    static _busy := false
+
+    ; GETs a URL: {Status, Body (Buffer), Size, Url (after redirects)}; throws if it can't connect, after FetchTimeoutMs, or once
+    ; alive() is false (the edit dialog was closed: "Cancelled"). Asynchronous: while it waits, Sleep lets ALTRun handle messages, so the
+    ; dialog repaints and can be closed and hotkeys work, instead of everything freezing for up to 26 s on a slow or unreachable site
+    static _Fetch(target, alive := "") {
+        if (IsObject(alive) && !alive.Call())
+            throw Error("Cancelled")
+        request := WebSearchProvider.NewRequest.Call()
         request.SetTimeouts(5000, 5000, 8000, 8000)
-        request.Open("GET", target, false)
+        request.Open("GET", target, true)
         request.SetRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ALTRun/" App.Version)
         request.Send()
+        deadline := A_TickCount + WebSearchProvider.FetchTimeoutMs
+        while !request.WaitForResponse(0) {                                 ; 0: only asks whether it is done (throws on a network error)
+            if (IsObject(alive) && !alive.Call()) || (A_TickCount >= deadline) {
+                try request.Abort()
+                throw Error((A_TickCount >= deadline) ? "Timed out" : "Cancelled")
+            }
+            Sleep(WebSearchProvider.PollMs)
+        }
         size := 0, body := Buffer(0)
         try {
             data := request.ResponseBody                                    ; byte array (SAFEARRAY)
@@ -345,7 +361,7 @@ class WebSearchProvider {
         title := ItemEditor.Field("Title", "Prefs.Col.Title", "text", true)
         title.Icon := {Key: "Icon", Preview: (edited) => WebSearchProvider.IconFor(edited)   ; the icon button beside the title, as for custom commands
             , Site: (edited) => WebSearchProvider.IconSite(edited)
-            , Download: (address, g) => WebSearchProvider.DownloadWithUi(address, "", g)}
+            , Download: (address, g, button := "") => WebSearchProvider.DownloadWithUi(address, "", g, button)}
         return [title
               , ItemEditor.Field("Keyword", "Prefs.Col.Keyword", "text", true, "", I18n.T("Web.Field.Keyword"))
               , WebSearchProvider._UrlField()]                            ; no Id field: a new engine gets one from its keyword (FillId), an engine edited keeps its own
@@ -378,7 +394,7 @@ class WebSearchProvider {
         field := ItemEditor.Field("Url", "Prefs.Col.Url", "multiline", true, "", I18n.T("Web.Field.Url"))
         field.EditOptions := "r3 -Wrap"
         field.Button := [{Label: I18n.T("Web.Test"), OnClick: (edited, g, *) => WebSearchProvider.TestInBrowser(edited, g)}
-            , {Label: I18n.T("Web.Lookup"), OnClick: (edited, g, controls) => WebSearchProvider.LookupWithUi(edited, g, controls)}]
+            , {Label: I18n.T("Web.Lookup"), OnClick: (edited, g, controls, button) => WebSearchProvider.LookupWithUi(edited, g, controls, button)}]
         return field
     }
 
@@ -419,22 +435,47 @@ class WebSearchProvider {
 
     ; "Find URL..." beside the URL: asks for the website (the site of the URL box at first), finds its search address (LookupSearch)
     ; and puts it into the URL box, and its name into an empty Title box; or says that none was found. Online only when clicked
-    static LookupWithUi(edited, g, controls) {
+    ; button: the "Find URL..." button, grayed while it looks (_WhileOpen)
+    static LookupWithUi(edited, g, controls, button := "") {
+        if WebSearchProvider._busy
+            return
         g.Opt("+OwnDialogs")
         answer := InputBox(I18n.T("Web.Lookup.Prompt"), I18n.T("Web.Lookup"), "w360 h130", WebSearchProvider.SiteOf(edited.Has("Url") ? edited["Url"] : ""))
         if (answer.Result != "OK" || Trim(answer.Value) = "")
             return
-        cursor := DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", 32514, "Ptr"), "Ptr")   ; IDC_WAIT
-        try found := WebSearchProvider.LookupSearch(answer.Value)
-        catch as e
-            found := {Error: e.Message}
-        DllCall("SetCursor", "Ptr", cursor)
+        found := WebSearchProvider._WhileOpen(g, button, (fetch) => WebSearchProvider.LookupSearch(answer.Value, fetch))
+        if !IsObject(found)                                                 ; the dialog was closed meanwhile
+            return
         if found.HasOwnProp("Error")
             return MsgBox(found.Error, App.Name, 48)
         controls["Url"].Value := found.Url
         if (found.Title != "" && controls.Has("Title") && Trim(controls["Title"].Value) = "")
             controls["Title"].Value := found.Title
         controls["Url"].Focus()
+    }
+
+    ; Runs work(fetch) for the edit dialog g without freezing it (_Fetch waits handling messages): button (if any) is grayed meanwhile,
+    ; a second click on either online button does nothing until it ends, and closing the dialog stops it. Returns work's result
+    ; ({Error: message} when it throws), or "" when the dialog was closed meanwhile
+    static _WhileOpen(g, button, work) {
+        if WebSearchProvider._busy
+            return ""
+        hwnd := g.Hwnd
+        alive := () => DllCall("IsWindow", "Ptr", hwnd)
+        WebSearchProvider._busy := true
+        try button.Enabled := false
+        try {
+            result := work.Call((target) => WebSearchProvider._Fetch(target, alive))
+        } catch as e {
+            result := {Error: e.Message}
+        } finally {
+            WebSearchProvider._busy := false
+            if alive() {
+                try button.Enabled := true
+                try (!g.FocusedCtrl) && button.Focus()                       ; a grayed button loses the focus: give it back
+            }
+        }
+        return alive() ? result : ""
     }
 
     ; The website of a URL box or of what was typed: "stackoverflow.com" from "https://stackoverflow.com/search?q={query}", "" if none
@@ -579,19 +620,20 @@ class WebSearchProvider {
     }
 
     ; "Download Site Icon" in an edit dialog g: downloads the icon of address's site (the first address) as Data\Icons\<name>.<ext>
-    ; (name "": from the site), with a wait cursor; returns the file relative to the Data folder, or "" after saying why in a message box
-    static DownloadWithUi(address, name, g) {
+    ; (name "": from the site) without freezing the dialog, the icon button (button) grayed meanwhile (_WhileOpen); returns the file
+    ; relative to the Data folder, or "" after saying why in a message box ("" without a message when the dialog was closed meanwhile)
+    static DownloadWithUi(address, name, g, button := "") {
+        if WebSearchProvider._busy
+            return ""
         g.Opt("+OwnDialogs")
         address := WebSearchProvider.FirstUrl(address)
         if !TextTools.Match(address, "i)^https?://") {
             MsgBox(I18n.T("Web.IconBadUrl"), App.Name, 48)
             return ""
         }
-        cursor := DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", 32514, "Ptr"), "Ptr")   ; IDC_WAIT
-        try result := WebSearchProvider.DownloadIcon(address, name)
-        catch as e
-            result := {Error: e.Message}
-        DllCall("SetCursor", "Ptr", cursor)
+        result := WebSearchProvider._WhileOpen(g, button, (fetch) => WebSearchProvider.DownloadIcon(address, name, fetch))
+        if !IsObject(result)
+            return ""
         if result.HasOwnProp("File")
             return result.File
         MsgBox(result.Error, App.Name, 48)
