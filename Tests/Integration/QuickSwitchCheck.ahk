@@ -559,8 +559,8 @@ PanelTimingRound(n) {
         if !PanelTime(times, "show (from Explorer)", start, true)
             return Fail(name, n, "no panel after switching from Explorer", logSize)
         Sleep(400)
-        other.Show("w300 h100")                                              ; dialog -> a window that isn't a file manager
         start := Ms()
+        other.Show("w300 h100")                                              ; dialog -> a window that isn't a file manager
         if !WinWaitActive("ahk_id " other.Hwnd, , 3)
             return Fail(name, n, "a window of this check didn't come to the front")
         if !PanelTime(times, "hide (to another window)", start, false)

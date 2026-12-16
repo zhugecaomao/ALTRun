@@ -143,7 +143,7 @@ class QuickSwitch {
     ; Keep the callback short: the work runs from a timer, after the event is handled
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
         if (!QuickSwitch._eventAt && event != 0xA && event != 0xB && event != 0x800B)
-            QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := A_TickCount - time
+            QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := (A_TickCount - time) & 0xFFFFFFFF   ; the event's time is GetTickCount's, 32 bits
         if (event = 0x3) {                                                  ; EVENT_SYSTEM_FOREGROUND
             if (QuickSwitch._cameToFront.Length >= 8)
                 QuickSwitch._cameToFront.RemoveAt(1)
