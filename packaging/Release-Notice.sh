@@ -3,7 +3,7 @@
 # Usage: Release-Notice.sh <version> [dry-run]   (needs gh, jq, GH_TOKEN and GITHUB_REPOSITORY; dry-run only prints)
 # Run by .github/workflows/release-notice.yml after "Publish release"; see packaging/README.md.
 #
-# Which issues: the "(#N)" / "(#N, #M)" at the end of entries in the release notes (the CHANGELOG section). Only issues that are
+# Which issues: the "(#N)" / "(#N, #M)" / "(#N, other words)" in entries of the release notes (the CHANGELOG section). Only issues that are
 # still open (closing one first opts it out) and not pull requests; issues the owner opened (transcribed from forums) get one
 # too, as a record of the release. The issue is left open: whether it is done is decided by hand.
 # Each comment ends with a hidden marker naming the release, so running again for the same release skips issues already told.
@@ -29,7 +29,8 @@ fi
 url=$(jq -r .url <<<"$release")
 marker="<!-- altrun-release-notice:stable $version -->"
 
-numbers=$(jq -r .body <<<"$release" | grep -oE '\(#[0-9]+(, #[0-9]+)*\)' | grep -oE '[0-9]+' | sort -un || true)
+# "(#902)", "(#902, #903)", and also "(#902, 0.3.6 or later)": numbers first in the parentheses, then maybe other words
+numbers=$(jq -r .body <<<"$release" | grep -oE '\(#[0-9]+(, #[0-9]+)*([,;][^()]*)?\)' | grep -oE '#[0-9]+' | tr -d '#' | sort -un || true)
 echo "Release $version ($url), issues in the notes: $(tr "\n" " " <<<"${numbers:-none}")"
 echo "### Release notice for $version$([[ $dryRun == true ]] && echo ' (dry run)')" >>"$summary"
 [[ -z "$numbers" ]] && { echo "No issues referenced" >>"$summary"; exit 0; }
