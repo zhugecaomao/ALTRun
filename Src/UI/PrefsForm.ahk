@@ -435,22 +435,18 @@ class PrefsForm {
     ; (ItemEditor.EditLines, with the longer "<labelKey>.Help" text): the page stays short and long lines are easy to read.
     ; The setting at path is an array. options (all optional):
     ;   Summary:    (lines) => the text shown on the page (default: the items joined with commas; the box cuts off what doesn't fit)
-    ;   AlignPairs: the button goes under the right column of the paired settings above (Pair), not at the right edge
     ;   Parse:      (lines) => the items to keep, after the window's OK (e.g. file types: also split at commas, out of habit)
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
         value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         state := {Lines: (value is Array) ? value.Clone() : []}
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
-        alignPairs := IsObject(options) && options.HasOwnProp("AlignPairs") && options.AlignPairs
         parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
         check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
-        x := PrefsForm.InputX(), paired := alignPairs && PrefsForm._pairX
-        buttonW := paired ? PrefsForm._pairSecondW : PrefsForm.WidthS
-        buttonX := (paired ? PrefsForm._pairX + PrefsForm._pairSecondW : x + PrefsForm.InputW()) - buttonW
+        x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - PrefsForm.WidthS
         box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", summarize(state.Lines))
         box.GetPos(, , , &boxH)
-        button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" buttonW " h" (boxH + 2), I18n.T("Prefs.EditList"))
+        button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check))
         PrefsForm.Bind(path, () => state.Lines)
         PrefsForm.BelowInput(labelKey, label, box, button)
@@ -666,11 +662,11 @@ class PrefsForm {
         return ctrl
     }
 
-    ; A number box (width "S") and a button at the right edge of the row (e.g. "Subfolder depth" + "Rebuild index"), with the gray description (of labelKey) below both
-    static FieldButton(path, labelKey, buttonKey, fn) {
+    ; A number box (width "S", or size) and a button at the right edge of the row (e.g. "Subfolder depth" + "Rebuild index"), with the gray description (of labelKey) below both
+    static FieldButton(path, labelKey, buttonKey, fn, size := "S") {
         label := PrefsForm.Label(labelKey)
         rowY := PrefsForm._y
-        ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.WidthS " r1 -Multi Number", PreferencesWindow.GetPath(PreferencesWindow.Working, path))
+        ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.Width(size) " r1 -Multi Number", PreferencesWindow.GetPath(PreferencesWindow.Working, path))
         PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
         button := PrefsForm.Add("Button", "x" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.ButtonW) " y" (rowY - 2) " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(buttonKey))
         button.OnEvent("Click", fn)
