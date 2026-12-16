@@ -208,7 +208,7 @@ class PrefsListPages {
         expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
         PrefsForm.Sub(1), from := page.Controls.Length
         PrefsForm.Field("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K")
-        PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude")
+        PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude", {Pick: "wintitle"})
         PrefsForm.Sub(0)
         expanding := []
         Loop page.Controls.Length - from

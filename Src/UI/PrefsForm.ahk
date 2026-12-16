@@ -443,21 +443,22 @@ class PrefsForm {
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
         parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
         check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
+        pick := (IsObject(options) && options.HasOwnProp("Pick")) ? options.Pick : ""      ; "wintitle" / "exe": windows can be picked (WindowPicker)
         x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - PrefsForm.WidthS
         box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", summarize(state.Lines))
         box.GetPos(, , , &boxH)
         button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
-        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check))
+        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
         PrefsForm.Bind(path, () => state.Lines)
         PrefsForm.BelowInput(labelKey, label, box, button)
     }
 
     ; check: optional, (lines) => [problem...]: on OK the problems are listed, and "No" goes back to the window with the lines as typed
-    static EditLines(labelKey, state, box, summarize, parse := (lines) => lines, check := "") {
+    static EditLines(labelKey, state, box, summarize, parse := (lines) => lines, check := "", pick := "") {
         help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
         lines := state.Lines
         loop {
-            edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, lines)
+            edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, lines, false, pick)
             if !(edited is Array)
                 return
             edited := parse(edited)
