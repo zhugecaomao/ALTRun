@@ -143,7 +143,7 @@ class ItemEditor {
             ItemEditor.ShowIcon(iconState)
         }
 
-        g.AddButton("xm+" (labelW + 8 + inputW - 170) " y+18 w80 Default", "OK").OnEvent("Click", OnOk)   ; Cancel ends at the right edge of the boxes
+        g.AddButton("xm+" (labelW + 8 + inputW - 170) " y+18 w80 Default", I18n.T("Prefs.OK")).OnEvent("Click", OnOk)   ; Cancel ends at the right edge of the boxes
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
@@ -224,7 +224,7 @@ class ItemEditor {
         if (help != "")
             g.AddText("w" width, help)
         box := g.AddEdit("xm y+10 w" width " r16 +Multi +VScroll " (asText ? "+Wrap -WantReturn" : "-Wrap +HScroll"), asText ? lines : TextTools.Join(lines))
-        g.AddButton("xm+" (width - 170) " y+14 w80 Default", "OK").OnEvent("Click", OnOk)
+        g.AddButton("xm+" (width - 170) " y+14 w80 Default", I18n.T("Prefs.OK")).OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())

@@ -12,6 +12,15 @@
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 - README 的演示动画跟着 GitHub 的深浅色模式切换: 深色模式显示深色主题的演示 (`demo-dark.png`, 截图流程和 `demo.png` 一起生成). Wiki (开发) 随之更新
 
+## [2026.12.09.40]
+
+测试版。
+
+Test build.
+
+### 修复
+- 自定义命令、热键、同步任务、置顶项目、多行编辑等对话框的 "OK" 按钮跟随界面语言 (中文界面显示 "确定", 原来固定显示英文 "OK", 旁边的 "取消" 却是中文)
+
 ## [2026.12.09.39]
 
 测试版。
@@ -2356,7 +2365,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.39...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.40...HEAD
+[2026.12.09.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.39...2026.12.09.40
 [2026.12.09.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.38...2026.12.09.39
 [2026.12.09.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...2026.12.09.38
 [2026.12.09.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...2026.12.09.37
