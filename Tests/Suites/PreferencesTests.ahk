@@ -55,6 +55,21 @@ class PreferencesTests {
         lines := TextTools.SplitLines("  doc = doc docx `r`n`r`n pic = png`n")
         eq("split", lines.Length "|" lines[1] "|" lines[2], "2|doc = doc docx|pic = png")
         eq("help text", I18n.Strings.Has("Prefs.TypeFilters.Help"), true)
+        ; file types that won't work, listed on OK: not a rule, no extensions, a keyword twice (once), a File / Folder / Recent keyword
+        defaults := AppSettings.Defaults()["Features"]["FileSearch"]
+        taken := []
+        for setting in ["Keywords", "FolderKeywords", "RecentKeywords"]
+            for each in defaults[setting]
+                taken.Push(each)
+        eq("file types: defaults fine", PrefsSearchPages.TypeFilterProblems(defaults["TypeFilters"], taken).Length, 0)
+        problems := PrefsSearchPages.TypeFilterProblems(["doc = pdf", "pictures png jpg", "my doc = pdf", "pic =", "x = , `;", "DOC = docx"
+            , "doc = txt", "Recent = lnk", "video = mp4 mkv avi mov wmv flv webm m4v mpg mpeg 3gp ts"], ["open", "folder", "recent"])
+        eq("file types: problems", TextTools.JoinList(problems, "|"), I18n.T("Prefs.TypeFilters.NotRule", "pictures png jpg")
+            . "|" I18n.T("Prefs.TypeFilters.NotRule", "my doc = pdf") "|" I18n.T("Prefs.TypeFilters.NoExtensions", "pic =")
+            . "|" I18n.T("Prefs.TypeFilters.NoExtensions", "x = , `;") "|" I18n.T("Prefs.TypeFilters.Twice", "DOC = docx", "doc")
+            . "|" I18n.T("Prefs.TypeFilters.Twice", "doc = txt", "doc") "|" I18n.T("Prefs.TypeFilters.Taken", "Recent = lnk", "recent"))
+        eq("file types: long line shortened", PrefsSearchPages.TypeFilterProblems(["a b c d e f g h i j k l m n o p q r s t u v w x y z"], [])[1]
+            , I18n.T("Prefs.TypeFilters.NotRule", "a b c d e f g h i j k l m n o p q r s t…"))
         eq("file types", TextTools.Join(PrefsSearchPages.FileTypes(["*.lnk, *.exe", " *.url ", "*.appref-ms,"])), "*.lnk`r`n*.exe`r`n*.url`r`n*.appref-ms")
         eq("app names", PrefsSearchPages.NameSummary(["C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Administrative Tools\Disk Cleanup.lnk"
             , "shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel"]), "Disk Cleanup, NVIDIACorp.NVIDIAControlPanel")

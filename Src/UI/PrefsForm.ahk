@@ -444,23 +444,36 @@ class PrefsForm {
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
         alignPairs := IsObject(options) && options.HasOwnProp("AlignPairs") && options.AlignPairs
         parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
+        check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
         x := PrefsForm.InputX(), paired := alignPairs && PrefsForm._pairX
         buttonW := paired ? PrefsForm._pairSecondW : PrefsForm.WidthS
         buttonX := (paired ? PrefsForm._pairX + PrefsForm._pairSecondW : x + PrefsForm.InputW()) - buttonW
         box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", summarize(state.Lines))
         box.GetPos(, , , &boxH)
         button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" buttonW " h" (boxH + 2), I18n.T("Prefs.EditList"))
-        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse))
+        button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check))
         PrefsForm.Bind(path, () => state.Lines)
         PrefsForm.BelowInput(labelKey, label, box, button)
     }
 
-    static EditLines(labelKey, state, box, summarize, parse := (lines) => lines) {
+    ; check: optional, (lines) => [problem...]: on OK the problems are listed, and "No" goes back to the window with the lines as typed
+    static EditLines(labelKey, state, box, summarize, parse := (lines) => lines, check := "") {
         help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
-        edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, state.Lines)
-        if !(edited is Array)
-            return
-        edited := parse(edited)
+        lines := state.Lines
+        loop {
+            edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, lines)
+            if !(edited is Array)
+                return
+            edited := parse(edited)
+            if !HasMethod(check) || !(problems := check.Call(edited)).Length
+                break
+            list := ""
+            for problem in problems
+                list .= "• " problem "`n"
+            if (MsgBox(I18n.T("Prefs.LinesProblems", list), I18n.T(labelKey), "YesNo Icon! Default2 Owner" PreferencesWindow.Gui.Hwnd) = "Yes")
+                break
+            lines := edited
+        }
         if (TextTools.Join(edited) == TextTools.Join(state.Lines))
             return
         state.Lines := edited, box.Value := summarize(edited)

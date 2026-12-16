@@ -45,7 +45,8 @@ class PrefsSearchPages {
         boxW := 195, rightW := 107
         PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
-        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true})
+        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true
+            , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
         PrefsForm.Section("Prefs.Section.FileResults")
         PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", boxW, "number")
         inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
@@ -214,6 +215,46 @@ class PrefsSearchPages {
             if IsObject(filter := FileSearchProvider.ParseTypeFilter(line))
                 keywords.Push(filter.Keyword)
         return TextTools.JoinList(keywords)
+    }
+
+    ; File types that won't work, one line each for the warning on OK (lines as the Edit... window gives them, without blank lines):
+    ; not "keyword = extensions" (one word before "="), no extensions, a keyword an earlier line has (the first line is used), or a
+    ; File / Folder / Recent keyword (taken; those come first, FileSearchProvider.Search)
+    static TypeFilterProblems(lines, taken) {
+        problems := [], seen := Map()
+        short := (line) => (StrLen(line) > 40) ? SubStr(line, 1, 39) "…" : line
+        for line in lines {
+            if !TextTools.Match(line, "^\s*([^=\s]+)\s*=", &m) {
+                problems.Push(I18n.T("Prefs.TypeFilters.NotRule", short(line)))
+                continue
+            }
+            if !IsObject(filter := FileSearchProvider.ParseTypeFilter(line)) {
+                problems.Push(I18n.T("Prefs.TypeFilters.NoExtensions", short(line)))
+                continue
+            }
+            if seen.Has(filter.Keyword)
+                problems.Push(I18n.T("Prefs.TypeFilters.Twice", short(line), filter.Keyword))
+            else {
+                seen[filter.Keyword] := true
+                for each in taken
+                    if (StrLower(Trim(each)) = filter.Keyword) {
+                        problems.Push(I18n.T("Prefs.TypeFilters.Taken", short(line), filter.Keyword))
+                        break
+                    }
+            }
+        }
+        return problems
+    }
+
+    ; The File, Folder and Recent keywords as their boxes are now (changes not applied yet included)
+    static _FileKeywordsNow() {
+        taken := []
+        for setting in ["Keywords", "FolderKeywords", "RecentKeywords"] {
+            value := PreferencesWindow.BoundValue("Features.FileSearch." setting)
+            for each in (value is Array) ? value : TextTools.SplitList(value)
+                taken.Push(each)
+        }
+        return taken
     }
 
     ; Hidden apps: the app names (Disk Cleanup, NVIDIACorp.NVIDIAControlPanel), not the long paths
