@@ -1,5 +1,5 @@
 ;===============================================================================
-; UpdateChecker.ahk - checks GitHub for a new version, one-click update (AutoHotkey v2)
+; UpdateChecker.ahk - checks GitHub (or its CNB mirror) for a new version, one-click update (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Versions are dates (2026.09.23), compared with the GitHub Release tag.
 ;
@@ -23,7 +23,8 @@
 ;      window with Cancel; at most DownloadTimeoutMs for each address). First from the CNB mirror (cnb.cool, MirrorUrl: the same
 ;      tag and zip, uploaded by the Release workflow, packaging/Update-CnbRelease.ps1), which people in mainland China reach faster
 ;      than GitHub; it gets MirrorTimeoutMs, and anything going wrong there (an error, no answer, a zip that doesn't match GitHub's
-;      SHA256) moves on to GitHub. The version and the SHA256 always come from GitHub. Then from GitHub's API (the asset's "url" with Accept:
+;      SHA256) moves on to GitHub. The version and the SHA256 come from GitHub, or from CNB only when GitHub can't be
+;      reached (FetchAsync, ParseMirror: then the zip and the page are CNB's alone). Then from GitHub's API (the asset's "url" with Accept:
 ;      application/octet-stream), then from the Release's download link: the link (github.com/.../releases/download/...) goes through
 ;      GitHub's web front end, which took 9 ~ 11 s to answer and sometimes gave up with 504 during GitHub's incidents of November 2026,
 ;      while the API answered in under half a second (and an API refusal, e.g. its hourly limit of 60 requests without an account, only
@@ -51,6 +52,10 @@ class UpdateChecker {
     static AssetApiUrl := "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/"   ; + the asset's number
     static RepoUrl     := "https://github.com/zhugecaomao/ALTRun/"
     static MirrorUrl   := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/"   ; + tag "/" zip name; CNB's API needs an account, this link doesn't
+    ; When GitHub can't be reached: the version, zip name and SHA256 from CNB (release.json next to the zip, see ParseMirror), its page
+    static MirrorInfoUrl     := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/latest/download/release.json"
+    static MirrorTestInfoUrl := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/test-latest/release.json"
+    static MirrorPage        := "https://cnb.cool/altrun.ahk/ALTRun/-/releases/tag/"   ; + tag
     ; The download is kept, verified, extracted and copied from here: next to the program, not in %TEMP%, where any program with normal rights
     ; could swap the files between the SHA256 check and the copy (a privilege gain when ALTRun runs as administrator from a protected folder).
     ; One-click updates need the program folder writable anyway (CanInstall)
@@ -281,8 +286,30 @@ class UpdateChecker {
     ; GitHub Release
     ;---------------------------------------------------------------------------
     ; Downloads the latest release info (test: the test build's) in the background: done(release) (the result of ParseRelease), fail(message) on errors
+    ; When GitHub fails in any way (no connection, a time-out, its hourly limit, an answer that isn't a release: GitHub may be out of
+    ; reach in mainland China), the CNB mirror's release.json is read instead (ParseMirror); fail then gets both errors.
+    ; Returns GitHub's request (for HttpGet.Cancel)
     static FetchAsync(done, fail, test := false) {
-        return HttpGet.Start(test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fail)
+        fromMirror(message) {
+            Logger.Warn("UpdateChecker: GitHub failed (" message "), asking the CNB mirror")
+            ; follow: the link redirects to CNB's download server, another host
+            HttpGet.Start(test ? UpdateChecker.MirrorTestInfoUrl : UpdateChecker.MirrorInfoUrl, (text) => done.Call(UpdateChecker.ParseMirror(text))
+                , (mirrorMessage) => fail.Call(message " | CNB: " mirrorMessage), , , true)
+        }
+        return HttpGet.Start(test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fromMirror)
+    }
+
+    ; The CNB mirror's release.json (written by packaging/Update-CnbRelease.ps1 next to the zip: {tag, version, zip, sha256}) -> the same
+    ; object as ParseRelease, with the zip and the page on CNB and no GitHub address. Without GitHub the SHA256 comes from CNB too: it catches
+    ; a broken download, as GitHub's does. Addresses are built from fixed prefixes and the checked tag and zip name, never taken from the file
+    static ParseMirror(text) {
+        data := JSON.Parse(text)
+        get := (key) => (data is Map && data.Has(key) && data[key] is String) ? data[key] : ""
+        tag := get("tag"), zip := get("zip"), sha := StrLower(get("sha256"))
+        if !TextTools.Match(zip, "i)^ALTRun_v(\d+(?:\.\d+)*)\.zip$", &name) || !TextTools.Match(tag, "^[0-9A-Za-z][0-9A-Za-z._-]*$") || InStr(tag, "..")
+            throw Error("The CNB mirror's release.json has no zip.")
+        return {Version: name[1], Page: UpdateChecker.MirrorPage tag, ZipUrl: UpdateChecker.MirrorUrl tag "/" zip, AssetUrl: "", MirrorUrl: ""
+              , Sha256: TextTools.Match(sha, "^[0-9a-f]{64}$") ? sha : ""}
     }
 
     ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, MirrorUrl, Sha256} ("" without zip / SHA256); AssetUrl:

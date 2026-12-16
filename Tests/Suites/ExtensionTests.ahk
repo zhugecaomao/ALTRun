@@ -2488,6 +2488,21 @@ class ExtensionTests {
         catch as e
             message := e.Message
         eq("test build without its zip", message, "The release 'test-latest' has no zip.")
+        ; The CNB mirror's release.json (GitHub out of reach): the zip and the page on CNB, nothing taken as an address from the file
+        mirror := UpdateChecker.ParseMirror('{"tag": "test-latest", "version": "2026.12.02.2", "zip": "ALTRun_v2026.12.02.2.zip", "sha256": "' StrUpper(digest) '", "page": "calc.exe"}')
+        eq("CNB: version, page, zip, SHA256", mirror.Version "|" mirror.Page "|" mirror.ZipUrl "|" mirror.Sha256
+            , "2026.12.02.2|https://cnb.cool/altrun.ahk/ALTRun/-/releases/tag/test-latest|https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/test-latest/ALTRun_v2026.12.02.2.zip|" digest)
+        sources := UpdateChecker.DownloadSources(mirror)
+        eq("CNB: downloaded from CNB only", sources.Length "|" sources[1].Url, "1|" mirror.ZipUrl)
+        eq("CNB: no SHA256 -> no install", UpdateChecker.ParseMirror('{"tag": "2026.10.01", "zip": "ALTRun_v2026.10.01.zip", "sha256": "abc"}').Sha256, "")
+        for bad in ['{"tag": "../x", "zip": "ALTRun_v2026.10.01.zip"}', '{"tag": "a b", "zip": "ALTRun_v2026.10.01.zip"}', '{"tag": "x..y", "zip": "ALTRun_v2026.10.01.zip"}'
+                  , '{"tag": "2026.10.01", "zip": "../ALTRun_v2026.10.01.zip"}', '{"tag": "2026.10.01", "zip": "evil.zip"}', '{"tag": 1, "zip": "ALTRun_v1.zip"}', '[]'] {
+            message := ""
+            try UpdateChecker.ParseMirror(bad)
+            catch as e
+                message := e.Message
+            eq("CNB: rejected " bad, message, "The CNB mirror's release.json has no zip.")
+        }
 
         root := A_Temp "\ALTRun-selfupdate-test"
         try DirDelete(root, true)

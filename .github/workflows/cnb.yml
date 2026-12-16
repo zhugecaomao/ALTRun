@@ -1,7 +1,8 @@
 # Syncs the main branch and all tags to the CNB mirror (cnb.cool), and checks that the latest release and the test build are there
 # too: the Release workflow puts each one there right away (packaging/Update-CnbRelease.ps1); this puts back what a failed run left out.
 # CNB's main is GitHub's main plus one commit made here for the README's images (see "README images for CNB").
-# ALTRun's update downloads the zip from CNB first (people in mainland China reach it faster than GitHub) and checks GitHub's SHA256.
+# ALTRun's update downloads the zip from CNB first (people in mainland China reach it faster than GitHub) and checks GitHub's SHA256;
+# when GitHub can't be reached, it reads the release.json next to the zip instead (packaging/Update-CnbRelease.ps1).
 # First add in the repository's Settings -> Secrets and variables -> Actions:
 #   CNB_TOKEN   (Secret)   a CNB access token for the repository, with repo-code and repo-release set to read-write
 #   CNB_REPO    (Variable) optional, group/repository on CNB, default altrun.ahk/ALTRun
