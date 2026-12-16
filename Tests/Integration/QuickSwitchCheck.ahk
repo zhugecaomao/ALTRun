@@ -17,6 +17,9 @@
 ; send level 1 like a person's keys); the tab is closed again (Ctrl+W) after each round.
 ; Then AutoSwitchOnOpen: with a window of this check in front (not a file manager) and Explorer behind it at Folder A, a new Open
 ; dialog must jump to Folder A as it opens (a switch from Explorer isn't involved, so AutoSwitch alone wouldn't jump).
+; Then how long the folder panel takes to appear and go (measured, not checked; a panel that doesn't appear within 3 s fails):
+; switching to the dialog from Explorer (AutoSwitch jumps first) and from another window, switching away, and a new dialog
+; opening and closing. Each round prints the times and ALTRun's "Perf: ... quick switch" log lines; a summary follows.
 ; Then the extract windows of 7-Zip and WinRAR (#609; each skipped when not installed, the workflow installs WinRAR): opened after
 ; Explorer, they must not jump by themselves (as they open, or on a switch from Explorer), and Ctrl+G must put Folder A into the
 ; destination box and nothing more (the window stays open, nothing is extracted); then, with a history item picked in the box's
@@ -37,6 +40,7 @@ global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
 global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 5
 global Demo := "C:\QuickSwitchCheck\demo", LogFile := A_Temp "\ALTRun.log"
 global Failures := 0, AppPid := 0, AppWindow := 0, DialogPid := 0, Explorer := 0, Dialog := 0
+global PanelTimes := Map()                                              ; see PanelTimingRound
 SetTitleMatchMode(3)
 SetKeyDelay(30, 30)
 
@@ -59,6 +63,9 @@ try {
         MenuEditRound(A_Index)
     Loop Rounds
         MaximizeRound(A_Index)
+    Loop Rounds
+        PanelTimingRound(A_Index)
+    PanelTimingSummary()
     for program in ["7-Zip", "WinRAR"]
         ExtractRound(program)
 } catch as setupError {
@@ -529,6 +536,111 @@ WaitPanel(ok, ms) {
 }
 
 PanelText(r) => IsObject(r) ? r.X "," r.Y " " r.W "x" r.H : "no panel"
+
+; How long the panel takes (see the top): ms from the step until the panel is shown (or gone), into PanelTimes
+PanelTimingRound(n) {
+    static other := ""
+    name := "panel timing"
+    if !IsObject(other)
+        other := Gui("", "QuickSwitchCheck other")
+    DllCall("winmm\timeBeginPeriod", "UInt", 1)                             ; Sleep(1) of about 1 ms while waiting, not 15
+    try {
+        logSize := LogLength(), times := []
+        WinActivate(Explorer)                                                ; dialog -> Explorer: hidden
+        start := Ms()
+        if !WinWaitActive(Explorer, , 3)
+            return Fail(name, n, "Explorer didn't come to the front")
+        if !PanelTime(times, "hide (to Explorer)", start, false)
+            return Fail(name, n, "the panel stayed when Explorer came to the front", logSize)
+        Sleep(400)
+        start := Ms()                                                        ; Explorer -> dialog: AutoSwitch jumps, then the panel
+        WinActivate(Dialog)
+        if !PanelTime(times, "show (from Explorer)", start, true)
+            return Fail(name, n, "no panel after switching from Explorer", logSize)
+        Sleep(400)
+        other.Show("w300 h100")                                              ; dialog -> a window that isn't a file manager
+        start := Ms()
+        if !WinWaitActive("ahk_id " other.Hwnd, , 3)
+            return Fail(name, n, "a window of this check didn't come to the front")
+        if !PanelTime(times, "hide (to another window)", start, false)
+            return Fail(name, n, "the panel stayed when another window came to the front", logSize)
+        Sleep(400)
+        start := Ms()                                                        ; that window -> dialog: no AutoSwitch
+        WinActivate(Dialog)
+        if !PanelTime(times, "show (from another window)", start, true)
+            return Fail(name, n, "no panel after switching from another window", logSize)
+        other.Hide()
+        Sleep(400)
+        helper := A_Temp "\QuickSwitchCheckTiming.ahk"                        ; a new dialog: opened, then closed
+        try FileDelete(helper)
+        FileAppend('#NoTrayIcon`nFileSelect(, "' Demo '\Start", "Open timing")`n', helper, "UTF-8")
+        Run('"' A_AhkPath '" "' helper '"', , , &pid)
+        opened := 0, start := Ms()
+        while (!opened && Ms() - start < 10000)
+            opened := WinExist("Open timing ahk_class #32770 ahk_pid " pid), Sleep(1)
+        try {
+            if !opened
+                return Fail(name, n, "the new dialog didn't open")
+            if !PanelTime(times, "show (new dialog)", Ms(), true)
+                return Fail(name, n, "no panel for the new dialog", logSize)
+            Sleep(400)
+            start := Ms()
+            WinClose(opened)
+            if !PanelTime(times, "hide (dialog closed)", start, false)
+                return Fail(name, n, "the panel stayed when the dialog was closed", logSize)
+        } finally {
+            if (pid && !ProcessWaitClose(pid, 3))
+                try ProcessClose(pid)
+        }
+        text := ""
+        for t in times
+            text .= (text = "" ? "" : ", ") t.What " " t.Ms
+        Say("INFO " name " " n ": " text " ms")
+        for line in StrSplit(Trim(LogSince(logSize), "`r`n"), "`n", "`r")   ; where ALTRun's time went
+            if RegExMatch(line, "Perf: (slow )?quick switch")
+                Say("     " line)
+    } finally {
+        other.Hide()
+        DllCall("winmm\timeEndPeriod", "UInt", 1)
+    }
+}
+
+; Waits (3 s at most) for the panel to be shown (shown = true) or gone; adds {What, Ms} to times and PanelTimes; false when it didn't
+PanelTime(times, what, start, shown) {
+    while ((WinExist("ALTRun Quick Switch ahk_pid " AppPid) != 0) != shown) {
+        if (Ms() - start >= 3000)
+            return false
+        Sleep(1)
+    }
+    took := Round(Ms() - start)
+    times.Push({What: what, Ms: took})
+    if !PanelTimes.Has(what)
+        PanelTimes[what] := []
+    PanelTimes[what].Push(took)
+    return true
+}
+
+PanelTimingSummary() {
+    for what, list in PanelTimes {
+        sorted := list.Clone()
+        Loop sorted.Length - 1 {                                             ; a few numbers: insertion sort
+            i := A_Index + 1, v := sorted[i]
+            while (i > 1 && sorted[i - 1] > v)
+                sorted[i] := sorted[i - 1], i--
+            sorted[i] := v
+        }
+        Say(Format("INFO panel timing {}: median {} ms, max {} ms ({} rounds)", what, sorted[(sorted.Length + 1) // 2], sorted[sorted.Length], sorted.Length))
+    }
+}
+
+; High-resolution milliseconds (QueryPerformanceCounter)
+Ms() {
+    static freq := 0
+    if !freq
+        DllCall("QueryPerformanceFrequency", "Int64*", &freq)
+    DllCall("QueryPerformanceCounter", "Int64*", &now := 0)
+    return now * 1000 / freq
+}
 
 ; The panel's ☆ menu (how: "click" on the star, or "alt+down" in the search box), closed with Esc: the dialog is in front again
 MenuRound(how, n) {

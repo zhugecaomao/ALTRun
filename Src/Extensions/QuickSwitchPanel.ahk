@@ -42,10 +42,13 @@ class QuickSwitchPanel {
 
     static PanelRows := 8
 
+    static _foldersMs := 0                                                  ; reading the folders for the last panel built (debug log, see QuickSwitch._Check)
     static _BuildPanel(dialog) {
         QuickSwitchPanel.HidePanel()
         QuickSwitchPanel._panelFor := dialog
+        start := Logger.Ms()
         QuickSwitchPanel._panelBase := QuickSwitchFavorites.MenuFolders(false)
+        QuickSwitchPanel._foldersMs := Logger.Ms() - start
         rect := QuickSwitchPanel._FrameRect(dialog)
         width := IsObject(rect) ? QuickSwitchPanel._PanelWidthAt(rect) : QuickSwitchPanel.PanelWidthFor(600)
         colors := QuickSwitchPanel.PanelColors()                                 ; follows ALTRun's theme (light / dark...)
