@@ -2318,6 +2318,58 @@ class PreferencesTests {
     ; The first control of a page with this type and text ("" if none)
     ; The short boxes of these pages are 120 wide (maintainer 12-16); Rebuild Index on Applications as on Search Sources, to the right
     ; edge; Open Log Folder lined up with the Keep logs box; the two script buttons 120 from the left, not the whole row
+    ; Window Info (the system command): a window's details in its boxes, Copy All's text, the control under the mouse, ALTRun's own
+    ; windows not shown, and the boxes following a drag (the finder's onMove)
+    static WindowInfoWindow() {
+        eq := (n, a, e) => TestRunner.Equal("WindowInfo." n, a, e)
+        g := Gui(, "WindowInfo Test")
+        button := g.AddButton("x20 y20 w120 h40", "A button")
+        info := ""
+        try {
+            g.Show("x40 y40 w300 h150 NA")
+            CoordMode("Mouse", "Screen")
+            DllCall("GetWindowRect", "Ptr", button.Hwnd, "Ptr", rect := Buffer(16))
+            MouseMove((NumGet(rect, 0, "Int") + NumGet(rect, 8, "Int")) // 2, (NumGet(rect, 4, "Int") + NumGet(rect, 12, "Int")) // 2, 0)
+            eq("the control under the mouse", WindowPicker.ControlAt(g.Hwnd), button.Hwnd)
+            info := WindowPicker.Info(g.Hwnd, true)
+            eq("its ClassNN in the info", info.Control, "Button1")
+            WinGetPos(&x, &y, &w, &h, g.Hwnd)
+            eq("process and place", info.Pid "|" info.X "," info.Y "," info.W "," info.H, ProcessExist() "|" x "," y "," w "," h)
+            window := WindowInfo.Show(g.Hwnd)
+            eq("ALTRun's own window: not shown (empty boxes, Copy All off)", WindowInfo._boxes["Class"].Value "|" WindowInfo._buttons[1].Enabled, "|0")
+            WindowInfo.Fill(info)
+            values := ""
+            for field in WindowInfo.Fields
+                values .= WindowInfo._boxes[field].Value "|"
+            eq("the boxes", values, "WindowInfo Test|AutoHotkeyGUI|" info.Exe "|" info.Path "|" info.Pid "|" Format("0x{:X}", g.Hwnd) "|"
+                . x ", " y "   " w " × " h "|Button1|")
+            eq("Copy All and Open Folder on", WindowInfo._buttons[1].Enabled " " WindowInfo._buttons[2].Enabled, "1 " (info.Path != "" ? 1 : 0))
+            text := WindowInfo.Text(info)
+            eq("Copy All: a line per field, then the lines a window list takes", InStr(text, WindowInfo.Label("Class") ": AutoHotkeyGUI`r`n") > 0
+                && SubStr(text, -StrLen("ahk_exe " info.Exe "`r`nahk_class AutoHotkeyGUI")) = "ahk_exe " info.Exe "`r`nahk_class AutoHotkeyGUI", true)
+            eq("fields named", WindowInfo.Label("Pid") "|" WindowInfo.Label("Handle"), I18n.T("WindowInfo.Field.Pid") "|" I18n.T("WindowInfo.Field.Handle"))
+            finder := ""
+            for ctrl in window
+                if (ctrl.Type = "Pic" && WindowPicker._targets.Has(ctrl.Hwnd))
+                    finder := WindowPicker._targets[ctrl.Hwnd]
+            eq("the finder in it, following a drag", IsObject(finder) && IsObject(finder.OnMove), true)
+            if IsObject(finder) {
+                finder.OnMove.Call({Hwnd: 0x1234, Exe: "Test.exe", Path: "", Pid: 42, Class: "TestClass", Title: "Moved", Controls: 0, SelfDrawn: true, X: 1, Y: 2, W: 3, H: 4, Control: ""})
+                eq("a drag over a self-drawn window", WindowInfo._boxes["Title"].Value "|" WindowInfo._boxes["Control"].Value "|" WindowInfo._buttons[2].Enabled
+                    , "Moved|" I18n.T("WindowPicker.SelfDrawn") "|0")
+            }
+            eq("shown again: the same window", WindowInfo.Show() = window, true)
+        } finally {
+            try WindowInfo.Gui.Destroy()
+            g.Destroy()
+        }
+        title := ""
+        for command in SystemProvider.Commands()
+            if (command["Id"] = "WindowInfo")
+                title := command["Title"]
+        eq("the system command", title, I18n.T("Sys.WindowInfo"))
+    }
+
     ; The crosshair of window lists (WindowPicker): what a window can be listed by, adding a line, and the crosshair in the list editor
     static WindowPickerLines() {
         eq := (n, a, e) => TestRunner.Equal("WindowPicker." n, a, e)
