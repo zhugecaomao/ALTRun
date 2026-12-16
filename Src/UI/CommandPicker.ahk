@@ -58,7 +58,7 @@ class CommandPicker {
             , [I18n.T("Prefs.Col.Name"), I18n.T("CommandPicker.Col.Kind"), I18n.T("Prefs.Col.Keyword")])
         ui.List.ModifyCol(1, 250), ui.List.ModifyCol(2, 120)
         ui.Search.OnEvent("Change", (*) => Fill())
-        ok := g.AddButton("xm+" (w - 170) " y+14 w80 Default", "OK")
+        ok := g.AddButton("xm+" (w - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         if IsObject(onOk) {
             ok.OnEvent("Click", onOk)
             ui.List.OnEvent("DoubleClick", (ctrl, row) => row ? onOk() : "")

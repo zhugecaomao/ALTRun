@@ -120,7 +120,7 @@ class SyncEditor {
         tab.GetPos(&tabX, &tabY, &tabW, &tabH)
         right := tabX + tabW
         g.AddButton("x" (right - 80 - 10 - 80 - 10 - 110) " y" (tabY + tabH + 8) " w110", I18n.T("Sync.Button.Preview")).OnEvent("Click", OnPreview)
-        g.AddButton("x+10 yp w80 Default", "OK").OnEvent("Click", OnOk)
+        g.AddButton("x+10 yp w80 Default", I18n.T("Prefs.OK")).OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
 
         for key, ctrl in c

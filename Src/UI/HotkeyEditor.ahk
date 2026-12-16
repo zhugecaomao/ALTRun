@@ -132,7 +132,7 @@ class HotkeyEditor {
         g.AddText("xm y+16 w" w " h1 0x10")
         ui.SummaryText := g.AddText("xm y+8 w" w " r2", "")                 ; two lines tall: the longest summary fits
 
-        ok := g.AddButton("xm+" (w - 170) " y+14 w80 Default", "OK")
+        ok := g.AddButton("xm+" (w - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         if IsObject(onOk)
             ok.OnEvent("Click", onOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())

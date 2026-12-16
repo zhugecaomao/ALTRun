@@ -137,7 +137,7 @@ class PrefsPages {
         down := g.AddButton("xp y+6 w" buttonW, I18n.T("Prefs.MoveDown"))
         unpin := g.AddButton("xp y+6 w" buttonW, I18n.T("Action.Unpin"))
         list.GetPos(, &listY, , &listH)
-        g.AddButton("xm+" (listW + 10 + buttonW - 170) " y" (listY + listH + 14) " w80 Default", "OK").OnEvent("Click", OnOk)
+        g.AddButton("xm+" (listW + 10 + buttonW - 170) " y" (listY + listH + 14) " w80 Default", I18n.T("Prefs.OK")).OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         up.OnEvent("Click", (*) => Move(-1))
         down.OnEvent("Click", (*) => Move(1))

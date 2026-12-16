@@ -531,6 +531,16 @@ class ProjectTests {
         TestRunner.Equal("ClipboardAccess.A_Clipboard / ClipboardAll only in ClipboardData", found, "")
     }
 
+    ; Dialog buttons show translated text: a literal "OK" stayed English beside a translated Cancel in the other languages
+    static ButtonTexts() {
+        found := ""
+        Loop Files, A_ScriptDir "\..\Src\*.ahk", "R"
+            Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r"
+                if TextTools.Match(TextTools.Replace(A_LoopField, "(^|\s);.*$"), 'i)AddButton\(.*,\s*"(OK|Cancel)"\s*\)')
+                    found .= A_LoopFileName ":" A_Index " "
+        TestRunner.Equal("ButtonTexts.AddButton with a literal OK / Cancel (use I18n.T('Prefs.OK') / 'Prefs.Cancel')", found, "")
+    }
+
     ; ProcessWaitClose returns the PID while the process is still running at the timeout and 0 once it has ended, so ProcessClose under
     ; "if !ProcessWaitClose(...)" only ever ran for a process already gone and left the hung one open (an Open dialog stayed open after
     ; a failed check and failed three more)
