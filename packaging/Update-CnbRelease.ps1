@@ -7,7 +7,9 @@
 # CNB_TOKEN: a CNB access token for the repository with repo-code and repo-release set to read-write (Basic auth "cnb:<token>" for
 # git, Bearer for the API). The tag is pushed to the commit first (a CNB release needs its tag in the repository); the release is
 # made once and edited after that, like test-latest on GitHub. Running it again with the same zip changes nothing but the title and notes.
-# Ends by downloading the zip as ALTRun does, without an account, and comparing the SHA256.
+# Next to the zip goes release.json ({tag, version, zip, sha256}): when GitHub can't be reached, ALTRun reads it instead of GitHub's
+# release (releases/latest/download/release.json, or test-latest's; UpdateChecker.ParseMirror). It is not signed: CNB is trusted as GitHub is.
+# Ends by downloading the zip and release.json as ALTRun does, without an account, and comparing them.
 param(
     [Parameter(Mandatory)][string]$Tag,
     [Parameter(Mandatory)][string]$Zip,
@@ -24,6 +26,12 @@ $api = "https://api.cnb.cool/$Repository"
 $headers = @{ Authorization = "Bearer $env:CNB_TOKEN"; Accept = 'application/vnd.cnb.api+json' }
 $zipName = Split-Path $Zip -Leaf
 $zipSha = (Get-FileHash $Zip -Algorithm SHA256).Hash.ToLower()
+if ($zipName -notmatch '^ALTRun_v(\d+(\.\d+)*)\.zip$') { throw "$zipName is not named ALTRun_v<version>.zip" }
+$info = [ordered]@{ tag = $Tag; version = $Matches[1]; zip = $zipName; sha256 = $zipSha } | ConvertTo-Json -Compress
+$infoName = 'release.json'
+$infoFile = Join-Path ([IO.Path]::GetTempPath()) "cnb-$infoName"
+[IO.File]::WriteAllText($infoFile, $info, [Text.UTF8Encoding]::new($false))
+$infoSha = (Get-FileHash $infoFile -Algorithm SHA256).Hash.ToLower()
 
 # Connections to CNB from GitHub's machines may drop now and then: a few tries for each call
 function Invoke-Retry([scriptblock]$Action, [string]$What) {
@@ -67,24 +75,23 @@ if (-not $release) {
     Invoke-Cnb PATCH "-/releases/$($release.id)" $fields | Out-Null
 }
 
-# 3. the zip, unless the same one is there already: ask for an upload address, put the file there, confirm
-$same = @($release.assets | Where-Object { $_.name -eq $zipName -and $_.hash_value -eq $zipSha })
-if ($same.Count) {
-    Write-Host "$zipName is already there"
-} else {
-    $size = (Get-Item $Zip).Length
+# 3. the zip and release.json, unless the same file is there already: ask for an upload address, put the file there, confirm
+foreach ($file in @(@{ Path = $Zip; Name = $zipName; Sha = $zipSha }, @{ Path = $infoFile; Name = $infoName; Sha = $infoSha })) {
+    $same = @($release.assets | Where-Object { $_.name -eq $file.Name -and $_.hash_value -eq $file.Sha })
+    if ($same.Count) { Write-Host "$($file.Name) is already there"; continue }
+    $size = (Get-Item $file.Path).Length
     Invoke-Retry {
         $upload = Invoke-RestMethod -Method Post -Uri "$api/-/releases/$($release.id)/asset-upload-url" -Headers $headers -ContentType 'application/json' `
-                  -Body (@{ asset_name = $zipName; size = $size; overwrite = $true } | ConvertTo-Json -Compress)
-        Invoke-WebRequest -Method Put -Uri $upload.upload_url -InFile $Zip -ContentType 'application/octet-stream' | Out-Null
+                  -Body (@{ asset_name = $file.Name; size = $size; overwrite = $true } | ConvertTo-Json -Compress)
+        Invoke-WebRequest -Method Put -Uri $upload.upload_url -InFile $file.Path -ContentType 'application/octet-stream' | Out-Null
         Invoke-RestMethod -Method Post -Uri $upload.verify_url -Headers $headers | Out-Null
-    } "Uploading $zipName" | Out-Null
-    Write-Host "Uploaded $zipName ($size bytes)"
+    } "Uploading $($file.Name)" | Out-Null
+    Write-Host "Uploaded $($file.Name) ($size bytes)"
 }
 
 # 4. other files (the previous test build's zip) go
 $release = Get-CnbRelease
-foreach ($asset in @($release.assets | Where-Object { $_ -and $_.name -ne $zipName })) {
+foreach ($asset in @($release.assets | Where-Object { $_ -and $_.name -ne $zipName -and $_.name -ne $infoName })) {
     Write-Host "Deleting $($asset.name)"
     Invoke-Cnb DELETE "-/releases/$($release.id)/assets/$($asset.id)" | Out-Null
 }
@@ -99,3 +106,11 @@ $got = (Get-FileHash $check -Algorithm SHA256).Hash.ToLower()
 Remove-Item $check
 if ($got -ne $zipSha) { throw "The zip downloaded from $url has SHA256 $got, expected $zipSha" }
 Write-Host "OK: $url (SHA256 $zipSha)"
+# release.json at the address ALTRun reads: releases/latest/... for the latest release, the tag for test-latest
+$infoUrl = if ($Latest) { "https://cnb.cool/$Repository/-/releases/latest/download/$infoName" } else { "https://cnb.cool/$Repository/-/releases/download/$Tag/$infoName" }
+Invoke-Retry { Invoke-WebRequest -Uri $infoUrl -OutFile $check } "Downloading $infoUrl" | Out-Null   # served as a file: read it as one
+$read = Get-Content $check -Raw -Encoding UTF8 | ConvertFrom-Json
+Remove-Item $check
+if ($read.tag -ne $Tag -or $read.zip -ne $zipName -or $read.sha256 -ne $zipSha) { throw "$infoUrl says $($read | ConvertTo-Json -Compress), expected $info" }
+Remove-Item $infoFile
+Write-Host "OK: $infoUrl"

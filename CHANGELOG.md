@@ -12,6 +12,15 @@
 - README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
 - README 的演示动画跟着 GitHub 的深浅色模式切换: 深色模式显示深色主题的演示 (`demo-dark.png`, 截图流程和 `demo.png` 一起生成). Wiki (开发) 随之更新
 
+## [2026.12.09.45]
+
+测试版。
+
+Test build.
+
+### 新增
+- 完全连不上 GitHub 时 (例如在国内), 检查更新改从 CNB 镜像 (cnb.cool) 读取版本号和 SHA256 校验值, 一键更新只从镜像下载, "更新说明" 打开镜像上的页面; 测试版 (`update test`) 也一样. 镜像上的信息是 Release workflow 和每晚的 "Sync to CNB" 在 zip 旁边写入的 `release.json` (没有签名). 两边都连不上时, 提示里会说明, 详情里列出两边的错误. Wiki (安装、常见问题、隐私) 和 SECURITY.md 随之更新
+
 ## [2026.12.09.44]
 
 测试版。
@@ -2401,7 +2410,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.44...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.45...HEAD
+[2026.12.09.45]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.44...2026.12.09.45
 [2026.12.09.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.43...2026.12.09.44
 [2026.12.09.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.42...2026.12.09.43
 [2026.12.09.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.41...2026.12.09.42

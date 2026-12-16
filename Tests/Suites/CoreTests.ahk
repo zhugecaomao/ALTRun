@@ -2076,6 +2076,26 @@ class CoreTests {
             eq("update: check time saved", UpdateChecker.LoadState()["LastCheck"] != "", true)
             eq("manual check: busy flag starts clear", UpdateChecker._checking, false)
 
+            ; GitHub out of reach: the CNB mirror's release.json instead (WinHTTP: it redirects to another host); both failing reports both errors
+            got := "", failed := "", count := fakes.Length
+            UpdateChecker.FetchAsync((r) => got := r, (m) => failed := m)
+            fakes[count + 1].status := 12007, fakes[count + 1].readyState := 4
+            TestUtil.WaitFor(() => fakes.Length > count + 1)
+            eq("update: GitHub fails -> CNB", fakes.Length > count + 1 ? fakes[count + 2].Url : fakes.Length, UpdateChecker.MirrorInfoUrl)
+            fakes[count + 2].status := 200, fakes[count + 2].readyState := 4
+            fakes[count + 2].responseText := '{"tag": "2999.01.01", "version": "2999.01.01", "zip": "ALTRun_v2999.01.01.zip", "sha256": "' StrRepeat("A", 64) '"}'
+            TestUtil.WaitFor(() => IsObject(got))
+            eq("update: found on CNB", IsObject(got) ? got.Version "|" got.ZipUrl "|" got.Page "|" got.Sha256 : failed
+                , "2999.01.01|https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/2999.01.01/ALTRun_v2999.01.01.zip|https://cnb.cool/altrun.ahk/ALTRun/-/releases/tag/2999.01.01|" StrRepeat("a", 64))
+            got := "", failed := "", count := fakes.Length
+            UpdateChecker.FetchAsync((r) => got := r, (m) => failed := m, true)
+            fakes[count + 1].status := 200, fakes[count + 1].responseText := '<html>sign in to the Wi-Fi</html>', fakes[count + 1].readyState := 4
+            TestUtil.WaitFor(() => fakes.Length > count + 1)
+            eq("update: test build, GitHub's answer not a release -> CNB", fakes.Length > count + 1 ? fakes[count + 2].Url : fakes.Length, UpdateChecker.MirrorTestInfoUrl)
+            fakes[count + 2].status := 404, fakes[count + 2].statusText := "Not Found", fakes[count + 2].readyState := 4
+            TestUtil.WaitFor(() => failed != "")
+            eq("update: both fail -> GitHub's error, then CNB's", got "|" (InStr(failed, " | CNB: ") > 1) "|" SubStr(failed, -StrLen(" | CNB: HTTP 404 Not Found")), "|1| | CNB: HTTP 404 Not Found")
+
             ; one-click update: downloads in the background; a second request shows the same window; a broken download offers the page
             asked := [], savedAsk := UpdateChecker.askFn
             UpdateChecker.askFn := (text) => (asked.Push(text), "No")

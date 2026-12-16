@@ -9,7 +9,7 @@ ALTRun itself only goes online to check for updates and install one you choose, 
 
 | What | Where to | When | Turn it off |
 |---|---|---|---|
-| Check for updates | api.github.com | 1 minute after start (if the last check is over an hour old), then every 6 hours, or when you check | Preferences → General → "Check for updates automatically" |
+| Check for updates | api.github.com; cnb.cool (the CNB mirror) only when GitHub can't be reached | 1 minute after start (if the last check is over an hour old), then every 6 hours, or when you check | Preferences → General → "Check for updates automatically" |
 | Download an update | cnb.cool (the CNB mirror), api.github.com, github.com | Only after you choose to install one | Don't install from ALTRun |
 | Exchange rates | api.frankfurter.dev | Only with currency conversion on (off by default), when the rates are over 12 hours old | Preferences → Calculator → "Currency conversion" |
 | The icon of a web search or a custom command | That web search's site, or the custom command's web address | Only when you click "Download Site Icon" | Don't click it |

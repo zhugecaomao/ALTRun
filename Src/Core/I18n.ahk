@@ -1555,7 +1555,7 @@ class I18n {
         s["Update.NoTestBuild"]        := "There is no newer test build: the test build is {1}, you have {2}."
         s["Update.Failed"]             := "Could not check for updates:`n`n{1}"
         s["Update.RateLimited"]        := "GitHub has limited the number of checks for now (too many checks from the same network). Please try again later."
-        s["Update.Offline"]            := "Could not reach GitHub. Check the network connection or proxy settings, then try again."
+        s["Update.Offline"]            := "Could not reach GitHub or its CNB mirror. Check the network connection or proxy settings, then try again."
         s["Update.ServerError"]        := "GitHub is having problems right now. Please try again later."
         s["Update.NotFound"]           := "The release information or download could not be found on GitHub. Open the download page to have a look."
         s["Update.Corrupt"]            := "The download was incomplete or changed (its checksum doesn't match), so it wasn't installed for safety. Please try again later."

@@ -1355,7 +1355,7 @@
   "Update.Downloading": "正在下載 ALTRun {1}...",
   "Update.Failed": "檢查更新失敗:\n\n{1}",
   "Update.RateLimited": "GitHub 暫時限制了查詢次數 (同一網路裡查詢的人太多), 請稍後再試。",
-  "Update.Offline": "連不上 GitHub。請檢查網路連線或代理設定後再試。",
+  "Update.Offline": "GitHub 和鏡像 CNB 都連不上。請檢查網路連線或代理設定後再試。",
   "Update.ServerError": "GitHub 暫時出了問題, 請稍後再試。",
   "Update.NotFound": "在 GitHub 上找不到發布資訊或下載檔案, 請開啟下載頁面看看。",
   "Update.Corrupt": "下載的檔案不完整或被改動過 (校驗沒有通過), 為了安全沒有安裝, 請稍後再試。",
