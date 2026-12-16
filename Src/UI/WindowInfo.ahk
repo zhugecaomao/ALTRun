@@ -13,6 +13,7 @@
 
 class WindowInfo {
     static Gui := "", _boxes := Map(), _info := "", _buttons := [], _close := ""
+    static Icon := "res:imageres.dll,-81"                                ; (the system command and a window's action: as Properties)
     static Fields := ["Title", "Class", "Program", "Path", "Pid", "Handle", "Position", "Control"]
 
     static Show(hwnd := 0) {

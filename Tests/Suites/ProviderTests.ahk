@@ -2651,8 +2651,24 @@ class ProviderTests {
                 mine := true
         eq("own windows not listed", mine, false)
         test.Destroy()
-        if IsObject(item) {
-            item.Actions[1].OnRun.Call()                                     ; "Close window" in the actions panel
+        if IsObject(item) {                                                  ; the actions panel: Window Info, the lines to copy, the title and path, Reveal, close last
+            item.Provider := WindowProvider.Id
+            titles := ""
+            for action in ResultActions.ListFor(item)
+                titles .= action.Title "|"
+            exe := item.Source.Process
+            eq("actions panel: Enter switches (named so, no Run row)", SubStr(titles, 1, StrLen(I18n.T("Action.SwitchWindow")) + 1) "|" InStr(titles, I18n.T("Action.Run") "|"), I18n.T("Action.SwitchWindow") "||0")
+            eq("actions panel", InStr(titles, I18n.T("Sys.WindowInfo") "|" I18n.T("Action.CopyLine", "ahk_exe " exe) "|" I18n.T("Action.CopyLine", "ahk_class AutoHotkeyGUI") "|"
+                . I18n.T("Action.CopyTitle") "|" I18n.T("Action.CopyPath") "|" I18n.T("Action.Reveal") "|" I18n.T("Action.CloseWindow") "|") > 0, true)
+            actions := WindowProvider.Actions(item)
+            saved := ClipboardAll()
+            try {
+                A_Clipboard := ""
+                actions[2].OnRun.Call()                                      ; Copy ahk_exe ...
+                eq("copies the line", A_Clipboard, "ahk_exe " exe)
+            } finally
+                A_Clipboard := saved
+            actions[actions.Length].OnRun.Call()                             ; "Close window"
             eq("closed", WinWaitClose(title, , 5), 1)
         }
         try ProcessClose(pid)

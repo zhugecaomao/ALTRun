@@ -17,8 +17,14 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 
 ## Switching and closing
 - `Enter` (or a double-click; a single click with "Open a result with a single click", see [Search and shortcuts](Usage)) switches to the window, restoring it first if it is minimized
-- `→` on a window: **Close Window**. It is closed the normal way, as with its × button, so a program with unsaved changes still asks first
+- `→` on a window opens its actions:
+  - **Window Info**: its title, class, program, path and more (see [System commands](System-Commands#window-info));
+  - **Copy ahk_exe …** / **Copy ahk_class …**: the line a window list in Preferences or a hotkey's "Works in" takes;
+  - **Copy Title**, **Copy Path** (the program), **Reveal in File Manager** (the program);
+  - **Close Window**: closed the normal way, as with its × button, so a program with unsaved changes still asks first
 - When the window was closed in the meantime, a notification says "That window has been closed"
+
+![The actions of a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-actions.png)
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 

@@ -81,6 +81,7 @@ class Shots {
             ["quickswitch-favorites", "Light", "", () => Shots.QuickSwitchFavorites(), () => Shots.WriteRecentFolders()],   ; Wiki: the panel's star menu
             ["quickswitch-maximized", "Light", "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
             ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
+            ["window-actions", "Light", "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
             ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
             ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
             ["pttools",     "Light", "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
@@ -973,6 +974,18 @@ class Shots {
             throw Error("not all sample windows shown")
         WinActivate(hwnd)
         Shots.SetQuery(hwnd, "w ")
+        return hwnd
+    }
+
+    ; The actions panel of a window (Notepad with the sample notes)
+    static WindowActions() {
+        hwnd := Shots.SearchWindow()
+        if Shots.OpenSampleWindows()
+            throw Error("not all sample windows shown")
+        WinActivate(hwnd)
+        Shots.SetQuery(hwnd, "w packing")
+        ControlSend("{Right}", "Edit1", hwnd)
+        Sleep(1500)
         return hwnd
     }
 

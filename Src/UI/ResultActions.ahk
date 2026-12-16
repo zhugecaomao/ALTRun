@@ -109,7 +109,8 @@ class ResultActions {
             case "script":                                                  ; a filter script's item: Enter runs the script with it (RunTitle)
                 add("Action.Copy", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             default:
-                add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
+                if (item.RunTitle = "")                                     ; (with one, the first row above runs it already)
+                    add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
                 if IsObject(item.RunAsAdmin)                                ; the Windows tools (#158)
                     add("Action.RunAsAdmin", "res:imageres.dll,-78", (*) => item.RunAsAdmin.Call(item), "Ctrl+Shift+Enter")
                 if IsObject(item.OnReveal)                                  ; a command that stands for a file (Open ALTRun Log)
@@ -124,6 +125,9 @@ class ResultActions {
 
         for extra in item.Actions
             list.Push(extra)
+        if (item.Provider = WindowProvider.Id && IsObject(item.Source))   ; an open window: Window Info, copy its lines, close it (built only now)
+            for extra in WindowProvider.Actions(item)
+                list.Push(extra)
 
         if (item.Provider = ClipboardProvider.Id && item.Source is Map && ClipboardProvider.TypeOf(item.Source) = "text")   ; text in the clipboard history: search with each web search engine (built only when → opens the menu)
             for extra in SelectionActions.SearchActions(item.Arg)

@@ -5,7 +5,8 @@
 ; Enter switches to it (restoring it first if minimized).
 ;   "w word" (Keyword)     searches windows only; only "w " lists all windows (in z-order)
 ;   typing directly        with InDefaultResults = 1, windows whose title matches well show too (after applications and commands, at most 3)
-; Actions panel (→): close the window. Every window is a result of its own (three documents open in Word: three results).
+; Actions panel (→, built when it opens: Actions): Window Info, copy the lines a window list takes (ahk_exe program.exe / ahk_class
+; Class), the title or the program's path, show the program in the file manager, close the window. Every window is a result of its own (three documents open in Word: three results).
 ; Only windows visible on the taskbar are listed: visible, with a title, not tool windows / windows owned by another window,
 ; not on another virtual desktop (DWM cloaked), and none of ALTRun's own windows.
 ; The window list is reused within a search; typing within 1 s doesn't enumerate again.
@@ -49,11 +50,28 @@ class WindowProvider {
         hwnd := window.Hwnd
         return ResultItem(window.Title, I18n.T("Win.Subtitle", window.Process), {
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
-            Arg: window.Title,                                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
-
-            OnRun: (*) => WindowProvider.Activate(hwnd),
-            Actions: [ResultItem(I18n.T("Action.CloseWindow"), window.Title, {Icon: "res:imageres.dll,-98", OnRun: (*) => WindowProvider.Close(hwnd)})]
+            Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
+            OnRun: (*) => WindowProvider.Activate(hwnd)
         })
+    }
+
+    ; The actions panel of a window's result (ResultActions.ListFor), after switching to it: what Window Info shows, the lines to copy
+    ; for the window lists of Preferences and a hotkey's "Works in" (WindowPicker.Lines), the program; closing it last
+    static Actions(item) {
+        window := item.Source, hwnd := window.Hwnd, list := []
+        add(title, subtitle, icon, fn) => list.Push(ResultItem(title, subtitle, {Icon: icon, OnRun: fn}))
+        add(I18n.T("Sys.WindowInfo"), I18n.T("Action.WindowInfoHint"), WindowInfo.Icon, (*) => WindowInfo.Show(hwnd))
+        className := ""
+        try className := WinGetClass("ahk_id " hwnd)
+        for line in WindowPicker.Lines({Exe: window.Process, Class: className, Title: ""})   ; ahk_exe / ahk_class
+            add(I18n.T("Action.CopyLine", line.Line), WindowPicker.KindText(line.Kind), ResultActions.CopyIcon, ((text, *) => ActionCatalog.CopyText(text)).Bind(line.Line))
+        add(I18n.T("Action.CopyTitle"), window.Title, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Title))
+        if (window.Path != "") {
+            add(I18n.T("Action.CopyPath"), window.Path, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Path))
+            add(I18n.T("Action.Reveal"), window.Path, "folder:", (*) => ActionCatalog.Reveal(window.Path))
+        }
+        add(I18n.T("Action.CloseWindow"), window.Title, "res:imageres.dll,-98", (*) => WindowProvider.Close(hwnd))
+        return list
     }
 
     ; The windows on the taskbar, in z-order (frontmost first): [{Hwnd, Title, Process, Path, Keys}]
