@@ -1575,9 +1575,9 @@ class ExtensionTests {
         eq("drag: another window", QuickSwitch._dragHook, 0)
         QuickSwitch._placeTimer := savedDrag[1], QuickSwitchPanel._panelFor := savedDrag[2]
         ; A burst of window events (a dialog creating its controls) is checked CheckDelayMs after its first event: later ones don't put it off
-        savedBurst := [QuickSwitch._checkTimer, QuickSwitch.CheckDelayMs, QuickSwitch._checkDue, QuickSwitch._eventAt]
+        savedBurst := [QuickSwitch._checkTimer, QuickSwitch.CheckDelayMs, QuickSwitch._checkDueSince, QuickSwitch._eventAt]
         burst := {Count: 0}
-        QuickSwitch._checkTimer := () => (burst.Count++, QuickSwitch._checkDue := false), QuickSwitch.CheckDelayMs := 100
+        QuickSwitch._checkTimer := () => (burst.Count++, QuickSwitch._checkDueSince := 0), QuickSwitch.CheckDelayMs := 100, QuickSwitch._checkDueSince := 0
         try {
             QuickSwitch._OnEvent(0, 0x8002, 0x5678, 0, 0, 0, A_TickCount), Sleep(60)   ; EVENT_OBJECT_SHOW
             QuickSwitch._OnEvent(0, 0x8002, 0x5679, 0, 0, 0, A_TickCount), Sleep(70)
@@ -1586,7 +1586,7 @@ class ExtensionTests {
             eq("burst: checked once", burst.Count, 1)
         } finally {
             SetTimer(QuickSwitch._checkTimer, 0)
-            QuickSwitch._checkTimer := savedBurst[1], QuickSwitch.CheckDelayMs := savedBurst[2], QuickSwitch._checkDue := savedBurst[3], QuickSwitch._eventAt := savedBurst[4]
+            QuickSwitch._checkTimer := savedBurst[1], QuickSwitch.CheckDelayMs := savedBurst[2], QuickSwitch._checkDueSince := savedBurst[3], QuickSwitch._eventAt := savedBurst[4]
         }
         ; While a file dialog is open, a window in front that no check has seen (its foreground event didn't come) is checked, once;
         ; when the dialog is closed the comparing stops
@@ -1613,7 +1613,7 @@ class ExtensionTests {
         if !DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr") {
             saved := QuickSwitch._checkTimer
             counts := {Check: 0}
-            QuickSwitch._checkTimer := () => counts.Check++
+            QuickSwitch._checkTimer := () => (counts.Check++, QuickSwitch._checkDueSince := 0)   ; as _Check: the next events set a check again
             first := Gui("+AlwaysOnTop", "QuickSwitch event A"), first.Show("w200 h100 x100 y100")
             second := Gui("+AlwaysOnTop", "QuickSwitch event B"), second.Show("w200 h100 x400 y100")
             hook := QuickSwitch._HookEvent(0x3, 0x3)

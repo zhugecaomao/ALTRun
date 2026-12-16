@@ -161,10 +161,10 @@ class QuickSwitch {
             return
         if (event = 0x800B)                                                 ; EVENT_OBJECT_LOCATIONCHANGE while the dialog is dragged
             return (hwnd = QuickSwitchPanel._panelFor) ? SetTimer(QuickSwitch._placeTimer, -1) : 0
-        if !QuickSwitch._checkDue                                           ; a check is already to come: not put off (see "candidate" above)
-            QuickSwitch._checkDue := true, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)
+        if (A_TickCount - QuickSwitch._checkDueSince > QuickSwitch.CheckDelayMs + 500)   ; a check is already to come: not put off (see "candidate"
+            QuickSwitch._checkDueSince := A_TickCount, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)   ; above); one long due didn't run: again
     }
-    static _checkDue := false
+    static _checkDueSince := 0                                              ; when the check to come was set (A_TickCount; 0 = none)
 
     ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above)
     static _WatchWindow(hwnd, phase) {
@@ -305,7 +305,7 @@ class QuickSwitch {
     ; On window events (see above): with AutoSwitch, jump when switching from TC to the dialog; show / hide / position the folder panel;
     ; watch the events of the window in front while it may be a dialog
     static _Check() {
-        begun := Logger.Ms(), eventAt := QuickSwitch._eventAt, eventLag := QuickSwitch._eventLag, QuickSwitch._eventAt := 0, QuickSwitch._checkDue := false
+        begun := Logger.Ms(), eventAt := QuickSwitch._eventAt, eventLag := QuickSwitch._eventLag, QuickSwitch._eventAt := 0, QuickSwitch._checkDueSince := 0
         if !(active := DllCall("GetForegroundWindow", "Ptr"))               ; read once: every step below is about the same window
             return                                                          ; none for a moment while switching: the next event comes
         seen := QuickSwitch._cameToFront, QuickSwitch._cameToFront := []
