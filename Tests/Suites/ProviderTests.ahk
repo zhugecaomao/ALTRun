@@ -2657,6 +2657,7 @@ class ProviderTests {
             for action in ResultActions.ListFor(item)
                 titles .= action.Title "|"
             exe := item.Source.Process
+            eq("actions panel: Enter switches (named so, no Run row)", SubStr(titles, 1, StrLen(I18n.T("Action.SwitchWindow")) + 1) "|" InStr(titles, I18n.T("Action.Run") "|"), I18n.T("Action.SwitchWindow") "||0")
             eq("actions panel", InStr(titles, I18n.T("Sys.WindowInfo") "|" I18n.T("Action.CopyLine", "ahk_exe " exe) "|" I18n.T("Action.CopyLine", "ahk_class AutoHotkeyGUI") "|"
                 . I18n.T("Action.CopyTitle") "|" I18n.T("Action.CopyPath") "|" I18n.T("Action.Reveal") "|" I18n.T("Action.CloseWindow") "|") > 0, true)
             actions := WindowProvider.Actions(item)

@@ -109,7 +109,8 @@ class ResultActions {
             case "script":                                                  ; a filter script's item: Enter runs the script with it (RunTitle)
                 add("Action.Copy", ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(target), "Alt+Enter")
             default:
-                add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
+                if (item.RunTitle = "")                                     ; (with one, the first row above runs it already)
+                    add("Action.Run", item.Icon, (*) => ActionCatalog.RunDefault(item), enter)
                 if IsObject(item.RunAsAdmin)                                ; the Windows tools (#158)
                     add("Action.RunAsAdmin", "res:imageres.dll,-78", (*) => item.RunAsAdmin.Call(item), "Ctrl+Shift+Enter")
                 if IsObject(item.OnReveal)                                  ; a command that stands for a file (Open ALTRun Log)

@@ -183,6 +183,7 @@ class I18n {
         s["Action.ChangeHotkey"]       := "Change Hotkey {1}..."
         s["Action.Delete"]             := "Delete"
         s["Action.CloseWindow"]        := "Close Window"
+        s["Action.SwitchWindow"]       := "Switch to Window"
         s["Action.WindowInfoHint"]     := "Title, class, program and more"
         s["Action.CopyLine"]           := "Copy {1}"
         s["Action.CopyTitle"]          := "Copy Title"

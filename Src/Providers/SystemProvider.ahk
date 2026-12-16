@@ -255,7 +255,7 @@ class SystemProvider {
         add("EmptyRecycle", "Sys.EmptyRecycle", "res:shell32.dll,-32"   , () => FileRecycleEmpty(), true)
         add("MonitorOff"  , "Sys.MonitorOff"  , system32 "DisplaySwitch.exe", () => SendMessage(0x112, 0xF170, 2, , "Program Manager"))
         add("ShowIP"      , "Sys.ShowIP"      , "res:imageres.dll,-25"  , () => SystemProvider.ShowIP())
-        add("WindowInfo"  , "Sys.WindowInfo"  , "res:imageres.dll,-102" , () => WindowInfo.Show(App.PreviousWindow))   ; the window ALTRun was called over
+        add("WindowInfo"  , "Sys.WindowInfo"  , WindowInfo.Icon         , () => WindowInfo.Show(App.PreviousWindow))   ; the window ALTRun was called over
         add("PastePlain"  , "Sys.PastePlain"  , ClipboardProvider.Icon, () => SystemProvider.PastePlainText())
         add("ScriptsFolder", "Sys.ScriptsFolder", "res:imageres.dll,-5323", () => ScriptProvider.OpenFolder())
         add("TerminalHere", "Sys.TerminalHere", "res:imageres.dll,-5323", () => TerminalProvider.OpenAtCurrentFolder())

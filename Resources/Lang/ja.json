@@ -5,6 +5,7 @@
   "Action.AddAllCommands": "すべてカスタムコマンドに追加",
   "Action.AddCommand": "カスタムコマンドに追加...",
   "Action.CloseWindow": "ウィンドウを閉じる",
+  "Action.SwitchWindow": "ウィンドウに切り替え",
   "Action.WindowInfoHint": "タイトル、クラス、プログラムなど",
   "Action.CopyLine": "{1} をコピー",
   "Action.CopyTitle": "タイトルをコピー",

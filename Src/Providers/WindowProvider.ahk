@@ -50,7 +50,7 @@ class WindowProvider {
         hwnd := window.Hwnd
         return ResultItem(window.Title, I18n.T("Win.Subtitle", window.Process), {
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
-            Arg: window.Title, Source: window,                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
+            Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
             OnRun: (*) => WindowProvider.Activate(hwnd)
         })
     }
@@ -60,7 +60,7 @@ class WindowProvider {
     static Actions(item) {
         window := item.Source, hwnd := window.Hwnd, list := []
         add(title, subtitle, icon, fn) => list.Push(ResultItem(title, subtitle, {Icon: icon, OnRun: fn}))
-        add(I18n.T("Sys.WindowInfo"), I18n.T("Action.WindowInfoHint"), "res:imageres.dll,-102", (*) => WindowInfo.Show(hwnd))
+        add(I18n.T("Sys.WindowInfo"), I18n.T("Action.WindowInfoHint"), WindowInfo.Icon, (*) => WindowInfo.Show(hwnd))
         className := ""
         try className := WinGetClass("ahk_id " hwnd)
         for line in WindowPicker.Lines({Exe: window.Process, Class: className, Title: ""})   ; ahk_exe / ahk_class
