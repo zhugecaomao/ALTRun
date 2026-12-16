@@ -14,7 +14,7 @@ All settings and user data are saved in `Data\ALTRun.json` in the program folder
 - `SchemaVersion` is the version of the settings format; don't change it by hand. When the format is upgraded, ALTRun converts it automatically and makes a backup
 
 ## Searching settings
-The box above the page list (or `Ctrl+F` anywhere in Preferences) finds a setting by the words it shows. Since 2026.12.09.9.
+The box above the page list (or `Ctrl+F` anywhere in Preferences) finds a setting by the words it shows. Since 2026.12.16.
 
 ![Preferences with "keep" in the search box: the pages without a match are gray in the page list](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-search.png)
 
@@ -56,7 +56,7 @@ Lists that use the standard Preferences list editor share the same context menu.
 - With no row selected: **Add** and the page-specific actions remain available; **Edit**, **Delete** and the moves are omitted.
 - With several rows selected: only **Delete** (all of them), **Add** and the page's actions work; the others are grayed.
 
-**Deleting several at once** (since 2026.12.09.34): select several rows with `Ctrl+click` / `Shift+click` (or `Ctrl+A` for all rows shown), then press `Delete` (also with one row), the **Delete** button or **Delete** in the menu. You're asked once, with how many and the first 10 names; on the Custom Commands page the question also names the hotkeys that run them, which are deleted with them. Nothing is saved until OK / Apply, so Cancel brings them back.
+**Deleting several at once** (since 2026.12.16): select several rows with `Ctrl+click` / `Shift+click` (or `Ctrl+A` for all rows shown), then press `Delete` (also with one row), the **Delete** button or **Delete** in the menu. You're asked once, with how many and the first 10 names; on the Custom Commands page the question also names the hotkeys that run them, which are deleted with them. Nothing is saved until OK / Apply, so Cancel brings them back.
 
 | You want to delete | Do this |
 |---|---|
@@ -76,7 +76,7 @@ With several rows selected, **Edit**, **Duplicate...**, Move Up / Move Down (`Al
 
 The menu provides the same commands as the buttons below the list and its **More** menu (Move Up / Move Down are only in the menu). Page-specific actions vary by list and may include checking entries, importing or other operations.
 
-**Filter box**: lists with a box above them show only the rows that contain every word you type (words separated by spaces, in any column, any order, case-insensitive). A word of Latin letters also matches Chinese text by pinyin, as in the search window (since 2026.12.09.32): the initials anywhere in it, or the full pinyin.
+**Filter box**: lists with a box above them show only the rows that contain every word you type (words separated by spaces, in any column, any order, case-insensitive). A word of Latin letters also matches Chinese text by pinyin, as in the search window (since 2026.12.16): the initials anywhere in it, or the full pinyin.
 
 | Type | Shows a row with |
 |---|---|
