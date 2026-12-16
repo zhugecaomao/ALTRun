@@ -1873,7 +1873,7 @@ class PreferencesTests {
             eq("number boxes 120 wide", widths, Format("{1} {1} {1} ", Win.Scale(120)))
             PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RefreshMinutes")).GetPos(&rx, , &rw)
             find(controls, "Button", "Prefs.RebuildFileIndex").GetPos(&bx, , &bw)
-            eq("Rebuild File Index lined up with Refresh every (wider only if its text needs it)", bx " " (bw >= rw), rx " 1")
+            eq("Rebuild File Index from the Refresh box to the right edge", bx " " (Abs(bx + bw - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)) <= 1), rx " 1")
             seen := {Style: 0}
             SetTimer(EditAndOk, -200)
             SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
@@ -2316,6 +2316,56 @@ class PreferencesTests {
     }
 
     ; The first control of a page with this type and text ("" if none)
+    ; The short boxes of these pages are 120 wide (maintainer 12-16); Rebuild Index on Applications as on Search Sources, to the right
+    ; edge; Open Log Folder lined up with the Keep logs box; the two script buttons 120 from the left, not the whole row
+    static ShortBoxes120() {
+        eq := (n, a, e) => TestRunner.Equal("ShortBoxes120." n, a, e)
+        right := Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)
+        width(controls, key) => (box := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T(key)))) ? (box.GetPos(, , &w), w) : "?"
+        sourcesX := ""
+        for page in ["Prefs.Page.FileIndex", "Prefs.Page.Applications", "Prefs.Page.Sync", "Prefs.Page.Scripts", "Prefs.Page.Keyboard", "Prefs.Page.Window", "Prefs.Page.Features"] {
+            PreferencesWindow.Show(page, -3000, -3000)
+            try {
+                controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                switch page {
+                    case "Prefs.Page.FileIndex":
+                        PreferencesTests._Find(controls, "Button", I18n.T("Prefs.RebuildFileIndex")).GetPos(&sourcesX)
+                    case "Prefs.Page.Applications":
+                        eq("Applications: depth", width(controls, "Prefs.AppDepth"), Win.Scale(120))
+                        PreferencesTests._Find(controls, "Button", I18n.T("Prefs.RebuildIndex")).GetPos(&x, , &w)
+                        eq("Applications: Rebuild Index where Search Sources' is, to the right edge", (Abs(x - sourcesX) <= 1) " " (Abs(x + w - right) <= 1), "1 1")
+                    case "Prefs.Page.Sync":
+                        eq("Folder Sync: keyword, keep logs", width(controls, "Sync.Prefs.Keyword") " " width(controls, "Sync.Prefs.KeepLogDays"), Win.Scale(120) " " Win.Scale(120))
+                        PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Sync.Prefs.KeepLogDays"))).GetPos(&daysX)
+                        PreferencesTests._Find(controls, "Button", I18n.T("Sync.Prefs.OpenLogFolder")).GetPos(&x, , &w)
+                        eq("Folder Sync: Open Log Folder under the Keep logs box", x " " (w >= Win.Scale(120)), daysX " 1")
+                    case "Prefs.Page.Scripts":
+                        eq("Scripts: keyword", width(controls, "Prefs.ScriptKeyword"), Win.Scale(120))
+                        PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ScriptsFolder")).GetPos(&x1, , &w1)
+                        PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ScriptLibrary")).GetPos(&x2, , &w2)
+                        eq("Scripts: two buttons 120 from the left, not the whole row", (x1 = Win.Scale(PrefsForm.InputX())) " " (w1 >= Win.Scale(120)) " " (w2 >= Win.Scale(120))
+                            . " " (Abs(x2 - (x1 + w1 + Win.Scale(10))) <= 1) " " (x2 + w2 < right - Win.Scale(50)), "1 1 1 1 1")
+                    case "Prefs.Page.Keyboard":
+                        eq("Keyboard: history size, keyword", width(controls, "Prefs.HistorySize") " " width(controls, "Prefs.SearchHistoryKeyword"), Win.Scale(120) " " Win.Scale(120))
+                    case "Prefs.Page.Window":
+                        eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
+                            , Format("{1} {1} {1}", Win.Scale(120)))
+                    case "Prefs.Page.Features":
+                        widths := ""
+                        for index, ctrl in controls
+                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length)
+                                controls[index + 1].GetPos(, , &w), widths .= w " "
+                        eq("Features: the three keyword boxes", widths, Format("{1} {1} {1} ", Win.Scale(120)))
+                        for index, ctrl in controls
+                            if (ctrl.Type = "Edit")
+                                ctrl.GetPos(&x, , &w), (x + w > right + 1) && eq("Features: inside the page", ctrl.Value, "")
+                }
+            } finally {
+                PreferencesWindow.Close()
+            }
+        }
+    }
+
     static _Next(controls, ctrl) {                                         ; the control added right after ctrl (a label's input box)
         for index, each in controls
             if (IsObject(ctrl) && each = ctrl && index < controls.Length)
