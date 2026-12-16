@@ -2345,7 +2345,7 @@ class PreferencesTests {
         } finally
             g.Destroy()
         ; The list editor of a window list: the crosshair left on the buttons' row, a window dropped on it adds its line
-        seen := {Cross: "", Text: "", Hide: "", Drag: ""}
+        seen := {Cross: "", Text: "", Hide: "", Drag: "", Level: ""}
         owner := Gui()
         try {
             SetTimer(PickAndOk, -200)
@@ -2356,6 +2356,7 @@ class PreferencesTests {
             owner.Destroy()
         eq("editor: the crosshair left, level with OK", seen.Cross, "1 1")
         eq("editor: the text beside it", seen.Text, I18n.T("WindowPicker.Drag"))
+        eq("editor: the text wrapped (not one cut line, as with SS_CENTERIMAGE), on the crosshair's middle", seen.Level, "1 1")
         eq("editor: hide ALTRun while dragging, checked", seen.Hide, "1")
         eq("editor: dragging hides the editor and Preferences' place (transparent), Esc gives them back", seen.Drag, "0 0 0 | | 1")
         eq("editor: the program dropped on is added", IsObject(edited) ? TextTools.JoinList(edited) : "cancelled", "KeePass.exe, Test.exe")
@@ -2367,14 +2368,14 @@ class PreferencesTests {
         PickAndOk() {
             if !(hwnd := Shown())
                 return SetTimer(PickAndOk, -100)
-            ok := "", cross := ""
+            ok := "", cross := "", drag := ""
             for ctrl in GuiFromHwnd(hwnd) {
                 if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.OK"))
                     ok := ctrl
                 if (ctrl.Type = "Pic" && WindowPicker._targets.Has(ctrl.Hwnd))
                     cross := ctrl
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("WindowPicker.Drag"))
-                    seen.Text := ctrl.Text
+                    seen.Text := ctrl.Text, drag := ctrl
                 if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("WindowPicker.HideOwn"))
                     seen.Hide := ctrl.Value
             }
@@ -2388,6 +2389,8 @@ class PreferencesTests {
             if (IsObject(ok) && IsObject(cross)) {
                 ok.GetPos(&okX, &okY, , &okH), cross.GetPos(&crossX, &crossY, , &crossH)
                 seen.Cross := (crossX < okX) " " (Abs((crossY + crossH / 2) - (okY + okH / 2)) <= 2)
+                if IsObject(drag)
+                    drag.GetPos(, &dragY, , &dragH), seen.Level := !(WinGetStyle(drag) & 0x200) " " (Abs((dragY + dragH / 2) - (crossY + crossH / 2)) <= 2)
                 WindowPicker._targets[cross.Hwnd].OnPick.Call({Exe: "Test.exe", Class: "TestClass", Title: "Test", SelfDrawn: false})
             }
             if IsObject(ok)

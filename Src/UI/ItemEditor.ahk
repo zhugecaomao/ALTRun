@@ -233,7 +233,8 @@ class ItemEditor {
             finder := WindowPicker.Add(g, "xm y" (okY + (okH - WindowPicker.BoxSize) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked))
             finder.GetPos(&finderX, &finderY, &finderW, &finderH)
             WindowPicker.AddHideBox(g, "x" (okX - 200) " y" okY " w190 h" okH)
-            g.AddText("x" (finderX + finderW + 8) " y" finderY " w" (okX - 200 - finderX - finderW - 16) " h" finderH " 0x200", I18n.T("WindowPicker.Drag"))   ; two lines, on the finder's middle
+            drag := g.AddText("x" (finderX + finderW + 8) " y" finderY " w" (okX - 200 - finderX - finderW - 16), I18n.T("WindowPicker.Drag"))   ; wrapped
+            drag.GetPos(, , , &dragH), drag.Move(, finderY + (finderH - dragH) // 2)          ; on the finder's middle
         }
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
