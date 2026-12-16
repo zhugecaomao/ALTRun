@@ -24,6 +24,10 @@
 ;               the others that use the menu window
 ;   ctrl        (ALTRun restarted with DoubleTap = LCtrl) two left Ctrl taps from the keyboard (keybd_event) show the search window
 ;   ctrl-click  Ctrl+click twice in a row, as when picking files one by one in Explorer, doesn't show it: the clicks are other keys
+;   win         (the same ALTRun has SingleTap = LWin, #943) one tap of left Win from the keyboard shows the search window, and it
+;               stays in front (the Start menu didn't open and take the focus)
+;   win-r       Win+R still opens the Run dialog, and doesn't show the search window
+;   win-held    left Win held for 0.8 s and let go alone doesn't show it
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
@@ -72,6 +76,12 @@ try {
         DoubleTapCtrl(A_Index)
     Loop Rounds
         CtrlClick(A_Index)
+    Loop Rounds
+        WinTap(A_Index)
+    Loop Rounds
+        WinR(A_Index)
+    Loop Rounds
+        WinHeld(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -162,7 +172,7 @@ StopApp() {
     AppPid := 0
 }
 
-; The game let go of the mouse, ALTRun again with DoubleTap = LCtrl (the rounds before use left Alt)
+; The game let go of the mouse, ALTRun again with DoubleTap = LCtrl (the rounds before use left Alt) and SingleTap = LWin
 CtrlSetup() {
     global GamePid
     if GamePid
@@ -171,8 +181,9 @@ CtrlSetup() {
     DllCall("ClipCursor", "Ptr", 0)
     StopApp()
     Settings["General"]["DoubleTap"] := "LCtrl"
+    Settings["General"]["SingleTap"] := "LWin"
     StartApp()
-    Say("INFO ALTRun restarted with DoubleTap = LCtrl, pid " AppPid)
+    Say("INFO ALTRun restarted with DoubleTap = LCtrl and SingleTap = LWin, pid " AppPid)
 }
 
 DoubleTapCtrl(n) {
@@ -211,6 +222,65 @@ CtrlClick(n) {
 
 ; Left Ctrl down or up as a keyboard sends it (not marked as AutoHotkey input, like a person's key)
 KeyCtrl(down) => DllCall("keybd_event", "UChar", 0xA2, "UChar", 0x1D, "UInt", down ? 0 : 2, "UPtr", 0)
+KeyWin(down) => DllCall("keybd_event", "UChar", 0x5B, "UChar", 0x5B, "UInt", (down ? 0 : 2) | 1, "UPtr", 0)   ; left Win (an extended key)
+KeyR(down) => DllCall("keybd_event", "UChar", 0x52, "UChar", 0x13, "UInt", down ? 0 : 2, "UPtr", 0)
+
+WinTap(n) {
+    FrontSource()
+    KeyWin(true), Sleep(60), KeyWin(false)
+    shown := WinWait(SearchTitle(), , 3)
+    front := ""
+    if shown {
+        Sleep(800)                                                          ; time for the Start menu to open, if it was going to
+        front := WinActive(shown) ? "" : FrontText()
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    LeaveStart()
+    Result("win", n, shown && front = "", !shown ? "not shown in 3 s" : front = "" ? "shown, still in front" : "shown, then " front " took the front")
+}
+
+WinR(n) {
+    FrontSource()
+    KeyWin(true), Sleep(60), KeyR(true), Sleep(40), KeyR(false), Sleep(40), KeyWin(false)
+    dialog := WinWait("Run ahk_class #32770 ahk_exe explorer.exe", , 3)
+    shown := WinWait(SearchTitle(), , 1)
+    if dialog
+        WinClose(dialog), WinWaitClose(dialog, , 3)
+    if shown {
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    LeaveStart()
+    Result("win-r", n, dialog && !shown, (dialog ? "Run opened" : "Run didn't open in 3 s") (shown ? ", and the search window showed" : ""))
+}
+
+WinHeld(n) {
+    FrontSource()
+    KeyWin(true), Sleep(800), KeyWin(false)
+    shown := WinWait(SearchTitle(), , 1.5)
+    if shown {
+        SendEvent("{Esc}")
+        WinWaitClose(shown, , 3)
+    }
+    LeaveStart()
+    Result("win-held", n, !shown, shown ? "a held Win showed the search window" : "not shown")
+}
+
+; The window in front, for a failed round ("class (program) title")
+FrontText() {
+    try {
+        hwnd := WinExist("A")
+        return WinGetClass(hwnd) " (" WinGetProcessName(hwnd) ") " WinGetTitle(hwnd)
+    }
+    return "none"
+}
+
+; A failed round mustn't leave the Start menu open for the next: Esc in it closes it
+LeaveStart() {
+    if WinActive("ahk_exe StartMenuExperienceHost.exe") || WinActive("ahk_exe SearchHost.exe")
+        SendEvent("{Esc}"), Sleep(300)
+}
 
 Plain(n) {
     try FileDelete(PlainMarker)

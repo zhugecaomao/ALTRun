@@ -121,6 +121,7 @@
 | SecondaryHotkey | `!r` | 第二个呼出热键 (Alt+R), 留空 = 不用 |
 | DoubleTap | 空 | `Ctrl` / `Shift` = 快速按两下这个键也能呼出 (和 Listary 一样): 要同一个键按两下, 先按左 Shift 再按右 Shift 不算; `LCtrl` / `RCtrl` / `LShift` / `RShift` = 只用左边或右边的那个键; `LAlt` = 左 Alt (没有右 Alt: 很多键盘上它是 AltGr; 单独按一下 Alt 会打开部分程序的菜单栏, 按第二下又关掉); 空 = 不用 |
 | DoubleTapNotInGames | 1 | 1 = 前台是游戏时双击不呼出: 独占全屏的程序, 或者藏起光标并锁住鼠标 (限制在窗口内或抓住鼠标) 的程序, 或者藏起光标并铺满所在显示器的程序 (只在 Windows 的 "打字时隐藏指针" 关闭时算: 它在任何窗口里打字时也会藏起光标, 分不出来). 桌面, 任务栏和 ALTRun 自己永远不算; 热键照常可用. 打开调试日志时, 每次被忽略的双击都会写明原因 |
+| SingleTap | 空 | 只能在 `ALTRun.json` 里设, 偏好设置里没有: `Win` = 单独按一下 Win 键 (左右都可以) 也能呼出; `LWin` / `RWin` = 只用左边或右边的那个; 空 = 不用。设了之后单按 Win 键不再打开开始菜单 (`Ctrl+Esc` 或点开始按钮照常), `Win+E` 等 Win 组合键照常。见 [单按 Win 键呼出](Hotkeys-zh#单按-win-键呼出) |
 | HotkeySides | 0 | 1 = 在偏好设置里录制的热键记住按的是左边还是右边的 `Ctrl` / `Alt` / `Shift` / `Win` (`<!Space` = 只有左 Alt + 空格), 见 [设置热键](Hotkeys-zh#设置热键); 已经设好的热键不变 |
 | SelectionHotkey | `^!\` | 选中文字 / 文件 / 网址后按下, 直接打开它们的操作 (Ctrl+Alt+\), 见 [选中内容的操作](Usage-zh#选中内容的操作); 留空 = 不用 |
 | Language | `auto` | `auto` 跟随 Windows 的显示语言, 或语言代码: `en` / `zh-CN` (简体中文) / `zh-TW` (繁體中文) / `ja`; 除了英文, 每种语言是 `Resources\Lang\` 里的一个文件 (以前的 `zh` 等于 `zh-CN`) |

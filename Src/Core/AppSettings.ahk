@@ -692,6 +692,7 @@ class AppSettings {
                 "SecondaryHotkey"     , "!r",                               ; Alt+R
                 "DoubleTap"           , "",                                ; double-tap Ctrl / Shift shows the search window (as in Listary); LCtrl / RCtrl / LShift / RShift / LAlt = only that key; "" = off
                 "DoubleTapNotInGames" , 1,                                  ; double-tap does nothing while a game holds the mouse or runs in exclusive full screen (App.GameReason)
+                "SingleTap"           , "",                                 ; one tap of the Win key alone shows the search window: Win / LWin / RWin; "" = off. Only in ALTRun.json (#943), as the Start menu no longer opens on a lone press
                 "SelectionHotkey"     , "^!\",                              ; after selecting text / files: open their actions directly (Ctrl+Alt+\)
                 "HotkeySides"         , 0,                                  ; hotkeys recorded in Preferences keep the side of Ctrl / Alt / Shift / Win pressed (<!Space = left Alt + Space)
                 "Language"            , "auto",                             ; auto or a language code in Resources\Lang (zh-CN / zh-TW / ja), en
