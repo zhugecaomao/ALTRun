@@ -2333,6 +2333,8 @@ class PreferencesTests {
         eq("there already (any case): unchanged", WindowPicker.AddLine("AHK_EXE A.EXE`r`nb", "ahk_exe a.exe"), "AHK_EXE A.EXE`r`nb")
         eq("short", WindowPicker.Short("abcdef", 4) "|" WindowPicker.Short("abc", 4), "abc…|abc")
         eq("kinds named", WindowPicker.KindText("exe") "|" WindowPicker.KindText("class") "|" WindowPicker.KindText("title"), I18n.T("WindowPicker.Kind.exe") "|" I18n.T("WindowPicker.Kind.class") "|" I18n.T("WindowPicker.Kind.title"))
+        icon := WindowPicker.FinderIcon(), cursor := WindowPicker.FinderIcon(true)
+        eq("the finder's picture and pointer, drawn once", (icon != 0) " " (cursor != 0) " " (icon != cursor) " " (WindowPicker.FinderIcon() = icon), "1 1 1 1")
         g := Gui(, "WindowPicker Test")
         try {
             g.Show("x-3000 y-3000 w200 h100 NA")

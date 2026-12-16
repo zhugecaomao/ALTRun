@@ -22,7 +22,7 @@ class WindowPicker {
     static _targets := Map(), _drag := "", _frame := "", _hooked := false
     ; Like WinSpy++'s "Minimize WinSpy++": while dragging, the window of the crosshair and its owners (Preferences) are made fully
     ; transparent, so a window they cover can be picked too. The check box of the list editor (AddHideBox) sets it, for this session
-    static HideOwn := true, BoxSize := 38
+    static HideOwn := true, BoxSize := 32
 
     ; The finder tool, like WinSpy++'s: a sunken box with the crosshair in it; while dragging, the box is empty and the mouse is the crosshair
     static Add(g, options, onPick) {
@@ -31,8 +31,8 @@ class WindowPicker {
                 WindowPicker._targets.Delete(hwnd)
         size := WindowPicker.BoxSize                                        ; (g scales it by DPI)
         box := g.AddText(options " w" size " h" size " +0x100 +E0x200")     ; SS_NOTIFY (clicks are the box's, not its window's), WS_EX_CLIENTEDGE: sunken
-        pic := g.AddPicture("xp yp +0x100", "HICON:*" WindowPicker._CrossIcon())
-        box.GetPos(&boxX, &boxY), pic.GetPos(, , &iconW, &iconH)           ; an icon control takes the icon's own size (the cursor's, 32 at 100%)
+        pic := g.AddPicture("xp yp +0x100", "HICON:*" WindowPicker.FinderIcon())
+        box.GetPos(&boxX, &boxY), pic.GetPos(, , &iconW, &iconH)           ; an icon control takes the icon's own size (IconSize, by DPI)
         pic.Move(boxX + (size - iconW) // 2, boxY + (size - iconH) // 2)    ; in the box's middle
         target := {Box: box, Pic: pic, OnPick: onPick}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
@@ -56,7 +56,70 @@ class WindowPicker {
     }
 
     ; The crosshair: the system's cross cursor, shared (not destroyed with the control)
-    static _CrossIcon() => DllCall("LoadCursor", "Ptr", 0, "Ptr", 32515, "Ptr")   ; IDC_CROSS
+    ; The finder's picture, drawn here (antialiased, by GDI+) in the manner of Spy++'s: a ring with a crosshair through it, a gap and a dot
+    ; in the middle. cursor: the mouse pointer while dragging, the same at the cursor's size, with a white edge so it shows on dark windows
+    ; too, its hot spot the middle. Kept for the DPI (IDC_CROSS, the plain system crosshair, if GDI+ fails)
+    static FinderIcon(cursor := false) {
+        key := (cursor ? "cursor " : "icon ") A_ScreenDPI
+        if WindowPicker._icons.Has(key)
+            return WindowPicker._icons[key]
+        if cursor
+            canvas := DllCall("GetSystemMetrics", "Int", 13), size := Round(canvas * 0.72)   ; SM_CXCURSOR
+        else
+            size := canvas := Round(WindowPicker.IconSize * A_ScreenDPI / 96)
+        width := Max(1, Round(size / 20))                                   ; the lines' width; odd lines on odd pictures, so they fill whole pixels
+        if (Mod(canvas, 2) != Mod(width, 2))
+            canvas += 1, size += !cursor
+        if !(icon := WindowPicker._DrawFinder(canvas, size, width, cursor))
+            icon := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32515, "Ptr")     ; IDC_CROSS
+        return WindowPicker._icons[key] := icon
+    }
+    static _icons := Map(), IconSize := 20
+
+    static _DrawFinder(canvas, size, width, cursor) {
+        if !ClipboardData.StartGdiplus()
+            return 0
+        pixels := Buffer(canvas * canvas * 4, 0), bitmap := graphics := 0
+        if (DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", canvas, "Int", canvas, "Int", canvas * 4, "Int", 0x26200A, "Ptr", pixels, "Ptr*", &bitmap) || !bitmap)   ; 32bppARGB, drawn into pixels
+            return 0
+        DllCall("gdiplus\GdipGetImageGraphicsContext", "Ptr", bitmap, "Ptr*", &graphics)
+        DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", graphics, "Int", 4)  ; AntiAlias
+        DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", graphics, "Int", 4)   ; Half: pixel i is i..i+1, so a line at the middle fills whole pixels
+        middle := canvas / 2, ring := size * 0.32, gap := size * 0.13, reach := size / 2
+        if cursor
+            Draw(0xF0FFFFFF, width + 2, 1)                                  ; the white edge first
+        Draw(0xFF1F1F1F, width, 0)
+        DllCall("gdiplus\GdipDeleteGraphics", "Ptr", graphics)
+        DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
+        header := Buffer(40, 0)                                             ; BITMAPINFOHEADER: top-down, 32-bit; the pixels as drawn
+        NumPut("UInt", 40, "Int", canvas, "Int", -canvas, "UShort", 1, "UShort", 32, header)   ; (straight alpha, as icons take it)
+        bits := 0
+        if !(color := DllCall("CreateDIBSection", "Ptr", 0, "Ptr", header, "UInt", 0, "Ptr*", &bits, "Ptr", 0, "UInt", 0, "Ptr"))
+            return 0
+        DllCall("RtlMoveMemory", "Ptr", bits, "Ptr", pixels, "UPtr", pixels.Size)
+        mask := DllCall("CreateBitmap", "Int", canvas, "Int", canvas, "UInt", 1, "UInt", 1, "Ptr", Buffer((canvas + 15) // 16 * 2 * canvas, 0), "Ptr")
+        info := Buffer(8 + 3 * A_PtrSize, 0)                                ; ICONINFO: fIcon, xHotspot, yHotspot, hbmMask, hbmColor
+        NumPut("Int", !cursor, "UInt", canvas // 2, "UInt", canvas // 2, info)
+        NumPut("Ptr", mask, "Ptr", color, info, (A_PtrSize = 8) ? 16 : 12)
+        icon := DllCall("CreateIconIndirect", "Ptr", info, "Ptr")
+        DllCall("DeleteObject", "Ptr", mask), DllCall("DeleteObject", "Ptr", color)
+        return icon
+
+        Draw(argb, penWidth, grow) {                                        ; grow: the edge reaches a pixel past the lines' ends and the dot
+            pen := brush := 0
+            DllCall("gdiplus\GdipCreatePen1", "UInt", argb, "Float", penWidth, "Int", 2, "Ptr*", &pen)   ; 2 = UnitPixel
+            DllCall("gdiplus\GdipDrawEllipse", "Ptr", graphics, "Ptr", pen, "Float", middle - ring, "Float", middle - ring, "Float", 2 * ring, "Float", 2 * ring)
+            for line in [[-reach - grow, -gap + grow], [gap - grow, reach + grow]] {   ; the crosshair, out of the ring, with a gap in the middle
+                DllCall("gdiplus\GdipDrawLine", "Ptr", graphics, "Ptr", pen, "Float", middle + line[1], "Float", middle, "Float", middle + line[2], "Float", middle)
+                DllCall("gdiplus\GdipDrawLine", "Ptr", graphics, "Ptr", pen, "Float", middle, "Float", middle + line[1], "Float", middle, "Float", middle + line[2])
+            }
+            dot := width / 2 + 0.5 + grow
+            DllCall("gdiplus\GdipCreateSolidFill", "UInt", argb, "Ptr*", &brush)
+            DllCall("gdiplus\GdipFillEllipse", "Ptr", graphics, "Ptr", brush, "Float", middle - dot, "Float", middle - dot, "Float", 2 * dot, "Float", 2 * dot)
+            DllCall("gdiplus\GdipDeleteBrush", "Ptr", brush)
+            DllCall("gdiplus\GdipDeletePen", "Ptr", pen)
+        }
+    }
 
     static _OnDown(hwnd) {
         if !WindowPicker._targets.Has(hwnd)
@@ -74,7 +137,7 @@ class WindowPicker {
         WindowPicker._drag := {Hwnd: window, Target: target, Over: -1, Hidden: hidden}
         target.Pic.Visible := false                                         ; the crosshair leaves its box
         DllCall("SetCapture", "Ptr", window)                                ; every mouse message to the finder's window until released
-        DllCall("SetCursor", "Ptr", WindowPicker._CrossIcon())
+        DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
         WindowPicker._OnMove(window)
         return 0
     }
@@ -82,7 +145,7 @@ class WindowPicker {
     static _OnMove(hwnd) {
         if !(IsObject(drag := WindowPicker._drag) && hwnd = drag.Hwnd)
             return
-        DllCall("SetCursor", "Ptr", WindowPicker._CrossIcon())
+        DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
         over := WindowPicker.WindowAt()
         if (over = drag.Over)
             return 0
