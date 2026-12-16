@@ -82,7 +82,7 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Section.SyncOptions")
         inSearch := PrefsForm.Check("Features.Sync.Enabled", "Sync.Prefs.Enabled")
         PrefsForm.Sub(1)                                                    ; the keyword only matters while the tasks are in the search results (Decisions 12-01)
-        keyword := PrefsForm.Field("Features.Sync.Keyword", "Sync.Prefs.Keyword", "S")
+        keyword := PrefsForm.Field("Features.Sync.Keyword", "Sync.Prefs.Keyword", 120)   ; 120 as the other keyword and number boxes (maintainer 12-16)
         PrefsForm.Sub(0)
         keywordLabel := page.Controls[page.Controls.Length - 1]             ; the label added just before the box
         update := (*) => (keywordLabel.Enabled := keyword.Enabled := inSearch.Value = 1)
@@ -90,11 +90,13 @@ class PrefsToolPages {
         inSearch.OnEvent("Click", update)
         PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
         PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
-        PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", "S", "number")
+        keepDays := PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", 120, "number")
         folder := PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8100")
         Win.AddTooltip(folder.Hwnd, SyncJobs.LogDir)
         PrefsForm._y += 4
-        PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
+        openLogs := PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
+        keepDays.GetPos(&daysX, , &daysW)
+        PrefsForm.AlignButton(openLogs, daysX, daysW)                       ; lined up with the Keep logs box (maintainer 12-16)
         PrefsForm.Desc("", PrefsForm.InputX(), I18n.T("Sync.Prefs.LogNote"))
     }
 

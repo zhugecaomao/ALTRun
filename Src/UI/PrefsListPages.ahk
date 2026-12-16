@@ -516,10 +516,10 @@ class PrefsListPages {
         folder := PrefsForm.Field("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder")
         Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)            ; empty = this folder (#802)
         PrefsForm._y += 4
-        PrefsForm.Buttons(""                                                ; the script library: the website's list of ready-made scripts
+        PrefsForm.ShortButtons(120, ""                                      ; the script library: the website's list of ready-made scripts; 120, not the whole row (maintainer 12-16)
             , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
             , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
-        PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", "S")
+        PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", 120)
         PrefsForm.Section("Prefs.Section.ScriptList")
         listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
             , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])

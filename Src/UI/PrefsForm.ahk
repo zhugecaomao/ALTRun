@@ -530,28 +530,47 @@ class PrefsForm {
 
     ; A button lined up with an input box (x and width, Decisions 12-16), wider if its text needs it; then it ends at the right edge at most
     static AlignButton(button, x, w) {
-        w := Max(w, Ceil(Win.TextExtent(button.Hwnd, button.Text) * 96 / A_ScreenDPI) + 16)
+        w := Max(w, PrefsForm.ButtonTextW(button))
         button.Move(Min(x, PrefsForm.ContentX + PrefsForm.ContentW - w), , w)
     }
 
+    ; The width a button's text needs (with its padding), in the page's units
+    static ButtonTextW(button) => Ceil(Win.TextExtent(button.Hwnd, button.Text) * 96 / A_ScreenDPI) + 16
+
+    ; A button from x to the right edge of the content (Rebuild index on Applications and Search Sources, maintainer 12-16)
+    static ButtonToEdge(button, x) {
+        right := PrefsForm.ContentX + PrefsForm.ContentW
+        x := Min(x, right - PrefsForm.ButtonTextW(button))                  ; its text always fits
+        button.Move(x, , right - x)
+    }
+
+    ; Where the right box of Pair goes after a left box of width firstW and the right label rightKey (measured with the font of the
+    ; control hwnd): for a button lined up with the right column of another page (Applications' Rebuild Index with Search Sources')
+    static PairSecondX(firstW, rightKey, hwnd) => PrefsForm.InputX() + firstW + 18 + Ceil(Win.TextExtent(hwnd, I18n.T(rightKey)) * 96 / A_ScreenDPI) + 8
+
     ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
     static Buttons(group, specs*) => PrefsForm._ButtonRow(group, specs.Length, specs)
+
+    ; Buttons side by side, each width wide (wider if its text needs it), from the left: not the whole row (Scripts, maintainer 12-16)
+    static ShortButtons(width, group, specs*) => PrefsForm._ButtonRow(group, specs.Length, specs, width)
 
     ; Rows of buttons in a grid of columns, from the left: a row with fewer buttons leaves the last columns empty (Advanced page, Decisions 12-16)
     static ColumnButtons(columns, specs*) => PrefsForm._ButtonRow("", columns, specs)
 
     static ColumnW(columns) => (PrefsForm.InputW() - 10 * (columns - 1)) // columns
 
-    static _ButtonRow(group, columns, specs) {
+    static _ButtonRow(group, columns, specs, width := 0) {
         if (group != "")
             PrefsForm.ButtonLabel(group)
         x := PrefsForm.InputX(), controls := []
-        buttonW := PrefsForm.ColumnW(columns)                               ; columns = buttons: the row filled, it ends at the right edge of the content
+        buttonW := width ? width : PrefsForm.ColumnW(columns)               ; columns = buttons: the row filled, it ends at the right edge of the content
         for spec in specs {
             ctrl := PrefsForm.Add("Button", "x" x " w" buttonW " h" PrefsForm.ButtonH, I18n.T(spec[1]))
             ctrl.OnEvent("Click", spec[2])
+            if width
+                ctrl.Move(, , w := Max(width, PrefsForm.ButtonTextW(ctrl)))
             controls.Push(ctrl)
-            x += buttonW + 10
+            x += (width ? w : buttonW) + 10
         }
         PrefsForm.Below(PrefsForm.HasDesc(specs[1][1]) ? 2 : 6, controls*)
         PrefsForm.Desc(specs[1][1], PrefsForm.InputX())
