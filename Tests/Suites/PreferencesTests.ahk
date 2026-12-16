@@ -1519,6 +1519,8 @@ class PreferencesTests {
                         maxBox.GetPos(&mx, , &mw), storage.GetPos(&sx, , &sw)
                         eq("right-hand box width", mw, Win.Scale(120))
                         eq("Save in ends with Max length", sx + sw, mx + mw)
+                        maxImages.GetPos(&kx, , &kw), find(controls, "Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
+                        eq("Clear History Now lined up with Keep images (wider only if its text needs it)", cx " " (cw >= kw), kx " 1")
                         ; dependent rows (Decisions 12-01): Save in and Also record images at Keep history's text, Keep images one more step;
                         ; Crop thumbnails back at the left edge (it also shows images already recorded)
                         lefts := ""
@@ -1859,6 +1861,9 @@ class PreferencesTests {
             for key in ["Prefs.ScopeDepth", "Prefs.MaxEntries", "Prefs.RefreshMinutes"]
                 (box := PreferencesTests._Next(controls, find(controls, "Text", key))) ? (box.GetPos(, , &w), widths .= w " ") : (widths .= "? ")
             eq("number boxes 120 wide", widths, Format("{1} {1} {1} ", Win.Scale(120)))
+            PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RefreshMinutes")).GetPos(&rx, , &rw)
+            find(controls, "Button", "Prefs.RebuildFileIndex").GetPos(&bx, , &bw)
+            eq("Rebuild File Index lined up with Refresh every (wider only if its text needs it)", bx " " (bw >= rw), rx " 1")
             seen := {Style: 0}
             SetTimer(EditAndOk, -200)
             SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run

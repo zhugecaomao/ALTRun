@@ -528,6 +528,12 @@ class PrefsForm {
         return ctrl
     }
 
+    ; A button lined up with an input box (x and width, Decisions 12-16), wider if its text needs it; then it ends at the right edge at most
+    static AlignButton(button, x, w) {
+        w := Max(w, Ceil(Win.TextExtent(button.Hwnd, button.Text) * 96 / A_ScreenDPI) + 16)
+        button.Move(Min(x, PrefsForm.ContentX + PrefsForm.ContentW - w), , w)
+    }
+
     ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
     static Buttons(group, specs*) {
         if (group != "")
@@ -663,7 +669,7 @@ class PrefsForm {
     }
 
     ; A number box (width "S", or size) and a button at the right edge of the row (e.g. "Subfolder depth" + "Rebuild index"), with the gray description (of labelKey) below both
-    static FieldButton(path, labelKey, buttonKey, fn, size := "S") {
+    static FieldButton(path, labelKey, buttonKey, fn, size := "S", &button := "") {
         label := PrefsForm.Label(labelKey)
         rowY := PrefsForm._y
         ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.Width(size) " r1 -Multi Number", PreferencesWindow.GetPath(PreferencesWindow.Working, path))

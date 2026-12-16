@@ -84,9 +84,11 @@ class PrefsSearchPages {
         Win.SetCueBanner(location.Hwnd, (found.Path != "") ? I18n.T("Prefs.EverythingPath.Found", found.Path) : I18n.T("Prefs.EverythingPath.None"))
         PrefsForm.Section("Prefs.Section.BuiltinIndex")
         PrefsForm.LinesButton("Features.FileSearch.ScopeFolders", "Prefs.ScopeFolders")
-        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button), 120)
+        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button), 120, &rebuild)
         PrefsForm.TextButton("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude")
-        PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", 120, "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", 120, "number"])   ; with Depth above: 120 (Decisions 12-16)
+        counts := PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", 120, "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", 120, "number"])   ; with Depth above: 120 (Decisions 12-16)
+        counts.Second.GetPos(&refreshX, , &refreshW)
+        PrefsForm.AlignButton(rebuild, refreshX, refreshW)                  ; Rebuild File Index above the Refresh box (maintainer 12-16)
     }
 
     ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
@@ -124,7 +126,9 @@ class PrefsSearchPages {
         Loop before
             keep[page.Controls[A_Index].Hwnd] := true
         clearFrom := page.Controls.Length
-        PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
+        clear := PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
+        maxImages.GetPos(&imagesX, , &imagesW)
+        PrefsForm.AlignButton(clear, imagesX, imagesW)                      ; under the Keep images box (maintainer 12-16)
         Loop page.Controls.Length - clearFrom                               ; the Clear button (and a description, if it gets one)
             keep[page.Controls[clearFrom + A_Index].Hwnd] := true
         ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
