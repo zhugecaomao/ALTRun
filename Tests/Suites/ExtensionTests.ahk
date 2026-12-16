@@ -1957,6 +1957,7 @@ class ExtensionTests {
             eq("folders: not read for a dialog without the panel", QuickSwitchPanel._folderCache = cached, true)
             eq("folders key", QuickSwitchPanel.FoldersKey(cached) = QuickSwitchPanel.FoldersKey([{Path: "C:\Cached", Group: "open", Tag: "Explorer"}])
                 && QuickSwitchPanel.FoldersKey(cached) != QuickSwitchPanel.FoldersKey([{Path: "C:\Other", Group: "open", Tag: "Explorer"}]), true)
+            eq("folders key of a list without groups (a refresh timer running into a test's list once threw)", QuickSwitchPanel.FoldersKey(base), "D:\Projects\Tower A||TC`nC:\Docs||Recent`n")
         } finally
             QuickSwitchPanel._folderCache := savedCache
         eq("key after hide", QuickSwitch._OnKeyDown(0x0D, 0, 0x100, searchHwnd), "")   ; after the panel closes: no error, nothing handled

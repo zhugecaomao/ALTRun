@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.16.5]
+
+测试版。
+
+Test build.
+
+### 新增
+- 窗口信息 (系统命令 `WindowInfo`, 输入 "窗口信息" 或 `window info`): 显示打开 ALTRun 之前所在窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小, 每一项都可以选中复制; 把查找工具拖到别的窗口上就换成那个窗口, 拖动时 (没有勾选 "拖动时隐藏 ALTRun") 跟着鼠标实时变化, 还显示鼠标下的控件; "全部复制" 连同 `ahk_exe` / `ahk_class` 两行一起复制, "打开所在文件夹" 在文件管理器里显示程序
+
 ## [2026.12.16.4]
 
 测试版。
@@ -2142,7 +2151,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...HEAD
+[2026.12.16.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...2026.12.16.5
 [2026.12.16.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...2026.12.16.4
 [2026.12.16.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...2026.12.16.3
 [2026.12.16.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...2026.12.16.2

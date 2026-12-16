@@ -25,6 +25,7 @@
 | `EmptyRecycle` | 清空回收站 (执行前确认) |
 | `MonitorOff` | 关闭显示器 |
 | `ShowIP` | 显示 IP 地址 |
+| `WindowInfo` | 窗口信息: 前台窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小; 把查找工具拖到别的窗口上可以换成那个窗口 (还显示鼠标下的控件); 可以全部复制、打开程序所在文件夹。配置偏好设置里的窗口列表和快捷键的 "Works in" 时用得上 |
 | `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke、ZSDesk; 见 [文件管理器](File-Managers-zh)) |
 | `SearchHere` | 搜索当前文件夹: 在前台窗口当前的文件夹和子文件夹里搜索; 从资源管理器开始时 `Enter` 在那个窗口里显示结果 (见 [搜索当前文件夹](File-Search-zh#搜索当前文件夹)) |
 | **剪贴板文字** (处理后放回剪贴板) | |
@@ -44,6 +45,12 @@
 `ListProcesses` 和 `ListServices` (把运行中的进程 / 服务列成文本) 从 2026.11 起去掉了: 用到它们的自定义热键改为打开任务管理器 / 服务。想搜索正在运行的程序并结束它, 用 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 里的 Kill Process 脚本 (`kill`)。
 
 媒体和音量命令 (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`) 从 2026.12 起移到 [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 Media Keys 脚本 (`media`): 输入 `media` 列出这七项 (播放 / 暂停、下一首、上一首、停止、静音 / 取消静音、音量加 / 减, 每次 10), 选中一项按 `Enter`。为这些命令设的自定义热键, 把脚本放进脚本文件夹后照常可用 (各自运行脚本里同样的操作); 没有脚本时会提示命令去了哪里, 偏好设置 → 热键里显示为红色。
+
+## 窗口信息
+
+在某个窗口上打开 ALTRun, 输入 `window info` (或 "窗口信息"), 就能看到这个窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小。把查找工具拖到别的窗口上, 就换成那个窗口; 拖动时 (没有勾选 "拖动时隐藏 ALTRun") 各项跟着鼠标变化, 还会显示鼠标下的控件。选中某一项可以复制, 也可以点 **全部复制** (所有行, 再加上窗口列表要用的 `ahk_exe` 和 `ahk_class` 两行)。**打开所在文件夹** 在文件管理器里显示这个程序。
+
+![记事本的窗口信息](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info.png)
 
 ## 终端
 输入 `>命令` 在终端里运行, 窗口保持打开, 例如 `>ipconfig /all`、`>ping 8.8.8.8`。操作面板里的 "在此处打开终端" 在文件所在文件夹打开终端。

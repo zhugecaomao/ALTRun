@@ -10,10 +10,14 @@
 ; Arke...) is marked as such: settings that read or type into controls may not work there.
 ;
 ; Usage:
-;   WindowPicker.Add(g, options, onPick)     the finder (BoxSize square) at x / y of Gui g (options, e.g. "xm y20");
-;                                            onPick(info) after a window was dropped on; returns its box
+;   WindowPicker.Add(g, options, onPick, onMove := "", tip := "")   the finder (BoxSize square) at x / y of Gui g (options, e.g. "xm y20");
+;                                            onPick(info) after a window was dropped on, onMove(info) while dragging, each time the
+;                                            window or control under the mouse changes (Window Info); tip: its tooltip if
+;                                            not WindowPicker.Tip; returns its box
 ;   WindowPicker.AddHideBox(g, options)      the check box "Hide ALTRun while dragging" (HideOwn)
-;   WindowPicker.Info(hwnd)                  {Hwnd, Exe, Path, Class, Title, Controls, SelfDrawn}
+;   WindowPicker.Info(hwnd, atMouse := false)   {Hwnd, Exe, Path, Pid, Class, Title, Controls, SelfDrawn, X, Y, W, H, Control}
+;                                            (Control: the ClassNN of the control under the mouse, with atMouse)
+;   WindowPicker.ControlAt(hwnd)             the control of the window under the mouse (0 if none)
 ;   WindowPicker.Lines(info, format)         the lines a list can take: format "wintitle" or "exe"
 ;   WindowPicker.ChooseLine(info, format, onChoose)   the menu of Lines (and the self-drawn note); onChoose(line)
 ;===============================================================================
@@ -25,7 +29,7 @@ class WindowPicker {
     static HideOwn := true, BoxSize := 32
 
     ; The finder tool, like WinSpy++'s: a sunken box with the crosshair in it; while dragging, the box is empty and the mouse is the crosshair
-    static Add(g, options, onPick) {
+    static Add(g, options, onPick, onMove := "", tip := "") {
         for hwnd in [WindowPicker._targets*]                                ; finders of windows closed since
             if !DllCall("IsWindow", "Ptr", hwnd)
                 WindowPicker._targets.Delete(hwnd)
@@ -34,9 +38,10 @@ class WindowPicker {
         pic := g.AddPicture("xp yp +0x100", "HICON:*" WindowPicker.FinderIcon())
         box.GetPos(&boxX, &boxY), pic.GetPos(, , &iconW, &iconH)           ; an icon control takes the icon's own size (IconSize, by DPI)
         pic.Move(boxX + (size - iconW) // 2, boxY + (size - iconH) // 2)    ; in the box's middle
-        target := {Box: box, Pic: pic, OnPick: onPick}
+        target := {Box: box, Pic: pic, OnPick: onPick, OnMove: onMove}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
-        Win.AddTooltip(box.Hwnd, I18n.T("WindowPicker.Tip")), Win.AddTooltip(pic.Hwnd, I18n.T("WindowPicker.Tip"))
+        tip := (tip != "") ? tip : I18n.T("WindowPicker.Tip")
+        Win.AddTooltip(box.Hwnd, tip), Win.AddTooltip(pic.Hwnd, tip)
         if !WindowPicker._hooked {
             WindowPicker._hooked := true
             OnMessage(0x201, (wParam, lParam, msg, hwnd) => WindowPicker._OnDown(hwnd))        ; WM_LBUTTONDOWN
@@ -55,7 +60,6 @@ class WindowPicker {
         return check
     }
 
-    ; The crosshair: the system's cross cursor, shared (not destroyed with the control)
     ; The finder's picture, drawn here (antialiased, by GDI+) in the manner of Spy++'s: a ring with a crosshair through it, a gap and a dot
     ; in the middle. cursor: the mouse pointer while dragging, the same at the cursor's size, with a white edge so it shows on dark windows
     ; too, its hot spot the middle. Kept for the DPI (IDC_CROSS, the plain system crosshair, if GDI+ fails)
@@ -134,7 +138,7 @@ class WindowPicker {
                 owner := DllCall("GetWindow", "Ptr", owner, "UInt", 4, "Ptr")    ; GW_OWNER
             }
         }
-        WindowPicker._drag := {Hwnd: window, Target: target, Over: -1, Hidden: hidden}
+        WindowPicker._drag := {Hwnd: window, Target: target, Over: -1, Control: -1, Hidden: hidden}
         target.Pic.Visible := false                                         ; the crosshair leaves its box
         DllCall("SetCapture", "Ptr", window)                                ; every mouse message to the finder's window until released
         DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
@@ -146,14 +150,19 @@ class WindowPicker {
         if !(IsObject(drag := WindowPicker._drag) && hwnd = drag.Hwnd)
             return
         DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
-        over := WindowPicker.WindowAt()
-        if (over = drag.Over)
+        over := WindowPicker.WindowAt(), control := over ? WindowPicker.ControlAt(over) : 0
+        if (over = drag.Over && control = drag.Control)
             return 0
-        drag.Over := over
-        if !over
-            return (WindowPicker._ShowFrame(0), ToolTip(), 0)
-        WindowPicker._ShowFrame(over)
-        ToolTip(WindowPicker.Describe(WindowPicker.Info(over)))
+        if (over != drag.Over) {
+            drag.Over := over
+            if over
+                WindowPicker._ShowFrame(over), ToolTip(WindowPicker.Describe(WindowPicker.Info(over)))
+            else
+                WindowPicker._ShowFrame(0), ToolTip()
+        }
+        drag.Control := control
+        if (over && drag.Target.OnMove)                                     ; the window or the control under the mouse changed (Window Info follows it)
+            drag.Target.OnMove.Call(WindowPicker.Info(over, true))
         return 0
     }
 
@@ -164,12 +173,13 @@ class WindowPicker {
         if dropped
             DllCall("ReleaseCapture")
         over := dropped ? WindowPicker.WindowAt() : 0                       ; before ALTRun's windows show again
+        info := over ? WindowPicker.Info(over, true) : ""                   ; (and the control while the mouse is still on it)
         WindowPicker._ShowFrame(0), ToolTip()
         for each in drag.Hidden
             try WinSetTransparent(each.Was = "" ? "Off" : each.Was, each.Hwnd)
         try drag.Target.Pic.Visible := true
         if over
-            SetTimer(() => drag.Target.OnPick.Call(WindowPicker.Info(over)), -1)   ; after the message is handled (the menu waits for a click)
+            SetTimer(() => drag.Target.OnPick.Call(info), -1)               ; after the message is handled (the menu waits for a click)
         return 0
     }
 
@@ -205,6 +215,21 @@ class WindowPicker {
         return 0
     }
 
+    ; The deepest visible control of window under the mouse (0: none, the window itself)
+    static ControlAt(window) {
+        DllCall("GetCursorPos", "Int64*", &screen := 0)
+        found := 0, parent := window, point := Buffer(8)
+        loop 32 {                                                           ; (nested controls: a toolbar in a rebar in a pane...)
+            NumPut("Int64", screen, point)
+            DllCall("ScreenToClient", "Ptr", parent, "Ptr", point)
+            child := DllCall("ChildWindowFromPointEx", "Ptr", parent, "Int64", NumGet(point, "Int64"), "UInt", 0x1 | 0x4, "Ptr")   ; CWP_SKIPINVISIBLE | CWP_SKIPTRANSPARENT
+            if (!child || child = parent)
+                break
+            found := parent := child
+        }
+        return found
+    }
+
     ; A red frame around the window (0 = hidden): four thin windows that let the mouse through
     static _ShowFrame(hwnd) {
         if !IsObject(WindowPicker._frame) {
@@ -227,12 +252,16 @@ class WindowPicker {
             frame[i].Show("NA x" part[1] " y" part[2] " w" part[3] " h" part[4])
     }
 
-    static Info(hwnd) {
-        info := {Hwnd: hwnd, Exe: "", Path: "", Class: "", Title: "", Controls: 0, SelfDrawn: false}
+    static Info(hwnd, atMouse := false) {
+        info := {Hwnd: hwnd, Exe: "", Path: "", Pid: 0, Class: "", Title: "", Controls: 0, SelfDrawn: false, X: 0, Y: 0, W: 0, H: 0, Control: ""}
         if DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "UInt*", &pid := 0, "UInt") {
+            info.Pid := pid
             try info.Exe := ProcessGetName(pid)
             try info.Path := ProcessGetPath(pid)
         }
+        try WinGetPos(&x, &y, &w, &h, hwnd), info.X := x, info.Y := y, info.W := w, info.H := h
+        if (atMouse && (control := WindowPicker.ControlAt(hwnd)))
+            try info.Control := ControlGetClassNN(control)
         try info.Class := WinGetClass("ahk_id " hwnd)
         try info.Title := WinGetTitle("ahk_id " hwnd)
         try info.Controls := WinGetControls("ahk_id " hwnd).Length

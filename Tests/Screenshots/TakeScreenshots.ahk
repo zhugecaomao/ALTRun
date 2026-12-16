@@ -37,7 +37,7 @@ class Shots {
 
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
-                         , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file"
+                         , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info"
                          , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
@@ -81,6 +81,7 @@ class Shots {
             ["quickswitch-favorites", "Light", "", () => Shots.QuickSwitchFavorites(), () => Shots.WriteRecentFolders()],   ; Wiki: the panel's star menu
             ["quickswitch-maximized", "Light", "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
             ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
+            ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
             ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
             ["pttools",     "Light", "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
             ["spf2m",       "Light", "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
@@ -973,6 +974,42 @@ class Shots {
         WinActivate(hwnd)
         Shots.SetQuery(hwnd, "w ")
         return hwnd
+    }
+
+    ; Window Info, opened from the search window over Notepad (the sample notes): a second start brings the running ALTRun's search
+    ; window over it, as the hotkey would, so Notepad is the window ALTRun was called over
+    static WindowInfo() {
+        search := Shots.SearchWindow()                                      ; shown at start-up over the runner's console: hidden first, so the
+        ControlSend("{Esc}", "Edit1", search)                               ; second start shows it anew and takes Notepad as the window before
+        if !WinWaitClose(search, , 5)
+            throw Error("search window not hidden")
+        notes := Shots.AppDir "\Packing List.txt"
+        if !FileExist(notes)
+            FileAppend("Passport`r`nCharger`r`nUmbrella`r`n", notes, "UTF-8")
+        for title in ["ahk_exe WindowsTerminal.exe", "ahk_class ConsoleWindowClass", "ahk_class CASCADIA_HOSTING_WINDOW_CLASS"]
+            for window in WinGetList(title)                                 ; (the runner's console would be the window in front otherwise)
+                try WinHide(window), Shots.HiddenWindows.Push(window)
+        Run('notepad.exe "' notes '"', , , &pid), Shots.SamplePids.Push(pid)
+        if !(note := WinWait("Packing List.txt", , 15))
+            throw Error("Notepad not shown")
+        loop 5 {
+            WinActivate(note)
+            if WinWaitActive(note, , 2)
+                break
+        }
+        if !WinActive(note)
+            throw Error("Notepad not in front")
+        Sleep(500)
+        Run('"' A_AhkPath '" "' Shots.AppDir '\ALTRun.ahk"', Shots.AppDir)
+        if !(hwnd := WinWaitActive("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
+            throw Error("search window not shown over Notepad")
+        Shots.SetQuery(hwnd, "window info")
+        ControlSend("{Enter}", "Edit1", hwnd)
+        if !(window := WinWait("Window Info ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
+            throw Error("Window Info not shown")
+        WinSetAlwaysOnTop(1, window)
+        Sleep(1000)
+        return window
     }
 
     ; Explorer's "Send to": ALTRun creates its Send to shortcut at start-up when SendToMenu is on (off in all other scenes).

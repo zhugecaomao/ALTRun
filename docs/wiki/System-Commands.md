@@ -25,6 +25,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `EmptyRecycle` | Empty Recycle Bin (confirmed first) |
 | `MonitorOff` | Turn Off Monitor |
 | `ShowIP` | Show IP Address |
+| `WindowInfo` | Window Info: the title, class, program, path, process ID, handle, position and size of the window in front, and of any window you drag the finder tool onto (with the control under the mouse); Copy All, Open Folder. Handy for the window lists in Preferences and a hotkey's "Works in" |
 | `TerminalHere` | Open a terminal in the current folder of the window in front (File Explorer, Total Commander, Directory Opus, Arke, ZSDesk; see [File managers](File-Managers)) |
 | `SearchHere` | Search Current Folder: search in the current folder of the window in front and its subfolders; from Explorer, `Enter` shows the result in that window (see [Searching the current folder](File-Search#searching-the-current-folder)) |
 | **Clipboard text** (converted and put back on the clipboard) | |
@@ -44,6 +45,12 @@ The confirmation for shut down, restart and similar commands can be turned off w
 `ListProcesses` and `ListServices` (a text list of running processes / services) were removed in 2026.11: custom hotkeys that use them now open Task Manager / Services. For a searchable list of running programs that can also end them, use the Kill Process script (`kill`) from the [script library](https://zhugecaomao.github.io/ALTRun/#scripts).
 
 The media and volume commands (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaStop` `Mute` `VolumeUp` `VolumeDown`) moved to the Media Keys script (`media`) of the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) in 2026.12: type `media` to list the seven actions (play / pause, next and previous track, stop, mute / unmute, volume up / down in steps of 10) and press `Enter` on one. Custom hotkeys made for these commands keep working once the script is in the Scripts folder (each runs the same action of the script); without it, they say where the command went, and Preferences → Hotkeys shows them in red.
+
+## Window Info
+
+Type `window info` over a window to see what it is: its title, class, program, path, process ID, handle, position and size. Drag the finder tool onto another window to show that one instead; while you drag, the boxes follow the mouse (when "Hide ALTRun while dragging" is off) and also show the control under it. Select a box to copy it, or use **Copy All** (every line, plus the `ahk_exe` and `ahk_class` lines a window list takes). **Open Folder** shows the program in the file manager.
+
+![Window Info over Notepad](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info.png)
 
 ## Terminal
 Type `>command` to run it in a terminal that stays open, for example `>ipconfig /all` or `>ping 8.8.8.8`. "Open Terminal Here" in the action panel opens a terminal in the file's folder.
