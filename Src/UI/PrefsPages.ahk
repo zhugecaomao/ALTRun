@@ -46,7 +46,7 @@ class PrefsPages {
         PrefsForm.Check("Window.HideOnDeactivate", "Prefs.HideOnDeactivate")
         PrefsForm.Check("Window.SingleClick", "Prefs.SingleClick")
         keepLast := PrefsForm.Check("Window.KeepLastQuery", "Prefs.KeepLastQuery")
-        keepFor := PrefsForm.InlineField("Window.KeepLastQueryMinutes", "Prefs.KeepLastQueryMinutes", "S", "number", true)
+        keepFor := PrefsForm.InlineField("Window.KeepLastQueryMinutes", "Prefs.KeepLastQueryMinutes", 120, "number", true)   ; the number boxes: 120 (maintainer 12-16)
         keepFor.Enabled := keepLast.Value                                   ; only matters while the last search is kept
         keepLast.OnEvent("Click", (*) => keepFor.Enabled := keepLast.Value)
         PrefsForm.Check("Window.MenuIcon", "Prefs.MenuIcon")
@@ -86,7 +86,7 @@ class PrefsPages {
             button := PrefsPages.RowButton(check, x, buttonKey, fn), PrefsForm.Below(6, check, button)
         else
             PrefsForm.Below(6, check)
-        count := PrefsForm.InlineField(countPath, countKey, "S", "number", true)
+        count := PrefsForm.InlineField(countPath, countKey, 120, "number", true)
         fallback := PreferencesWindow.GetPath(AppSettings.Defaults(), countPath)
         update := (*) => (count.Enabled := check.Value = 1)
         update()
@@ -242,8 +242,8 @@ class PrefsPages {
         PrefsForm.Check("Keyboard.SpaceToRun", "Prefs.SpaceToRun")
         tabLabels := [I18n.T("Prefs.TabKey.Complete"), I18n.T("Prefs.TabKey.Next")]
         tab := PrefsForm.Choice("Keyboard.TabKey", "Prefs.TabKey", ["Complete", "Next"], tabLabels)
-        PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", "S", "number")            ; Ctrl+↑ / ↓ recall earlier searches
-        PrefsForm.Field("Features.SearchHistory.Keyword", "Prefs.SearchHistoryKeyword", "S")   ; "hs words" searches them (#840); on / off on the Features page
+        PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", 120, "number")   ; the two: 120 (maintainer 12-16)            ; Ctrl+↑ / ↓ recall earlier searches
+        PrefsForm.Field("Features.SearchHistory.Keyword", "Prefs.SearchHistoryKeyword", 120)   ; "hs words" searches them (#840); on / off on the Features page
         PrefsForm.SameWidth(capsLock, english, tab)
     }
 
@@ -516,7 +516,7 @@ class PrefsPages {
                 PrefsForm.Label(row[2], 1)
                 PrefsForm.Check("Features." row[1] ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), , , sideX - 8 - PrefsForm.InputX())
             }
-            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword")
+            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", 120)   ; 120 as the other keyword boxes (maintainer 12-16)
             field.GetPos(, &fieldY, , &fieldH)
             PrefsForm._y := Max(rowY + 25, fieldY + fieldH + 8)             ; keyword boxes on two rows at least 5 apart (Chinese / Japanese input boxes are taller)
             added(((feature) => () => checks[feature].Value)(row[1]))       ; this row's feature (not the loop variable, which moves on)

@@ -24,7 +24,8 @@ class PrefsSearchPages {
         PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
         PrefsForm.LinesButton("Features.Applications.FileTypes", "Prefs.AppFileTypes", {Parse: PrefsSearchPages.FileTypes})
         PrefsForm.TextButton("Features.Applications.Exclude", "Prefs.AppExclude")
-        PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button))                   ; no refresh interval: the folders are watched and updated on changes
+        depth := PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button), 120, &rebuild)   ; no refresh interval: the folders are watched and updated on changes
+        PrefsForm.ButtonToEdge(rebuild, PrefsForm.PairSecondX(120, "Prefs.RefreshMinutes", depth.Hwnd))   ; as on Search Sources (maintainer 12-16)
         PrefsForm.Section("Prefs.Section.AppResults")
         PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsSearchPages.NameSummary(lines)})
         PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps")
@@ -88,7 +89,7 @@ class PrefsSearchPages {
         PrefsForm.TextButton("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude")
         counts := PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", 120, "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", 120, "number"])   ; with Depth above: 120 (Decisions 12-16)
         counts.Second.GetPos(&refreshX, , &refreshW)
-        PrefsForm.AlignButton(rebuild, refreshX, refreshW)                  ; Rebuild File Index above the Refresh box (maintainer 12-16)
+        PrefsForm.ButtonToEdge(rebuild, refreshX)                           ; Rebuild File Index from the Refresh box to the right edge (maintainer 12-16)
     }
 
     ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
