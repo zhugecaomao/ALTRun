@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.12.16.4]
+
+测试版。
+
+Test build.
+
+### 新增
+- 窗口识别: 偏好设置里的窗口列表 (对话框跳转的其他对话框 / 不起作用 / 不自动跳转、一键加日期的生效窗口、文本片段不展开、剪贴板不记录) 编辑窗口左下角有一个准星, 拖到任意窗口上会框出它并显示程序、窗口类和标题, 松开后选择要添加的 `ahk_exe` / `ahk_class` / 标题 (剪贴板列表直接加程序名), 不用再用 Window Spy 查; 窗口没有标准控件 (程序自己绘制界面) 时会注明。快捷键编辑器的 "仅在以下窗口" 旁也有这个准星
+
+### 新增
+- 
+
 ## [2026.12.16.3]
 
 测试版。
@@ -2133,7 +2145,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...HEAD
+[2026.12.16.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...2026.12.16.4
 [2026.12.16.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...2026.12.16.3
 [2026.12.16.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...2026.12.16.2
 [2026.12.16.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...2026.12.16.1

@@ -26,7 +26,9 @@
 ## 选择在哪里生效
 ![偏好设置 → 一键加日期](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定: 点 **编辑...**, 每行写一个窗口条件, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。窗口的类名或程序名可以用 AutoHotkey 自带的 Window Spy 查, 程序名也可以在任务管理器里看。
+偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定: 点 **编辑...**, 每行写一个窗口条件, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。不用自己查类名或程序名: 把列表编辑窗口左下角的准星拖到目标窗口上, 再选要添加的那一行 (程序、窗口类或标题)。
+
+![生效的窗口列表: 左下角的准星添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 
 页面顶部的 **启用一键加日期** (默认开) 打开或关闭整个功能: 关掉时热键不注册, `Ctrl+D` 在各个程序里照常起原来的作用, 页面其余设置变灰。
 

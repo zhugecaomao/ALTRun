@@ -2319,6 +2319,8 @@ class ProviderTests {
             TestRunner.True("HotkeyEditorWindow." language[1] " keep-function box beside the hotkey box", passX > keyX + keyW && Abs(passY - keyY) <= 4)
             eq(language[1] " action name", ui.Action.Value, I18n.T("HotkeyEditor.Action.Search"))
             ui.Action.GetPos(&actionX, &actionY, &actionW), ui.Choose.GetPos(&chooseX, &chooseY)
+            ui.WinTitle.GetPos(&titleX, &titleY, &titleW, &titleH), ui.Pick.GetPos(&pickX, &pickY, , &pickH)   ; the crosshair right of "Works in"
+            TestRunner.True("HotkeyEditorWindow." language[1] " crosshair beside the window box", pickX > titleX + titleW && Abs((pickY + pickH / 2) - (titleY + titleH / 2)) <= 2)
             TestRunner.True("HotkeyEditorWindow." language[1] " Choose beside the action box", chooseX > actionX + actionW && Abs(chooseY - actionY) <= 4)
             ui.SetAction.Call("ToggleWindow")                               ; Show / hide: no search text
             eq(language[1] " read without search", HotkeyEditor.Read(ui)["Action"] "|" HotkeyEditor.Read(ui)["SearchText"] "|" ui.SearchText.Enabled, "ToggleWindow||0")

@@ -122,7 +122,9 @@ class HotkeyEditor {
         section("HotkeyEditor.Section.Scope")
         ui.All := g.AddRadio("xm y+8 Group", I18n.T("HotkeyEditor.Scope.All"))
         ui.Only := g.AddRadio("xm y+6", I18n.T("HotkeyEditor.Scope.Only"))
-        ui.WinTitle := g.AddEdit("xm+18 y+4 w" (w - 18) " r1 -Multi", item["WinTitle"])
+        ui.WinTitle := g.AddEdit("xm+18 y+4 w" (w - 18 - Win.Scale(24) - 8) " r1 -Multi", item["WinTitle"])
+        ui.WinTitle.GetPos(, &titleY, , &titleH)
+        ui.Pick := WindowPicker.Add(g, "x+8 y" (titleY + (titleH - Win.Scale(24)) // 2), (info) => WindowPicker.ChooseLine(info, "wintitle", PickWindow))
         (item["WinTitle"] = "") ? (ui.All.Value := 1) : (ui.Only.Value := 1)
         for ctrl in [ui.All, ui.Only]
             ctrl.OnEvent("Click", (*) => Update())
@@ -168,6 +170,10 @@ class HotkeyEditor {
                 ui.KeyHint.SetFont((clash = "") ? Win.GrayText : HotkeyEditor.MissingColor)
                 ui.KeyHint.Value := text
             }
+        }
+        PickWindow(line) {                                                  ; a window dragged onto: only in it
+            ui.Only.Value := 1, ui.WinTitle.Value := line
+            Update()
         }
         InsertSelection() {                                                 ; {selection} at the cursor (replacing a selected part)
             ui.SearchText.Focus()

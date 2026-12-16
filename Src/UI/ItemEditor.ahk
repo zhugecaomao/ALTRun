@@ -215,7 +215,8 @@ class ItemEditor {
     ; box that doesn't wrap (long paths stay on one line), OK / Cancel. Returns the lines (blank ones dropped), or "" on Cancel.
     ; asText: lines is one line of text (a regular expression, Everything's filter; PrefsForm.TextButton), shown wrapped in the box;
     ; Enter is OK as in a one-line box, line breaks pasted in become spaces. Returns {Text}, or "" on Cancel
-    static EditLines(owner, title, help, lines, asText := false) {
+    ; pick: "wintitle" or "exe" for a list of windows or programs: a crosshair left of the buttons adds a window dragged onto (WindowPicker)
+    static EditLines(owner, title, help, lines, asText := false, pick := "") {
         state := {Result: ""}
         g := Gui(ItemEditor.OwnerOptions(owner) " -MinimizeBox", title)
         g.SetFont("s9", ThemeManager.FontName())
@@ -224,8 +225,15 @@ class ItemEditor {
         if (help != "")
             g.AddText("w" width, help)
         box := g.AddEdit("xm y+10 w" width " r16 +Multi +VScroll " (asText ? "+Wrap -WantReturn" : "-Wrap +HScroll"), asText ? lines : TextTools.Join(lines))
-        g.AddButton("xm+" (width - 170) " y+14 w80 Default", I18n.T("Prefs.OK")).OnEvent("Click", OnOk)
+        ok := g.AddButton("xm+" (width - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
+        ok.OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
+        if (pick != "") {                                                   ; the crosshair on the buttons' row, at the left
+            ok.GetPos(, &okY, , &okH)
+            cross := WindowPicker.Add(g, "xm y" (okY + (okH - Win.Scale(24)) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked))
+            cross.GetPos(, &crossY, , &crossH)
+            g.AddText("x+8 y" crossY " h" crossH " 0x200 " Win.GrayText, I18n.T("WindowPicker.Drag"))   ; SS_CENTERIMAGE: on the crosshair's middle
+        }
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
         hwnd := g.Hwnd                                                      ; g.Hwnd throws once the window is destroyed
@@ -237,6 +245,12 @@ class ItemEditor {
         try WinActivate("ahk_id " owner.Hwnd)
         return state.Result
 
+        AddPicked(line) {
+            box.Value := WindowPicker.AddLine(box.Value, line)
+            box.Focus()
+            SendMessage(0xB1, -2, -1, box.Hwnd)                             ; EM_SETSEL: the caret at the end, by the line added
+            SendMessage(0xB7, 0, 0, box.Hwnd)                               ; EM_SCROLLCARET
+        }
         OnOk(*) {
             state.Result := asText ? {Text: TextTools.Replace(box.Value, "\R+", " ")} : TextTools.SplitLines(box.Value)
             g.Destroy()

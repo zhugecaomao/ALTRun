@@ -122,7 +122,7 @@ class PrefsSearchPages {
         PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
         PrefsForm.Section("Prefs.Section.ClipRecording")
         PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge")
-        PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps")
+        PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe"})
         keep := Map()
         Loop before
             keep[page.Controls[A_Index].Hwnd] := true

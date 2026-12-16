@@ -2318,6 +2318,76 @@ class PreferencesTests {
     ; The first control of a page with this type and text ("" if none)
     ; The short boxes of these pages are 120 wide (maintainer 12-16); Rebuild Index on Applications as on Search Sources, to the right
     ; edge; Open Log Folder lined up with the Keep logs box; the two script buttons 120 from the left, not the whole row
+    ; The crosshair of window lists (WindowPicker): what a window can be listed by, adding a line, and the crosshair in the list editor
+    static WindowPickerLines() {
+        eq := (n, a, e) => TestRunner.Equal("WindowPicker." n, a, e)
+        info := {Exe: "notepad.exe", Class: "Notepad", Title: "  Untitled - Notepad ", SelfDrawn: false}
+        text := ""
+        for each in WindowPicker.Lines(info)
+            text .= each.Kind "=" each.Line "|"
+        eq("lines of a window", text, "exe=ahk_exe notepad.exe|class=ahk_class Notepad|title=Untitled - Notepad|")
+        eq("lines of a program (process names)", WindowPicker.Lines(info, "exe")[1].Line "|" WindowPicker.Lines(info, "exe").Length, "notepad.exe|1")
+        eq("no title: no title line", WindowPicker.Lines({Exe: "a.exe", Class: "C", Title: " "}).Length, 2)
+        eq("add to empty", WindowPicker.AddLine("", "ahk_exe a.exe"), "ahk_exe a.exe")
+        eq("add on a line of its own", WindowPicker.AddLine("ahk_class X`r`n`r`n", "ahk_exe a.exe"), "ahk_class X`r`nahk_exe a.exe")
+        eq("there already (any case): unchanged", WindowPicker.AddLine("AHK_EXE A.EXE`r`nb", "ahk_exe a.exe"), "AHK_EXE A.EXE`r`nb")
+        eq("short", WindowPicker.Short("abcdef", 4) "|" WindowPicker.Short("abc", 4), "abc…|abc")
+        eq("kinds named", WindowPicker.KindText("exe") "|" WindowPicker.KindText("class") "|" WindowPicker.KindText("title"), I18n.T("WindowPicker.Kind.exe") "|" I18n.T("WindowPicker.Kind.class") "|" I18n.T("WindowPicker.Kind.title"))
+        g := Gui(, "WindowPicker Test")
+        try {
+            g.Show("x-3000 y-3000 w200 h100 NA")
+            picked := WindowPicker.Info(g.Hwnd)
+            eq("info of a window", picked.Class "|" picked.Exe "|" picked.Title "|" picked.Controls "|" picked.SelfDrawn
+                , "AutoHotkeyGUI|" ProcessGetName(ProcessExist()) "|WindowPicker Test|0|1")
+            g.AddButton(, "A button")
+            eq("a window with a control isn't self-drawn", WindowPicker.Info(g.Hwnd).SelfDrawn, false)
+            eq("the tooltip names the program and class", InStr(WindowPicker.Describe(picked), "ahk_class AutoHotkeyGUI") > 0 && InStr(WindowPicker.Describe(picked), I18n.T("WindowPicker.SelfDrawn")) > 0, true)
+        } finally
+            g.Destroy()
+        ; The list editor of a window list: the crosshair left on the buttons' row, a window dropped on it adds its line
+        seen := {Cross: "", Text: "", OkY: ""}
+        owner := Gui()
+        try {
+            SetTimer(PickAndOk, -200)
+            SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
+            edited := ItemEditor.EditLines(owner, "Picker Lines Test", "", ["KeePass.exe"], false, "exe")
+            SetTimer(GiveUp, 0)
+        } finally
+            owner.Destroy()
+        eq("editor: the crosshair left, level with OK", seen.Cross, "1 1")
+        eq("editor: the text beside it", seen.Text, I18n.T("WindowPicker.Drag"))
+        eq("editor: the program dropped on is added", IsObject(edited) ? TextTools.JoinList(edited) : "cancelled", "KeePass.exe, Test.exe")
+        Shown() {
+            DetectHiddenWindows(false)
+            hwnd := WinExist("Picker Lines Test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist())
+            return (hwnd && DllCall("IsWindowVisible", "Ptr", hwnd)) ? hwnd : 0
+        }
+        PickAndOk() {
+            if !(hwnd := Shown())
+                return SetTimer(PickAndOk, -100)
+            ok := "", cross := ""
+            for ctrl in GuiFromHwnd(hwnd) {
+                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.OK"))
+                    ok := ctrl
+                if (ctrl.Type = "Pic" && WindowPicker._targets.Has(ctrl.Hwnd))
+                    cross := ctrl
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("WindowPicker.Drag"))
+                    seen.Text := ctrl.Text
+            }
+            if (IsObject(ok) && IsObject(cross)) {
+                ok.GetPos(&okX, &okY, , &okH), cross.GetPos(&crossX, &crossY, , &crossH)
+                seen.Cross := (crossX < okX) " " (Abs((crossY + crossH / 2) - (okY + okH / 2)) <= 2)
+                WindowPicker._targets[cross.Hwnd].OnPick.Call({Exe: "Test.exe", Class: "TestClass", Title: "Test", SelfDrawn: false})
+            }
+            if IsObject(ok)
+                PostMessage(0xF5, 0, 0, ok)                                 ; BM_CLICK
+        }
+        GiveUp() {
+            if (hwnd := Shown())
+                WinClose("ahk_id " hwnd)
+        }
+    }
+
     static ShortBoxes120() {
         eq := (n, a, e) => TestRunner.Equal("ShortBoxes120." n, a, e)
         right := Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)

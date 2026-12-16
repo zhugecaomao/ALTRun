@@ -20,13 +20,13 @@ class PrefsToolPages {
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
-        PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs")
-        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude")
+        PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle"})
+        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle"})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
         PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
-        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude")
+        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle"})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
@@ -59,9 +59,9 @@ class PrefsToolPages {
         PrefsForm.Choice(base "Separator", "Prefs.DateSeparator", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
             , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")], "K")
         PrefsForm.Section("Prefs.Section.DateRename")
-        PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows")
+        PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle"})
         PrefsForm.Section("Prefs.Section.DateAppend")
-        PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows")
+        PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle"})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 

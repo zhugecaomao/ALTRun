@@ -26,7 +26,9 @@ In the windows of the "Append" list, the hotkey goes to the end of the current l
 ## Choosing where it works
 ![Preferences → Date Stamp](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action: click **Edit...** and enter one window condition per line, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. To find a window's class or program, use Window Spy, which comes with AutoHotkey, or the program name in Task Manager.
+Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action: click **Edit...** and enter one window condition per line, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. To add a window without looking up its class or program, drag the crosshair at the bottom left of the list editor onto it and choose the line to add (program, window class or title).
+
+![The Works in list: the crosshair at the bottom left adds a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 
 **Turn on the date stamp** at the top of the page (on by default) switches the whole feature: while it is off, the hotkey is not registered, so `Ctrl+D` does what it normally does in each program, and the rest of the page is grayed out.
 
