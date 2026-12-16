@@ -39,13 +39,12 @@ class PrefsSearchPages {
         after := page.Controls.Length
         PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
         PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
-        ; this page only, fixed widths (maintainer 12-04): the keyword, recent keyword and result count boxes as wide as the Match
-        ; drop-down below, 195: its longest option in any language ("Start of name or word (default)" needs 193 on Windows); the right
-        ; boxes 107, to the right edge in English
-        boxW := 195, rightW := 107
-        PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
+        ; short boxes 120 (Decisions 12-16, as the Calculator's beam values): keywords, numbers, both columns; the Match drop-down 195,
+        ; its longest option in any language ("Start of name or word (default)" needs 193 on Windows)
+        boxW := 120, rightW := 120
+        keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
-        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines), AlignPairs: true
+        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
             , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
         PrefsForm.Section("Prefs.Section.FileResults")
         PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", boxW, "number")
@@ -54,9 +53,10 @@ class PrefsSearchPages {
         ; (that row aligned with the keyword boxes above)
         PrefsForm.Sub(1)
         match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
-            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")], boxW)
-        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", "S", "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", rightW, "number"])
+            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")], 195)
+        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", boxW, "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", rightW, "number"])
         PrefsForm.Sub(0)
+        PrefsForm.AlignPairRows(keywords, counts)                           ; the right column lined up ("Files in normal results" is one step in and longer)
         update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
         inNormal.OnEvent("Click", update)
@@ -84,19 +84,22 @@ class PrefsSearchPages {
         Win.SetCueBanner(location.Hwnd, (found.Path != "") ? I18n.T("Prefs.EverythingPath.Found", found.Path) : I18n.T("Prefs.EverythingPath.None"))
         PrefsForm.Section("Prefs.Section.BuiltinIndex")
         PrefsForm.LinesButton("Features.FileSearch.ScopeFolders", "Prefs.ScopeFolders")
-        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button))
+        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button), 120, &rebuild)
         PrefsForm.TextButton("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude")
-        PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", "S", "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", "S", "number"])
+        counts := PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", 120, "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", 120, "number"])   ; with Depth above: 120 (Decisions 12-16)
+        counts.Second.GetPos(&refreshX, , &refreshW)
+        PrefsForm.AlignButton(rebuild, refreshX, refreshW)                  ; Rebuild File Index above the Refresh box (maintainer 12-16)
     }
 
     ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
     ; Recording; settings that don't apply are grayed out.
     ; With clipboard history off (the check box at the top, the same one as on the Features page) none of them applies, the hotkey isn't
     ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk.
-    ; The hotkey box and the number boxes below it share one width, and the boxes of the right-hand column line up
+    ; The hotkey box and the number boxes below it share one width, 120 as the right-hand boxes (Decisions 12-16), and the boxes of the
+    ; right-hand column line up
     static BuildClipboard() {
         PrefsForm.BeginPage("Prefs.Page.Clipboard", 130, true), page := PrefsForm._current   ; 130: room for "Keep images" two steps in (a dependent row of a dependent row)
-        boxW := 130, rightW := PrefsForm.WidthS + 10                      ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
+        boxW := 120, rightW := 120                                          ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
         PrefsForm.Section("Prefs.Section.ClipHistory")
         PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsSearchPages.ShowClipboardOn())
         before := page.Controls.Length                                      ; the check box stays enabled
@@ -123,7 +126,9 @@ class PrefsSearchPages {
         Loop before
             keep[page.Controls[A_Index].Hwnd] := true
         clearFrom := page.Controls.Length
-        PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
+        clear := PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
+        maxImages.GetPos(&imagesX, , &imagesW)
+        PrefsForm.AlignButton(clear, imagesX, imagesW)                      ; under the Keep images box (maintainer 12-16)
         Loop page.Controls.Length - clearFrom                               ; the Clear button (and a description, if it gets one)
             keep[page.Controls[clearFrom + A_Index].Hwnd] := true
         ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
@@ -184,7 +189,7 @@ class PrefsSearchPages {
         clear := PrefsPages.RowButton(remember, clearX, "Prefs.ClearRecent", (*) => PrefsSearchPages.ClearCalcHistory())
         PrefsForm.Below(6, remember, clear)
         PrefsForm.Sub(1)                                                    ; the number only matters while the box is checked: a dependent row
-        count := PrefsForm.Field(base "HistoryCount", "Prefs.CalcHistoryCount", "S", "number")
+        count := PrefsForm.Field(base "HistoryCount", "Prefs.CalcHistoryCount", 120, "number")   ; 120 as the beam values below (Decisions 12-16)
         PrefsForm.Sub(0)
         update := ""
         remember.OnEvent("Click", (*) => ((remember.Value && !(IsInteger(count.Value) && count.Value > 0))

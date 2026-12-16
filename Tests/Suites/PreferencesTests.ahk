@@ -1203,16 +1203,12 @@ class PreferencesTests {
                     TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[4].W = grid[5].W
                         && grid[1].X = grid[3].X && grid[3].X = grid[5].X && grid[2].X = grid[4].X && grid[2].X > grid[1].X && grid[1].Y = grid[2].Y && grid[3].Y = grid[4].Y)
                 }
-                if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." ends where the right column of the pairs ends
-                    lineEnd := 0, editRights := Map()
-                    for ctrl in page.Controls {
-                        ctrl.GetPos(&x, , &w)
+                if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." at the right edge, as on other pages (Decisions 12-16)
+                    lineEnd := 0
+                    for ctrl in page.Controls
                         if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList"))
-                            lineEnd := x + w
-                        else if (ctrl.Type = "Edit")
-                            editRights[x + w] := (editRights.Has(x + w) ? editRights[x + w] : 0) + 1
-                    }
-                    TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd && editRights.Has(lineEnd) && editRights[lineEnd] >= 2)
+                            ctrl.GetPos(&x, , &w), lineEnd := x + w
+                    TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd = PrefsForm.ContentX + PrefsForm.ContentW)
                 }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
@@ -1509,7 +1505,7 @@ class PreferencesTests {
                                 }
                         firstBox := StrSplit(boxes, " | ")[1]
                         eq("boxes lined up", boxes, firstBox " | " firstBox " | " firstBox " | ")
-                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(130))
+                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(120))
                         right := ""                                                 ; the right-hand boxes: Keyword and Max length
                         for key in ["Prefs.ClipKeyword", "Prefs.ClipMaxLength"]
                             for index, ctrl in controls
@@ -1521,8 +1517,10 @@ class PreferencesTests {
                             if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipMaxLength"))
                                 maxBox := controls[index + 1]
                         maxBox.GetPos(&mx, , &mw), storage.GetPos(&sx, , &sw)
-                        eq("right-hand box width", mw, Win.Scale(PrefsForm.WidthS + 10))
+                        eq("right-hand box width", mw, Win.Scale(120))
                         eq("Save in ends with Max length", sx + sw, mx + mw)
+                        maxImages.GetPos(&kx, , &kw), find(controls, "Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
+                        eq("Clear History Now lined up with Keep images (wider only if its text needs it)", cx " " (cw >= kw), kx " 1")
                         ; dependent rows (Decisions 12-01): Save in and Also record images at Keep history's text, Keep images one more step;
                         ; Crop thumbnails back at the left edge (it also shows images already recorded)
                         lefts := ""
@@ -1772,6 +1770,8 @@ class PreferencesTests {
                     step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
                     eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
+                    PreferencesTests._Next(controls, rows).GetPos(, , &countW)
+                    eq("rows box 120 wide, as the beam values (Decisions 12-16)", countW, Win.Scale(120))
                     ; the beam values two per row (as the hotkeys on the General page): cover / max spacing, prefix / sizes (written H16);
                     ; four boxes 120 wide, in two columns
                     box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
@@ -1857,6 +1857,13 @@ class PreferencesTests {
                 rows .= (IsObject(box) && (ControlGetStyle(box) & 0x800) ? 1 : 0) (IsObject(button) ? 1 : 0) " "   ; ES_READONLY: changed with Edit... only
             }
             eq("text boxes with Edit...", rows, "11 11 ")
+            widths := ""                                                    ; Depth, Max entries | Refresh: 120 (Decisions 12-16)
+            for key in ["Prefs.ScopeDepth", "Prefs.MaxEntries", "Prefs.RefreshMinutes"]
+                (box := PreferencesTests._Next(controls, find(controls, "Text", key))) ? (box.GetPos(, , &w), widths .= w " ") : (widths .= "? ")
+            eq("number boxes 120 wide", widths, Format("{1} {1} {1} ", Win.Scale(120)))
+            PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RefreshMinutes")).GetPos(&rx, , &rw)
+            find(controls, "Button", "Prefs.RebuildFileIndex").GetPos(&bx, , &bw)
+            eq("Rebuild File Index lined up with Refresh every (wider only if its text needs it)", bx " " (bw >= rw), rx " 1")
             seen := {Style: 0}
             SetTimer(EditAndOk, -200)
             SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
@@ -2139,8 +2146,27 @@ class PreferencesTests {
                         lefts .= (lefts = "" ? "" : " ") x
                     }
                     p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
-                    if (value = 1)
+                    if (value = 1) {
                         eq("dependent rows one step in", lefts, Format("{1} {1} {1} {2} {2}", p0, step))
+                        ; short boxes 120 (Decisions 12-16), the Match drop-down 195; File types: a summary box and Edit... (width S) at the right edge
+                        widths := ""
+                        for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileMaxResults", "Prefs.FileMinLength", "Prefs.FileDefaultLimit"]
+                            (box := PreferencesTests._Next(controls, find(controls, "Text", key))) ? (box.GetPos(, , &w), widths .= w " ") : (widths .= "? ")
+                        eq("box widths", widths, Format("{1} {1} {1} {1} {1} {1} ", Win.Scale(120)))
+                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultMatch")).GetPos(, , &w)   ; wider if a font needs it
+                        eq("Match at least 195", w >= Win.Scale(195), true)
+                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FolderKeywords")).GetPos(&folderX)
+                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultLimit")).GetPos(&limitX)
+                        eq("right column lined up", folderX, limitX)
+                        summary := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.TypeFilters")), editButton := PreferencesTests._Next(controls, summary)
+                        if (IsObject(summary) && IsObject(editButton)) {
+                            summary.GetPos(&sx, , &sw), editButton.GetPos(&ex, , &ew)
+                            eq("file types: Edit...", editButton.Text " " ew, I18n.T("Prefs.EditList") " " Win.Scale(PrefsForm.WidthS))
+                            eq("file types: right edge", ex + ew, Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW))
+                            eq("file types: box to the button", ex - (sx + sw), Win.Scale(8))
+                        } else
+                            eq("file types row found", IsObject(summary) " " IsObject(editButton), "1 1")
+                    }
                     enabled := ""
                     for key in ["Prefs.FileDefaultMatch", "Prefs.FileMinLength", "Prefs.FileDefaultLimit", "Prefs.FileMaxResults"]
                         enabled .= PreferencesTests._Next(controls, find(controls, "Text", key)).Enabled
