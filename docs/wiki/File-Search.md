@@ -72,7 +72,7 @@ A keyword becomes Everything syntax, so Everything shows the same kind of result
 - Everything doesn't need to be running: it starts. See [Finding Everything](#finding-everything) for how ALTRun finds its program
 - Without Everything, `Ctrl+F` and the action search with Windows Search instead (`folder budget` becomes `kind:folder budget`)
 - Quotes are removed from what you typed, as Everything's command line can't take them
-- With [Match path](#matching-the-folder-path) on, Everything's window is opened with `-matchpath` (since 2026.12.09.36), so it matches the full path as ALTRun did and shows the same files. With it off nothing is passed, and the "Match Path" option of Everything's own window applies
+- With [Match path](#matching-the-folder-path) on, Everything's window is opened with `-matchpath` (since 2026.12.16), so it matches the full path as ALTRun did and shows the same files. With it off nothing is passed, and the "Match Path" option of Everything's own window applies
 - **Everything remembers it**: `-matchpath` ticks Search → Match Path in Everything's own window, as if you had ticked it there, and Everything keeps it for its next searches and after a restart (`match_path=1` in its `Everything.ini`; checked with Everything 1.4 and 1.5). Turning Match path off in ALTRun doesn't untick it in Everything: untick Search → Match Path in Everything's window. ALTRun's own results don't depend on it either way
 
 | In ALTRun | `Ctrl+F` opens Everything with | Everything's Match Path afterwards |
@@ -83,7 +83,7 @@ A keyword becomes Everything syntax, so Everything shows the same kind of result
 - With the 1.5 alpha running as its own instance (`1.5a`), `-instance "1.5a"` is added, so its window opens instead of a second Everything starting
 
 ### Finding Everything
-For `Ctrl+F` and "Search '...' in Everything", ALTRun needs Everything's program. It takes the first of these (since 2026.12.09.35; before, only 1 and the folders of 4 were looked at, and a portable Everything gave Windows Search):
+For `Ctrl+F` and "Search '...' in Everything", ALTRun needs Everything's program. It takes the first of these (since 2026.12.16; before, only 1 and the folders of 4 were looked at, and a portable Everything gave Windows Search):
 
 | # | Where | Notes |
 |---|---|---|
@@ -145,7 +145,7 @@ By default the words match names only, as in Everything: if they also matched fo
 | `'portable code` | Names only | No (unless **Match path** is on) |
 | `'portable code` with **Match path** on | Every word anywhere in the full path | Yes |
 
-**Match path** (since 2026.12.09.36): Preferences → Search Sources → Everything → **Match path** (`EverythingMatchPath`), off by default.
+**Match path** (since 2026.12.16): Preferences → Search Sources → Everything → **Match path** (`EverythingMatchPath`), off by default.
 - Works in file search mode: `Space` or `'` first, or a keyword (`file `, `folder `, a type keyword such as `doc `)
 - Not for the files in normal results (they keep to names starting with what you type) nor for searching inside a browsed folder (everything below a folder matching the word would match)
 - Results whose name matches still come first; those found only through their folders follow

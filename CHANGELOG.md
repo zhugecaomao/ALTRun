@@ -5,432 +5,119 @@
 
 ## [未发布]
 
-### 新增
-- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **File2Ahk** 脚本 (`file2ahk`): 把任意文件 (图标、DLL 等) 转成 AutoHotkey v2 代码, 运行 `Extract_<名字>(路径)` 就还原成文件, 用来把文件带在脚本里; 输入 `file2ahk`, 或选中文件后在动作面板 (`Ctrl+Alt+\`) 里选, 也可以把文件拖到窗口上; 结果可以保存为 .ahk 或复制. 不联网. 思路来自 Robert Eding 的 File2Ahk (AutoHotkey v1), 代码重写. Base64 每 1000 行一段字符串 (原来一整段时, 1.5 MB 以上的文件生成的代码会让 AutoHotkey 加载时栈溢出)
+## [2026.12.16]
 
-### 改进
-- README 的 Release 和 Downloads 徽章改由官网每天生成 (`badges/release.svg`、`badges/downloads.svg`), 不再依赖 shields.io; AutoHotkey、Windows、许可证三个徽章换成仓库里的 SVG (`docs/images/badges`). 官网和徽章的下载次数加上测试版 (`test-latest`); 测试版每次换 zip 前的下载次数从这次起累加保留, 以前清零的找不回来. 读不到 GitHub 时沿用上一次的数字. Wiki (开发) 随之更新
-- README 的演示动画跟着 GitHub 的深浅色模式切换: 深色模式显示深色主题的演示 (`demo-dark.png`, 截图流程和 `demo.png` 一起生成). Wiki (开发) 随之更新
+### Summary
 
-## [2026.12.09.45]
+**A search box in Preferences, updates for library scripts, and a faster download mirror in mainland China**: type in the new box above the page list (or press `Ctrl+F`) to find any setting by its text, with each match marked on the page. Scripts from the script library can now check for and install their newer versions, never replacing a copy you changed. One-click updates download from a CNB mirror first, which is much faster in mainland China, and fall back to GitHub; when GitHub can't be reached at all, updates are checked on the mirror. Custom commands can have an icon of their own, and the web search editor can test a URL and find a website's search address by itself. Snippets get a hotkey and can be listed in clipboard history, the calculator writes amounts in Chinese uppercase (RMB), Everything searches can match the path, double-tap no longer pops up the search window in games, and ZSDesk is supported as a file manager.
 
-测试版。
+### Upgrade
+- One-click upgrade: tray icon → Check for Updates → Install Update
+- Installed with Scoop: `scoop update altrun`
+- Installed with winget: `winget upgrade zhugecaomao.ALTRun`
 
-Test build.
+### New
+- Preferences: a search box above the page list (or press `Ctrl+F`) finds settings by the text shown on them: pages without a match are grayed out and the first page with a match is shown; each matching setting on the page is marked with a bar in the highlight color on its left. In the box `↓` `↑` move between the pages with matches, `Enter` jumps to the matching setting, `Esc` clears it; the gray hint in the box mentions `Ctrl+F`
+- Script library updates: with the automatic update check (only when the Scripts folder has a script from the library), ALTRun reads the website's `scripts.json` and compares by file content: an unchanged older copy shows "Script updates available" in the empty search box, and `Enter` downloads it (GitHub, else the CNB mirror), checks its SHA256 and replaces it, keeping the old file as `.bak`; a copy you changed is only mentioned, never replaced; an update that connects to more websites asks first; these versions can be skipped. Preferences → Scripts shows the version and the newer one in the script's details, and the right-click menu has "Update to …"
+- Download mirror in mainland China, CNB ([cnb.cool/altrun.ahk/ALTRun](https://cnb.cool/altrun.ahk/ALTRun/-/releases)): every release and test build has the same zip there; one-click updates download from CNB first, and switch to GitHub when it isn't done within 1 minute, fails, or the file doesn't match the SHA256 GitHub gives; the version and the SHA256 come from GitHub, and only when GitHub can't be reached at all (a time-out, an error, its hourly limit) are they read from the mirror (`release.json` next to the zip, not signed), which then serves the download and the release notes too; when neither can be reached, the message says so and lists both errors. README, the Wiki (Installation and upgrade, FAQ, Privacy and network access) and the website's downloads have the CNB link
+- Custom commands can have their own icon: the icon button at the right end of the edit window's "Title" row shows the command's icon in results; its menu: Choose Icon File... (`.ico` / `.png` / `.exe` etc.; files in the Data folder are stored as relative paths) / Download Site Icon (URL commands; visits that website once, only when clicked, and saves `Data\Icons\<site>.png`) / Use Default Icon. It takes no new row. In the settings file it is an optional `"Icon"`; when the icon file is gone the default icon shows again. Import / export tables have an optional "Icon" column
+- Web search editor: a **Test** button beside the URL opens the URL in the box with a search word (test at first; empty = only the keyword and a space), with the same browser and encoding as a real search, without saving; **Find URL...** below it asks for a website (e.g. stackoverflow.com) and finds its search address from the OpenSearch description or schema.org SearchAction the home page declares, filling in the URL (and the title when empty); when the site declares none it says how to find it by hand. The website is visited only when you click OK
+- Snippets can have a hotkey: Preferences → Snippets → "Hotkey" opens the search window listing all snippets (none by default). Clipboard history can list snippets too: Preferences → Clipboard → "Also list matching snippets" (off by default); then `clip`, `clip xxx` and the clipboard hotkey's list show the matching snippets after the clipboard items (pinned items still first); `Enter` pastes the snippet, `F3` / `Ctrl+Del` edit or delete the snippet itself (#889)
+- Calculator: amounts in Chinese uppercase (RMB). Type `123.22 大写` (or `大寫`) or `v123.22` (as in the input method's V mode) to see "壹佰贰拾叁元贰角贰分", `Enter` copies it; with "Add amount in Chinese uppercase (RMB)" checked in Preferences → Calculator (off by default), each calculation result has one more row with the amount (rounded to fen). Written the People's Bank of China way: zeros in the middle are written "零" (10001000 → 壹仟万零壹仟元整), an amount without fen ends in "整", and under 1 yuan has no "零元" (0.05 → 伍分); `¥` and thousands separators are allowed, at most 12 integer digits (#914)
+- Preferences → Search Sources → Everything → "Match path" (off by default): file search mode words (starting with `Space` / `'` / a keyword such as `file`) also match the folders in the path, as Everything's "Match Path", without writing `\` or `path:`; name matches still come first. File results in normal search and searching while browsing a folder are not affected. "Match Path" checked in Everything's own window doesn't change ALTRun's queries; with this option on, the Everything window opened by `Ctrl+F` / "Search in Everything" also gets `-matchpath`, so its results match ALTRun's (Everything remembers it: its own "Match Path" then stays checked until unchecked in Everything); when the running Everything is a named 1.5 alpha instance (1.5a), `-instance` is added so no second Everything starts (#909)
+- Double-tap ignored in games: while the program in front runs in exclusive full screen, or hides the pointer and holds the mouse (as games do while turning the view), double-tapping `Ctrl` / `Shift` / left `Alt` doesn't show the search window, so pressing `Ctrl` twice to crouch doesn't take the keyboard from the game or drop an exclusive full-screen game out of it; hotkeys still work. Preferences → General → "Ignore double-tap in games" (on by default)
+- ZSDesk file manager support (#902, 0.3.6 or later): ALTRun reads the folder of the tab shown in each ZSDesk window (from the hidden window ZSDesk provides for Listary; no program is started and the clipboard isn't touched), so `Ctrl+G` quick switch, automatic jumps, the dialog folder panel, Open Terminal Here, Search Current Folder and copying / moving to the current folder all work; with the file manager set to ZSDesk.exe (no arguments), `Ctrl+Enter` opens the folder with `/select,`. With two panes, only the one shown is read
+- Preferences lists: select several rows (`Ctrl` / `Shift` + click, `Ctrl+A` selects all rows shown) and delete them at once with the `Delete` key (also for one row), the Delete button or Delete in the right-click menu: one question listing how many and the first 10; on the Custom Commands page it also lists the hotkeys deleted with them. With several rows selected, Edit, Duplicate... and Move Up / Down do nothing (#907)
+- Preferences → Advanced → Troubleshooting: **Changed Settings...** lists the settings in ALTRun.json that differ from the defaults (one line each, `setting: default → now`; lists only show how many items, `+` marks a key this version doesn't use). Report a Problem now includes the changed settings too: only their names, with values only for numbers and switches; text values (paths, commands) and list contents are not included
+- Preferences → Search Window → Empty search box: "Clear..." beside "Show frequently used items" sets only the open counts back to zero, keeping recent and pinned items; "Clear..." beside "Show recently used items" still clears the frequently used items too (the counts are kept with the recent items), which its question now says
+- Preferences → Snippets: "Duplicate..." in the right-click menu opens the edit window with a copy of the snippet, its name followed by an unused number (`Signature (2)`) and the keyword empty (of two snippets with the same keyword only one can auto-expand); it is added when you click OK (#907)
+- [Script library](https://zhugecaomao.github.io/ALTRun/#scripts): new **File2Ahk** script (`file2ahk`): turns any file (an icon, a DLL...) into AutoHotkey v2 code, and running `Extract_<name>(path)` writes the file back, to carry files inside a script; type `file2ahk`, or select files and choose it in the action panel (`Ctrl+Alt+\`), or drop files on its window; the result can be saved as .ahk or copied. No network. The idea comes from Robert Eding's File2Ahk (AutoHotkey v1), rewritten. The Base64 is split into strings of 1000 lines (as one string, code made from a file over 1.5 MB made AutoHotkey overflow its stack while loading)
 
-### 新增
-- 完全连不上 GitHub 时 (例如在国内), 检查更新改从 CNB 镜像 (cnb.cool) 读取版本号和 SHA256 校验值, 一键更新只从镜像下载, "更新说明" 打开镜像上的页面; 测试版 (`update test`) 也一样. 镜像上的信息是 Release workflow 和每晚的 "Sync to CNB" 在 zip 旁边写入的 `release.json` (没有签名). 两边都连不上时, 提示里会说明, 详情里列出两边的错误. Wiki (安装、常见问题、隐私) 和 SECURITY.md 随之更新
+### Improvements
+- Search window fonts: result rows use natural ClearType (letters spaced by the font's own widths, no longer squeezed to whole pixels, more even); on Windows 11 Segoe UI Variable (Text for result rows, Display for the search box); the search box uses a lighter weight (Semilight; Light for Chinese fonts). A font named in a theme is used as written
+- Built-in themes: in every theme the title, description and matching characters (in normal and selected rows) have a contrast of at least 4.5:1 with the background (the WCAG standard for body text), changing only the lightness in 15 themes; Light's description color `808080` → `737373`; TokyoNight's matching characters use its yellow (told apart from titles with color blindness too); Classic's selected row is a darker blue; SolarizedLight's `Ctrl+N` hint in a selected row has the description's color (it was brighter than the description, contrast 2.74, now 4.5). `Ctrl+N` hints are still faint
+- The text editor setting moved to Preferences → General → Programs ("Text editor"; it was "Edit with" on the Scripts page, and a value set there is moved over). It is now used to edit scripts (`F3`, double-click) and ALTRun.json (`F4`, "Edit ALTRun.json..."), and to open the ALTRun log, sync task logs and output scripts' output; ALTRun.json always opened in Notepad before. Without it, as before: editing uses the "Edit" program Windows has registered for the type (else Notepad), logs the type's default program (else Notepad). On the Scripts page, when a text editor is set and Windows' registered "Edit" for the type is another program, the right-click menu has "Edit with <program>" too (#908)
+- Preferences list filter boxes match Chinese by pinyin, as the search window does: initials (`sjc` → 时间戳, also a part in the middle) or full pinyin (`shijian`); letters merely appearing in order don't count (#907)
+- Preferences → File Search → File types → Edit...: clicking OK lists the lines that won't work (not `keyword = extensions`, no extensions, a keyword used twice, or a keyword that is a File / Folder / Recent keyword), and you can go back or save anyway; such lines just didn't work before, without a word
+- Web search: Fallback searches is a checklist instead of a comma-separated box of Ids: all engines (by name) and "Search files", only the checked ones are shown, in the order set with Move Up / Move Down on the right; new engines go last, unchecked, and deleted ones drop out. The edit window has no Id row any more: a new engine gets an Id made from its keyword when you click OK (`gh` → `gh`, `gh2` when taken), an existing engine keeps its own (set one yourself in an import table's Id column or ALTRun.json); and it has the same icon button as custom commands at the right end of the "Title" row, which makes it shorter. Downloaded icons are named after the website (`Data\Icons\<site>.png`) and shared with custom commands; icons downloaded earlier still work. The settings file format is unchanged
+- Clipboard history: the format files of formatted text (`Clipboard\*.fmt`) are kept to 100 MB in all, for the newest items; beyond that older items lose their formatting and paste as plain text, while pinned items keep it. The folder had no limit before (up to about 4 MB per item)
+- Type to Search in File Explorer: the folder is read once when the panel opens, not again for every letter typed; a network folder (UNC, mapped drive) is first checked within a time limit, and when the server doesn't answer the panel shows no matches instead of waiting for Windows' network timeout. Typing in shared folders over a slow VPN is smoother
+- Preferences layout: the box widths follow one rule: short boxes in pairs or groups 120, hotkey boxes 150, a drop-down as wide as its longest option, a lone small number box 70 (File Search, Clipboard, Search Sources, Calculator). Lists and long text are a summary with **Edit...** at the right edge (File Search → File types too). Buttons line up with the boxes above them (Clear History Now, Rebuild File Index); the Advanced page's buttons have one width in three columns from the left. Rebuild Index buttons on the right on the Apps and Search Sources pages; the Search Window page's Edit... / Clear... buttons on the right as on the Calculator page; the Web Search page in two sections; Appearance's "Window width" and "Visible results" on one row, as the hotkeys on the General page; the Calculator's beam values two per row; the data folder note keeps only the sync sentence (environment variables are explained in the Change Location dialog)
+- Preferences → Features: a `...` button beside "Shell" to choose the program (as "File manager" on the General page)
+- Edit windows: OK / Cancel line up on the right with the boxes; less empty space below the hotkey editor's "Action" description
+- The action panel's Copy Path, Copy File, Cut File and the like use ALTRun's own copy / cut icons (they were blank page icons)
+- Preferences → Custom Commands: a narrower "Status" column, giving the width to "Target"; More → "Validate Paths" is "Check Paths" again
+- Preferences → Folder Sync: the log folder is shown as a full path (no longer a short name like `C:\Users\XXXX~1\...`)
+- Debug log: the built-in file index no longer writes a line for every slow part of a scan (hundreds for a network folder), but one line when done: how many items, how long, how many were slow, and the longest. Wiki File Search → FAQ: for large shared folders on a server, use Everything's folder indexing, or only the subfolders needed in the built-in index
+- README: Release and Downloads badges made by the website every day (no longer shields.io; the counts include the test builds), the other badges as SVG files in the repository, and the demo animation in the dark theme for GitHub's dark mode
 
-## [2026.12.09.44]
+### Fixes
+- `Ctrl+F` and "Search in Everything" used Windows Search when Everything was portable or installed elsewhere: now they look in turn at the Location setting (a folder is enough too, and `Everything64.exe` is found), the Everything running now, the Everything last seen running (kept in Knowledge.json, so it works after a restart when it isn't running), the usual install folders (1.5a included) and Start menu / desktop shortcuts; looked up again after a few seconds, without restarting ALTRun. With Location empty, the program found is shown in gray. When ALTRun runs as administrator, only the Location setting and an Everything in Program Files, Windows or ALTRun's own folder are used, so another program can't get itself started with administrator rights (#909)
+- Quick Switch: in 7-Zip's extract window, after picking a folder from the destination's drop-down history, `Ctrl+G` (or a click in the folder panel) showed the new folder in the box, but OK extracted to the one picked before; the drop-down's selection is now cleared before the path is filled in
+- Quick Switch panel: when the dialog closed or went behind just while the panel was following its position and width (the panel closing with it), an error message sometimes appeared ("String has no method Move" in the log); the panel now stops following once it is closed (#922)
+- Searching "Open ALTRun Log" and pressing `Ctrl+Enter` no longer opens the log again, but its folder with the log selected (also a row in the action panel); with no log yet it says to check "Write a debug log" in Preferences → Advanced, instead of doing nothing (#908)
+- The "OK" button of the custom command, hotkey, sync task, pinned items and list edit windows follows the interface language (a Chinese interface showed "OK" in English beside a Chinese "Cancel")
+- Custom commands with a target like `www.google.com` (no `https://`): "Download Site Icon" in the icon button's menu was grayed out; addresses starting with `www.` now download the icon as `https://` (the target itself is unchanged)
+- Preferences → Keyboard: changing the Caps Lock mode no longer makes the text below overlap
+- Preferences → Scripts: the script details below the list are always four lines high, so the text below doesn't move when a script with a longer description is selected; hover over it to read what doesn't fit
+- Preferences → Features: the Shell box's text no longer shows as selected (blue) when switching to the page
 
-测试版。
+---
 
-Test build.
+### 中文说明
 
-### 修复
-- 安全: ALTRun 以管理员身份运行时, `Ctrl+F` / "在 Everything 中搜索" 只用 安装位置 设置里的程序, 或 `Program Files`、`Windows`、ALTRun 自己文件夹里找到的 Everything; 以前也会用正在运行的 Everything 窗口所属的程序、上次记下的路径和开始菜单快捷方式, 普通权限的程序可以冒充它, 让 ALTRun 用管理员权限启动. 放在别处的便携版请设置 安装位置. Wiki (文件搜索) 随之更新
+**偏好设置可以搜索, 脚本库的脚本可以更新, 国内下载镜像更快**: 在页面列表上方的新搜索框里打字 (或按 `Ctrl+F`), 按文字找到任何设置, 页面上匹配的设置都有标记. 脚本库的脚本可以检查并安装新版本, 你改过的不会被替换. 一键更新先从 CNB 镜像下载, 在国内快得多, 不行再用 GitHub; 完全连不上 GitHub 时改在镜像上检查更新. 自定义命令可以有自己的图标, 网页搜索的编辑窗口可以测试网址, 还能自己找到网站的搜索网址. 文字片段可以设热键, 也能在剪贴板历史里列出; 计算器能写人民币大写金额; Everything 搜索可以匹配路径; 游戏里双击不再弹出搜索窗口; 支持 ZSDesk 文件管理器.
 
-## [2026.12.09.43]
+#### 升级
+- 一键升级: 托盘图标 → 检查更新 → 安装更新
+- 用 Scoop 安装的: `scoop update altrun`
+- 用 winget 安装的: `winget upgrade zhugecaomao.ALTRun`
 
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 高级 页布局: 所有按钮一样宽, 排成三列靠左 ("检查更新" 占一列, "重置" 的两个按钮占前两列, 原来每行按钮撑满整行, 右下角偏重); 数据文件夹说明只留同步盘一句 (环境变量的用法在 "更改位置" 对话框里); "检查更新" 下面的间距和其他节一样
-
-## [2026.12.09.42]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置的短框统一宽度: 文件搜索、剪贴板历史、搜索来源、计算器四页里成对或成组的关键字框和数字框都是 120 (和计算器的结构计算参数一样); 文件搜索的 "匹配方式" 下拉框仍按最长的选项定宽. 文件搜索 → 文件类型 一行改成标准样式: 摘要框加页面右边的 "编辑..." 按钮 (和 应用 → 隐藏的应用 一样). Wiki (开发) 加上宽度规则
-
-## [2026.12.09.41]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 文件搜索 → 文件类型 → 编辑...: 点确定时列出不起作用的行 (不是 `关键字 = 扩展名`、没有扩展名、关键字重复、关键字和文件 / 文件夹 / 最近关键字相同), 可以选择返回修改或照样保存; 原来这些行不提示, 直接不起作用. Wiki (文件搜索) 随之更新
-
-## [2026.12.09.40]
-
-测试版。
-
-Test build.
-
-### 修复
-- 自定义命令、热键、同步任务、置顶项目、多行编辑等对话框的 "OK" 按钮跟随界面语言 (中文界面显示 "确定", 原来固定显示英文 "OK", 旁边的 "取消" 却是中文)
-
-## [2026.12.09.39]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 高级 → 诊断 加 "改过的设置...": 列出 ALTRun.json 里和默认值不同的设置 (每行 `设置: 默认值 → 现在的值`, 列表只显示有几项, `+` 是这个版本不用的键)
-- "报告问题" 里加上改过的设置: 只有设置名, 值只写数字和开关, 文字类的值 (路径、命令) 和列表内容不写
-
-## [2026.12.09.38]
-
-测试版。
-
-Test build.
-
-### 修复
-- 快速切换面板: 面板正在跟着对话框调整位置和宽度时, 对话框恰好关闭或切到后面 (面板随之关闭), 偶尔会出现一条错误提示 (日志里是 "String has no method Move"); 现在面板关了就停止调整 (#922)
-
-## [2026.12.09.37]
-
-测试版。
-
-Test build.
-
-### 新增
-- 计算器: 人民币大写金额. 输入 `123.22 大写` (或 `大寫`) 或 `v123.22` (和输入法的 V 模式一样) 显示 "壹佰贰拾叁元贰角贰分", `Enter` 复制; 偏好设置 → 计算器 勾选 "附带人民币大写金额" (默认不勾) 后, 每个计算结果下面也多一行大写金额 (按分四舍五入). 按人民银行的写法: 中间的 0 写 "零" (10001000 → 壹仟万零壹仟元整), 没有分的以 "整" 结尾, 不足 1 元不写 "零元" (0.05 → 伍分); 可以带 `¥` 和千分位逗号, 整数最多 12 位. Wiki (计算器、配置、用法) 随之更新 (#914)
-
-### 改进
-- 偏好设置 → 计算器 → 结构计算: 保护层和最大间距、钢筋代号和钢筋直径改成两两一行 (和 常规 页的两个热键一样), 代号写在直径前面 (和 H16 的写法一样); 四个输入框一样宽 (120 像素)、上下对齐; 每行一条说明, 页面更紧凑 (#921)
-
-## [2026.12.09.36]
-
-测试版。
-
-Test build.
-
-### 新增
+#### 新增
+- 偏好设置: 页面列表上方加了搜索框 (或按 `Ctrl+F`), 按设置上显示的文字查找设置: 没有匹配的页面变灰, 自动显示第一个有匹配的页面; 当前页每个匹配的设置左边显示一条高亮色竖条. 框里 `↓` `↑` 在有匹配的页面间切换, `Enter` 跳到匹配的设置, `Esc` 清空; 框里的灰色提示字写明 `Ctrl+F`
+- 脚本库的脚本可以检查更新: 自动检查更新时 (Scripts 文件夹里有脚本库的脚本才查) 读取网站的 `scripts.json`, 按文件内容判断, 没改过的旧版本在空搜索框显示 "脚本有更新", Enter 下载 (GitHub, 失败用 CNB 镜像)、核对 SHA256、原文件保留为 `.bak` 后替换; 你改过的只提示, 不替换; 新版本多连接网站时先询问; 可跳过这些版本. 偏好设置 → 脚本 详情显示版本号和新版本, 右键 "更新到 …"
+- 国内下载镜像 CNB ([cnb.cool/altrun.ahk/ALTRun](https://cnb.cool/altrun.ahk/ALTRun/-/releases)): 每次发布的正式版和测试版都放一份同样的 zip; 一键更新先从 CNB 下载, 1 分钟内没下完、出错或文件和 GitHub 给的 SHA256 对不上, 就改从 GitHub 下载; 版本号和 SHA256 从 GitHub 读取, 只有完全连不上 GitHub 时 (超时、出错、次数限制) 才改从镜像读取 (zip 旁边的 `release.json`, 没有签名), 这时下载和更新说明也都用镜像; 两边都连不上时提示里会说明, 并列出两边的错误. README、Wiki (安装与升级、常见问题、隐私与网络访问) 和官网下载处加了 CNB 链接
+- 自定义命令可以换图标: 编辑窗口 "名称" 一行最右边的图标按钮显示命令在结果里的图标, 点开菜单: 选择图标文件... (`.ico` / `.png` / `.exe` 等; Data 文件夹里的存相对路径) / 下载网站图标 (网址类型, 只在点它时访问这个网站一次, 存到 `Data\Icons\<网站>.png`) / 使用默认图标. 不占新的一行. 设置文件里是可选的 `"Icon"`, 图标文件不在了就显示回默认图标. 导入 / 导出表格加可选的 "图标" 列
+- 网页搜索的编辑窗口: 网址框右边加 **测试** 按钮, 输入搜索词 (第一次是 test; 留空 = 只输入关键字加空格), 不用保存就用框里现在的网址打开, 和真正搜索时同样的浏览器和编码; 下面加 **查找网址...**, 输入网站 (如 stackoverflow.com), 从网站首页声明的 OpenSearch 描述或 schema.org SearchAction 找到搜索网址, 填进网址框 (名称为空时填上网站名称); 网站没声明时提示手动做法. 只在点 OK 时访问那个网站
+- 文字片段可以设热键: 偏好设置 → 文字片段 → "热键", 按下打开搜索窗口并列出全部片段 (默认没有). 剪贴板历史可以同时列出片段: 偏好设置 → 剪贴板历史 → "也列出匹配的文字片段" (默认关闭), 打开后 `clip`、`clip xxx` 和剪贴板热键的列表在剪贴板条目后面列出匹配的片段, 置顶的条目仍排最前; Enter 粘贴片段, F3 / Ctrl+Del 编辑、删除片段本身 (#889)
+- 计算器: 人民币大写金额. 输入 `123.22 大写` (或 `大寫`) 或 `v123.22` (和输入法的 V 模式一样) 显示 "壹佰贰拾叁元贰角贰分", `Enter` 复制; 偏好设置 → 计算器 勾选 "附带人民币大写金额" (默认不勾) 后, 每个计算结果下面也多一行大写金额 (按分四舍五入). 按人民银行的写法: 中间的 0 写 "零" (10001000 → 壹仟万零壹仟元整), 没有分的以 "整" 结尾, 不足 1 元不写 "零元" (0.05 → 伍分); 可以带 `¥` 和千分位逗号, 整数最多 12 位 (#914)
 - 偏好设置 → 搜索来源 → Everything → "匹配路径" (默认不勾): 勾选后文件搜索模式 (`空格` / `'` / `file` 等关键字开头) 的词也匹配路径里的文件夹, 和 Everything 的 "匹配路径" 一样, 不用再写 `\` 或 `path:`; 名称匹配的仍排在前面. 普通搜索里的文件结果和浏览文件夹时的搜索不受影响. Everything 窗口里勾的 "匹配路径" 不影响 ALTRun 的查询; 勾选时 `Ctrl+F` / "在 Everything 中搜索" 打开的 Everything 窗口也带上 `-matchpath`, 结果和 ALTRun 一致 (Everything 会记住, 它窗口里的 "匹配路径" 之后一直勾着, 要在 Everything 里取消); 运行中的是 1.5 alpha 的命名实例 (1.5a) 时带上 `-instance`, 不会另起一个 Everything (#909)
-
-## [2026.12.09.35]
-
-测试版。
-
-Test build.
-
-### 修复
-- `Ctrl+F` 和 "在 Everything 中搜索" 找不到便携版或装在别处的 Everything 时改用了 Windows 搜索: 现在依次找 安装位置 设置 (也可以只填文件夹, 也认 `Everything64.exe`)、正在运行的 Everything、上次看到运行的 Everything (记在 Knowledge.json, 重启后它没启动也能用)、常见安装位置 (含 1.5a)、开始菜单 / 桌面的快捷方式; 过几秒重新查找, 不用重启 ALTRun. 安装位置 留空时用灰字显示找到的程序 (#909)
-
-## [2026.12.09.34]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置里的列表可以选中多行 (`Ctrl` / `Shift` + 单击, `Ctrl+A` 选中显示的全部行) 一次删除: 按 `Delete` 键 (单选也能用)、删除 按钮或右键菜单的 删除, 只问一次, 列出共几项和前 10 项; 自定义命令页还列出一起删除的热键. 选中多行时 编辑、复制一份...、上移 / 下移 不起作用 (#907)
-
-## [2026.12.09.33]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 片段 的右键菜单多一项 "复制一份...": 打开编辑对话框, 内容是这个片段的副本, 名称后面加上还没用过的编号 (`Signature (2)`), 关键字留空 (两个片段用同一个关键字时只有一个能自动展开); 按 确定 才加进列表 (#907)
-
-## [2026.12.09.32]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置里列表上方的筛选框也按拼音匹配中文, 和搜索窗口一样: 首字母 (`sjc` → 时间戳, 也可以是中间一段) 或全拼 (`shijian`); 只是字母按顺序出现不算 (#907)
-
-## [2026.12.09.31]
-
-测试版。
-
-Test build.
-
-### 改进
-- 文本编辑器设置移到 偏好设置 → 通用 → 程序 ("Text editor"), 原来在脚本页 ("Edit with"), 已设置的会自动搬过来. 它现在用于编辑脚本 (`F3`, 双击) 和 ALTRun.json (`F4`, "编辑 ALTRun.json..."), 也用于打开 ALTRun 日志, 同步任务日志和 output 脚本的输出; 以前 ALTRun.json 总是用记事本打开. 没有设置时和以前一样: 编辑用 Windows 为该类型登记的 "编辑" 程序 (没有就用记事本), 日志用该类型的默认程序 (没有就用记事本) (#908)
-- 偏好设置 → 脚本 的右键菜单: 设置了文本编辑器, 而 Windows 为该类型登记的 "编辑" 是另一个程序时, 多一项 "用 <程序> 编辑" (#908)
-- 脚本列表 "运行方式" 一列, output 模式显示 "后台, 编辑器显示输出" (以前写的是记事本); 通用页 "在新标签页中打开文件夹" 和 "添加到资源管理器 '发送到' 菜单" 的说明缩短, 详细说明在 Wiki; "显示托盘图标" 的说明并进选项文字里 (#908)
-
-## [2026.12.09.30]
-
-测试版。
-
-Test build.
-
-### 修复
-- 搜索 "打开 ALTRun 日志" 时按 `Ctrl+Enter` 不再又打开一次日志, 而是打开日志所在的文件夹并选中它 (动作面板也有这一行); 还没有日志时提示到 偏好设置 → 高级 勾选 "写入调试日志", 不再什么都不做 (#908)
-
-## [2026.12.09.29]
-
-测试版。
-
-Test build.
-
-### 新增
-- 适配 ZSDesk 文件管理器 (#902, 0.3.6 及以上): 读取每个 ZSDesk 窗口当前显示的标签页的文件夹 (它给 Listary 准备的隐藏窗口的文字, 不启动程序、不碰剪贴板), Ctrl+G 快速跳转、自动跳转、对话框文件夹面板、在此处打开终端、搜索当前文件夹、复制 / 移动到当前文件夹都能用; 文件管理器设成 ZSDesk.exe (不带参数) 时 Ctrl+Enter 用 `/select,` 打开所在文件夹并选中. 双栏只读当前显示的那一栏. Wiki (文件管理器等)、README、网站和偏好设置的说明随之更新
-
-## [2026.12.09.28]
-
-测试版。
-
-Test build.
-
-### 新增
-- 网页搜索的编辑窗口在 "测试" 下面加 "查找网址...": 输入网站 (如 stackoverflow.com) 点 OK, 从网站首页声明的 OpenSearch 描述或 schema.org SearchAction 找到搜索网址, 填进网址框 (名称为空时填上网站名称); 网站没声明时提示手动做法. 只在点 OK 时访问那个网站一次. Wiki (网页搜索、隐私、常见问题) 和 SECURITY.md 随之更新
-
-## [2026.12.09.27]
-
-测试版。
-
-Test build.
-
-### 新增
-- 网页搜索的编辑窗口在网址框右边加 "测试" 按钮: 输入搜索词 (第一次是 test; 留空 = 只输入关键字加空格) 点 OK, 不用保存就用框里现在的网址打开, 和真正搜索时同样的浏览器和编码; 网址为空时提示先填写. Wiki (网页搜索) 随之更新
-
-## [2026.12.09.26]
-
-测试版。
-
-Test build.
-
-### 改进
-- 网页搜索的编辑窗口去掉 Id 一行 (兜底搜索已改成勾选列表, 不再需要手写 Id): 新加的引擎点 OK 时按关键字生成 Id, 已有的引擎保留自己的 Id. 想自己定 Id 用导入表格的 Id 列或改 ALTRun.json. Wiki (网页搜索) 随之更新
-
-## [2026.12.09.25]
-
-测试版。
-
-Test build.
-
-### 改进
-- 网页搜索的 "兜底搜索" 从手写 Id 的逗号文本框改成勾选列表: 列出所有引擎 (显示名称) 和 "搜索文件", 勾选的才显示, 右边 上移 / 下移 调整顺序; 上面新加的引擎排在最后不勾选, 删掉的引擎自动去掉, 不用再接触 Id. 设置文件格式不变 (按顺序存勾选的 Id). Wiki (网页搜索) 随之更新
-
-## [2026.12.09.24]
-
-测试版。
-
-Test build.
-
-### 修复
-- 自定义命令: 目标写成 `www.google.com` (没有 `https://`) 时, 图标按钮菜单里的 "下载网站图标" 是灰的, 不能点; 现在 `www.` 开头的网址按 `https://` 下载图标 (目标本身不改). Wiki (自定义命令) 随之更新
-
-## [2026.12.09.23]
-
-测试版。
-
-Test build.
-
-### 改进
-- 网页搜索的编辑窗口改用和自定义命令一样的图标按钮 ("名称" 一行最右边, 显示引擎的图标; 菜单: 选择图标文件... / 下载网站图标 / 使用默认图标), 去掉原来占两三行的图标一项, 窗口矮了一截. 下载的图标改按网站命名 (`Data\Icons\<网站>.png`), 和自定义命令共用; 以前下载的图标照常使用. 图标路径不能再在框里手打, `res:` 这类写法改在 ALTRun.json 里写. Wiki (网页搜索、设置文件) 和 SECURITY.md 随之更新
-
-## [2026.12.09.22]
-
-测试版。
-
-Test build.
-
-### 新增
-- 自定义命令可以换图标: 编辑窗口 "名称" 一行最右边的图标按钮显示命令在结果里的图标, 点开菜单: 选择图标文件... (`.ico` / `.png` / `.exe` 等; Data 文件夹里的存相对路径) / 下载网站图标 (网址类型, 只在点它时访问这个网站一次, 存到 `Data\Icons\<网站>.png`) / 使用默认图标. 不占新的一行 (编辑窗口已经到高度上限). 设置文件里是可选的 `"Icon"`, 图标文件不在了就显示回默认图标. 导入 / 导出表格加可选的 "图标" 列. Wiki (自定义命令、设置文件)、隐私和 SECURITY.md 随之更新
-
-## [2026.12.09.21]
-
-测试版。
-
-Test build.
-
-### 改进
-- 网页搜索: 编辑引擎时 Id 不再必填, 挪到最后一行, 下面加一行说明 (兜底搜索里用的名称); 留空时点 OK 按第一个关键字生成 (`gh` → `gh`, 重名时 `gh2`), 和从表格导入的规则相同. 已有的 Id 改关键字时不变, 兜底搜索照常. Wiki (网页搜索) 随之更新
-
-## [2026.12.09.20]
-
-测试版。
-
-Test build.
-
-### 改进
-- 脚本库的脚本更新: GitHub (raw.githubusercontent.com) 下载失败时, 备用地址从 Gitee 镜像换成 CNB 镜像 (cnb.cool/altrun.ahk/ALTRun), 和一键更新用同一个镜像; 下载的文件照旧核对网站列表里的 SHA256. SECURITY.md 和 Wiki (脚本) 随之更新; 官网页脚和脚本库每个脚本的镜像链接也从 Gitee 换成 CNB
-
-## [2026.12.09.19]
-
-测试版。
-
-Test build.
-
-### 新增
-- 国内下载镜像 CNB ([cnb.cool/altrun.ahk/ALTRun](https://cnb.cool/altrun.ahk/ALTRun/-/releases)): 每次发布的正式版和测试版都放一份同样的 zip; 一键更新先从 CNB 下载, 1 分钟内没下完、出错或文件和 GitHub 给的 SHA256 对不上, 就改从 GitHub 下载; 版本号和 SHA256 仍然只从 GitHub 读取。README、Wiki (安装与升级、常见问题、隐私与网络访问) 和官网下载处加了 CNB 链接
-
-## [2026.12.09.18]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置 → 搜索窗口 → 空搜索框: "显示常用的项目" 旁边加 "清空...", 只把打开次数清零, 最近使用和置顶的项目保留; "显示最近使用的项目" 旁边的 "清空..." 照旧连常用的项目一起清空 (次数记在最近使用的记录里), 确认框写明这一点
-
-## [2026.12.09.17]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置各页对齐: 高级页、脚本页、自定义主题的按钮行都排满到内容右边缘; 应用程序和搜索来源的 "重建索引" 按钮靠右; 搜索窗口页的 "编辑..." / "清空..." 按钮靠右, 和计算器页的 "清空..." 一样; 网页搜索页分成 "网页搜索" 和 "选项" 两节, "兜底搜索" 的标签靠左, 和文字片段页一样
-- 自定义命令等编辑窗口的 "确定" / "取消" 右边和输入框对齐; 热键编辑窗口 "动作" 说明下面的空白缩小
-- 操作面板的 "复制路径" "复制文件" "剪切文件" 等用 ALTRun 自带的复制 / 剪切图标 (原来是空白页图标)
-- 文件夹同步: 偏好设置里显示的日志文件夹用完整路径 (不再是 `C:\Users\XXXX~1\...` 这种短名)
-
-## [2026.12.09.16]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 外观: "窗口宽度" 和 "可见结果" 两个框一样宽、排在同一行, 和 通用 页的热键一行一样; "密度" 和 "窗口宽度" 一样宽, 上下对齐
-- 偏好设置 → 功能: "Shell" 右边加 `...` 按钮选择程序 (和 通用 页的 "文件管理器" 一样)
-
-### 修复
-- 偏好设置 → 功能: 切到这一页时 Shell 框的文字显示为选中 (蓝底)
-
-## [2026.12.09.15]
-
-测试版。
-
-Test build.
-
-### 新增
-- 文字片段可以设热键: 偏好设置 → 文字片段 → "热键", 按下打开搜索窗口并列出全部片段 (默认没有)。剪贴板历史可以同时列出片段: 偏好设置 → 剪贴板历史 → "也列出匹配的文字片段" (默认关闭), 打开后 `clip`、`clip xxx` 和剪贴板热键的列表在剪贴板条目后面列出匹配的片段, 置顶的条目仍排最前; Enter 粘贴片段, F3 / Ctrl+Del 编辑、删除片段本身 (#889)
-
-## [2026.12.09.14]
-
-测试版。
-
-Test build.
-
-### 新增
-- 脚本库的脚本可以检查更新: 自动检查更新时 (Scripts 文件夹里有脚本库的脚本才查) 读取网站的 `scripts.json`, 按文件内容判断, 没改过的旧版本在空搜索框显示 "脚本有更新", Enter 下载 (GitHub, 失败用 Gitee 镜像)、核对 SHA256、原文件保留为 `.bak` 后替换; 你改过的只提示, 不替换; 新版本多连接网站时先询问; 可跳过这些版本。偏好设置 → 脚本 详情显示版本号和新版本, 右键 "更新到 …"
-
-## [2026.12.09.13]
-
-测试版。
-
-Test build.
-
-### 改进
-- SolarizedLight 主题: 选中行的 `Ctrl+N` 提示改成和说明同色 (原来比说明还亮, 对比度 2.74, 现在 4.5)
-
-## [2026.12.09.12]
-
-测试版。
-
-Test build.
-
-### 改进
-- 内置主题: 所有主题的标题、说明和匹配的字 (普通行和选中行) 与背景的对比度都不低于 4.5:1 (WCAG 正文标准), 15 个主题只调亮度; Light 的说明颜色 `808080` → `737373`; TokyoNight 匹配的字改用它的黄色 (色弱也能和标题分清); Classic 选中行改深一点的蓝色。`Ctrl+N` 提示仍然淡
-
-## [2026.12.09.11]
-
-测试版。
-
-Test build.
-
-### 改进
-- 搜索窗口字体: 结果行用自然 ClearType (字距按字体本身的宽度, 不再挤到整像素, 更均匀); Windows 11 上用 Segoe UI Variable (结果行 Text, 搜索框 Display); 搜索框用细一点的字重 (Semilight, 中文字体用 Light)。主题里写了字体名的照写的用
-
-## [2026.12.09.10]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置搜索: 当前页每个匹配的设置左边显示一条高亮色竖条, 一眼看到在哪里; 搜索框里的灰色提示字写明 `Ctrl+F`
-
-## [2026.12.09.9]
-
-测试版。
-
-Test build.
-
-### 新增
-- 偏好设置: 页面列表上方加了搜索框 (或按 `Ctrl+F`), 按设置上显示的文字查找设置: 没有匹配的页面变灰, 自动显示第一个有匹配的页面; 框里 `↓` `↑` 在有匹配的页面间切换, `Enter` 跳到匹配的设置, `Esc` 清空
-
-## [2026.12.09.8]
-
-测试版。
-
-Test build.
-
-### 改进
-- 内部: 读取窗口焦点 / 菜单状态的 5 处代码 (打字即搜、Quick Switch、文件对话框日志、游戏里双击检测、输入法切换) 改成共用一个函数, 行为不变
-
-## [2026.12.09.7]
-
-测试版。
-
-Test build.
-
-### 改进
-- 剪贴板历史: 带格式文字的格式文件 (`Clipboard\*.fmt`) 总共最多保留 100 MB, 留给最新的条目; 超过时较旧条目的格式去掉, 按纯文本粘贴, 固定的条目保留格式. 以前条数多时这个文件夹没有上限 (一条最多约 4 MB)
-
-## [2026.12.09.6]
-
-测试版。
-
-Test build.
-
-### 改进
-- 资源管理器里的打字即搜面板: 文件夹只在面板打开时读一次, 之后每打一个字不再重新读; 网络文件夹 (UNC, 映射盘) 先限时检查能不能打开, 服务器没响应时面板显示没有匹配, 不再等 Windows 的网络超时. 慢 VPN 上的共享文件夹打字更顺
-
-## [2026.12.09.5]
-
-测试版。
-
-Test build.
-
-### 改进
-- 调试日志: 内置文件索引扫描时不再每一小段慢了就写一行 (扫网络文件夹时会写几百行), 扫完写一行汇总: 共多少项、用了多久、慢的有几次, 以及最长的一次
-- Wiki 文件搜索 → 常见问题: 服务器上的大共享文件夹建议用 Everything 的文件夹索引, 或者内置索引只收需要的子文件夹
-
-## [2026.12.09.4]
-
-测试版。
-
-Test build.
-
-### 改进
-- 偏好设置 → 自定义命令: "状态" 列窄一些, 多出来的宽度给 "目标" 列; 更多 → "检查路径有效性" 改回 "检查路径"
-
-## [2026.12.09.3]
-
-测试版。
-
-Test build.
-
-### 新增
 - 双击呼出在游戏里不响应: 前台程序独占全屏, 或者藏起光标并锁住鼠标 (游戏转视角时就是这样) 时, 双击 `Ctrl` / `Shift` / 左 `Alt` 不会弹出搜索窗口, 免得游戏里连按 `Ctrl` 下蹲时抢走键盘, 或把独占全屏的游戏切出去; 热键照常可用. 偏好设置 → 通用 → "游戏中不响应双击" (默认打开)
+- 适配 ZSDesk 文件管理器 (#902, 0.3.6 及以上): 读取每个 ZSDesk 窗口当前显示的标签页的文件夹 (它给 Listary 准备的隐藏窗口的文字, 不启动程序、不碰剪贴板), `Ctrl+G` 快速跳转、自动跳转、对话框文件夹面板、在此处打开终端、搜索当前文件夹、复制 / 移动到当前文件夹都能用; 文件管理器设成 ZSDesk.exe (不带参数) 时 `Ctrl+Enter` 用 `/select,` 打开所在文件夹并选中. 双栏只读当前显示的那一栏
+- 偏好设置里的列表可以选中多行 (`Ctrl` / `Shift` + 单击, `Ctrl+A` 选中显示的全部行) 一次删除: 按 `Delete` 键 (单选也能用)、删除 按钮或右键菜单的 删除, 只问一次, 列出共几项和前 10 项; 自定义命令页还列出一起删除的热键. 选中多行时 编辑、复制一份...、上移 / 下移 不起作用 (#907)
+- 偏好设置 → 高级 → 诊断 加 **改过的设置...**: 列出 ALTRun.json 里和默认值不同的设置 (每行 `设置: 默认值 → 现在的值`, 列表只显示有几项, `+` 是这个版本不用的键). "报告问题" 里也加上改过的设置: 只有设置名, 值只写数字和开关, 文字类的值 (路径、命令) 和列表内容不写
+- 偏好设置 → 搜索窗口 → 空搜索框: "显示常用的项目" 旁边加 "清空...", 只把打开次数清零, 最近使用和置顶的项目保留; "显示最近使用的项目" 旁边的 "清空..." 照旧连常用的项目一起清空 (次数记在最近使用的记录里), 确认框写明这一点
+- 偏好设置 → 片段 的右键菜单多一项 "复制一份...": 打开编辑对话框, 内容是这个片段的副本, 名称后面加上还没用过的编号 (`Signature (2)`), 关键字留空 (两个片段用同一个关键字时只有一个能自动展开); 按 确定 才加进列表 (#907)
+- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **File2Ahk** 脚本 (`file2ahk`): 把任意文件 (图标、DLL 等) 转成 AutoHotkey v2 代码, 运行 `Extract_<名字>(路径)` 就还原成文件, 用来把文件带在脚本里; 输入 `file2ahk`, 或选中文件后在动作面板 (`Ctrl+Alt+\`) 里选, 也可以把文件拖到窗口上; 结果可以保存为 .ahk 或复制. 不联网. 思路来自 Robert Eding 的 File2Ahk (AutoHotkey v1), 代码重写. Base64 每 1000 行一段字符串 (一整段时, 1.5 MB 以上的文件生成的代码会让 AutoHotkey 加载时栈溢出)
 
-## [2026.12.09.2]
+#### 改进
+- 搜索窗口字体: 结果行用自然 ClearType (字距按字体本身的宽度, 不再挤到整像素, 更均匀); Windows 11 上用 Segoe UI Variable (结果行 Text, 搜索框 Display); 搜索框用细一点的字重 (Semilight, 中文字体用 Light). 主题里写了字体名的照写的用
+- 内置主题: 所有主题的标题、说明和匹配的字 (普通行和选中行) 与背景的对比度都不低于 4.5:1 (WCAG 正文标准), 15 个主题只调亮度; Light 的说明颜色 `808080` → `737373`; TokyoNight 匹配的字改用它的黄色 (色弱也能和标题分清); Classic 选中行改深一点的蓝色; SolarizedLight 选中行的 `Ctrl+N` 提示改成和说明同色 (原来比说明还亮, 对比度 2.74, 现在 4.5). `Ctrl+N` 提示仍然淡
+- 文本编辑器设置移到 偏好设置 → 通用 → 程序 ("Text editor"), 原来在脚本页 ("Edit with"), 已设置的会自动搬过来. 它现在用于编辑脚本 (`F3`, 双击) 和 ALTRun.json (`F4`, "编辑 ALTRun.json..."), 也用于打开 ALTRun 日志, 同步任务日志和 output 脚本的输出; 以前 ALTRun.json 总是用记事本打开. 没有设置时和以前一样: 编辑用 Windows 为该类型登记的 "编辑" 程序 (没有就用记事本), 日志用该类型的默认程序 (没有就用记事本). 脚本页设置了文本编辑器, 而 Windows 为该类型登记的 "编辑" 是另一个程序时, 右键菜单多一项 "用 <程序> 编辑" (#908)
+- 偏好设置里列表上方的筛选框也按拼音匹配中文, 和搜索窗口一样: 首字母 (`sjc` → 时间戳, 也可以是中间一段) 或全拼 (`shijian`); 只是字母按顺序出现不算 (#907)
+- 偏好设置 → 文件搜索 → 文件类型 → 编辑...: 点确定时列出不起作用的行 (不是 `关键字 = 扩展名`、没有扩展名、关键字重复、关键字和文件 / 文件夹 / 最近关键字相同), 可以选择返回修改或照样保存; 原来这些行不提示, 直接不起作用
+- 网页搜索: "兜底搜索" 从手写 Id 的逗号文本框改成勾选列表: 列出所有引擎 (显示名称) 和 "搜索文件", 勾选的才显示, 右边 上移 / 下移 调整顺序; 新加的引擎排在最后不勾选, 删掉的引擎自动去掉. 编辑窗口去掉 Id 一行: 新加的引擎点 OK 时按关键字生成 Id (`gh` → `gh`, 重名时 `gh2`), 已有的引擎保留自己的 Id (想自己定 Id 用导入表格的 Id 列或改 ALTRun.json); 改用和自定义命令一样的图标按钮 ("名称" 一行最右边), 窗口矮了一截. 下载的图标改按网站命名 (`Data\Icons\<网站>.png`), 和自定义命令共用; 以前下载的图标照常使用. 设置文件格式不变
+- 剪贴板历史: 带格式文字的格式文件 (`Clipboard\*.fmt`) 总共最多保留 100 MB, 留给最新的条目; 超过时较旧条目的格式去掉, 按纯文本粘贴, 固定的条目保留格式. 以前这个文件夹没有上限 (一条最多约 4 MB)
+- 资源管理器里的打字即搜面板: 文件夹只在面板打开时读一次, 之后每打一个字不再重新读; 网络文件夹 (UNC, 映射盘) 先限时检查能不能打开, 服务器没响应时面板显示没有匹配, 不再等 Windows 的网络超时. 慢 VPN 上的共享文件夹打字更顺
+- 偏好设置排版: 框的宽度按统一规则: 成对或成组的短框 120, 热键框 150, 下拉框按最长的选项定宽, 单独一个的小数字框 70 (文件搜索、剪贴板历史、搜索来源、计算器); 列表和长文本是摘要加右边的 **编辑...** (文件搜索 → 文件类型 也是); 按钮和上面的框对齐 (立即清空历史、重建文件索引), 高级页的按钮一样宽、三列靠左. 应用程序和搜索来源的 "重建索引" 按钮靠右; 搜索窗口页的 "编辑..." / "清空..." 按钮靠右, 和计算器页一样; 网页搜索页分成两节; 外观页 "窗口宽度" 和 "可见结果" 排在同一行, 和 通用 页的热键一样; 计算器的结构计算参数两两一行; 数据文件夹说明只留同步盘一句 (环境变量的用法在 "更改位置" 对话框里)
+- 偏好设置 → 功能: "Shell" 右边加 `...` 按钮选择程序 (和 通用 页的 "文件管理器" 一样)
+- 编辑窗口的 "确定" / "取消" 右边和输入框对齐; 热键编辑窗口 "动作" 说明下面的空白缩小
+- 操作面板的 "复制路径" "复制文件" "剪切文件" 等用 ALTRun 自带的复制 / 剪切图标 (原来是空白页图标)
+- 偏好设置 → 自定义命令: "状态" 列窄一些, 多出来的宽度给 "目标" 列; 更多 → "检查路径有效性" 改回 "检查路径"
+- 偏好设置 → 文件夹同步: 显示的日志文件夹用完整路径 (不再是 `C:\Users\XXXX~1\...` 这种短名)
+- 调试日志: 内置文件索引扫描时不再每一小段慢了就写一行 (扫网络文件夹时会写几百行), 扫完写一行汇总: 共多少项、用了多久、慢的有几次, 以及最长的一次. Wiki 文件搜索 → 常见问题: 服务器上的大共享文件夹建议用 Everything 的文件夹索引, 或者内置索引只收需要的子文件夹
+- README: Release 和 Downloads 徽章改由官网每天生成 (不再依赖 shields.io; 下载次数含测试版), 其他徽章换成仓库里的 SVG; 演示动画跟着 GitHub 的深浅色模式切换
 
-测试版。
-
-Test build.
-
-### 修复
+#### 修复
+- `Ctrl+F` 和 "在 Everything 中搜索" 找不到便携版或装在别处的 Everything 时改用了 Windows 搜索: 现在依次找 安装位置 设置 (也可以只填文件夹, 也认 `Everything64.exe`)、正在运行的 Everything、上次看到运行的 Everything (记在 Knowledge.json, 重启后它没启动也能用)、常见安装位置 (含 1.5a)、开始菜单 / 桌面的快捷方式; 过几秒重新查找, 不用重启 ALTRun. 安装位置 留空时用灰字显示找到的程序. ALTRun 以管理员身份运行时, 只用 安装位置 设置和装在 Program Files、Windows 或 ALTRun 自己文件夹里的 Everything, 别的程序没法借机以管理员权限启动 (#909)
 - Quick Switch: 在 7-Zip 的解压窗口里先从目标路径的下拉历史里选过一个文件夹, 再按 `Ctrl+G` (或在文件夹面板里点) 时, 框里显示的是新文件夹, 点确定却解压到了之前选的那个; 现在填路径前先取消下拉里的选中项
-
-## [2026.12.09.1]
-
-测试版。
-
-Test build.
-
-### 修复
-- 偏好设置 → 键盘: 改 Caps Lock 的切换方式时, 下面的文字不再叠在一起 ("在管理员窗口里也生效" 的说明保持不变, 只是变灰)
+- 快速切换面板: 面板正在跟着对话框调整位置和宽度时, 对话框恰好关闭或切到后面 (面板随之关闭), 偶尔会出现一条错误提示 (日志里是 "String has no method Move"); 现在面板关了就停止调整 (#922)
+- 搜索 "打开 ALTRun 日志" 时按 `Ctrl+Enter` 不再又打开一次日志, 而是打开日志所在的文件夹并选中它 (动作面板也有这一行); 还没有日志时提示到 偏好设置 → 高级 勾选 "写入调试日志", 不再什么都不做 (#908)
+- 自定义命令、热键、同步任务、置顶项目、多行编辑等对话框的 "OK" 按钮跟随界面语言 (中文界面显示 "确定", 原来固定显示英文 "OK", 旁边的 "取消" 却是中文)
+- 自定义命令: 目标写成 `www.google.com` (没有 `https://`) 时, 图标按钮菜单里的 "下载网站图标" 是灰的, 不能点; 现在 `www.` 开头的网址按 `https://` 下载图标 (目标本身不改)
+- 偏好设置 → 键盘: 改 Caps Lock 的切换方式时, 下面的文字不再叠在一起
 - 偏好设置 → 脚本: 列表下方的脚本详情固定四行高, 选中说明较长的脚本时下面的文字不再移动; 放不下时鼠标停在上面看全文
+- 偏好设置 → 功能: 切到这一页时 Shell 框的文字不再显示为选中 (蓝底)
 
 ## [2026.12.09]
 
@@ -2410,52 +2097,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.45...HEAD
-[2026.12.09.45]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.44...2026.12.09.45
-[2026.12.09.44]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.43...2026.12.09.44
-[2026.12.09.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.42...2026.12.09.43
-[2026.12.09.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.41...2026.12.09.42
-[2026.12.09.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.40...2026.12.09.41
-[2026.12.09.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.39...2026.12.09.40
-[2026.12.09.39]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.38...2026.12.09.39
-[2026.12.09.38]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.37...2026.12.09.38
-[2026.12.09.37]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.36...2026.12.09.37
-[2026.12.09.36]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.35...2026.12.09.36
-[2026.12.09.35]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.34...2026.12.09.35
-[2026.12.09.34]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.33...2026.12.09.34
-[2026.12.09.33]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.32...2026.12.09.33
-[2026.12.09.32]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.31...2026.12.09.32
-[2026.12.09.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.30...2026.12.09.31
-[2026.12.09.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.29...2026.12.09.30
-[2026.12.09.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.28...2026.12.09.29
-[2026.12.09.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.27...2026.12.09.28
-[2026.12.09.27]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.26...2026.12.09.27
-[2026.12.09.26]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.25...2026.12.09.26
-[2026.12.09.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.24...2026.12.09.25
-[2026.12.09.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.23...2026.12.09.24
-[2026.12.09.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.22...2026.12.09.23
-[2026.12.09.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.21...2026.12.09.22
-[2026.12.09.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.20...2026.12.09.21
-[2026.12.09.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.19...2026.12.09.20
-[2026.12.09.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.18...2026.12.09.19
-[2026.12.09.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.17...2026.12.09.18
-[2026.12.09.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.16...2026.12.09.17
-[2026.12.09.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.15...2026.12.09.16
-[2026.12.09.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.14...2026.12.09.15
-[2026.12.09.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.13...2026.12.09.14
-[2026.12.09.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.12...2026.12.09.13
-[2026.12.09.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.11...2026.12.09.12
-[2026.12.09.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.10...2026.12.09.11
-[2026.12.09.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.9...2026.12.09.10
-[2026.12.09.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.8...2026.12.09.9
-[2026.12.09.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.7...2026.12.09.8
-[2026.12.09.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.6...2026.12.09.7
-[2026.12.09.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.5...2026.12.09.6
-[2026.12.09.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.4...2026.12.09.5
-[2026.12.09.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.3...2026.12.09.4
-[2026.12.09.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.2...2026.12.09.3
-[2026.12.09.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09.1...2026.12.09.2
-[2026.12.09.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.09...2026.12.09.1
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...HEAD
+[2026.12.16]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.16
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02
 [2026.11.30]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.11.30
