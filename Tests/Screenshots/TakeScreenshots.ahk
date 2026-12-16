@@ -979,7 +979,10 @@ class Shots {
     ; Window Info, opened from the search window over Notepad (the sample notes): a second start brings the running ALTRun's search
     ; window over it, as the hotkey would, so Notepad is the window ALTRun was called over
     static WindowInfo() {
-        Shots.SearchWindow()
+        search := Shots.SearchWindow()                                      ; shown at start-up over the runner's console: hidden first, so the
+        ControlSend("{Esc}", "Edit1", search)                               ; second start shows it anew and takes Notepad as the window before
+        if !WinWaitClose(search, , 5)
+            throw Error("search window not hidden")
         notes := Shots.AppDir "\Packing List.txt"
         if !FileExist(notes)
             FileAppend("Passport`r`nCharger`r`nUmbrella`r`n", notes, "UTF-8")
