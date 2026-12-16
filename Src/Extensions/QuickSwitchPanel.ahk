@@ -185,7 +185,7 @@ class QuickSwitchPanel {
     static FoldersKey(folders) {
         key := ""
         for entry in folders
-            key .= entry.Path "|" entry.Group "|" entry.Tag "`n"
+            key .= entry.Path "|" (entry.HasOwnProp("Group") ? entry.Group : "") "|" (entry.HasOwnProp("Tag") ? entry.Tag : "") "`n"   ; (as RowIcon: lists made elsewhere may lack them)
         return key
     }
 
