@@ -22,6 +22,25 @@ class FakeHttpRequest {                                                    ; a f
     abort() => (this.Aborted := true)
 }
 
+class FakeWinHttp {                                                         ; a fake WinHttp.WinHttpRequest.5.1 for WebSearchProvider._Fetch: done after Ready polls
+    Ready := 3, Polls := 0, Status := 200, Url := "", Async := "", Aborted := false, Bytes := [65, 66, 67]
+    SetTimeouts(*) => ""
+    Open(method, url, async) => (this.Url := url, this.Async := async)
+    SetRequestHeader(*) => ""
+    Send() => ""
+    WaitForResponse(timeout) => (++this.Polls >= this.Ready)
+    Abort() => (this.Aborted := true)
+    Option(n) => this.Url
+    ResponseBody {
+        get {
+            data := ComObjArray(0x11, this.Bytes.Length)                    ; VT_UI1
+            for i, byte in this.Bytes
+                data[i - 1] := byte
+            return data
+        }
+    }
+}
+
 JsonReadWrite_Parses(text) {
     try {
         JSON.Parse(text)

@@ -316,7 +316,7 @@ class CustomCommandProvider {
         title := ItemEditor.Field("Title", "Prefs.Col.Title", "text", true, "", hint("Title"))
         title.Icon := {Key: "Icon", Preview: (edited) => CustomCommandProvider.IconOf(edited)   ; the icon button beside the title (no row of its own: the dialog is at its height limit)
             , Site: (edited) => CustomCommandProvider.IconSite(edited)
-            , Download: (address, g) => WebSearchProvider.DownloadWithUi(address, "", g)}  ; named after the site (Icons\github.com.png): commands of one site share it
+            , Download: (address, g, button := "") => WebSearchProvider.DownloadWithUi(address, "", g, button)}  ; named after the site (Icons\github.com.png): commands of one site share it
         return [title
               , ItemEditor.Field("Type", "Prefs.Col.Type", "choice", false, types, hint("Type"))
               , target

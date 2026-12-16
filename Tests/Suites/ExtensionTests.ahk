@@ -3208,6 +3208,56 @@ class ExtensionTests {
         found := WebSearchProvider.LookupSearch("d.example", offline)
         eq("lookup: offline", found.Error, I18n.T("Web.Lookup.Offline", "https://d.example"))
         eq("lookup: not a site", WebSearchProvider.LookupSearch("https://", fetch).Error, I18n.T("Web.Lookup.BadSite"))
+
+        ; Online only with the dialog still working: _Fetch waits handling messages (a timer runs meanwhile), stops when the dialog
+        ; closes or after FetchTimeoutMs; _WhileOpen grays the button, ignores a second click, and gives "" when the dialog was closed
+        boom(fetch) {
+            throw Error("boom")
+        }
+        saved := [WebSearchProvider.NewRequest, WebSearchProvider.FetchTimeoutMs, WebSearchProvider.PollMs]
+        fake := FakeWinHttp()
+        WebSearchProvider.NewRequest := () => fake
+        WebSearchProvider.PollMs := 10
+        g := Gui(), button := g.AddButton("w80", "Find")
+        try {
+            ticks := 0
+            SetTimer(() => ticks++, -1)
+            got := WebSearchProvider._Fetch("https://a.example/")
+            eq("fetch: asynchronous, a timer ran while waiting", fake.Async "|" fake.Polls "|" ticks, "1|3|1")
+            eq("fetch: the response", got.Status "|" got.Size "|" StrGet(got.Body, got.Size, "UTF-8") "|" got.Url, "200|3|ABC|https://a.example/")
+            fake := FakeWinHttp(), fake.Ready := 1000000
+            message := ""
+            try WebSearchProvider._Fetch("https://a.example/", () => fake.Polls < 3)
+            catch as e
+                message := e.Message
+            eq("fetch: the dialog closed -> stopped", message "|" fake.Aborted "|" fake.Polls, "Cancelled|1|3")
+            fake := FakeWinHttp(), fake.Ready := 1000000, WebSearchProvider.FetchTimeoutMs := 50
+            message := ""
+            try WebSearchProvider._Fetch("https://a.example/")
+            catch as e
+                message := e.Message
+            eq("fetch: time limit", message "|" fake.Aborted, "Timed out|1")
+            message := ""
+            try WebSearchProvider._Fetch("https://a.example/", () => false)
+            catch as e
+                message := e.Message
+            eq("fetch: the dialog already closed -> not sent", message, "Cancelled")
+
+            WebSearchProvider.FetchTimeoutMs := saved[2]
+            during := ""
+            result := WebSearchProvider._WhileOpen(g, button, (fetch) => (during := button.Enabled "|" WebSearchProvider._busy "|"
+                . (WebSearchProvider._WhileOpen(g, button, (*) => "second") = ""), {Url: "x"}))
+            eq("while open: button grayed, busy, a second click ignored", during, "0|1|1")
+            eq("while open: the result, button back, not busy", result.Url "|" button.Enabled "|" WebSearchProvider._busy, "x|1|0")
+            result := WebSearchProvider._WhileOpen(g, "", boom)                ; no button is fine too
+            eq("while open: an error becomes {Error}", result.HasOwnProp("Error") ? result.Error "|" WebSearchProvider._busy : "none", "boom|0")
+            result := WebSearchProvider._WhileOpen(g, button, (fetch) => (g.Destroy(), {Url: "y"}))
+            eq("while open: the dialog closed -> nothing", result "|" WebSearchProvider._busy, "|0")
+        } finally {
+            WebSearchProvider.NewRequest := saved[1], WebSearchProvider.FetchTimeoutMs := saved[2], WebSearchProvider.PollMs := saved[3]
+            WebSearchProvider._busy := false
+            try g.Destroy()
+        }
     }
 
     ; Web Search page: fallback searches as a list with check boxes (FallbackList); the rows, the saved Ids and when to fill it again
