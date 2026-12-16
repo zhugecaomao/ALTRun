@@ -1574,6 +1574,20 @@ class ExtensionTests {
         QuickSwitch._OnEvent(0, 0xA, 0x5678, 0, 0, 0, 0)
         eq("drag: another window", QuickSwitch._dragHook, 0)
         QuickSwitch._placeTimer := savedDrag[1], QuickSwitchPanel._panelFor := savedDrag[2]
+        ; A burst of window events (a dialog creating its controls) is checked CheckDelayMs after its first event: later ones don't put it off
+        savedBurst := [QuickSwitch._checkTimer, QuickSwitch.CheckDelayMs, QuickSwitch._checkDue, QuickSwitch._eventAt]
+        burst := {Count: 0}
+        QuickSwitch._checkTimer := () => (burst.Count++, QuickSwitch._checkDue := false), QuickSwitch.CheckDelayMs := 100
+        try {
+            QuickSwitch._OnEvent(0, 0x8002, 0x5678, 0, 0, 0, A_TickCount), Sleep(60)   ; EVENT_OBJECT_SHOW
+            QuickSwitch._OnEvent(0, 0x8002, 0x5679, 0, 0, 0, A_TickCount), Sleep(70)
+            eq("burst: checked after the first event, not put off", burst.Count, 1)
+            Sleep(100)
+            eq("burst: checked once", burst.Count, 1)
+        } finally {
+            SetTimer(QuickSwitch._checkTimer, 0)
+            QuickSwitch._checkTimer := savedBurst[1], QuickSwitch.CheckDelayMs := savedBurst[2], QuickSwitch._checkDue := savedBurst[3], QuickSwitch._eventAt := savedBurst[4]
+        }
         ; While a file dialog is open, a window in front that no check has seen (its foreground event didn't come) is checked, once;
         ; when the dialog is closed the comparing stops
         savedForeground := [QuickSwitch._checkTimer, QuickSwitch._foregroundTimer, QuickSwitch._openDialog, QuickSwitch._checkedForeground]
@@ -1919,10 +1933,32 @@ class ExtensionTests {
             eq("Alt+Down in another window: not ours", QuickSwitch._OnKeyDown(0x28, 0, 0x104, A_ScriptHwnd) "|" opened.Count, "|2")
         } finally
             QuickSwitchFavorites.DefineProp("ShowFavoritesMenu", savedShow)
-        searchHwnd := QuickSwitchPanel._searchHwnd
+        searchHwnd := QuickSwitchPanel._searchHwnd, panelHwnd := QuickSwitchPanel._panel.Hwnd
         QuickSwitchPanel.HidePanel()
         eq("panel hidden", QuickSwitchPanel._panel, "")
         eq("controls released", QuickSwitchPanel._panelSearch "|" QuickSwitchPanel._searchHwnd, "|0")
+        ; Hidden, the window is kept and shown again for the next dialog, with an empty search box; built anew when the theme,
+        ; fonts, language... changed (BuildKey)
+        eq("hidden: the window kept, not shown", DllCall("IsWindow", "Ptr", panelHwnd) "|" DllCall("IsWindowVisible", "Ptr", panelHwnd), "1|0")
+        QuickSwitchPanel._BuildPanel(A_ScriptHwnd)
+        eq("built again: the same window, the search box empty", (QuickSwitchPanel._panel.Hwnd = panelHwnd) "|" QuickSwitchPanel._panelSearch.Value "|" (QuickSwitchPanel._spare = ""), "1||1")
+        eq("built again: the same controls", QuickSwitchPanel._searchHwnd, searchHwnd)
+        QuickSwitchPanel.HidePanel()
+        QuickSwitchPanel._spare.Key := "another theme"
+        QuickSwitchPanel._BuildPanel(A_ScriptHwnd)
+        eq("built with other colors: a new window, the old one destroyed", (QuickSwitchPanel._panel.Hwnd != panelHwnd) "|" DllCall("IsWindow", "Ptr", panelHwnd), "1|0")
+        QuickSwitchPanel.HidePanel()
+        ; The folders read for the last panel are listed at once, read again a moment later (_RefreshFolders)
+        savedCache := QuickSwitchPanel._folderCache, cached := [{Path: "C:\Cached", Group: "open", Tag: "Explorer"}]
+        try {
+            QuickSwitchPanel._folderCache := cached
+            eq("folders: the last ones at once", QuickSwitchPanel._Folders(0x1234) = cached, true)
+            QuickSwitchPanel._RefreshFolders(0x1234)                         ; no panel for that dialog (any more): not read again
+            eq("folders: not read for a dialog without the panel", QuickSwitchPanel._folderCache = cached, true)
+            eq("folders key", QuickSwitchPanel.FoldersKey(cached) = QuickSwitchPanel.FoldersKey([{Path: "C:\Cached", Group: "open", Tag: "Explorer"}])
+                && QuickSwitchPanel.FoldersKey(cached) != QuickSwitchPanel.FoldersKey([{Path: "C:\Other", Group: "open", Tag: "Explorer"}]), true)
+        } finally
+            QuickSwitchPanel._folderCache := savedCache
         eq("key after hide", QuickSwitch._OnKeyDown(0x0D, 0, 0x100, searchHwnd), "")   ; after the panel closes: no error, nothing handled
         eq("key no panel", QuickSwitch._OnKeyDown(0x0D, 0, 0x100, 0), "")
         eq("width min", QuickSwitchPanel.PanelWidthFor(300), 420)

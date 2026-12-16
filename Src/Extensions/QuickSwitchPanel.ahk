@@ -31,26 +31,71 @@ class QuickSwitchPanel {
     }
 
     static _panelGen := 0                                                   ; counts the panels hidden: a placing that sees it change stops (see _PlacePanel)
+    ; Hidden, not destroyed: the window and its controls are kept (_spare) and shown again for the next dialog, without building them
+    ; again (50 ~ 140 ms on Windows CI, each time a dialog came to the front). Built anew when what they were built with changed (BuildKey)
+    static _spare := ""
     static HidePanel() {
         QuickSwitchPanel._panelGen++
-        if IsObject(QuickSwitchPanel._panel)
-            try QuickSwitchPanel._panel.Destroy()
+        if IsObject(panel := QuickSwitchPanel._panel) {
+            QuickSwitchPanel._DestroySpare()
+            try {
+                panel.Hide()
+                QuickSwitchPanel._spare := {Gui: panel, List: QuickSwitchPanel._panelList, Search: QuickSwitchPanel._panelSearch, Line: QuickSwitchPanel._panelLine
+                    , Star: QuickSwitchPanel._panelStar, Icon: QuickSwitchPanel._panelIcon, Colors: QuickSwitchPanel._panelColors, Width: QuickSwitchPanel._panelWidth
+                    , ListY: QuickSwitchPanel._listY, FrameH: QuickSwitchPanel._frameH, BarH: QuickSwitchPanel._barHeight, RowTop: QuickSwitchPanel._rowTop
+                    , RowH: QuickSwitchPanel._rowHeight, Key: QuickSwitchPanel._panelKey}
+            } catch
+                try panel.Destroy()
+        }
         QuickSwitchPanel._panel := "", QuickSwitchPanel._panelFor := 0, QuickSwitchPanel._panelPos := "", QuickSwitchPanel._panelRows := -1, QuickSwitchPanel._panelFrame := ""
-        QuickSwitchPanel._panelSearch := "", QuickSwitchPanel._panelList := "", QuickSwitchPanel._panelLine := "", QuickSwitchPanel._panelStar := "", QuickSwitchPanel._panelIcon := ""   ; the controls are destroyed: no more references
+        QuickSwitchPanel._panelSearch := "", QuickSwitchPanel._panelList := "", QuickSwitchPanel._panelLine := "", QuickSwitchPanel._panelStar := "", QuickSwitchPanel._panelIcon := ""   ; kept in _spare only: a late timer or event finds no panel
         QuickSwitchPanel._searchHwnd := 0, QuickSwitchPanel._listHwnd := 0
+    }
+
+    static _DestroySpare() {
+        if IsObject(spare := QuickSwitchPanel._spare)
+            try spare.Gui.Destroy()
+        QuickSwitchPanel._spare := ""
+    }
+
+    ; What the panel's window was built with: a kept one is used again only while this is the same (theme, fonts, language, search cue, DPI)
+    static _panelKey := ""
+    static BuildKey() {
+        key := A_ScreenDPI "|" QuickSwitchPanel._FontName() "|" NavIcons.FontName() "|" QuickSwitchPanel._CueText() "|" I18n.T("QuickSwitch.FavoritesButton")
+        for name, value in QuickSwitchPanel.PanelColors().OwnProps()
+            key .= "|" name "=" value
+        return key
+    }
+
+    ; The search box's gray cue text: what it searches, and the hotkey that puts the caret there
+    static _CueText() {
+        hint := (QuickSwitch.Options.Has("MenuHotkey") && QuickSwitch.Options["MenuHotkey"] != "") ? "  (" Win.HotkeyLabel(QuickSwitch.Options["MenuHotkey"]) ")" : ""
+        return " " I18n.T(QuickSwitch._SearchesFiles() ? "QuickSwitch.SearchCue" : "QuickSwitch.SearchCueFolders") hint
     }
 
     static PanelRows := 8
 
-    static _foldersMs := 0                                                  ; reading the folders for the last panel built (debug log, see QuickSwitch._Check)
     static _BuildPanel(dialog) {
         QuickSwitchPanel.HidePanel()
         QuickSwitchPanel._panelFor := dialog
-        start := Logger.Ms()
-        QuickSwitchPanel._panelBase := QuickSwitchFavorites.MenuFolders(false)
-        QuickSwitchPanel._foldersMs := Logger.Ms() - start
+        QuickSwitchPanel._panelBase := QuickSwitchPanel._Folders(dialog)
         rect := QuickSwitchPanel._FrameRect(dialog)
         width := IsObject(rect) ? QuickSwitchPanel._PanelWidthAt(rect) : QuickSwitchPanel.PanelWidthFor(600)
+        key := QuickSwitchPanel.BuildKey()
+        if (IsObject(spare := QuickSwitchPanel._spare) && spare.Key = key && DllCall("IsWindow", "Ptr", spare.Gui.Hwnd)) {   ; the window kept from before
+            QuickSwitchPanel._spare := ""
+            QuickSwitchPanel._panel := spare.Gui, QuickSwitchPanel._panelList := spare.List, QuickSwitchPanel._panelSearch := spare.Search, QuickSwitchPanel._panelLine := spare.Line
+            QuickSwitchPanel._panelStar := spare.Star, QuickSwitchPanel._panelIcon := spare.Icon, QuickSwitchPanel._panelColors := spare.Colors, QuickSwitchPanel._panelWidth := spare.Width
+            QuickSwitchPanel._listY := spare.ListY, QuickSwitchPanel._frameH := spare.FrameH, QuickSwitchPanel._barHeight := spare.BarH
+            QuickSwitchPanel._rowTop := spare.RowTop, QuickSwitchPanel._rowHeight := spare.RowH, QuickSwitchPanel._panelKey := key
+            QuickSwitchPanel._searchHwnd := spare.Search.Hwnd, QuickSwitchPanel._listHwnd := spare.List.Hwnd
+            if (spare.Search.Value != "")                                   ; typed for the last dialog: an empty box for this one
+                spare.Search.Value := ""
+            QuickSwitchPanel._SizeControls(width)
+            QuickSwitchPanel._FinishPanel()
+            return
+        }
+        QuickSwitchPanel._DestroySpare()
         colors := QuickSwitchPanel.PanelColors()                                 ; follows ALTRun's theme (light / dark...)
         ; -DPIScale: the panel is as wide as the dialog, in the dialog's real pixels; the row height is measured in pixels too. Letting AHK scale by DPI again
         ; would make the panel half again as wide as the dialog at 150%, with an empty area below. Fixed margins are converted with Win.Scale
@@ -71,8 +116,7 @@ class QuickSwitchPanel {
         star.OnEvent("Click", (*) => QuickSwitchFavorites.ShowFavoritesMenu())       ; the favorite folders (like the favorites button of Listary's Quick Switch window)
         star.Move(, Round(QuickSwitchPanel.TextMiddle(search) - QuickSwitchPanel.InkMiddle(star)))   ; the star's ink sits low in its icon
         Win.AddTooltip(star.Hwnd, I18n.T("QuickSwitch.FavoritesButton") "  (Alt+↓, F4)")
-        hint := (QuickSwitch.Options.Has("MenuHotkey") && QuickSwitch.Options["MenuHotkey"] != "") ? "  (" Win.HotkeyLabel(QuickSwitch.Options["MenuHotkey"]) ")" : ""
-        DllCall("SendMessage", "Ptr", search.Hwnd, "UInt", 0x1501, "Ptr", 1, "WStr", " " I18n.T(QuickSwitch._SearchesFiles() ? "QuickSwitch.SearchCue" : "QuickSwitch.SearchCueFolders") hint)   ; EM_SETCUEBANNER: gray cue text
+        DllCall("SendMessage", "Ptr", search.Hwnd, "UInt", 0x1501, "Ptr", 1, "WStr", QuickSwitchPanel._CueText())   ; EM_SETCUEBANNER: gray cue text
         search.OnEvent("Change", (*) => SetTimer(QuickSwitchPanel._searchTimer, -150))
         QuickSwitchPanel._barHeight := searchY + searchH + searchY               ; the panel shown as only its search box (see PanelLayout), client height
         line := panel.AddText("x0 y+" Win.Scale(6) " w" width " h1 Background" colors.Separator)   ; separator between the search box and the list
@@ -96,23 +140,51 @@ class QuickSwitchPanel {
         QuickSwitchPanel._listY := listY, QuickSwitchPanel._frameH := outerH - clientH, QuickSwitchPanel._panelRows := -1
         QuickSwitchPanel._panel := panel, QuickSwitchPanel._panelList := list, QuickSwitchPanel._panelSearch := search, QuickSwitchPanel._panelWidth := width
         QuickSwitchPanel._panelLine := line, QuickSwitchPanel._panelColors := colors, QuickSwitchPanel._panelStar := star, QuickSwitchPanel._panelIcon := icon
-        QuickSwitchPanel._searchHwnd := search.Hwnd, QuickSwitchPanel._listHwnd := list.Hwnd
+        QuickSwitchPanel._searchHwnd := search.Hwnd, QuickSwitchPanel._listHwnd := list.Hwnd, QuickSwitchPanel._panelKey := key
         if colors.Dark
             try DllCall("uxtheme\SetWindowTheme", "Ptr", list.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)   ; dark theme: dark scroll bars and selected row too
         try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", panel.Hwnd, "UInt", 33, "Int*", 3, "UInt", 4)   ; Win11: small rounded corners
+        QuickSwitchPanel._FinishPanel()
+    }
+
+    static _FinishPanel() {
         QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelBase)
         if (QuickSwitch._placeTimer != "")
             SetTimer(QuickSwitch._placeTimer, -500)                         ; once more: some dialogs move or resize themselves right after they are shown
-        if WinExist("ahk_class dopus.lister")                               ; reading Opus takes a moment: show the panel first
-            SetTimer(QuickSwitchPanel._AddDOpusFolders.Bind(QuickSwitch, dialog), -1)
     }
 
-    static _AddDOpusFolders(dialog) {
+    ; The folders to list (MenuFolders): those read for the last panel at once, then read again once the panel is shown (_RefreshFolders).
+    ; Reading them (Explorer, TC, Arke, ZSDesk, the recent items) took 10 ~ 40 ms on Windows CI, more with many windows; Opus only then
+    ; (it runs dopusrt). The first time they are read here, without Opus
+    static _folderCache := "", _foldersMs := 0                              ; _foldersMs: the reading here (debug log, see QuickSwitch._Check)
+    static _Folders(dialog) {
+        start := Logger.Ms(), cached := IsObject(QuickSwitchPanel._folderCache)
+        if !cached
+            QuickSwitchPanel._folderCache := QuickSwitchFavorites.MenuFolders(false)
+        QuickSwitchPanel._foldersMs := Logger.Ms() - start
+        if (cached || WinExist("ahk_class dopus.lister"))
+            SetTimer(QuickSwitchPanel._RefreshFolders.Bind(QuickSwitchPanel, dialog), -1)
+        return QuickSwitchPanel._folderCache
+    }
+
+    ; The folders read again for the panel shown for dialog; the list changes only if they did, and not while searching
+    static _RefreshFolders(dialog) {
         if (QuickSwitchPanel._panelFor != dialog || !IsObject(QuickSwitchPanel._panelList))
             return
-        QuickSwitchPanel._panelBase := QuickSwitchFavorites.MenuFolders()
-        if (QuickSwitchPanel._panelFor = dialog && IsObject(QuickSwitchPanel._panelSearch) && QuickSwitchPanel._panelSearch.Value = "")   ; not while searching
-            QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelBase)
+        folders := QuickSwitchPanel._folderCache := QuickSwitchFavorites.MenuFolders(WinExist("ahk_class dopus.lister") != 0)
+        if (QuickSwitchPanel._panelFor != dialog || !IsObject(QuickSwitchPanel._panelSearch))   ; hidden while reading
+            return
+        same := QuickSwitchPanel.FoldersKey(folders) = QuickSwitchPanel.FoldersKey(QuickSwitchPanel._panelBase)
+        QuickSwitchPanel._panelBase := folders
+        if (!same && QuickSwitchPanel._panelSearch.Value = "")
+            QuickSwitchPanel._ShowFolders(folders)
+    }
+
+    static FoldersKey(folders) {
+        key := ""
+        for entry in folders
+            key .= entry.Path "|" entry.Group "|" entry.Tag "`n"
+        return key
     }
 
     static _searchHwnd := 0, _listHwnd := 0, _panelColors := "", _panelBase := [], _panelList := "", _panelSearch := "", _panelLine := "", _panelStar := "", _panelIcon := "", _panelWidth := 600, _rowTop := 20, _rowHeight := 18
@@ -231,12 +303,18 @@ class QuickSwitchPanel {
     static _ResizePanel(width) {
         if (width = QuickSwitchPanel._panelWidth)
             return
+        QuickSwitchPanel._SizeControls(width)
+        QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelFolders)                ; Recomputes the column widths and adjusts the panel's size and position
+    }
+
+    static _SizeControls(width) {
+        if (width = QuickSwitchPanel._panelWidth)
+            return
         QuickSwitchPanel._panelWidth := width
         QuickSwitchPanel._panelSearch.Move(, , QuickSwitchPanel.SearchWidth(width))
         QuickSwitchPanel._panelStar.Move(QuickSwitchPanel.StarX(width))
         QuickSwitchPanel._panelLine.Move(, , width)
         QuickSwitchPanel._panelList.Move(, , width)
-        QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelFolders)                ; Recomputes the column widths and adjusts the panel's size and position
     }
     static _searchTimer := () => QuickSwitchPanel._SearchPanel()
 

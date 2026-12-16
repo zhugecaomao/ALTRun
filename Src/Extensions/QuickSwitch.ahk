@@ -82,7 +82,9 @@ class QuickSwitch {
     ;     candidate  the window in front may be a dialog (DialogWindows / #32770, also while still hidden): EVENT_OBJECT_DESTROY / SHOW /
     ;                HIDE (the dialog or its controls appear or go: some dialogs come to the front before they are shown, or build their
     ;                file list after that) and EVENT_OBJECT_NAMECHANGE (dialogs drawn by their program, Qt..., are told by their title,
-    ;                which may be set later); a burst (a dialog creating its controls) is checked once, CheckDelayMs after it
+    ;                which may be set later); a burst (a dialog creating its controls) is checked CheckDelayMs after its first event (not
+    ;                after its last: each event putting the check off made a new dialog's panel wait about 130 ms on Windows CI), and again
+    ;                after the events that come later
     ;     dialog     recognized: only EVENT_SYSTEM_MOVESIZESTART / END. Object events aren't needed then, and browsing folders raises a
     ;                great many of them (every item of the file list). While it is dragged or resized, EVENT_OBJECT_LOCATIONCHANGE of
     ;                that thread moves the panel along (see _Drag)
@@ -90,13 +92,13 @@ class QuickSwitch {
     ;                that is set a moment later)
     ;     panel      the caret is in the panel's search box: EVENT_OBJECT_DESTROY of the dialog's thread (closed by its program)
     ; Only if a hook can't be set, it checks every PollMs instead (all the time, or while that window is watched).
-    ; While a file dialog is open, the window in front is also compared every PollMs (one GetForegroundWindow call): when a program
+    ; While a file dialog is open, the window in front is also compared every ForegroundPollMs (one GetForegroundWindow call): when a program
     ; brings a window to the front (SetForegroundWindow), EVENT_SYSTEM_FOREGROUND sometimes doesn't come, or comes a moment before the
     ; window is in front (Windows CI, probe 11-16: Explorer's or the dialog's event missing in rounds 1 and 2 of 5 of 5 runs), so a
     ; switch from Explorer to the dialog was noticed only SettleMs later, or not at all. A change no check has seen is checked then.
     ; The same check moves the panel along when the dialog is maximized, restored or snapped (Win+arrows): no MOVESIZE events then (#693)
     ;---------------------------------------------------------------------------
-    static PollMs := 250, SettleMs := 1500, CheckDelayMs := 50, DragMs := 15
+    static PollMs := 250, SettleMs := 1500, CheckDelayMs := 50, DragMs := 15, ForegroundPollMs := 100
     static Phases := Map("candidate", [[0x8001, 0x8003], [0x800C, 0x800C]], "dialog", [[0xA, 0xB]], "settle", [[0x800C, 0x800C]], "panel", [[0x8001, 0x8001]])
     static _foregroundHook := 0, _threadHooks := [], _watched := 0, _phase := "", _eventCallback := 0, _dragHook := 0
     static _alwaysPoll := false, _threadPoll := false, _polling := false
@@ -159,8 +161,10 @@ class QuickSwitch {
             return
         if (event = 0x800B)                                                 ; EVENT_OBJECT_LOCATIONCHANGE while the dialog is dragged
             return (hwnd = QuickSwitchPanel._panelFor) ? SetTimer(QuickSwitch._placeTimer, -1) : 0
-        SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)
+        if !QuickSwitch._checkDue                                           ; a check is already to come: not put off (see "candidate" above)
+            QuickSwitch._checkDue := true, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)
     }
+    static _checkDue := false
 
     ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above)
     static _WatchWindow(hwnd, phase) {
@@ -212,7 +216,7 @@ class QuickSwitch {
         if (dialog = QuickSwitch._openDialog || QuickSwitch._foregroundTimer = "")
             return
         QuickSwitch._openDialog := dialog
-        SetTimer(QuickSwitch._foregroundTimer, QuickSwitch.PollMs)
+        SetTimer(QuickSwitch._foregroundTimer, QuickSwitch.ForegroundPollMs)
     }
 
     static _CheckForeground() {
@@ -301,7 +305,7 @@ class QuickSwitch {
     ; On window events (see above): with AutoSwitch, jump when switching from TC to the dialog; show / hide / position the folder panel;
     ; watch the events of the window in front while it may be a dialog
     static _Check() {
-        begun := Logger.Ms(), eventAt := QuickSwitch._eventAt, eventLag := QuickSwitch._eventLag, QuickSwitch._eventAt := 0
+        begun := Logger.Ms(), eventAt := QuickSwitch._eventAt, eventLag := QuickSwitch._eventLag, QuickSwitch._eventAt := 0, QuickSwitch._checkDue := false
         if !(active := DllCall("GetForegroundWindow", "Ptr"))               ; read once: every step below is about the same window
             return                                                          ; none for a moment while switching: the next event comes
         seen := QuickSwitch._cameToFront, QuickSwitch._cameToFront := []
@@ -317,6 +321,9 @@ class QuickSwitch {
             }
             return QuickSwitch._Poll(QuickSwitch._alwaysPoll || QuickSwitch._threadPoll)
         }
+        panelFor := QuickSwitchPanel._panelFor                              ; (debug log below)
+        if (panelFor && active != panelFor)                                 ; another window in front: the panel goes first, before the steps below
+            QuickSwitchPanel.HidePanel()                                    ; (as _UpdatePanel would after them; it shows it again for another dialog)
         className := QuickSwitch.ClassOf(active)
         for hwnd in seen                                                    ; in front and gone again before this check ran: as if each had been checked
             if (hwnd != active && hwnd != QuickSwitch._foreground && !QuickSwitch.IsPassingWindow(hwnd, QuickSwitch.ClassOf(hwnd)))
@@ -336,17 +343,17 @@ class QuickSwitch {
             if Logger.Enabled
                 Logger.Debug(Format("QuickSwitch: a dialog opened (0x{:X}), jump to the file manager used last", active))
         }
-        if (isDialog && ((QuickSwitch.Options["AutoSwitch"] && QuickSwitch._fromManager) || QuickSwitch._openJump = active)
-            && !WinExist("ahk_group ALTRunAutoSwitchExclude ahk_id " active) && !FileDialogs.ExtractPathBox(active))   ; extract windows: only by hand (the program suggests a folder named after the archive)
-            QuickSwitch._AutoSwitch(active, switched ? previous : 0)
-
-        switchedAt := Logger.Ms(), panelFor := QuickSwitchPanel._panelFor
+        ; The panel first, then AutoSwitch (its jump took 50 ~ 100 ms on Windows CI): the panel doesn't take the focus, the jump doesn't need it
+        panelAt := Logger.Ms()
         if (QuickSwitch._PanelEnabled() || IsObject(QuickSwitchPanel._panel))    ; with automatic showing off, a panel opened by the hotkey still follows the dialog
             QuickSwitchPanel._UpdatePanel(isDialog ? active : 0)
         if (Logger.Enabled && QuickSwitchPanel._panelFor != panelFor)        ; where the time went from the event to the panel shown or hidden
-            Logger.Debug(Format("Perf: quick switch panel {} {} ms after the event (delivered after {} ms, {} ms waiting, AutoSwitch {} ms, folders {} ms, panel {} ms)"
+            Logger.Debug(Format("Perf: quick switch panel {} {} ms after the event (delivered after {} ms, {} ms waiting, {} ms checking, folders {} ms, panel {} ms)"
                 , QuickSwitchPanel._panelFor ? "shown" : "hidden", eventAt ? Round(Logger.Ms() - eventAt) : "?", eventAt ? eventLag : "?", eventAt ? Round(begun - eventAt) : "?"
-                , Round(switchedAt - begun), QuickSwitchPanel._panelFor ? Round(QuickSwitchPanel._foldersMs) : 0, Round(Logger.Ms() - switchedAt)))
+                , Round(panelAt - begun), QuickSwitchPanel._panelFor ? Round(QuickSwitchPanel._foldersMs) : 0, Round(Logger.Ms() - panelAt)))
+        if (isDialog && ((QuickSwitch.Options["AutoSwitch"] && QuickSwitch._fromManager) || QuickSwitch._openJump = active)
+            && !WinExist("ahk_group ALTRunAutoSwitchExclude ahk_id " active) && !FileDialogs.ExtractPathBox(active))   ; extract windows: only by hand (the program suggests a folder named after the archive)
+            QuickSwitch._AutoSwitch(active, switched ? previous : 0)
         if isDialog
             QuickSwitch._WatchWindow(active, "dialog"), QuickSwitch._WatchForeground(active)
         else if QuickSwitch._MayBeDialog(active)
