@@ -93,6 +93,8 @@ For `Ctrl+F` and "Search '...' in Everything", ALTRun needs Everything's program
 | 4 | The usual folders | `Program Files\Everything`, `Program Files (x86)\Everything`, `%LocalAppData%\Everything`, `Program Files\Everything 1.5a`, next to ALTRun.exe |
 | 5 | A shortcut to it in the Start menu or on the desktop | From the [app index](Usage#automatic-app-index-updates) (Start menu and desktop shortcuts) |
 
+When ALTRun runs as administrator, 2-5 only count for a program in `Program Files`, `Windows` or ALTRun's own folder (since 2026.12.16): any program with normal rights could make a window like Everything's or leave a shortcut, and ALTRun would start it as administrator. A portable Everything elsewhere: set **Location**.
+
 Not found: Windows Search instead (see below). While **Location** is empty, the box shows in gray what is found (`Found: D:\Tools\Everything\Everything.exe`) or `Not found: Windows Search is used`.
 
 | Situation | `Ctrl+F` / "Search in Everything" |
