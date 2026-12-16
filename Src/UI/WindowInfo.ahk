@@ -4,7 +4,7 @@
 ; The system command "Window Info" (Id WindowInfo), in the manner of WinSpy++ and AutoHotkey's Window Spy: the title, class,
 ; program, path, process ID, handle, position and size of a window, and the control under the mouse, in boxes that can be
 ; selected and copied. It opens on the window ALTRun was called over (App.PreviousWindow); the finder tool (WindowPicker)
-; picks another one: the boxes follow the mouse while dragging (when ALTRun isn't hidden then), and keep the window dropped on.
+; picks another one. Control: the control with the keyboard focus, or for a window picked, the one under the mouse. The boxes follow the mouse while dragging (when ALTRun isn't hidden then), and keep the window dropped on.
 ; Copy All puts every line on the clipboard; Open Folder shows the program in the file manager.
 ;
 ; Usage:
@@ -12,15 +12,19 @@
 ;===============================================================================
 
 class WindowInfo {
-    static Gui := "", _boxes := Map(), _info := "", _buttons := []
+    static Gui := "", _boxes := Map(), _info := "", _buttons := [], _close := ""
     static Fields := ["Title", "Class", "Program", "Path", "Pid", "Handle", "Position", "Control"]
 
     static Show(hwnd := 0) {
         if !(IsObject(WindowInfo.Gui) && DllCall("IsWindow", "Ptr", WindowInfo.Gui.Hwnd))
             WindowInfo._Build()
-        if (hwnd && DllCall("IsWindow", "Ptr", hwnd) && WindowInfo._Other(hwnd))
-            WindowInfo.Fill(WindowPicker.Info(hwnd))
+        if (hwnd && DllCall("IsWindow", "Ptr", hwnd) && WindowInfo._Other(hwnd)) {
+            info := WindowPicker.Info(hwnd)
+            try info.Control := ControlGetClassNN(ControlGetFocus(hwnd))      ; not picked by the mouse: the control with the keyboard focus
+            WindowInfo.Fill(info)
+        }
         Win.ShowOnScreen(WindowInfo.Gui)
+        try WindowInfo._close.Focus()                                       ; (not the check box first in the window)
         return WindowInfo.Gui
     }
 
@@ -52,9 +56,9 @@ class WindowInfo {
         copy.OnEvent("Click", (*) => WindowInfo.CopyAll())
         folder := g.AddButton("x+8 yp w110", I18n.T("WindowInfo.OpenFolder"))
         folder.OnEvent("Click", (*) => WindowInfo.OpenFolder())
-        close := g.AddButton("xm+" (width - 80) " yp w80", I18n.T("WindowInfo.Close"))
+        close := g.AddButton("xm+" (width - 80) " yp w80 Default", I18n.T("WindowInfo.Close"))
         close.OnEvent("Click", (*) => g.Destroy())
-        WindowInfo._buttons := [copy, folder]
+        WindowInfo._buttons := [copy, folder], WindowInfo._close := close
         for each in WindowInfo._buttons
             each.Enabled := false                                           ; until a window is shown
         g.OnEvent("Escape", (*) => g.Destroy())

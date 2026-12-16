@@ -983,10 +983,20 @@ class Shots {
         notes := Shots.AppDir "\Packing List.txt"
         if !FileExist(notes)
             FileAppend("Passport`r`nCharger`r`nUmbrella`r`n", notes, "UTF-8")
+        for title in ["ahk_exe WindowsTerminal.exe", "ahk_class ConsoleWindowClass", "ahk_class CASCADIA_HOSTING_WINDOW_CLASS"]
+            for window in WinGetList(title)                                 ; (the runner's console would be the window in front otherwise)
+                try WinHide(window), Shots.HiddenWindows.Push(window)
         Run('notepad.exe "' notes '"', , , &pid), Shots.SamplePids.Push(pid)
         if !(note := WinWait("Packing List.txt", , 15))
             throw Error("Notepad not shown")
-        WinActivate(note), WinWaitActive(note, , 5), Sleep(500)
+        loop 5 {
+            WinActivate(note)
+            if WinWaitActive(note, , 2)
+                break
+        }
+        if !WinActive(note)
+            throw Error("Notepad not in front")
+        Sleep(500)
         Run('"' A_AhkPath '" "' Shots.AppDir '\ALTRun.ahk"', Shots.AppDir)
         if !(hwnd := WinWaitActive("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
             throw Error("search window not shown over Notepad")
