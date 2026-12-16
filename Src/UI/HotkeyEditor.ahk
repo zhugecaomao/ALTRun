@@ -83,9 +83,9 @@ class HotkeyEditor {
             g.SetFont("norm")
             g.AddText("xm y+3 w" w " h1 0x10")                              ; SS_ETCHEDHORZ
         }
-        hint(text, indent := 0) {
+        hint(text, indent := 0, y := "+4") {
             g.SetFont("s8")
-            ctrl := g.AddText("xm+" indent " y+4 w" (w - indent) " " Win.GrayText, text)
+            ctrl := g.AddText("xm+" indent " y" y " w" (w - indent) " " Win.GrayText, text)
             g.SetFont("s9")
             return ctrl
         }
@@ -129,7 +129,8 @@ class HotkeyEditor {
         for ctrl in [ui.All, ui.Only]
             ctrl.OnEvent("Click", (*) => Update())
         ui.WinTitle.OnEvent("Change", (*) => Update())
-        hint(I18n.T("HotkeyEditor.Scope.Hint"), 18)
+        ui.Pick.GetPos(, &pickY, , &pickH)
+        hint(I18n.T("HotkeyEditor.Scope.Hint"), 18, pickY + pickH + 6)     ; below the finder (taller than the box), not over it
 
         g.AddText("xm y+16 w" w " h1 0x10")
         ui.SummaryText := g.AddText("xm y+8 w" w " r2", "")                 ; two lines tall: the longest summary fits
