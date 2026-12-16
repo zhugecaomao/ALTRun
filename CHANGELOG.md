@@ -5,6 +5,16 @@
 
 ## [未发布]
 
+## [2026.12.16.2]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置的短框统一 120 宽: 文件夹同步的 "搜索关键字"、"日志保留天数"; 脚本的 "搜索关键字"; 功能页书签、窗口切换、浏览器历史三行的 "关键字"; 键盘的 "搜索历史条数"、"历史搜索关键字"; 搜索窗口的 "保留上次搜索的分钟数"、"常用项目显示数"、"最近项目显示数"
+- 偏好设置的按钮: 搜索来源的 "重建文件索引" 从 "刷新间隔" 框延伸到窗口右边; 应用程序的 "子文件夹深度" 改成 120, "重建索引" 和搜索来源的同一位置、同样延伸到右边; 文件夹同步的 "打开日志文件夹" 和 "日志保留天数" 框对齐, 宽 120; 脚本的 "打开脚本文件夹"、"浏览脚本库" 不再撑满整行, 各 120 宽 (文字放不下才加宽)
+
 ## [2026.12.16.1]
 
 测试版。
@@ -2110,7 +2120,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...HEAD
+[2026.12.16.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...2026.12.16.2
 [2026.12.16.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...2026.12.16.1
 [2026.12.16]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.16
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
