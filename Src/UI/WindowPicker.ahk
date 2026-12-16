@@ -31,7 +31,7 @@ class WindowPicker {
                 WindowPicker._targets.Delete(hwnd)
         size := WindowPicker.BoxSize, icon := 24, gap := (size - icon) // 2      ; (g scales them by DPI)
         box := g.AddText(options " w" size " h" size " +0x100 +E0x200")     ; SS_NOTIFY (clicks are the box's, not its window's), WS_EX_CLIENTEDGE: sunken
-        pic := g.AddPicture("xp+" (gap - 2) " yp+" (gap - 2) " w" icon " h" icon " +0x100", "HICON:*" WindowPicker._CrossIcon())   ; (-2: inside the box's edge)
+        pic := g.AddPicture("xp+" gap " yp+" gap " w" icon " h" icon " +0x100", "HICON:*" WindowPicker._CrossIcon())   ; in the box's middle
         target := {Box: box, Pic: pic, OnPick: onPick}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
         Win.AddTooltip(box.Hwnd, I18n.T("WindowPicker.Tip")), Win.AddTooltip(pic.Hwnd, I18n.T("WindowPicker.Tip"))
