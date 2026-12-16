@@ -17,8 +17,14 @@
 
 ## 切换和关闭
 - `Enter` (或双击; 打开 "单击打开结果" 后单击, 见 [搜索与快捷键](Usage-zh)) 切换到这个窗口, 最小化的先还原
-- 在窗口上按 `→`: **关闭窗口**。和点它的 × 一样正常关闭, 有没保存的内容时程序照样会先问
+- 在窗口上按 `→` 打开它的动作:
+  - **窗口信息**: 标题、窗口类、程序、路径等 (见 [系统命令](System-Commands-zh#窗口信息));
+  - **复制 ahk_exe …** / **复制 ahk_class …**: 偏好设置里的窗口列表和快捷键的 "Works in" 要用的那一行;
+  - **复制标题**、**复制路径** (程序的)、**在文件管理器中显示** (程序);
+  - **关闭窗口**: 和点它的 × 一样正常关闭, 有没保存的内容时程序照样会先问
 - 窗口在这之间已经关掉时, 会提示 "这个窗口已经关闭了"
+
+![窗口的动作](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-actions.png)
 
 ![w 加空格列出打开的窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 

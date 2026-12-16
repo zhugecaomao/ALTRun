@@ -124,6 +124,9 @@ class ResultActions {
 
         for extra in item.Actions
             list.Push(extra)
+        if (item.Provider = WindowProvider.Id && IsObject(item.Source))   ; an open window: Window Info, copy its lines, close it (built only now)
+            for extra in WindowProvider.Actions(item)
+                list.Push(extra)
 
         if (item.Provider = ClipboardProvider.Id && item.Source is Map && ClipboardProvider.TypeOf(item.Source) = "text")   ; text in the clipboard history: search with each web search engine (built only when → opens the menu)
             for extra in SelectionActions.SearchActions(item.Arg)

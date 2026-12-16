@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.16.6]
+
+测试版。
+
+Test build.
+
+### 新增
+- 窗口切换的结果 (`w xxx`) 按 `→` 多了几个动作: 窗口信息、复制 `ahk_exe 程序.exe` / `ahk_class 类名` (偏好设置的窗口列表和快捷键 "Works in" 直接能用)、复制标题、复制程序路径、在文件管理器中显示程序; 关闭窗口移到最后
+
 ## [2026.12.16.5]
 
 测试版。
@@ -2151,7 +2160,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...HEAD
+[2026.12.16.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...2026.12.16.6
 [2026.12.16.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...2026.12.16.5
 [2026.12.16.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...2026.12.16.4
 [2026.12.16.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...2026.12.16.3
