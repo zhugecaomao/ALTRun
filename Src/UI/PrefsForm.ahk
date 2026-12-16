@@ -535,11 +535,18 @@ class PrefsForm {
     }
 
     ; Several buttons side by side: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
-    static Buttons(group, specs*) {
+    static Buttons(group, specs*) => PrefsForm._ButtonRow(group, specs.Length, specs)
+
+    ; Rows of buttons in a grid of columns, from the left: a row with fewer buttons leaves the last columns empty (Advanced page, Decisions 12-16)
+    static ColumnButtons(columns, specs*) => PrefsForm._ButtonRow("", columns, specs)
+
+    static ColumnW(columns) => (PrefsForm.InputW() - 10 * (columns - 1)) // columns
+
+    static _ButtonRow(group, columns, specs) {
         if (group != "")
             PrefsForm.ButtonLabel(group)
         x := PrefsForm.InputX(), controls := []
-        buttonW := (PrefsForm.InputW() - 10 * (specs.Length - 1)) // specs.Length                                          ; the row filled: every row of buttons ends at the right edge of the content
+        buttonW := PrefsForm.ColumnW(columns)                               ; columns = buttons: the row filled, it ends at the right edge of the content
         for spec in specs {
             ctrl := PrefsForm.Add("Button", "x" x " w" buttonW " h" PrefsForm.ButtonH, I18n.T(spec[1]))
             ctrl.OnEvent("Click", spec[2])

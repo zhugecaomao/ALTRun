@@ -124,7 +124,9 @@ class PrefsToolPages {
         return SyncPreview.OpenTask(ItemEditor.WithDefaults(task, RoboSync.NewTask()))   ; a task written by hand may leave keys out
     }
 
-    ; "About" at the top (icon, name, version, home page, check for updates), the settings and data file locations and actions below
+    ; "About" at the top (icon, name, version, home page, check for updates), the settings and data file locations and actions below.
+    ; Every button on the page in one grid of three columns from the left (Decisions 12-16): Check for Updates one column wide,
+    ; Reset's two buttons in the first two
     static BuildAdvanced() {
         PrefsForm.BeginPage("Prefs.Page.Advanced", 94, true)               ; in sections; 94 + the indent: the control column (the about text, the buttons) stays where it was
         textX := PrefsForm.InputX(), textW := PrefsForm.InputW(), top := PrefsForm._y + 6
@@ -150,9 +152,9 @@ class PrefsToolPages {
             links .= (links = "" ? "" : "   ·   ") '<a href="' link[1] '">' link[2] '</a>'
         PrefsForm.Add("Link", "x" textX " w" textW, links)
         PrefsForm._y := top + 134
-        PrefsForm.Add("Button", "x" textX " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T("Tray.CheckUpdate"))
+        PrefsForm.Add("Button", "x" textX " w" PrefsForm.ColumnW(3) " h" PrefsForm.ButtonH, I18n.T("Tray.CheckUpdate"))
             .OnEvent("Click", (*) => UpdateChecker.Check())
-        PrefsForm._y := top + 134 + PrefsForm.ButtonH + 22
+        PrefsForm._y := top + 134 + PrefsForm.ButtonH + 9                  ; the section title's own space above it: 22 in all, as between other sections
 
         PrefsForm.Section("Prefs.Section.Data")
         ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS), the full path on hover
@@ -170,7 +172,7 @@ class PrefsToolPages {
             PrefsForm.Below(6, here)
         }
         PrefsForm._y += 4
-        PrefsForm.Buttons(""
+        PrefsForm.ColumnButtons(3
             , ["Prefs.EditJson", (*) => (PreferencesWindow.Cancel() || App.EditSettingsFile())]
             , ["Prefs.OpenDataFolder", (*) => PrefsPages.OpenFolder(AppSettings.DataDir)]
             , ["Prefs.ChangeDataFolder", (*) => PrefsToolPages._ChangeDataFolder()])
@@ -182,13 +184,13 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Group.Diagnostics")
         PrefsForm.Check("General.SaveLog", "Prefs.SaveLog")
         PrefsForm._y += 4
-        PrefsForm.Buttons(""
+        PrefsForm.ColumnButtons(3
             , ["Prefs.OpenLog", (*) => PrefsToolPages._OpenLog()]
             , ["Prefs.ReportProblem", (*) => ProblemReport.Show(PreferencesWindow.Gui)]
             , ["Prefs.ChangedSettings", (*) => ProblemReport.ShowChanged(PreferencesWindow.Gui)])
 
         PrefsForm.Section("Prefs.Section.Reset")
-        PrefsForm.Buttons(""
+        PrefsForm.ColumnButtons(3
             , ["Prefs.ResetLearning", (*) => PrefsToolPages._ResetLearning()]
             , ["Prefs.RestoreDefaults", (*) => PrefsToolPages._RestoreDefaults()])
     }

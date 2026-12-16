@@ -1432,6 +1432,16 @@ class PreferencesTests {
             eq("data folder: one line, path ellipsis", IsObject(folder) && (ControlGetStyle(folder) & 0x8100) = 0x8100, true)
             changedButton := PreferencesTests._Find(PreferencesWindow.Pages[PreferencesWindow._page].Controls, "Button", I18n.T("Prefs.ChangedSettings"))
             eq("changed settings button", IsObject(changedButton), true)
+            ; every button in one grid of three columns from the left (Decisions 12-16): one width, columns at three x
+            columns := Map(), widths := Map(), count := 0
+            for ctrl in PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                if (ctrl.Type = "Button")
+                    ctrl.GetPos(&x, , &w), columns[x] := true, widths[w] := true, count++
+            eq("buttons: 9 in 3 columns, one width", count " " columns.Count " " widths.Count, "9 3 1")
+            for w in widths
+                eq("button width", w, Win.Scale(PrefsForm.ColumnW(3)))
+            for key in ["Tray.CheckUpdate", "Prefs.ResetLearning"]
+                PreferencesTests._Find(PreferencesWindow.Pages[PreferencesWindow._page].Controls, "Button", I18n.T(key)).GetPos(&x), eq(key " in the first column", x, Win.Scale(PrefsForm.InputX()))
             ; the window it opens: every changed setting with its value, read-only; opening it again brings back the same window
             ProblemReport.ShowChanged(PreferencesWindow.Gui)
             try {
