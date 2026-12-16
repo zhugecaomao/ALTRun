@@ -544,6 +544,7 @@ PanelTimingRound(n) {
     if !IsObject(other)
         other := Gui("", "QuickSwitchCheck other")
     DllCall("winmm\timeBeginPeriod", "UInt", 1)                             ; Sleep(1) of about 1 ms while waiting, not 15
+    SetWinDelay(-1)                                                          ; no 100 ms pause after WinActivate counted in the times
     try {
         logSize := LogLength(), times := []
         WinActivate(Explorer)                                                ; dialog -> Explorer: hidden
@@ -584,9 +585,10 @@ PanelTimingRound(n) {
             if !PanelTime(times, "show (new dialog)", Ms(), true)
                 return Fail(name, n, "no panel for the new dialog", logSize)
             Sleep(400)
-            start := Ms()
+            panel := WinExist("ALTRun Quick Switch ahk_pid " AppPid)         ; this dialog's panel: closed, the dialog behind it comes to
+            start := Ms()                                                    ; the front and gets a panel of its own
             WinClose(opened)
-            if !PanelTime(times, "hide (dialog closed)", start, false)
+            if !PanelTime(times, "hide (dialog closed)", start, false, panel)
                 return Fail(name, n, "the panel stayed when the dialog was closed", logSize)
         } finally {
             if (pid && !ProcessWaitClose(pid, 3))
@@ -602,12 +604,14 @@ PanelTimingRound(n) {
     } finally {
         other.Hide()
         DllCall("winmm\timeEndPeriod", "UInt", 1)
+        SetWinDelay(100)
     }
 }
 
-; Waits (3 s at most) for the panel to be shown (shown = true) or gone; adds {What, Ms} to times and PanelTimes; false when it didn't
-PanelTime(times, what, start, shown) {
-    while ((WinExist("ALTRun Quick Switch ahk_pid " AppPid) != 0) != shown) {
+; Waits (3 s at most) for the panel to be shown (shown = true) or gone (that panel window, when given); adds {What, Ms} to times and
+; PanelTimes; false when it didn't
+PanelTime(times, what, start, shown, panel := 0) {
+    while ((WinExist(panel ? "ALTRun Quick Switch ahk_id " panel : "ALTRun Quick Switch ahk_pid " AppPid) != 0) != shown) {
         if (Ms() - start >= 3000)
             return false
         Sleep(1)
