@@ -42,7 +42,7 @@ class PrefsSearchPages {
         ; short boxes 120 (Decisions 12-16, as the Calculator's beam values): keywords, numbers, both columns; the Match drop-down 195,
         ; its longest option in any language ("Start of name or word (default)" needs 193 on Windows)
         boxW := 120, rightW := 120
-        PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
+        keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
             , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
@@ -56,6 +56,7 @@ class PrefsSearchPages {
             , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")], 195)
         counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", boxW, "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", rightW, "number"])
         PrefsForm.Sub(0)
+        PrefsForm.AlignPairRows(keywords, counts)                           ; the right column lined up ("Files in normal results" is one step in and longer)
         update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
         update()
         inNormal.OnEvent("Click", update)

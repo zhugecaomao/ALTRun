@@ -2150,6 +2150,9 @@ class PreferencesTests {
                         eq("box widths", widths, Format("{1} {1} {1} {1} {1} {1} ", Win.Scale(120)))
                         PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultMatch")).GetPos(, , &w)   ; wider if a font needs it
                         eq("Match at least 195", w >= Win.Scale(195), true)
+                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FolderKeywords")).GetPos(&folderX)
+                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultLimit")).GetPos(&limitX)
+                        eq("right column lined up", folderX, limitX)
                         summary := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.TypeFilters")), editButton := PreferencesTests._Next(controls, summary)
                         if (IsObject(summary) && IsObject(editButton)) {
                             summary.GetPos(&sx, , &sw), editButton.GetPos(&ex, , &ew)
