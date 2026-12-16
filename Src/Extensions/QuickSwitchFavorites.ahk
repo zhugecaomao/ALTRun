@@ -17,7 +17,7 @@ class QuickSwitchFavorites {
     ; [{Path, Group: "open" / "recent", Tag}]: the active and other panel of each TC window, the active and other pane of each
     ; Arke window (its active tab), the tab shown of each ZSDesk window, each Explorer window,
     ; recent folders (RecentFolders of them), without duplicates. The favorite folders are in the ☆ menu (and in searches, SearchBase)
-    ; opus = false: without Directory Opus (the panel adds those a moment later, see _AddDOpusFolders)
+    ; opus = false: without Directory Opus (the panel adds those a moment later, see QuickSwitchPanel._RefreshFolders)
     static MenuFolders(opus := true) {
         list := [], seen := Map()
         add(folder, group, tag) {
@@ -161,10 +161,10 @@ class QuickSwitchFavorites {
         App.Notify(I18n.T(!add ? "QuickSwitch.FavoriteRemoved" : changed ? "QuickSwitch.FavoriteAdded" : "QuickSwitch.FavoriteExists", QuickSwitchPanel.FolderName(folder)))
         if !(changed && QuickSwitchPanel._panelFor && IsObject(QuickSwitchPanel._panelList))
             return
-        QuickSwitchPanel._panelBase := QuickSwitchFavorites.MenuFolders(false)
+        QuickSwitchPanel._panelBase := QuickSwitchPanel._folderCache := QuickSwitchFavorites.MenuFolders(false)
         QuickSwitchPanel._SearchPanel()
         if WinExist("ahk_class dopus.lister")
-            SetTimer(QuickSwitchPanel._AddDOpusFolders.Bind(QuickSwitch, QuickSwitchPanel._panelFor), -1)
+            SetTimer(QuickSwitchPanel._RefreshFolders.Bind(QuickSwitchPanel, QuickSwitchPanel._panelFor), -1)
     }
 
     ; The favorite folders as rows of a search ([{Path, Group: "favorite", Tag}])

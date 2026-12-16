@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.12.16.3]
+
+测试版。
+
+Test build.
+
+### 改进
+- 打开 / 保存对话框旁的文件夹面板出现得更快 (Windows CI 实测: 新打开对话框从约 235 毫秒到约 40 毫秒, 切回对话框从 70 ~ 95 毫秒到约 40 毫秒): 面板窗口隐藏后留着再用, 不再每次重建; 先列出上次读到的文件夹, 再在后台重新读取; 先显示面板再做自动跳转; 对话框建控件时连续的窗口事件不再一次次推迟检查
+- 切到别的窗口或关掉对话框时先隐藏面板, 再做其他检查; 偶尔收不到前台窗口变化的事件时, 最多 100 毫秒 (原来 250 毫秒) 就发现
+
+### 新增
+- 
+
 ## [2026.12.16.2]
 
 测试版。
@@ -2120,7 +2133,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...HEAD
+[2026.12.16.3]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.2...2026.12.16.3
 [2026.12.16.2]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.1...2026.12.16.2
 [2026.12.16.1]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16...2026.12.16.1
 [2026.12.16]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.16
