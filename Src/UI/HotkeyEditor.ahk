@@ -122,9 +122,9 @@ class HotkeyEditor {
         section("HotkeyEditor.Section.Scope")
         ui.All := g.AddRadio("xm y+8 Group", I18n.T("HotkeyEditor.Scope.All"))
         ui.Only := g.AddRadio("xm y+6", I18n.T("HotkeyEditor.Scope.Only"))
-        ui.WinTitle := g.AddEdit("xm+18 y+4 w" (w - 18 - Win.Scale(24) - 8) " r1 -Multi", item["WinTitle"])
-        ui.WinTitle.GetPos(, &titleY, , &titleH)
-        ui.Pick := WindowPicker.Add(g, "x+8 y" (titleY + (titleH - Win.Scale(24)) // 2), (info) => WindowPicker.ChooseLine(info, "wintitle", PickWindow))
+        ui.WinTitle := g.AddEdit("xm+18 y+4 w" (w - 18 - WindowPicker.BoxSize - 8) " r1 -Multi", item["WinTitle"])
+        ui.WinTitle.GetPos(&titleX, &titleY, &titleW, &titleH)
+        ui.Pick := WindowPicker.Add(g, "x" (titleX + titleW + 8) " y" (titleY + (titleH - WindowPicker.BoxSize) // 2), (info) => WindowPicker.ChooseLine(info, "wintitle", PickWindow))
         (item["WinTitle"] = "") ? (ui.All.Value := 1) : (ui.Only.Value := 1)
         for ctrl in [ui.All, ui.Only]
             ctrl.OnEvent("Click", (*) => Update())

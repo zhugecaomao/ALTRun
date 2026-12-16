@@ -2345,7 +2345,7 @@ class PreferencesTests {
         } finally
             g.Destroy()
         ; The list editor of a window list: the crosshair left on the buttons' row, a window dropped on it adds its line
-        seen := {Cross: "", Text: "", OkY: ""}
+        seen := {Cross: "", Text: "", Hide: "", Drag: ""}
         owner := Gui()
         try {
             SetTimer(PickAndOk, -200)
@@ -2356,6 +2356,8 @@ class PreferencesTests {
             owner.Destroy()
         eq("editor: the crosshair left, level with OK", seen.Cross, "1 1")
         eq("editor: the text beside it", seen.Text, I18n.T("WindowPicker.Drag"))
+        eq("editor: hide ALTRun while dragging, checked", seen.Hide, "1")
+        eq("editor: dragging hides the editor and Preferences' place (transparent), Esc gives them back", seen.Drag, "0 0 0 | | 1")
         eq("editor: the program dropped on is added", IsObject(edited) ? TextTools.JoinList(edited) : "cancelled", "KeePass.exe, Test.exe")
         Shown() {
             DetectHiddenWindows(false)
@@ -2373,6 +2375,15 @@ class PreferencesTests {
                     cross := ctrl
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("WindowPicker.Drag"))
                     seen.Text := ctrl.Text
+                if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("WindowPicker.HideOwn"))
+                    seen.Hide := ctrl.Value
+            }
+            if IsObject(cross) {                                            ; a drag begun on the finder, then Esc: nothing picked
+                DetectHiddenWindows(true)                                   ; (the owner of this test is never shown)
+                WindowPicker._OnDown(cross.Hwnd)
+                seen.Drag := WinGetTransparent("ahk_id " hwnd) " " WinGetTransparent("ahk_id " owner.Hwnd) " " cross.Visible
+                WindowPicker._OnKey(27), Sleep(100)
+                seen.Drag .= " | " WinGetTransparent("ahk_id " hwnd) "|" WinGetTransparent("ahk_id " owner.Hwnd) " " cross.Visible
             }
             if (IsObject(ok) && IsObject(cross)) {
                 ok.GetPos(&okX, &okY, , &okH), cross.GetPos(&crossX, &crossY, , &crossH)

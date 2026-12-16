@@ -228,11 +228,12 @@ class ItemEditor {
         ok := g.AddButton("xm+" (width - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         ok.OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
-        if (pick != "") {                                                   ; the crosshair on the buttons' row, at the left
-            ok.GetPos(, &okY, , &okH)
-            cross := WindowPicker.Add(g, "xm y" (okY + (okH - Win.Scale(24)) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked))
-            cross.GetPos(, &crossY, , &crossH)
-            g.AddText("x+8 y" crossY " h" crossH " 0x200 " Win.GrayText, I18n.T("WindowPicker.Drag"))   ; SS_CENTERIMAGE: on the crosshair's middle
+        if (pick != "") {                                                   ; the finder tool on the buttons' row, at the left (as in WinSpy++)
+            ok.GetPos(&okX, &okY, , &okH)
+            finder := WindowPicker.Add(g, "xm y" (okY + (okH - WindowPicker.BoxSize) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked))
+            finder.GetPos(&finderX, &finderY, &finderW, &finderH)
+            WindowPicker.AddHideBox(g, "x" (okX - 200) " y" okY " w190 h" okH)
+            g.AddText("x" (finderX + finderW + 8) " y" finderY " w" (okX - 200 - finderX - finderW - 16) " h" finderH " 0x200", I18n.T("WindowPicker.Drag"))   ; two lines, on the finder's middle
         }
         g.OnEvent("Escape", (*) => g.Destroy())
         g.OnEvent("Close", (*) => g.Destroy())
