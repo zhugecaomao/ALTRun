@@ -11,6 +11,8 @@
 
 **A search box in Preferences, updates for library scripts, and a faster download mirror in mainland China**: type in the new box above the page list (or press `Ctrl+F`) to find any setting by its text, with each match marked on the page. Scripts from the script library can now check for and install their newer versions, never replacing a copy you changed. One-click updates download from a CNB mirror first, which is much faster in mainland China, and fall back to GitHub; when GitHub can't be reached at all, updates are checked on the mirror. Custom commands can have an icon of their own, and the web search editor can test a URL and find a website's search address by itself. Snippets get a hotkey and can be listed in clipboard history, the calculator writes amounts in Chinese uppercase (RMB), Everything searches can match the path, double-tap no longer pops up the search window in games, and ZSDesk is supported as a file manager.
 
+VirusTotal: 0 / 69 ([report](https://www.virustotal.com/gui/file/f8b5aa61a0b65846fb76543d479463bd76c24316c78c787dba5097aca6c99fc5))
+
 ### Upgrade
 - One-click upgrade: tray icon → Check for Updates → Install Update
 - Installed with Scoop: `scoop update altrun`
@@ -67,6 +69,8 @@
 ### 中文说明
 
 **偏好设置可以搜索, 脚本库的脚本可以更新, 国内下载镜像更快**: 在页面列表上方的新搜索框里打字 (或按 `Ctrl+F`), 按文字找到任何设置, 页面上匹配的设置都有标记. 脚本库的脚本可以检查并安装新版本, 你改过的不会被替换. 一键更新先从 CNB 镜像下载, 在国内快得多, 不行再用 GitHub; 完全连不上 GitHub 时改在镜像上检查更新. 自定义命令可以有自己的图标, 网页搜索的编辑窗口可以测试网址, 还能自己找到网站的搜索网址. 文字片段可以设热键, 也能在剪贴板历史里列出; 计算器能写人民币大写金额; Everything 搜索可以匹配路径; 游戏里双击不再弹出搜索窗口; 支持 ZSDesk 文件管理器.
+
+VirusTotal: 0 / 69 ([报告](https://www.virustotal.com/gui/file/f8b5aa61a0b65846fb76543d479463bd76c24316c78c787dba5097aca6c99fc5))
 
 #### 升级
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
