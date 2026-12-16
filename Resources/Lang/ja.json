@@ -461,7 +461,7 @@
   "Prefs.DataFolderKind.Computer": "コンピューターごとに別のフォルダー: 設定、コマンド、スニペットは共有されません。",
   "Prefs.DataFolderKind.User": "Windows ユーザーごとに別のフォルダー。",
   "Prefs.DataFolderVars": "環境変数: %OneDrive% 個人用 OneDrive · %OneDriveCommercial% 職場または学校の OneDrive · %USERPROFILE% ユーザーフォルダー · %COMPUTERNAME% コンピューター名 · %USERNAME% Windows ユーザー名",
-  "Prefs.DataFolderNote": "OneDrive や Dropbox などに置くと、複数のコンピューターで設定を共有できます。環境変数も使えます: %COMPUTERNAME% でコンピューターごと、%USERNAME% で Windows ユーザーごとに別のフォルダー。",
+  "Prefs.DataFolderNote": "OneDrive や Dropbox などに置くと、複数のコンピューターで設定を共有できます。",
   "Prefs.DataFolderNested": "新しいフォルダーを現在のデータフォルダーの中に (またはその逆に) することはできません。",
   "Prefs.DataFolderPrompt": "ALTRun の設定とデータを保存するフォルダー (OneDrive 内のフォルダーにすると複数の PC で共有できます)",
   "Prefs.DateFormat": "日付の形式",

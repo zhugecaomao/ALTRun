@@ -1473,7 +1473,7 @@ class I18n {
         s["Prefs.DataFolderKind.Computer"] := "One folder on each computer: settings, commands and snippets are not shared."
         s["Prefs.DataFolderKind.User"]     := "One folder for each Windows user."
         s["Prefs.DataFolderVars"]      := "Environment variables: %OneDrive% personal OneDrive · %OneDriveCommercial% work or school OneDrive · %USERPROFILE% your user folder · %COMPUTERNAME% this computer's name · %USERNAME% your Windows user name"
-        s["Prefs.DataFolderNote"]      := "Put the folder in OneDrive, Dropbox... to share the settings between computers. Environment variables can be used: add %COMPUTERNAME% for a separate folder on each computer, %USERNAME% for each Windows user."
+        s["Prefs.DataFolderNote"]      := "Put the folder in OneDrive, Dropbox... to share the settings between computers."
 
         ; --- Usage statistics ---
         s["Usage.Title"]               := "Usage"
