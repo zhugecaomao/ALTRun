@@ -39,6 +39,8 @@ class QuickSwitchPanel {
         if IsObject(panel := QuickSwitchPanel._panel) {
             QuickSwitchPanel._DestroySpare()
             try {
+                if !(IsObject(QuickSwitchPanel._panelSearch) && IsObject(QuickSwitchPanel._panelList))   ; not a whole panel: not kept
+                    throw Error("no controls")
                 panel.Hide()
                 QuickSwitchPanel._spare := {Gui: panel, List: QuickSwitchPanel._panelList, Search: QuickSwitchPanel._panelSearch, Line: QuickSwitchPanel._panelLine
                     , Star: QuickSwitchPanel._panelStar, Icon: QuickSwitchPanel._panelIcon, Colors: QuickSwitchPanel._panelColors, Width: QuickSwitchPanel._panelWidth
@@ -82,7 +84,7 @@ class QuickSwitchPanel {
         rect := QuickSwitchPanel._FrameRect(dialog)
         width := IsObject(rect) ? QuickSwitchPanel._PanelWidthAt(rect) : QuickSwitchPanel.PanelWidthFor(600)
         key := QuickSwitchPanel.BuildKey()
-        if (IsObject(spare := QuickSwitchPanel._spare) && spare.Key = key && DllCall("IsWindow", "Ptr", spare.Gui.Hwnd)) {   ; the window kept from before
+        if (IsObject(spare := QuickSwitchPanel._spare) && spare.Key = key && IsObject(spare.Search) && DllCall("IsWindow", "Ptr", spare.Gui.Hwnd)) {   ; the window kept from before
             QuickSwitchPanel._spare := ""
             QuickSwitchPanel._panel := spare.Gui, QuickSwitchPanel._panelList := spare.List, QuickSwitchPanel._panelSearch := spare.Search, QuickSwitchPanel._panelLine := spare.Line
             QuickSwitchPanel._panelStar := spare.Star, QuickSwitchPanel._panelIcon := spare.Icon, QuickSwitchPanel._panelColors := spare.Colors, QuickSwitchPanel._panelWidth := spare.Width

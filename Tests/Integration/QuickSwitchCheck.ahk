@@ -591,7 +591,7 @@ PanelTimingRound(n) {
             if !PanelTime(times, "hide (dialog closed)", start, false, panel)
                 return Fail(name, n, "the panel stayed when the dialog was closed", logSize)
         } finally {
-            if (pid && !ProcessWaitClose(pid, 3))
+            if (pid && ProcessWaitClose(pid, 3))                             ; still running after 3 s (returns its PID)
                 try ProcessClose(pid)
         }
         text := ""
