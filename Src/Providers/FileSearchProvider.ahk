@@ -608,34 +608,60 @@ class FileSearchProvider {
     ; The first of (#909): 1. configured (EverythingPath: the program, or a folder with Everything.exe / Everything64.exe); 2. the
     ; Everything running now; 3. the one last seen running (Knowledge.EverythingExe), if still there; 4. the usual folders (1.4, 1.5,
     ; the 1.5 alphas' "Everything 1.5a", next to ALTRun); 5. a Start menu / desktop shortcut to it (the application index).
-    ; -> {Path, Source: setting / running / remembered / folder / shortcut, or ""}. sources: {Running, Remembered, Folders, Apps}
-    ; in place of the real ones (tests)
+    ; -> {Path, Source: setting / running / remembered / folder / shortcut, or ""}. sources: {Running, Remembered, Folders, Apps,
+    ; Admin, Protected} in place of the real ones (tests).
+    ; Running as administrator, only the setting and programs in a protected folder count (ProtectedFolders): any program with
+    ; normal rights can make a window like Everything's, leave a shortcut in the Start menu or a copy in LocalAppData, and ALTRun
+    ; would start it with administrator rights on Ctrl+F (health check 12-16 S1)
     static FindEverythingExe(configured, sources := "") {
         static Names := ["Everything.exe", "Everything64.exe"]
         has(name) => IsObject(sources) && sources.HasOwnProp(name)
+        admin := has("Admin") ? sources.Admin : A_IsAdmin
+        protected := has("Protected") ? sources.Protected : FileSearchProvider.ProtectedFolders()
         isFile(exe) => exe != "" && FileExist(exe) && !InStr(FileExist(exe), "D")
+        trusted(exe) => isFile(exe) && (!admin || FileSearchProvider.InFolders(exe, protected))
         configured := Path.Resolve(configured)
         if (configured != "")
             for exe in (DirExist(configured) ? [RTrim(configured, "\") "\" Names[1], RTrim(configured, "\") "\" Names[2]] : [configured])
                 if isFile(exe)
                     return {Path: exe, Source: "setting"}
-        if isFile(running := has("Running") ? sources.Running : Everything.ExePath())
+        if trusted(running := has("Running") ? sources.Running : Everything.ExePath())
             return {Path: running, Source: "running"}
-        if isFile(remembered := has("Remembered") ? sources.Remembered : Knowledge.EverythingExe)
+        if trusted(remembered := has("Remembered") ? sources.Remembered : Knowledge.EverythingExe)
             return {Path: remembered, Source: "remembered"}
         folders := has("Folders") ? sources.Folders : [A_ScriptDir, A_ProgramFiles "\Everything", EnvGet("ProgramFiles(x86)") "\Everything"
             , EnvGet("LocalAppData") "\Everything", A_ProgramFiles "\Everything 1.5a"]
         for folder in folders
             for name in Names
-                if isFile(folder "\" name)
+                if trusted(folder "\" name)
                     return {Path: folder "\" name, Source: "folder"}
         for entry in (has("Apps") ? sources.Apps : ApplicationProvider.Apps) {
             if !(entry is Map && entry.Has("Target"))
                 continue
             exe := TextTools.Match(entry["Target"], "i)\.lnk$") && entry.Has("Detail") ? entry["Detail"] : entry["Target"]   ; a shortcut: its target (and arguments)
-            if (TextTools.Match(exe, "i)^(.*\\Everything(?:64)?\.exe)(?:\s|$)", &m) && isFile(m[1]))
+            if (TextTools.Match(exe, "i)^(.*\\Everything(?:64)?\.exe)(?:\s|$)", &m) && trusted(m[1]))
                 return {Path: m[1], Source: "shortcut"}
         }
         return {Path: "", Source: ""}
+    }
+
+    ; Folders only administrators can change, where a program found by looking around is safe to start as administrator:
+    ; Program Files (both), Windows, and ALTRun's own folder (as trusted as ALTRun itself)
+    static ProtectedFolders() {
+        folders := []
+        for folder in [A_ProgramFiles, EnvGet("ProgramFiles(x86)"), EnvGet("ProgramW6432"), A_WinDir, A_ScriptDir]
+            if (folder != "")
+                folders.Push(folder)
+        return folders
+    }
+
+    ; path is in one of folders (or below): a full path without "..", compared without case
+    static InFolders(path, folders) {
+        if (InStr(path, "..") || !TextTools.Match(path, "i)^([a-z]:\\|\\\\)"))
+            return false
+        for folder in folders
+            if (folder != "" && InStr(path, RTrim(folder, "\") "\") = 1)
+                return true
+        return false
     }
 }

@@ -93,6 +93,8 @@ ALTRun 只显示一个短列表, 用来快速打开. 要按大小或日期筛选
 | 4 | 常见的安装位置 | `Program Files\Everything`, `Program Files (x86)\Everything`, `%LocalAppData%\Everything`, `Program Files\Everything 1.5a`, ALTRun.exe 旁边 |
 | 5 | 开始菜单或桌面上指向它的快捷方式 | 来自 [应用索引](Usage-zh#应用索引自动更新) (开始菜单和桌面的快捷方式) |
 
+ALTRun 以管理员身份运行时, 2-5 只认 `Program Files`、`Windows` 或 ALTRun 自己文件夹里的程序 (2026.12.16 起): 任何普通权限的程序都能做一个像 Everything 的窗口或留一个快捷方式, ALTRun 会用管理员权限启动它. 放在别处的便携版 Everything 请设置 **安装位置**.
+
 都没找到时改用 Windows 搜索 (见下). **安装位置** 留空时, 框里用灰字显示找到的程序 (`已找到: D:\Tools\Everything\Everything.exe`) 或 `没找到, 改用 Windows 搜索`.
 
 | 情况 | `Ctrl+F` / "在 Everything 中搜索" |

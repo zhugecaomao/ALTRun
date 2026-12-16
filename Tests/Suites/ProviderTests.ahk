@@ -1859,13 +1859,13 @@ class ProviderTests {
             DirCreate(root "\" dir)
         for name in ["setting\Everything.exe", "portable\Everything.exe", "remembered\Everything.exe", "installed\Everything.exe", "alpha\Everything64.exe", "linked\Everything.exe"]
             FileAppend("", root "\" name)
-        none := {Running: "", Remembered: "", Folders: [], Apps: []}
+        none := {Running: "", Remembered: "", Folders: [], Apps: [], Admin: false}
         find(configured, sources) {
             result := FileSearchProvider.FindEverythingExe(configured, sources)
             return result.Source ":" StrReplace(result.Path, root "\")
         }
         with(changes) {                                                     ; none, with some sources given
-            sources := {Running: none.Running, Remembered: none.Remembered, Folders: none.Folders, Apps: none.Apps}
+            sources := {Running: none.Running, Remembered: none.Remembered, Folders: none.Folders, Apps: none.Apps, Admin: none.Admin}
             for name, value in changes.OwnProps()
                 sources.%name% := value
             return sources
@@ -1886,6 +1886,18 @@ class ProviderTests {
             eq("a shortcut to a program that is gone", find("", with({Apps: [Map("Title", "E", "Target", "C:\E.lnk", "Detail", root "\gone\Everything.exe")]})), ":")
             eq("not a file named like it", find("", with({Apps: [Map("Title", "E", "Target", "C:\E.lnk", "Detail", root "\linked\NotEverything.exe")]})), ":")
             eq("nothing: Windows Search", find("", none), ":")
+            ; as administrator (health check 12-16 S1): only the setting and programs in a protected folder; here root\installed
+            ; stands for Program Files
+            admin := (changes) => (sources := with(changes), sources.Admin := true, sources.Protected := [root "\installed"], sources)
+            linked := [Map("Title", "Everything", "Target", "C:\Start Menu\Everything.lnk", "Detail", root "\linked\Everything.exe")]
+            eq("admin: the setting still first", find(root "\setting\Everything.exe", admin({Running: root "\portable\Everything.exe"})), "setting:setting\Everything.exe")
+            eq("admin: a running one elsewhere skipped", find("", admin({Running: root "\portable\Everything.exe", Folders: [root "\installed"]})), "folder:installed\Everything.exe")
+            eq("admin: a running one in a protected folder", find("", admin({Running: root "\installed\Everything.exe"})), "running:installed\Everything.exe")
+            eq("admin: remembered, folders and shortcuts elsewhere skipped", find("", admin({Remembered: root "\remembered\Everything.exe", Folders: [root "\alpha"], Apps: linked})), ":")
+            eq("admin: a path with .. is not in the folder", FileSearchProvider.InFolders(root "\installed\..\portable\Everything.exe", [root "\installed"]), false)
+            eq("admin: a folder name that only starts alike", FileSearchProvider.InFolders(root "\installed2\Everything.exe", [root "\installed"]), false)
+            eq("protected folders: Program Files and Windows", FileSearchProvider.InFolders(A_ProgramFiles "\Everything\Everything.exe", FileSearchProvider.ProtectedFolders())
+                " " FileSearchProvider.InFolders(EnvGet("LocalAppData") "\Everything\Everything.exe", FileSearchProvider.ProtectedFolders()), "1 0")
         } finally
             try DirDelete(root, true)
     }
