@@ -50,7 +50,7 @@ Custom commands set for a file's content type (for example `Markdown` = `md, mar
 | `exe` | `exe msi bat cmd ps1 lnk` |
 | `cad` | `dwg dxf dgn dwf rvt ifc skp` |
 
-These are the defaults; change them as described above. The leading dot is optional, commas or semicolons also separate extensions, and lines without `=` are ignored.
+These are the defaults; change them as described above. The leading dot is optional, commas or semicolons also separate extensions, and lines without `=` are ignored. When you click OK, lines that won't work are listed: no `=`, no extensions, a keyword used twice (the first line counts) or a keyword that is already a File, Folder or Recent keyword (which comes first).
 
 ## Continuing in Everything
 ALTRun shows a short list for opening things quickly. To filter by size or date, sort, or look through many results, hand the search to Everything's own window:

@@ -292,7 +292,12 @@ class I18n {
         s["Help.FileTypes.Text"]       := "search one type of file only (documents, archives, CAD...)"
         s["Prefs.TypeFilters"]         := "File types"
         s["Prefs.TypeFilters.Desc"]    := 'Searches by the file types set here, e.g. "doc report" finds only documents whose names contain "report".'
-        s["Prefs.TypeFilters.Help"]    := 'One rule per line: keyword = file extensions, separated by spaces (with or without the dot).`n`nType the keyword, a space and part of a name to search only those files: "doc report" finds documents, "pic logo" pictures, "cad plan" drawings. It also works after Space (file search mode). With Everything this is the same as ext:doc;docx;...`n`nLines without "=" are ignored. To search folders only, use the Folder keywords.'
+        s["Prefs.TypeFilters.NotRule"] := '"{1}": not keyword = file extensions (one word before "=")'
+        s["Prefs.TypeFilters.NoExtensions"] := '"{1}": no file extensions after "="'
+        s["Prefs.TypeFilters.Twice"]   := '"{1}": {2} is on an earlier line, which is the one used'
+        s["Prefs.TypeFilters.Taken"]   := '"{1}": {2} is a File, Folder or Recent keyword, which comes first'
+        s["Prefs.LinesProblems"]       := "These lines won't work:`n`n{1}`nSave anyway?"
+        s["Prefs.TypeFilters.Help"]    := 'One rule per line: keyword = file extensions, separated by spaces (with or without the dot).`n`nType the keyword, a space and part of a name to search only those files: "doc report" finds documents, "pic logo" pictures, "cad plan" drawings. It also works after Space (file search mode). With Everything this is the same as ext:doc;docx;...`n`nLines that won`'t work are listed when you click OK. To search folders only, use the Folder keywords.'
         s["Help.FileKeyword.Key"]      := "{1} + name"
         s["Help.FileKeyword.Text"]     := "search files and folders, same as Space"
         s["Help.Actions.Key"]          := "→  /  right-click"
