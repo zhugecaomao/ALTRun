@@ -1303,6 +1303,21 @@ class CoreTests {
         eq("keys: left alt only", keys("LAlt"), "LAlt")
         eq("keys: no right alt (AltGr)", keys("RAlt") "|" keys("Alt"), "|")
         eq("keys: unknown", keys("Alt"), "")
+        ; one tap of the Win key (SingleTap, only in ALTRun.json, #943): the same rule as a tap of double-tap, any time since the last
+        single(setting) {
+            text := ""
+            for key in App.SingleTapKeys(setting)
+                text .= (text = "" ? "" : " ") key
+            return text
+        }
+        eq("single: default off", AppSettings.Defaults()["General"]["SingleTap"] "|" single(""), "|")
+        eq("single: either win", single("Win"), "LWin RWin")
+        eq("single: left win only", single("LWin") "|" single("rwin"), "LWin|rwin")
+        eq("single: other keys not taken", single("LCtrl") "|" single("Alt") "|" single("#"), "||")
+        eq("single: a tap", App.TapDecision("LWin", "LWin", 80, 0) != "reset", true)
+        eq("single: win+e", App.TapDecision("e", "LWin", 80, 0), "reset")
+        eq("single: held", App.TapDecision("LWin", "LWin", 800, 0), "reset")
+        eq("single: right win", App.TapDecision("RWin", "RWin", 80, 0) != "reset", true)
         ; in games (DoubleTapNotInGames): ignored over exclusive full screen or a program holding the mouse, never over ALTRun / the desktop
         eq("games: default on", AppSettings.Defaults()["General"]["DoubleTapNotInGames"], 1)
         ignored := (facts) => App.GameReason(facts) != ""

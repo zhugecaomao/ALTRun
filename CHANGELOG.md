@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.16.7]
+
+测试版。
+
+Test build.
+
+### 新增
+- 单按 Win 键呼出 ALTRun: 只能在 ALTRun.json 的 General 里设 `"SingleTap": "Win"` (`LWin` / `RWin` = 只用一边), 偏好设置里没有; 设了之后单按 Win 键不再打开开始菜单 (`Ctrl+Esc` 照常), Win 组合键不受影响; 以管理员身份运行的窗口在前面时不起作用 (#943)
+
 ## [2026.12.16.6]
 
 测试版。
@@ -2160,7 +2169,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...HEAD
+[2026.12.16.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...2026.12.16.7
 [2026.12.16.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...2026.12.16.6
 [2026.12.16.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...2026.12.16.5
 [2026.12.16.4]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.3...2026.12.16.4

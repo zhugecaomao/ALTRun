@@ -75,7 +75,7 @@ Windows doesn't let programs with normal rights control windows running as admin
 ## Setting hotkeys
 Every hotkey in Preferences (the ALTRun hotkey, clipboard history, snippets, Quick Switch, date stamp, custom hotkeys) uses the same kind of box, recording the keys directly like Alfred and PowerToys:
 - The box shows `Alt+Space`, `Ctrl+Alt+C` and so on. Click the box, "Press a shortcut..." appears, and the keys you press are recorded
-- `Esc` cancels (keeps the old hotkey), `Backspace` / `Delete` clears it (no hotkey). The ALTRun hotkey stays cleared only while the second hotkey or double-tap is set; with neither, saving puts `Alt+Space` back
+- `Esc` cancels (keeps the old hotkey), `Backspace` / `Delete` clears it (no hotkey). The ALTRun hotkey stays cleared only while the second hotkey or double-tap is set; with neither, saving puts `Alt+Space` back (also with [the Win key alone](#opening-altrun-with-the-win-key-alone) set)
 - A single letter, digit, space, Enter and the like would get in the way of typing and need `Ctrl`, `Alt` or `Win`; `F1`–`F24`, `Pause` and similar keys work on their own
 - While recording, ALTRun's own hotkeys are paused, and combinations such as `Alt+Space` or `Win+E` don't trigger Windows or other programs
 - Left or right: by default `Ctrl`, `Alt`, `Shift` and `Win` work on either side. Tick "Tell left and right Ctrl / Alt / Shift / Win apart" in Preferences → General, and hotkeys recorded from then on keep the side you press: left `Alt` + `Space` shows as `LAlt+Space` and only the left `Alt` triggers it, so another program (for example voice input on `RAlt+Space`) can have the right one. Holding both sides records either side. Hotkeys already set stay as they are until you record them again. A hotkey with a side can't be a Windows system hotkey (those don't tell the sides apart), so it works through ALTRun's keyboard hook: it doesn't work while a window running as administrator is in front (see [FAQ](FAQ#caps-lock-and-other-features-dont-work-in-windows-running-as-administrator)); over the Start menu or Windows Search it works, and they are closed first
@@ -84,3 +84,12 @@ Every hotkey in Preferences (the ALTRun hotkey, clipboard history, snippets, Qui
 ### In the settings file
 
 The settings file still uses AutoHotkey syntax (`!` Alt, `^` Ctrl, `+` Shift, `#` Win, for example `!Space`; `<` / `>` before one of them = only the left / right key, for example `<!Space`), and you can edit it directly; special forms such as `CapsLock & J` are kept as they are until you record the hotkey again in Preferences.
+
+### Opening ALTRun with the Win key alone
+
+This is only in the settings file, at your own risk: add `"SingleTap": "Win"` to the `General` section of `ALTRun.json` (or `"LWin"` / `"RWin"` for only the left or right Win key; `""` turns it off again). Then one short press of the Win key with no other key opens ALTRun, like a press of the ALTRun hotkey:
+- The Win key alone no longer opens the Start menu: open it with `Ctrl+Esc` or a click on Start. `Win+E`, `Win+R`, `Win+V` and the other Win shortcuts work as before
+- Holding the Win key longer (more than about 0.3 s) and letting go does nothing
+- While a window running as administrator is in front, Windows doesn't pass the key to ALTRun: there the Win key opens the Start menu as usual (see [FAQ](FAQ#caps-lock-and-other-features-dont-work-in-windows-running-as-administrator))
+- Like double-tap, it does nothing while a game is in front, unless `DoubleTapNotInGames` is 0
+- The ALTRun hotkey and the second hotkey keep working; it isn't in Preferences, because it changes what the Win key does in Windows
