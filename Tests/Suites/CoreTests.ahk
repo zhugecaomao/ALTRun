@@ -2333,6 +2333,14 @@ class CoreTests {
         } finally Logger.Enabled := saved[1], Logger.Recent := saved[2], Logger.RecentMax := saved[3]
     }
 
+    ; High-resolution milliseconds: rising, in milliseconds; no static state left to lose (12-17: a static "freq" was found unset)
+    static LoggerMs() {
+        eq := (n, a, e) => TestRunner.Equal("LoggerMs." n, a, e)
+        first := Logger.Ms(), Sleep(50), second := Logger.Ms()
+        eq("milliseconds", (second - first >= 40 && second - first < 1000) ? 1 : 0, 1)
+        eq("icon cache: the same clock", Abs(IconCache._Ms() - Logger.Ms()) < 100, true)
+    }
+
     ; Report a Problem: system info, features on, recent warnings and errors; the user folder hidden; the issue form filled in
     static ProblemReportText() {
         eq := (n, a, e) => TestRunner.Equal("ProblemReport." n, a, e)

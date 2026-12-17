@@ -523,13 +523,7 @@ class IconCache {
     }
 
     ; milliseconds (QueryPerformanceCounter; A_TickCount is only accurate to 10 ~ 16 ms)
-    static _Ms() {
-        static freq := 0
-        if !freq
-            DllCall("QueryPerformanceFrequency", "Int64*", &freq)
-        DllCall("QueryPerformanceCounter", "Int64*", &now := 0)
-        return now * 1000 / freq
-    }
+    static _Ms() => Logger.Ms()
 
     ; Removes all icons and clears the disk cache too (the size changed, or a file got new content, e.g. a site icon downloaded again)
     static Clear() {

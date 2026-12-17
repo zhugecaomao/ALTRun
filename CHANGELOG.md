@@ -5,6 +5,18 @@
 
 ## [未发布]
 
+## [2026.12.16.10]
+
+测试版。
+
+Test build.
+
+### 改进
+- 窗口信息: 拖动查找工具时, 除了红框标出窗口, 还用黄框标出鼠标下的控件, 就是 "Control" 一栏显示的那个; 自绘界面的程序没有标准控件, 只有红框
+
+### 修复
+- 测试窗口信息时, 任务栏出现几十个错误窗口 (`This static variable has not been assigned a value. Specifically: freq`): 记录耗时的计时不再依赖 static 变量; 快速切换的窗口事件出错时只写进日志, 不再弹错误窗口 (错误窗口出现在前台又会引发下一个事件, 一个接一个)
+
 ## [2026.12.16.9]
 
 测试版。
@@ -2191,7 +2203,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.10...HEAD
+[2026.12.16.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...2026.12.16.10
 [2026.12.16.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...2026.12.16.9
 [2026.12.16.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...2026.12.16.8
 [2026.12.16.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...2026.12.16.7

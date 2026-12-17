@@ -7,7 +7,8 @@
 ; window under the mouse is framed in red, and its program, class and title follow the mouse; Esc cancels. On release a small window
 ; below the finder offers the lines to add (ahk_exe program.exe / ahk_class ClassName / the title), or the program's name alone for a list of
 ; process names. ALTRun's own windows are skipped. A window with no standard controls (drawn by its program: Qt, Electron,
-; Arke...) is marked as such: settings that read or type into controls may not work there.
+; Arke...) is marked as such: settings that read or type into controls may not work there. A finder that follows the mouse (onMove:
+; Window Info) also frames the control under the mouse in yellow.
 ;
 ; Usage:
 ;   WindowPicker.Add(g, options, onPick, onMove := "", tip := "")   the finder (BoxSize square) at x / y of Gui g (options, e.g. "xm y20");
@@ -24,7 +25,7 @@
 ;===============================================================================
 
 class WindowPicker {
-    static _targets := Map(), _drag := "", _frame := "", _hooked := false
+    static _targets := Map(), _drag := "", _frames := Map(), _hooked := false
     ; Like WinSpy++'s "Minimize WinSpy++": while dragging, the window of the crosshair and its owners (Preferences) are made fully
     ; transparent, so a window they cover can be picked too. The check box of the list editor (AddHideBox) sets it, for this session
     static HideOwn := true, BoxSize := 32
@@ -162,8 +163,11 @@ class WindowPicker {
                 WindowPicker._ShowFrame(0), ToolTip()
         }
         drag.Control := control
-        if (over && drag.Target.OnMove)                                     ; the window or the control under the mouse changed (Window Info follows it)
-            drag.Target.OnMove.Call(WindowPicker.Info(over, true))
+        if drag.Target.OnMove {                                             ; the window or the control under the mouse changed (Window Info follows it)
+            WindowPicker._ShowControlFrame(over ? control : 0, over)
+            if over
+                drag.Target.OnMove.Call(WindowPicker.Info(over, true))
+        }
         return 0
     }
 
@@ -175,7 +179,7 @@ class WindowPicker {
             DllCall("ReleaseCapture")
         over := dropped ? WindowPicker.WindowAt() : 0                       ; before ALTRun's windows show again
         info := over ? WindowPicker.Info(over, true) : ""                   ; (and the control while the mouse is still on it)
-        WindowPicker._ShowFrame(0), ToolTip()
+        WindowPicker._ShowFrame(0), WindowPicker._ShowControlFrame(0), ToolTip()
         for each in drag.Hidden
             try WinSetTransparent(each.Was = "" ? "Off" : each.Was, each.Hwnd)
         try drag.Target.Pic.Visible := true
@@ -231,24 +235,47 @@ class WindowPicker {
         return found
     }
 
-    ; A red frame around the window (0 = hidden): four thin windows that let the mouse through
-    static _ShowFrame(hwnd) {
-        if !IsObject(WindowPicker._frame) {
+    ; A red frame around the window (0 = hidden)
+    static _ShowFrame(hwnd) => WindowPicker._Outline("window", hwnd ? QuickSwitchPanel._FrameRect(hwnd) : "", "E81123", 3)
+
+    ; A yellow frame around the control under the mouse (0 = hidden), inside the window's: only for a finder that follows the mouse
+    ; (Window Info, whose Control box shows it), so it is clear which control is read. The part outside its window is left out
+    static _ShowControlFrame(control, window := 0) {
+        rect := ""
+        try {
+            if control {
+                WinGetPos(&x, &y, &w, &h, "ahk_id " control)
+                if window {                                                 ; (a control scrolled partly out of its window)
+                    WinGetPos(&wx, &wy, &ww, &wh, "ahk_id " window)
+                    right := Min(x + w, wx + ww), bottom := Min(y + h, wy + wh), x := Max(x, wx), y := Max(y, wy)
+                    w := right - x, h := bottom - y
+                }
+                rect := {X: x, Y: y, W: w, H: h}
+            }
+        }
+        WindowPicker._Outline("control", rect, "FFC800", 2)
+    }
+
+    ; A frame of four thin windows that let the mouse through (WS_EX_TRANSPARENT), one set per name; rect "" (or empty) hides it.
+    ; Shown last = on top: the control's over the window's
+    static _Outline(name, rect, color, thickness) {
+        if !WindowPicker._frames.Has(name) {
             frame := []
             Loop 4 {
-                g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x20 -DPIScale")   ; WS_EX_TRANSPARENT: clicks go through
-                g.BackColor := "E81123"
+                g := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x20 -DPIScale")
+                g.BackColor := color
                 frame.Push(g)
             }
-            WindowPicker._frame := frame
+            WindowPicker._frames[name] := frame
         }
-        frame := WindowPicker._frame
-        if !(hwnd && IsObject(rect := QuickSwitchPanel._FrameRect(hwnd))) {
+        frame := WindowPicker._frames[name]
+        if !(IsObject(rect) && rect.W > 0 && rect.H > 0) {
             for g in frame
                 g.Hide()
             return
         }
-        t := Win.Scale(3), x := rect.X, y := rect.Y, w := rect.W, h := rect.H
+        x := rect.X, y := rect.Y, w := rect.W, h := rect.H
+        t := Max(1, Min(Win.Scale(thickness), w // 2, h // 2))              ; (a tiny control: not wider than half of it)
         for i, part in [[x, y, w, t], [x, y + h - t, w, t], [x, y, t, h], [x + w - t, y, t, h]]
             frame[i].Show("NA x" part[1] " y" part[2] " w" part[3] " h" part[4])
     }

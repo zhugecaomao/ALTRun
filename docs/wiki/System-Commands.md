@@ -48,9 +48,11 @@ The media and volume commands (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaSt
 
 ## Window Info
 
-Type `window info` over a window to see what it is: its title, class, program, path, process ID, handle, position and size. Drag the finder tool onto another window to show that one instead; while you drag, the boxes follow the mouse (when "Hide ALTRun while dragging" is off) and also show the control under it. Select a box to copy it, or use **Copy All** (every line, plus the `ahk_exe` and `ahk_class` lines a window list takes). **Open Folder** shows the program in the file manager. It also opens from the `→` actions of a window in [window switching](Window-Switching#switching-and-closing); the finder tool works as in the window lists of Preferences ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)).
+Type `window info` over a window to see what it is: its title, class, program, path, process ID, handle, position and size. Drag the finder tool onto another window to show that one instead; while you drag, the window under the mouse is framed in red and the control under the mouse in yellow (the one the Control box shows; a program that draws its own window has no controls, so only the red frame), and the boxes follow the mouse when "Hide ALTRun while dragging" is off. Select a box to copy it, or use **Copy All** (every line, plus the `ahk_exe` and `ahk_class` lines a window list takes). **Open Folder** shows the program in the file manager. It also opens from the `→` actions of a window in [window switching](Window-Switching#switching-and-closing); the finder tool works as in the window lists of Preferences ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)).
 
 ![Window Info over Notepad](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info.png)
+
+![The finder held over Notepad's text: Notepad framed in red, its text box in yellow](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info-control.png)
 
 ## Terminal
 Type `>command` to run it in a terminal that stays open, for example `>ipconfig /all` or `>ping 8.8.8.8`. "Open Terminal Here" in the action panel opens a terminal in the file's folder.

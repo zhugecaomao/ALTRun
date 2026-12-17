@@ -1588,6 +1588,25 @@ class ExtensionTests {
             SetTimer(QuickSwitch._checkTimer, 0)
             QuickSwitch._checkTimer := savedBurst[1], QuickSwitch.CheckDelayMs := savedBurst[2], QuickSwitch._checkDueSince := savedBurst[3], QuickSwitch._eventAt := savedBurst[4]
         }
+        ; An error in the event callback goes into the log (3 times at most), not into an error dialog: the dialog in front would be the
+        ; next event (12-17: dozens of dialogs)
+        savedFailing := [QuickSwitch._cameToFront, QuickSwitch._eventErrors, Logger.Recent, QuickSwitch._eventAt, QuickSwitch._checkTimer]
+        QuickSwitch._cameToFront := "", QuickSwitch._eventErrors := 0, Logger.Recent := [], QuickSwitch._checkTimer := () => 0
+        try {
+            thrown := false
+            try
+                Loop 5
+                    QuickSwitch._OnEvent(0, 0x3, 0x5678, 0, 0, 0, A_TickCount)   ; EVENT_SYSTEM_FOREGROUND: "".Length fails
+            catch
+                thrown := true
+            warned := 0
+            for line in Logger.Recent
+                warned += InStr(line, "[WRN] QuickSwitch: window event failed: ") ? 1 : 0
+            eq("event error: caught, logged 3 times", thrown " " warned, "0 3")
+        } finally {
+            QuickSwitch._cameToFront := savedFailing[1], QuickSwitch._eventErrors := savedFailing[2], Logger.Recent := savedFailing[3]
+            QuickSwitch._eventAt := savedFailing[4], QuickSwitch._checkTimer := savedFailing[5]
+        }
         ; While a file dialog is open, a window in front that no check has seen (its foreground event didn't come) is checked, once;
         ; when the dialog is closed the comparing stops
         savedForeground := [QuickSwitch._checkTimer, QuickSwitch._foregroundTimer, QuickSwitch._openDialog, QuickSwitch._checkedForeground]
