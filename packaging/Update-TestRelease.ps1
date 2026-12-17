@@ -24,9 +24,24 @@ param(
     [string]$Tag = 'test-latest'
 )
 $ErrorActionPreference = 'Stop'
+# GitHub's API answers 5xx now and then (12-17: HTTP 502 while deleting the old zip, which was deleted all the same, and the run stopped
+# before the new title and notes): a few tries for each call, as Update-CnbRelease.ps1 does. Every call here can be made again (an edit,
+# upload --clobber, moving the tag); deleting an asset that is gone already (taken by the try that got the error) counts as done
 function Invoke-Gh {
-    gh @args
-    if ($LASTEXITCODE) { throw "gh $($args -join ' ') failed (exit code $LASTEXITCODE)" }
+    $ErrorActionPreference = 'Continue'                                 # (gh's error text on stderr is read below, not thrown)
+    for ($attempt = 1; ; $attempt++) {
+        $text = (gh @args 2>&1 | ForEach-Object { "$_" }) -join "`n"
+        $code = $LASTEXITCODE
+        if ($text) { Write-Host $text }
+        if (-not $code) { return }
+        if ($args[0] -eq 'release' -and $args[1] -eq 'delete-asset' -and $text -match '(?i)not found|HTTP 404') {
+            Write-Host "$($args[2]) $($args[3]): gone already"
+            return
+        }
+        if ($attempt -ge 3) { throw "gh $($args -join ' ') failed (exit code $code)" }
+        Write-Host "gh $($args[0]) $($args[1]) failed (exit code $code), retrying in $($attempt * 10) s"
+        Start-Sleep -Seconds ($attempt * 10)
+    }
 }
 
 # The notes: what this release is (in English and Chinese), then the CHANGELOG section of the test build. Its "Full Changelog" link ends at the
