@@ -146,14 +146,12 @@ class QuickSwitch {
     ; error dialog: a dialog comes to the front, which is the next event, and so on (12-17: dozens of dialogs, see Logger.Ms)
     static _eventErrors := 0
 
-    static _dbg := {On: 0, Ev: 0, Err: ""}
+    ; The 32-bit arguments come as 64-bit values: their high half isn't cleared for those passed on the stack (idChild, time), so it is
+    ; whatever was there before (12-17: with "try" here idChild was never 0, and dragging the dialog didn't move the panel)
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
-        if (event = 0x800B)
-            QuickSwitch._dbg.On++, QuickSwitch._dbg.Err .= Format("o{:X} c{:X};", idObject, idChild)
         try
-            return QuickSwitch._Event(event & 0xFFFFFFFF, hwnd, idObject << 32 >> 32, idChild << 32 >> 32, time & 0xFFFFFFFF)
+            return QuickSwitch._Event(event & 0xFFFFFFFF, hwnd, idObject << 32 >> 32, idChild << 32 >> 32, time & 0xFFFFFFFF)   ; LONG: signed
         catch Error as e {
-            QuickSwitch._dbg.Err .= Format("{:X}", event) ":" e.Message "@" e.Line ";"
             if (++QuickSwitch._eventErrors <= 3)                            ; (not one line per event)
                 Logger.Warn("QuickSwitch: window event failed: " e.Message " (" e.What ", line " e.Line ")")
         }
@@ -175,8 +173,6 @@ class QuickSwitch {
         }
         if (idObject != 0 || idChild != 0 || !hwnd)                         ; windows only (OBJID_WINDOW), not the caret, the cursor or parts of controls
             return
-        if (event = 0x800B)
-            QuickSwitch._dbg.Ev++
         if (event = 0x800B)                                                 ; EVENT_OBJECT_LOCATIONCHANGE while the dialog is dragged
             return (hwnd = QuickSwitchPanel._panelFor) ? SetTimer(QuickSwitch._placeTimer, -1) : 0
         if (A_TickCount - QuickSwitch._checkDueSince > QuickSwitch.CheckDelayMs + 500)   ; a check is already to come: not put off (see "candidate"

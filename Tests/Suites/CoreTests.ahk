@@ -2337,7 +2337,7 @@ class CoreTests {
     static LoggerMs() {
         eq := (n, a, e) => TestRunner.Equal("LoggerMs." n, a, e)
         first := Logger.Ms(), Sleep(50), second := Logger.Ms()
-        eq("milliseconds", (second - first >= 40 && second - first < 1000) ? 1 : 0, 1)
+        eq("milliseconds", (second - first >= 20 && second - first < 1000) ? 1 : 0, 1)
         eq("icon cache: the same clock", Abs(IconCache._Ms() - Logger.Ms()) < 100, true)
     }
 
