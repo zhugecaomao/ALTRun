@@ -443,7 +443,9 @@ class SelectionActions {
     static KindText(kind) => I18n.T((kind = "File") ? "Prefs.SelKind.File" : "Prefs.SelKind.Text")
 
     ; The panel row of a custom command for the selection, "" when the selection can't be put into its command line safely
-    ; (refusedRow: then a row saying why, RefusedRow)
+    ; (refusedRow: then a row saying why, RefusedRow) or has too few words for its numbered placeholders ({query2} without a default).
+    ; Those go by SplitTerm like typed text (a path with spaces is several words). In PowerShell's -Command code only {query} in single
+    ; quotes is let through (PowerShellMode "quoted"): {queryN} there gets the strict checks
     static _CommandAction(command, info, refusedRow := false) {
         commandType := command.Has("Type") ? command["Type"] : "File"
         takesQuery := CustomCommandProvider.TakesQuery(command)
@@ -458,6 +460,8 @@ class SelectionActions {
         if (takesQuery && SelectionActions.PowerShellMode(command) = "quoted")
             term := TextTools.Replace(term, "['‘’‚‛]", "$0$0")                  ; inside PowerShell's single quotes: a quote doubled is one quote
         item := CustomCommandProvider._ToItem(command, 0, takesQuery ? term : "")
+        if !item.Valid                                                      ; too few words for its {query1} {query2} ... without a default
+            return ""
         item.Title := command["Title"]
         item.CommandId := command.Has("Id") ? command["Id"] : ""            ; which command the row runs (the open command is found by it)
         if TextTools.Match(item.Arg, "\\\.\.?\\") {                            ; A_ScriptDir\..\Typora\Typora.exe: shown and run as C:\Typora\Typora.exe

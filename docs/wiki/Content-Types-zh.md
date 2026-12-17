@@ -47,7 +47,7 @@
 { "Title": "ERP 查订单", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "ContentTypes": "PO" },
 { "Title": "用 PDF 工具打开", "Type": "File", "Target": "C:\\Tools\\PdfTool.exe", "ContentTypes": "PDF" }
 ```
-`{query}` 换成选中的文字或路径 (`Url` 里会编码); 多个文件换成 `"a" "b"` (每个带引号)。`File` / `Command` 没有写 `{query}` 时, 选中的内容加在参数最后, 带引号。
+`{query}` 换成选中的文字或路径 (`Url` 里会编码); 多个文件换成 `"a" "b"` (每个带引号)。`File` / `Command` 没有写 `{query}` 时, 选中的内容加在参数最后, 带引号. `{query1}`, `{query2}` ... 拿到选中内容的各个词; 词数不够时不列这条命令 ([多个参数](Custom-Commands-zh#多个参数-query1-query2)).
 
 ## 例子: 一个订单号, 几个系统
 假设订单号像 `PO12345678`, 要在 ERP 和仓库系统里查:

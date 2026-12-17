@@ -358,7 +358,7 @@
 ```
 字段说明见 [自定义命令](Custom-Commands-zh#字段)、[文字片段](Snippets-zh) 和 [自定义热键](Hotkeys-zh)。
 
-自定义命令 `Target` / `Arguments` 里的 `{query}` 和网页搜索网址的规则一样: `{query|默认值}`, `{query|clipboard}` 和 `{query|}` 给出关键字后面没有输入时用的默认值. 见 [带参数的命令](Custom-Commands-zh#带参数的命令-query).
+自定义命令 `Target` / `Arguments` 里的 `{query}` 和网页搜索网址的规则一样: `{query|默认值}`, `{query|clipboard}` 和 `{query|}` 给出关键字后面没有输入时用的默认值. 见 [带参数的命令](Custom-Commands-zh#带参数的命令-query). 自定义命令还可以写 `{query1}` ... `{query9}`, 换成文字里的各个词 (见 [多个参数](Custom-Commands-zh#多个参数-query1-query2)).
 
 `Icon` (自定义命令, 可选): 命令自己的图标, `.ico` / `.png` / `.exe` 等文件; 相对路径从 Data 文件夹算起 (文件里的 `Icons\\github.com.png` 就是 `Data\Icons\github.com.png`)。没有这一项时用目标的图标。在编辑窗口里用图标按钮设置, 见 [自定义命令](Custom-Commands-zh#图标)。
 

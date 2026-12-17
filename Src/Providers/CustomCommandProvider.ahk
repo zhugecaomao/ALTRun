@@ -15,6 +15,8 @@
 ;   typing "jira ABC-123" opens .../browse/ABC-123; when the command is found but no text typed yet, Enter completes to "jira "
 ; {query|default}: "keyword " with nothing after it runs with the default ({query|clipboard}: the text on the clipboard, checked like
 ;   a selection), {query|} runs with nothing in its place; the same rules as web searches (SearchQuery.PlaceholderDefault)
+; {query1} ... {query9}: the words of the text ("tr en zh hello world": {query1} "en", {query2} "zh", the highest written takes the
+;   rest, {query3} "hello world"; "a b" in quotes is one word), {query2|zh} a word's default; see SearchQuery.SplitTerm
 ; {hwnd} / {pid} become the handle / process id of the window in front before ALTRun was shown, when the command runs
 ;   (e.g. Arguments "C:\Tools\WindowInfo.ahk {hwnd}"; see ActionCatalog.ForWindow)
 ; Searched: name, keyword, pinyin initials of the name; for File / Folder also the target's file name
@@ -173,23 +175,31 @@ class CustomCommandProvider {
     ; The text for {query} in a URL: encoded; right after "mailto:" an address keeps its @ (mail programs don't all decode %40 there)
     static UrlTerm(target, term) {
         encoded := Url.Encode(term)
-        return TextTools.Match(target, "i)^mailto:\{query[|}]") ? StrReplace(encoded, "%40", "@") : encoded
+        return TextTools.Match(target, "i)^mailto:\{query[1-9]?[|}]") ? StrReplace(encoded, "%40", "@") : encoded
     }
 
-    ; Target / Arguments contain {query} / {query|...}
+    ; Target / Arguments contain {query} / {query|...} / {queryN}
     static TakesQuery(command) {
-        return SearchQuery.HasPlaceholder(command["Target"]) || (command.Has("Arguments") && SearchQuery.HasPlaceholder(command["Arguments"]))
+        text := CustomCommandProvider._PlaceholderText(command)
+        return SearchQuery.HasPlaceholder(text) || SearchQuery.HasNumbered(text)
     }
 
-    ; true when Target / Arguments have {query|...}, its default put into value (the target's first)
+    ; true when the command runs with nothing typed: Target / Arguments have {query|...}, its default put into value (the target's
+    ; first), or only {queryN} that all have a default (value "")
     static QueryDefault(command, &value := "") {
-        return SearchQuery.PlaceholderDefault(command["Target"], &value)
-            || (command.Has("Arguments") && SearchQuery.PlaceholderDefault(command["Arguments"], &value))
+        if (SearchQuery.PlaceholderDefault(command["Target"], &value)
+            || (command.Has("Arguments") && SearchQuery.PlaceholderDefault(command["Arguments"], &value)))
+            return true
+        value := "", text := CustomCommandProvider._PlaceholderText(command)
+        return SearchQuery.HasNumbered(text) && !SearchQuery.HasPlaceholder(text) && !TextTools.Match(text, "i)\{query[1-9]\}")
     }
 
-    ; term: the typed argument, replacing {query} (encoded in URLs). A {query} command without an argument: with a keyword Enter
-    ; completes "keyword " (useDefault: "keyword " typed, or a hotkey with nothing selected: the {query|default} instead), without
-    ; a keyword the default, or empty when there is none
+    static _PlaceholderText(command) => command["Target"] " " (command.Has("Arguments") ? command["Arguments"] : "")
+
+    ; term: the typed argument, replacing {query} (encoded in URLs); its words replace {query1} ... A {query} command without an
+    ; argument: with a keyword Enter completes "keyword " (useDefault: "keyword " typed, or a hotkey with nothing selected: the
+    ; {query|default} instead), without a keyword the default, or empty when there is none. Too few words for the {queryN} without a
+    ; default: Enter completes "keyword words " to type the next one
     ; keyword: the keyword that was typed (completion keeps it when there are several), the first if none
     static _ToItem(command, score, term := "", keyword := "", useDefault := false) {
         target := command["Target"]
@@ -201,7 +211,7 @@ class CustomCommandProvider {
             keywords := SearchQuery.Keywords(command.Has("Keyword") ? command["Keyword"] : "")
             keyword := keywords.Length ? keywords[1] : ""
         }
-        title := command["Title"], extra := {}, notRunnable := ""
+        title := command["Title"], extra := {}, notRunnable := "", waitFor := keyword
         if CustomCommandProvider.TakesQuery(command) {
             if (term = "" && (useDefault || keyword = "") && CustomCommandProvider.QueryDefault(command, &defaultText)) {
                 extra := {AutoComplete: (keyword != "") ? keyword " " : ""}
@@ -217,8 +227,14 @@ class CustomCommandProvider {
                 extra := {Valid: false, AutoComplete: keyword " "}
             else if (term != "")
                 title .= ": " term, extra := {AutoComplete: keyword " " term}
-            target := SearchQuery.FillPlaceholder(target, (commandType = "Url") ? CustomCommandProvider.UrlTerm(target, term) : term)
-            arguments := SearchQuery.FillPlaceholder(arguments, term)
+            parts := SearchQuery.SplitTerm(term, SearchQuery.NumberedCount(target " " arguments))   ; the highest {queryN} of both takes the rest
+            encode := (commandType = "Url") ? CustomCommandProvider.UrlTerm.Bind(CustomCommandProvider, target) : ""
+            target := SearchQuery.FillAll(target, term, parts, encode, &missingInTarget)
+            arguments := SearchQuery.FillAll(arguments, term, parts, "", &missingInArguments)
+            if ((missingInTarget || missingInArguments) && term != "" && notRunnable = "") {   ; nothing typed: as for {query} above
+                waitFor := Trim(keyword " " term)
+                extra := {Valid: false, AutoComplete: (keyword != "") ? waitFor " " : ""}
+            }
         }
         switch commandType, false {
             case "Folder": kind := "folder"
@@ -232,7 +248,7 @@ class CustomCommandProvider {
         if (notRunnable != "")                                              ; {query|clipboard}: why the clipboard can't be used now
             subtitle := notRunnable
         else if (extra.HasOwnProp("Valid") && !extra.Valid)                 ; waiting for an argument: say what to type next
-            subtitle := I18n.T("Search.TypeAfter", keyword) " · " subtitle
+            subtitle := I18n.T("Search.TypeAfter", waitFor) " · " subtitle
         item := ResultItem(title, subtitle, {
             Kind: kind, Arg: target, Arguments: arguments, Icon: icon, Score: score, Source: command,
             Uid: CustomCommandProvider._Uid(command), WindowArgs: ActionCatalog.UsesWindow(target, arguments)
@@ -279,7 +295,7 @@ class CustomCommandProvider {
         target := Trim(command.Has("Target") ? command["Target"] : "")
         if (target = "")
             return ""
-        return CustomCommandProvider._TypeIcon(command.Has("Type") ? command["Type"] : "File", SearchQuery.FillPlaceholder(target, ""))
+        return CustomCommandProvider._TypeIcon(command.Has("Type") ? command["Type"] : "File", SearchQuery.FillAll(target, "", []))
     }
 
     ; "Download Site Icon" of the icon button: the command's address when it is a web page (http / https), else "". An address written
@@ -347,7 +363,7 @@ class CustomCommandProvider {
         raw := Trim(command.Has("Target") ? command["Target"] : "", "`" `t")
         if (raw = "")
             return "Missing"
-        if (SearchQuery.HasPlaceholder(raw) || ActionCatalog.UsesWindow(raw))   ; the path contains an argument, known only once typed or run
+        if (SearchQuery.HasPlaceholder(raw) || SearchQuery.HasNumbered(raw) || ActionCatalog.UsesWindow(raw))   ; the path contains an argument, known only once typed or run
             return "Skipped"
         target := Path.Resolve(raw)
         if TextTools.Match(target, "i)^([a-z][a-z0-9+.-]+:|::\{)")               ; shell:, ms-settings:, http: etc. (not "C:")
@@ -371,7 +387,8 @@ class CustomCommandProvider {
     ; dialog's question on OK), in this order:
     ;   {Kind: "Selection"}        {selection} is written: a command gets the selected text through {query}
     ;   {Kind: "Query"}            {query} gets no text: no keyword, no content type and no hotkey runs the command ({query|...} has a default)
-    ;   {Kind: "Unknown", Name}    any other {word}, which stays as written; only {query} ({query|...}) {hwnd} {pid} are replaced (any case).
+    ;   {Kind: "Unknown", Name}    any other {word}, which stays as written; only {query} ({query|...}) {query1}-{query9} {hwnd} {pid} are
+    ;                              replaced (any case).
     ;                              GUIDs ("shell:::{20D04FE0-...}") have hyphens, so they aren't taken for placeholders
     ; hotkeys: the custom hotkeys (the ones with Action "custom:<the command's Id>" count). Returns [] when all is well
     static PlaceholderProblems(command, hotkeys) {
@@ -387,7 +404,7 @@ class CustomCommandProvider {
             seen[name] := true
             if (name = "selection")
                 selection := true
-            else if !(name = "query" || name = "hwnd" || name = "pid")
+            else if !(name = "query" || name = "hwnd" || name = "pid" || TextTools.Match(name, "i)^query[1-9]$"))
                 unknown.Push({Kind: "Unknown", Name: m[0]})
         }
         if selection
@@ -740,9 +757,10 @@ class CustomCommandProvider {
         if (takesQuery || ContentTypes.CommandTypes(command).Length) {
             selection := IsObject(capture) ? capture.Call() : SelectionActions.Capture()
             if IsObject(selection) {
-                item := SelectionActions._CommandAction(command, ContentTypes.Classify(selection))
+                info := ContentTypes.Classify(selection)
+                item := SelectionActions._CommandAction(command, info)
                 if !IsObject(item)
-                    return App.Notify(I18n.T("Hotkey.SelectionRefused", command["Title"]), 3000)
+                    return App.Notify(I18n.T(CustomCommandProvider._ToItem(command, 0, info.Term).Valid ? "Hotkey.SelectionRefused" : "Hotkey.SelectionFewWords", command["Title"]), 3000)
             } else if (takesQuery && CustomCommandProvider.QueryDefault(command)) {
                 item := CustomCommandProvider._ToItem(command, 0, "", "", true)
                 if !item.Valid                                              ; {query|clipboard}: no text, or text it can't take
