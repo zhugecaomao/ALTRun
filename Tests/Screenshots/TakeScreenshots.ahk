@@ -1042,6 +1042,8 @@ class Shots {
             ControlClick("Hide ALTRun while dragging", window)
         if ControlGetChecked("Hide ALTRun while dragging", window)
             throw Error("Hide ALTRun while dragging still ticked")
+        try ControlFocus("Close", window)                                  ; no dotted focus rectangle left on the check box:
+        SendMessage(0x127, 0x10001, 0, , window)                            ; WM_CHANGEUISTATE: UIS_SET, UISF_HIDEFOCUS
         finder := 0
         for ctrl in WinGetControlsHwnd(window)                              ; the finder: the sunken box (SS_NOTIFY, WS_EX_CLIENTEDGE)
             if (WinGetClass(ctrl) = "Static" && (WinGetExStyle(ctrl) & 0x200) && (WinGetStyle(ctrl) & 0x100))
