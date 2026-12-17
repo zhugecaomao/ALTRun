@@ -3803,6 +3803,75 @@ class ProviderTests {
         }
     }
 
+    ; docs\scripts\Menu Commands.ahk with FakeMenuWindow: the list (menu order, the path and shortcut in the subtitle, "&" taken out,
+    ; a checked item marked, a grayed-out item listed but not runnable, a grayed-out submenu left out), Enter sends the command's
+    ; WM_COMMAND (the fixture's menu runs it), a grayed-out or unknown command and a closed window fail; without a window or menu a hint
+    static ScriptFilterMenuCommands() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptFilterMenuCommands." n, a, e)
+        script := A_ScriptDir "\..\docs\scripts\Menu Commands.ahk", pickedFile := A_Temp "\ALTRun-menu-test.txt"
+        if !FileExist(script)
+            return TestRunner.True("ScriptFilterMenuCommands.script found: " script, false)
+        try FileDelete(pickedFile)
+        Run('"' A_AhkPath '" "' A_ScriptDir '\Fixtures\FakeMenuWindow.ahk" "' pickedFile '"', , , &fakePid)
+        fakeHwnd := WinWait("ALTRun Fake Menu Window ahk_pid " fakePid, , 5)
+        runScript(action, hwnd, arg := "") {
+            env := Map("ALTRUN_ACTION", action, "ALTRUN_HWND", hwnd, "ALTRUN_PROCESS", "AutoHotkey64.exe", "ALTRUN_ARG", arg)
+            return CoreTests._RunChild('"' A_AhkPath '" /ErrorStdOut "' script '"' (arg != "" ? " " Win.QuoteArg(arg) : ""), {Env: env, TimeoutMs: 15000})
+        }
+        show(result) {
+            list := ""
+            for each in ScriptFilter.Parse(result.Stdout, ScriptFilter.MaxListItems)
+                list .= each.Title "|" each.Subtitle "|" each.Type "/"
+            return list result.Stderr
+        }
+        program(hwnd) {                                                     ; as the script names it (Wine may not tell a window's program)
+            name := ""
+            try name := WinGetProcessName("ahk_id " hwnd)
+            return (name = "") ? "This window" : (SubStr(name, -4) = ".exe") ? SubStr(name, 1, -4) : name
+        }
+        picked(expected) {
+            TestUtil.WaitFor(() => FileExist(pickedFile) && InStr(FileRead(pickedFile, "UTF-8"), expected) > 0, 3000)
+            return FileExist(pickedFile) ? Trim(StrReplace(FileRead(pickedFile, "UTF-8"), "`n", "/"), "/") : ""
+        }
+        try {
+            if !fakeHwnd
+                return TestRunner.True("ScriptFilterMenuCommands.window shown", false)
+            ; Wine keeps a menu to its process (GetMenu of another process's window: ERROR_INVALID_MENU_HANDLE): the list and running
+            ; are checked on Windows only
+            if !DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr") {
+                dot := "  " Chr(0xB7) "  ", inside := " " Chr(0x203A) " "
+                eq("list", show(runScript("filter", fakeHwnd)), "Open|File" dot "Ctrl+O|script/Save As...|File|script/Report.txt|File" inside "Recent|script/"
+                    . "Print|File" dot "not available now|text/Word Wrap|" Chr(0x2713) " 视图|script/Copy & Paste|视图|script/")
+                items := ScriptFilter.Parse(runScript("filter", fakeHwnd).Stdout, ScriptFilter.MaxListItems)
+                saveAs := (items.Length >= 2) ? items[2] : {Arg: "", Match: "", Uid: ""}
+                eq("matched on the path and shortcut too", (items.Length ? items[1].Match : ""), "Open File Ctrl+O")
+                eq("the same uid each time", saveAs.Uid, program(fakeHwnd) ">File>Save As...")
+                result := runScript("run", fakeHwnd, saveAs.Arg)
+                eq("run", result.ExitCode "|" result.Stdout result.Stderr "|" picked("Save &As..."), "0||Save &As...")
+                runScript("run", fakeHwnd, items.Length >= 3 ? items[3].Arg : "")
+                eq("run from a submenu", picked("Report.txt"), "Save &As.../Report.txt")
+                fileMenu := DllCall("GetSubMenu", "Ptr", DllCall("GetMenu", "Ptr", fakeHwnd, "Ptr"), "Int", 0, "Ptr")
+                printId := DllCall("GetMenuItemID", "Ptr", fileMenu, "Int", 4, "UInt")   ; Open, Save As, -, Recent, Print
+                result := runScript("run", fakeHwnd, fakeHwnd "/" printId)
+                eq("grayed out: not run", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The command isn't available now")
+            }
+            result := runScript("run", fakeHwnd, fakeHwnd "/65000")
+            eq("unknown command", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The command isn't in the menu anymore")
+            result := runScript("run", fakeHwnd, "notepad.exe")
+            eq("not a command", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|Not a menu command: notepad.exe")
+            eq("no window: a hint", show(runScript("filter", "")), "Open ALTRun from a program's window, then type m|Menu Commands lists the menu bar of the window you came from|text/")
+            noMenu := Gui("+ToolWindow", "ALTRun menu test without a menu"), noMenu.Show("NA x0 y100 w200 h60")
+            try eq("no menu bar: a hint", show(runScript("filter", noMenu.Hwnd)), program(noMenu.Hwnd) " has no menu bar to list|Ribbons, browsers and programs that draw their own menus have none; classic programs do|text/")
+            finally noMenu.Destroy()
+            ProcessClose(fakePid), WinWaitClose("ahk_id " fakeHwnd, , 3)
+            result := runScript("run", fakeHwnd, fakeHwnd "/1")
+            eq("window closed", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The window was closed")
+        } finally {
+            ProcessClose(fakePid)
+            try FileDelete(pickedFile)
+        }
+    }
+
     ; A real filter script found by the search: "keyword text" runs it (an .ahk; .ps1 and .py on Windows when there, with their
     ; times in the log), "keyword" alone completes "keyword ", a batch file and a script without keyword don't run, not in the
     ; selection panel, a hotkey opens the search window with "keyword " and the selected line

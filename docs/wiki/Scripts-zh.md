@@ -225,3 +225,14 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 3. 可以在 TC 里给它设热键: 偏好设置 → 热键 → 添加, 动作选 "在 ALTRun 中搜索", 搜索内容填 `tc ` (带空格), 生效范围选 "只在这些窗口里" 填 `ahk_class TTOTAL_CMD`, 键例如 `Ctrl+Shift+P` (之后在 TC 里按它就做这件事, 不再是 TC 原来的功能, 如果有的话)。动作用 "在 ALTRun 中搜索", 不要直接选这个脚本: 脚本的热键会先复制选中的内容, 在 TC 里就是复制选中的文件。
 
 原理: 脚本读 TC 程序文件夹里的 `TOTALCMD.INC`, 再读 `wincmd.ini` (按 `COMMANDER_INI`、注册表的 `IniFileName`、程序文件夹的顺序找, 都没有就用 `%APPDATA%\GHISLER`) 找语言文件和 `usercmd.ini` 所在的文件夹。`Enter` 时按 TC 文档的方法: `cm_` 命令发它的编号 (消息 `WM_USER+51`), `em_` 命令发名字 (`WM_COPYDATA`)。以管理员身份运行的 TC 不接受 ALTRun 发来的命令。需要参数的命令 (`CD <目录>` 等) 不列出。
+
+### 例子: 任何程序的菜单命令
+把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表: 输入 `m` 和命令名的一部分 (也认拼音首字母), `Enter` 就在那个程序里执行, 和在菜单里点一样. 每一行显示命令在菜单里的位置和快捷键 (`文件 › 最近`, `Ctrl+O`), 用几次就记住快捷键了. 需要 ALTRun 2026.11.23 或更新的版本.
+
+1. 下载 [Menu Commands.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Menu%20Commands.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Menu%20Commands.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹).
+2. 在有菜单栏的程序里打开 ALTRun, 输入 `m ` (带空格): 列出它的菜单命令; 继续输入筛选, `Enter` 执行.
+3. 可以给它设热键: 偏好设置 → 热键 → 添加, 动作选 "在 ALTRun 中搜索", 搜索内容填 `m ` (带空格). 和上面 TC 的例子一样, 动作用 "在 ALTRun 中搜索", 不要直接选这个脚本.
+
+适用于有标准 Windows 菜单栏的程序: Notepad4, SumatraPDF, 7-Zip, Total Commander 和很多传统程序. 功能区 (Office), 浏览器, 自己画菜单的程序 (Electron, Qt, Windows 11 新版记事本和画图) 没有 ALTRun 能读的菜单, 列表里会提示. 灰色的命令会列出但不能执行; 程序在打开时才填内容的子菜单, 这里是空的. TC 用上面的 `tc` 能列出全部命令, 包括菜单里没有的.
+
+原理: 脚本读打开 ALTRun 之前那个窗口 (`ALTRUN_HWND`) 的菜单 (`GetMenu`, `GetMenuItemInfo`, `GetMenuString`). `Enter` 时再读一次 (命令还在, 不是灰色才执行), 然后给窗口发带命令编号的 `WM_COMMAND`, 和在菜单里点一样. 以管理员身份运行的程序不接受 ALTRun 发来的命令.
