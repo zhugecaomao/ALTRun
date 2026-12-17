@@ -77,7 +77,7 @@ The Status column also points out placeholders that won't work, without checking
 |---|---|
 | `{query} empty` | The command has `{query}`, but no keyword, content type, hotkey or default, so nothing fills it in (it's replaced by nothing). Give it one of them, or a default such as `{query\|}` (see [Commands with an argument](#commands-with-an-argument-query)) |
 | `Use {query}` | `{selection}` is for the search text of hotkeys; in a command, the selected text comes in through `{query}` (from a content type or a hotkey), and `{selection}` stays as written |
-| `Unknown {date}` | Commands only replace `{query}`, `{hwnd}` and `{pid}`; any other `{word}` is passed as written. That's fine when the program expects it (for example `{Enter}` for a script) |
+| `Unknown {date}` | Commands only replace `{query}`, `{query1}` to `{query9}` ([several arguments](#several-arguments-query1-query2)), `{hwnd}` and `{pid}`; any other `{word}` is passed as written. That's fine when the program expects it (for example `{Enter}` for a script) |
 
 ![Placeholder hints in the Status column](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands-placeholders.png)
 
@@ -93,7 +93,7 @@ Each field in the edit dialog has a line of gray help text below it.
 | Title | The name shown in results and used for searching |
 | Icon | Optional: the button at the end of the Title row shows the icon the command has in the results and changes it, see [Icon](#icon). Saved only when you chose one |
 | Type | `File` file / program, `Folder` folder, `Command` program + arguments, `Url` web address / link (a web page, or a link such as `ms-settings:windowsupdate` or `mailto:`) |
-| Target | Path, program or web address. Can contain `{query}`, the text typed after the keyword (see [Commands with an argument](#commands-with-an-argument-query)), for example `https://jira.example.com/browse/{query}` |
+| Target | Path, program or web address. Can contain `{query}`, the text typed after the keyword (see [Commands with an argument](#commands-with-an-argument-query)), for example `https://jira.example.com/browse/{query}`. Several values: `{query1}`, `{query2}` ... (see [Several arguments](#several-arguments-query1-query2)) |
 | Arguments | Command-line arguments passed to the program, for example `/k ipconfig /all`. Can contain `{query}` too, also with a default for when nothing is typed after the keyword: `{query\|127.0.0.1}`, `{query\|clipboard}` (the text on the clipboard) or `{query\|}` (run without it); see [Commands with an argument](#commands-with-an-argument-query) |
 | Keyword | Optional. Typing exactly this keyword puts the command first. Several keywords: separate with commas, for example `np, ㅜㅔ` (handy when you switch keyboard layouts: any of them works) |
 | Content types (ContentTypes) | Optional. Content types from Preferences → Content Types (for example `IP, Text files`; pick them from the **Types** menu) the command comes first for when you select something and press `Ctrl+Alt+\` (and in the action panel of such files in the search results; a file type's **Open (Enter)** can also name it), see [Content types](Content-Types#opening-a-type-of-file-with-a-program-of-your-choice) |
@@ -167,6 +167,38 @@ Typing only the keyword never runs the command, so you can still type an argumen
 - **Status column**: a plain `{query}` command without a keyword, content type or hotkey shows `{query} empty`, because nothing fills it in; a command with a default (also `{query|}`) doesn't. "Check Paths" skips paths containing `{query}` in any form
 
 A new installation already has four examples among the default commands: Ping, Google Maps, Send Email (`mailto:{query}`; the address keeps its `@`) and Documents subfolder (`docs folder-name` opens a subfolder of Documents).
+
+### Several arguments ({query1} {query2})
+One command, several values: a translation with its two languages, a copy from one folder to another, a mail with an address and a subject. Write `{query1}`, `{query2}` ... (up to `{query9}`) where the words go; typing "keyword word1 word2 ..." puts the words in order. The last number written takes all the rest of the text, so the last value can have spaces.
+
+#### Step by step: a Translate command
+1. Preferences → Custom Commands → **Add...**
+2. Fill in: Title `Translate`, Type **Web address / link**, Target `https://translate.google.com/?sl={query1}&tl={query2|en}&text={query3}`, Keyword `tr`
+3. Click **OK** (in Preferences, also **Apply** / **OK** on the page)
+4. Try it in the search window:
+
+| Type | `{query1}` | `{query2\|en}` | `{query3}` | Then `Enter` |
+|---|---|---|---|---|
+| `tr fr de bonjour tout le monde` | `fr` | `de` | `bonjour tout le monde` | translates French to German |
+| `tr fr "" bonjour` | `fr` | `en` (the default) | `bonjour` | translates French to English |
+| `tr fr de` | `fr` | `de` | (nothing) | waits: the line below says "Type after 'tr fr de '", and `Enter` completes the box to `tr fr de ` |
+| `tr` or `tr ` | | | | `Enter` completes it to `tr `, as for `{query}` |
+
+#### The rules
+- **Words**: the text after the keyword is split at spaces. Put a word with spaces in double quotes, for example `"D:\My Files"`; `""` is an empty word, which takes its default. The last number written gets the rest of the text as typed (it loses its quotes only when the whole rest is one quoted piece)
+- **Defaults**: `{query2|en}` is used when that word is missing or typed as `""`. A default here is plain text: `{query1|clipboard}` is the word "clipboard" (only `{query|clipboard}` reads the clipboard). When every numbered placeholder has a default and there is no plain `{query}`, the keyword and a space run the command with the defaults, as `{query|default}` does
+- **Missing words**: when a numbered placeholder without a default gets no word, the command doesn't run yet: the line says what you typed so far, and `Enter` adds a space for the next word
+- **Together with `{query}`**: `{query}` still gets the whole text. With Arguments `/k echo {query1} [{query}]` (only `{query1}`, so it takes the rest too), `ex a b` gives `/k echo a b [a b]`
+- **Web addresses**: each word is encoded; right after `mailto:`, `{query1}` keeps the `@` of an address
+- **Selected text and hotkeys**: from [Actions on selected content](Usage#actions-on-selected-content) or a [hotkey](Hotkeys) the selection is split the same way (a selected path with spaces counts as several words: use `{query}` for paths). With too few words for the placeholders without a default, the command isn't listed for that selection, and its hotkey shows a notice instead of running. PowerShell: in `-Command` code, only `{query}` in single quotes takes PowerShell's special characters from the selection ([what a command can't take](Content-Types#what-a-command-cant-take)); with `{query1}` there, the selection gets the strict checks
+- **Status column and Check Paths**: a command with `{query1}` but no keyword, content type, hotkey or defaults shows `{query} empty`, as a plain `{query}` does; "Check Paths" skips paths containing `{query1}` ... `{query9}`
+- **Why not `{1}` `{2}`**: command lines already use those as text, for example PowerShell's `'{0} {1}' -f a, b` or a regular expression's `\d{1}`, and commands written that way keep working. `{query0}`, `{query10}` and other `{word}`s are passed as written
+
+| Title | Type | Target | Arguments | Keyword | Type in ALTRun |
+|---|---|---|---|---|---|
+| Translate | Link | `https://translate.google.com/?sl={query1}&tl={query2\|en}&text={query3}` | | `tr` | `tr fr de bonjour` |
+| Copy folder | Command line | `robocopy.exe` | `"{query1}" "{query2}" /E` | `rcopy` | `rcopy D:\Work "E:\Backup\Work 2026"` |
+| Mail with a subject | Link | `mailto:{query1}?subject={query2}` | | `mail` | `mail ann@example.com Monday meeting` |
 
 ## The window you came from ({hwnd}, {pid})
 `{hwnd}` and `{pid}` in the target or arguments become the handle and the process ID (in decimal) of the window that was in front before you opened ALTRun, so a script can work on that window, for example find the file it has open:

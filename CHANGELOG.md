@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.11]
+
+测试版。
+
+Test build.
+
+### 新增
+- 自定义命令可以带多个参数: 目标和参数里写 `{query1}`, `{query2}` ... (最多 `{query9}`), 输入 "关键字 词1 词2 ..." 时按顺序填进去, 写出的最大编号拿走剩下的文字. 例如目标 `https://translate.google.com/?sl={query1}&tl={query2|en}&text={query3}`, 关键字 `tr`, 输入 `tr fr de bonjour tout le monde`. 带空格的词用双引号括起来 (`"D:\My Files"`), `""` 留空用默认值; `{query2|en}` 给单个词默认值; 词不够时下面一行提示接着输入, 按 `Enter` 补空格. `{query}` 仍然是整段文字. 选中的内容和热键也一样分词, 词不够时不运行. 不用 `{1}` `{2}` 是因为命令行里本来就会有这样的文字 (例如 PowerShell 的 `'{0} {1}' -f`), 已有的命令照常运行. Wiki (自定义命令) 加了 "多个参数" 一节
+
 ## [2026.12.16.10]
 
 测试版。
@@ -2207,7 +2216,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.10...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.11...HEAD
+[2026.12.16.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.10...2026.12.16.11
 [2026.12.16.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...2026.12.16.10
 [2026.12.16.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...2026.12.16.9
 [2026.12.16.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...2026.12.16.8

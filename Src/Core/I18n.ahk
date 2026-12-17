@@ -416,7 +416,7 @@ class I18n {
         s["Cmd.Clipboard.Refused"] := "Can't use the clipboard: it has {1}, which would break the command line"   ; {query|clipboard} in a command
         s["Cmd.Clipboard.Refused.Dash"] := "Can't use the clipboard: it starts with {1}, which PowerShell reads as a parameter of the script"
         s["Cmd.Clipboard.Refused.Shell"] := "Can't use the clipboard: it has {1}, which {2} would run as code"
-        s["Cmd.Placeholder.Unknown"] := "Not a placeholder in commands: {1}. Only {query}, {hwnd} and {pid} are replaced; others are passed to the program as written."
+        s["Cmd.Placeholder.Unknown"] := "Not a placeholder in commands: {1}. Only {query}, {query1} to {query9}, {hwnd} and {pid} are replaced; others are passed to the program as written."
         s["Cmd.Selection.Unknown"] := "Not a content type: {1}. Add it in Preferences → Content Types, or the command won't be shown for it."
         s["Cmd.Field.Selection.Button"] := "Types"
         s["Cmd.Field.Selection"] := "Optional. Content types from Preferences → Content Types, e.g. IP, Text files: when you select such content and press Ctrl+Alt+\, or press → on such a file in the search results, this command comes first. {query} becomes the selected text or path; without {query} a program gets it as its last argument."
@@ -642,6 +642,7 @@ class I18n {
         s["Hotkey.CommandMissing"]     := "This hotkey's custom command was deleted. Change the hotkey in Preferences → Hotkeys."
         s["Hotkey.ScriptMissing"]     := "This hotkey's script {1} is no longer in the Scripts folder. Change the hotkey in Preferences → Hotkeys."
         s["Hotkey.SelectionRefused"]   := "The selection can't be passed to `"{1}`": it has a line break, a double quote or characters the command line treats specially."
+        s["Hotkey.SelectionFewWords"]  := "The selection has fewer words than `"{1}`" needs: select more, or type them after its keyword."   ; {query1} {query2} ...
         s["HotkeyEditor.TitleAdd"]      := "Add Hotkey"
         s["HotkeyEditor.TitleEdit"]     := "Edit Hotkey"
         s["HotkeyEditor.Section.Key"]   := "Hotkey"

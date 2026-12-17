@@ -88,6 +88,62 @@ class SearchQuery {
     ; every {query} / {query|...} replaced by term, as given (encode it first for URLs)
     static FillPlaceholder(text, term) => TextTools.Replace(text, SearchQuery.PlaceholderPattern, StrReplace(term, "$", "$$"))
 
+    ;---------------------------------------------------------------------------
+    ; {query1} ... {query9}: numbered placeholders, custom commands only (not web searches, whose URLs only ever had {query}). Not {1} {2}:
+    ; command lines already use those as text (PowerShell's '{0} {1}' -f a, b; a regex's \d{1}), and they would change meaning.
+    ;   {queryN}          word N of the text (SplitTerm); the highest N written takes the rest of the text
+    ;   {queryN|default}  that word is missing or typed as "": use the default (plain text: "clipboard" is the word, not the clipboard)
+    ; {query} still gets the whole text. All of them are filled in one pass (FillAll), so typed text that looks like a placeholder stays
+    ;---------------------------------------------------------------------------
+    static NumberedPattern := "i)\{query([1-9])(?:\|[^}]*)?\}"
+
+    static HasNumbered(text) => TextTools.Match(text, SearchQuery.NumberedPattern) > 0
+
+    ; The highest N of the {queryN} in text, 0 when there is none
+    static NumberedCount(text) {
+        count := 0, pos := 1
+        while (found := TextTools.Match(text, SearchQuery.NumberedPattern, &m, pos))
+            count := Max(count, Integer(m[1])), pos := found + m.Len
+        return count
+    }
+
+    ; term split into count parts at spaces (or tabs). "a b" in double quotes is one part, without the quotes ("" is an empty part, to
+    ; leave a word to its default); the last part is the rest as typed, only losing the quotes when it is one quoted piece. Fewer words
+    ; than count: the parts after them are ""
+    static SplitTerm(term, count) {
+        parts := [], rest := Trim(term, " `t")
+        Loop count {
+            if (A_Index = count) {
+                parts.Push(TextTools.Match(rest, '^"([^"]*)"$', &m) ? m[1] : rest)
+                break
+            }
+            if !TextTools.Match(rest, '^"([^"]*)"(?:[ \t]+|$)', &m)          ; an unclosed quote is part of the word
+                TextTools.Match(rest, "^([^ \t]*)[ \t]*", &m)
+            parts.Push(m[1]), rest := SubStr(rest, m.Len + 1)
+        }
+        return parts
+    }
+
+    ; text with every {query} / {query|...} replaced by term (its default already applied by the caller) and every {queryN} /
+    ; {queryN|default} by parts[N], or its default when that part is ""; encode (a function, e.g. for URLs) is applied to each value
+    ; put in. missing: true when a {queryN} without a default got nothing
+    static FillAll(text, term, parts, encode := "", &missing := false) {
+        out := "", pos := 1, missing := false
+        while (found := TextTools.Match(text, "i)\{query([1-9]?)(\|[^}]*)?\}", &m, pos)) {
+            value := term
+            if (m[1] != "") {
+                value := (Integer(m[1]) <= parts.Length) ? parts[Integer(m[1])] : ""
+                if (value = "" && m[2] != "")
+                    value := SubStr(m[2], 2)
+                else if (value = "")
+                    missing := true
+            }
+            out .= SubStr(text, pos, found - pos) (IsObject(encode) ? encode.Call(value) : value)
+            pos := found + m.Len
+        }
+        return out SubStr(text, pos)
+    }
+
     ; {query|...} written as {query}: for code that looks at where {query} is in a command line (SelectionActions)
     static PlainPlaceholder(text) => TextTools.Replace(text, "i)\{query\|[^}]*\}", "{query}")
 

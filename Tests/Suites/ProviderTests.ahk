@@ -1155,7 +1155,7 @@ class ProviderTests {
             eq("warning: none", warning(cmd("notepad.exe")), "")
             eq("warning: each problem, the unknown ones together", warning(cmd("cmd.exe", "{query} {selection} {date} {Enter}"))
                 , I18n.T("Cmd.Placeholder.Selection") "`n`n" I18n.T("Cmd.Placeholder.Query") "`n`n"
-                . "Not a placeholder in commands: {date}, {Enter}. Only {query}, {hwnd} and {pid} are replaced; others are passed to the program as written.")
+                . "Not a placeholder in commands: {date}, {Enter}. Only {query}, {query1} to {query9}, {hwnd} and {pid} are replaced; others are passed to the program as written.")
         } finally I18n.Init(savedLang)
     }
 
@@ -1255,6 +1255,99 @@ class ProviderTests {
                 . SelectionActions.PowerShellMode(cmd("p", "Command", "powershell.exe", "-File C:\a.ps1 {query|a b}", "")), "quoted|file")
         } finally {
             AppSettings.Data["CustomCommands"] := saved, A_Clipboard := savedClip
+            CustomCommandProvider._ResetNarrowing()
+        }
+    }
+
+    ; {query1} ... {query9}: the words of the typed text (or the selection), the highest number takes the rest (SearchQuery.SplitTerm / FillAll)
+    static NumberedPlaceholders() {
+        eq := (n, a, e) => TestRunner.Equal("NumberedPlaceholders." n, a, e)
+        joined(parts) {
+            text := ""
+            for part in parts
+                text .= (A_Index = 1 ? "" : "|") part
+            return parts.Length ":" text
+        }
+        eq("has: 1-9, any case, with a default", SearchQuery.HasNumbered("a {query1} b") SearchQuery.HasNumbered("{Query9|x}")
+            . SearchQuery.HasNumbered("{query0} {query10} {query} {query|x} {query1x}"), "110")
+        eq("count: the highest", SearchQuery.NumberedCount("{query2} {query1|a} x {Query3}") "|" SearchQuery.NumberedCount("{query}"), "3|0")
+        eq("split: the last takes the rest", joined(SearchQuery.SplitTerm("en zh hello world", 3)), "3:en|zh|hello world")
+        eq("split: fewer words", joined(SearchQuery.SplitTerm("en", 3)), "3:en||")
+        eq("split: nothing", joined(SearchQuery.SplitTerm("", 2)), "2:|")
+        eq("split: quoted word", joined(SearchQuery.SplitTerm('"New York" 3 days', 2)), "2:New York|3 days")
+        eq("split: empty quotes leave a word empty", joined(SearchQuery.SplitTerm('"" zh hi', 3)), "3:|zh|hi")
+        eq("split: spaces and tabs between words", joined(SearchQuery.SplitTerm("  a  `t b  ", 2)), "2:a|b")
+        eq("split: the rest as one quoted piece loses its quotes", joined(SearchQuery.SplitTerm('a "b c"', 2)), "2:a|b c")
+        eq("split: the rest otherwise as typed", joined(SearchQuery.SplitTerm('a "b" c', 2)), '2:a|"b" c')
+        eq("split: an unclosed quote is part of the word", joined(SearchQuery.SplitTerm('"open x y', 2)), '2:"open|x y')
+        eq("split: one part is the whole text", joined(SearchQuery.SplitTerm("a b", 1)) "|" SearchQuery.SplitTerm("a b", 0).Length, "1:a b|0")
+        eq("fill: words, a default, {query} whole", SearchQuery.FillAll("{query1}-{Query2|zh}-{query}", "en", ["en", ""], , &missing) "|" missing, "en-zh-en|0")
+        eq("fill: a word without a default missing", SearchQuery.FillAll("{query1} {query2}", "x", ["x", ""], , &missing) "|" missing, "x |1")
+        eq("fill: more numbers than parts", SearchQuery.FillAll("{query3|z}{query4}", "", [], , &missing) "|" missing, "z|1")
+        eq("fill: typed text like a placeholder stays", SearchQuery.FillAll("{query} {query1} $1", "{query1} $0", ["{query1} $0"]), "{query1} $0 {query1} $0 $1")
+        eq("fill: encode each value", SearchQuery.FillAll("q={query1}&t={query2|a b}", "x&y", ["x&y", ""], (value) => Url.Encode(value)), "q=x%26y&t=a%20b")
+
+        saved := AppSettings.Data["CustomCommands"]
+        cmd(title, type, target, arguments, keyword) => Map("Id", StrReplace(title, " "), "Title", title, "Type", type, "Target", target, "Arguments", arguments, "Keyword", keyword)
+        AppSettings.Data["CustomCommands"] := [
+            cmd("Translate", "Url", "https://translate.example.com/?sl={query1}&tl={query2|zh}&text={query3}", "", "tr"),
+            cmd("Robocopy", "Command", "robocopy.exe", '"{query1}" "{query2}" /E', "rc"),
+            cmd("Translate Default", "Url", "https://t.example.com/?sl={query1|auto}&tl={query2|en}", "", "td"),
+            cmd("Mixed", "Command", "cmd.exe", "/k echo {query2}<{query1}> [{query}]", "mx"),
+            cmd("Mail", "Url", "mailto:{query1}?subject={query2}", "", "ml"),
+            cmd("Two Words", "Command", "cmd.exe", "/c copy {query1} {query2}", "")]
+        CustomCommandProvider._ResetNarrowing()
+        first(text) {
+            items := CustomCommandProvider.Search(SearchQuery(text))
+            return items.Length ? items[1] : ResultItem("none", "")
+        }
+        find(text, title) {
+            for found in CustomCommandProvider.Search(SearchQuery(text))
+                if (found.Title = title)
+                    return found
+            return ResultItem("none", "")
+        }
+        try {
+            commands := AppSettings.Data["CustomCommands"]
+            item := first("tr en ja hello world")
+            eq("typed: the words, the last the rest, encoded", (item.Valid ? 1 : 0) "|" item.Arg "|" item.Title "|" item.Exclusive
+                , "1|https://translate.example.com/?sl=en&tl=ja&text=hello%20world|Translate: en ja hello world|1")
+            item := first('tr en "" bonjour')
+            eq("typed: an empty word takes the default", item.Arg, "https://translate.example.com/?sl=en&tl=zh&text=bonjour")
+            item := first("tr en")
+            eq("too few words: Enter completes, says what to type", (item.Valid ? 1 : 0) "|" item.AutoComplete "|" item.Subtitle
+                , "0|tr en |" I18n.T("Search.TypeAfter", "tr en") " · https://translate.example.com/?sl=en&tl=zh&text=")
+            item := first("tr ")
+            eq("nothing typed: as {query}", (item.Valid ? 1 : 0) "|" item.AutoComplete, "0|tr ")
+            eq("quoted path with spaces", first('rc "D:\My Files" E:\Backup').Arguments, '"D:\My Files" "E:\Backup" /E')
+            item := first("td ")
+            eq("every word with a default: keyword and space runs", (item.Valid ? 1 : 0) "|" item.Arg "|" item.Title, "1|https://t.example.com/?sl=auto&tl=en|Translate Default")
+            item := find("td", "Translate Default")
+            eq("every word with a default: the keyword alone completes", (item.Valid ? 1 : 0) "|" item.AutoComplete, "0|td ")
+            eq("every word with a default: one typed", first("td fr").Arg, "https://t.example.com/?sl=fr&tl=en")
+            eq("with {query}: the whole text", first("mx a b c").Arguments, "/k echo b c<a> [a b c]")
+            eq("typed placeholders stay", first("mx {query2} $1").Arguments, "/k echo $1<{query2}> [{query2} $1]")
+            eq("mailto keeps @ in {query1}", first("ml x@y.z hi there").Arg, "mailto:x@y.z?subject=hi%20there")
+            eq("takes query / default", CustomCommandProvider.TakesQuery(commands[1]) CustomCommandProvider.QueryDefault(commands[1])
+                . CustomCommandProvider.QueryDefault(commands[3]) CustomCommandProvider.QueryDefault(cmd("x", "Url", "https://x.test/{query1|a}/{query}", "", "")), "1010")
+            item := find("two", "Two Words")
+            eq("no keyword, found by name: runs as {query} would, empty", (item.Valid ? 1 : 0) "|" item.Arguments, "1|/c copy  ")
+
+            ; the editor's checks
+            problems := (command) => CustomCommandProvider.PlaceholderProblems(command, [])
+            eq("problems: no keyword, no default", problems(commands[6]).Length "|" problems(commands[6])[1].Kind, "1|Query")
+            eq("problems: with a keyword, every word with a default, not unknown", problems(commands[1]).Length problems(commands[3]).Length
+                . problems(cmd("x", "Command", "a.exe", "{query1|a} {Query2|}", "")).Length, "000")
+            eq("problems: {query0} {query10} unknown", problems(cmd("x", "Command", "a.exe", "{query0} {query10}", "k")).Length, 2)
+            eq("check target skipped", CustomCommandProvider.CheckTarget(cmd("x", "File", "C:\Tools\{query1}\a.exe", "", "k")), "Skipped")
+
+            ; the selection panel: the selection's words, no row when there are too few
+            eq("selection: too few words, no row", SelectionActions._CommandAction(commands[6], ContentTypes.Classify({Text: "one"})), "")
+            eq("selection: its words", SelectionActions._CommandAction(commands[6], ContentTypes.Classify({Text: "D:\a E:\b"})).Arguments, "/c copy D:\a E:\b")
+            eq("PowerShell: after -File text, in -Command code the strict checks", SelectionActions.PowerShellMode(cmd("p", "Command", "powershell.exe", "-File C:\a.ps1 {query1}", "")) "|"
+                . SelectionActions.PowerShellMode(cmd("p", "Command", "powershell.exe", "-Command `"Write-Output '{query1}'`"", "")), "file|")
+        } finally {
+            AppSettings.Data["CustomCommands"] := saved
             CustomCommandProvider._ResetNarrowing()
         }
     }
@@ -2225,7 +2318,8 @@ class ProviderTests {
               , Map("Id", "query002", "Title", "Ping", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k ping {query}", "Keyword", "")
               , Map("Id", "types001", "Title", "Open in Notepad", "Type", "File", "Target", "notepad.exe", "Arguments", "", "Keyword", "", "ContentTypes", "Text files")
               , Map("Id", "deflt001", "Title", "Ping Default", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k ping {query|127.0.0.1}", "Keyword", "pd")
-              , Map("Id", "deflt002", "Title", "Ping Clipboard", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k ping {query|clipboard}", "Keyword", "")]
+              , Map("Id", "deflt002", "Title", "Ping Clipboard", "Type", "Command", "Target", "cmd.exe", "Arguments", "/k ping {query|clipboard}", "Keyword", "")
+              , Map("Id", "words001", "Title", "Copy Two", "Type", "Command", "Target", "cmd.exe", "Arguments", "/c copy {query1} {query2}", "Keyword", "")]
             savedClip := ClipboardAll()
             runHotkey := (id, selection := "") => CustomCommandProvider.RunFromHotkey(id, capture(selection))
 
@@ -2260,6 +2354,10 @@ class ProviderTests {
             A_Clipboard := ""
             runHotkey("deflt002")
             eq("{query|clipboard}: empty clipboard says so", ran.Length "|" notices[5], "8|" I18n.T("Web.ClipboardEmpty"))
+            runHotkey("words001", {Text: "one"})
+            eq("{query1} {query2}: too few words says so", ran.Length "|" notices[6], "8|" I18n.T("Hotkey.SelectionFewWords", "Copy Two"))
+            runHotkey("words001", {Text: "D:\a E:\b"})
+            eq("{query1} {query2}: the words of the selection", ran.Length "|" ran[9].Arguments, "9|/c copy D:\a E:\b")
             eq("summary names the command", InStr(HotkeyEditor.Summary(Map("Key", "^!n", "Action", "custom:plain001", "WinTitle", "")), "Notepad") > 0, true)
             eq("summary of a deleted command: its Id", InStr(HotkeyEditor.Summary(Map("Key", "^!n", "Action", "custom:gone0001", "WinTitle", "")), "custom:gone0001") > 0, true)
             eq("editor keeps the action", HotkeyEditor.Normalize(Map("Key", "^!n", "Action", "custom:plain001"))["Action"], "custom:plain001")

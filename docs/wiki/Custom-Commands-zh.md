@@ -77,7 +77,7 @@
 |---|---|
 | `{query} 收不到` | 命令里有 `{query}`, 但没有关键字, 内容类型, 热键或默认值, 没有东西填进来 (换成空). 加上其中一个, 或者写默认值, 例如 `{query\|}` (见 [带参数的命令](#带参数的命令-query)) |
 | `改用 {query}` | `{selection}` 是热键搜索内容里用的; 命令里选中的内容通过 `{query}` 传入 (内容类型或热键), `{selection}` 会原样留下 |
-| `不认识 {date}` | 命令只替换 `{query}`、`{hwnd}`、`{pid}`, 其他 `{单词}` 原样传给程序。程序本来就要这样的文字时不用管 (例如给脚本传 `{Enter}`) |
+| `不认识 {date}` | 命令只替换 `{query}`, `{query1}` 到 `{query9}` ([多个参数](#多个参数-query1-query2)), `{hwnd}`, `{pid}`, 其他 `{单词}` 原样传给程序. 程序本来就要这样的文字时不用管 (例如给脚本传 `{Enter}`) |
 
 !["状态" 列的占位符提示](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-commands-placeholders.png)
 
@@ -93,7 +93,7 @@
 | 名称 (Title) | 显示的名称, 按它搜索 |
 | 图标 (Icon) | 可选: 名称一行最右边的按钮显示这个命令在搜索结果里的图标, 点它可以更换, 见 [图标](#图标)。只有选了图标才保存 |
 | 类型 (Type) | `File` 文件 / 程序, `Folder` 文件夹, `Command` 程序 + 参数, `Url` 网址 / 链接 (网页, 或 `ms-settings:windowsupdate`、`mailto:` 这样的链接) |
-| 目标 (Target) | 路径、程序或网址。可以写 `{query}`, 换成关键字后面输入的文字 (见 [带参数的命令](#带参数的命令-query)), 例如 `https://jira.example.com/browse/{query}` |
+| 目标 (Target) | 路径、程序或网址。可以写 `{query}`, 换成关键字后面输入的文字 (见 [带参数的命令](#带参数的命令-query)), 例如 `https://jira.example.com/browse/{query}`. 要几个值时写 `{query1}`, `{query2}` ... (见 [多个参数](#多个参数-query1-query2)) |
 | 参数 (Arguments) | 运行程序时附带的命令行参数, 例如 `/k ipconfig /all`。也可以写 `{query}`, 还可以给关键字后面不输入时一个默认值: `{query\|127.0.0.1}`、`{query\|clipboard}` (剪贴板里的文字) 或 `{query\|}` (不带参数运行); 见 [带参数的命令](#带参数的命令-query) |
 | 关键字 (Keyword) | 可选。输入完全相同的关键字时排在最前面。可以写几个, 用逗号分隔, 例如 `np, ㅜㅔ` (经常切换键盘布局 / 输入法时, 输入哪个都行) |
 | 内容类型 (ContentTypes) | 可选. 偏好设置 → 内容类型 里定义的类型 (例如 `IP, Text files`). 选中内容后按 `Ctrl+Alt+\` 时, 这个命令排在最前面的类型 (用 **类型** 菜单勾选; 搜索结果里这类文件的操作面板也一样, 文件类型的 **打开 (回车)** 也可以选它), 见 [内容类型](Content-Types-zh#用自己选的程序打开某类文件) |
@@ -167,6 +167,38 @@
 - **"状态" 列**: 只写 `{query}`, 又没有关键字, 内容类型或热键的命令显示 `{query} 收不到`, 因为没有东西填进来; 有默认值的命令 (包括 `{query|}`) 不显示. "检查路径" 不检查带 `{query}` (任何写法) 的路径
 
 新安装时默认命令里已经有 Ping, Google Maps, Send Email (`mailto:{query}`; 地址里的 `@` 不编码) 和 Documents subfolder (`docs 文件夹名` 打开 "文档" 里的子文件夹) 四个例子.
+
+### 多个参数 ({query1} {query2})
+一条命令要几个值: 翻译要两种语言, 复制要两个文件夹, 写邮件要地址和主题. 在放值的地方写 `{query1}`, `{query2}` ... (最多 `{query9}`); 输入 "关键字 词1 词2 ..." 时按顺序填进去. 写出的最大编号拿走剩下的全部文字, 所以最后一个值可以带空格.
+
+#### 一步步: 建一个翻译命令
+1. 偏好设置 → 自定义命令 → **添加...**
+2. 填写: 名称 `Translate`, 类型 **网址 / 链接**, 目标 `https://translate.google.com/?sl={query1}&tl={query2|en}&text={query3}`, 关键字 `tr`
+3. 点 **确定** (在偏好设置里还要在页面上点 **应用** / **确定**)
+4. 在搜索窗口里试一下:
+
+| 输入 | `{query1}` | `{query2\|en}` | `{query3}` | 再按 `Enter` |
+|---|---|---|---|---|
+| `tr fr de bonjour tout le monde` | `fr` | `de` | `bonjour tout le monde` | 法语翻译成德语 |
+| `tr fr "" bonjour` | `fr` | `en` (默认值) | `bonjour` | 法语翻译成英语 |
+| `tr fr de` | `fr` | `de` | (没有) | 等待: 下面一行提示 "在 'tr fr de ' 后面输入内容", 按 `Enter` 补全成 `tr fr de ` |
+| `tr` 或 `tr ` | | | | 按 `Enter` 补全成 `tr `, 和 `{query}` 一样 |
+
+#### 规则
+- **怎么分词**: 关键字后面的文字按空格分开. 带空格的词用双引号括起来, 例如 `"D:\My Files"`; `""` 是空词, 用它的默认值. 写出的最大编号拿到剩下的文字, 原样不变 (只有剩下的整段是一对引号括起来的时才去掉引号)
+- **默认值**: 那个词没输入或输入 `""` 时用 `{query2|en}` 里的默认值. 这里的默认值都是普通文字: `{query1|clipboard}` 就是 "clipboard" 这个词 (只有 `{query|clipboard}` 读剪贴板). 每个编号占位符都有默认值, 又没有只写的 `{query}` 时, 关键字加空格就用默认值运行, 和 `{query|默认值}` 一样
+- **词不够**: 没有默认值的编号占位符分不到词时先不运行: 下面一行显示已经输入的内容, 按 `Enter` 补一个空格接着输入下一个词
+- **和 `{query}` 一起用**: `{query}` 仍然是整段文字. 参数 `/k echo {query1} [{query}]` (只有 `{query1}`, 它也拿走剩下的文字) 输入 `ex a b` 得到 `/k echo a b [a b]`
+- **网址**: 每个词分别编码; 紧跟在 `mailto:` 后面的 `{query1}` 保留地址里的 `@`
+- **选中的内容和热键**: 从 [选中内容的操作](Usage-zh#选中内容的操作) 或 [热键](Hotkeys-zh) 运行时, 选中的内容也这样分词 (选中的路径带空格就算几个词: 路径请用 `{query}`). 词数不够没有默认值的占位符用时, 选中内容的面板里不列这条命令, 它的热键只显示提示, 不运行. PowerShell: `-Command` 的代码里只有单引号里的 `{query}` 才能收选中内容里 PowerShell 的特殊字符 ([命令不能接收的内容](Content-Types-zh#命令不能接收的内容)); 那里写 `{query1}` 时按严格的规则检查
+- **"状态" 列和检查路径**: 有 `{query1}`, 但没有关键字, 内容类型, 热键或默认值的命令和只写 `{query}` 一样显示 `{query} 收不到`; "检查路径" 不检查带 `{query1}` ... `{query9}` 的路径
+- **为什么不用 `{1}` `{2}`**: 命令行里本来就会用到这样的文字, 例如 PowerShell 的 `'{0} {1}' -f a, b`, 正则表达式的 `\d{1}`, 这样写的命令照常运行. `{query0}`, `{query10}` 和其他 `{单词}` 原样传给程序
+
+| 名称 | 类型 | 目标 | 参数 | 关键字 | 输入 |
+|---|---|---|---|---|---|
+| 翻译 | 网址 | `https://translate.google.com/?sl={query1}&tl={query2\|en}&text={query3}` | | `tr` | `tr fr de bonjour` |
+| 复制文件夹 | 命令行 | `robocopy.exe` | `"{query1}" "{query2}" /E` | `rcopy` | `rcopy D:\Work "E:\Backup\Work 2026"` |
+| 带主题的邮件 | 网址 | `mailto:{query1}?subject={query2}` | | `mail` | `mail ann@example.com Monday meeting` |
 
 ## 呼出 ALTRun 之前的窗口 ({hwnd}, {pid})
 目标或参数里的 `{hwnd}` 和 `{pid}` 会换成呼出 ALTRun 之前前台窗口的句柄和进程 ID (十进制), 脚本可以拿它对这个窗口做后续操作, 例如取它打开的文件:

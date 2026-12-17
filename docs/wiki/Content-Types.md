@@ -47,7 +47,7 @@ In a custom command's edit dialog, choose the types it is for in **Content types
 { "Title": "ERP order", "Type": "Url", "Target": "https://erp.example.com/order?id={query}", "ContentTypes": "PO" },
 { "Title": "Open in PDF tool", "Type": "File", "Target": "C:\\Tools\\PdfTool.exe", "ContentTypes": "PDF" }
 ```
-`{query}` becomes the selected text or path (encoded in a `Url`); several files become `"a" "b"` (each quoted). A `File` / `Command` without `{query}` gets the selection added as its last argument, in quotes.
+`{query}` becomes the selected text or path (encoded in a `Url`); several files become `"a" "b"` (each quoted). A `File` / `Command` without `{query}` gets the selection added as its last argument, in quotes. `{query1}`, `{query2}` ... get the words of the selection; with too few words the command isn't listed ([several arguments](Custom-Commands#several-arguments-query1-query2)).
 
 ## Example: one order number, several systems
 Say order numbers look like `PO12345678` and you look them up in an ERP and a warehouse system:

@@ -358,7 +358,7 @@ See [Extensions](Extensions).
 ```
 For the fields, see [Custom commands](Custom-Commands#fields), [Snippets](Snippets) and [Custom hotkeys](Hotkeys).
 
-`{query}` in a custom command's `Target` / `Arguments` follows the same rules as in web search URLs: `{query|default}`, `{query|clipboard}` and `{query|}` give it a default for when nothing is typed after the keyword. See [Commands with an argument](Custom-Commands#commands-with-an-argument-query).
+`{query}` in a custom command's `Target` / `Arguments` follows the same rules as in web search URLs: `{query|default}`, `{query|clipboard}` and `{query|}` give it a default for when nothing is typed after the keyword. See [Commands with an argument](Custom-Commands#commands-with-an-argument-query). Custom commands also take `{query1}` ... `{query9}`, the words of the text (see [Several arguments](Custom-Commands#several-arguments-query1-query2)).
 
 `Icon` (custom commands, optional): the command's own icon, an `.ico` / `.png` / `.exe` etc. file; a relative path starts from the Data folder (`Icons\\github.com.png` in the file is `Data\Icons\github.com.png`). Without it, the target's icon. Set it with the icon button in the edit dialog, see [Custom commands](Custom-Commands#icon).
 
