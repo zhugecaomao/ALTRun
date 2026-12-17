@@ -586,9 +586,12 @@ PanelTimingRound(n) {
                 return Fail(name, n, "no panel for the new dialog", logSize)
             Sleep(400)
             panel := WinExist("ALTRun Quick Switch ahk_pid " AppPid)         ; this dialog's panel: closed, the dialog behind it comes to
-            start := Ms()                                                    ; the front and gets a panel of its own
+            start := Ms(), closeLog := LogLength()                           ; the front and gets a panel of its own
             WinClose(opened)
-            if !PanelTime(times, "hide (dialog closed)", start, false, panel)
+            ; The panel may go straight to the dialog behind: the same window, kept and shown again (QuickSwitchPanel.HidePanel), never
+            ; seen hidden (3 runs failed on it, 12-16 / 12-17). Then a panel shown since the close counts: the closed dialog gets none
+            movedOn := () => !WinExist("ahk_id " opened) && RegExMatch(LogSince(closeLog), "Perf: quick switch panel shown ")
+            if !PanelTime(times, "hide (dialog closed)", start, false, panel, movedOn)
                 return Fail(name, n, "the panel stayed when the dialog was closed", logSize)
         } finally {
             if (pid && ProcessWaitClose(pid, 3))                             ; still running after 3 s (returns its PID)
@@ -610,8 +613,8 @@ PanelTimingRound(n) {
 
 ; Waits (3 s at most) for the panel to be shown (shown = true) or gone (that panel window, when given); adds {What, Ms} to times and
 ; PanelTimes; false when it didn't
-PanelTime(times, what, start, shown, panel := 0) {
-    while ((WinExist(panel ? "ALTRun Quick Switch ahk_id " panel : "ALTRun Quick Switch ahk_pid " AppPid) != 0) != shown) {
+PanelTime(times, what, start, shown, panel := 0, done := "") {             ; done: another way the step counts as done
+    while ((WinExist(panel ? "ALTRun Quick Switch ahk_id " panel : "ALTRun Quick Switch ahk_pid " AppPid) != 0) != shown && !(done && done())) {
         if (Ms() - start >= 3000)
             return false
         Sleep(1)
