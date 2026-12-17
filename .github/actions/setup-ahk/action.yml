@@ -2,9 +2,11 @@
 # are pinned, so the tests, the integration checks, the benchmarks and the release build all run on the same interpreter, and each
 # archive is checked against its SHA256 before it is used.
 # Moving to a new version: change the tag and the hash together. The weekly Tests run uses "latest" (the newest stable v2 release,
-# no hash check), so a problem with a new release shows there before it is pinned. Pin a release only after two weeks (sooner only for
-# a fix ALTRun needs) and the checks in docs/wiki/Development.md (v2.0.32 broke regular expressions three days after it came out;
-# v2.0.33 fixes that and was pinned a day after it came out, after those checks, the integration checks, Bench and VirusTotal).
+# no hash check), so a problem with a new release shows there before it is pinned. It also looks up the newest Ahk2Exe (only named: the
+# compiler runs in release builds), and one of its jobs ("report") puts a notice on the run when either is newer than its pin.
+# Pin a release only after two weeks (sooner only for a fix ALTRun needs) and the checks in docs/wiki/Development.md (v2.0.32 broke
+# regular expressions three days after it came out; v2.0.33 fixes that and was pinned a day after it came out, after those checks,
+# the integration checks, Bench and VirusTotal).
 name: Set up AutoHotkey
 description: Download the pinned AutoHotkey v2 (and Ahk2Exe) and check their SHA256
 
@@ -13,7 +15,10 @@ inputs:
     description: "Also download the Ahk2Exe compiler (true / false)"
     default: "false"
   latest:
-    description: "Use the newest stable AutoHotkey v2 release instead of the pinned one (true / false; only for the weekly check)"
+    description: "Use the newest stable AutoHotkey v2 release instead of the pinned one (true / false; the weekly check, or a Tests run started by hand)"
+    default: "false"
+  report:
+    description: "With latest: a notice on the run when AutoHotkey or Ahk2Exe has a newer release than its pin (true / false; one job is enough)"
     default: "false"
 
 runs:
@@ -53,6 +58,7 @@ runs:
         AHK2EXE_SHA256: ${{ steps.pin.outputs.ahk2exe_sha256 }}
         WANT_AHK2EXE: ${{ inputs.ahk2exe }}
         WANT_LATEST: ${{ inputs.latest }}
+        WANT_REPORT: ${{ inputs.report }}
         DOWNLOADS: ${{ runner.temp }}/ahk-downloads
       run: |
         New-Item -ItemType Directory tools, $env:DOWNLOADS -Force | Out-Null
@@ -76,6 +82,15 @@ runs:
           if (-not $tag) { throw "No AutoHotkey v2 release found" }
           $hash = ''
           Write-Host "Newest AutoHotkey v2: $tag (pinned: $env:AHK_TAG)"
+          $exeTag = gh release list --repo AutoHotkey/Ahk2Exe --limit 10 --exclude-pre-releases --json tagName --jq '.[0].tagName'
+          Write-Host "Newest Ahk2Exe: $(if ($exeTag) { $exeTag } else { 'not found' }) (pinned: $env:AHK2EXE_TAG)"
+          if ($env:WANT_REPORT -eq 'true') {
+            $newer = @()
+            if ($tag -ne $env:AHK_TAG) { $newer += "AutoHotkey $tag (pinned: $env:AHK_TAG)" }
+            if (-not $exeTag) { $newer += "Ahk2Exe: couldn't look up its newest release" }
+            elseif ($exeTag -ne $env:AHK2EXE_TAG) { $newer += "Ahk2Exe $exeTag (pinned: $env:AHK2EXE_TAG)" }
+            if ($newer) { Write-Host "::notice title=Newer than the pinned version::$($newer -join '; '). Before pinning: docs/wiki/Development.md" }
+          }
         }
         Get-Release AutoHotkey/AutoHotkey $tag "AutoHotkey_*.zip" $hash tools/ahk
         if (-not (Test-Path tools/ahk/AutoHotkey64.exe)) { throw "AutoHotkey64.exe missing" }
