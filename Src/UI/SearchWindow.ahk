@@ -837,7 +837,7 @@ class SearchWindow {
         origin := SearchWindow.Session.OriginFor(SearchWindow.Input.Value)
         SearchWindow.Hide("run")
         if (modifier = "" || modifier = "shift")
-            SearchWindow._SafeRun(() => SearchWindow._RunEnter(item, modifier = "" ? origin : 0))
+            SearchWindow._SafeRun(() => SearchWindow._RunEnter(item, modifier = "" ? origin : 0, modifier = "shift"))
         else
             SearchWindow._SafeRun(() => ActionCatalog.RunModifier(item, modifier))
     }
@@ -887,10 +887,13 @@ class SearchWindow {
     static RerunWaits := () => ScriptFilter.Busy                            ; replaced in tests
 
     ; Enter: after "Search Current Folder" a file / folder is shown in the window it started from (origin; Shift+Enter opens it);
+    ; a program already running switches to its window (Keyboard.SwitchToRunning; newInstance, Shift+Enter: starts another);
     ; a file whose content type has an open command runs that command (SelectionActions.OpenActionFor), anything else its default action
-    static _RunEnter(item, origin := 0) {
+    static _RunEnter(item, origin := 0, newInstance := false) {
         if (origin && ActionCatalog.ShowInWindow(item, origin))
             return
+        if (!newInstance && (hwnd := WindowProvider.ProgramWindow(item, true)))
+            return WindowProvider.Activate(hwnd)
         if IsObject(typeOpen := SelectionActions.OpenActionFor(item))
             return typeOpen.OnRun.Call(typeOpen)
         ActionCatalog.RunDefault(item)

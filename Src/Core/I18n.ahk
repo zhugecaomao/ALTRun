@@ -906,6 +906,8 @@ class I18n {
         s["Prefs.RestoreInput"]        := "Switch back when the window hides"
         s["Prefs.RestoreInput.Desc"]   := "Other programs get back the input method or mode you were using."
         s["Prefs.SpaceToRun"]          := "Space runs the selected result (Shift+Space types a space)"
+        s["Prefs.SwitchToRunning"]     := "Enter switches to a program that is already running"
+        s["Prefs.SwitchToRunning.Desc"] := "Its window comes to the front instead of a new one starting; Shift+Enter starts another."
         s["Prefs.SpaceToRun.Desc"]     := "After you type something, Space works like Enter. Space in an empty box still searches files."
         s["Prefs.TabKey"]              := "Tab key"
         s["Prefs.TabKey.Desc"]         := "Select next result: Tab / Shift+Tab go to the next / previous result, Ctrl+Tab autocompletes."

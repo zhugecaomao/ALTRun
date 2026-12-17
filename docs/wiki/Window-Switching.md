@@ -28,6 +28,23 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
+## Switching to a program that is already running
+With Preferences → Keyboard → **Enter switches to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
+
+| You have | You type | `Enter` | `Shift+Enter` |
+|---|---|---|---|
+| Notepad4 open | `notepad4` | switches to the Notepad4 window (restored if minimized) | starts another Notepad4 |
+| Two Excel windows | `excel` | switches to the one you used last | starts another Excel |
+| No Notepad4 window | `notepad4` | starts Notepad4, as usual | starts Notepad4 |
+
+The rules:
+- **Which results**: applications, files found and [custom commands](Custom-Commands) that start an `.exe` as it is: the `.exe` itself, a name found on PATH or under App Paths (`notepad`, `chrome`), or a shortcut (`.lnk`) to an `.exe` without arguments. Pinned and recently used items, `Ctrl+1` - `Ctrl+9` and a single click (with "Open a result with a single click") do the same as `Enter`
+- **Not switched, started as before**: anything with arguments (a shortcut or command with arguments asks the program to do something, such as open a file), `{query}` commands, documents, folders, web addresses, scripts, Store apps (`shell:AppsFolder\...`), targets with `*RunAs ` and commands run from a [hotkey](Hotkeys)
+- **Which window**: one of the [listed windows](#which-windows-are-listed) whose program file is the same `.exe` (the full path, so two copies of a portable program in different folders are told apart); with several, the one in front, which is the one you used last. A program whose windows are all hidden (in the tray) or on another virtual desktop has no listed window, so it starts again: many programs that run only once then bring their own window back
+- **Programs running as administrator**: while ALTRun isn't running as administrator, Windows doesn't tell it which program such a window belongs to, so the program starts again, as before
+- **`Ctrl+Shift+Enter`** (run as administrator) and the action panel's **Open** always start the program
+- When the window closed just before (within a second), the program starts as usual
+
 ## Adding a window to a list: the finder tool
 Several settings take a list of windows (one condition per line: `ahk_exe program.exe`, `ahk_class ClassName` or part of the title). You don't have to look up a window's program or class with another tool: drag the finder tool (the box with a crosshair, as in WinSpy++) onto the window.
 

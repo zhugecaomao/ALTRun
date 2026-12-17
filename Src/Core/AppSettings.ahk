@@ -729,6 +729,7 @@ class AppSettings {
                 "SwitchToEnglishInput", 0,                                  ; switch to English when shown: 1 = English (US) keyboard, 2 = English mode of the current input method
                 "RestoreInput"        , 1,                                  ; with SwitchToEnglishInput: switch back to the previous input language after the window hides
                 "SpaceToRun"          , 0,                                  ; Space runs the selected result (Shift+Space types a space)
+                "SwitchToRunning"     , 0,                                  ; Enter on a program that has a window open switches to it; Shift+Enter starts another (WindowProvider.ProgramWindow)
                 "TabKey"              , "Complete",                         ; Tab: "Complete" = complete the name / browse into a folder; "Next" = next result (Shift+Tab previous, Ctrl+Tab completes)
                 "HistorySize"         , 30                                  ; searches Ctrl+Up / Down bring back
             ),

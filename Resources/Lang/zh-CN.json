@@ -1022,6 +1022,8 @@
   "Prefs.SpacePrefix": "空搜索框里按空格搜索文件",
   "Prefs.SpacePrefix.Desc": "和 Alfred 一样; 按 Backspace 回到普通搜索",
   "Prefs.SpaceToRun": "按空格执行选中项 (Shift+空格输入空格)",
+  "Prefs.SwitchToRunning": "回车切换到已在运行的程序",
+  "Prefs.SwitchToRunning.Desc": "把它的窗口调到前面, 不再启动一个新的; Shift+Enter 再开一个.",
   "Prefs.SpaceToRun.Desc": "输入文字后按空格等于按 Enter; 空搜索框里按空格仍然是搜索文件",
   "Prefs.TabKey": "Tab 键",
   "Prefs.TabKey.Desc": "选择下一个结果: Tab / Shift+Tab 选下一个 / 上一个结果, Ctrl+Tab 自动补全",

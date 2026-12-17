@@ -1023,6 +1023,8 @@
   "Prefs.SpacePrefix": "空搜尋框裡按空白鍵搜尋檔案",
   "Prefs.SpacePrefix.Desc": "和 Alfred 一樣; 按 Backspace 回到一般搜尋",
   "Prefs.SpaceToRun": "按空白鍵執行選取項 (Shift+空白鍵輸入空格)",
+  "Prefs.SwitchToRunning": "Enter 切換到已在執行的程式",
+  "Prefs.SwitchToRunning.Desc": "把它的視窗調到前面, 不再啟動一個新的; Shift+Enter 再開一個.",
   "Prefs.SpaceToRun.Desc": "輸入文字後按空白鍵等於按 Enter; 空搜尋框裡按空白鍵仍然是搜尋檔案",
   "Prefs.TabKey": "Tab 鍵",
   "Prefs.TabKey.Desc": "選取下一個結果: Tab / Shift+Tab 選下一個 / 上一個結果, Ctrl+Tab 自動完成",

@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.12]
+
+测试版。
+
+Test build.
+
+### 新增
+- 回车切换到已在运行的程序 (偏好设置 → 键盘, 默认关): 打开后, 在已经有窗口的程序上按 `Enter` 切换到那个窗口 (最小化的先还原, 有几个时切到最近用过的), 不再启动一个新的; `Shift+Enter` 再开一个. 按 `Enter` 之前状态栏显示 "切换到窗口". 适用于应用, 搜到的文件和自定义命令里不带参数地启动 `.exe` 的 (包括指向 `.exe` 又没有参数的快捷方式); 带参数的, 文档, 文件夹, 网址, 脚本, 商店应用, 以管理员身份运行的程序和热键运行的命令照常启动. Wiki (窗口切换) 加了一节
+
 ## [2026.12.16.11]
 
 测试版。
@@ -2216,7 +2225,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.11...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.12...HEAD
+[2026.12.16.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.11...2026.12.16.12
 [2026.12.16.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.10...2026.12.16.11
 [2026.12.16.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...2026.12.16.10
 [2026.12.16.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...2026.12.16.9

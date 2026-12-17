@@ -12,6 +12,8 @@
 ; The window list is reused within a search; typing within 1 s doesn't enumerate again.
 ;
 ; Settings (ALTRun.json -> Features.Windows): Enabled / Keyword / InDefaultResults
+; ProgramWindow: with Keyboard.SwitchToRunning, Enter on a program (an application, a custom command for an .exe) that has a window
+; in this list switches to it instead of starting another (SearchWindow._RunEnter; the status bar says so, SearchStatusBar.EnterTitle)
 ;===============================================================================
 
 class WindowProvider {
@@ -124,6 +126,46 @@ class WindowProvider {
         if (WinGetMinMax("ahk_id " hwnd) = -1)
             WinRestore("ahk_id " hwnd)
         WinActivate("ahk_id " hwnd)
+    }
+
+    ; Keyboard.SwitchToRunning: the window to switch to instead of running item, 0 to run it. Only a program started as it is: a file result
+    ; (an application, a file found, a custom command) for an .exe or a shortcut to one, without arguments (with them it is asked to do
+    ; something, such as open a file) and without its own OnRun. Its frontmost window on the taskbar (List, z-order). A program running
+    ; as administrator isn't found while ALTRun isn't (its path can't be read): it starts again, as before. fresh: list the windows again
+    ; (Enter: one closed in the last second isn't switched to)
+    static ProgramWindow(item, fresh := false) {
+        if (!AppSettings.Keyboard["SwitchToRunning"] || !IsObject(item) || item.Kind != "file" || IsObject(item.OnRun) || item.WindowArgs
+            || Trim(item.Arguments) != "" || (exe := WindowProvider.ProgramPath(item.Arg)) = "")
+            return 0
+        if fresh
+            WindowProvider._listTime := 0
+        for window in WindowProvider.List()
+            if (window.Path = exe)                                          ; = ignores case, as Windows does for paths
+                return window.Hwnd
+        return 0
+    }
+
+    ; The full path of the .exe a target starts as it is, "" otherwise: a path (A_ and %variables%, ".." resolved), a name found on PATH
+    ; or under App Paths ("chrome"), or a shortcut (.lnk) to an .exe without arguments (read once). Not "*RunAs " targets (as administrator:
+    ; another program's window couldn't be told apart), Store apps (shell:AppsFolder\...), scripts or documents
+    static ProgramPath(target) {
+        static links := Map()
+        raw := Path.Resolve(Trim(target, '" `t'), true)
+        if (raw != "" && !InStr(raw, "\") && !InStr(raw, "*"))           ; not found on PATH: registered under App Paths?
+            raw := Path.AppPath(raw)
+        if TextTools.Match(raw, "i)^(?:[a-z]:\\|\\\\)")
+            raw := Path.Full(raw)
+        if TextTools.Match(raw, "i)\.lnk$") {
+            if !links.Has(raw) {
+                linkTarget := "", linkArgs := ""
+                try FileGetShortcut(raw, &linkTarget, , &linkArgs)
+                catch                                                       ; broken: both are left unassigned
+                    linkTarget := "", linkArgs := ""
+                links[raw] := (Trim(linkArgs) = "" && linkTarget != "") ? Path.Full(Path.ExpandEnv(linkTarget)) : ""
+            }
+            raw := links[raw]
+        }
+        return TextTools.Match(raw, "i)^(?:[a-z]:\\|\\\\)[^*?<>|]*\.exe$") ? raw : ""
     }
 
     static Close(hwnd) {

@@ -240,6 +240,7 @@ class PrefsPages {
         english.OnEvent("Change", (*) => restore.Enabled := english.Value > 1)
         PrefsForm.Section("Prefs.Group.SearchKeys")
         PrefsForm.Check("Keyboard.SpaceToRun", "Prefs.SpaceToRun")
+        PrefsForm.Check("Keyboard.SwitchToRunning", "Prefs.SwitchToRunning")   ; Enter on a program already running (the Search Window page is full)
         tabLabels := [I18n.T("Prefs.TabKey.Complete"), I18n.T("Prefs.TabKey.Next")]
         tab := PrefsForm.Choice("Keyboard.TabKey", "Prefs.TabKey", ["Complete", "Next"], tabLabels)
         PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", 120, "number")   ; the two: 120 (maintainer 12-16)            ; Ctrl+↑ / ↓ recall earlier searches

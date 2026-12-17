@@ -2776,6 +2776,94 @@ class ProviderTests {
         AppSettings.Feature("Windows")["InDefaultResults"] := 1
     }
 
+    ; Keyboard.SwitchToRunning: Enter on a program with a window open switches to it, Shift+Enter starts another (WindowProvider.ProgramWindow)
+    static SwitchToRunning() {
+        eq := (n, a, e) => TestRunner.Equal("SwitchToRunning." n, a, e)
+        prog(arg, arguments := "", extra := "") {
+            item := ResultItem("t", "", {Kind: "file", Arg: arg, Arguments: arguments})
+            if IsObject(extra)
+                for name, value in extra.OwnProps()
+                    item.%name% := value
+            return item
+        }
+        found := (item) => WindowProvider.ProgramWindow(item)
+        windows := [{Hwnd: 101, Path: "C:\Tools\Other.exe"}, {Hwnd: 102, Path: "C:\Tools\App.exe"}, {Hwnd: 103, Path: "C:\Tools\app.exe"}
+            , {Hwnd: 104, Path: A_WinDir "\notepad.exe"}]
+        savedOption := AppSettings.Keyboard["SwitchToRunning"], savedList := WindowProvider.GetOwnPropDesc("List")
+        savedActivate := WindowProvider.GetOwnPropDesc("Activate"), savedRun := ActionCatalog.GetOwnPropDesc("RunDefault")
+        activated := [], ran := []
+        WindowProvider.DefineProp("List", {Call: (this) => windows})
+        WindowProvider.DefineProp("Activate", {Call: (this, hwnd) => activated.Push(hwnd)})
+        ActionCatalog.DefineProp("RunDefault", {Call: (this, item) => ran.Push(item.Arg)})
+        try {
+            eq("off by default", AppSettings.Defaults()["Keyboard"]["SwitchToRunning"], 0)
+            AppSettings.Keyboard["SwitchToRunning"] := 0
+            eq("off: never", found(prog("C:\Tools\App.exe")), 0)
+            AppSettings.Keyboard["SwitchToRunning"] := 1
+            eq("its frontmost window", found(prog("C:\Tools\App.exe")), 102)
+            eq("any case, quoted, ..\ resolved", found(prog("c:\tools\APP.EXE")) "|" found(prog('"C:\Tools\App.exe"')) "|" found(prog("C:\Tools\Sub\..\App.exe")), "102|102|102")
+            eq("%variables%", found(prog("%SystemRoot%\notepad.exe")), 104)
+            eq("not running", found(prog("C:\Tools\New.exe")), 0)
+            eq("with arguments: started", found(prog("C:\Tools\App.exe", "D:\a.txt")), 0)
+            eq("not a program", found(prog("C:\Tools\a.ahk")) found(prog("C:\Tools\App.exe.txt")) found(prog("shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App")), "000")
+            eq("as administrator", found(prog("*RunAs C:\Tools\App.exe")), 0)
+            eq("folder / url / own OnRun / {hwnd}", found(prog("C:\Tools", , {Kind: "folder"})) found(prog("https://x.test/App.exe", , {Kind: "url"}))
+                . found(prog("C:\Tools\App.exe", , {OnRun: (*) => 0})) found(prog("C:\Tools\App.exe", , {WindowArgs: true})), "0000")
+            eq("not an item", found(""), 0)
+            eq("a name on PATH", TextTools.Match(WindowProvider.ProgramPath("notepad"), "i)^[a-z]:\\.*\\notepad\.exe$") > 0, true)
+
+            lnkDir := A_Temp "\ALTRunTest_SwitchToRunning"
+            try DirDelete(lnkDir, true)
+            DirCreate(lnkDir)
+            wine := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            try {
+                FileCreateShortcut(A_AhkPath, lnkDir "\Plain.lnk")
+                FileCreateShortcut(A_AhkPath, lnkDir "\WithArgs.lnk", , "/ErrorStdOut x.ahk")
+            }
+            if !wine
+                eq("shortcuts made", FileExist(lnkDir "\Plain.lnk") != "" && FileExist(lnkDir "\WithArgs.lnk") != "", true)
+            if FileExist(lnkDir "\Plain.lnk")
+                eq("shortcut: its .exe, not with arguments", WindowProvider.ProgramPath(lnkDir "\Plain.lnk") "|" WindowProvider.ProgramPath(lnkDir "\WithArgs.lnk"), A_AhkPath "|")
+            try DirDelete(lnkDir, true)
+
+            ; Enter / Shift+Enter, the status bar
+            SearchWindow._RunEnter(prog("C:\Tools\App.exe"))
+            eq("Enter: switches", activated.Length "|" (activated.Length ? activated[1] : "") "|" ran.Length, "1|102|0")
+            SearchWindow._RunEnter(prog("C:\Tools\App.exe"), 0, true)
+            eq("Shift+Enter: starts another", activated.Length "|" ran.Length, "1|1")
+            SearchWindow._RunEnter(prog("C:\Tools\New.exe"))
+            eq("Enter, not running: starts", activated.Length "|" ran.Length, "1|2")
+            eq("status bar", SearchStatusBar.EnterTitle(prog("C:\Tools\App.exe")) "|" SearchStatusBar.EnterTitle(prog("C:\Tools\New.exe"))
+                , I18n.T("Action.SwitchWindow") "|" I18n.T("Status.Open"))
+            AppSettings.Keyboard["SwitchToRunning"] := 0
+            SearchWindow._RunEnter(prog("C:\Tools\App.exe"))
+            eq("off: Enter starts", activated.Length "|" ran.Length "|" SearchStatusBar.EnterTitle(prog("C:\Tools\App.exe")), "1|3|" I18n.T("Status.Open"))
+        } finally {
+            WindowProvider.DefineProp("List", savedList), WindowProvider.DefineProp("Activate", savedActivate), ActionCatalog.DefineProp("RunDefault", savedRun)
+            AppSettings.Keyboard["SwitchToRunning"] := savedOption
+            WindowProvider._listTime := 0
+        }
+
+        ; a real window of another program: AutoHotkey.exe running a script with a window
+        script := A_Temp "\ALTRun-switch-test.ahk", title := "ALTRun Switch Test " A_TickCount
+        try FileDelete(script)
+        FileAppend('#NoTrayIcon`ng := Gui(, "' title '")`ng.OnEvent("Close", (*) => ExitApp())`ng.Show("w300 h120")`nSetTimer(() => ExitApp(), -20000)', script, "UTF-8")
+        Run('"' A_AhkPath '" "' script '"', , , &pid)
+        try {
+            eq("real: window shown", WinWait(title, , 10) != 0, true)
+            AppSettings.Keyboard["SwitchToRunning"] := 1
+            hwnd := WindowProvider.ProgramWindow(prog(A_AhkPath), true)
+            exePath := ""
+            try exePath := WinGetProcessPath("ahk_id " hwnd)
+            eq("real: a window of that program", (hwnd != 0) "|" exePath, "1|" A_AhkPath)
+        } finally {
+            AppSettings.Keyboard["SwitchToRunning"] := savedOption
+            try ProcessClose(pid)
+            try FileDelete(script)
+            WindowProvider._listTime := 0
+        }
+    }
+
     ; Empty search box: pinned first, then recently opened (deduplicated, limited count); only results that can be opened again are kept
     ; {hwnd} / {pid} in a custom command (#445): left in the result, filled in with the window in front before ALTRun when it runs,
     ; also for pinned / recently used entries; empty when that window is gone
