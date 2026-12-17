@@ -13,7 +13,7 @@
 | 热键 | `Key`, 如 `^!f` | 点一下框, 按下组合键 (见下文 [设置热键](#设置热键)); 鼠标热键: 在框里点鼠标中键或侧键。勾选 "保留按键原来的功能" 时, 按键原来的作用照常 (开头的 `~`) |
 | 动作 | `Action` | **选择...** 打开一个列表来选: **在 ALTRun 中搜索** (`Search`)、**显示 / 隐藏 ALTRun** (`ToggleWindow`)、你的 [自定义命令](Custom-Commands-zh) (`custom:<Id>`)、你的 [脚本](Scripts-zh) (`script:<文件名>`) 和系统命令 (文件里存的是 Id, 如 `TerminalHere`)。输入文字筛选 (名称、关键字、拼音首字母), `↑` `↓` 和 `Enter` 选定。下面的灰字说明这是什么命令、怎样拿到选中的内容; 自定义命令已删除或脚本文件夹里没有这个脚本时显示红字 |
 | 搜索内容 | `SearchText`, 如 `folder {selection}` | 只用于 "在 ALTRun 中搜索": 搜索框里预先填好的文字。`{selection}` 换成当前程序里选中的文字 (合成一行, 最多 100 字); 没有选中或选中的是文件时为空, 只填 `folder `。**插入 ▾** 在光标处插入 `{selection}`, 或把一个范围放到最前面: `folder` (文件夹)、`file`、`doc` (文档)、`pic` (图片)、`recent`、`g` (Google); 前缀见 [使用方法](Usage-zh)。留空 = 空的搜索框。列表里显示在动作后面, 如 `搜索: folder {selection}` |
-| 生效范围 | `WinTitle` | **所有程序** (留空), 或 **只在这些窗口里**: `ahk_exe WINWORD.EXE`、`ahk_class CabinetWClass` (资源管理器); `ALTRun` = 只在 ALTRun 的搜索窗口里 |
+| 生效范围 | `WinTitle` | **所有程序** (留空), 或 **只在这些窗口里**: `ahk_exe WINWORD.EXE`、`ahk_class CabinetWClass` (资源管理器); `ALTRun` = 只在 ALTRun 的搜索窗口里。把框右边的查找工具拖到窗口上就能填好 ([查找工具](Window-Switching-zh#把窗口加入列表-查找工具)) |
 
 ![选择... 列出 ALTRun 自己的动作, 你的自定义命令, 脚本和系统命令; 输入文字筛选](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker.png)
 

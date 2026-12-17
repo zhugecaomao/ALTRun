@@ -48,7 +48,7 @@ The media and volume commands (`MediaPlayPause` `MediaNext` `MediaPrev` `MediaSt
 
 ## Window Info
 
-Type `window info` over a window to see what it is: its title, class, program, path, process ID, handle, position and size. Drag the finder tool onto another window to show that one instead; while you drag, the boxes follow the mouse (when "Hide ALTRun while dragging" is off) and also show the control under it. Select a box to copy it, or use **Copy All** (every line, plus the `ahk_exe` and `ahk_class` lines a window list takes). **Open Folder** shows the program in the file manager.
+Type `window info` over a window to see what it is: its title, class, program, path, process ID, handle, position and size. Drag the finder tool onto another window to show that one instead; while you drag, the boxes follow the mouse (when "Hide ALTRun while dragging" is off) and also show the control under it. Select a box to copy it, or use **Copy All** (every line, plus the `ahk_exe` and `ahk_class` lines a window list takes). **Open Folder** shows the program in the file manager. It also opens from the `→` actions of a window in [window switching](Window-Switching#switching-and-closing); the finder tool works as in the window lists of Preferences ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)).
 
 ![Window Info over Notepad](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info.png)
 

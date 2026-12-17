@@ -69,7 +69,7 @@ Rules and limits:
 ## Privacy and where it is stored
 - Content copied from password managers (KeePass, 1Password, Bitwarden...) is never recorded, nor is content marked "don't add to clipboard history"
 - The clipboard is read about 0.15 s after a copy and closed right away (images are saved as PNG after it is closed), so screen capture tools and other programs that use the clipboard again right after writing it are not blocked
-- Add other programs you don't want recorded to `Features.Clipboard.IgnoreApps`
+- Add other programs you don't want recorded in Preferences → Clipboard → **Never record from** (`Features.Clipboard.IgnoreApps`, one program name per line, such as `KeePass.exe`); the finder tool at the bottom left of its **Edit...** window adds the program of the window you drag it onto ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool))
 - With `Persist = 0` the history is kept in memory only and is gone when ALTRun quits (no images either); turning it off in Preferences asks whether to delete the history saved so far too; otherwise it's saved on this PC only, in `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json` (very long items, images and formatting separately in `%LOCALAPPDATA%\ALTRun\Clipboard\`), so it doesn't travel with a synced or portable Data folder. Preferences → Clipboard → "Save in" can keep the text history in the Data folder instead (`LocalFiles = 1`), or everything (`LocalFiles = 0`)
 - Preferences → Clipboard can clear the history ("Clear History Now" first says how many items it deletes; pinned items are kept)
 
