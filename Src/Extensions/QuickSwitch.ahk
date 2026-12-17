@@ -149,9 +149,9 @@ class QuickSwitch {
     static _dbg := {On: 0, Ev: 0, Err: ""}
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
         if (event = 0x800B)
-            QuickSwitch._dbg.On++
+            QuickSwitch._dbg.On++, QuickSwitch._dbg.Err .= Format("o{:X} c{:X};", idObject, idChild)
         try
-            return QuickSwitch._Event(event, hwnd, idObject, idChild, time)
+            return QuickSwitch._Event(event & 0xFFFFFFFF, hwnd, idObject << 32 >> 32, idChild << 32 >> 32, time & 0xFFFFFFFF)
         catch Error as e {
             QuickSwitch._dbg.Err .= Format("{:X}", event) ":" e.Message "@" e.Line ";"
             if (++QuickSwitch._eventErrors <= 3)                            ; (not one line per event)
