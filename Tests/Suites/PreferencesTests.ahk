@@ -2384,6 +2384,38 @@ class PreferencesTests {
         eq("add on a line of its own", WindowPicker.AddLine("ahk_class X`r`n`r`n", "ahk_exe a.exe"), "ahk_class X`r`nahk_exe a.exe")
         eq("there already (any case): unchanged", WindowPicker.AddLine("AHK_EXE A.EXE`r`nb", "ahk_exe a.exe"), "AHK_EXE A.EXE`r`nb")
         eq("short", WindowPicker.Short("abcdef", 4) "|" WindowPicker.Short("abc", 4), "abc…|abc")
+        ; the choice window below the finder (12-17: a menu at the mouse closed at the first click beside it)
+        owner := Gui(, "Picker Owner Test")
+        anchor := owner.AddText("x20 y20 w32 h32", "")
+        chosen := []
+        try {
+            owner.Show("x60 y60 w300 h120 NA")
+            eq("a program list: taken at once, no window", WindowPicker.ChooseLine(info, "exe", (line) => chosen.Push(line), anchor) "|" chosen.Length "|" chosen[1], "|1|notepad.exe")
+            chooser := WindowPicker.ChooseLine({Exe: "notepad.exe", Class: "Notepad", Title: "Untitled", SelfDrawn: true}, "wintitle", (line) => chosen.Push(line), anchor)
+            state := WindowPicker._chooser, chooserHwnd := chooser.Hwnd
+            eq("choice: a row per line, the first selected", state.List.GetCount() "|" state.List.GetNext(0) "|" state.List.GetText(1, 1) "|" state.List.GetText(2, 2)
+                , "3|1|ahk_exe notepad.exe|" WindowPicker.KindText("class"))
+            eq("choice: the finder's window disabled meanwhile", (WinGetStyle(owner.Hwnd) & 0x08000000) != 0, true)
+            DllCall("GetWindowRect", "Ptr", anchor.Hwnd, "Ptr", a := Buffer(16)), DllCall("GetWindowRect", "Ptr", chooser.Hwnd, "Ptr", c := Buffer(16))
+            onScreen := Win.FitOnScreen(NumGet(a, 0, "Int"), NumGet(a, 12, "Int") + 6, NumGet(c, 8, "Int") - NumGet(c, 0, "Int"), NumGet(c, 12, "Int") - NumGet(c, 4, "Int")
+                , Win.WorkAreaAt(NumGet(a, 0, "Int"), NumGet(a, 12, "Int")))
+            eq("choice: below the finder, left edges lined up", NumGet(c, 0, "Int") "," NumGet(c, 4, "Int"), onScreen.X "," onScreen.Y)
+            selfDrawn := false
+            for ctrl in chooser
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("WindowPicker.SelfDrawn"))
+                    selfDrawn := true
+            eq("choice: the self-drawn note", selfDrawn, true)
+            state.List.Modify(2, "Select Focus")
+            WindowPicker._Choose()
+            eq("choice: the row chosen is added, the window closed, the finder's window enabled again", chosen.Length "|" chosen[2] "|" IsObject(WindowPicker._chooser)
+                . "|" DllCall("IsWindow", "Ptr", chooserHwnd) "|" ((WinGetStyle(owner.Hwnd) & 0x08000000) != 0), "2|ahk_class Notepad|0|0|0")
+            WindowPicker.ChooseLine(info, "wintitle", (line) => chosen.Push(line), anchor)
+            WindowPicker.CloseChooser()
+            eq("choice: Cancel adds nothing", chosen.Length "|" IsObject(WindowPicker._chooser) "|" ((WinGetStyle(owner.Hwnd) & 0x08000000) != 0), "2|0|0")
+        } finally {
+            WindowPicker.CloseChooser()
+            owner.Destroy()
+        }
         eq("kinds named", WindowPicker.KindText("exe") "|" WindowPicker.KindText("class") "|" WindowPicker.KindText("title"), I18n.T("WindowPicker.Kind.exe") "|" I18n.T("WindowPicker.Kind.class") "|" I18n.T("WindowPicker.Kind.title"))
         icon := WindowPicker.FinderIcon(), cursor := WindowPicker.FinderIcon(true)
         eq("the finder's picture and pointer, drawn once", (icon != 0) " " (cursor != 0) " " (icon != cursor) " " (WindowPicker.FinderIcon() = icon), "1 1 1 1")
