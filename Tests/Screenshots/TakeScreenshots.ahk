@@ -1037,6 +1037,7 @@ class Shots {
             throw Error("Notepad not shown")
         WinGetPos(&ex, &ey, &ew, &eh, editor)
         WinMove(ex + ew + 40, ey, 520, 360, note)                           ; beside the editor, not under it
+        WinSetAlwaysOnTop(1, note)                                          ; (over the backdrop, which took the drop at first)
         finder := 0
         for ctrl in WinGetControlsHwnd(editor)                              ; the finder: the sunken box (SS_NOTIFY, WS_EX_CLIENTEDGE)
             if (WinGetClass(ctrl) = "Static" && (WinGetExStyle(ctrl) & 0x200) && (WinGetStyle(ctrl) & 0x100))
@@ -1050,6 +1051,8 @@ class Shots {
         MouseClickDrag("Left", (NumGet(r, 0, "Int") + NumGet(r, 8, "Int")) // 2, (NumGet(r, 4, "Int") + NumGet(r, 12, "Int")) // 2, nx + nw // 2, ny + nh // 2)
         if !(chooser := WinWait("Add Window ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
             throw Error("choice window not shown")
+        if !InStr(ListViewGetContent("", "SysListView321", chooser), "Notepad")
+            throw Error("dropped on another window: " ListViewGetContent("", "SysListView321", chooser))
         MouseMove(0, 0, 0)                                                  ; (no hover on a row)
         Sleep(800)
         return [editor, chooser]
