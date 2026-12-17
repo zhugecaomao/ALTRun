@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.7"
+    static Version := "2026.12.16.8"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -673,10 +673,12 @@ class App {
     }
 
     ; One tap of the Win key alone shows ALTRun (General.SingleTap, only in ALTRun.json, #943): "Win" = either, "LWin" / "RWin" = only
-    ; that one; "" = off. Each press sends the mask key while Win is down, so Windows takes it as Win+<a key>: the Start menu no
-    ; longer opens on a lone press (Ctrl+Esc and a click on Start still open it), Win+E and the other shortcuts work as before. A tap
-    ; counts as for double-tap: no other key between down and up, held at most TapHoldMs. Over a window run as administrator the
-    ; keys don't reach ALTRun, and the Win key opens the Start menu as usual
+    ; that one; "" = off. Each press sends the mask key while Win is down, so Windows takes it as Win+<a key>: Win+E and the other
+    ; shortcuts work as before, and Windows no longer opens the Start menu on a lone press. A tap counts as for double-tap: no other
+    ; key between down and up, held at most TapHoldMs. Held longer and let go alone, ALTRun opens the Start menu (Ctrl+Esc).
+    ; The mask goes with every key-down, also the auto-repeat of a held key: sent only with the first, Windows saw the last repeated
+    ; Win-down right before the release, as a lone press, and opened the Start menu after about a second (12-17). Over a window run
+    ; as administrator the keys don't reach ALTRun, and the Win key opens the Start menu as usual
     static _winDownAt := 0, _winHeld := false
 
     static SingleTapKeys(setting) {
@@ -685,22 +687,31 @@ class App {
         return TextTools.Match(setting, "i)^[LR]Win$") ? [setting] : []
     }
 
+    ; What letting go of the Win key does: "show" (a tap) / "start" (held alone: the Start menu) / "" (with another key, e.g. Win+E)
+    static SingleTapAction(priorKey, key, heldMs) {
+        if (priorKey != key)
+            return ""
+        return (heldMs > App.TapHoldMs) ? "start" : "show"
+    }
+
     static _WinDown() {
-        if App._winHeld                                                     ; auto-repeat while held
-            return
-        App._winHeld := true, App._winDownAt := A_TickCount
         Send("{Blind}{vkE8}")                                               ; the mask key: an unassigned key, Win stays down
+        if !App._winHeld                                                    ; (the auto-repeat while held: the time of the first)
+            App._winHeld := true, App._winDownAt := A_TickCount
     }
 
     static _WinUp() {
         App._winHeld := false
         key := TextTools.Replace(A_ThisHotkey, "i)^~|\s+up$")
-        if (App.TapDecision(A_PriorKey, key, A_TickCount - App._winDownAt, 0) = "reset")   ; Win+E, or held
-            return
-        if (AppSettings.General["DoubleTapNotInGames"] && (reason := App.GameReason(App.GameFacts())) != "")
-            Logger.Debug("App: Win tap ignored, " reason)
-        else
-            SearchWindow.Toggle()
+        switch App.SingleTapAction(A_PriorKey, key, A_TickCount - App._winDownAt) {
+            case "start":
+                Send("^{Esc}")
+            case "show":
+                if (AppSettings.General["DoubleTapNotInGames"] && (reason := App.GameReason(App.GameFacts())) != "")
+                    Logger.Debug("App: Win tap ignored, " reason)
+                else
+                    SearchWindow.Toggle()
+        }
     }
 
     ; Double-tap does nothing while a game is played (General.DoubleTapNotInGames, as WinShun's GameGuard): games use Ctrl to crouch

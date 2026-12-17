@@ -27,7 +27,8 @@
 ;   win         (the same ALTRun has SingleTap = LWin, #943) one tap of left Win from the keyboard shows the search window, and it
 ;               stays in front (the Start menu didn't open and take the focus)
 ;   win-r       Win+R still opens the Run dialog, and doesn't show the search window
-;   win-held    left Win held for 0.8 s and let go alone doesn't show it
+;   win-held    left Win held for 0.8 s, repeating as a held key does, and let go alone doesn't show it (ALTRun opens the Start
+;               menu then, with Ctrl+Esc: said in the line, not checked, as a runner may have no Start menu)
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
@@ -257,14 +258,18 @@ WinR(n) {
 
 WinHeld(n) {
     FrontSource()
-    KeyWin(true), Sleep(800), KeyWin(false)
+    KeyWin(true)
+    Loop 24                                                                 ; the auto-repeat of a held key: Win-down every 33 ms
+        Sleep(33), KeyWin(true)
+    KeyWin(false)
     shown := WinWait(SearchTitle(), , 1.5)
+    start := WinActive("ahk_exe StartMenuExperienceHost.exe") || WinActive("ahk_exe SearchHost.exe")
     if shown {
         SendEvent("{Esc}")
         WinWaitClose(shown, , 3)
     }
     LeaveStart()
-    Result("win-held", n, !shown, shown ? "a held Win showed the search window" : "not shown")
+    Result("win-held", n, !shown, (shown ? "a held Win showed the search window" : "not shown") (start ? ", the Start menu opened" : ", no Start menu seen"))
 }
 
 ; The window in front, for a failed round ("class (program) title")

@@ -5,6 +5,19 @@
 
 ## [未发布]
 
+## [2026.12.16.8]
+
+测试版。
+
+Test build.
+
+### 改进
+- 单按 Win 键呼出 (`SingleTap`): 按住 Win 键一会儿再松开会打开开始菜单 (原来按住约 1 秒时, 开始菜单会被自动重复的按键带出来, 时有时无)
+- Total Commander 里的打开 / 保存对话框 (例如查看器 F3 里的 "打开") 也出现对话框面板: 默认的排除窗口 (Never in) 去掉了 `ahk_exe TOTALCMD64.exe`。TC 自己的复制、解压等窗口不是标准对话框, 不受影响。老用户的设置里还有这一行, 要在 偏好设置 → Quick Switch → Never in 里手动删掉
+
+### 修复
+- 窗口信息关闭后再打开, 提示 "Gui has no window." 打不开
+
 ## [2026.12.16.7]
 
 测试版。
@@ -2169,7 +2182,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...HEAD
+[2026.12.16.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...2026.12.16.8
 [2026.12.16.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...2026.12.16.7
 [2026.12.16.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...2026.12.16.6
 [2026.12.16.5]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.4...2026.12.16.5

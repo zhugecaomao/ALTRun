@@ -2359,8 +2359,16 @@ class PreferencesTests {
                     , "Moved|" I18n.T("WindowPicker.SelfDrawn") "|0")
             }
             eq("shown again: the same window", WindowInfo.Show() = window, true)
+            WindowInfo.Close()
+            eq("closed: forgotten", WindowInfo.Gui, "")
+            again := WindowInfo.Show(g.Hwnd)                                ; (12-17: "Gui has no window." on every later Show)
+            eq("opened again after closing: a new window", IsObject(again) && again != window && DllCall("IsWindow", "Ptr", again.Hwnd), true)
+            g2 := WindowInfo.Gui
+            g2.Destroy()                                                    ; destroyed some other way: Show and Fill still work
+            WindowInfo.Fill(info)
+            eq("destroyed without Close: shown again", DllCall("IsWindow", "Ptr", WindowInfo.Show().Hwnd), 1)
         } finally {
-            try WindowInfo.Gui.Destroy()
+            WindowInfo.Close()
             g.Destroy()
         }
         title := ""
