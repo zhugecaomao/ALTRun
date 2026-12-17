@@ -17,7 +17,7 @@ class WindowInfo {
     static Fields := ["Title", "Class", "Program", "Path", "Pid", "Handle", "Position", "Control"]
 
     static Show(hwnd := 0) {
-        if !(IsObject(WindowInfo.Gui) && DllCall("IsWindow", "Ptr", WindowInfo.Gui.Hwnd))
+        if !WindowInfo._Open()
             WindowInfo._Build()
         if (hwnd && DllCall("IsWindow", "Ptr", hwnd) && WindowInfo._Other(hwnd)) {
             info := WindowPicker.Info(hwnd)
@@ -27,6 +27,18 @@ class WindowInfo {
         Win.ShowOnScreen(WindowInfo.Gui)
         try WindowInfo._close.Focus()                                       ; (not the check box first in the window)
         return WindowInfo.Gui
+    }
+
+    ; The window is open. (Closing destroys it and forgets it: the Hwnd of a destroyed Gui throws "Gui has no window.", which
+    ; made every later Show fail, 12-17)
+    static _Open() {
+        try return IsObject(WindowInfo.Gui) && DllCall("IsWindow", "Ptr", WindowInfo.Gui.Hwnd)
+        return false
+    }
+
+    static Close() {
+        try WindowInfo.Gui.Destroy()
+        WindowInfo.Gui := "", WindowInfo._info := ""
     }
 
     ; A window of another program (ALTRun's own aren't shown: the search window is what ALTRun was called from)
@@ -58,19 +70,19 @@ class WindowInfo {
         folder := g.AddButton("x+8 yp w110", I18n.T("WindowInfo.OpenFolder"))
         folder.OnEvent("Click", (*) => WindowInfo.OpenFolder())
         close := g.AddButton("xm+" (width - 80) " yp w80 Default", I18n.T("WindowInfo.Close"))
-        close.OnEvent("Click", (*) => g.Destroy())
+        close.OnEvent("Click", (*) => WindowInfo.Close())
         WindowInfo._buttons := [copy, folder], WindowInfo._close := close
         for each in WindowInfo._buttons
             each.Enabled := false                                           ; until a window is shown
-        g.OnEvent("Escape", (*) => g.Destroy())
-        g.OnEvent("Close", (*) => g.Destroy())
+        g.OnEvent("Escape", (*) => WindowInfo.Close())
+        g.OnEvent("Close", (*) => WindowInfo.Close())
         WindowInfo.Gui := g, WindowInfo._info := ""
         return g
     }
 
     ; The boxes for info (WindowPicker.Info)
     static Fill(info) {
-        if !(IsObject(WindowInfo.Gui) && DllCall("IsWindow", "Ptr", WindowInfo.Gui.Hwnd))
+        if !WindowInfo._Open()
             return
         WindowInfo._info := info
         for field, text in WindowInfo.Values(info)
