@@ -146,10 +146,14 @@ class QuickSwitch {
     ; error dialog: a dialog comes to the front, which is the next event, and so on (12-17: dozens of dialogs, see Logger.Ms)
     static _eventErrors := 0
 
+    static _dbg := {On: 0, Ev: 0, Err: ""}
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
+        if (event = 0x800B)
+            QuickSwitch._dbg.On++
         try
             return QuickSwitch._Event(event, hwnd, idObject, idChild, time)
         catch Error as e {
+            QuickSwitch._dbg.Err .= Format("{:X}", event) ":" e.Message "@" e.Line ";"
             if (++QuickSwitch._eventErrors <= 3)                            ; (not one line per event)
                 Logger.Warn("QuickSwitch: window event failed: " e.Message " (" e.What ", line " e.Line ")")
         }
@@ -171,6 +175,8 @@ class QuickSwitch {
         }
         if (idObject != 0 || idChild != 0 || !hwnd)                         ; windows only (OBJID_WINDOW), not the caret, the cursor or parts of controls
             return
+        if (event = 0x800B)
+            QuickSwitch._dbg.Ev++
         if (event = 0x800B)                                                 ; EVENT_OBJECT_LOCATIONCHANGE while the dialog is dragged
             return (hwnd = QuickSwitchPanel._panelFor) ? SetTimer(QuickSwitch._placeTimer, -1) : 0
         if (A_TickCount - QuickSwitch._checkDueSince > QuickSwitch.CheckDelayMs + 500)   ; a check is already to come: not put off (see "candidate"

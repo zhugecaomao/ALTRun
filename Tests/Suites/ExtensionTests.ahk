@@ -1660,7 +1660,7 @@ class ExtensionTests {
             TestRunner.True("QuickSwitch.a control shown later is checked (" shownLater ")", shownLater >= 1)
             eq("controls of a recognized dialog aren't watched", shownAfter, 0)
             TestRunner.True("QuickSwitch.settle: a title set later is checked (" renamed ")", renamed >= 1)
-            TestRunner.True("QuickSwitch.drag: the panel follows the location changes (" followed ")", dragHooked && followed >= 3)
+            TestRunner.True("QuickSwitch.drag: the panel follows the location changes (" followed " on " QuickSwitch._dbg.On " ev " QuickSwitch._dbg.Ev " err " QuickSwitch._dbg.Err ")", dragHooked && followed >= 3)
             eq("drag: unhooked when it ends, placed once more", dragUnhooked " " (afterEnd - followed >= 1) " " (places.Count = afterEnd), "1 1 1")
             ; The whole way: an Open dialog in another process gets the panel, no full checks poll while it is open (only the window in
             ; front is compared, see _CheckForeground), and the panel closes with it
