@@ -28,6 +28,36 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
+## Adding a window to a list: the finder tool
+Several settings take a list of windows (one condition per line: `ahk_exe program.exe`, `ahk_class ClassName` or part of the title). You don't have to look up a window's program or class with another tool: drag the finder tool (the box with a crosshair, as in WinSpy++) onto the window.
+
+| Where | The finder tool | What it adds |
+|---|---|---|
+| Preferences → Quick Switch → **Other dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#automatic-switching)) | Bottom left of the **Edit...** window | The line you choose |
+| Preferences → Date Stamp → both **Works in** lists ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Same | The line you choose |
+| Preferences → Snippets → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The line you choose |
+| Preferences → Clipboard → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
+| A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | Right of the window box | The line you choose replaces the box, and "Only in windows matching" is selected |
+| [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on |
+
+Step by step:
+1. Press the left mouse button on the finder tool and keep it pressed: the mouse becomes the crosshair.
+2. Move over the window you want: it is framed in red, and a tooltip shows its program, class and title. Meanwhile ALTRun's own windows turn transparent, so a window they cover can be picked too; untick **Hide ALTRun while dragging** to keep them visible (until ALTRun quits). `Esc` cancels.
+3. Release the mouse: the **Add Window** window opens below the finder tool, with one line per way to name the window. The list editor waits until you close it.
+4. `Enter`, a double-click or **Add** adds the selected line at the end of the list (a line already in the list isn't added twice); `Esc` or **Cancel** adds nothing. Click **OK** in the list editor to keep the change.
+
+![Add Window: the lines the window can be added as](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-pick-choice.png)
+
+| Line | Kind | Matches |
+|---|---|---|
+| `ahk_exe notepad.exe` | program (selected first) | Every window of that program; usually the one you want |
+| `ahk_class Notepad` | window class | Windows of that kind, from any program using the class (`#32770` is every standard dialog, of every program) |
+| `Packing List.txt - Notepad` | title | Windows whose title contains this text (case-sensitive): it changes when the program opens another document, so shorten it to the part that stays, such as `- Notepad` |
+
+- Some windows are skipped and the window under them is taken: ALTRun's own, windows the mouse goes through, minimized windows and windows on another virtual desktop.
+- "Draws its own controls (no standard controls)" under the lines: the program draws its window itself (Qt, Electron, Arke...). The window can still go in the list, but features that read or type into a box may not work there; for example the date stamp can't find a file name box to rename.
+- Another way to get the lines: `w` + the window's title, `→`, **Copy ahk_exe …** or **Copy ahk_class …** (see [Switching and closing](#switching-and-closing)).
+
 ## Which windows are listed
 The same windows as on the taskbar:
 

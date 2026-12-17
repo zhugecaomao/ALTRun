@@ -43,7 +43,7 @@ Before you type, the window lists the items you pinned and, if you like, the one
 Bookmarks of Chrome, Edge, Brave and Vivaldi show up in the results (`bm` for bookmarks only); `h keywords` searches the browser history. [More](Bookmarks)
 
 ### Window switching
-`w` + a title or program name switches to an open window; `w ` lists them all. [More](Window-Switching)
+`w` + a title or program name switches to an open window; `w ` lists them all. `→` on a window: Window Info, copy its `ahk_exe` / `ahk_class` line, close it. Window lists in Preferences get a finder tool: drag it onto a window to add it. [More](Window-Switching)
 
 ![Window switching](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
