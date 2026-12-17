@@ -142,20 +142,8 @@ class QuickSwitch {
         return DllCall("SetWinEventHook", "UInt", eventMin, "UInt", eventMax, "Ptr", 0, "Ptr", QuickSwitch._eventCallback, "UInt", pid, "UInt", tid, "UInt", 0, "Ptr")   ; WINEVENT_OUTOFCONTEXT
     }
 
-    ; Keep the callback short: the work runs from a timer, after the event is handled. An error in it goes into the log, not into an
-    ; error dialog: a dialog comes to the front, which is the next event, and so on (12-17: dozens of dialogs, see Logger.Ms)
-    static _eventErrors := 0
-
+    ; Keep the callback short: the work runs from a timer, after the event is handled
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
-        try
-            return QuickSwitch._Event(event, hwnd, idObject, idChild, time)
-        catch Error as e {
-            if (++QuickSwitch._eventErrors <= 3)                            ; (not one line per event)
-                Logger.Warn("QuickSwitch: window event failed: " e.Message " (" e.What ", line " e.Line ")")
-        }
-    }
-
-    static _Event(event, hwnd, idObject, idChild, time) {
         if (!QuickSwitch._eventAt && event != 0xA && event != 0xB && event != 0x800B)
             QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := (A_TickCount - time) & 0xFFFFFFFF   ; the event's time is GetTickCount's, 32 bits
         if (event = 0x3) {                                                  ; EVENT_SYSTEM_FOREGROUND
