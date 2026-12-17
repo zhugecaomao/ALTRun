@@ -45,6 +45,7 @@ class PrefsPages {
         PrefsForm.Section("Prefs.Group.Window")
         PrefsForm.Check("Window.HideOnDeactivate", "Prefs.HideOnDeactivate")
         PrefsForm.Check("Window.SingleClick", "Prefs.SingleClick")
+        PrefsForm.Check("Window.SwitchToRunning", "Prefs.SwitchToRunning")
         keepLast := PrefsForm.Check("Window.KeepLastQuery", "Prefs.KeepLastQuery")
         keepFor := PrefsForm.InlineField("Window.KeepLastQueryMinutes", "Prefs.KeepLastQueryMinutes", 120, "number", true)   ; the number boxes: 120 (maintainer 12-16)
         keepFor.Enabled := keepLast.Value                                   ; only matters while the last search is kept

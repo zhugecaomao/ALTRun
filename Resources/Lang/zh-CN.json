@@ -601,6 +601,8 @@
   "Prefs.Section.Startup": "启动和 Windows",
   "Prefs.Section.SyncTasks": "同步任务",
   "Prefs.SingleClick": "单击打开结果",
+  "Prefs.SwitchToRunning": "程序已在运行时切换到它的窗口",
+  "Prefs.SwitchToRunning.Desc": "回车打开的程序已经有窗口时切换过去; Shift+Enter 再开一个.",
   "Prefs.HideOnDeactivate.Desc": "点击别的窗口或切换程序时自动隐藏; 关闭后只能按 Esc 或热键隐藏",
   "Prefs.HistorySize": "搜索历史条数",
   "Prefs.HistorySize.Desc": "Ctrl+↑ / Ctrl+↓ 调出最近的搜索",

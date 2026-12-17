@@ -143,6 +143,7 @@
 |---|---|---|
 | HideOnDeactivate | 1 | 搜索窗口失去焦点时隐藏 |
 | SingleClick | 0 | 1 = 单击结果就执行, 和 `Enter` 一样 (偏好设置 → 搜索窗口 → "单击打开结果"); 0 = 单击选择, 双击执行 |
+| SwitchToRunning | 0 | 1 = 在已经有窗口的程序上按 `Enter` 切换过去, `Shift+Enter` 再开一个 (偏好设置 → 搜索窗口 → "程序已在运行时切换到它的窗口"; 见 [窗口切换](Window-Switching-zh#程序已在运行时切换过去)); 0 = 再启动一次 |
 | KeepLastQuery | 0 | 呼出窗口时保留上一次的搜索 (输入、文件搜索模式和选中的行), 文字全选: `Enter` 再执行一次; 直接输入或按 `Backspace` 开始新的搜索 (文件搜索也会退出); 按 `空格` 开始新的文件搜索。从 2.x 升级时沿用 `KeepInput` |
 | KeepLastQueryMinutes | 5 | 打开 `KeepLastQuery` 时, 上一次的搜索只保留这么多分钟; 超过以后呼出窗口, 搜索框是空的。`0` = 不限 |
 | ShowTips | 1 | 轮换显示使用提示, 用灰色文字显示在空搜索框里 |

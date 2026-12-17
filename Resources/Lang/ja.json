@@ -601,6 +601,8 @@
   "Prefs.Section.Startup": "起動と Windows",
   "Prefs.Section.SyncTasks": "同期タスク",
   "Prefs.SingleClick": "シングルクリックで結果を開く",
+  "Prefs.SwitchToRunning": "実行中のプログラムはそのウィンドウに切り替える",
+  "Prefs.SwitchToRunning.Desc": "Enter で開くプログラムのウィンドウがあれば切り替えます. Shift+Enter で新しく起動します.",
   "Prefs.HideOnDeactivate.Desc": "他のウィンドウに切り替えると自動的に隠れます。オフなら Esc かホットキーで隠します。",
   "Prefs.HistorySize": "検索履歴の件数",
   "Prefs.HistorySize.Desc": "Ctrl+↑ / Ctrl+↓ で最近の検索履歴を呼び出せます。",

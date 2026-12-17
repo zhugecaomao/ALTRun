@@ -891,6 +891,8 @@ class I18n {
         s["Prefs.ShowTrayIcon"]        := "Show tray icon (without it, open Preferences with F2 or the menu icon)"
         s["Prefs.HideOnDeactivate"]    := "Hide the window when it loses focus"
         s["Prefs.SingleClick"]         := "Open a result with a single click"
+        s["Prefs.SwitchToRunning"]     := "Switch to a program that is already running"
+        s["Prefs.SwitchToRunning.Desc"] := "Enter on a program with a window open switches to that window; Shift+Enter starts another one."
         s["Prefs.HideOnDeactivate.Desc"] := "Hides when you click another window or switch programs. When off, press Esc or the hotkey to hide."
         s["Prefs.Density"]             := "Density"
         s["Prefs.Density.Comfortable"] := "Comfortable"
