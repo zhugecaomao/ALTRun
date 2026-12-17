@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '7 2 * * 1'                                                   # Mondays 02:07 UTC: the tests on the newest AutoHotkey v2 release (.github/actions/setup-ahk)
   workflow_dispatch:
+    inputs:
+      latest:
+        description: "Run on the newest AutoHotkey v2 release, as on Mondays (and report a newer AutoHotkey / Ahk2Exe)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +37,8 @@ jobs:
       - name: Download AutoHotkey v2                                      # pinned (.github/actions/setup-ahk); the weekly run tries the newest release
         uses: ./.github/actions/setup-ahk
         with:
-          latest: ${{ github.event_name == 'schedule' }}
+          latest: ${{ github.event_name == 'schedule' || inputs.latest == true }}
+          report: true                                                    # with latest: one notice per run, from this job
 
       # The steps below stop a script that hangs (a dialog nobody closes) and print the dialog's text (Tests/Tools/RunAhk.ps1).
       # Checked here with a script that is stuck on a message box: stopped after 5 s, its text printed, exit code 124
@@ -240,7 +246,7 @@ jobs:
       - name: Download AutoHotkey v2
         uses: ./.github/actions/setup-ahk
         with:
-          latest: ${{ github.event_name == 'schedule' }}
+          latest: ${{ github.event_name == 'schedule' || inputs.latest == true }}
 
       - name: Unit tests
         shell: pwsh
