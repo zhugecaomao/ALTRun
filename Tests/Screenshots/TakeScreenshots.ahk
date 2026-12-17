@@ -1038,8 +1038,11 @@ class Shots {
         WinMove(wx + ww + 24, wy, 460, wh, note)                            ; beside Window Info
         WinSetAlwaysOnTop(1, note), WinSetAlwaysOnTop(1, window)
         Shots.BackdropBehind(note)
-        if ControlGetChecked("Hide ALTRun while dragging", window)
-            ControlClick("Hide ALTRun while dragging", window)
+        loop 5 {                                                            ; (the click is posted: BM_GETCHECK, sent, may come first)
+            if !ControlGetChecked("Hide ALTRun while dragging", window)
+                break
+            ControlClick("Hide ALTRun while dragging", window), Sleep(300)
+        }
         if ControlGetChecked("Hide ALTRun while dragging", window)
             throw Error("Hide ALTRun while dragging still ticked")
         try ControlFocus("Close", window)                                  ; no dotted focus rectangle left (the click showed them):
