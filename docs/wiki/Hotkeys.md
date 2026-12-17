@@ -88,8 +88,7 @@ The settings file still uses AutoHotkey syntax (`!` Alt, `^` Ctrl, `+` Shift, `#
 ### Opening ALTRun with the Win key alone
 
 This is only in the settings file, at your own risk: add `"SingleTap": "Win"` to the `General` section of `ALTRun.json` (or `"LWin"` / `"RWin"` for only the left or right Win key; `""` turns it off again). Then one short press of the Win key with no other key opens ALTRun, like a press of the ALTRun hotkey:
-- The Win key alone no longer opens the Start menu: open it with `Ctrl+Esc` or a click on Start. `Win+E`, `Win+R`, `Win+V` and the other Win shortcuts work as before
-- Holding the Win key longer (more than about 0.3 s) and letting go does nothing
+- A short press no longer opens the Start menu. Hold the Win key a moment (more than about 0.3 s) and let go to open it, or press `Ctrl+Esc` or click Start. `Win+E`, `Win+R`, `Win+V` and the other Win shortcuts work as before
 - While a window running as administrator is in front, Windows doesn't pass the key to ALTRun: there the Win key opens the Start menu as usual (see [FAQ](FAQ#caps-lock-and-other-features-dont-work-in-windows-running-as-administrator))
 - Like double-tap, it does nothing while a game is in front, unless `DoubleTapNotInGames` is 0
 - The ALTRun hotkey and the second hotkey keep working; it isn't in Preferences, because it changes what the Win key does in Windows

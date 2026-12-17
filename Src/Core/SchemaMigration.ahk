@@ -291,7 +291,7 @@ class SchemaMigration {
         if (dateStamp.Has("AppendWindows") && dateStamp["AppendWindows"] = "ahk_class TCmtEditForm,ahk_exe Notepad4.exe")
             dateStamp["AppendWindows"] := "ahk_class TCmtEditForm, ahk_exe Notepad4.exe"   ; the old default, only written the same way
         switcher := SchemaMigration._Section(extensions, "QuickSwitch")
-        SchemaMigration._AddWindows(switcher, "ExcludeWindows", ["ahk_exe 7zG.exe", "ahk_exe TOTALCMD64.exe"])   ; 7-Zip extract, TC's dialogs
+        SchemaMigration._AddWindows(switcher, "ExcludeWindows", ["ahk_exe 7zG.exe"])   ; 7-Zip extract (TC's dialogs no longer: its Open dialogs are real ones, 12-17)
 
         if (data.Has("Hotkeys") && data["Hotkeys"] is Array) {
             i := data["Hotkeys"].Length

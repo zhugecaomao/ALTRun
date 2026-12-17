@@ -218,7 +218,7 @@ class CoreTests {
             , "ahk_class CabinetWClass,ahk_class Progman,ahk_class WorkerW,ahk_class #32770,ahk_class TTOTAL_CMD,ahk_class TSTDTREEDLG,ahk_class TCOMBOINPUT")
         eq("4->5 rename windows = new default", TextTools.JoinList(v5["Extensions"]["AutoDate"]["RenameWindows"], ","), TextTools.JoinList(defaults["Extensions"]["AutoDate"]["RenameWindows"], ","))
         eq("4->5 append windows = new default", TextTools.JoinList(v5["Extensions"]["AutoDate"]["AppendWindows"], ","), TextTools.JoinList(defaults["Extensions"]["AutoDate"]["AppendWindows"], ","))
-        eq("4->5 exclude windows: TC added (7-Zip too, removed again by 7->8, #609)", TextTools.JoinList(v5["Extensions"]["QuickSwitch"]["ExcludeWindows"], ","), "ahk_class SysListView32,ahk_exe Explorer.exe,ahk_exe TOTALCMD64.exe")
+        eq("4->5 exclude windows: 7-Zip added and removed again by 7->8 (#609), TC not (its Open dialogs are real ones)", TextTools.JoinList(v5["Extensions"]["QuickSwitch"]["ExcludeWindows"], ","), "ahk_class SysListView32,ahk_exe Explorer.exe")
         eq("4->5 old F1 hotkey removed, others kept", v5["Hotkeys"].Length "|" v5["Hotkeys"][1]["Key"], "1|~MButton")
         sizes := v5["Features"]["Calculator"]["BarSizes"]
         eq("4->5 bar sizes as numbers", (sizes[1] is Integer) "|" sizes[1] "|" sizes[3] "|" (sizes[3] is Integer) "|" sizes[4] "|" sizes[5], "1|13|20|1|25|abc")
@@ -1314,10 +1314,12 @@ class CoreTests {
         eq("single: either win", single("Win"), "LWin RWin")
         eq("single: left win only", single("LWin") "|" single("rwin"), "LWin|rwin")
         eq("single: other keys not taken", single("LCtrl") "|" single("Alt") "|" single("#"), "||")
-        eq("single: a tap", App.TapDecision("LWin", "LWin", 80, 0) != "reset", true)
-        eq("single: win+e", App.TapDecision("e", "LWin", 80, 0), "reset")
-        eq("single: held", App.TapDecision("LWin", "LWin", 800, 0), "reset")
-        eq("single: right win", App.TapDecision("RWin", "RWin", 80, 0) != "reset", true)
+        eq("single: a tap", App.SingleTapAction("LWin", "LWin", 80), "show")
+        eq("single: win+e", App.SingleTapAction("e", "LWin", 80), "")
+        eq("single: win+e held", App.SingleTapAction("e", "LWin", 800), "")
+        eq("single: held alone -> the Start menu", App.SingleTapAction("LWin", "LWin", 800), "start")
+        eq("single: right win", App.SingleTapAction("RWin", "RWin", 80), "show")
+        eq("single: at the limit still a tap", App.SingleTapAction("LWin", "LWin", App.TapHoldMs), "show")
         ; in games (DoubleTapNotInGames): ignored over exclusive full screen or a program holding the mouse, never over ALTRun / the desktop
         eq("games: default on", AppSettings.Defaults()["General"]["DoubleTapNotInGames"], 1)
         ignored := (facts) => App.GameReason(facts) != ""
