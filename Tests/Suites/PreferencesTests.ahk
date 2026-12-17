@@ -2496,6 +2496,31 @@ class PreferencesTests {
         }
     }
 
+    ; Window Info's finder frames the control under the mouse in yellow (over the window's red frame), cut to its window; hidden for none
+    static WindowPickerControlFrame() {
+        eq := (n, a, e) => TestRunner.Equal("WindowPickerControlFrame." n, a, e)
+        g := Gui("+AlwaysOnTop -DPIScale", "Control Frame Test")
+        box := g.AddEdit("x20 y20 w200 h60")
+        wide := g.AddEdit("x10 y100 w600 h40")                              ; wider than its window
+        g.Show("x100 y100 w300 h200 NA")
+        try {
+            WindowPicker._ShowControlFrame(box.Hwnd, g.Hwnd)
+            frame := WindowPicker._frames["control"]
+            WinGetPos(&ex, &ey, &ew, &eh, box.Hwnd)
+            WinGetPos(&tx, &ty, &tw, , frame[1].Hwnd)                       ; the top part
+            WinGetPos(&rx, , &rw, , frame[4].Hwnd)                          ; the right part
+            eq("on the control", DllCall("IsWindowVisible", "Ptr", frame[1].Hwnd) " " (tx = ex) " " (ty = ey) " " (tw = ew) " " (rx + rw = ex + ew), "1 1 1 1 1")
+            eq("yellow", frame[1].BackColor, "FFC800")
+            WindowPicker._ShowControlFrame(wide.Hwnd, g.Hwnd)
+            WinGetPos(&gx, , &gw, , g.Hwnd), WinGetPos(&rx, , &rw, , frame[4].Hwnd)
+            eq("cut to its window", rx + rw = gx + gw, true)
+            WindowPicker._ShowControlFrame(0)
+            eq("hidden", DllCall("IsWindowVisible", "Ptr", frame[1].Hwnd) DllCall("IsWindowVisible", "Ptr", frame[4].Hwnd), "00")
+        } finally {
+            WindowPicker._ShowControlFrame(0), g.Destroy()
+        }
+    }
+
     static ShortBoxes120() {
         eq := (n, a, e) => TestRunner.Equal("ShortBoxes120." n, a, e)
         right := Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)

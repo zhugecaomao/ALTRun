@@ -37,7 +37,7 @@ class Shots {
 
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
-                         , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info"
+                         , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
                          , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
@@ -83,6 +83,7 @@ class Shots {
             ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
             ["window-actions", "Light", "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
             ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
+            ["window-info-control", "Light", "", () => Shots.WindowInfoControl()],   ; Wiki: the finder held over Notepad's text: red window, yellow control
             ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
             ["pttools",     "Light", "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
             ["spf2m",       "Light", "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
@@ -1024,6 +1025,55 @@ class Shots {
         WinSetAlwaysOnTop(1, window)
         Sleep(1000)
         return window
+    }
+
+    ; Window Info's finder held over Notepad's text with the mouse ("Hide ALTRun while dragging" off, so the boxes show it): Notepad
+    ; framed in red, its text control in yellow. Saved here, while the button is still down ("" for Run): the frames are windows of
+    ; their own, which CaptureWindows would put behind the two it raises
+    static WindowInfoControl() {
+        window := Shots.WindowInfo()
+        if !(note := WinExist("Packing List.txt"))
+            throw Error("Notepad not found")
+        WinGetPos(&wx, &wy, &ww, &wh, window)
+        WinMove(wx + ww + 24, wy, 460, wh, note)                            ; beside Window Info
+        WinSetAlwaysOnTop(1, note), WinSetAlwaysOnTop(1, window)
+        Shots.BackdropBehind(note)
+        loop 5 {                                                            ; (the click is posted: BM_GETCHECK, sent, may come first)
+            if !ControlGetChecked("Hide ALTRun while dragging", window)
+                break
+            ControlClick("Hide ALTRun while dragging", window), Sleep(300)
+        }
+        if ControlGetChecked("Hide ALTRun while dragging", window)
+            throw Error("Hide ALTRun while dragging still ticked")
+        try ControlFocus("Close", window)                                  ; no dotted focus rectangle left (the click showed them):
+        for ctrl in WinGetControlsHwnd(window)                              ; WM_UPDATEUISTATE to each control (the window's
+            SendMessage(0x128, 0x10001, 0, ctrl)                            ; WM_CHANGEUISTATE didn't reach them): UIS_SET, UISF_HIDEFOCUS
+        WinRedraw(window)
+        finder := 0
+        for ctrl in WinGetControlsHwnd(window)                              ; the finder: the sunken box (SS_NOTIFY, WS_EX_CLIENTEDGE)
+            if (WinGetClass(ctrl) = "Static" && (WinGetExStyle(ctrl) & 0x200) && (WinGetStyle(ctrl) & 0x100))
+                finder := ctrl
+        if !finder
+            throw Error("finder not found")
+        DllCall("GetWindowRect", "Ptr", finder, "Ptr", r := Buffer(16))
+        WinGetPos(&nx, &ny, &nw, &nh, note)
+        CoordMode("Mouse", "Screen"), SetDefaultMouseSpeed(8)
+        MouseMove((NumGet(r, 0, "Int") + NumGet(r, 8, "Int")) // 2, (NumGet(r, 4, "Int") + NumGet(r, 12, "Int")) // 2, 0)
+        Click("Down")
+        try {
+            MouseMove(nx + nw // 2, ny + nh // 2)
+            Sleep(1200)
+            if !InStr(WinGetText(window), "Packing List.txt")
+                throw Error("Window Info doesn't show Notepad: " WinGetText(window))
+            a := Shots.FrameRect(window), b := Shots.FrameRect(note)
+            left := Min(a.X, b.X), top := Min(a.Y, b.Y), right := Max(a.X + a.W, b.X + b.W), bottom := Max(a.Y + a.H, b.Y + b.H)
+            hbm := Shots.CaptureRect(left, top, right - left, bottom - top)
+            outFile := Shots.OutDir "\window-info-control.png"
+            try Shots.SavePng(hbm, outFile)
+            finally DllCall("DeleteObject", "Ptr", hbm)
+            Shots.Log("saved " outFile " (" (right - left) "x" (bottom - top) ")")
+        } finally Click("Up")
+        return ""
     }
 
     ; The window list editor's finder dragged onto Notepad with the mouse: the small window that offers ahk_exe / ahk_class / the title

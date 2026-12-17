@@ -142,8 +142,22 @@ class QuickSwitch {
         return DllCall("SetWinEventHook", "UInt", eventMin, "UInt", eventMax, "Ptr", 0, "Ptr", QuickSwitch._eventCallback, "UInt", pid, "UInt", tid, "UInt", 0, "Ptr")   ; WINEVENT_OUTOFCONTEXT
     }
 
-    ; Keep the callback short: the work runs from a timer, after the event is handled
+    ; Keep the callback short: the work runs from a timer, after the event is handled. An error in it goes into the log, not into an
+    ; error dialog: a dialog comes to the front, which is the next event, and so on (12-17: dozens of dialogs, see Logger.Ms)
+    static _eventErrors := 0
+
+    ; The 32-bit arguments come as 64-bit values: their high half isn't cleared for those passed on the stack (idChild, time), so it is
+    ; whatever was there before (12-17: with "try" here idChild was never 0, and dragging the dialog didn't move the panel)
     static _OnEvent(hook, event, hwnd, idObject, idChild, thread, time) {
+        try
+            return QuickSwitch._Event(event & 0xFFFFFFFF, hwnd, idObject << 32 >> 32, idChild << 32 >> 32, time & 0xFFFFFFFF)   ; LONG: signed
+        catch Error as e {
+            if (++QuickSwitch._eventErrors <= 3)                            ; (not one line per event)
+                Logger.Warn("QuickSwitch: window event failed: " e.Message " (" e.What ", line " e.Line ")")
+        }
+    }
+
+    static _Event(event, hwnd, idObject, idChild, time) {
         if (!QuickSwitch._eventAt && event != 0xA && event != 0xB && event != 0x800B)
             QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := (A_TickCount - time) & 0xFFFFFFFF   ; the event's time is GetTickCount's, 32 bits
         if (event = 0x3) {                                                  ; EVENT_SYSTEM_FOREGROUND

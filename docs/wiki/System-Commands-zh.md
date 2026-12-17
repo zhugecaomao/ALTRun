@@ -48,9 +48,11 @@
 
 ## 窗口信息
 
-在某个窗口上打开 ALTRun, 输入 `window info` (或 "窗口信息"), 就能看到这个窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小。把查找工具拖到别的窗口上, 就换成那个窗口; 拖动时 (没有勾选 "拖动时隐藏 ALTRun") 各项跟着鼠标变化, 还会显示鼠标下的控件。选中某一项可以复制, 也可以点 **全部复制** (所有行, 再加上窗口列表要用的 `ahk_exe` 和 `ahk_class` 两行)。**打开所在文件夹** 在文件管理器里显示这个程序。[窗口切换](Window-Switching-zh#切换和关闭) 里窗口的 `→` 动作也能打开它; 查找工具的用法和偏好设置里的窗口列表一样 ([查找工具](Window-Switching-zh#把窗口加入列表-查找工具))。
+在某个窗口上打开 ALTRun, 输入 `window info` (或 "窗口信息"), 就能看到这个窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小。把查找工具拖到别的窗口上, 就换成那个窗口; 拖动时鼠标下的窗口用红框标出, 鼠标下的控件用黄框标出 (就是 "控件" 一栏显示的那个; 自绘界面的程序没有控件, 只有红框), 没有勾选 "拖动时隐藏 ALTRun" 时各项跟着鼠标变化。选中某一项可以复制, 也可以点 **全部复制** (所有行, 再加上窗口列表要用的 `ahk_exe` 和 `ahk_class` 两行)。**打开所在文件夹** 在文件管理器里显示这个程序。[窗口切换](Window-Switching-zh#切换和关闭) 里窗口的 `→` 动作也能打开它; 查找工具的用法和偏好设置里的窗口列表一样 ([查找工具](Window-Switching-zh#把窗口加入列表-查找工具))。
 
 ![记事本的窗口信息](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info.png)
+
+![查找工具停在记事本的文字上: 记事本是红框, 文字框是黄框](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-info-control.png)
 
 ## 终端
 输入 `>命令` 在终端里运行, 窗口保持打开, 例如 `>ipconfig /all`、`>ping 8.8.8.8`。操作面板里的 "在此处打开终端" 在文件所在文件夹打开终端。

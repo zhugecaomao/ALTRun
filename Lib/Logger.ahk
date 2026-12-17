@@ -31,13 +31,13 @@ class Logger {
 
     static Debug(msg) => Logger._Write("DBG", msg)
 
-    ; High-resolution milliseconds (QueryPerformanceCounter; A_TickCount is only accurate to 10 ~ 16 ms)
+    ; High-resolution milliseconds (QueryPerformanceCounter; A_TickCount is only accurate to 10 ~ 16 ms). The frequency is read
+    ; each time (it is cheap): a static "freq" was once found unset (12-17, while dragging Window Info's finder, never explained),
+    ; and every call failed until ALTRun restarted
     static Ms() {
-        static freq := 0
-        if !freq
-            DllCall("QueryPerformanceFrequency", "Int64*", &freq)
+        DllCall("QueryPerformanceFrequency", "Int64*", &freq := 0)
         DllCall("QueryPerformanceCounter", "Int64*", &now := 0)
-        return now * 1000 / freq
+        return freq ? now * 1000 / freq : A_TickCount
     }
 
     ; Logs the time from start (Logger.Ms()) until now; returns the milliseconds

@@ -1573,6 +1573,12 @@ class ExtensionTests {
         QuickSwitch._placeTimer := () => 0, QuickSwitchPanel._panelFor := 0x1234
         QuickSwitch._OnEvent(0, 0xA, 0x5678, 0, 0, 0, 0)
         eq("drag: another window", QuickSwitch._dragHook, 0)
+        ; The 32-bit arguments are read from their low half: on the stack the high half is left as it was (12-17: idChild never 0)
+        places := {Count: 0}
+        QuickSwitch._placeTimer := () => places.Count++
+        QuickSwitch._OnEvent(0, 0x7FFF00000000800B, 0x1234, 0x7FFF00000000, 0x7FFF00000000, 0, 0), Sleep(30)   ; LOCATIONCHANGE, OBJID_WINDOW
+        QuickSwitch._OnEvent(0, 0x800B, 0x1234, 0x7FFFFFFFFFFFFFF7, 0, 0, 0), Sleep(30)   ; OBJID_CURSOR (-9): not the dialog
+        eq("event arguments: 32 bits", places.Count, 1)
         QuickSwitch._placeTimer := savedDrag[1], QuickSwitchPanel._panelFor := savedDrag[2]
         ; A burst of window events (a dialog creating its controls) is checked CheckDelayMs after its first event: later ones don't put it off
         savedBurst := [QuickSwitch._checkTimer, QuickSwitch.CheckDelayMs, QuickSwitch._checkDueSince, QuickSwitch._eventAt]
@@ -1587,6 +1593,25 @@ class ExtensionTests {
         } finally {
             SetTimer(QuickSwitch._checkTimer, 0)
             QuickSwitch._checkTimer := savedBurst[1], QuickSwitch.CheckDelayMs := savedBurst[2], QuickSwitch._checkDueSince := savedBurst[3], QuickSwitch._eventAt := savedBurst[4]
+        }
+        ; An error in the event callback goes into the log (3 times at most), not into an error dialog: the dialog in front would be the
+        ; next event (12-17: dozens of dialogs)
+        savedFailing := [QuickSwitch._cameToFront, QuickSwitch._eventErrors, Logger.Recent, QuickSwitch._eventAt, QuickSwitch._checkTimer]
+        QuickSwitch._cameToFront := "", QuickSwitch._eventErrors := 0, Logger.Recent := [], QuickSwitch._checkTimer := () => 0
+        try {
+            thrown := false
+            try
+                Loop 5
+                    QuickSwitch._OnEvent(0, 0x3, 0x5678, 0, 0, 0, A_TickCount)   ; EVENT_SYSTEM_FOREGROUND: "".Length fails
+            catch
+                thrown := true
+            warned := 0
+            for line in Logger.Recent
+                warned += InStr(line, "[WRN] QuickSwitch: window event failed: ") ? 1 : 0
+            eq("event error: caught, logged 3 times", thrown " " warned, "0 3")
+        } finally {
+            QuickSwitch._cameToFront := savedFailing[1], QuickSwitch._eventErrors := savedFailing[2], Logger.Recent := savedFailing[3]
+            QuickSwitch._eventAt := savedFailing[4], QuickSwitch._checkTimer := savedFailing[5]
         }
         ; While a file dialog is open, a window in front that no check has seen (its foreground event didn't come) is checked, once;
         ; when the dialog is closed the comparing stops

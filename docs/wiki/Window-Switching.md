@@ -38,7 +38,7 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 | Preferences → Snippets → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The line you choose |
 | Preferences → Clipboard → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
 | A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | Right of the window box | The line you choose replaces the box, and "Only in windows matching" is selected |
-| [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on |
+| [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on; while you drag, the control under the mouse is framed in yellow too |
 
 Step by step:
 1. Press the left mouse button on the finder tool and keep it pressed: the mouse becomes the crosshair.
