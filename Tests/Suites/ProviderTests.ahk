@@ -2776,7 +2776,7 @@ class ProviderTests {
         AppSettings.Feature("Windows")["InDefaultResults"] := 1
     }
 
-    ; Window.SwitchToRunning: Enter on a program with a window open switches to it, Shift+Enter starts another (WindowProvider.ProgramWindow)
+    ; Keyboard.SwitchToRunning: Enter on a program with a window open switches to it, Shift+Enter starts another (WindowProvider.ProgramWindow)
     static SwitchToRunning() {
         eq := (n, a, e) => TestRunner.Equal("SwitchToRunning." n, a, e)
         prog(arg, arguments := "", extra := "") {
@@ -2789,17 +2789,17 @@ class ProviderTests {
         found := (item) => WindowProvider.ProgramWindow(item)
         windows := [{Hwnd: 101, Path: "C:\Tools\Other.exe"}, {Hwnd: 102, Path: "C:\Tools\App.exe"}, {Hwnd: 103, Path: "C:\Tools\app.exe"}
             , {Hwnd: 104, Path: A_WinDir "\notepad.exe"}]
-        savedOption := AppSettings.Window["SwitchToRunning"], savedList := WindowProvider.GetOwnPropDesc("List")
+        savedOption := AppSettings.Keyboard["SwitchToRunning"], savedList := WindowProvider.GetOwnPropDesc("List")
         savedActivate := WindowProvider.GetOwnPropDesc("Activate"), savedRun := ActionCatalog.GetOwnPropDesc("RunDefault")
         activated := [], ran := []
         WindowProvider.DefineProp("List", {Call: (this) => windows})
         WindowProvider.DefineProp("Activate", {Call: (this, hwnd) => activated.Push(hwnd)})
         ActionCatalog.DefineProp("RunDefault", {Call: (this, item) => ran.Push(item.Arg)})
         try {
-            eq("off by default", AppSettings.Defaults()["Window"]["SwitchToRunning"], 0)
-            AppSettings.Window["SwitchToRunning"] := 0
+            eq("off by default", AppSettings.Defaults()["Keyboard"]["SwitchToRunning"], 0)
+            AppSettings.Keyboard["SwitchToRunning"] := 0
             eq("off: never", found(prog("C:\Tools\App.exe")), 0)
-            AppSettings.Window["SwitchToRunning"] := 1
+            AppSettings.Keyboard["SwitchToRunning"] := 1
             eq("its frontmost window", found(prog("C:\Tools\App.exe")), 102)
             eq("any case, quoted, ..\ resolved", found(prog("c:\tools\APP.EXE")) "|" found(prog('"C:\Tools\App.exe"')) "|" found(prog("C:\Tools\Sub\..\App.exe")), "102|102|102")
             eq("%variables%", found(prog("%SystemRoot%\notepad.exe")), 104)
@@ -2835,12 +2835,12 @@ class ProviderTests {
             eq("Enter, not running: starts", activated.Length "|" ran.Length, "1|2")
             eq("status bar", SearchStatusBar.EnterTitle(prog("C:\Tools\App.exe")) "|" SearchStatusBar.EnterTitle(prog("C:\Tools\New.exe"))
                 , I18n.T("Action.SwitchWindow") "|" I18n.T("Status.Open"))
-            AppSettings.Window["SwitchToRunning"] := 0
+            AppSettings.Keyboard["SwitchToRunning"] := 0
             SearchWindow._RunEnter(prog("C:\Tools\App.exe"))
             eq("off: Enter starts", activated.Length "|" ran.Length "|" SearchStatusBar.EnterTitle(prog("C:\Tools\App.exe")), "1|3|" I18n.T("Status.Open"))
         } finally {
             WindowProvider.DefineProp("List", savedList), WindowProvider.DefineProp("Activate", savedActivate), ActionCatalog.DefineProp("RunDefault", savedRun)
-            AppSettings.Window["SwitchToRunning"] := savedOption
+            AppSettings.Keyboard["SwitchToRunning"] := savedOption
             WindowProvider._listTime := 0
         }
 
@@ -2851,13 +2851,13 @@ class ProviderTests {
         Run('"' A_AhkPath '" "' script '"', , , &pid)
         try {
             eq("real: window shown", WinWait(title, , 10) != 0, true)
-            AppSettings.Window["SwitchToRunning"] := 1
+            AppSettings.Keyboard["SwitchToRunning"] := 1
             hwnd := WindowProvider.ProgramWindow(prog(A_AhkPath), true)
             exePath := ""
             try exePath := WinGetProcessPath("ahk_id " hwnd)
             eq("real: a window of that program", (hwnd != 0) "|" exePath, "1|" A_AhkPath)
         } finally {
-            AppSettings.Window["SwitchToRunning"] := savedOption
+            AppSettings.Keyboard["SwitchToRunning"] := savedOption
             try ProcessClose(pid)
             try FileDelete(script)
             WindowProvider._listTime := 0

@@ -143,7 +143,6 @@ Preferences → Search Window. Up to settings version 6 (ALTRun 2026.11.12) thes
 |---|---|---|
 | HideOnDeactivate | 1 | Hide the search window when it loses focus |
 | SingleClick | 0 | 1 = a click on a result runs it, as `Enter` does (Preferences → Search Window → "Open a result with a single click"); 0 = a click selects, a double-click runs |
-| SwitchToRunning | 0 | 1 = `Enter` on a program that already has a window open switches to it, `Shift+Enter` starts another (Preferences → Search Window → "Switch to a program that is already running"; see [Window switching](Window-Switching#switching-to-a-program-that-is-already-running)); 0 = it starts again |
 | KeepLastQuery | 0 | Keep the last search (input, file search mode and selected row) when the window opens, with the text selected: `Enter` runs it again; typing or `Backspace` starts a new search (and leaves file search); `Space` starts a new file search. Taken over from `KeepInput` when upgrading from 2.x |
 | KeepLastQueryMinutes | 5 | With `KeepLastQuery` on, keep the last search only for this many minutes after it was made; after that the window opens with an empty search box. `0` = no limit |
 | ShowTips | 1 | Show a usage tip, a different one each time, as gray text in the empty search box |
@@ -166,6 +165,7 @@ Preferences → Keyboard. Up to settings version 6 these were in `General`.
 | SwitchToEnglishInput | 0 | Switch to English when the search window opens: 0 = off, 1 = English (United States) keyboard (only switches between input methods that are already installed; no keyboard layout is added), 2 = English mode of the current input method (same input method, its Chinese mode turned off) |
 | RestoreInput | 1 | With `SwitchToEnglishInput` on, switch back to the previous input method or mode when the window hides (with 1: not needed, and not done, when Windows is set to use a separate input method for each app window; switched back to a Simplified Chinese input method, the window in front is then set to Microsoft Pinyin's default mode, Chinese or English as in Pinyin's settings, however the window hid) |
 | SpaceToRun | 0 | After typing, Space runs the selected result and `Shift+Space` types a space |
+| SwitchToRunning | 0 | 1 = `Enter` on a program that already has a window open switches to it, `Shift+Enter` starts another (Preferences → Keyboard → "Enter switches to a program that is already running"; see [Window switching](Window-Switching#switching-to-a-program-that-is-already-running)); 0 = it starts again |
 | TabKey | `"Complete"` | What `Tab` does in the search window: `"Complete"` autocompletes (on a folder, browses into it); `"Next"` goes to the next result (`Shift+Tab` the previous one, wrapping around), and `Ctrl+Tab` autocompletes |
 | HistorySize | 30 | How many recent searches to remember (`Ctrl+↑` / `Ctrl+↓`, [`hs`](Usage#search-history)) |
 

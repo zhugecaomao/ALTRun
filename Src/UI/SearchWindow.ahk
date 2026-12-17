@@ -887,7 +887,7 @@ class SearchWindow {
     static RerunWaits := () => ScriptFilter.Busy                            ; replaced in tests
 
     ; Enter: after "Search Current Folder" a file / folder is shown in the window it started from (origin; Shift+Enter opens it);
-    ; a program already running switches to its window (Window.SwitchToRunning; newInstance, Shift+Enter: starts another);
+    ; a program already running switches to its window (Keyboard.SwitchToRunning; newInstance, Shift+Enter: starts another);
     ; a file whose content type has an open command runs that command (SelectionActions.OpenActionFor), anything else its default action
     static _RunEnter(item, origin := 0, newInstance := false) {
         if (origin && ActionCatalog.ShowInWindow(item, origin))

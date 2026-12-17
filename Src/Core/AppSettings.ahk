@@ -710,7 +710,6 @@ class AppSettings {
             "Window", Map(                                                  ; Preferences → Search Window
                 "HideOnDeactivate"    , 1,
                 "SingleClick"         , 0,                                  ; a click on a result runs it, as Enter does (#668); off: a click selects, a double-click runs
-                "SwitchToRunning"     , 0,                                  ; Enter on a program that has a window open switches to it; Shift+Enter starts another (WindowProvider.ProgramWindow)
                 "KeepLastQuery"       , 0,                                  ; restore the last search when shown (text selected)
                 "KeepLastQueryMinutes", 5,                                  ; ... only within this many minutes after hiding (0 = no limit)
                 "ShowTips"            , 1,                                  ; rotate usage tips in the empty search box
@@ -730,6 +729,7 @@ class AppSettings {
                 "SwitchToEnglishInput", 0,                                  ; switch to English when shown: 1 = English (US) keyboard, 2 = English mode of the current input method
                 "RestoreInput"        , 1,                                  ; with SwitchToEnglishInput: switch back to the previous input language after the window hides
                 "SpaceToRun"          , 0,                                  ; Space runs the selected result (Shift+Space types a space)
+                "SwitchToRunning"     , 0,                                  ; Enter on a program that has a window open switches to it; Shift+Enter starts another (WindowProvider.ProgramWindow)
                 "TabKey"              , "Complete",                         ; Tab: "Complete" = complete the name / browse into a folder; "Next" = next result (Shift+Tab previous, Ctrl+Tab completes)
                 "HistorySize"         , 30                                  ; searches Ctrl+Up / Down bring back
             ),

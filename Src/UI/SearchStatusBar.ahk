@@ -77,7 +77,7 @@ class SearchStatusBar {
             return item.RunTitle
         if ((origin := SearchWindow.Session.OriginFor(IsObject(SearchWindow.Input) ? SearchWindow.Input.Value : "")) && (item.Kind = "file" || item.Kind = "folder") && WinExist("ahk_class CabinetWClass ahk_id " origin))
             return I18n.T("Status.ShowThere")                               ; "Search Current Folder" from Explorer: Enter shows it there
-        if WindowProvider.ProgramWindow(item)                               ; Window.SwitchToRunning: a program with a window open
+        if WindowProvider.ProgramWindow(item)                               ; Keyboard.SwitchToRunning: a program with a window open
             return I18n.T("Action.SwitchWindow")
         switch item.Kind {
             case "file", "folder", "url": return I18n.T("Status.Open")

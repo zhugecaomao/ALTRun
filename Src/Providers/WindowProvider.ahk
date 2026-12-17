@@ -12,7 +12,7 @@
 ; The window list is reused within a search; typing within 1 s doesn't enumerate again.
 ;
 ; Settings (ALTRun.json -> Features.Windows): Enabled / Keyword / InDefaultResults
-; ProgramWindow: with Window.SwitchToRunning, Enter on a program (an application, a custom command for an .exe) that has a window
+; ProgramWindow: with Keyboard.SwitchToRunning, Enter on a program (an application, a custom command for an .exe) that has a window
 ; in this list switches to it instead of starting another (SearchWindow._RunEnter; the status bar says so, SearchStatusBar.EnterTitle)
 ;===============================================================================
 
@@ -128,13 +128,13 @@ class WindowProvider {
         WinActivate("ahk_id " hwnd)
     }
 
-    ; Window.SwitchToRunning: the window to switch to instead of running item, 0 to run it. Only a program started as it is: a file result
+    ; Keyboard.SwitchToRunning: the window to switch to instead of running item, 0 to run it. Only a program started as it is: a file result
     ; (an application, a file found, a custom command) for an .exe or a shortcut to one, without arguments (with them it is asked to do
     ; something, such as open a file) and without its own OnRun. Its frontmost window on the taskbar (List, z-order). A program running
     ; as administrator isn't found while ALTRun isn't (its path can't be read): it starts again, as before. fresh: list the windows again
     ; (Enter: one closed in the last second isn't switched to)
     static ProgramWindow(item, fresh := false) {
-        if (!AppSettings.Window["SwitchToRunning"] || !IsObject(item) || item.Kind != "file" || IsObject(item.OnRun) || item.WindowArgs
+        if (!AppSettings.Keyboard["SwitchToRunning"] || !IsObject(item) || item.Kind != "file" || IsObject(item.OnRun) || item.WindowArgs
             || Trim(item.Arguments) != "" || (exe := WindowProvider.ProgramPath(item.Arg)) = "")
             return 0
         if fresh

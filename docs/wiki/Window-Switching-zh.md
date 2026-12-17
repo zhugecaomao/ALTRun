@@ -29,7 +29,7 @@
 ![w 加空格列出打开的窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
 ## 程序已在运行时切换过去
-打开 偏好设置 → 搜索窗口 → **程序已在运行时切换到它的窗口** (默认关) 后, 在已经有窗口的程序上按 `Enter` 会切换到那个窗口, 不再启动一个新的; 要再开一个按 `Shift+Enter`. 按 `Enter` 之前状态栏会显示 "切换到窗口".
+打开 偏好设置 → 键盘 → **回车切换到已在运行的程序** (默认关) 后, 在已经有窗口的程序上按 `Enter` 会切换到那个窗口, 不再启动一个新的; 要再开一个按 `Shift+Enter`. 按 `Enter` 之前状态栏会显示 "切换到窗口".
 
 | 已经 | 输入 | `Enter` | `Shift+Enter` |
 |---|---|---|---|

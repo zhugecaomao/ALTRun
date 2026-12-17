@@ -29,7 +29,7 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
 ## Switching to a program that is already running
-With Preferences → Search Window → **Switch to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
+With Preferences → Keyboard → **Enter switches to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
 
 | You have | You type | `Enter` | `Shift+Enter` |
 |---|---|---|---|
