@@ -230,7 +230,7 @@ class ItemEditor {
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
         if (pick != "") {                                                   ; the finder tool on the buttons' row, at the left (as in WinSpy++)
             ok.GetPos(&okX, &okY, , &okH)
-            finder := WindowPicker.Add(g, "xm y" (okY + (okH - WindowPicker.BoxSize) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked))
+            finder := WindowPicker.Add(g, "xm y" (okY + (okH - WindowPicker.BoxSize) // 2), (info) => WindowPicker.ChooseLine(info, pick, AddPicked, finder))
             finder.GetPos(&finderX, &finderY, &finderW, &finderH)
             WindowPicker.AddHideBox(g, "x" (okX - 200) " y" okY " w190 h" okH)
             drag := g.AddText("x" (finderX + finderW + 8) " y" finderY " w" (okX - 200 - finderX - finderW - 16), I18n.T("WindowPicker.Drag"))   ; wrapped

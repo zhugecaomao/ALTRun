@@ -26,7 +26,7 @@
 ## 选择在哪里生效
 ![偏好设置 → 一键加日期](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定: 点 **编辑...**, 每行写一个窗口条件, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。不用自己查类名或程序名: 把列表编辑窗口左下角的查找工具拖到目标窗口上 (拖动时 ALTRun 变透明, 按 Esc 取消), 再选要添加的那一行 (程序、窗口类或标题)。
+偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定: 点 **编辑...**, 每行写一个窗口条件, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。不用自己查类名或程序名: 把列表编辑窗口左下角的查找工具拖到目标窗口上 (拖动时 ALTRun 变透明, 按 Esc 取消), 松开后查找工具下方出现一个小窗口, 选要添加的那一行 (程序、窗口类或标题): 默认选中程序, Enter 添加, Esc 取消。
 
 ![生效的窗口列表: 左下角的查找工具添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 

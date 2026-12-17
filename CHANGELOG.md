@@ -5,6 +5,15 @@
 
 ## [未发布]
 
+## [2026.12.16.9]
+
+测试版。
+
+Test build.
+
+### 改进
+- 查找工具拖到窗口上松开后, 选 `ahk_exe` / `ahk_class` / 标题的菜单换成查找工具下方的小窗口: 每种一行并写明类型, 默认选中 `ahk_exe`, Enter / 双击 / "添加" 确定, Esc / "取消" 关闭; 点旁边不会再关掉
+
 ## [2026.12.16.8]
 
 测试版。
@@ -2182,7 +2191,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...HEAD
+[2026.12.16.9]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.8...2026.12.16.9
 [2026.12.16.8]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.7...2026.12.16.8
 [2026.12.16.7]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.6...2026.12.16.7
 [2026.12.16.6]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.5...2026.12.16.6

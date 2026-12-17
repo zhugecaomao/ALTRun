@@ -4,8 +4,8 @@
 ; For the window lists of Preferences (Quick Switch's dialogs, date stamp windows, snippets, clipboard...) and the hotkey
 ; editor's "Works in": instead of looking up a window's class or program with a tool such as Window Spy, drag the finder tool
 ; (as in WinSpy++: a sunken box with a crosshair) onto the window. Meanwhile ALTRun's windows turn transparent (HideOwn), the
-; window under the mouse is framed in red, and its program, class and title follow the mouse; Esc cancels. On release a menu
-; offers the lines to add (ahk_exe program.exe / ahk_class ClassName / the title), or the program's name alone for a list of
+; window under the mouse is framed in red, and its program, class and title follow the mouse; Esc cancels. On release a small window
+; below the finder offers the lines to add (ahk_exe program.exe / ahk_class ClassName / the title), or the program's name alone for a list of
 ; process names. ALTRun's own windows are skipped. A window with no standard controls (drawn by its program: Qt, Electron,
 ; Arke...) is marked as such: settings that read or type into controls may not work there.
 ;
@@ -19,7 +19,8 @@
 ;                                            (Control: the ClassNN of the control under the mouse, with atMouse)
 ;   WindowPicker.ControlAt(hwnd)             the control of the window under the mouse (0 if none)
 ;   WindowPicker.Lines(info, format)         the lines a list can take: format "wintitle" or "exe"
-;   WindowPicker.ChooseLine(info, format, onChoose)   the menu of Lines (and the self-drawn note); onChoose(line)
+;   WindowPicker.ChooseLine(info, format, onChoose, anchor := "")   a small window of Lines below anchor (the finder's box), with the
+;                                            self-drawn note; onChoose(line). WindowPicker.CloseChooser() closes it
 ;===============================================================================
 
 class WindowPicker {
@@ -295,22 +296,82 @@ class WindowPicker {
         return lines
     }
 
-    ; The menu of the lines (the program's name alone is taken at once); onChoose(line)
-    static ChooseLine(info, format, onChoose) {
+    ; The lines to choose from, in a small window below the finder (anchor: its box) rather than a menu at the mouse: a menu closed at
+    ; the first click beside it, and the choice was lost (12-17). One row per line with its kind, the first (ahk_exe) selected;
+    ; Enter / double-click / Add takes it, Esc / Cancel closes. While open, the window of the finder is disabled, as for a dialog.
+    ; The program's name alone (format "exe") is taken at once. onChoose(line)
+    static _chooser := ""
+
+    static ChooseLine(info, format, onChoose, anchor := "") {
         lines := WindowPicker.Lines(info, format)
         if !lines.Length
             return
         if (format = "exe")
             return onChoose(lines[1].Line)
-        m := Menu()
+        WindowPicker.CloseChooser()
+        owner := ""
+        try owner := anchor.Gui
+        g := Gui((IsObject(owner) ? "+Owner" owner.Hwnd " " : "") "-MinimizeBox", I18n.T("WindowPicker.Choose"))
+        g.SetFont("s9", ThemeManager.FontName())
+        g.MarginX := 14, g.MarginY := 12
+        width := 460, kindW := 110
+        g.AddText("w" width, I18n.T("WindowPicker.Choose.Text"))
+        list := g.AddListView("xm y+8 w" width " r" lines.Length " -Hdr -Multi +LV0x20 NoSort", ["Line", "Kind"])   ; LVS_EX_FULLROWSELECT
         for each in lines
-            m.Add(WindowPicker.Short(each.Line) "`t" WindowPicker.KindText(each.Kind), ((line, *) => onChoose(line)).Bind(each.Line))
-        if info.SelfDrawn {
-            m.Add()
-            m.Add(I18n.T("WindowPicker.SelfDrawn"), (*) => 0)
-            m.Disable(I18n.T("WindowPicker.SelfDrawn"))
-        }
-        m.Show()
+            list.Add((A_Index = 1) ? "Select Focus" : "", WindowPicker.Short(each.Line, 80), WindowPicker.KindText(each.Kind))
+        list.ModifyCol(1, width - kindW - 8), list.ModifyCol(2, kindW)
+        if info.SelfDrawn
+            g.AddText("xm y+6 w" width " " Win.GrayText, I18n.T("WindowPicker.SelfDrawn"))
+        add := g.AddButton("xm+" (width - 170) " y+12 w80 Default", I18n.T("WindowPicker.Add"))
+        cancel := g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel"))
+        WindowPicker._chooser := {Gui: g, Owner: owner, Lines: lines, List: list, OnChoose: onChoose}
+        add.OnEvent("Click", (*) => WindowPicker._Choose())
+        list.OnEvent("DoubleClick", (*) => WindowPicker._Choose())
+        cancel.OnEvent("Click", (*) => WindowPicker.CloseChooser())
+        g.OnEvent("Escape", (*) => WindowPicker.CloseChooser())
+        g.OnEvent("Close", (*) => WindowPicker.CloseChooser())
+        if IsObject(owner)
+            owner.Opt("+Disabled")
+        g.Show("Hide AutoSize")
+        WindowPicker._PlaceBelow(g.Hwnd, anchor)
+        g.Show()
+        list.Focus()
+        return g
+    }
+
+    ; The selected row of the choice window is taken (Add / Enter / double-click)
+    static _Choose() {
+        if !IsObject(state := WindowPicker._chooser)
+            return
+        if !(row := state.List.GetNext(0) || state.List.GetNext(0, "F"))
+            return
+        line := state.Lines[row].Line
+        WindowPicker.CloseChooser()
+        state.OnChoose.Call(line)
+    }
+
+    ; Closes the choice window, giving the finder's window back its keyboard
+    static CloseChooser() {
+        if !IsObject(state := WindowPicker._chooser)
+            return
+        WindowPicker._chooser := ""
+        if IsObject(state.Owner)
+            try state.Owner.Opt("-Disabled")
+        try state.Gui.Destroy()
+        if IsObject(state.Owner)
+            try WinActivate("ahk_id " state.Owner.Hwnd)
+    }
+
+    ; Moves the hidden window hwnd below anchor (a control), left edges lined up, onto the work area; centered on the screen without one
+    static _PlaceBelow(hwnd, anchor) {
+        rect := Buffer(16, 0)
+        if !(IsObject(anchor) && DllCall("GetWindowRect", "Ptr", anchor.Hwnd, "Ptr", rect))
+            return Win.KeepOnScreen(hwnd)
+        x := NumGet(rect, 0, "Int"), y := NumGet(rect, 12, "Int") + 6
+        DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rect)
+        w := NumGet(rect, 8, "Int") - NumGet(rect, 0, "Int"), h := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
+        pos := Win.FitOnScreen(x, y, w, h, Win.WorkAreaAt(x, y))
+        DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", pos.X, "Int", pos.Y, "Int", 0, "Int", 0, "UInt", 0x15)   ; SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
     }
 
     static KindText(kind) {

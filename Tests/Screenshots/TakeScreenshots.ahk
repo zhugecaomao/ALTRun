@@ -36,7 +36,7 @@ class Shots {
     static SettleMs := 1200                                         ; after start-up, before a scene starts (see Launch)
 
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
-                         , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
+                         , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info"
                          , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
@@ -121,6 +121,7 @@ class Shots {
             ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
             ["prefs-datestamp",  "Light", "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
             ["lines-editor-picker", "Light", "-Preferences DateStamp", () => Shots.SyncWindow("Edit...", "Works in", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
+            ["window-pick-choice", "Light", "-Preferences DateStamp", () => Shots.PickChoice()],   ; the crosshair dragged onto Notepad: the choice of lines below it
             ["prefs-window",     "Light", "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
             ["pinned-editor",    "Light", "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
             ["prefs-features",   "Light", "-Preferences Features", () => Shots.Preferences()],      ; Wiki: settings reference (features)
@@ -1023,6 +1024,38 @@ class Shots {
         WinSetAlwaysOnTop(1, window)
         Sleep(1000)
         return window
+    }
+
+    ; The window list editor's finder dragged onto Notepad with the mouse: the small window that offers ahk_exe / ahk_class / the title
+    static PickChoice() {
+        editor := Shots.SyncWindow("Edit...", "Works in", 0)
+        notes := Shots.AppDir "\Packing List.txt"
+        if !FileExist(notes)
+            FileAppend("Passport`r`nCharger`r`nUmbrella`r`n", notes, "UTF-8")
+        Run('notepad.exe "' notes '"', , , &pid), Shots.SamplePids.Push(pid)
+        if !(note := WinWait("Packing List.txt", , 15))
+            throw Error("Notepad not shown")
+        WinGetPos(&ex, &ey, &ew, &eh, editor)
+        WinMove(ex + ew + 40, ey, 520, 360, note)                           ; beside the editor, not under it
+        WinSetAlwaysOnTop(1, note)                                          ; (over the backdrop, which took the drop at first)
+        finder := 0
+        for ctrl in WinGetControlsHwnd(editor)                              ; the finder: the sunken box (SS_NOTIFY, WS_EX_CLIENTEDGE)
+            if (WinGetClass(ctrl) = "Static" && (WinGetExStyle(ctrl) & 0x200) && (WinGetStyle(ctrl) & 0x100))
+                finder := ctrl
+        if !finder
+            throw Error("finder not found")
+        WinActivate(editor), WinWaitActive(editor, , 3)
+        DllCall("GetWindowRect", "Ptr", finder, "Ptr", r := Buffer(16))
+        WinGetPos(&nx, &ny, &nw, &nh, note)
+        CoordMode("Mouse", "Screen"), SetDefaultMouseSpeed(8)
+        MouseClickDrag("Left", (NumGet(r, 0, "Int") + NumGet(r, 8, "Int")) // 2, (NumGet(r, 4, "Int") + NumGet(r, 12, "Int")) // 2, nx + nw // 2, ny + nh // 2)
+        if !(chooser := WinWait("Add Window ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
+            throw Error("choice window not shown")
+        if !InStr(ListViewGetContent("", "SysListView321", chooser), "Notepad")
+            throw Error("dropped on another window: " ListViewGetContent("", "SysListView321", chooser))
+        MouseMove(0, 0, 0)                                                  ; (no hover on a row)
+        Sleep(800)
+        return [editor, chooser]
     }
 
     ; Explorer's "Send to": ALTRun creates its Send to shortcut at start-up when SendToMenu is on (off in all other scenes).
