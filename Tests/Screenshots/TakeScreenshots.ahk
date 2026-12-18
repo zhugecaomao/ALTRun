@@ -1004,11 +1004,18 @@ class Shots {
         return window
     }
 
-    ; Menu search: m and a space over Notepad (the sample notes) lists Notepad's menu bar
+    ; Menu search: m and a space over Notepad (the sample notes) lists Notepad's menu bar; Notepad behind, up and to the left, so its
+    ; title, menu bar and text show beside the search window (both in the shot)
     static MenuSearch() {
         hwnd := Shots.OverNotepad()
         Shots.SetQuery(hwnd, "m ")
-        return hwnd
+        if !(note := WinExist("Packing List.txt"))
+            throw Error("Notepad not found")
+        k := Shots.Scale
+        WinGetPos(&sx, &sy, &sw, &sh, hwnd)
+        WinMove(Max(0, sx - Round(220 * k)), Max(0, sy - Round(130 * k)), sw, sh, note)   ; WinMove doesn't activate it: the search window stays in front
+        Sleep(500)
+        return [note, hwnd]
     }
 
     ; The search window shown over Notepad (the sample notes): a second start brings the running ALTRun's search window over it,
