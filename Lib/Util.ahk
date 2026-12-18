@@ -509,7 +509,7 @@ class Win {
         return DllCall("imm32\ImmGetDefaultIMEWnd", "Ptr", focus ? focus : hwnd, "Ptr")
     }
 
-    ; The GUI state of the window's thread (GUITHREADINFO): {Flags, Active, Focus, Capture, MenuOrMove}, "" when it can't be read
+    ; The GUI state of the window's thread (GUITHREADINFO): {Flags, Active, Focus, Capture, Caret, MenuOrMove}, "" when it can't be read
     ; (no window: thread 0 would mean the foreground thread). MenuOrMove: the thread is in a move / size or menu loop
     ; (GUI_INMOVESIZE | GUI_INMENUMODE | GUI_SYSTEMMENUMODE | GUI_POPUPMENUMODE), which takes the keys and the mouse meanwhile
     static GuiThreadInfo(hwnd) {
@@ -520,7 +520,7 @@ class Win {
             return ""
         flags := NumGet(info, 4, "UInt")
         return {Flags: flags, Active: NumGet(info, 8, "Ptr"), Focus: NumGet(info, 8 + A_PtrSize, "Ptr"), Capture: NumGet(info, 8 + 2 * A_PtrSize, "Ptr")
-            , MenuOrMove: (flags & 0x1E) != 0}
+            , Caret: NumGet(info, 8 + 5 * A_PtrSize, "Ptr"), MenuOrMove: (flags & 0x1E) != 0}
     }
 
     ; The IME's current {Open: open status, Conv: conversion mode}
