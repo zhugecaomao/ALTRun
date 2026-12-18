@@ -466,10 +466,11 @@ class PrefsPages {
             if (index = 1) {
                 check.GetPos(, , , &checkH)
                 rowH := Max(rowH, checkH + 4)
-                ; the last column (and the keywords below, in line with it) starts after "Show in normal search" in the control column,
-                ; measured in this check box's font: on Windows it wrapped at half the page
+                ; the last column (and the keyword boxes below, in line with it) starts after "Show in normal search" in the control
+                ; column and the "Keyword" label before the box, measured in this check box's font: on Windows it wrapped at half the page
                 need := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.ShowInNormal")) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6
-                columnW := Max(columnW, Ceil((PrefsForm.InputX() + need + 8 - x0) / (columns - 1)))
+                keywordW := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.FeatureKeyword")) * 96 / A_ScreenDPI)
+                columnW := Max(columnW, Ceil((PrefsForm.InputX() + need + 8 + keywordW + 8 - x0) / (columns - 1)))
                 check.Move(, , columnW)
             }
         }
@@ -510,17 +511,19 @@ class PrefsPages {
         ; only with their keyword
         for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"], ["Menu", "Prefs.Feature.Menu"]] {
             rowY := PrefsForm._y
-            sideX := x0 + (columns - 1) * columnW                           ; the keyword: aligned with the last column of the features above
+            sideX := x0 + (columns - 1) * columnW                           ; the keyword box: in line with the last column of the features above (maintainer 12-18)
+            beforeX := sideX - 8 - keywordW - 8                             ; what is left of the "Keyword" label
             if (row[1] = "BrowserHistory" || row[1] = "Menu") {
                 PrefsForm.Label(row[2])
                 PrefsForm._y += 3
-                PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" (sideX - 8 - PrefsForm.InputX()), I18n.T("Prefs.KeywordOnly"))
+                left := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" (beforeX - PrefsForm.InputX()), I18n.T("Prefs.KeywordOnly"))
                 PrefsForm._y -= 3
             } else {                                                        ; a table row: the feature's name, then its check box and keyword
                 PrefsForm.Label(row[2], 1)
-                PrefsForm.Check("Features." row[1] ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), , , sideX - 8 - PrefsForm.InputX())
+                left := PrefsForm.Check("Features." row[1] ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), , , beforeX - PrefsForm.InputX())
             }
-            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", 120)   ; 120 as the other keyword boxes (maintainer 12-16)
+            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", 120, &labelX)   ; 120 as the other keyword boxes (maintainer 12-16)
+            left.GetPos(&leftX), left.Move(, , labelX - 8 - leftX)          ; up to the label, as measured
             field.GetPos(, &fieldY, , &fieldH)
             PrefsForm._y := Max(rowY + 25, fieldY + fieldH + 8)             ; keyword boxes on two rows at least 5 apart (Chinese / Japanese input boxes are taller)
             added(((feature) => () => checks[feature].Value)(row[1]))       ; this row's feature (not the loop variable, which moves on)

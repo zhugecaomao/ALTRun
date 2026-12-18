@@ -687,11 +687,13 @@ class PrefsForm {
     }
 
     ; A button on the same row as the short input box ("S") above (e.g. "Subfolder depth [4]  [Rebuild file index]")
-    ; "label [input box]" right of a check box on the same row: the label starts at x, the box follows right after, centered vertically with the check box
-    static SideField(rowY, x, path, labelKey, size := "S") {
+    ; "label [input box]" right of a check box on the same row: the box starts at x, the label just before it, centered vertically
+    ; with the check box; labelX: where the label starts, for what is left of it
+    static SideField(rowY, x, path, labelKey, size := "S", &labelX := 0) {
         label := PrefsForm.Add("Text", "x" x " y" (rowY + 1), I18n.T(labelKey))
-        label.GetPos(&labelX, , &labelW)
-        ctrl := PrefsForm.Input(labelX + labelW + 8, path, labelKey, size)
+        label.GetPos(, , &labelW)
+        labelX := x - 8 - labelW, label.Move(labelX)
+        ctrl := PrefsForm.Input(x, path, labelKey, size)
         ctrl.Move(, rowY - 3)
         return ctrl
     }

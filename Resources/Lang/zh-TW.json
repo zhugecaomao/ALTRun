@@ -560,7 +560,7 @@
   "Prefs.Feature.Windows": "視窗切換",
   "Prefs.Feature.Menu": "選單搜尋",
   "Prefs.FeatureKeyword": "關鍵字",
-  "Prefs.FeatureKeyword.Desc": "一般搜尋裡書籤排在應用程式和命令後面, 視窗只顯示標題相符程度高的; \"bm / w / h 關鍵字\" 只搜尋書籤 / 視窗 / 瀏覽器歷史記錄",
+  "Prefs.FeatureKeyword.Desc": "一般搜尋裡書籤排在應用程式和命令後面, 視窗只顯示標題相符程度高的; \"bm / w / h 關鍵字\" 只搜尋書籤 / 視窗 / 瀏覽器歷史記錄; \"m\" 列出目前程式的選單列",
   "Prefs.FileDefaultLimit": "一般結果裡的檔案數",
   "Prefs.FileInDefault": "一般搜尋時也顯示相符的檔案和資料夾",
   "Prefs.FileInDefault.Desc": "不用先按空白鍵, 輸入時檔案和資料夾就顯示在應用程式和指令下面",

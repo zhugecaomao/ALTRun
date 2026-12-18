@@ -2028,11 +2028,14 @@ class PreferencesTests {
             edge := tx + PrefsForm.Indent
             eq("left edge", ax " " fx " " bx " " hx, edge " " edge " " edge " " edge)
             eq("labels left-aligned", ControlGetStyle(bookmarks) & 0x2, 0)                  ; SS_RIGHT
-            keywords := ""
-            for ctrl in controls
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword"))
-                    ctrl.GetPos(&kx), keywords .= kx " "
-            eq("keywords in line with the last column", keywords, cx " " cx " " cx " " cx " ")
+            keywords := "", labels := ""                                    ; the keyword boxes in line with the last column, each label just before its box
+            for index, ctrl in controls
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length) {
+                    ctrl.GetPos(&kx, , &kw), controls[index + 1].GetPos(&ex)
+                    keywords .= ex " ", labels .= (ex - kx - kw) " "
+                }
+            eq("keyword boxes in line with the last column", keywords, cx " " cx " " cx " " cx " ")
+            eq("keyword labels just before their boxes", labels, "8 8 8 8 ")
             eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
             ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off
             ui := PrefsPages._features
