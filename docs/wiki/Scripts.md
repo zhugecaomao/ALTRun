@@ -236,3 +236,14 @@ The menu bar of the program you came from, as a list to search: type `m` and par
 It works with programs that have a standard Windows menu bar: Notepad4, SumatraPDF, 7-Zip, Total Commander and many classic programs. A ribbon (Office), a browser, or a program that draws its own menus (Electron, Qt, the new Windows 11 Notepad and Paint) has no menu ALTRun can read, and the list says so. Grayed-out commands are listed but don't run; a submenu that a program fills only when it opens is empty here. For Total Commander, `tc` (above) lists all its commands, also those that aren't in its menu.
 
 How it works: the script reads the menu of the window you came from (`ALTRUN_HWND`; `GetMenu`, `GetMenuItemInfo`, `GetMenuString`). `Enter` reads it again (the command must still be there and not grayed out) and sends the window `WM_COMMAND` with the command's number, as when it is picked. A program running as administrator doesn't accept it from ALTRun.
+
+### Example: reminders
+Type `timer` and a time, and a reminder window comes up then: `timer 25m`, `timer 1h30m Tea` (the text after the time is shown in the window), `timer 15:30 Send the drawings` (at 15:30 today, or tomorrow when that has passed). Durations can be `90s`, `25m`, `1.5h`, `1h30m`, `1h30` or just `25` (minutes), also in Chinese (`25分钟`, `2小时`); up to 7 days. `Enter` starts it.
+
+1. Download [Timer.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Timer.ahk) ([raw file](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Timer.ahk): right-click → Save link as) into the `Scripts\` folder (Preferences → Scripts → Open Scripts Folder).
+2. Type `timer 25m Tea` and press `Enter`; a notification says when it will remind you.
+3. `timer ` (with the space) lists the running reminders with the time left; `Enter` on one cancels it.
+
+When it is time, a small window stays on top of the other windows with the text and a sound, without taking the keyboard from the window you are typing in. **OK** closes it; **Remind me in 5 min** brings it back 5 minutes later. A computer that sleeps through the time shows the reminder when it wakes up.
+
+Each reminder waits in a small program of its own, with no tray icon, so it doesn't matter whether ALTRun keeps running. Reminders are lost when Windows restarts or you sign out. The script doesn't connect to the network.
