@@ -88,6 +88,19 @@ Like Total Commander's internal associations, a File type's **Open (Enter)** nam
 
 The types list shows each type's **Open (Enter)**, and the command's edit dialog shows it on its "Triggers" line.
 
+### Opening a selected file with it: the open hotkey
+To use **Open (Enter)** on a file selected in any program (Explorer, Total Commander, a dialog...) without the panel, set a hotkey in Preferences → Content Types → **Open hotkey** (none by default; in `ALTRun.json`: `General` → `SelectionOpenHotkey`). Select a file and press it:
+
+| Selected | What the open hotkey does |
+|---|---|
+| One file whose type has an **Open (Enter)** command (e.g. `notes.md` with the `Markdown` type above) | Runs that command on it at once, as `Enter` on the file in the search results |
+| Selected text that is the path of such a file | The same |
+| A file whose type has no Open (Enter) command, a program or shortcut, a folder, several files, or text | Shows the action panel, as the selection hotkey (`Ctrl+Alt+\`) does |
+| A file whose path its command can't take (see [What a command can't take](#what-a-command-cant-take)) | Shows the panel, where the command's row says why |
+| Nothing selected | Says "Nothing is selected" |
+
+When a file has several of your types with an open command, the first of them in the types list decides, as for `Enter`. Only File types can have an Open (Enter) command, so for selected text the open hotkey always shows the panel. The selection is read the same way as for the selection hotkey (a simulated copy; the clipboard is restored).
+
 ![A File type's Open (Enter): Windows association or one of your custom commands](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/selection-type-editor-file.png)
 
 ## Starting from a selection
@@ -115,6 +128,7 @@ One exception after `-File`: text that **starts with a dash** (`-`, also `–` `
 | Setting | Where | Default | Description |
 |---|---|---|---|
 | `SelectionHotkey` (in `General`) | Preferences → Content Types → "Selection hotkey" | `^!\` (`Ctrl+Alt+\`) | Opens the action panel for the selection; empty = off |
+| `SelectionOpenHotkey` (in `General`) | Preferences → Content Types → "Open hotkey" | empty | One selected file whose type has an Open (Enter) command: runs it; anything else: the action panel ([details](#opening-a-selected-file-with-it-the-open-hotkey)); empty = off |
 | `ContentTypes` | Preferences → Content Types → Content types | Email, IP, Coordinates, Text files, Images | The list of your types: `Name`, `Kind` (`Text` / `File`), `Pattern`, `OpenCommand` |
 | `ContentTypes` of a custom command | The command's edit dialog → Content types | empty | The types the command is offered for, separated by commas |
 

@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.21"
+    static Version := "2026.12.16.22"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -534,6 +534,8 @@ class App {
 
         if (AppSettings.General["SelectionHotkey"] != "")                  ; actions for the selection
             App._TryHotkey(AppSettings.General["SelectionHotkey"], (*) => SelectionActions.Run())
+        if (AppSettings.General["SelectionOpenHotkey"] != "")              ; open the selected file with its content type's command
+            App._TryHotkey(AppSettings.General["SelectionOpenHotkey"], (*) => SelectionActions.Open())
 
         clipboard := AppSettings.Feature("Clipboard")
         if (clipboard["Enabled"] && clipboard["Hotkey"] != "")

@@ -982,6 +982,7 @@ class PreferencesWindow {
         add("General.Hotkey", I18n.T("Prefs.Hotkey"), "Prefs.Other.Show", "Prefs.Page.General")
         add("General.SecondaryHotkey", I18n.T("Prefs.SecondaryHotkey"), "Prefs.Other.Show2", "Prefs.Page.General")
         add("General.SelectionHotkey", I18n.T("Prefs.SelectionHotkey"), "Prefs.Other.Selection", "Prefs.Page.Selection")
+        add("General.SelectionOpenHotkey", I18n.T("Prefs.SelectionOpenHotkey"), "Prefs.Other.SelectionOpen", "Prefs.Page.Selection")
         if value("Features.Clipboard.Enabled")
             add("Features.Clipboard.Hotkey", I18n.T("Prefs.Page.Clipboard"), "Prefs.Other.Clipboard", "Prefs.Page.Clipboard")
         if value("Features.Snippets.Enabled")

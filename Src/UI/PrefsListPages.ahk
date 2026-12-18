@@ -103,6 +103,7 @@ class PrefsListPages {
         PrefsForm.BeginPage("Prefs.Page.Selection", 120, true)
         PrefsForm.Section("Prefs.Section.SelectionHotkey")
         PrefsForm.Field("General.SelectionHotkey", "Prefs.SelectionHotkey", "K", "hotkey")
+        PrefsForm.Field("General.SelectionOpenHotkey", "Prefs.SelectionOpenHotkey", "K", "hotkey")
         PrefsForm.Section("Prefs.Section.ContentTypes")                     ; its description: how to use it, in three steps
         commands := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
         commandList() => (commands() is Array) ? commands() : []

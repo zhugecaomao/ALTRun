@@ -111,7 +111,7 @@ While the box has text, Move Up / Move Down are grayed (see above). Clear the bo
 `DataLocation` only works in the file at the default location (`Data\ALTRun.json`, or `%APPDATA%\ALTRun\Data\ALTRun.json`): when it's there, ALTRun uses the settings and data in that folder, and the file at the default location only points the way. Normally you set it in Preferences → Advanced → Settings and data → Change Location... rather than by hand; environment variables work (`%COMPUTERNAME%` gives each PC its own folder; a variable a PC doesn't have makes that PC use the default folder), and relative paths start from the program folder.
 
 ## General
-Preferences → General (`SelectionHotkey` is on the "Content Types" page).
+Preferences → General (`SelectionHotkey` and `SelectionOpenHotkey` are on the "Content Types" page).
 
 ![Preferences → General](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
 
@@ -124,6 +124,7 @@ Preferences → General (`SelectionHotkey` is on the "Content Types" page).
 | SingleTap | empty | Only in `ALTRun.json`, not in Preferences: `Win` = one tap of the Win key alone (either side) also opens ALTRun; `LWin` / `RWin` = only the left or right one; empty = off. A short press then no longer opens the Start menu (holding the Win key a moment and letting go does, as do `Ctrl+Esc` and a click on Start), and `Win+E` and other Win shortcuts work as before. See [Opening ALTRun with the Win key alone](Hotkeys#opening-altrun-with-the-win-key-alone) |
 | HotkeySides | 0 | 1 = hotkeys recorded in Preferences keep the side of `Ctrl` / `Alt` / `Shift` / `Win` you press (`<!Space` = left Alt + Space only), see [Setting hotkeys](Hotkeys#setting-hotkeys); hotkeys already set don't change |
 | SelectionHotkey | `^!\` | Press it after selecting text / files / a URL to open their actions directly (Ctrl+Alt+\), see [Actions on selected content](Usage#actions-on-selected-content); empty = off |
+| SelectionOpenHotkey | empty | Press it after selecting a file: its content type's Open (Enter) command opens it at once; without one, the actions as above, see [the open hotkey](Content-Types#opening-a-selected-file-with-it-the-open-hotkey); empty = off |
 | Language | `auto` | `auto` follows the Windows display language, or a language code: `en` / `zh-CN` (Simplified Chinese) / `zh-TW` (Traditional Chinese) / `ja`; apart from English, each language is a file in `Resources\Lang\` (the old `zh` means `zh-CN`) |
 | LaunchAtLogin | 1 | Launch ALTRun at login (a new installation asks at its first start and is off until you answer Yes) |
 | ShowTrayIcon | 1 | Show the tray icon |
