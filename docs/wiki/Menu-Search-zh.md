@@ -4,6 +4,8 @@
 
 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表: 输入 `m` 和命令名的一部分, `Enter` 就在那个程序里执行, 和在菜单里点一样。每行显示命令在菜单里的位置和快捷键, 用着用着就记住快捷键了。
 
+![在记事本上输入 m 加空格, 列出它的菜单栏](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/menu-search.png)
+
 ## 找命令
 在程序的窗口里打开 ALTRun (程序在前台时按你的热键), 然后:
 
