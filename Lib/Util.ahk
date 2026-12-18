@@ -224,6 +224,37 @@ class Win {
         }
     }
 
+    ; A multi-line Edit shows only `r`n as a line break. Text with Unix (`n) or old Mac (`r) line breaks - browsers put text from web pages
+    ; (ChatGPT) on the clipboard with `n alone - shows on one line while its breaks are still there, unseen; lines then added by hand
+    ; to fix the look came out doubled once saved (Value turns each `r`n into `n: "\n\n" pasted + two Enters = four line breaks).
+    ; After each change, any lone `n or `r becomes `r`n, keeping the selection. Typing never makes one (Enter gives `r`n), so this
+    ; acts only on a paste or a drop; the paste can't be undone then (setting the text clears the Edit's undo)
+    static FixLineBreaks(edit) {
+        edit.OnEvent("Change", (ctrl, *) => Win.NormalizeLineBreaks(ctrl.Hwnd))
+    }
+
+    ; Lone `n / `r in the Edit's text (WM_GETTEXT: Value would hide `n) -> `r`n, the selection moved with the text; true when changed
+    static NormalizeLineBreaks(hwnd) {
+        raw := ControlGetText(hwnd)
+        if !TextTools.Match(raw, "\r(?!\n)|(?<!\r)\n")
+            return false
+        start := Buffer(4, 0), end := Buffer(4, 0)
+        SendMessage(0xB0, start.Ptr, end.Ptr, hwnd)                         ; EM_GETSEL
+        selStart := NumGet(start, "UInt"), selEnd := NumGet(end, "UInt")
+        before := (offset) => StrLen(Win.CrLf(SubStr(raw, 1, offset)))     ; a break split at the offset counts as it was before
+        newStart := before(selStart), newEnd := before(selEnd)
+        if (selStart > 0 && SubStr(raw, selStart, 2) = "`r`n")              ; the offset between `r and `n: keep it after the pair
+            newStart := before(selStart + 1)
+        if (selEnd > 0 && SubStr(raw, selEnd, 2) = "`r`n")
+            newEnd := before(selEnd + 1)
+        DllCall("SetWindowText", "Ptr", hwnd, "Str", Win.CrLf(raw))
+        SendMessage(0xB1, newStart, newEnd, hwnd)                           ; EM_SETSEL
+        SendMessage(0xB7, 0, 0, hwnd)                                       ; EM_SCROLLCARET
+        return true
+    }
+
+    static CrLf(text) => TextTools.Replace(text, "\r\n|\r|\n", "`r`n")
+
     ; Windows 11 rounded corners
     static SetCorner(hwnd, rounded := true) {
         static ATTR := 33, ROUND := 2, SQUARE := 1

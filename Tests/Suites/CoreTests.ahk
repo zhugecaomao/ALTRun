@@ -3128,6 +3128,33 @@ Func | PTTools | PT Tools (AHK)=99
         TestRunner.Equal("ListRowHeight.temporary row removed", list.GetCount(), 0)
         list.Add(), list.Add()
         TestRunner.Equal("ListRowHeight.existing rows kept", (Win.ListRowHeight(list, 0) = rowH) " " list.GetCount(), "1 2")
+        ; Text pasted with `n alone (a browser's clipboard text) shows its line breaks: lone `n / `r become `r`n, the caret moves along
+        lineBox := g.AddEdit("w300 r6 +Multi +WantTab")
+        codes(text) => StrReplace(StrReplace(text, "`r", "\r"), "`n", "\n")
+        setRaw(text, selStart, selEnd) => (DllCall("SetWindowText", "Ptr", lineBox.Hwnd, "Str", text), SendMessage(0xB1, selStart, selEnd, lineBox.Hwnd))
+        selection() {
+            start := Buffer(4, 0), end := Buffer(4, 0)
+            SendMessage(0xB0, start.Ptr, end.Ptr, lineBox.Hwnd)
+            return NumGet(start, "UInt") "-" NumGet(end, "UInt")
+        }
+        setRaw("A`n`nB", 4, 4)
+        TestRunner.Equal("LineBreaks.lone LF: CRLF, caret at the end", Win.NormalizeLineBreaks(lineBox.Hwnd) " " codes(ControlGetText(lineBox)) " " selection() " " codes(lineBox.Value), "1 A\r\n\r\nB 6-6 A\n\nB")
+        setRaw("AB`nCD`rE", 3, 6)
+        TestRunner.Equal("LineBreaks.LF and CR: the selection moves with the text", Win.NormalizeLineBreaks(lineBox.Hwnd) " " codes(ControlGetText(lineBox)) " " selection(), "1 AB\r\nCD\r\nE 4-8")
+        setRaw("A`r`nB`nC", 2, 2)                                           ; the caret between `r and `n of a pair: after the pair
+        TestRunner.Equal("LineBreaks.caret inside a pair", Win.NormalizeLineBreaks(lineBox.Hwnd) " " codes(ControlGetText(lineBox)) " " selection(), "1 A\r\nB\r\nC 3-3")
+        setRaw("A`r`n`r`nB", 1, 1)
+        TestRunner.Equal("LineBreaks.CRLF only: untouched", Win.NormalizeLineBreaks(lineBox.Hwnd) " " codes(ControlGetText(lineBox)) " " selection(), "0 A\r\n\r\nB 1-1")
+        Win.FixLineBreaks(lineBox)
+        savedClip := ClipboardAll()
+        try {
+            lineBox.Value := "", lineBox.Focus()
+            A_Clipboard := "One`n`nTwo"
+            SendMessage(0x302, 0, 0, lineBox.Hwnd)                             ; WM_PASTE: the Change event fixes it
+            Sleep(50)
+            TestRunner.Equal("LineBreaks.pasted: shown as three lines, saved as typed", codes(ControlGetText(lineBox)) " " SendMessage(0xBA, 0, 0, lineBox.Hwnd) " " codes(lineBox.Value), "One\r\n\r\nTwo 3 One\n\nTwo")
+        } finally
+            A_Clipboard := savedClip
         g.Destroy()
         TestRunner.True("InputTop.font metrics (ascent " metrics.Ascent ", cap " metrics.Cap ")", metrics.Ascent > metrics.Cap && metrics.Cap > 10)
         TestRunner.Equal("Input.english choices", AppSettings.Defaults()["Keyboard"]["SwitchToEnglishInput"] " " I18n.T("Prefs.EnglishInput.Mode"), "0 English mode of the current input method")

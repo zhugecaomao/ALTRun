@@ -321,6 +321,7 @@ class PrefsListPages {
         g.AddText("xm y+4 w560 " Win.GrayText, I18n.T(kind.Columns))
         g.SetFont("s9")
         box := g.AddEdit("xm y+8 w560 r12 +Multi +WantTab")
+        Win.FixLineBreaks(box)                                              ; a table copied from a web page: one row per line
         g.AddButton("xm y+12 w100", I18n.T("Table.Import.File")).OnEvent("Click", ChooseFile)
         g.AddButton("x" (14 + 560 - 170) " yp w80 Default", I18n.T("Table.Import.Ok")).OnEvent("Click", DoImport)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())

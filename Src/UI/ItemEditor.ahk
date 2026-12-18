@@ -74,6 +74,7 @@ class ItemEditor {
                 case "multiline":
                     buttonW := field.HasOwnProp("Button") ? 88 : 0
                     ctrl := g.AddEdit("x+8 ys-3 w" (inputW - buttonW) " +Multi " (field.HasOwnProp("EditOptions") ? field.EditOptions : "r8 +WantTab"), value)
+                    Win.FixLineBreaks(ctrl)                                 ; text pasted from a browser: its line breaks shown
                     if buttonW
                         for button in (field.Button is Array) ? field.Button : [field.Button]
                             g.AddButton((A_Index = 1 ? "x+8 yp-1" : "xp y+4") " w80", button.Label).OnEvent("Click", ItemEditor._EditedButton(button, () => ReadAll(), g, controls))
@@ -225,6 +226,7 @@ class ItemEditor {
         if (help != "")
             g.AddText("w" width, help)
         box := g.AddEdit("xm y+10 w" width " r16 +Multi +VScroll " (asText ? "+Wrap -WantReturn" : "-Wrap +HScroll"), asText ? lines : TextTools.Join(lines))
+        Win.FixLineBreaks(box)
         ok := g.AddButton("xm+" (width - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         ok.OnEvent("Click", OnOk)
         g.AddButton("x+10 yp w80", I18n.T("Prefs.Cancel")).OnEvent("Click", (*) => g.Destroy())
