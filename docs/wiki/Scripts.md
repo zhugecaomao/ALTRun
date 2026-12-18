@@ -247,3 +247,13 @@ Type `timer` and a time, and a reminder window comes up then: `timer 25m`, `time
 When it is time, a small window stays on top of the other windows with the text and a sound, without taking the keyboard from the window you are typing in. **OK** closes it; **Remind me in 5 min** brings it back 5 minutes later. A computer that sleeps through the time shows the reminder when it wakes up.
 
 Each reminder waits in a small program of its own, with no tray icon, so it doesn't matter whether ALTRun keeps running. Reminders are lost when Windows restarts or you sign out. The script doesn't connect to the network.
+
+### Example: color picker
+Type `color ` (with the space) and press `Enter` on **Pick a color from the screen**: a magnifier follows the mouse and shows the color under it. Click (or press `Enter` / `Space`) to pick it: its HEX (`#FF8800`) is copied and a notification shows it with its RGB. The arrow keys move the mouse 1 pixel; `Esc` or a right click cancels. Your last 10 colors are listed under the picker, each with a swatch: `Enter` copies one, `Tab` shows it in the other formats.
+
+Type a color after `color ` to get it in HEX, RGB, HSL, the three numbers for color dialogs (Office and others), AutoHotkey (`0xRRGGBB`) and Windows COLORREF (`0xBBGGRR`); `Enter` copies one. It understands `#F80`, `#FF8800`, `FF8800`, `0xFF8800`, `rgb(255, 136, 0)`, `255 136 0` and `hsl(32, 100%, 50%)`.
+
+1. Download [Color Picker.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Color%20Picker.ahk) ([raw file](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Color%20Picker.ahk): right-click → Save link as) into the `Scripts\` folder (Preferences → Scripts → Open Scripts Folder).
+2. Type `color ` and press `Enter` to pick, or type `color #FF8800` to convert.
+
+The recent colors are kept in `Color Picker.ini` next to the script. Picking ends by itself after 100 seconds. Over the window of a program running as administrator, the click and keys may not reach the picker unless ALTRun runs as administrator too. The script doesn't connect to the network.

@@ -247,3 +247,13 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 到时会有一个小窗口显示在其他窗口上面, 带提醒文字和提示音, 但不会抢走你正在打字的窗口的键盘. **知道了** 关闭它; **5 分钟后再提醒** 过 5 分钟再弹出来. 电脑在到时的时候睡眠了, 醒来后马上提醒.
 
 每个提醒在自己的一个小程序里等待, 没有托盘图标, 所以 ALTRun 退出也不影响. Windows 重启或注销后提醒就没有了. 这个脚本不联网.
+
+### 例子: 取色器
+输入 `color ` (带空格), 在 **从屏幕取色** 上按 `Enter`: 鼠标旁边出现放大镜, 显示鼠标下的颜色. 单击 (或按 `Enter` / `空格`) 取色: 复制它的 HEX (`#FF8800`), 通知里显示 HEX 和 RGB. 方向键把鼠标移动 1 个像素; `Esc` 或右键取消. 最近取的 10 个颜色列在下面, 带色块图标: `Enter` 复制, `Tab` 显示其他格式.
+
+在 `color ` 后面输入颜色, 换算成 HEX, RGB, HSL, 颜色对话框用的三个数 (Office 等), AutoHotkey (`0xRRGGBB`) 和 Windows COLORREF (`0xBBGGRR`); `Enter` 复制. 能认 `#F80`, `#FF8800`, `FF8800`, `0xFF8800`, `rgb(255, 136, 0)`, `255 136 0` 和 `hsl(32, 100%, 50%)`.
+
+1. 下载 [Color Picker.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Color%20Picker.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Color%20Picker.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹).
+2. 输入 `color ` 按 `Enter` 取色, 或者输入 `color #FF8800` 换算.
+
+最近的颜色保存在脚本旁边的 `Color Picker.ini`. 取色 100 秒后自动结束. 鼠标在以管理员身份运行的程序的窗口上时, 除非 ALTRun 也以管理员身份运行, 点击和按键可能收不到. 这个脚本不联网.
