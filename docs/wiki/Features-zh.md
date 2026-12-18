@@ -43,7 +43,7 @@ ALTRun 的全部功能, 每个配一张截图, 一两句话说明, 细节和设�
 Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签); `h 关键词` 搜浏览器历史记录。[详情](Bookmarks-zh)
 
 ### 窗口切换
-`w` + 标题或程序名切换到已经打开的窗口; `w ` 列出全部窗口。在窗口上按 `→`: 窗口信息、复制 `ahk_exe` / `ahk_class` 行、关闭窗口。偏好设置里的窗口列表有查找工具: 拖到窗口上就能添加。[详情](Window-Switching-zh)
+`w` + 标题或程序名切换到已经打开的窗口; `w ` 列出全部窗口; 资源管理器的每个标签页各是一个结果, `Enter` 切到那个标签页。在窗口上按 `→`: 窗口信息、复制 `ahk_exe` / `ahk_class` 行、关闭窗口。偏好设置里的窗口列表有查找工具: 拖到窗口上就能添加。[详情](Window-Switching-zh)
 
 ![窗口切换](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 

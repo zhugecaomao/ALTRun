@@ -1483,5 +1483,6 @@
   "Web.ClipboardEmpty": "剪贴板里没有文字",
   "Web.SearchFor": "用 {1} 搜索 '{2}'",
   "Win.Gone": "这个窗口已经关闭了",
-  "Win.Subtitle": "{1} - 切换到这个窗口"
+  "Win.Subtitle": "{1} - 切换到这个窗口",
+  "Win.Tab": "资源管理器 - {1}"
 }

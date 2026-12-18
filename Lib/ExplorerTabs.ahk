@@ -1,5 +1,5 @@
 ;===============================================================================
-; ExplorerTabs.ahk - open a folder in a new tab of a File Explorer window that is already open; the tab shown (AutoHotkey v2)
+; ExplorerTabs.ahk - open a folder in a new tab of a File Explorer window that is already open; the tab shown; list and switch tabs (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Explorer has tabs since Windows 11 22H2 (build 22621) but no switch or API to open one. What works (probed on Windows CI,
 ; Windows Server 2025 24H2, see Tests\Integration\ExplorerTabsCheck.ahk):
@@ -32,6 +32,8 @@
 ;   ExplorerTabs.Reachable(folder)                    false when a network folder doesn't answer within NetworkTimeout
 ;   ExplorerTabs.CurrentItem(hwnd)                    the Shell.Application.Windows item of the tab shown in an Explorer window
 ;                                                     (see CurrentTab), "" when the window has none
+;   ExplorerTabs.WindowTabs()                         Map of Explorer window -> its tabs [{Tab, Name, Path}], in the tab bar's order
+;   ExplorerTabs.SelectTab(hwnd, tab)                 show that tab of the window (UI Automation, see SelectTab); true = shown
 ;   ExplorerTabs.LastError                            why the last Open returned false
 ;   ExplorerTabs.LastErrorExpected                    true when that is a normal case (no tabs on this Windows, no Explorer
 ;                                                     window open, a key held, a folder that can't be reached), not Explorer failing
@@ -195,6 +197,187 @@ class ExplorerTabs {
             tabs.Push({Tab: ExplorerTabs._TabOf(item), Item: item})
         }
         return tabs
+    }
+
+    ; Every Explorer window's tabs, read once: Map(window -> [{Tab: tab view handle, Name: the tab's title, Path: its folder, "" for
+    ; one that isn't a folder on disk (This PC, Home)}]), each window's tabs in the order they were opened, which is the tab bar's
+    ; order (probed on CI, Tests\Probe\ExplorerTabSelect). LocationURL is one call where Document.Folder.Self.Path is four across
+    ; processes; with 5 tabs this took 15 ms on CI. An empty Map when Shell.Application can't be asked
+    static WindowTabs() {
+        found := Map()
+        try {
+            for item in ComObject("Shell.Application").Windows {
+                try {
+                    hwnd := item.HWND, name := item.LocationName, link := item.LocationURL
+                } catch
+                    continue
+                if !found.Has(hwnd)
+                    found[hwnd] := []
+                found[hwnd].Push({Tab: ExplorerTabs._TabOf(item), Name: name, Path: ExplorerTabs._UrlPath(link)})
+            }
+        }
+        return found
+    }
+
+    ; file:///C:/A%20b -> C:\A b, file://server/share -> \\server\share; "" for anything else (an empty URL for This PC and other
+    ; places that aren't folders on disk). Escapes are UTF-8 bytes; PathCreateFromUrlW reads them in the ANSI code page (a Chinese character came out as
+    ; three Latin letters), so they are decoded here
+    static _UrlPath(link) {
+        if (SubStr(link, 1, 5) != "file:")
+            return ""
+        rest := SubStr(link, 6)
+        rest := (SubStr(rest, 1, 3) = "///") ? SubStr(rest, 4) : (SubStr(rest, 1, 2) = "//") ? "\\" SubStr(rest, 3) : rest
+        rest := StrReplace(rest, "/", "\")
+        decoded := "", bytes := Buffer(StrLen(rest)), count := 0, i := 1, size := StrLen(rest)
+        while (i <= size) {
+            hex := SubStr(rest, i + 1, 2)
+            if (SubStr(rest, i, 1) = "%" && StrLen(hex) = 2 && IsXDigit(hex)) {
+                NumPut("UChar", Integer("0x" hex), bytes, count), count += 1, i += 3
+                continue
+            }
+            if count
+                decoded .= StrGet(bytes, count, "UTF-8"), count := 0
+            decoded .= SubStr(rest, i, 1), i += 1
+        }
+        if count
+            decoded .= StrGet(bytes, count, "UTF-8")
+        return decoded
+    }
+
+    ; Show a tab of a window. Windows has no API for it, and keys (Ctrl+Tab, Ctrl+number) depend on the focus, so UI Automation
+    ; selects the tab's item on the tab bar (SelectionItem.Select, Invoke when an item has no SelectionItem). Probed on CI: it
+    ; works with the window in front and behind another (Explorer then comes to the front), not while it is minimized, so the
+    ; window is restored first. Which item: the one with the tab's title when exactly one has it, else the one at the tab's
+    ; place when the tab bar has as many items as the window has tabs (WindowTabs: same order); otherwise nothing is guessed.
+    ; true when that tab is shown afterwards (CurrentTab); false: LastError says why (expected: the window or the tab is gone);
+    ; SelectInfo: how the item was found and how long it took
+    static SelectTab(hwnd, tab) {
+        ExplorerTabs.LastError := "", ExplorerTabs.LastErrorExpected := false, ExplorerTabs.SelectInfo := ""
+        if !(hwnd && WinExist("ahk_id " hwnd))
+            return ExplorerTabs._Fail("the Explorer window is gone", true)
+        if (tab && ExplorerTabs.CurrentTab(hwnd) = tab)
+            return true
+        tabs := ExplorerTabs._Tabs(hwnd), place := 0, name := ""
+        for index, each in tabs
+            if (each.Tab = tab) {
+                place := index
+                try name := each.Item.LocationName
+            }
+        if !(tab && place)
+            return ExplorerTabs._Fail("the tab has been closed", true)
+        try {
+            if (WinGetMinMax("ahk_id " hwnd) = -1)
+                WinRestore("ahk_id " hwnd)
+        }
+        start := A_TickCount
+        loop 3 {                                                            ; a window just restored may not show its tab bar yet
+            try way := ExplorerTabs._UiaSelect(hwnd, name, place, tabs.Length)
+            catch as err
+                return ExplorerTabs._Fail("UI Automation: " err.Message)
+            if (way != "" || !InStr(ExplorerTabs.LastError, "has 0 items"))
+                break
+            Sleep(200)
+        }
+        if (way = "")
+            return false                                                    ; _UiaSelect set LastError
+        deadline := A_TickCount + 1000
+        while (ExplorerTabs.CurrentTab(hwnd) != tab && A_TickCount < deadline)
+            Sleep(20)
+        ExplorerTabs.SelectInfo := way ", " (A_TickCount - start) " ms"
+        if (ExplorerTabs.CurrentTab(hwnd) != tab)
+            return ExplorerTabs._Fail("selected " way ", but another tab is shown")
+        return true
+    }
+
+    ; Find the tab bar's items (control type TabItem) and select one: its title name if exactly one has it, else number place of count.
+    ; The tab bar is a WinUI island (a DesktopChildSiteBridge child window), searched first: the whole window has the file list too,
+    ; which can be thousands of items. Returns how the item was chosen, "" when none could be (LastError says why). Raw COM
+    ; pointers, released in finally
+    static _UiaSelect(hwnd, name, place, count) {
+        static uia := ""
+        static IID_SelectionItem := ExplorerTabs._Guid("{A8EFA66A-0FDA-421A-9194-38021F3578EA}")
+        static IID_Invoke := ExplorerTabs._Guid("{FB377FBE-8EA6-46D5-9C73-6499642D3059}")
+        if !IsObject(uia)                                                   ; CUIAutomation, IUIAutomation
+            uia := ComObject("{FF48DBA4-60EF-4201-AA87-54103EEF594E}", "{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}")
+        held := [], cond := 0
+        try {
+            variant := Buffer(24, 0)                                        ; VARIANT: VT_I4 UIA_TabItemControlTypeId
+            NumPut("UShort", 3, variant, 0), NumPut("Int", 50019, variant, 8)
+            if (A_PtrSize = 8)                                              ; CreatePropertyCondition(UIA_ControlTypePropertyId, VARIANT by value)
+                ComCall(23, uia, "Int", 30003, "Ptr", variant, "Ptr*", &cond)
+            else
+                ComCall(23, uia, "Int", 30003, "Int64", NumGet(variant, 0, "Int64"), "Int64", NumGet(variant, 8, "Int64"), "Ptr*", &cond)
+            roots := []
+            child := 0
+            while (child := DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", child, "Str", "Microsoft.UI.Content.DesktopChildSiteBridge", "Ptr", 0, "Ptr"))
+                roots.Push(child)
+            roots.Push(hwnd)                                                ; then the whole window, when the islands have no tab items
+            items := [], where := ""
+            for root in roots {
+                element := 0, found := 0
+                ComCall(6, uia, "Ptr", root, "Ptr*", &element)              ; ElementFromHandle
+                if !element
+                    continue
+                held.Push(element)
+                ComCall(6, element, "Int", 4, "Ptr", cond, "Ptr*", &found)  ; FindAll(TreeScope_Descendants)
+                if !found
+                    continue
+                held.Push(found)
+                length := 0
+                ComCall(3, found, "Int*", &length)
+                loop length {
+                    item := 0
+                    ComCall(4, found, "Int", A_Index - 1, "Ptr*", &item)
+                    if !item
+                        continue
+                    held.Push(item)
+                    bstr := 0, title := ""
+                    try ComCall(23, item, "Ptr*", &bstr)                    ; get_CurrentName
+                    if bstr
+                        title := StrGet(bstr, "UTF-16"), DllCall("oleaut32\SysFreeString", "Ptr", bstr)
+                    items.Push({Element: item, Name: title})
+                }
+                if items.Length {
+                    where := (root = hwnd) ? "window" : "tab bar"
+                    break
+                }
+            }
+            pick := 0, same := 0
+            for index, each in items
+                if (name != "" && each.Name = name)
+                    same += 1, pick := index
+            way := "by title"
+            if (same != 1) {
+                if (items.Length != count)
+                    return (ExplorerTabs._Fail("the tab bar has " items.Length " items for " count " tabs and " same " titled '" name "'"), "")
+                pick := place, way := "by place"
+            }
+            way .= " (" pick " of " items.Length " in the " where ")"
+            pattern := 0
+            ComCall(14, items[pick].Element, "Int", 10010, "Ptr", IID_SelectionItem, "Ptr*", &pattern)   ; GetCurrentPatternAs(SelectionItem)
+            if pattern {
+                held.Push(pattern)
+                ComCall(3, pattern)                                         ; Select
+                return way
+            }
+            ComCall(14, items[pick].Element, "Int", 10000, "Ptr", IID_Invoke, "Ptr*", &pattern)          ; Invoke, for a tab bar without SelectionItem
+            if !pattern
+                return (ExplorerTabs._Fail("the tab's item can't be selected or invoked"), "")
+            held.Push(pattern)
+            ComCall(3, pattern)
+            return way ", invoked"
+        } finally {
+            for pointer in held
+                ObjRelease(pointer)
+            if cond
+                ObjRelease(cond)
+        }
+    }
+
+    static _Guid(text) {
+        guid := Buffer(16)
+        DllCall("ole32\CLSIDFromString", "Str", text, "Ptr", guid)
+        return guid
     }
 
     static _TabSet(hwnd) {

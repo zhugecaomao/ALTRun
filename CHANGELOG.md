@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.19]
+
+测试版。
+
+Test build.
+
+### 新增
+- 窗口切换 (`w`) 列出资源管理器的每个标签页: 每个标签页一行, 标题是文件夹名, 下面一行 "资源管理器 - 路径"; 同一个窗口里显示中的标签页排在前面, 其余按标签栏顺序. 回车切到那个标签页再切到窗口 (窗口最小化时先还原; 用 UI Automation 选中标签栏上的那一项). `→` 的 "复制路径" 复制文件夹路径. 不带 `w` 输入文件夹名时, 匹配的标签页也会出现 (和窗口一样最多 3 个)
+
 ## [2026.12.16.18]
 
 测试版。
@@ -2281,7 +2290,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.18...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.19...HEAD
+[2026.12.16.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.18...2026.12.16.19
 [2026.12.16.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.17...2026.12.16.18
 [2026.12.16.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.16...2026.12.16.17
 [2026.12.16.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.15...2026.12.16.16

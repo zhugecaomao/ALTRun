@@ -13,6 +13,8 @@
 ;     a network folder that answers (\\localhost\C$) opens in a new tab
 ;   - the tab shown (CurrentItem, #521): after each new tab, and after switching tabs with Ctrl+1 / Ctrl+2, it is the tab whose
 ;     folder the window's title shows, also with the window behind another one (the first item of the window is the first tab)
+;   - WindowTabs lists every tab with its name and folder; SelectTab ("w", Enter on a tab) shows a tab with the window behind another,
+;     minimized and in front, the first of 20 tabs, and one of two tabs with the same title (by its place)
 ;   - ShowIn ("Search Current Folder", Enter on a result): the tab shown goes to a file's folder and selects it, no new tab; a file
 ;     in the folder already shown is only selected; a folder: the tab goes there; a window that is gone returns false
 ; Prints PASS / FAIL lines; the exit code is the number of failures. On a system without Explorer tabs it prints SKIP and exits 0
@@ -204,6 +206,48 @@ Main() {
     check("show in: still no new tab", ExplorerTabs._Tabs(hwnd).Length = before, ExplorerTabs._Tabs(hwnd).Length " tabs, " before " before")
     check("show in, no such window: false", !ExplorerTabs.ShowIn(front.Hwnd, showDeep, "found.txt") && ExplorerTabs.LastErrorExpected, ExplorerTabs.LastError)
 
+    ; SelectTab ("w", Enter on an Explorer tab): UI Automation selects the tab's item on the tab bar, with the window behind another,
+    ; minimized and in front, also the first tab with 20 open; two tabs with the same title are told apart by their place
+    dupA := root "\Dup A\Same", dupB := root "\Dup B\Same"
+    for folder in [dupA, dupB]
+        DirCreate(folder)
+    ExplorerTabs.Open(dupA), ExplorerTabs.Open(dupB)
+    t0 := A_TickCount
+    all := ExplorerTabs.WindowTabs()
+    listed := all.Has(hwnd) ? all[hwnd] : []
+    out("INFO WindowTabs: " listed.Length " tabs of " all.Count " window(s) in " (A_TickCount - t0) " ms")
+    check("window tabs: every tab", listed.Length = ExplorerTabs._Tabs(hwnd).Length && listed.Length > 10, listed.Length " listed, " ExplorerTabs._Tabs(hwnd).Length " tabs")
+    place := (folder) => ListedAt(listed, folder)
+    check("window tabs: name and path", place(dupB) && listed[place(dupB)].Name = "Same" && listed[place(dupB)].Tab = ExplorerTabs.CurrentTab(hwnd)
+        , place(dupB) ? listed[place(dupB)].Name " " listed[place(dupB)].Path : TabPaths(hwnd))
+    for each in [{Name: "behind", Folder: folders[2]}, {Name: "minimized", Folder: folders[5]}, {Name: "in front", Folder: folders[3]}
+            , {Name: "the first tab", Folder: root}, {Name: "same title, by place", Folder: dupA}, {Name: "same title, the other", Folder: dupB}] {
+        if !(at := place(each.Folder)) {
+            check("select tab, " each.Name ": listed", false, TabPaths(hwnd))
+            continue
+        }
+        tab := listed[at].Tab
+        if (each.Name = "minimized") {
+            WinMinimize("ahk_id " hwnd)
+            Sleep(500)
+        } else if (each.Name = "in front") {
+            WinActivate("ahk_id " hwnd)
+            WinWaitActive("ahk_id " hwnd, , 3)
+        } else {
+            front.Show()
+            Sleep(200)
+        }
+        t0 := A_TickCount
+        done := ExplorerTabs.SelectTab(hwnd, tab)
+        elapsed := A_TickCount - t0
+        Sleep(200)
+        check("select tab, " each.Name, done && ExplorerTabs.CurrentTab(hwnd) = tab && ExplorerTabs.SameFolder(ShownPath(hwnd), each.Folder)
+            , elapsed " ms, " ExplorerTabs.SelectInfo " " ExplorerTabs.LastError "; shown '" ShownPath(hwnd) "'")
+        out("INFO select tab, " each.Name ": " elapsed " ms, " ExplorerTabs.SelectInfo)
+    }
+    check("select tab, already shown: true", ExplorerTabs.SelectTab(hwnd, ExplorerTabs.CurrentTab(hwnd)), ExplorerTabs.LastError)
+    check("select tab, closed: false, expected", !ExplorerTabs.SelectTab(hwnd, 0x7FFF0001) && ExplorerTabs.LastErrorExpected, ExplorerTabs.LastError)
+
     check("window still open", WinExist("ahk_id " hwnd) != 0)
 
     front.Destroy()
@@ -260,6 +304,14 @@ ViewInfo(hwnd) {
             visible += 1, frontmostVisible := frontmostVisible || views = 1
     }
     return views " tab views, " visible " visible, frontmost visible " (frontmostVisible ? "yes" : "no") ", " ExplorerTabs._Tabs(hwnd).Length " tabs"
+}
+
+; the place of folder's tab in a list of WindowTabs, 0 when it isn't there
+ListedAt(listed, folder) {
+    for index, each in listed
+        if ExplorerTabs.SameFolder(each.Path, folder)
+            return index
+    return 0
 }
 
 ; the folders of the window's tabs, for a failure's detail
