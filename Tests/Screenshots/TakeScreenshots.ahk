@@ -35,6 +35,7 @@ class Shots {
     static Scale    := A_ScreenDPI / 96                             ; screen scaling (150% = 1.5)
     static SettleMs := 1200                                         ; after start-up, before a scene starts (see Launch)
 
+    static Theme := "Frost"                                         ; the theme of the screenshots (maintainer 12-18: Light was white on white); the theme-... scenes show each theme
     static NormalScale := ["quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
@@ -52,103 +53,104 @@ class Shots {
     ; scene name -> [theme, start arguments, function, function preparing data before start-up (optional)]
     static Scenes() {
         return [
-            ["search",      "Light", "", () => Shots.Search("re")],
-            ["pinyin",      "Light", "", () => Shots.Search("jsb")],
-            ["actions",     "Light", "", () => Shots.Actions("website")],
-            ["actions-command", "Light", "", () => Shots.ActionsFiltered("en", "hotkey"), () => Shots.CommandHotkey()],   ; a custom command's actions panel filtered to "Change Hotkey Ctrl+Alt+N..." (below the first 8 rows; a command without {query}: that one opens the panel only with text typed)
-            ["selection-new-type", "Light", "", () => Shots.SelectionPanel("PO12345678", "content")],   ; text of none of the user's types: "Add a Command..." and "Make a Content Type..." (filtered to them)
-            ["selection-add-command", "Light", "", () => Shots.SelectionPanel("INV-2026-0042", "content"), () => Shots.TypeWithoutCommand()],   ; a type of the user's without commands: only "Add a Command..."
-            ["selection-type-editor", "Light", "", () => Shots.SelectionTypeEditor("PO12345678")],   ; "Make a Content Type from It...": the guess and the sample line
-            ["selection-type-editor-file", "Light", "-Preferences Selection", () => Shots.FileTypeEditor(), () => Shots.MarkdownType()],   ; Wiki: a File type's "Open (Enter)" (drop-down open)
-            ["actions-file-type", "Light", "", () => Shots.Actions(Shots.NotesDir "\Meeting"), () => Shots.MarkdownType()],   ; Wiki: a .md file in the results: its type's open command first, Open, its other command
-            ["shellmenu",   "Light", "", () => Shots.ShellMenu(), () => Shots.EnableContextMenu()],   ; Wiki: the Windows context menu from the actions panel
-            ["files",       "Light", "", () => Shots.FileMode("report")],
-            ["filetype",    "Light", "", () => Shots.TypeSearch("doc report")],   ; search by type: documents only (doc in TypeFilters)
-            ["calculator",  "Light", "", () => Shots.Search("(200+100)*2")],     ; 600: with the two rows of structural calculation
-            ["calculator-history", "Light", "", () => Shots.Search("1250*0.8"), () => Shots.CalcHistory()],   ; Wiki: calculation history below the result (#583)
-            ["calculator-history-all", "Light", "", () => Shots.Search("="), () => Shots.CalcHistory()],   ; "=" alone lists the whole history
-            ["clipboard",   "Light", "", () => Shots.Search("clip "), () => Shots.WriteClipboard()],
-            ["empty",       "Light", "", () => Shots.EmptyBox(), () => Shots.WritePinnedAndRecent()],
-            ["browse",      "Light", "", () => Shots.Search(Shots.DemoDir "\Annual Report 2026\")],
-            ["websearch",   "Light", "", () => Shots.Search("g autohotkey v2 hotkeys")],
-            ["websearch-multi", "Light", "", () => Shots.Search("def hello"), () => Shots.TwoDictionaries()],   ; Wiki: one search opens several pages (#565)
-            ["script-filter", "Light", "", () => Shots.LiveResults("proj al")],          ; Wiki: scripts (live results of a filter script, made-up projects)
-            ["script-filter-error", "Light", "", () => Shots.LiveResults("dict hello")],   ; a filter script that failed: the error row
-            ["system",      "Light", "", () => Shots.Search("lock")],
-            ["snippets",    "Light", "", () => Shots.Search("snip ")],           ; Wiki: snippets, each with what expands it (;today...)
+            ["search",      Shots.Theme, "", () => Shots.Search("re")],
+            ["pinyin",      Shots.Theme, "", () => Shots.Search("jsb")],
+            ["actions",     Shots.Theme, "", () => Shots.Actions("website")],
+            ["actions-command", Shots.Theme, "", () => Shots.ActionsFiltered("en", "hotkey"), () => Shots.CommandHotkey()],   ; a custom command's actions panel filtered to "Change Hotkey Ctrl+Alt+N..." (below the first 8 rows; a command without {query}: that one opens the panel only with text typed)
+            ["selection-new-type", Shots.Theme, "", () => Shots.SelectionPanel("PO12345678", "content")],   ; text of none of the user's types: "Add a Command..." and "Make a Content Type..." (filtered to them)
+            ["selection-add-command", Shots.Theme, "", () => Shots.SelectionPanel("INV-2026-0042", "content"), () => Shots.TypeWithoutCommand()],   ; a type of the user's without commands: only "Add a Command..."
+            ["selection-type-editor", Shots.Theme, "", () => Shots.SelectionTypeEditor("PO12345678")],   ; "Make a Content Type from It...": the guess and the sample line
+            ["selection-type-editor-file", Shots.Theme, "-Preferences Selection", () => Shots.FileTypeEditor(), () => Shots.MarkdownType()],   ; Wiki: a File type's "Open (Enter)" (drop-down open)
+            ["actions-file-type", Shots.Theme, "", () => Shots.Actions(Shots.NotesDir "\Meeting"), () => Shots.MarkdownType()],   ; Wiki: a .md file in the results: its type's open command first, Open, its other command
+            ["shellmenu",   Shots.Theme, "", () => Shots.ShellMenu(), () => Shots.EnableContextMenu()],   ; Wiki: the Windows context menu from the actions panel
+            ["files",       Shots.Theme, "", () => Shots.FileMode("report")],
+            ["filetype",    Shots.Theme, "", () => Shots.TypeSearch("doc report")],   ; search by type: documents only (doc in TypeFilters)
+            ["calculator",  Shots.Theme, "", () => Shots.Search("(200+100)*2")],     ; 600: with the two rows of structural calculation
+            ["calculator-history", Shots.Theme, "", () => Shots.Search("1250*0.8"), () => Shots.CalcHistory()],   ; Wiki: calculation history below the result (#583)
+            ["calculator-history-all", Shots.Theme, "", () => Shots.Search("="), () => Shots.CalcHistory()],   ; "=" alone lists the whole history
+            ["clipboard",   Shots.Theme, "", () => Shots.Search("clip "), () => Shots.WriteClipboard()],
+            ["empty",       Shots.Theme, "", () => Shots.EmptyBox(), () => Shots.WritePinnedAndRecent()],
+            ["browse",      Shots.Theme, "", () => Shots.Search(Shots.DemoDir "\Annual Report 2026\")],
+            ["websearch",   Shots.Theme, "", () => Shots.Search("g autohotkey v2 hotkeys")],
+            ["websearch-multi", Shots.Theme, "", () => Shots.Search("def hello"), () => Shots.TwoDictionaries()],   ; Wiki: one search opens several pages (#565)
+            ["script-filter", Shots.Theme, "", () => Shots.LiveResults("proj al")],          ; Wiki: scripts (live results of a filter script, made-up projects)
+            ["script-filter-error", Shots.Theme, "", () => Shots.LiveResults("dict hello")],   ; a filter script that failed: the error row
+            ["system",      Shots.Theme, "", () => Shots.Search("lock")],
+            ["snippets",    Shots.Theme, "", () => Shots.Search("snip ")],           ; Wiki: snippets, each with what expands it (;today...)
             ["hud",         "Dark",  "", () => Shots.Hud("12*3")],
-            ["quickswitch", "Light", "", () => Shots.QuickSwitch(), () => Shots.WriteRecentFolders()],
-            ["quickswitch-favorites", "Light", "", () => Shots.QuickSwitchFavorites(), () => Shots.WriteRecentFolders()],   ; Wiki: the panel's star menu
-            ["quickswitch-maximized", "Light", "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
-            ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
-            ["window-actions", "Light", "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
-            ["menu-search", "Light", "", () => Shots.MenuSearch(), () => Shots.SmallWindow()],   ; Wiki: menu search (m + Space over Notepad: its menu bar)
-            ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
-            ["window-info-control", "Light", "", () => Shots.WindowInfoControl()],   ; Wiki: the finder held over Notepad's text: red window, yellow control
-            ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
-            ["pttools",     "Light", "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
-            ["spf2m",       "Light", "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
-            ["demo",        "Light", "", () => Shots.Demo(), () => Shots.PrepareDemo()],
+            ["quickswitch", Shots.Theme, "", () => Shots.QuickSwitch(), () => Shots.WriteRecentFolders()],
+            ["quickswitch-favorites", Shots.Theme, "", () => Shots.QuickSwitchFavorites(), () => Shots.WriteRecentFolders()],   ; Wiki: the panel's star menu
+            ["quickswitch-maximized", Shots.Theme, "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
+            ["windows",     Shots.Theme, "", () => Shots.Windows()],                 ; window switching (w + Space)
+            ["window-actions", Shots.Theme, "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
+            ["menu-search", Shots.Theme, "", () => Shots.MenuSearch(), () => Shots.SmallWindow()],   ; Wiki: menu search (m + Space over Notepad: its menu bar)
+            ["window-info", Shots.Theme, "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
+            ["window-info-control", Shots.Theme, "", () => Shots.WindowInfoControl()],   ; Wiki: the finder held over Notepad's text: red window, yellow control
+            ["sendto",      Shots.Theme, "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
+            ["pttools",     Shots.Theme, "", () => Shots.ToolWindow("PT Tools.ahk", "PT Tools")],      ; Wiki: PT Tools (script library)
+            ["spf2m",       Shots.Theme, "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
+            ["demo",        Shots.Theme, "", () => Shots.Demo(), () => Shots.PrepareDemo()],
             ["demo-dark",   "Dark",  "", () => Shots.Demo("demo-dark"), () => Shots.PrepareDemo()],   ; the same in the Dark theme: the README shows it in GitHub's dark mode
-            ["demo-quickswitch", "Light", "", () => Shots.DemoQuickSwitch(), () => Shots.WriteRecentFolders()],   ; feature animations (README, site, Wiki)
-            ["demo-clipboard",   "Light", "", () => Shots.DemoClipboard(), () => Shots.WriteClipboard()],
-            ["demo-snippets",    "Light", "", () => Shots.DemoSnippets()],
-            ["demo-browse",      "Light", "", () => Shots.DemoBrowse()],
-            ["demo-calculator",  "Light", "", () => Shots.DemoCalculator(), () => Shots.PrepareDemo()],
-            ["prefs-general",    "Light", "-Preferences General", () => Shots.Preferences()],
-            ["prefs-appearance", "Light", "-Preferences Appearance", () => Shots.Preferences()],
-            ["prefs-commands",   "Light", "-Preferences Commands", () => Shots.Preferences()],
-            ["prefs-commands-placeholders", "Light", "-Preferences Commands", () => Shots.Preferences(), () => Shots.PlaceholderCommands()],   ; Wiki: custom commands (the Status column's placeholder hints)
-            ["command-editor-placeholders", "Light", "-Preferences Commands", () => Shots.PlaceholderQuestion(), () => Shots.PlaceholderCommands()],   ; OK in the edit window of "Translate" ({query} without a keyword, type or hotkey): the question
-            ["command-editor",   "Light", "-Preferences Commands", () => Shots.SyncWindow("Edit...", "Custom Commands", 7), () => Shots.PingForIp()],   ; Wiki: custom commands (edit window of the default Ping: {query}, the type IP and a hotkey)
-            ["command-editor-hotkeys", "Light", "-Preferences Commands", () => Shots.SetHotkeyMenu(), () => Shots.PingForIp()],   ; "Set Hotkey..." of a command with a hotkey: the menu
-            ["prefs-selection",  "Light", "-Preferences Selection", () => Shots.Preferences(), () => Shots.SelectionTypes()],   ; Wiki: actions on selected content
-            ["prefs-snippets",   "Light", "-Preferences Snippets", () => Shots.Preferences()],
-            ["prefs-calculator", "Light", "-Preferences Calculator", () => Shots.Preferences()],
-            ["prefs-scripts",    "Light", "-Preferences Scripts", () => Shots.PrefsScripts()],
-            ["prefs-filesearch", "Light", "-Preferences FileSearch", () => Shots.Preferences(), () => Shots.FilesInNormalResults()],   ; Wiki: file search (files in normal results)
-            ["prefs-searchsources", "Light", "-Preferences FileIndex", () => Shots.Preferences()],   ; Wiki: file search
-            ["prefs-keyboard",   "Light", "-Preferences Keyboard", () => Shots.Preferences()],      ; Wiki: Custom Hotkeys (Caps Lock)
-            ["prefs-hotkeys",    "Light", "-Preferences Hotkeys", () => Shots.Preferences()],     ; Wiki: custom hotkeys
-            ["hotkey-editor",    "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 2)],   ; Wiki: custom hotkeys (edit window, Ctrl+Alt+F)
-            ["hotkey-editor-command", "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 1), () => Shots.CommandHotkey()],   ; Wiki: custom hotkeys (running a custom command)
-            ["hotkey-editor-clash", "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, true)],   ; a hotkey with the keys of another one: the red line below the summary
-            ["command-picker",   "Light", "-Preferences Hotkeys", () => Shots.CommandPicker(), () => Shots.CommandHotkey()],   ; Wiki: custom hotkeys (Choose Command)
-            ["prefs-hotkeys-commands", "Light", "-Preferences Hotkeys", () => Shots.Preferences(), () => Shots.CommandHotkey(true, false, true)],   ; the list with a custom command's hotkey and one whose command was deleted (red), a script's and a missing script's (red)
-            ["hotkey-editor-script", "Light", "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, false, true)],   ; Wiki: scripts (a hotkey that runs a script)
-            ["command-picker-scripts", "Light", "-Preferences Hotkeys", () => Shots.CommandPicker(".ps1"), () => Shots.CommandHotkey()],   ; Choose Command filtered to the scripts
-            ["prefs-variables",  "Light", "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, a script's setting and API key, one Windows has
-            ["prefs-quickswitch", "Light", "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
-            ["prefs-dialogpanel", "Light", "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
-            ["typetosearch-explorer", "Light", "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
-            ["prefs-datestamp",  "Light", "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
-            ["lines-editor-picker", "Light", "-Preferences DateStamp", () => Shots.SyncWindow("Edit...", "Works in", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
-            ["window-pick-choice", "Light", "-Preferences DateStamp", () => Shots.PickChoice()],   ; the crosshair dragged onto Notepad: the choice of lines below it
-            ["prefs-window",     "Light", "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
-            ["pinned-editor",    "Light", "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
-            ["prefs-features",   "Light", "-Preferences Features", () => Shots.Preferences()],      ; Wiki: settings reference (features)
-            ["prefs-applications", "Light", "-Preferences Applications", () => Shots.Preferences()],    ; Wiki: automatic app index updates
-            ["prefs-clipboard",  "Light", "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
-            ["prefs-search",     "Light", "-Preferences General", () => Shots.PrefsSearch()],   ; Wiki: settings reference (searching settings)   ; Wiki: clipboard history
-            ["prefs-websearch",  "Light", "-Preferences WebSearch", () => Shots.Preferences()],     ; Wiki: web search
-            ["websearch-editor", "Light", "-Preferences WebSearch", () => Shots.SyncWindow("Edit...", "Web Search", 1), () => Shots.TwoDictionaries()],   ; Wiki: an engine with two addresses, one per line (#565)
-            ["delayedstart", "Light", "", () => Shots.DelayedStartShot(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (script library)
-            ["delayedstart-startupapps", "Light", "", () => Shots.StartupApps(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (startup apps)
-            ["prefs-sync",       "Light", "-Preferences Sync", () => Shots.Preferences(), () => Shots.SyncTasks()],    ; Wiki: sync tasks
-            ["sync-editor",      "Light", "-Preferences Sync", () => Shots.SyncWindow("Edit...", "Folder Sync Task"), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window)
-            ["sync-editor-advanced", "Light", "-Preferences Sync", () => Shots.SyncEditorAdvanced(), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window, Advanced page: robocopy options and the command line)
-            ["sync-preview",     "Light", "-Preferences Sync", () => Shots.SyncPreview(), () => Shots.SyncTasks(true)],   ; Wiki: sync tasks (preview)
-            ["prefs-usage",      "Light", "-Preferences Usage", () => Shots.Preferences(), () => Shots.WriteUsage()],   ; Wiki: usage statistics
-            ["prefs-advanced",   "Light", "-Preferences Advanced", () => Shots.Preferences()],     ; Wiki: data files
-            ["data-location",    "Light", "-Preferences Advanced", () => Shots.DataLocation(), () => Shots.DemoOneDrive()],   ; Wiki: FAQ, several PCs (Change Location...)
-            ["data-location-list", "Light", "-Preferences Advanced", () => Shots.DataLocation(true), () => Shots.DemoOneDrive()],   ; the same with its list of places open
-            ["problem-report",   "Light", "-Preferences Advanced", () => Shots.ProblemReport()],   ; Wiki: FAQ (Report a Problem...)
-            ["changed-settings", "Light", "-Preferences Advanced", () => Shots.ProblemReport("Changed Settings...", "Changed Settings")],   ; Wiki: Configuration
-            ["first-run",        "Light", "-Startup", () => Shots.FirstRunQuestion(), () => Shots.FreshInstall()],   ; a new installation asks whether to start at login
+            ["demo-quickswitch", Shots.Theme, "", () => Shots.DemoQuickSwitch(), () => Shots.WriteRecentFolders()],   ; feature animations (README, site, Wiki)
+            ["demo-clipboard",   Shots.Theme, "", () => Shots.DemoClipboard(), () => Shots.WriteClipboard()],
+            ["demo-snippets",    Shots.Theme, "", () => Shots.DemoSnippets()],
+            ["demo-browse",      Shots.Theme, "", () => Shots.DemoBrowse()],
+            ["demo-calculator",  Shots.Theme, "", () => Shots.DemoCalculator(), () => Shots.PrepareDemo()],
+            ["prefs-general",    Shots.Theme, "-Preferences General", () => Shots.Preferences()],
+            ["prefs-appearance", Shots.Theme, "-Preferences Appearance", () => Shots.Preferences()],
+            ["prefs-commands",   Shots.Theme, "-Preferences Commands", () => Shots.Preferences()],
+            ["prefs-commands-placeholders", Shots.Theme, "-Preferences Commands", () => Shots.Preferences(), () => Shots.PlaceholderCommands()],   ; Wiki: custom commands (the Status column's placeholder hints)
+            ["command-editor-placeholders", Shots.Theme, "-Preferences Commands", () => Shots.PlaceholderQuestion(), () => Shots.PlaceholderCommands()],   ; OK in the edit window of "Translate" ({query} without a keyword, type or hotkey): the question
+            ["command-editor",   Shots.Theme, "-Preferences Commands", () => Shots.SyncWindow("Edit...", "Custom Commands", 7), () => Shots.PingForIp()],   ; Wiki: custom commands (edit window of the default Ping: {query}, the type IP and a hotkey)
+            ["command-editor-hotkeys", Shots.Theme, "-Preferences Commands", () => Shots.SetHotkeyMenu(), () => Shots.PingForIp()],   ; "Set Hotkey..." of a command with a hotkey: the menu
+            ["prefs-selection",  Shots.Theme, "-Preferences Selection", () => Shots.Preferences(), () => Shots.SelectionTypes()],   ; Wiki: actions on selected content
+            ["prefs-snippets",   Shots.Theme, "-Preferences Snippets", () => Shots.Preferences()],
+            ["prefs-calculator", Shots.Theme, "-Preferences Calculator", () => Shots.Preferences()],
+            ["prefs-scripts",    Shots.Theme, "-Preferences Scripts", () => Shots.PrefsScripts()],
+            ["prefs-filesearch", Shots.Theme, "-Preferences FileSearch", () => Shots.Preferences(), () => Shots.FilesInNormalResults()],   ; Wiki: file search (files in normal results)
+            ["prefs-searchsources", Shots.Theme, "-Preferences FileIndex", () => Shots.Preferences()],   ; Wiki: file search
+            ["prefs-keyboard",   Shots.Theme, "-Preferences Keyboard", () => Shots.Preferences()],      ; Wiki: Custom Hotkeys (Caps Lock)
+            ["prefs-hotkeys",    Shots.Theme, "-Preferences Hotkeys", () => Shots.Preferences()],     ; Wiki: custom hotkeys
+            ["hotkey-editor",    Shots.Theme, "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 2)],   ; Wiki: custom hotkeys (edit window, Ctrl+Alt+F)
+            ["hotkey-editor-command", Shots.Theme, "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 1), () => Shots.CommandHotkey()],   ; Wiki: custom hotkeys (running a custom command)
+            ["hotkey-editor-clash", Shots.Theme, "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, true)],   ; a hotkey with the keys of another one: the red line below the summary
+            ["command-picker",   Shots.Theme, "-Preferences Hotkeys", () => Shots.CommandPicker(), () => Shots.CommandHotkey()],   ; Wiki: custom hotkeys (Choose Command)
+            ["prefs-hotkeys-commands", Shots.Theme, "-Preferences Hotkeys", () => Shots.Preferences(), () => Shots.CommandHotkey(true, false, true)],   ; the list with a custom command's hotkey and one whose command was deleted (red), a script's and a missing script's (red)
+            ["hotkey-editor-script", Shots.Theme, "-Preferences Hotkeys", () => Shots.SyncWindow("Edit...", "Edit Hotkey", 5), () => Shots.CommandHotkey(true, false, true)],   ; Wiki: scripts (a hotkey that runs a script)
+            ["command-picker-scripts", Shots.Theme, "-Preferences Hotkeys", () => Shots.CommandPicker(".ps1"), () => Shots.CommandHotkey()],   ; Choose Command filtered to the scripts
+            ["prefs-variables",  Shots.Theme, "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, a script's setting and API key, one Windows has
+            ["prefs-quickswitch", Shots.Theme, "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
+            ["prefs-dialogpanel", Shots.Theme, "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
+            ["typetosearch-explorer", Shots.Theme, "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
+            ["prefs-datestamp",  Shots.Theme, "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
+            ["lines-editor-picker", Shots.Theme, "-Preferences DateStamp", () => Shots.SyncWindow("Edit...", "Works in", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
+            ["window-pick-choice", Shots.Theme, "-Preferences DateStamp", () => Shots.PickChoice()],   ; the crosshair dragged onto Notepad: the choice of lines below it
+            ["prefs-window",     Shots.Theme, "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
+            ["pinned-editor",    Shots.Theme, "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
+            ["prefs-features",   Shots.Theme, "-Preferences Features", () => Shots.Preferences()],      ; Wiki: settings reference (features)
+            ["prefs-applications", Shots.Theme, "-Preferences Applications", () => Shots.Preferences()],    ; Wiki: automatic app index updates
+            ["prefs-clipboard",  Shots.Theme, "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
+            ["prefs-search",     Shots.Theme, "-Preferences General", () => Shots.PrefsSearch()],   ; Wiki: settings reference (searching settings)   ; Wiki: clipboard history
+            ["prefs-websearch",  Shots.Theme, "-Preferences WebSearch", () => Shots.Preferences()],     ; Wiki: web search
+            ["websearch-editor", Shots.Theme, "-Preferences WebSearch", () => Shots.SyncWindow("Edit...", "Web Search", 1), () => Shots.TwoDictionaries()],   ; Wiki: an engine with two addresses, one per line (#565)
+            ["delayedstart", Shots.Theme, "", () => Shots.DelayedStartShot(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (script library)
+            ["delayedstart-startupapps", Shots.Theme, "", () => Shots.StartupApps(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (startup apps)
+            ["prefs-sync",       Shots.Theme, "-Preferences Sync", () => Shots.Preferences(), () => Shots.SyncTasks()],    ; Wiki: sync tasks
+            ["sync-editor",      Shots.Theme, "-Preferences Sync", () => Shots.SyncWindow("Edit...", "Folder Sync Task"), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window)
+            ["sync-editor-advanced", Shots.Theme, "-Preferences Sync", () => Shots.SyncEditorAdvanced(), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window, Advanced page: robocopy options and the command line)
+            ["sync-preview",     Shots.Theme, "-Preferences Sync", () => Shots.SyncPreview(), () => Shots.SyncTasks(true)],   ; Wiki: sync tasks (preview)
+            ["prefs-usage",      Shots.Theme, "-Preferences Usage", () => Shots.Preferences(), () => Shots.WriteUsage()],   ; Wiki: usage statistics
+            ["prefs-advanced",   Shots.Theme, "-Preferences Advanced", () => Shots.Preferences()],     ; Wiki: data files
+            ["data-location",    Shots.Theme, "-Preferences Advanced", () => Shots.DataLocation(), () => Shots.DemoOneDrive()],   ; Wiki: FAQ, several PCs (Change Location...)
+            ["data-location-list", Shots.Theme, "-Preferences Advanced", () => Shots.DataLocation(true), () => Shots.DemoOneDrive()],   ; the same with its list of places open
+            ["problem-report",   Shots.Theme, "-Preferences Advanced", () => Shots.ProblemReport()],   ; Wiki: FAQ (Report a Problem...)
+            ["changed-settings", Shots.Theme, "-Preferences Advanced", () => Shots.ProblemReport("Changed Settings...", "Changed Settings")],   ; Wiki: Configuration
+            ["first-run",        Shots.Theme, "-Startup", () => Shots.FirstRunQuestion(), () => Shots.FreshInstall()],   ; a new installation asks whether to start at login
             ["theme-dark",      "Dark",     "", () => Shots.Search("re")],
             ["theme-compact", "Dark|Compact", "", () => Shots.Search("re")],   ; dark + density "Compact" (all other shots use the new install default "Normal")
             ["theme-classic",   "Classic",  "", () => Shots.Search("re")],
             ["theme-midnight",  "Midnight", "", () => Shots.Search("re")],
+            ["theme-light",     "Light",    "", () => Shots.Search("re")],   ; Wiki: themes (the other scenes are in Shots.Theme)
             ["theme-frost",     "Frost",    "", () => Shots.Search("re")],
             ["theme-graphite",  "Graphite", "", () => Shots.Search("re")],
             ["theme-ocean",     "Ocean",    "", () => Shots.Search("re")],
@@ -263,7 +265,7 @@ class Shots {
     static PrepareAppIndex() {
         indexFile := Shots.AppDir "\Data\AppIndex.json"
         try FileDelete(Shots.AppIndexCopy)
-        Shots.WriteSettings("Light")
+        Shots.WriteSettings(Shots.Theme)
         started := A_TickCount
         Run('"' A_AhkPath '" "' Shots.AppDir '\ALTRun.ahk" -Startup', Shots.AppDir, , &pid)
         while (!FileExist(indexFile) && A_TickCount - started < 30000)
@@ -373,7 +375,7 @@ class Shots {
         recent := [Shots.Entry("Kickoff Meeting Notes.docx", "file", demo "\Website Redesign\Notes\Kickoff Meeting Notes.docx")
                  , Shots.Entry("Website Redesign", "folder", demo "\Website Redesign")
                  , Shots.Entry("Tokyo Trip Itinerary.pdf", "file", demo "\Travel\Tokyo Trip Itinerary.pdf")]
-        Shots.WriteSettings("Light")
+        Shots.WriteSettings(Shots.Theme)
         Shots.Pinned := []
         FileAppend(JSON.Stringify(Map("Picks", Map(), "QueryPicks", Map(), "History", [], "Recent", recent)), Shots.AppDir "\Data\Knowledge.json", "UTF-8")
     }
