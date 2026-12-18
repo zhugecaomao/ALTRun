@@ -1484,5 +1484,6 @@
   "Web.ClipboardEmpty": "剪貼簿裡沒有文字",
   "Web.SearchFor": "用 {1} 搜尋 '{2}'",
   "Win.Gone": "這個視窗已經關閉了",
-  "Win.Subtitle": "{1} - 切換到這個視窗"
+  "Win.Subtitle": "{1} - 切換到這個視窗",
+  "Win.Tab": "檔案總管 - {1}"
 }

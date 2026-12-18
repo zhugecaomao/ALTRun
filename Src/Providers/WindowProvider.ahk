@@ -7,6 +7,8 @@
 ;   typing directly        with InDefaultResults = 1, windows whose title matches well show too (after applications and commands, at most 3)
 ; Actions panel (→, built when it opens: Actions): Window Info, copy the lines a window list takes (ahk_exe program.exe / ahk_class
 ; Class), the title or the program's path, show the program in the file manager, close the window. Every window is a result of its own (three documents open in Word: three results).
+; File Explorer: every tab is a result of its own (title: the folder's name, subtitle: its path; the tab shown first, then the others
+; in the tab bar's order); Enter shows that tab (ExplorerTabs.SelectTab) and switches to the window.
 ; Only windows visible on the taskbar are listed: visible, with a title, not tool windows / windows owned by another window,
 ; not on another virtual desktop (DWM cloaked), and none of ALTRun's own windows.
 ; The window list is reused within a search; typing within 1 s doesn't enumerate again.
@@ -49,11 +51,12 @@ class WindowProvider {
     }
 
     static ItemFor(window, score, exclusive := false) {
-        hwnd := window.Hwnd
-        return ResultItem(window.Title, I18n.T("Win.Subtitle", window.Process), {
+        hwnd := window.Hwnd, tab := window.HasProp("Tab") ? window.Tab : 0
+        subtitle := tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process)
+        return ResultItem(window.Title, subtitle, {
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
             Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
-            OnRun: (*) => WindowProvider.Activate(hwnd)
+            OnRun: (*) => WindowProvider.Activate(hwnd, tab)
         })
     }
 
@@ -68,7 +71,10 @@ class WindowProvider {
         for line in WindowPicker.Lines({Exe: window.Process, Class: className, Title: ""})   ; ahk_exe / ahk_class
             add(I18n.T("Action.CopyLine", line.Line), WindowPicker.KindText(line.Kind), ResultActions.CopyIcon, ((text, *) => ActionCatalog.CopyText(text)).Bind(line.Line))
         add(I18n.T("Action.CopyTitle"), window.Title, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Title))
-        if (window.Path != "") {
+        if window.HasProp("Tab") {                                          ; an Explorer tab: its folder, not explorer.exe
+            if (window.Folder != "")
+                add(I18n.T("Action.CopyPath"), window.Folder, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Folder))
+        } else if (window.Path != "") {
             add(I18n.T("Action.CopyPath"), window.Path, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Path))
             add(I18n.T("Action.Reveal"), window.Path, "folder:", (*) => ActionCatalog.Reveal(window.Path))
         }
@@ -76,11 +82,12 @@ class WindowProvider {
         return list
     }
 
-    ; The windows on the taskbar, in z-order (frontmost first): [{Hwnd, Title, Process, Path, Keys}]
+    ; The windows on the taskbar, in z-order (frontmost first): [{Hwnd, Title, Process, Path, Keys}]; an Explorer window's tabs
+    ; each take its place (ExpandTabs), with Tab (the tab view handle) and Folder too
     static List() {
         if (A_TickCount - WindowProvider._listTime < WindowProvider.CacheMs)
             return WindowProvider._list
-        list := []
+        list := [], explorer := false
         for hwnd in WinGetList() {
             if !WindowProvider.IsSwitchable(hwnd)
                 continue
@@ -92,11 +99,44 @@ class WindowProvider {
             exePath := ""
             try exePath := WinGetProcessPath("ahk_id " hwnd)
             name := TextTools.Replace(process, "i)\.exe$")
-            list.Push({Hwnd: hwnd, Title: title, Process: process, Path: exePath
+            className := ""
+            try className := WinGetClass("ahk_id " hwnd)
+            explorer := explorer || className = "CabinetWClass"
+            list.Push({Hwnd: hwnd, Title: title, Process: process, Path: exePath, Class: className
                 , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(title)]})
         }
+        if explorer                                                         ; Shell.Application is asked only when an Explorer window is open
+            list := WindowProvider.ExpandTabs(list, ExplorerTabs.WindowTabs(), (h) => ExplorerTabs.CurrentTab(h))
         WindowProvider._list := list, WindowProvider._listTime := A_TickCount
         return list
+    }
+
+    ; Each Explorer window (Class CabinetWClass) in list replaced by its tabs (tabs: ExplorerTabs.WindowTabs), the tab shown first
+    ; (current: window -> its tab view handle, ExplorerTabs.CurrentTab), then the others in the tab bar's order. A tab: the window's
+    ; fields, Title its name, Tab, Folder ("" when it isn't a folder on disk), matched by its name and the program's. A window with no
+    ; tabs listed (Shell.Application didn't answer) stays as it is
+    static ExpandTabs(list, tabs, current) {
+        expanded := []
+        for window in list {
+            if (window.Class != "CabinetWClass" || !tabs.Has(window.Hwnd) || !tabs[window.Hwnd].Length) {
+                expanded.Push(window)
+                continue
+            }
+            shown := current(window.Hwnd), ordered := []
+            for tab in tabs[window.Hwnd]
+                if (shown && tab.Tab = shown)
+                    ordered.InsertAt(1, tab)
+                else
+                    ordered.Push(tab)
+            name := TextTools.Replace(window.Process, "i)\.exe$")
+            for tab in ordered {
+                title := (tab.Name != "") ? tab.Name : window.Title
+                expanded.Push({Hwnd: window.Hwnd, Title: title, Process: window.Process, Path: window.Path, Class: window.Class
+                    , Tab: tab.Tab, Folder: tab.Path
+                    , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(title)]})
+            }
+        }
+        return expanded
     }
 
     ; The same test as the taskbar: visible, with a title, not a tool window, no owner, not hidden by DWM (another virtual desktop / a suspended Store app)
@@ -120,9 +160,16 @@ class WindowProvider {
         return false
     }
 
-    static Activate(hwnd) {
+    ; tab: an Explorer tab to show first (a tab closed meanwhile: the window as it is)
+    static Activate(hwnd, tab := 0) {
         if !WinExist("ahk_id " hwnd)
             return App.Notify(I18n.T("Win.Gone"))
+        if tab {
+            if ExplorerTabs.SelectTab(hwnd, tab)
+                Logger.Debug("Windows: tab shown (" ExplorerTabs.SelectInfo ")")
+            else if !ExplorerTabs.LastErrorExpected
+                Logger.Warn("Windows: the Explorer tab wasn't shown: " ExplorerTabs.LastError)
+        }
         if (WinGetMinMax("ahk_id " hwnd) = -1)
             WinRestore("ahk_id " hwnd)
         WinActivate("ahk_id " hwnd)

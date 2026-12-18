@@ -2923,6 +2923,46 @@ class ProviderTests {
         AppSettings.Feature("Windows")["InDefaultResults"] := 1
     }
 
+    ; File Explorer tabs in the window list (WindowProvider.ExpandTabs): every tab a result, the tab shown first, then the tab bar's
+    ; order; the subtitle is the folder (the tab's name for This PC), Enter shows that tab, Copy Path copies the folder
+    static WindowTabs() {
+        eq := (n, a, e) => TestRunner.Equal("WindowTabs." n, a, e)
+        win(hwnd, title, cls, process := "explorer.exe") => ({Hwnd: hwnd, Title: title, Process: process, Path: "C:\Windows\" process, Class: cls, Keys: [FuzzyMatcher.Key(title)]})
+        list := [win(1, "Notes - Notepad", "Notepad", "notepad.exe"), win(2, "B and 2 more tabs - File Explorer", "CabinetWClass")
+            , win(3, "Lonely - File Explorer", "CabinetWClass"), win(4, "Docs - File Explorer", "CabinetWClass")]
+        tabs := Map(2, [{Tab: 21, Name: "A", Path: "C:\A"}, {Tab: 22, Name: "B", Path: "C:\B"}, {Tab: 23, Name: "This PC", Path: ""}]
+            , 3, [{Tab: 31, Name: "Lonely", Path: "D:\Lonely"}])                ; window 4: Shell.Application didn't list it
+        out := WindowProvider.ExpandTabs(list, tabs, (hwnd) => (hwnd = 2) ? 22 : 0)
+        titles := ""
+        for window in out
+            titles .= window.Title "/" window.Hwnd "/" (window.HasProp("Tab") ? window.Tab : "-") "|"
+        eq("tabs take the window's place, the shown one first", titles, "Notes - Notepad/1/-|B/2/22|A/2/21|This PC/2/23|Lonely/3/31|Docs - File Explorer/4/-|")
+        eq("no Shell.Application answer: no change", WindowProvider.ExpandTabs(list, Map(), (h) => 0).Length, 4)
+        item := WindowProvider.ItemFor(out[3], 100, true)
+        eq("title and subtitle", item.Title "|" item.Subtitle, "A|" I18n.T("Win.Tab", "C:\A"))
+        eq("not a folder: the name", WindowProvider.ItemFor(out[4], 100, true).Subtitle, I18n.T("Win.Tab", "This PC"))
+        eq("a window: as before", WindowProvider.ItemFor(out[1], 100, true).Subtitle, I18n.T("Win.Subtitle", "notepad.exe"))
+        eq("matched by the tab's name", FuzzyMatcher.BestKey("lonely", out[5].Keys) > 0 && FuzzyMatcher.BestKey("explorer", out[5].Keys) > 0, true)
+        savedSelect := ExplorerTabs.GetOwnPropDesc("SelectTab"), shown := []
+        ExplorerTabs.DefineProp("SelectTab", {Call: (this, hwnd, tab) => (shown.Push(hwnd ":" tab), false)})
+        try {
+            tabGui := Gui(, "ALTRun tab test " A_TickCount)
+            tabGui.Show("w200 h80")
+            tabWindow := {Hwnd: tabGui.Hwnd, Title: "A", Process: "explorer.exe", Path: "", Class: "CabinetWClass", Tab: 21, Folder: "C:\A", Keys: []}
+            WindowProvider.ItemFor(tabWindow, 100, true).OnRun.Call()
+            eq("Enter shows that tab", shown.Length ? shown[1] : "", tabGui.Hwnd ":21")
+            tabGui.Destroy()
+        } finally
+            ExplorerTabs.DefineProp("SelectTab", savedSelect)
+        item.Provider := WindowProvider.Id
+        actions := ""
+        for action in WindowProvider.Actions(item)
+            actions .= action.Title "=" action.Subtitle "|"
+        eq("Copy Path: the folder, no Reveal of explorer.exe", InStr(actions, I18n.T("Action.CopyPath") "=C:\A|") > 0 && !InStr(actions, I18n.T("Action.Reveal")), true)
+        eq("url to path", ExplorerTabs._UrlPath("file:///C:/A%20b/%E4%B8%AD%25x") "|" ExplorerTabs._UrlPath("file:///C:/" Chr(0x4E2D) "/100%") "|"
+            . ExplorerTabs._UrlPath("file://server/share/a") "|" ExplorerTabs._UrlPath(""), "C:\A b\" Chr(0x4E2D) "%x|C:\" Chr(0x4E2D) "\100%|\\server\share\a|")
+    }
+
     ; Keyboard.SwitchToRunning: Enter on a program with a window open switches to it, Shift+Enter starts another (WindowProvider.ProgramWindow)
     static SwitchToRunning() {
         eq := (n, a, e) => TestRunner.Equal("SwitchToRunning." n, a, e)

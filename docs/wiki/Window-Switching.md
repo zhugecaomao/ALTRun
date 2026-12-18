@@ -28,6 +28,23 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
+## File Explorer tabs
+Every tab of a File Explorer window is a result of its own, so a folder open in a tab behind another can be found by its name.
+
+| You have | You type | You get |
+|---|---|---|
+| One Explorer window with the tabs `Downloads`, `Projects` (shown) and `This PC` | `w ` | `Projects`, `Downloads`, `This PC`, in that place of the list: the tab shown first, then the others in the tab bar's order |
+| Same | `w down` | `Downloads`, with "File Explorer - C:\Users\you\Downloads" below it |
+| Same | `downloads` (no keyword) | Apps and commands first, then the `Downloads` tab among at most 3 windows |
+
+- A tab is matched by its title (the folder's name, as on the tab), the pinyin initials of the title and `explorer`; the line below it is the folder's path, or the tab's title for places that aren't folders on disk (This PC, Home, Control Panel)
+- `Enter` shows that tab and switches to its window, restoring the window first if it is minimized. Windows has no command for showing a tab, so ALTRun selects the tab on the tab bar through UI Automation, the interface screen readers use; it works with the window behind others, and takes about 0.2-0.4 s
+- Two tabs with the same title (two folders called `Same` in different places) are told apart by their place on the tab bar
+- When the tab was closed in the meantime, or can't be selected (a tab bar add-on that changes it), the window is switched to as it is; the [debug log](FAQ#how-do-i-send-a-debug-log) says why
+- `→` on a tab: **Copy Path** copies the folder's path (not `explorer.exe`'s); **Close Window** closes the whole window with all its tabs
+- Windows 10 and Windows 11 before 22H2 have no tabs: each Explorer window is one result, with its folder's path below it
+- The list of tabs is read again with the windows (reused while you keep typing within a second)
+
 ## Switching to a program that is already running
 With Preferences → Keyboard → **Enter switches to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
 

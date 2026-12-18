@@ -45,7 +45,7 @@ The ALTRun icon at the right of the search box opens the menu: Preferences, shor
 | `bm xxx` | Browser bookmarks only (typing a bookmark name without `bm` finds it too, ranked after apps and commands), see [Browser bookmarks](Bookmarks) |
 | `h xxx` / `h ` | Browser history (Chrome, Edge...), most recently visited first; `h ` alone lists the most recent pages. Only with the keyword, see [Browser history](Bookmarks#browser-history) |
 | `hs xxx` / `hs ` | Your own earlier searches that contain every word (`hs py on` finds `b python`); `Enter` runs one again, `Tab` puts it in the box to change it. See [Search history](#search-history) |
-| `w xxx` / `w ` | Switch to an open window (by title or program name; `w ` alone lists them all); `→`: Window Info, copy its `ahk_exe` / `ahk_class` line, title or path, close it. Windows whose title matches well also show up without `w` (at most 3). See [Window switching](Window-Switching) |
+| `w xxx` / `w ` | Switch to an open window (by title or program name; `w ` alone lists them all; each File Explorer tab is a result of its own); `→`: Window Info, copy its `ahk_exe` / `ahk_class` line, title or path, close it. Windows whose title matches well also show up without `w` (at most 3). See [Window switching](Window-Switching) |
 | `file report` / `open report` / `'report` | Files and folders only, see [File search](File-Search) |
 | `doc report` `pic logo` `cad plan` | One kind of file only (documents / pictures / CAD...); the kinds can be changed |
 | `folder budget` | Folders only |

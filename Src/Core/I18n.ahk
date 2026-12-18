@@ -542,6 +542,7 @@ class I18n {
         s["Script.CantWriteOutput"]    := "Can't write the output to a file: {1}"
         s["Win.Subtitle"]              := "{1} - switch to this window"
         s["Win.Gone"]                  := "That window has been closed"
+        s["Win.Tab"]                   := "File Explorer - {1}"
         s["Setting.Subtitle"]          := "Windows Settings"
         s["Setting.Display"]               := "Display"
         s["Setting.NightLight"]            := "Night light"
