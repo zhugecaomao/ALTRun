@@ -453,35 +453,37 @@ class PrefsPages {
         PrefsForm.Section("Prefs.EnabledFeatures")
         checks := Map(), update := ""                                       ; feature -> its check box; update: below, grays out the options of features turned off
         features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu", "FileSearch", "Scripts", "Terminal", "System", "Help"]
-        x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // 2   ; two columns across the page: the English names are long, three would wrap
+        columns := 3                                                        ; three columns across the page (maintainer 12-18: the page was full with two)
+        x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // columns
         startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW
         rowH := 20                                                          ; row spacing: at least 4 more than a check box (Chinese and Japanese check boxes are taller)
         for index, feature in features {
-            column := Mod(index - 1, 2), row := (index - 1) // 2
+            column := Mod(index - 1, columns), row := (index - 1) // columns
             PrefsForm._y := startY + row * rowH
-            check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature, x0 + column * columnW, , "", column ? right - x0 - columnW : columnW)
+            check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature, x0 + column * columnW, , "", (column = columns - 1) ? right - x0 - column * columnW : columnW)
             PrefsForm.LinkCheck("Features." feature ".Enabled", check, () => update.Call())   ; a feature's own page may have the same check box at its top (FeatureToggle)
             checks[feature] := check
             if (index = 1) {
                 check.GetPos(, , , &checkH)
                 rowH := Max(rowH, checkH + 4)
-                ; the right column (and the keywords below, in line with it) starts after "Show in normal search" in the control column,
+                ; the last column (and the keywords below, in line with it) starts after "Show in normal search" in the control column,
                 ; measured in this check box's font: on Windows it wrapped at half the page
                 need := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.ShowInNormal")) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6
-                columnW := Max(columnW, PrefsForm.InputX() + need + 8 - x0)
+                columnW := Max(columnW, Ceil((PrefsForm.InputX() + need + 8 - x0) / (columns - 1)))
                 check.Move(, , columnW)
             }
         }
-        ; then, in the same two columns, the action panel's extras (not search features): Large Type, the Windows context menu,
+        ; then, in the same columns, the action panel's extras (not search features): Large Type, the Windows context menu,
         ; and Windows Settings pages (part of the system commands)
         extras := [["Features.LargeType.Enabled", "Prefs.Feature.LargeType"], ["Features.ContextMenu.Enabled", "Prefs.Feature.ContextMenu"]
                  , ["Features.System.SettingsPages", "Prefs.SettingsPages"]]
         for extra in extras {
             index := features.Length + A_Index
-            PrefsForm._y := startY + ((index - 1) // 2) * rowH
-            PrefsForm.Check(extra[1], extra[2], x0 + Mod(index - 1, 2) * columnW, , "", Mod(index - 1, 2) ? right - x0 - columnW : columnW)
+            column := Mod(index - 1, columns)
+            PrefsForm._y := startY + ((index - 1) // columns) * rowH
+            PrefsForm.Check(extra[1], extra[2], x0 + column * columnW, , "", (column = columns - 1) ? right - x0 - column * columnW : columnW)
         }
-        PrefsForm._y := startY + Ceil((features.Length + extras.Length) / 2) * rowH
+        PrefsForm._y := startY + Ceil((features.Length + extras.Length) / columns) * rowH
         PrefsForm.Section("Prefs.Section.FeatureOptions")
         ; each feature's options gray out while it is off (Decisions 12-01): not indented, the check box is in the other section
         groups := [], from := page.Controls.Length
@@ -508,7 +510,7 @@ class PrefsPages {
         ; only with their keyword
         for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"], ["Menu", "Prefs.Feature.Menu"]] {
             rowY := PrefsForm._y
-            sideX := x0 + columnW                                           ; the keyword: aligned with the right column of the features above
+            sideX := x0 + (columns - 1) * columnW                           ; the keyword: aligned with the last column of the features above
             if (row[1] = "BrowserHistory" || row[1] = "Menu") {
                 PrefsForm.Label(row[2])
                 PrefsForm._y += 3
