@@ -26,6 +26,8 @@
 ;   Rerun        a search history row (SearchHistoryProvider): Enter runs this text again as a search (SearchWindow.RerunSearch)
 ;   LargeText    the text for Ctrl+L Large Type, Title if empty; or a function that returns it (worked out only when shown)
 ;   Score        ranking score, higher comes first
+;   Ordered      true = Score alone decides: no bonus for how often it was chosen (Knowledge.Boost), for a list whose order means something
+;                (recent: newest first)
 ;   Source       the settings entry the result comes from (the Map of a custom command / snippet / search engine), for editing and deleting
 ;   Exclusive    true = a keyword-mode result ("clip " / "g xxx" / ">cmd"); when there are such results only they are shown
 ;   Pinned       true = a pinned result (clipboard, empty search box); a pin is drawn at the icon's bottom right
@@ -68,6 +70,7 @@ class ResultItem {
         this.Rerun        := ""
         this.LargeText    := ""
         this.Score        := 0
+        this.Ordered      := false
         this.Exclusive    := false
         this.Pinned       := false
         this.KeepWindow   := false

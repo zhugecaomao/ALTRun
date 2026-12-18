@@ -981,23 +981,24 @@ class ProviderTests {
         eq("Total Commander setting", FolderHistory.IsTotalCmdSetting("%OneDrive%\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S")
             FolderHistory.IsTotalCmdSetting('"C:\My Apps\TC\totalcmd.exe" /O') FolderHistory.IsTotalCmdSetting("explorer.exe")
             FolderHistory.IsTotalCmdSetting("") FolderHistory.IsTotalCmdSetting("C:\Tools\doublecmd.exe -C -T"), "11000")
-        ; when TC can be asked: idle in its main window (a control of it may have the focus), no caret, capture, menu; quiet while in front
+        ; why TC can't be asked: a dialog (main window disabled), a caret, a capture, a menu, the focus in another window of its own; TC
+        ; behind (no focus or active window in its thread) can be asked
         main := Gui(), box := main.AddEdit("w100")
-        state := (focus, extra := "") => {Flags: 0, Active: main.Hwnd, Focus: focus, Capture: extra = "capture" ? box.Hwnd : 0
+        state := (focus, extra := "", active := main.Hwnd) => {Flags: 0, Active: active, Focus: focus, Capture: extra = "capture" ? box.Hwnd : 0
             , Caret: extra = "caret" ? box.Hwnd : 0, MenuOrMove: extra = "menu"}
-        eq("can ask: idle", FolderHistory.CanAsk(main.Hwnd, state(main.Hwnd), 1000, true) FolderHistory.CanAsk(main.Hwnd, state(box.Hwnd), 1000, true)
-            FolderHistory.CanAsk(main.Hwnd, {Flags: 0, Active: main.Hwnd, Focus: 0, Capture: 0, Caret: 0, MenuOrMove: false}, 1000, true), "111")
-        eq("can't ask: busy", FolderHistory.CanAsk(main.Hwnd, state(box.Hwnd, "caret"), 1000, true) FolderHistory.CanAsk(main.Hwnd, state(box.Hwnd, "capture"), 1000, true)
-            FolderHistory.CanAsk(main.Hwnd, state(main.Hwnd, "menu"), 1000, true) FolderHistory.CanAsk(main.Hwnd, state(A_ScriptHwnd), 1000, true)
-            FolderHistory.CanAsk(main.Hwnd, "", 1000, true) FolderHistory.CanAsk(main.Hwnd, {Flags: 0, Active: 0, Focus: 0, Capture: 0, Caret: 0, MenuOrMove: false}, 1000, true), "000000")
-        eq("a key just pressed: only while in front", FolderHistory.CanAsk(main.Hwnd, state(main.Hwnd), 100, true) FolderHistory.CanAsk(main.Hwnd, state(main.Hwnd), 100, false), "01")
+        eq("can ask: nothing in progress", FolderHistory.BusyReason(main.Hwnd, state(main.Hwnd), true) "|" FolderHistory.BusyReason(main.Hwnd, state(box.Hwnd), true)
+            "|" FolderHistory.BusyReason(main.Hwnd, state(0), true) "|" FolderHistory.BusyReason(main.Hwnd, state(0, , 0), true), "|||")
+        eq("can't ask: busy", FolderHistory.BusyReason(main.Hwnd, state(main.Hwnd), false) "|" FolderHistory.BusyReason(main.Hwnd, state(box.Hwnd, "caret"), true)
+            "|" FolderHistory.BusyReason(main.Hwnd, state(box.Hwnd, "capture"), true) "|" FolderHistory.BusyReason(main.Hwnd, state(main.Hwnd, "menu"), true)
+            "|" FolderHistory.BusyReason(main.Hwnd, state(A_ScriptHwnd, , A_ScriptHwnd), true) "|" FolderHistory.BusyReason(main.Hwnd, "", true)
+            "|" FolderHistory.BusyReason(main.Hwnd, state(0, "caret", 0), true), "dialog|caret|mouse|menu|other window|no info|caret")
         main.Destroy()
         eq("thread info has the caret", (info := Win.GuiThreadInfo(A_ScriptHwnd)) ? info.HasOwnProp("Caret") : "no info", true)
         eq("folder of an answer", FolderHistory.FolderOf("C:\") "|" FolderHistory.FolderOf("C:\Projects\") "|" FolderHistory.FolderOf("\\server\share\dir\")
             "|" FolderHistory.FolderOf("ftp://host/dir/") "|" FolderHistory.FolderOf("\\server\") "|" FolderHistory.FolderOf("C:\Data\archive.zip\inner"),
             "C:\|C:\Projects|\\server\share\dir|||C:\Data\archive.zip\inner")
         saved := [FolderHistory.Entries, FolderHistory._window, FolderHistory._panes, FolderHistory.askFn, FolderHistory.existsFn, FolderHistory.File
-            , FolderHistory._dirty, FolderHistory._unread, FolderHistory._saveTimer, FolderHistory._pollTimer, FolderHistory.canAskFn]
+            , FolderHistory._dirty, FolderHistory._unread, FolderHistory._saveTimer, FolderHistory._pollTimer, FolderHistory.busyFn, FolderHistory._front, FolderHistory._busy, FolderHistory._asked]
         options := AppSettings.Feature("FileSearch"), savedOptions := [options["RecentWindows"], options["RecentFileManager"]]
         root := A_Temp "\ALTRun-test-recentfolders"
         try DirDelete(root, true)
@@ -1007,7 +1008,7 @@ class ProviderTests {
             answers := Map("L", "C:\A\", "R", "D:\B\"), there := true
             FolderHistory.askFn := (hwnd, command) => answers[SubStr(command, 1, 1)]
             FolderHistory.existsFn := (hwnd) => there
-            quiet := true, FolderHistory.canAskFn := (hwnd) => quiet
+            busy := "", FolderHistory.busyFn := (hwnd) => busy
             FolderHistory._window := 4242, FolderHistory._panes := Map()
             FolderHistory.Poll()
             eq("first look notes nothing", FolderHistory.Entries.Length, 0)
@@ -1030,19 +1031,25 @@ class ProviderTests {
             answers["R"] := "D:\B\"
             FolderHistory.Poll()
             eq("same folder: nothing", FolderHistory.Entries.Length, 2)
-            ; TC busy (renaming in place, a dialog, a menu...): not asked; the folder changed meanwhile is noted at the next quiet moment
+            ; TC busy (renaming in place, a dialog, a menu...): not asked, the reason counted; the folder changed meanwhile is noted when it can be asked
             asked := 0, savedAsk := FolderHistory.askFn
             FolderHistory.askFn := (hwnd, command) => (asked += 1, answers[SubStr(command, 1, 1)])
-            quiet := false, answers["R"] := "D:\B\Inner\", skippedBefore := FolderHistory._skipped
+            busy := "caret", answers["R"] := "D:\B\Inner\", FolderHistory._busy := Map()
+            FolderHistory.Poll(), FolderHistory.Poll()
+            eq("busy: not asked", asked "|" FolderHistory.Entries.Length "|" FolderHistory._busy.Get("caret", 0), "0|2|2")
+            busy := ""
             FolderHistory.Poll()
-            eq("busy: not asked", asked "|" FolderHistory.Entries.Length "|" (FolderHistory._skipped - skippedBefore), "0|2|1")
-            quiet := true
-            FolderHistory.Poll()
-            eq("quiet again: the change noted", asked "|" FolderHistoryText(FolderHistory.Entries), "2|D:\B;C:\A;C:\A\Sub;")
+            eq("free again: the change noted", asked "|" FolderHistoryText(FolderHistory.Entries), "2|D:\B;C:\A;C:\A\Sub;")
             answers["R"] := "D:\B\", FolderHistory.Poll(), FolderHistory.Entries.RemoveAt(1, 2)   ; back as before for the steps below
+            ; TC goes behind: asked once more then, not again for the windows in front after it
+            FolderHistory._front := true, asked := 0, answers["L"] := "C:\A\Sub2\"
+            FolderHistory.Front(A_ScriptHwnd)
+            eq("behind: asked once, kept", asked "|" FolderHistory._window "|" FolderHistory._front "|" FolderHistoryText(FolderHistory.Entries), "2|4242|0|c:\a\sub;C:\A;")
+            FolderHistory.Front(A_ScriptHwnd)
+            eq("still behind: not asked", asked, 2)
+            answers["L"] := "c:\a\sub\", FolderHistory._panes["L"] := "c:\a\sub", FolderHistory.Entries.RemoveAt(1)
+            eq("log counters reset", FolderHistory._asked "|" FolderHistory._busy.Count, "0|0")
             FolderHistory.askFn := savedAsk
-            FolderHistory.Front(A_ScriptHwnd)                               ; another window in front, TC still open: asked once, kept
-            eq("behind: kept", FolderHistory._window "|" FolderHistory.Entries.Length, "4242|2")
             there := false
             FolderHistory.Front(A_ScriptHwnd)                               ; TC closed: its last folders are left
             eq("closed: its folders left", FolderHistoryText(FolderHistory.Entries) "|" FolderHistory._window, "D:\B;c:\a\sub;C:\A;|0")
@@ -1092,6 +1099,7 @@ class ProviderTests {
             eq("file manager only", listed.Length "|" listed[1].Title "|" listed[1].Kind "|" listed[1].Arg, "2|Tower|folder|" root "\Projects\Tower")
             eq("subtitle: when and where", listed[1].Subtitle, I18n.T("Files.RecentLeft", FileSearchProvider.RecentTime("20261201090000"), "Total Commander") " · " root "\Projects")
             eq("filtered", FileSearchProvider.RecentResults("doc", options, true)[1].Title, "Docs")
+            eq("ordered: no bonus for how often opened", listed[1].Ordered listed[2].Ordered, "11")
             options["RecentFileManager"] := 0
             off := FileSearchProvider.RecentResults("", options, true)
             eq("no source", off.Length "|" off[1].Valid "|" off[1].Title, "1|0|" I18n.T("Files.RecentOff"))
@@ -1100,7 +1108,8 @@ class ProviderTests {
         } finally {
             FolderHistory.Entries := saved[1], FolderHistory._window := saved[2], FolderHistory._panes := saved[3], FolderHistory.askFn := saved[4]
             FolderHistory.existsFn := saved[5], FolderHistory.File := saved[6], FolderHistory._dirty := saved[7], FolderHistory._unread := saved[8]
-            FolderHistory._saveTimer := saved[9], FolderHistory._pollTimer := saved[10], FolderHistory.canAskFn := saved[11]
+            FolderHistory._saveTimer := saved[9], FolderHistory._pollTimer := saved[10], FolderHistory.busyFn := saved[11]
+            FolderHistory._front := saved[12], FolderHistory._busy := saved[13], FolderHistory._asked := saved[14]
             options["RecentWindows"] := savedOptions[1], options["RecentFileManager"] := savedOptions[2]
             try DirDelete(root, true)
         }

@@ -8,6 +8,16 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.16]
+
+测试版。
+
+Test build.
+
+### 修复
+- `recent` 不再按时间排: 经常从 ALTRun 打开的文件夹 (按使用次数加分) 会排到前面, 例如几小时前离开的文件夹排第 2. 现在 `recent ` 严格按时间, 新的在前; `recent 文字` 先按名字匹配程度, 一样时按时间. Windows 最近使用的项目也一样
+- Total Commander 里离开的文件夹: .15 很少问 TC (要等 0.5 秒没有键盘和鼠标输入, 一直在 TC 里操作时可能 11 秒一次都没问), 中间经过的文件夹会漏掉; TC 退到后台时那次询问也总是被跳过. 现在不再等输入停下来, 只在 TC 里有事在进行时不问 (改名等输入框, 对话框, 菜单, 拖动, Lister 等 TC 自己的其他窗口); 判断对话框改成看主窗口是否被禁用, 退到后台时可以问; 退到后台后只问一次. 调试日志写出每种原因跳过了几次
+
 ## [2026.12.16.15]
 
 测试版。
@@ -2253,7 +2263,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.15...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.16...HEAD
+[2026.12.16.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.15...2026.12.16.16
 [2026.12.16.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.14...2026.12.16.15
 [2026.12.16.14]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.13...2026.12.16.14
 [2026.12.16.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.12...2026.12.16.13

@@ -165,7 +165,7 @@ class ProviderRegistry {
             for item in items {
                 if (item.Provider = "")                                     ; a provider may list another one's rows (the clipboard history's snippets)
                     item.Provider := provider.Id
-                if (item.Uid != "")
+                if (item.Uid != "" && !item.Ordered)                     ; an ordered list (recent: newest first) keeps its order
                     item.Score += Knowledge.Boost(query.Text, item.Uid)
                 results.Push(item)
             }
