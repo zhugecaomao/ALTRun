@@ -506,9 +506,10 @@ class PrefsListPages {
         return text
     }
 
-    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder) and the keyword (#802; the editor is the text editor on the
-    ; General page since #908), the scripts found (double-click edits, EditScript). The check box at the top is
-    ; the one on the Features page too (FeatureToggle); with it off the rest is grayed out
+    ; Scripts extension in sections: the Scripts folder (Features.Scripts.Folder), its subfolders (Subfolders, right of the folder's buttons,
+    ; #975) and the keyword (#802; the editor is the text editor on the General page since #908), the scripts found (double-click edits,
+    ; EditScript; a filter box on the section's title row; the Folder column only when a script is in a subfolder). The check box at the top
+    ; is the one on the Features page too (FeatureToggle); with it off the rest is grayed out
     static BuildScripts() {
         PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.Section.Scripts")
@@ -518,21 +519,37 @@ class PrefsListPages {
         folder := PrefsForm.Field("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder")
         Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)            ; empty = this folder (#802)
         PrefsForm._y += 4
+        before := page.Controls.Length
         PrefsForm.ShortButtons(120, ""                                      ; the script library: the website's list of ready-made scripts; 120, not the whole row (maintainer 12-16)
             , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
             , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
+        page.Controls[before + 2].GetPos(&bx, &by, &bw, &bh)                ; the second button
+        subfolders := PrefsForm.Add("CheckBox", "x" (bx + bw + 16), I18n.T("Prefs.ScriptSubfolders"))
+        subfolders.GetPos(, , , &ch)
+        subfolders.Move(, by + (bh - ch) // 2, PrefsForm.ContentX + PrefsForm.ContentW - (bx + bw + 16))
+        subfolders.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Scripts.Subfolders") ? 1 : 0
+        PrefsForm.Bind("Features.Scripts.Subfolders", () => subfolders.Value)
         PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", 120)
+        before := page.Controls.Length
         PrefsForm.Section("Prefs.Section.ScriptList")
+        title := page.Controls[before + 1], line := page.Controls[before + 2]
+        title.GetPos(, &ty)
+        filterW := 160, filterX := PrefsForm.ContentX + PrefsForm.ContentW - filterW
+        filterBox := PreferencesWindow.Gui.Add("Edit", "x" filterX " y" (ty - 4) " w" filterW " r1 -Multi Hidden")   ; not Add: filtering doesn't change the settings
+        page.Controls.Push(filterBox)
+        Win.SetCueBanner(filterBox.Hwnd, I18n.T("Prefs.Filter"))
+        filterBox.OnEvent("Change", (*) => PrefsListPages._FillScripts(false))
+        title.Move(, , filterX - 8 - PrefsForm.ContentX), line.Move(, , filterX - 8 - PrefsForm.ContentX)   ; the title and its line end before the box
         listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
-            , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.File")])
-        for index, width in [105, 60, 80, 80, 130, 80]   ; the last one (File) fills the rest
+            , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.Folder"), I18n.T("Prefs.Col.File")])
+        for index, width in [105, 60, 80, 80, 130, 0, 80]   ; the Folder column only with a script in a subfolder (_FillScripts); the last one (File) fills the rest
             listView.ModifyCol(index, width)
-        listView.OnEvent("DoubleClick", (ctrl, row) => (row && row <= ScriptProvider.Scripts.Length) ? ScriptProvider.EditScript(ScriptProvider.Scripts[row])
+        listView.OnEvent("DoubleClick", (ctrl, row) => IsObject(script := PrefsListPages._ScriptAt(row)) ? ScriptProvider.EditScript(script)
             : (row && !ScriptProvider.Scripts.Length) ? ActionCatalog.OpenUrl(App.Website "#scripts") : "")   ; the "no scripts yet" row: the script library
         listView.OnEvent("ItemSelect", (ctrl, row, selected) => PrefsListPages._ShowScriptDetail(selected ? row : 0))
         listView.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => PrefsListPages._ScriptMenu(row, x, y))
         listView.OnNotify(-12, (ctrl, lParam) => PrefsListPages._ScriptRowDraw(lParam))   ; NM_CUSTOMDRAW: a filter script that can't run is red
-        PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := ""   ; created below: not the control of a window closed before
+        PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := "", PrefsListPages._scriptFilter := filterBox   ; created below: not the control of a window closed before
         PrefsListPages._FillScripts()
         PrefsForm.Below(6, listView)
         PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r4 " Win.GrayText " 0x180")   ; a fixed height: rows moved while the page is shown leave their old text behind;
@@ -543,7 +560,9 @@ class PrefsListPages {
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    static _scriptList := "", _scriptDetail := "", _scriptTip := 0
+    static _scriptList := "", _scriptDetail := "", _scriptTip := 0, _scriptFilter := "", _scriptRows := []   ; _scriptRows: the row's index in ScriptProvider.Scripts
+
+    static _ScriptAt(row) => (row && row <= PrefsListPages._scriptRows.Length) ? ScriptProvider.Scripts[PrefsListPages._scriptRows[row]] : ""
 
     ; Below the list: what the selected script is (the script library's @altrun.description, in Chinese for a Chinese UI), what it
     ; needs and where it connects, its version and a newer one in the script library (ScriptUpdates), then its path; nothing selected: empty
@@ -572,7 +591,7 @@ class PrefsListPages {
     static _ShowScriptDetail(row) {
         if !IsObject(detail := PrefsListPages._scriptDetail)
             return
-        text := (row && row <= ScriptProvider.Scripts.Length) ? PrefsListPages.ScriptDetail(ScriptProvider.Scripts[row]) : ""
+        text := IsObject(script := PrefsListPages._ScriptAt(row)) ? PrefsListPages.ScriptDetail(script) : ""
         detail.Text := text
         Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, PrefsForm.TextFits(detail, text) ? "" : text)
     }
@@ -582,9 +601,8 @@ class PrefsListPages {
     ; (an unchanged copy, ScriptUpdates), Reveal in File Manager, Copy Path.
     ; Run: one that takes text after its keyword opens the search window with the keyword typed, as from the search box
     static _ScriptMenu(row, x, y) {
-        if !(row && row <= ScriptProvider.Scripts.Length)
+        if !IsObject(script := PrefsListPages._ScriptAt(row))
             return
-        script := ScriptProvider.Scripts[row]
         PrefsListPages._scriptList.Modify(row, "Select Focus")
         popup := Menu()
         popup.Add(I18n.T("Action.EditFile"), (*) => ScriptProvider.EditScript(script))
@@ -608,20 +626,34 @@ class PrefsListPages {
         return text
     }
 
-    static _FillScripts() {
+    ; reload: read the folder again (not when only the filter changed)
+    static _FillScripts(reload := true) {
         static modes := Map("window", "Script.Mode.Window", "silent", "Script.Mode.Silent", "output", "Script.Mode.Output", "filter", "Script.Mode.Filter")
         listView := PrefsListPages._scriptList
         if !IsObject(listView)
             return
-        ScriptProvider.Load()
+        if reload
+            ScriptProvider.Load()
+        filter := ""
+        try filter := PrefsListPages._scriptFilter.Value                    ; none (a list of the tests) or of a closed window: no filter
+        listView.Opt("-Redraw")
         listView.Delete()
-        for script in ScriptProvider.Scripts {
+        rows := PrefsListPages._scriptRows := [], inSubfolder := false
+        for index, script in ScriptProvider.Scripts {
             problem := ScriptFilter.Problem(script)                         ; a filter script without a keyword, or of a type that can't give live results
-            listView.Add(, script.Title, script.Keyword, script.Argument, PrefsListPages.JoinNames(script.Selection)
-                , (problem = "NeedsKeyword") ? I18n.T("Script.Mode.NeedsKeyword") : (problem != "") ? I18n.T("Script.Mode.NotForType", script.Ext) : I18n.T(modes[script.Mode]), script.Name)
+            cells := [script.Title, script.Keyword, script.Argument, PrefsListPages.JoinNames(script.Selection)
+                , (problem = "NeedsKeyword") ? I18n.T("Script.Mode.NeedsKeyword") : (problem != "") ? I18n.T("Script.Mode.NotForType", script.Ext) : I18n.T(modes[script.Mode])
+                , script.Subfolder, script.FileName]
+            inSubfolder := inSubfolder || script.Subfolder != ""
+            if !PrefsForm.FilterMatch(filter, cells)
+                continue
+            listView.Add(, cells*)
+            rows.Push(index)
         }
         if !ScriptProvider.Scripts.Length
             listView.Add(, I18n.T("Prefs.NoScripts"))
+        listView.ModifyCol(6, inSubfolder ? 70 : 0)
+        listView.Opt("+Redraw")
         PrefsForm.FitColumns(listView)
         PrefsListPages._ShowScriptDetail(0)                                     ; the rows were refilled, none is selected: no details of the old one
     }
@@ -633,7 +665,7 @@ class PrefsListPages {
         if (stage = CDDS_PREPAINT)
             return CDRF_NOTIFYITEMDRAW
         row := NumGet(lParam, (A_PtrSize = 8) ? 56 : 36, "UPtr") + 1        ; NMCUSTOMDRAW.dwItemSpec: the 0-based row
-        if (stage != CDDS_ITEMPREPAINT || row > ScriptProvider.Scripts.Length || ScriptFilter.Problem(ScriptProvider.Scripts[row]) = "")
+        if (stage != CDDS_ITEMPREPAINT || !IsObject(script := PrefsListPages._ScriptAt(row)) || ScriptFilter.Problem(script) = "")
             return 0
         rgb := Integer("0x" SubStr(HotkeyEditor.MissingColor, 2))
         NumPut("UInt", ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF), lParam, (A_PtrSize = 8) ? 80 : 48)   ; NMLVCUSTOMDRAW.clrText

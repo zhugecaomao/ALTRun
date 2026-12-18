@@ -269,6 +269,7 @@ The keyword is in Preferences → Keyboard, on / off in Preferences → Features
 |---|---|---|
 | Keyword | `script` | `script backup` searches only scripts, `script ` lists them all (typing just `script` without the space still shows commands with that word) |
 | Folder | `""` | The Scripts folder; empty = the default below. `%variables%` work, a relative path starts from the program folder (Preferences → Scripts → Folder) |
+| Subfolders | `0` | 1 = the scripts in its subfolders too, up to three levels down; not `Lib`, `node_modules`, `venv` or folders starting with `.` or `_` (Preferences → Scripts → "Include subfolders"; see [Scripts](Scripts#your-own-scripts)) |
 
 Scripts go in `Scripts\` in the program folder (`%APPDATA%\ALTRun\Scripts\` when the program folder isn't writable); see [Scripts](Scripts) for how to write them.
 

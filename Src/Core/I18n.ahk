@@ -1096,6 +1096,7 @@ class I18n {
         s["Prefs.Toggle.Scripts.Desc"]  := "Put .ahk, .ps1, .bat, .cmd or .py files in the Scripts folder and they become commands: search for the name or keyword and press Enter to run (like Raycast Script Commands). .ahk scripts run with ALTRun itself, .py needs Python. Changes take effect right away."
         s["Prefs.Group.ScriptsFolder"]  := "Folder"
         s["Prefs.ScriptKeyword"]        := "Search keyword"
+        s["Prefs.ScriptSubfolders"]     := "Include subfolders"
         s["Prefs.ScriptKeyword.Desc"]   := '"script backup" searches only your scripts; "script " lists them all.'
         s["Prefs.Section.ScriptList"]   := "Scripts found"
         s["Prefs.ScriptNeeds"]          := "Needs: {1}"
@@ -1179,6 +1180,7 @@ class I18n {
         s["Prefs.Col.Value"]           := "Value"
         s["Prefs.Col.Argument"]        := "Argument"
         s["Prefs.Col.Mode"]            := "Runs as"
+        s["Prefs.Col.Folder"]          := "Folder"
         s["Prefs.Col.File"]            := "File"
         s["Prefs.Col.Text"]            := "Text"
         s["Prefs.Col.Url"]             := "URL"

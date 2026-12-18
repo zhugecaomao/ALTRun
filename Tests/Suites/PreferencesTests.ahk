@@ -279,6 +279,35 @@ class PreferencesTests {
             PrefsListPages._scriptList := savedControls[1], PrefsListPages._scriptDetail := savedControls[2], PrefsListPages._scriptTip := savedControls[3]
             window.Destroy()
         }
+        ; scripts in subfolders (#975): the Folder column (only then), the filter box (any column, the folder too), rows -> scripts
+        root := A_Temp "\ALTRun-prefs-script-folders"
+        try DirDelete(root, true)
+        DirCreate(root "\Tools")
+        FileAppend("; @altrun.title Backup`n", root "\backup.ahk", "UTF-8"), FileAppend("; @altrun.title OCR`n", root "\Tools\ocr.ahk", "UTF-8")
+        setting := AppSettings.Feature("Scripts")
+        saved := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptFilter, ScriptProvider.Folder, ScriptProvider.Scripts, setting["Subfolders"]]
+        window := Gui()
+        try {
+            list := PrefsListPages._scriptList := window.AddListView("w400 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "Folder", "File"])
+            PrefsListPages._scriptDetail := "", filter := PrefsListPages._scriptFilter := window.AddEdit("w100")
+            ScriptProvider.Folder := root, setting["Subfolders"] := 0
+            PrefsListPages._FillScripts()
+            eq("subfolders off: no Folder column", list.GetCount() "|" SendMessage(0x101D, 5, 0, list.Hwnd), "1|0")   ; LVM_GETCOLUMNWIDTH
+            setting["Subfolders"] := 1
+            PrefsListPages._FillScripts()
+            eq("subfolders on: the Folder column", list.GetCount() "|" list.GetText(2, 6) "|" list.GetText(2, 7) "|" (SendMessage(0x101D, 5, 0, list.Hwnd) > 0), "2|Tools|ocr.ahk|1")
+            filter.Value := "tools"
+            PrefsListPages._FillScripts(false)
+            eq("filtered by folder: the row's script", list.GetCount() "|" PrefsListPages._ScriptAt(1).Name, "1|Tools\ocr.ahk")
+            filter.Value := "nothing like it"
+            PrefsListPages._FillScripts(false)
+            eq("filtered out: no rows, no script", list.GetCount() "|" PrefsListPages._ScriptAt(1), "0|")
+        } finally {
+            PrefsListPages._scriptList := saved[1], PrefsListPages._scriptDetail := saved[2], PrefsListPages._scriptFilter := saved[3]
+            ScriptProvider.Folder := saved[4], ScriptProvider.Scripts := saved[5], setting["Subfolders"] := saved[6]
+            window.Destroy()
+            try DirDelete(root, true)
+        }
     }
 
     ; "Add Examples" / "Add Built-ins" on the list pages: only the defaults missing from the list are added, the rest are counted as skipped
