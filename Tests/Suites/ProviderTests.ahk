@@ -4177,7 +4177,8 @@ class ProviderTests {
     }
 
     ; docs\scripts\Menu Commands.ahk with FakeMenuWindow: the list (menu order, the path and shortcut in the subtitle, "&" taken out,
-    ; a checked item marked, a grayed-out item listed but not runnable, a grayed-out submenu left out), Enter sends the command's
+    ; a checked item marked, a grayed-out item listed but not runnable, a grayed-out submenu left out, an owner-drawn item listed by
+    ; its text and one without a text left out), Enter sends the command's
     ; WM_COMMAND (the fixture's menu runs it), a grayed-out or unknown command and a closed window fail; without a window or menu a hint
     static ScriptFilterMenuCommands() {
         eq := (n, a, e) => TestRunner.Equal("ScriptFilterMenuCommands." n, a, e)
@@ -4214,7 +4215,7 @@ class ProviderTests {
             if !DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr") {
                 dot := "  " Chr(0xB7) "  ", inside := " " Chr(0x203A) " "
                 eq("list", show(runScript("filter", fakeHwnd)), "Open|File" dot "Ctrl+O|script/Save As...|File|script/Report.txt|File" inside "Recent|script/"
-                    . "Print|File" dot "not available now|text/Word Wrap|" Chr(0x2713) " 视图|script/Copy & Paste|视图|script/")
+                    . "Print|File" dot "not available now|text/Word Wrap|" Chr(0x2713) " 视图|script/Copy & Paste|视图|script/Zoom In|视图" dot "Ctrl+=|script/")
                 items := ScriptFilter.Parse(runScript("filter", fakeHwnd).Stdout, ScriptFilter.MaxListItems)
                 saveAs := (items.Length >= 2) ? items[2] : {Arg: "", Match: "", Uid: ""}
                 eq("matched on the path and shortcut too", (items.Length ? items[1].Match : ""), "Open File Ctrl+O")
