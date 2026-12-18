@@ -43,6 +43,8 @@
 ; Update.json; its version is in the zip's name (the tag isn't a version), and an older or the same build isn't installed (no
 ; downgrade). It is installed the same way, SHA256 included; with Scoop / winget or running the source it opens its download page.
 ; Its version (2026.12.02.2) is older than the next release (a later date), which the usual check then offers.
+; A manual check (the tray, Preferences, "update", "update test") asks GitHub with a query that differs each time and, when GitHub has
+; nothing newer, asks the CNB mirror too and takes the newer (SecondOpinion): GitHub's answer lagged a new test build by about a minute.
 ;===============================================================================
 
 class UpdateChecker {
@@ -83,8 +85,41 @@ class UpdateChecker {
         UpdateChecker._checking := true
         if !test
             ScriptUpdates.CheckInBackground()                               ; quietly: newer library scripts show in the search window
-        UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install, test))
-            , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test)
+        UpdateChecker.FetchAsync((release) => UpdateChecker.SecondOpinion(release, test
+                , (final) => (UpdateChecker._checking := false, UpdateChecker._Checked(final, install, test)))
+            , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test, true)
+    }
+
+    ; GitHub's answer can lag behind a release by about a minute (maintainer 12-18: "update test" got the old test build 55 s after
+    ; the new zip was up, and the new one 6 s later; GitHub sends Cache-Control: max-age=60). A manual check that finds nothing newer
+    ; on GitHub asks the CNB mirror too (its release.json isn't cached; it had the new build then) and takes the newer of the two.
+    ; done(release) once: CNB failing or not newer gives GitHub's answer
+    static SecondOpinion(release, test, done) {
+        if (release.Via != "GitHub" || UpdateChecker.Compare(release.Version, App.Version) > 0)
+            return done.Call(release)
+        answered := false
+        finish(chosen) {
+            if answered                                                     ; HttpGet calls fail when done throws: not a second time
+                return
+            answered := true
+            done.Call(chosen)
+        }
+        Logger.Debug("UpdateChecker: GitHub has " release.Version ", asking the CNB mirror too")
+        HttpGet.Start(test ? UpdateChecker.MirrorTestInfoUrl : UpdateChecker.MirrorInfoUrl, (text) => finish(UpdateChecker._Newer(release, text))
+            , (message) => (Logger.Debug("UpdateChecker: the CNB mirror didn't answer (" message ")"), finish(release)), , , true)
+    }
+
+    ; The CNB mirror's release when its release.json names a newer version than release, else release
+    static _Newer(release, text) {
+        try mirror := UpdateChecker.ParseMirror(text)
+        catch as err {
+            Logger.Debug("UpdateChecker: the CNB mirror's answer isn't a release (" err.Message ")")
+            return release
+        }
+        if (UpdateChecker.Compare(mirror.Version, release.Version) <= 0)
+            return release
+        Logger.Debug("UpdateChecker: GitHub still had " release.Version ", the CNB mirror has " mirror.Version)
+        return mirror
     }
 
     static _CheckFailed(message) {
@@ -290,14 +325,16 @@ class UpdateChecker {
     ; When GitHub fails in any way (no connection, a time-out, its hourly limit, an answer that isn't a release: GitHub may be out of
     ; reach in mainland China), the CNB mirror's release.json is read instead (ParseMirror); fail then gets both errors.
     ; Returns GitHub's request (for HttpGet.Cancel)
-    static FetchAsync(done, fail, test := false) {
+    ; fresh: a query that differs each time (?t=...), so no cache on the way can answer with an old copy (manual checks)
+    static FetchAsync(done, fail, test := false, fresh := false) {
         fromMirror(message) {
             Logger.Warn("UpdateChecker: GitHub failed (" message "), asking the CNB mirror")
             ; follow: the link redirects to CNB's download server, another host
             HttpGet.Start(test ? UpdateChecker.MirrorTestInfoUrl : UpdateChecker.MirrorInfoUrl, (text) => done.Call(UpdateChecker.ParseMirror(text))
                 , (mirrorMessage) => fail.Call(message " | CNB: " mirrorMessage), , , true)
         }
-        return HttpGet.Start(test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl, (text) => done.Call(UpdateChecker.ParseRelease(text)), fromMirror)
+        address := (test ? UpdateChecker.TestApiUrl : UpdateChecker.ApiUrl) (fresh ? "?t=" A_NowUTC A_MSec : "")
+        return HttpGet.Start(address, (text) => done.Call(UpdateChecker.ParseRelease(text)), fromMirror)
     }
 
     ; The CNB mirror's release.json (written by packaging/Update-CnbRelease.ps1 next to the zip: {tag, version, zip, sha256}) -> the same
