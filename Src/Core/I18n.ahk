@@ -280,6 +280,8 @@ class I18n {
         s["Folders.Keyword"]           := "Find folders by name"
         s["Files.RecentKeyword"]       := "Find recently opened files and folders"
         s["Files.RecentNone"]          := "No matching recent files"
+        s["Files.RecentOff"]           := "No sources are checked for recent: Preferences → File Search"
+        s["Files.RecentLeft"]          := "Left {1} in {2}"
         s["Files.TypeKeyword"]         := "Find files of type: {1}"
 
         ; The cheat sheet (type ?) and the usage tips in the empty search box, see HelpProvider. Tips must fit in the search box: keep them short
@@ -1107,7 +1109,8 @@ class I18n {
         s["Prefs.FileKeywords.Desc"]    := 'File keywords: "open report" finds files and folders whose names contain "report". Folder keywords: "folder projects" finds folders only. Separate several keywords with commas.'
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentKeywords.Desc"]  := '"recent report" finds files and folders you opened recently (Windows Recent items), newest first.'
+        s["Prefs.RecentWindows"]        := "Windows recent items"
+        s["Prefs.RecentFileManager"]    := "Folders left in Total Commander"
         s["Prefs.QuotePrefix"]         := "Typing ' first searches files"
         s["Prefs.SpacePrefix"]         := 'Typing "Space" in an empty search box searches files'
         s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."

@@ -33,6 +33,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
 | [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - |
 | Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| [`recent` lists the folders left in it](File-Search#folders-left-in-the-file-manager) (off by default) | - | ✓ (both panels, while it is in front) | - | - | - | - |
 
 The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
 

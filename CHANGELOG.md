@@ -8,6 +8,16 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.13]
+
+测试版。
+
+Test build.
+
+### 新增
+- `recent` 可以列出 Total Commander 里离开的文件夹 (偏好设置 → 文件搜索, Recent 关键字下面, 默认关): 打开后, TC 在前台时约每秒问一次左右两个窗格的当前文件夹, 换到别的文件夹或标签页, 关掉标签页, 退出 TC 时把原来那个记下来 (最多 30 个, 存在 Data\FolderHistory.json). 输入 `recent ` 列出, 和 Windows 最近使用的项目按时间合并, 副标题显示什么时候在哪里离开; 回车用设置的文件管理器打开. 只在 "通用" 页的文件管理器设为 Total Commander 时可用; TC 不对外报告换文件夹, 也列不出所有标签页, 所以停留不到 1 秒的文件夹和没显示过就关掉的标签页记不到. 不访问网络
+- Recent 关键字下面的来源可以分别勾选: "Windows 最近使用的项目" (默认开, 和以前一样), "Total Commander 里离开的文件夹"; 只想要后者时可以关掉前者. 都不勾时 `recent` 提示到偏好设置里勾选
+
 ## [2026.12.16.12]
 
 测试版。
@@ -2225,7 +2235,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.12...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.13...HEAD
+[2026.12.16.13]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.12...2026.12.16.13
 [2026.12.16.12]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.11...2026.12.16.12
 [2026.12.16.11]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.10...2026.12.16.11
 [2026.12.16.10]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.9...2026.12.16.10

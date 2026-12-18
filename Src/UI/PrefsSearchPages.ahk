@@ -45,6 +45,16 @@ class PrefsSearchPages {
         boxW := 120, rightW := 120
         keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
+        ; what "recent" lists, each source on its own (maintainer 12-18): two check boxes side by side, one step in, in place of the
+        ; keyword's description, as the page is full (PreferencesFit, Chinese on Windows). The file manager only when General → File
+        ; manager is Total Commander (FolderHistory), checked again when the page is shown
+        PrefsForm.Sub(1)
+        sourceX := PrefsForm.LabelX(), sourceW := (PrefsForm.ContentX + PrefsForm.ContentW - sourceX) // 2, rowY := PrefsForm._y
+        PrefsForm.Check("Features.FileSearch.RecentWindows", "Prefs.RecentWindows", sourceX, , , sourceW - 8)
+        PrefsForm._y := rowY
+        recentManager := PrefsForm.Check("Features.FileSearch.RecentFileManager", "Prefs.RecentFileManager", sourceX + sourceW, , , sourceW)
+        PrefsForm.Sub(0)
+        recentSources := () => (recentManager.Enabled := FolderHistory.IsTotalCmdSetting(PreferencesWindow.BoundValue("General.FileManager")))
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
             , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
         PrefsForm.Section("Prefs.Section.FileResults")
@@ -68,7 +78,8 @@ class PrefsSearchPages {
         browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
         PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
         PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, , update)   ; with file search off nothing below applies
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, , () => (update(), recentSources()))   ; with file search off nothing below applies
+        page.OnShow := () => (toggle.Value ? recentSources() : 0)          ; the file manager may have changed on the General page
     }
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running

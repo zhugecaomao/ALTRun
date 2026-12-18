@@ -12,7 +12,8 @@
 ;   4. One file type:   doc report / pic logo / cad plan ... (TypeFilters: "keyword = ext ext ..."),
 ;                       like Listary's file type filters; "doc report" also works in file search mode
 ;   4b. Recent files:   recent report (RecentKeywords): files and folders opened recently in any program (Windows "Recent
-;                       items"), newest first, without Everything or the index; "recent " alone lists the newest
+;                       items", RecentWindows) and folders left in Total Commander (RecentFileManager, FolderHistory), newest
+;                       first, without Everything or the index; "recent " alone lists the newest
 ;   5. Browse a folder: type a path such as C:\  D:\Projects\rep  \\server\share\  ~\  %OneDrive%\ to list
 ;                       that folder (the last part filters), folders first; Tab opens the selected folder, Backspace goes up
 ;                       (like folder browsing in PowerToys Run / Flow Launcher). Hidden and system files are not listed.
@@ -28,7 +29,7 @@
 ;   - Otherwise: the built-in index (Src\Core\FileIndex.ahk), covering only the ScopeFolders
 ;
 ; Settings (ALTRun.json -> Features.FileSearch):
-;   Keywords / FolderKeywords / RecentKeywords / TypeFilters / SpacePrefix / QuotePrefix / MaxResults / InDefaultResults / DefaultResultsLimit / DefaultResultsMatch /
+;   Keywords / FolderKeywords / RecentKeywords / RecentWindows / RecentFileManager / TypeFilters / SpacePrefix / QuotePrefix / MaxResults / InDefaultResults / DefaultResultsLimit / DefaultResultsMatch /
 ;   MinQueryLength / UseEverything / EverythingFilter / EverythingPath /
 ;   ScopeFolders / ScopeDepth / ScopeExclude / MaxEntries / RefreshMinutes
 ;===============================================================================
@@ -372,7 +373,8 @@ class FileSearchProvider {
     }
 
     ;---------------------------------------------------------------------------
-    ; Recent files: Windows "Recent items", read by Lib\WindowsRecent.ahk
+    ; Recent files: Windows "Recent items", read by Lib\WindowsRecent.ahk (RecentWindows), and the folders left in the file
+    ; manager, noted by FolderHistory (RecentFileManager); each source has its check box under the keyword
     ;---------------------------------------------------------------------------
     ; "recent report": the recent files and folders whose names match, newest first on ties; "recent " alone lists the
     ; newest; "recent" without the space is only a hint (ResultItem.KeywordHintScore). Only the newest RecentScan shortcuts
@@ -381,7 +383,10 @@ class FileSearchProvider {
         keywords := options["RecentKeywords"], keyword := keywords.Length ? keywords[1] : ""
         if !exclusive
             return [ResultItem.KeywordHint(I18n.T("Files.RecentKeyword"), typed, "folder:", false, keyword " ...")]
-        items := WindowsRecent.Items(FileSearchProvider.RecentScan)
+        if !(options["RecentWindows"] || options["RecentFileManager"])
+            return [ResultItem(I18n.T("Files.RecentOff"), keyword " " term, {Icon: "folder:", Valid: false, Score: 150, Exclusive: true})]
+        items := FileSearchProvider.RecentItems(options["RecentWindows"] ? WindowsRecent.Items(FileSearchProvider.RecentScan) : []
+            , options["RecentFileManager"] ? FolderHistory.Items() : [])
         needle := StrLower(Trim(term)), scores := Map()
         for index, item in items {
             score := (needle = "") ? 100 : FuzzyMatcher.Score(needle, item.Name)
@@ -392,6 +397,8 @@ class FileSearchProvider {
         for index in FuzzyMatcher.TopIndexes(scores, options["MaxResults"]) {
             item := items[index]
             SplitPath(item.Path, , &dir)
+            if (item.HasOwnProp("Source") && item.Source != "")             ; a folder left in the file manager: when, and where
+                dir := I18n.T("Files.RecentLeft", FileSearchProvider.RecentTime(item.Time), item.Source) " · " dir
             results.Push(ResultItem(item.Name, dir, {
                 Kind: item.IsFolder ? "folder" : "file", Arg: item.Path, Icon: item.IsFolder ? "folder:" : item.Path,
                 Uid: "file:" StrLower(item.Path), Score: 150 + scores[index] / 1000, Exclusive: true,
@@ -401,6 +408,33 @@ class FileSearchProvider {
         if !results.Length
             results.Push(ResultItem(I18n.T("Files.RecentNone"), keyword " " term, {Icon: "folder:", Valid: false, Score: 150, Exclusive: true}))
         return results
+    }
+
+    ; Windows' recent items and the folders left in the file manager, both newest first -> one list newest first, each path once
+    ; (a folder in both keeps the newer time and where it was left)
+    static RecentItems(windowsItems, leftItems) {
+        items := [], seen := Map(), i := 1, j := 1
+        while (i <= windowsItems.Length || j <= leftItems.Length) {
+            if (j > leftItems.Length || (i <= windowsItems.Length && StrCompare(windowsItems[i].Time, leftItems[j].Time) > 0))
+                item := windowsItems[i++]
+            else
+                item := leftItems[j++]
+            key := StrLower(item.Path)
+            if !seen.Has(key) {
+                seen[key] := items.Length + 1, items.Push(item)
+                continue
+            }
+            if (item.HasOwnProp("Source") && !items[seen[key]].HasOwnProp("Source"))   ; the older one of the two: keeps the newer time
+                items[seen[key]] := {Path: items[seen[key]].Path, Name: items[seen[key]].Name, IsFolder: true, Time: items[seen[key]].Time, Source: item.Source}
+        }
+        return items
+    }
+
+    ; "14:32" today, "2026-12-17 14:32" before
+    static RecentTime(stamp) {
+        if (SubStr(stamp, 1, 8) = FormatTime(, "yyyyMMdd"))
+            return FormatTime(stamp, "HH:mm")
+        return FormatTime(stamp, "yyyy-MM-dd HH:mm")
     }
 
     ; default results: scores lowered (at most about 40), after applications / commands

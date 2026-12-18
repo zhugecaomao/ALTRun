@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.12"
+    static Version := "2026.12.16.13"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -79,6 +79,7 @@ class App {
         SnippetExpander.Init()
         QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))
         AutoDate.Init(AppSettings.Extension("AutoDate"))
+        FolderHistory.Init()                                                ; folders left in Total Commander, for "recent"
         TypeToSearch.Init(AppSettings.Extension("TypeToSearch")["Enabled"] && ProviderRegistry.IsEnabled(FileSearchProvider))
         Logger.Time("startup: snippets, extensions", phase), phase := Logger.Ms()
         App._UpdateShellShortcuts(AppSettings.FirstRun)                    ; a new installation: the start-up shortcut waits for the answer (AskLaunchAtLogin)
@@ -965,6 +966,7 @@ class App {
         Knowledge.Save()
         Usage.Save()
         ClipboardProvider.Save()
+        FolderHistory.Save()
         IconCache.SaveDisk()
         Logger.Flush(), Logger.Close()
     }
