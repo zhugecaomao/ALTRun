@@ -45,12 +45,14 @@ class PrefsSearchPages {
         boxW := 120, rightW := 120
         keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
         PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
-        ; what "recent" lists, each source on its own (maintainer 12-18). They took the place of the keyword's description: the page is
-        ; full (PreferencesFit), and they say what "recent" finds. The file manager only when General → File manager is Total Commander
-        ; (FolderHistory), checked again when the page is shown
+        ; what "recent" lists, each source on its own (maintainer 12-18): two check boxes side by side, one step in, in place of the
+        ; keyword's description, as the page is full (PreferencesFit, Chinese on Windows). The file manager only when General → File
+        ; manager is Total Commander (FolderHistory), checked again when the page is shown
         PrefsForm.Sub(1)
-        PrefsForm.Check("Features.FileSearch.RecentWindows", "Prefs.RecentWindows")
-        recentManager := PrefsForm.Check("Features.FileSearch.RecentFileManager", "Prefs.RecentFileManager")
+        sourceX := PrefsForm.LabelX(), sourceW := (PrefsForm.ContentX + PrefsForm.ContentW - sourceX) // 2, rowY := PrefsForm._y
+        PrefsForm.Check("Features.FileSearch.RecentWindows", "Prefs.RecentWindows", sourceX, , , sourceW - 8)
+        PrefsForm._y := rowY
+        recentManager := PrefsForm.Check("Features.FileSearch.RecentFileManager", "Prefs.RecentFileManager", sourceX + sourceW, , , sourceW)
         PrefsForm.Sub(0)
         recentSources := () => (recentManager.Enabled := FolderHistory.IsTotalCmdSetting(PreferencesWindow.BoundValue("General.FileManager")))
         PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)

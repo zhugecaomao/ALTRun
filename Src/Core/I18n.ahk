@@ -1109,8 +1109,8 @@ class I18n {
         s["Prefs.FileKeywords.Desc"]    := 'File keywords: "open report" finds files and folders whose names contain "report". Folder keywords: "folder projects" finds folders only. Separate several keywords with commas.'
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentWindows"]        := "Windows recent items (files and folders)"
-        s["Prefs.RecentFileManager"]    := "Folders left in the file manager (Total Commander)"
+        s["Prefs.RecentWindows"]        := "Windows recent items"
+        s["Prefs.RecentFileManager"]    := "Folders left in Total Commander"
         s["Prefs.QuotePrefix"]         := "Typing ' first searches files"
         s["Prefs.SpacePrefix"]         := 'Typing "Space" in an empty search box searches files'
         s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."

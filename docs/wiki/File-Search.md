@@ -57,15 +57,15 @@ These are the defaults; change them as described above. The leading dot is optio
 
 **Setting it up**:
 1. Preferences → General → **File manager**: Total Commander, e.g. `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (see [File managers](File-Managers#choosing-the-file-manager))
-2. Preferences → File Search, below "Recent keywords": tick **Folders left in the file manager** (off by default). Untick **Windows recent items** if you want only these folders
+2. Preferences → File Search, below "Recent keywords": tick **Folders left in Total Commander** (off by default). Untick **Windows recent items** if you want only these folders
 3. Click OK. From then on ALTRun notes the folders you leave in Total Commander
 
 The two check boxes below "Recent keywords" are the sources of `recent`, each on its own:
 
 | Check box | Default | What `recent` lists |
 |---|---|---|
-| Windows recent items (files and folders) | on | files and folders opened in any program, from Windows' "Recent items" (as before) |
-| Folders left in the file manager (Total Commander) | off | folders left in Total Commander; grayed out while another file manager is set on the General page |
+| Windows recent items | on | files and folders opened in any program, from Windows' "Recent items" (as before) |
+| Folders left in Total Commander | off | folders left in Total Commander; grayed out while another file manager is set on the General page |
 
 With none ticked, `recent ` shows "No sources are checked for recent". With both ticked, the two lists are merged, newest first, and a folder in both is listed once.
 
