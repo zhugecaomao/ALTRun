@@ -377,7 +377,8 @@ class FileSearchProvider {
     ; manager, noted by FolderHistory (RecentFileManager); each source has its check box under the keyword
     ;---------------------------------------------------------------------------
     ; "recent report": the recent files and folders whose names match, newest first on ties; "recent " alone lists the
-    ; newest; "recent" without the space is only a hint (ResultItem.KeywordHintScore). Only the newest RecentScan shortcuts
+    ; newest; "recent" without the space is only a hint (ResultItem.KeywordHintScore). Only the newest RecentScan shortcuts.
+    ; How often one was opened doesn't move it (Ordered; 12-18: a folder often opened from ALTRun came second, left hours before)
     static RecentScan := 300
     static RecentResults(term, options, exclusive, typed := "") {
         keywords := options["RecentKeywords"], keyword := keywords.Length ? keywords[1] : ""
@@ -401,7 +402,7 @@ class FileSearchProvider {
                 dir := I18n.T("Files.RecentLeft", FileSearchProvider.RecentTime(item.Time), item.Source) " · " dir
             results.Push(ResultItem(item.Name, dir, {
                 Kind: item.IsFolder ? "folder" : "file", Arg: item.Path, Icon: item.IsFolder ? "folder:" : item.Path,
-                Uid: "file:" StrLower(item.Path), Score: 150 + scores[index] / 1000, Exclusive: true,
+                Uid: "file:" StrLower(item.Path), Score: 150 + scores[index] / 1000, Exclusive: true, Ordered: true,
                 AutoComplete: item.IsFolder ? RTrim(item.Path, "\") "\" : ""
             }))
         }
