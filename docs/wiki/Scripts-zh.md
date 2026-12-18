@@ -236,3 +236,14 @@ if (EnvGet("ALTRUN_PROCESS") = "notepad.exe")        ; 列结果: 只在记事�
 适用于有标准 Windows 菜单栏的程序: Notepad4, SumatraPDF, 7-Zip, Total Commander 和很多传统程序. 功能区 (Office), 浏览器, 自己画菜单的程序 (Electron, Qt, Windows 11 新版记事本和画图) 没有 ALTRun 能读的菜单, 列表里会提示. 灰色的命令会列出但不能执行; 程序在打开时才填内容的子菜单, 这里是空的. TC 用上面的 `tc` 能列出全部命令, 包括菜单里没有的.
 
 原理: 脚本读打开 ALTRun 之前那个窗口 (`ALTRUN_HWND`) 的菜单 (`GetMenu`, `GetMenuItemInfo`, `GetMenuString`). `Enter` 时再读一次 (命令还在, 不是灰色才执行), 然后给窗口发带命令编号的 `WM_COMMAND`, 和在菜单里点一样. 以管理员身份运行的程序不接受 ALTRun 发来的命令.
+
+### 例子: 计时提醒
+输入 `timer` 和时间, 到时弹出提醒窗口: `timer 25m`, `timer 1h30m 煮饭` (时间后面的文字显示在提醒窗口里), `timer 15:30 交图` (今天 15:30; 已经过了就是明天 15:30). 时长可以写 `90s`, `25m`, `1.5h`, `1h30m`, `1h30`, 或者只写 `25` (分钟), 也可以写中文 (`25分钟`, `2小时`); 最长 7 天. `Enter` 开始计时.
+
+1. 下载 [Timer.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Timer.ahk) ([原始文件](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Timer.ahk): 右键 → 链接另存为), 放进 `Scripts\` 文件夹 (偏好设置 → 脚本 → 打开脚本文件夹).
+2. 输入 `timer 25m 煮饭`, 按 `Enter`; 通知会说几点提醒.
+3. `timer ` (带空格) 列出正在计时的提醒和剩余时间; 在一项上按 `Enter` 取消它.
+
+到时会有一个小窗口显示在其他窗口上面, 带提醒文字和提示音, 但不会抢走你正在打字的窗口的键盘. **知道了** 关闭它; **5 分钟后再提醒** 过 5 分钟再弹出来. 电脑在到时的时候睡眠了, 醒来后马上提醒.
+
+每个提醒在自己的一个小程序里等待, 没有托盘图标, 所以 ALTRun 退出也不影响. Windows 重启或注销后提醒就没有了. 这个脚本不联网.

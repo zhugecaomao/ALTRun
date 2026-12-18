@@ -138,10 +138,12 @@
 #Include %A_ScriptDir%\Suites\PTToolsTests.ahk
 #Include %A_ScriptDir%\Suites\DelayedStartTests.ahk
 #Include %A_ScriptDir%\Suites\File2AhkTests.ahk
+#Include %A_ScriptDir%\Suites\TimerScriptTests.ahk
 #Include "%A_ScriptDir%\..\docs\scripts\PT Tools.ahk"           ; script library scripts: they open their window only when run as a program
 #Include %A_ScriptDir%\..\docs\scripts\SPF2M.ahk
 #Include "%A_ScriptDir%\..\docs\scripts\Delayed Start.ahk"
 #Include %A_ScriptDir%\..\docs\scripts\File2Ahk.ahk
+#Include %A_ScriptDir%\..\docs\scripts\Timer.ahk
 #Include %A_ScriptDir%\Suites\ProjectTests.ahk
 
 OnError((err, mode) => TestRunner.OnUncaught(err, mode))                                             ; on a runtime error, print it and exit instead of hanging on a dialog
@@ -175,11 +177,11 @@ class TestRunner {
         return DllCall("GetLongPathNameW", "WStr", shortPath, "Ptr", buf, "UInt", 32767, "UInt") ? StrGet(buf) : shortPath
     }
 
-    static Suites := [CoreTests, EverythingTests, ProviderTests, SearchWindowTests, SearchSessionTests, PreferencesTests, ExtensionTests, PTToolsTests, DelayedStartTests, File2AhkTests, ProjectTests]
+    static Suites := [CoreTests, EverythingTests, ProviderTests, SearchWindowTests, SearchSessionTests, PreferencesTests, ExtensionTests, PTToolsTests, DelayedStartTests, File2AhkTests, TimerScriptTests, ProjectTests]
 
     ; The groups for -Shard N/5, about the same running time each (the slowest tests are printed as SLOW: when one group gets much
     ; longer, move a suite, or a single slow test with MovedTests). Tests.yml runs one job per group, so the count here and its matrix go together
-    static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, ProjectTests],
+    static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, TimerScriptTests, ProjectTests],
                       [ProviderTests], [CoreTests, SearchWindowTests], [File2AhkTests]]
     ; Single tests that run in another group than their suite: the slowest of ExtensionTests (8.7 / 5.1 / 2.9 / 2.4 s on Windows),
     ; which alone took 44 s as one group
