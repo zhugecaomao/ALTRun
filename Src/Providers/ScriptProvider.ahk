@@ -21,8 +21,11 @@
 ;                     panel of such a selection (Ctrl+Alt+\, after the custom commands), which is passed to it as its first argument
 ;                     (several files: one argument each), with the panel's command-line checks (SelectionActions.SafeArgument)
 ;   @altrun.types     Text, PDF         another name for @altrun.selection (both can be written; their types add up)
+; With Features.Scripts.Subfolders (default off, #975) the subfolders are read too, up to MaxDepth levels down, but not Lib (AutoHotkey's
+; library folder), node_modules, venv and folders whose name starts with . or _ (SkipFolder): helper files go there. A script in a
+; subfolder has its path from the Scripts folder as its name ("Tools\OCR.ahk"); one in the folder itself just its file name.
 ; Read again when the folder changes (modified time), without reloading ALTRun. F3 edits the script (EditScript).
-; A custom hotkey with Action "script:<file name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences).
+; A custom hotkey with Action "script:<name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences).
 ; A filter script isn't offered for a selection; its hotkey opens the search window with "keyword " and the selected line of text.
 ; Background runs (silent / output) start the script itself with ChildProcess (no cmd.exe, so & | > " in an argument are just text;
 ; batch files still go through cmd, ThroughCmd), with the variables of a filter script's run (Environment). What the script starts
@@ -36,6 +39,8 @@
 class ScriptProvider {
     static Id := "Scripts"
     static Extensions := Map("ahk", 1, "ah2", 1, "ps1", 1, "bat", 1, "cmd", 1, "py", 1)   ; .ah2: an AutoHotkey v2 script, run like .ahk (#689)
+    static MaxDepth := 3                                                    ; with Subfolders: how many levels of subfolders are read
+    static SkipFolders := Map("lib", 1, "node_modules", 1, "venv", 1)       ; subfolders never read (and those starting with . or _)
     static Scripts := []
     static _lastStamp := "", _checked := 0
     static TimeoutMs := 120000                                              ; how long a background script may run at most
@@ -97,7 +102,7 @@ class ScriptProvider {
         return results
     }
 
-    ; "script:<file name>" (the Scripts folder isn't searched below its top level, so the name is unique): the same in a portable
+    ; "script:<name>" (the file name, or the path from the Scripts folder for a script in a subfolder: unique): the same in a portable
     ; and an installed ALTRun, and after the data folder moves. Before settings version 7 it was the full path (see Knowledge.ConvertUids)
     static Uid(script) => "script:" StrLower(script.Name)
 
@@ -108,7 +113,7 @@ class ScriptProvider {
         return ScriptProvider.Scripts
     }
 
-    ; The script with this file name (any case; "script:<file name>" in a hotkey), "" when the folder has none
+    ; The script with this name (any case; "script:<name>" in a hotkey: the path from the Scripts folder in a subfolder), "" when there is none
     static FindByName(name) {
         for script in ScriptProvider.Current()
             if (script.Name = name)
@@ -394,25 +399,57 @@ class ScriptProvider {
 
     static Load() {
         scripts := []
-        if DirExist(ScriptProvider.Dir) {
-            Loop Files, ScriptProvider.Dir "\*.*", "F" {
-                ext := StrLower(A_LoopFileExt)
-                if !ScriptProvider.Extensions.Has(ext)
-                    continue
-                if !IsObject(script := ScriptProvider.ReadScript(A_LoopFileFullPath))
-                    continue
-                position := scripts.Length + 1                              ; by file name (NTFS lists them so, other file systems may not)
-                while (position > 1 && StrCompare(scripts[position - 1].Name, script.Name, "Logical") > 0)
-                    position -= 1
-                scripts.InsertAt(position, script)
-            }
+        for found in ScriptProvider.Files() {
+            if !IsObject(script := ScriptProvider.ReadScript(found.Path))
+                continue
+            script.Name := found.Name, script.Subfolder := found.Subfolder
+            position := scripts.Length + 1                                  ; the folder's own scripts first, then each subfolder's, by name
+            while (position > 1 && ScriptProvider._Order(scripts[position - 1], script) > 0)
+                position -= 1
+            scripts.InsertAt(position, script)
         }
         ScriptProvider.Scripts := scripts
         ScriptProvider._lastStamp := ScriptProvider._Stamp()
         ScriptProvider._checked := A_TickCount
     }
 
-    ; Script file -> {Path, Name, Ext, Title, Keyword, Argument, ArgumentOptional, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta};
+    static _Order(a, b) {
+        if (a.Subfolder != b.Subfolder)
+            return (a.Subfolder = "") ? -1 : (b.Subfolder = "") ? 1 : StrCompare(a.Subfolder, b.Subfolder, "Logical")
+        return StrCompare(a.FileName, b.FileName, "Logical")
+    }
+
+    static Subfolders {
+        get {
+            settings := AppSettings.Feature("Scripts")
+            return settings.Has("Subfolders") && settings["Subfolders"]
+        }
+    }
+
+    ; The script files: [{Path, Name, FileName, Subfolder, Time}], Name the path from the Scripts folder (the file name in the folder itself),
+    ; Subfolder its subfolder ("" in the folder itself); the subfolders' with Subfolders on
+    static Files() {
+        files := []
+        if DirExist(dir := ScriptProvider.Dir)
+            ScriptProvider._Files(dir, "", ScriptProvider.Subfolders ? ScriptProvider.MaxDepth : 0, files)
+        return files
+    }
+
+    static _Files(dir, folder, depth, files) {
+        Loop Files, dir "\*.*", "F"
+            if ScriptProvider.Extensions.Has(StrLower(A_LoopFileExt))
+                files.Push({Path: A_LoopFileFullPath, Name: (folder = "") ? A_LoopFileName : folder "\" A_LoopFileName, FileName: A_LoopFileName
+                    , Subfolder: folder, Time: A_LoopFileTimeModified})
+        if (depth <= 0)
+            return
+        Loop Files, dir "\*.*", "D"
+            if !ScriptProvider.SkipFolder(A_LoopFileName)
+                ScriptProvider._Files(A_LoopFileFullPath, (folder = "") ? A_LoopFileName : folder "\" A_LoopFileName, depth - 1, files)
+    }
+
+    static SkipFolder(name) => ScriptProvider.SkipFolders.Has(StrLower(name)) || SubStr(name, 1, 1) = "." || SubStr(name, 1, 1) = "_"
+
+    ; Script file -> {Path, Name, FileName, Subfolder, Ext, Title, Keyword, Argument, ArgumentOptional, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta};
     ; reads @altrun.xxx in the first 30 lines.
     ; Ext is how it runs: lowercase, "ahk" for an .ah2 too
     static ReadScript(path) {
@@ -438,7 +475,7 @@ class ScriptProvider {
         ext := StrLower(ext)
         argument := Trim(meta["argument"])
         optional := argument != "" && mode != "filter" && meta.Has("argument_optional") && TextTools.Match(Trim(meta["argument_optional"]), "i)^(true|yes|1)$")
-        return {Path: path, Name: name, Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: argument, ArgumentOptional: optional ? true : false
+        return {Path: path, Name: name, FileName: name, Subfolder: "", Ext: (ext = "ah2") ? "ahk" : ext, Title: title, Keyword: keyword, Argument: argument, ArgumentOptional: optional ? true : false
               , Mode: mode, Selection: types
               , FilterBy: (StrLower(Trim(meta["filter"])) = "altrun") ? "altrun" : "script"
               , Keys: [FuzzyMatcher.Key(title), (keyword != "") ? FuzzyMatcher.Key(keyword) : "", FuzzyMatcher.PinyinKey(title)]
@@ -466,12 +503,11 @@ class ScriptProvider {
         return StrGet(bytes, got, valid ? "UTF-8" : "CP0")
     }
 
-    ; the modified times of the folder and each file in it joined: read again when it changes
+    ; the names and modified times of the script files joined: read again when it changes
     static _Stamp() {
         stamp := ""
-        if DirExist(ScriptProvider.Dir)
-            Loop Files, ScriptProvider.Dir "\*.*", "F"
-                stamp .= A_LoopFileName A_LoopFileTimeModified "|"
+        for found in ScriptProvider.Files()
+            stamp .= found.Name found.Time "|"
         return stamp
     }
 

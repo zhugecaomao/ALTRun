@@ -2805,6 +2805,8 @@ class ExtensionTests {
         eq("find: newer here", found([newer]), "")
         current := script("new.ahk", Map()), current.Name := "Demo.ahk"
         eq("find: up to date", found([current]), "")
+        moved := script("Scripts\Demo.ahk", Map("version", "2026.12.01")), moved.Name := "Tools\Demo.ahk", moved.FileName := "Demo.ahk"
+        eq("find: moved into a subfolder (by file name, #975)", found([moved]), moved.Path "=update|")
         other := script("Scripts\Demo.ahk", Map()), other.Name := "Mine.ahk"
         eq("find: not a library script", found([other]), "")
         skip := Map("Demo.ahk", "2026.12.20")

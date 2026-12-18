@@ -108,17 +108,18 @@ class ScriptUpdates {
         return false
     }
 
-    ; The scripts with a newer version: [{Script, Entry, Changed}]. skip: Map file name -> skipped version
+    ; The scripts with a newer version: [{Script, Entry, Changed}]. skip: Map file name -> skipped version. By file name: a library
+    ; script moved into a subfolder (#975) is still the library's
     static Find(scripts, manifest, current, skip := "") {
         found := []
         for script in scripts {
-            if !manifest.Has(script.Name)
+            if !manifest.Has(name := ScriptUpdates.FileName(script))
                 continue
-            entry := manifest[script.Name]
+            entry := manifest[name]
             installed := script.Meta.Has("version") ? Trim(script.Meta["version"]) : ""
             if (entry.MinAltrun != "" && UpdateChecker.Compare(entry.MinAltrun, current) > 0)
                 || (installed != "" && UpdateChecker.Compare(entry.Version, installed) <= 0)
-                || (skip is Map && skip.Has(script.Name) && skip[script.Name] = entry.Version)
+                || (skip is Map && skip.Has(name) && skip[name] = entry.Version)
                 continue
             if ((kind := ScriptUpdates.Classify(script.Path, entry)) != "current")
                 found.Push({Script: script, Entry: entry, Changed: kind = "changed"})
@@ -189,12 +190,14 @@ class ScriptUpdates {
             , Actions: actions})
     }
 
+    static FileName(script) => script.HasOwnProp("FileName") ? script.FileName : script.Name   ; Name: the path from the Scripts folder
+
     ; Skips the versions found (all, or the given items): not offered again until a newer one
     static Skip(items := "") {
         items := IsObject(items) ? items : ScriptUpdates.Pending.Clone()
         state := UpdateChecker.LoadState()
         for item in items
-            state["SkipScripts"][item.Script.Name] := item.Entry.Version
+            state["SkipScripts"][ScriptUpdates.FileName(item.Script)] := item.Entry.Version
         UpdateChecker.SaveState(state)
         ScriptUpdates._Drop(items)
     }
