@@ -88,7 +88,7 @@ ALTRun 只在 TC 里没有事在进行时问它: TC 的输入框在接收输入 
 | Tower | 14:32 在 Total Commander 里离开 · D:\Projects |
 | Contracts | 2026-12-17 09:05 在 Total Commander 里离开 · \\server\share |
 
-`recent tow` 按名字找到 Tower, `Enter` 用文件管理器打开, `Tab` 列出里面的内容.
+`recent tow` 按名字找到 Tower, `Enter` 用文件管理器打开, `Tab` 列出里面的内容. [对话框文件夹面板](Quick-Switch-Panel-zh) 的最近文件夹里也会列出这些文件夹.
 
 **限制**:
 - Total Commander 换文件夹时不通知别的程序, 也没法从外面列出它的所有标签页, 所以只在它处于前台时问: 停留不到 1 秒的文件夹可能记不到, 没显示过就关掉的标签页 (在后台标签页上点中键) 看不到

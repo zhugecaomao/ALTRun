@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.18]
+
+测试版。
+
+Test build.
+
+### 改进
+- 对话框文件夹面板的最近文件夹也列出 Total Commander 里离开的文件夹 (勾选了 偏好设置 → 文件搜索 → "Total Commander 里离开的文件夹" 时): 和 Windows 最近使用的项目按时间合并, 新的在前, 标注 "在 Total Commander 里离开". 关了 Windows 最近使用的项目时, 面板的最近文件夹不再是空的. 数量仍由 "最近文件夹数" 决定
+
 ## [2026.12.16.17]
 
 测试版。
@@ -2272,7 +2281,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.17...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.18...HEAD
+[2026.12.16.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.17...2026.12.16.18
 [2026.12.16.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.16...2026.12.16.17
 [2026.12.16.16]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.15...2026.12.16.16
 [2026.12.16.15]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.14...2026.12.16.15
