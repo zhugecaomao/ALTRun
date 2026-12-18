@@ -32,6 +32,8 @@
 ;
 ; Usage:
 ;   SelectionActions.Run()                    called by the hotkey
+;   SelectionActions.Open()                   called by the open hotkey (General.SelectionOpenHotkey, none by default): one selected
+;                                             file whose content type has an open command runs it at once, anything else as Run()
 ;   SelectionActions.ItemFor({Text: "..."})   -> ResultItem (the source of the actions panel); can also be {Files: [...]}
 ;   SelectionActions.GuessType(info)          -> {Name, Kind, Pattern} Map for "Make a Content Type from It...", "" when there is no good one
 ;   SelectionActions.TypeEditorFields([sample, typeName]) the fields of a content type in the edit dialog (sample: a line saying whether
@@ -46,6 +48,22 @@ class SelectionActions {
         if !IsObject(selection)
             return App.Notify(I18n.T("Selection.None"), 2000)
         SearchWindow.ShowActions(SelectionActions.ItemFor(selection))
+    }
+
+    static Open() {
+        selection := SelectionActions.Capture()
+        if !IsObject(selection)
+            return App.Notify(I18n.T("Selection.None"), 2000)
+        if IsObject(action := SelectionActions.OpenActionForSelection(selection))
+            return action.OnRun.Call(action)
+        SearchWindow.ShowActions(SelectionActions.ItemFor(selection))
+    }
+
+    ; The row Open() runs for a selection, as Enter on the file in the results (OpenActionFor): its type's open command; "" for text,
+    ; several files, a folder, a type without one, or a path its command line can't take (the panel then shows the row saying why)
+    static OpenActionForSelection(selection) {
+        info := ContentTypes.Classify(selection)
+        return IsObject(command := ContentTypes.OpenCommand(info)) ? SelectionActions._CommandAction(command, info) : ""
     }
 
     ; The selection in the foreground window: {Files: [paths...]} / {Text: "..."}; "" when nothing is selected

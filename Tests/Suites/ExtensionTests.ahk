@@ -3628,6 +3628,16 @@ class ExtensionTests {
             eq("Enter: a selected file", SelectionActions.OpenActionFor(ResultItem("a", "", {Kind: "file", Arg: root "\a.md", Provider: "Selection"})), "")
             eq("Enter: a missing file", SelectionActions.OpenActionFor(ResultItem("a", "", {Kind: "file", Arg: root "\gone.md"})), "")
             eq("Enter: a folder named like a file", SelectionActions.OpenActionFor(ResultItem("n", "", {Kind: "folder", Arg: root "\notes.md"})), "")
+            ; the open hotkey (#956): one selected file of a type with an open command runs it; anything else shows the panel
+            action := SelectionActions.OpenActionForSelection({Files: [root "\a.md"]})
+            eq("open hotkey: the open command's row", IsObject(action) ? action.CommandId "|" action.Arguments : "", 'typora01|"' root '\a.md"')
+            action := SelectionActions.OpenActionForSelection({Text: root "\b.txt"})
+            eq("open hotkey: selected text that is a file's path", IsObject(action) ? action.CommandId : "", "code0001")
+            eq("open hotkey: other files: the panel", SelectionActions.OpenActionForSelection({Files: [A_WinDir "\win.ini"]}), "")
+            eq("open hotkey: several files: the panel", SelectionActions.OpenActionForSelection({Files: [root "\a.md", root "\b.txt"]}), "")
+            eq("open hotkey: text: the panel", SelectionActions.OpenActionForSelection({Text: "PO123"}), "")
+            eq("open hotkey: a program: the panel", SelectionActions.OpenActionForSelection({Files: [root "\tool.exe"]}), "")
+            eq("open hotkey: not set by default", AppSettings.Defaults()["General"]["SelectionOpenHotkey"], "")
             custom["Enabled"] := 0
             eq("Enter: custom commands off", SelectionActions.OpenActionFor(item), "")
             custom["Enabled"] := 1

@@ -885,6 +885,8 @@ class I18n {
         s["AdminHelper.Failed"]        := "The helper for windows running as administrator could not start. Turn its option off and on again in Preferences (Keyboard or Quick Switch)."
         s["Prefs.SelectionHotkey"]     := "Selection hotkey"
         s["Prefs.SelectionHotkey.Desc"] := 'Select text, files or a link in any program and press this to show its actions: search the web, change case, save as a snippet; for files, copy the path or open a terminal there. <a href="{1}">All actions</a>'
+        s["Prefs.SelectionOpenHotkey"] := "Open hotkey"
+        s["Prefs.SelectionOpenHotkey.Desc"] := 'Select a file and press this: when its content type has an Open (Enter) command, that command opens it at once; anything else shows its actions, as the hotkey above. <a href="{1}">More</a>'
         s["Prefs.HotkeySides"]         := "Tell left and right Ctrl / Alt / Shift / Win apart"
         s["Prefs.HotkeySides.Desc"]    := "Hotkeys recorded from now on keep the side you press: LAlt+Space works only with the left Alt. Not while a window run as administrator is in front."
         s["Prefs.Language"]            := "Language"
@@ -1277,6 +1279,7 @@ class I18n {
         s["Prefs.Other.Show"]           := "Show ALTRun"
         s["Prefs.Other.Show2"]          := "Show ALTRun (second hotkey)"
         s["Prefs.Other.Selection"]      := "Actions on the selection"
+        s["Prefs.Other.SelectionOpen"]  := "Opening the selected file"
         s["Prefs.Other.Clipboard"]      := "Clipboard history"
         s["Prefs.Other.Snippets"]       := "All snippets"
         s["Prefs.Other.QuickSwitch"]    := "Dialog to the file manager's folder"

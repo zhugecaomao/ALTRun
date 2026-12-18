@@ -111,7 +111,7 @@
 `DataLocation` 只在默认位置 (`Data\ALTRun.json`, 或 `%APPDATA%\ALTRun\Data\ALTRun.json`) 的文件里起作用: 有这一项时, ALTRun 改用那个文件夹里的设置和数据, 默认位置的文件只用来指路。一般在 偏好设置 → 高级 → 数据 → 更改位置 里设置, 不用手动写; 可以用环境变量 (加上 `%COMPUTERNAME%` 每台电脑各用一个文件夹; 某台电脑没有这个变量时, 那台电脑用默认位置), 相对路径从程序目录算起。
 
 ## General 通用
-偏好设置 → 通用 (`SelectionHotkey` 在 "内容类型" 页)。
+偏好设置 → 通用 (`SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页)。
 
 ![偏好设置 → 通用](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
 
@@ -124,6 +124,7 @@
 | SingleTap | 空 | 只能在 `ALTRun.json` 里设, 偏好设置里没有: `Win` = 单独按一下 Win 键 (左右都可以) 也能呼出; `LWin` / `RWin` = 只用左边或右边的那个; 空 = 不用。设了之后短按 Win 键不再打开开始菜单 (按住 Win 键一会儿再松开会打开, `Ctrl+Esc` 或点开始按钮也照常), `Win+E` 等 Win 组合键照常。见 [单按 Win 键呼出](Hotkeys-zh#单按-win-键呼出) |
 | HotkeySides | 0 | 1 = 在偏好设置里录制的热键记住按的是左边还是右边的 `Ctrl` / `Alt` / `Shift` / `Win` (`<!Space` = 只有左 Alt + 空格), 见 [设置热键](Hotkeys-zh#设置热键); 已经设好的热键不变 |
 | SelectionHotkey | `^!\` | 选中文字 / 文件 / 网址后按下, 直接打开它们的操作 (Ctrl+Alt+\), 见 [选中内容的操作](Usage-zh#选中内容的操作); 留空 = 不用 |
+| SelectionOpenHotkey | 空 | 选中文件后按下: 用它的内容类型的打开 (回车) 命令直接打开; 没有就和上面一样显示操作, 见 [直接打开热键](Content-Types-zh#用它打开选中的文件-直接打开热键); 留空 = 不用 |
 | Language | `auto` | `auto` 跟随 Windows 的显示语言, 或语言代码: `en` / `zh-CN` (简体中文) / `zh-TW` (繁體中文) / `ja`; 除了英文, 每种语言是 `Resources\Lang\` 里的一个文件 (以前的 `zh` 等于 `zh-CN`) |
 | LaunchAtLogin | 1 | 开机自动启动 (新安装第一次启动时询问, 点 "是" 之前为关) |
 | ShowTrayIcon | 1 | 显示托盘图标 |

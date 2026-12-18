@@ -216,7 +216,7 @@ Like Alfred's Universal Actions: select text, files or a URL in any program and 
 The selection is read by simulating a copy (`Ctrl+C`); the clipboard is restored right after and the copy isn't recorded in the clipboard history. In console / terminal windows `Ctrl+C` would interrupt the running program, so `Ctrl+Insert` is used there. `Esc` or `←` closes the window.
 
 ### Your own actions for a selection
-Describe your **content types** once (an order number pattern, PDF files...) and set custom commands or scripts for them: they come first in this panel, in the `→` panel of matching files and of copied text, and a file type can choose the program `Enter` opens it with. Everything about it, with examples: [Content types and actions on a selection](Content-Types).
+Describe your **content types** once (an order number pattern, PDF files...) and set custom commands or scripts for them: they come first in this panel, in the `→` panel of matching files and of copied text, and a file type can choose the program `Enter` opens it with (also for a selected file, with the [open hotkey](Content-Types#opening-a-selected-file-with-it-the-open-hotkey)). Everything about it, with examples: [Content types and actions on a selection](Content-Types).
 
 ## Editing and deleting in the results
 | Selected result | `F3` | `Ctrl+Del` |
