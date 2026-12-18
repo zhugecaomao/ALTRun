@@ -2846,6 +2846,24 @@ class ExtensionTests {
             TestUtil.WaitFor(() => ScriptUpdates.Pending.Length)
             eq("check: found", ScriptUpdates.Pending.Length ? ScriptUpdates.Pending[1].Entry.Version : "", "2026.12.20")
 
+            ; a manual check reads scripts.json too, "update test" as well (ALTRun's own release info is faked here)
+            fetchSaved := UpdateChecker.GetOwnPropDesc("FetchAsync"), fetched := []
+            UpdateChecker.DefineProp("FetchAsync", {Call: (this, done, fail, isTest := false, fresh := false) => (fetched.Push(isTest ? "test" : "release"), 0)})
+            try {
+                for isTest in [false, true] {
+                    n := fakes.Length, UpdateChecker._checking := false
+                    UpdateChecker.Check(false, isTest)
+                    eq("check" (isTest ? " test" : "") ": scripts.json too", (fakes.Length = n + 1 ? fakes[n + 1].Url : "") "|" (fetched.Length ? fetched[fetched.Length] : "")
+                        , "https://zhugecaomao.github.io/ALTRun/scripts.json|" (isTest ? "test" : "release"))
+                    if (fakes.Length = n + 1) {
+                        fakes[n + 1].status := 200, fakes[n + 1].responseText := '{"format": 1, "scripts": [' entry("Demo.ahk", "2026.12.20", newSha) ']}', fakes[n + 1].readyState := 4
+                        TestUtil.WaitFor(() => !ScriptUpdates._checking)
+                    }
+                }
+            } finally
+                UpdateChecker.DefineProp("FetchAsync", fetchSaved), UpdateChecker._checking := false
+            eq("check test: found", ScriptUpdates.Pending.Length ? ScriptUpdates.Pending[1].Entry.Version : "", "2026.12.20")
+
             results := ProviderRegistry.Search("")
             eq("row: in the empty search box", results.Length ? results[1].Title : "", "Script Update Available: Demo")
             ok("row: Enter updates", results.Length && InStr(results[1].Subtitle, ".bak"))
