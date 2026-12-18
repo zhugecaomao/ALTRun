@@ -7,7 +7,7 @@
 ; @altrun.network        none
 ; @altrun.requires       A program with a standard menu bar; ALTRun 2026.11.23 or later
 ; @altrun.requires_zh    有标准菜单栏的程序; ALTRun 2026.11.23 或更新
-; @altrun.version        2026.12.17
+; @altrun.version        2026.12.18
 ; @altrun.author         zhugecaomao
 ;
 ; The menu bar of the window you opened ALTRun from, as a list to search: type "m " and part of a command's name (pinyin initials
@@ -71,7 +71,7 @@ ReadMenu(menu, path, commands) {
         return
     Loop count {
         info := ItemInfo(menu, A_Index - 1)
-        if (!IsObject(info) || (info.Type & 0x904))                         ; MFT_SEPARATOR, MFT_OWNERDRAW (no text Windows keeps), MFT_BITMAP
+        if (!IsObject(info) || (info.Type & 0x804))                         ; MFT_SEPARATOR, MFT_BITMAP; an owner-drawn item counts when it has a text (Total Commander draws them all)
             continue
         text := ItemText(menu, A_Index - 1)
         tab := InStr(text, "`t")
