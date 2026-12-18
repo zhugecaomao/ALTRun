@@ -44,14 +44,24 @@ function Invoke-Gh {
     }
 }
 
-# The notes: what this release is (in English and Chinese), then the CHANGELOG section of the test build. Its "Full Changelog" link ends at the
-# version, which is not a tag for a test build, so it ends at the commit instead
+# The notes: what this release is (in English and Chinese), first that it is a test build and where the release is (maintainer 12-18: people
+# landing on the Releases page should take the release), then the CHANGELOG section of the test build without its first lines "测试版。" /
+# "Test build.", which the intro says already. Its "Full Changelog" link ends at the version, which is not a tag for a test build, so it ends
+# at the commit instead
+$latest = "https://github.com/$Repository/releases/latest"              # always the newest release, never this pre-release
 $intro = @(
-    "Test build $Version for trying a fix or a new feature before the next release; it is replaced by each new test build, and the update check doesn't offer it: to install it, search 'update test' in ALTRun."
+    "**This is a test build. For everyday use, download the [latest release]($latest).**"
     ''
-    "测试版 $Version, 用来在下一个正式版之前试用修复或新功能; 每次出新的测试版时替换, 检查更新不会提示它; 要安装它, 在 ALTRun 里搜索 'update test'。"
+    "Test build $Version lets you try fixes and new features before the next release, and may have problems the release doesn't. Each new test build replaces it, and ALTRun's update check doesn't offer it. To install it, search ``update test`` in ALTRun, or download the zip below."
+    ''
+    "**这是测试版. 日常使用请下载 [最新的正式版]($latest).**"
+    ''
+    "测试版 $Version 用来在下一个正式版之前试用修复和新功能, 可能有正式版没有的问题. 每出一个新的测试版就替换这一个, ALTRun 的检查更新不会提示它. 安装: 在 ALTRun 里搜索 ``update test``, 或下载下面的 zip."
 )
-$body = (Get-Content $Notes -Encoding UTF8) -replace "(/compare/[^ ]+\.\.\.)$([regex]::Escape($Version))$", "`${1}$Sha"
+$body = @((Get-Content $Notes -Encoding UTF8) -replace "(/compare/[^ ]+\.\.\.)$([regex]::Escape($Version))$", "`${1}$Sha")
+$first = 0
+while ($first -lt $body.Count -and $body[$first].Trim() -in @('', '测试版。', 'Test build.')) { $first++ }
+$body = if ($first -lt $body.Count) { $body[$first..($body.Count - 1)] } else { @() }
 $testNotes = Join-Path (Split-Path $Notes) 'test-notes.md'
 $intro + '' + $body | Set-Content $testNotes -Encoding UTF8
 $title = "Test build $Version"
