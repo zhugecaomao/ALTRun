@@ -1004,8 +1004,8 @@ class Shots {
         return window
     }
 
-    ; Menu search: m and a space over Notepad (the sample notes) lists Notepad's menu bar; Notepad behind, up and to the left, so its
-    ; title, menu bar and text show beside the search window (both in the shot)
+    ; Menu search: m and a space over Notepad (the sample notes) lists Notepad's menu bar; Notepad behind and larger than the search
+    ; window, from up and to the left of it to past its right and bottom edges: its title, menu bar and text show around it (both in the shot)
     static MenuSearch() {
         hwnd := Shots.OverNotepad()
         Shots.SetQuery(hwnd, "m ")
@@ -1013,7 +1013,8 @@ class Shots {
             throw Error("Notepad not found")
         k := Shots.Scale
         WinGetPos(&sx, &sy, &sw, &sh, hwnd)
-        WinMove(Max(0, sx - Round(220 * k)), Max(0, sy - Round(130 * k)), sw, sh, note)   ; WinMove doesn't activate it: the search window stays in front
+        nx := Max(0, sx - Round(220 * k)), ny := Max(0, sy - Round(130 * k))
+        WinMove(nx, ny, sx + sw + Round(120 * k) - nx, sy + sh + Round(80 * k) - ny, note)   ; WinMove doesn't activate it: the search window stays in front
         Sleep(500)
         return [note, hwnd]
     }
