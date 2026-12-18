@@ -4,7 +4,7 @@
 ; @altrun.description    Pick a color anywhere on the screen with a magnifier (the HEX is copied), or type a color (#FF8800, rgb(255, 136, 0), hsl(32, 100%, 50%)) to get it in the other formats
 ; @altrun.description_zh 用放大镜在屏幕任意位置取色 (复制 HEX), 或者输入颜色 (#FF8800、rgb(255, 136, 0)、hsl(32, 100%, 50%)) 换算成其他格式
 ; @altrun.network        none
-; @altrun.version        2026.12.18
+; @altrun.version        2026.12.18.1
 ; @altrun.author         zhugecaomao
 ;
 ; Type "color" and a space in ALTRun:
@@ -188,14 +188,14 @@ class ColorPicker {
         view := lens.AddText("x0 y0 w121 h121")
         swatch := lens.AddText("x0 y121 w121 h24 Center +0x200")            ; SS_CENTERIMAGE
         p := ColorPicker._picker := {Gui: lens, View: view, Swatch: swatch, Last: "", Color: "", Done: false, Picked: false}
-        lens.Show("NoActivate x-2000 y-2000 w121 h145")
-        follow := () => ColorPicker._Follow()
-        SetTimer(follow, 30), follow()
         keys := Map("*LButton", true, "*Enter", true, "*Space", true, "*NumpadEnter", true, "*RButton", false, "*Escape", false)
-        for key, picked in keys
+        for key, picked in keys                                             ; the keys first: once the magnifier shows, they work
             Hotkey(key, ColorPicker._Finish.Bind(ColorPicker, picked), "On")
         for key, step in Map("*Left", [-1, 0], "*Right", [1, 0], "*Up", [0, -1], "*Down", [0, 1])
             Hotkey(key, ColorPicker._Nudge.Bind(ColorPicker, step), "On")
+        lens.Show("NoActivate x-2000 y-2000 w121 h145")
+        follow := () => ColorPicker._Follow()
+        SetTimer(follow, 30), follow()
         stop := ColorPicker._Finish.Bind(ColorPicker, false)
         SetTimer(stop, -ColorPicker.PickSeconds * 1000)
         while !p.Done
