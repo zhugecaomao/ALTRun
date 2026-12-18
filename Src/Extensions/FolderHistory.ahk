@@ -10,6 +10,10 @@
 ; a folder passed through quicker than that can be missed, and a tab closed without being shown isn't seen. The window in front
 ; comes from EVENT_SYSTEM_FOREGROUND; when TC goes behind its panels are asked once more, and when it is gone its last folders count
 ; as left. A path is kept as TC gave it: nothing on the network is touched while noting it.
+; TC is asked only while it sits idle in its main window (CanAsk): handling the question ends what is in progress there, at least a
+; rename in place (maintainer 12-18: Shift+F6 closed by itself within a second). Rather than leaving out the states found so far one by
+; one, it is asked only in the one state known to be safe; a folder changed meanwhile is noted at the next quiet moment, as the panels
+; are compared with what they showed when last asked.
 ;
 ; Usage:
 ;   FolderHistory.Init()             loads the list and starts watching when the settings ask for it (App.Start)
@@ -19,11 +23,12 @@
 
 class FolderHistory {
     static File := AppSettings.DataDir "\FolderHistory.json"
-    static Limit := 30, PollMs := 1000, SaveDelayMs := 60000
-    static Entries := [], _unread := false, _dirty := false
+    static Limit := 30, PollMs := 1000, SaveDelayMs := 60000, QuietMs := 500
+    static Entries := [], _unread := false, _dirty := false, _asked := 0, _skipped := 0
     static _hook := 0, _callback := 0, _window := 0, _panes := Map(), _pollTimer := "", _saveTimer := ""
     static askFn := (hwnd, command) => FileManagers.TotalCmdAsk(hwnd, command)   ; replaced in the tests
     static existsFn := (hwnd) => WinExist("ahk_id " hwnd) != 0
+    static canAskFn := (hwnd) => FolderHistory.CanAsk(hwnd)
 
     static Listed() => AppSettings.Feature("FileSearch")["RecentFileManager"] ? true : false
 
@@ -71,6 +76,9 @@ class FolderHistory {
     static _Behind() {
         if FolderHistory._pollTimer
             WinTimer.Set(FolderHistory._pollTimer, 0)
+        if (Logger.Enabled && FolderHistory._asked + FolderHistory._skipped)
+            Logger.Debug("FolderHistory: Total Commander asked " FolderHistory._asked " times, not asked " FolderHistory._skipped " times (busy)")
+        FolderHistory._asked := FolderHistory._skipped := 0
         if FolderHistory.existsFn.Call(FolderHistory._window)
             return FolderHistory.Poll()                                     ; kept: compared with what it shows when it comes back
         for side, folder in FolderHistory._panes
@@ -84,6 +92,9 @@ class FolderHistory {
             return
         if !FolderHistory.existsFn.Call(hwnd)
             return FolderHistory._Behind()
+        if !FolderHistory.canAskFn.Call(hwnd)
+            return FolderHistory._skipped += 1
+        FolderHistory._asked += 1
         for side in ["L", "R"] {
             reply := FolderHistory.askFn.Call(hwnd, side "P")
             if (reply = "")
@@ -93,6 +104,17 @@ class FolderHistory {
                 FolderHistory.Add(FolderHistory._panes[side])
             FolderHistory._panes[side] := folder
         }
+    }
+
+    ; Whether TC can be asked now: its thread is in its main window (not a dialog or another window of its own), with no text box taking
+    ; typing (a caret: rename in place, quick search, the command line, the address bar, any box of a dialog), no mouse capture (a drag, a
+    ; selection with the mouse) and no menu or move loop; while it is in front, also nothing typed or clicked in the last QuietMs (a key or
+    ; click going on). The asking once more when it goes behind isn't held up by the click or key that put another window in front
+    static CanAsk(hwnd, info := Win.GuiThreadInfo(hwnd), idleMs := A_TimeIdle, inFront := WinActive("ahk_id " hwnd) != 0) {
+        if (!IsObject(info) || (inFront && idleMs < FolderHistory.QuietMs) || info.Caret || info.Capture || info.MenuOrMove)
+            return false
+        inside := info.Focus ? info.Focus : info.Active
+        return inside != 0 && DllCall("GetAncestor", "Ptr", inside, "UInt", 2, "Ptr") = hwnd   ; GA_ROOT
     }
 
     ; TC's answer -> a folder path ("C:\", "D:\Projects", "\\server\share\dir"); "" for what isn't a folder on a disk

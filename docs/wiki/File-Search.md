@@ -79,6 +79,8 @@ With none ticked, `recent ` shows "No sources are checked for recent". With both
 | Open an FTP connection or an archive | the folder before it |
 | Switch to another program, and close TC later while it is behind | the folders both panels showed |
 
+ALTRun asks only while TC is idle: not while you type in it (renaming in place, quick search, command line), while a dialog or menu is open, or during a drag. A folder you leave meanwhile is noted at the next quiet moment.
+
 `recent ` then lists, for example:
 
 | Title | Subtitle |
