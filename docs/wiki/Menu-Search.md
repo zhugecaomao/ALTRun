@@ -4,6 +4,8 @@
 
 The menu bar of the program you came from, as a list to search: type `m` and part of a command's name, and `Enter` runs it in that program, as if you had picked it in the menu. Each row shows where the command is in the menu and its shortcut, so you learn the shortcut on the way.
 
+![m and a space over Notepad lists its menu bar](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/menu-search.png)
+
 ## Finding a command
 Open ALTRun from the program's window (your hotkey, with the program in front), then:
 
