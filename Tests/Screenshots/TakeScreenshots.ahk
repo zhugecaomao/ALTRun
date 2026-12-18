@@ -82,6 +82,7 @@ class Shots {
             ["quickswitch-maximized", "Light", "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
             ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
             ["window-actions", "Light", "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
+            ["menu-search", "Light", "", () => Shots.MenuSearch()],             ; Wiki: menu search (m + Space over Notepad: its menu bar)
             ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
             ["window-info-control", "Light", "", () => Shots.WindowInfoControl()],   ; Wiki: the finder held over Notepad's text: red window, yellow control
             ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
@@ -991,9 +992,28 @@ class Shots {
         return hwnd
     }
 
-    ; Window Info, opened from the search window over Notepad (the sample notes): a second start brings the running ALTRun's search
-    ; window over it, as the hotkey would, so Notepad is the window ALTRun was called over
+    ; Window Info, opened from the search window over Notepad (the sample notes)
     static WindowInfo() {
+        hwnd := Shots.OverNotepad()
+        Shots.SetQuery(hwnd, "window info")
+        ControlSend("{Enter}", "Edit1", hwnd)
+        if !(window := WinWait("Window Info ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
+            throw Error("Window Info not shown")
+        WinSetAlwaysOnTop(1, window)
+        Sleep(1000)
+        return window
+    }
+
+    ; Menu search: m and a space over Notepad (the sample notes) lists Notepad's menu bar
+    static MenuSearch() {
+        hwnd := Shots.OverNotepad()
+        Shots.SetQuery(hwnd, "m ")
+        return hwnd
+    }
+
+    ; The search window shown over Notepad (the sample notes): a second start brings the running ALTRun's search window over it,
+    ; as the hotkey would, so Notepad is the window ALTRun was called over
+    static OverNotepad() {
         search := Shots.SearchWindow()                                      ; shown at start-up over the runner's console: hidden first, so the
         ControlSend("{Esc}", "Edit1", search)                               ; second start shows it anew and takes Notepad as the window before
         if !WinWaitClose(search, , 5)
@@ -1018,13 +1038,7 @@ class Shots {
         Run('"' A_AhkPath '" "' Shots.AppDir '\ALTRun.ahk"', Shots.AppDir)
         if !(hwnd := WinWaitActive("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
             throw Error("search window not shown over Notepad")
-        Shots.SetQuery(hwnd, "window info")
-        ControlSend("{Enter}", "Edit1", hwnd)
-        if !(window := WinWait("Window Info ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
-            throw Error("Window Info not shown")
-        WinSetAlwaysOnTop(1, window)
-        Sleep(1000)
-        return window
+        return hwnd
     }
 
     ; Window Info's finder held over Notepad's text with the mouse ("Hide ALTRun while dragging" off, so the boxes show it): Notepad
