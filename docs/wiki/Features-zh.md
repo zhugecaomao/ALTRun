@@ -47,6 +47,9 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 
 ![窗口切换](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
+### 菜单搜索
+`m` + 命令名的一部分搜索打开 ALTRun 之前那个程序的菜单栏, `Enter` 在那个程序里执行; `m ` 列出全部命令。每行显示命令在菜单里的位置和快捷键 (`File  ·  Ctrl+O`)。适用于有标准菜单栏的程序 (Notepad4、SumatraPDF、7-Zip、Total Commander...)。[详情](Menu-Search-zh)
+
 ### 计算器
 直接输入算式: `12*(3+4)`、`10 km in mi`、`255 in hex`、`today + 30 days`、`100 usd to cny` (货币换算可选)。`Enter` 复制结果; 可以打开计算历史。[详情](Calculator-zh)
 

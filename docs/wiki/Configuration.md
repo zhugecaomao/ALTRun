@@ -32,7 +32,7 @@ The **Help** button at the bottom of Preferences, or `F1`, opens the documentati
 | Preferences page | Documentation |
 |---|---|
 | General / Advanced | [Settings reference](Configuration) |
-| Search Window / Features / Usage | [Search and shortcuts](Usage), [Pinned, frequent and recent items](Recent) (empty search box); items on the Features page: [Browser bookmarks](Bookmarks), [Window switching](Window-Switching), [System commands and terminal](System-Commands) |
+| Search Window / Features / Usage | [Search and shortcuts](Usage), [Pinned, frequent and recent items](Recent) (empty search box); items on the Features page: [Browser bookmarks](Bookmarks), [Window switching](Window-Switching), [Menu search](Menu-Search), [System commands and terminal](System-Commands) |
 | Web Search | [Web search](Web-Search) |
 | Appearance | [Themes](Themes) |
 | Applications | [Settings reference: Applications](Configuration#features) |

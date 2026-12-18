@@ -14,6 +14,7 @@
 - [Web search](Web-Search)
 - [Browser bookmarks](Bookmarks)
 - [Window switching](Window-Switching)
+- [Menu search](Menu-Search)
 - [Calculator](Calculator)
 - [System commands and terminal](System-Commands)
 
@@ -63,6 +64,7 @@
 - [网页搜索](Web-Search-zh)
 - [浏览器书签](Bookmarks-zh)
 - [窗口切换](Window-Switching-zh)
+- [菜单搜索](Menu-Search-zh)
 - [计算器](Calculator-zh)
 - [系统命令和终端](System-Commands-zh)
 

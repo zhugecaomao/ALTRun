@@ -2018,7 +2018,7 @@ class PreferencesTests {
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             title := find(controls, "Text", "Prefs.EnabledFeatures"), apps := find(controls, "CheckBox", "Prefs.Feature.Applications")
-            commands := find(controls, "CheckBox", "Prefs.Feature.CustomCommands"), confirm := find(controls, "CheckBox", "Prefs.ConfirmActions")
+            commands := find(controls, "CheckBox", "Prefs.Feature.Snippets"), confirm := find(controls, "CheckBox", "Prefs.ConfirmActions")   ; Snippets: the third (last) column
             bookmarks := find(controls, "Text", "Prefs.Feature.Bookmarks"), history := find(controls, "Text", "Prefs.Feature.BrowserHistory")
             found := IsObject(title) IsObject(apps) IsObject(commands) IsObject(confirm) IsObject(bookmarks) IsObject(history)
             eq("controls found", found, "111111")
@@ -2028,11 +2028,14 @@ class PreferencesTests {
             edge := tx + PrefsForm.Indent
             eq("left edge", ax " " fx " " bx " " hx, edge " " edge " " edge " " edge)
             eq("labels left-aligned", ControlGetStyle(bookmarks) & 0x2, 0)                  ; SS_RIGHT
-            keywords := ""
-            for ctrl in controls
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword"))
-                    ctrl.GetPos(&kx), keywords .= kx " "
-            eq("keywords in line with the right column", keywords, cx " " cx " " cx " ")
+            keywords := "", labels := ""                                    ; the keyword boxes in line with the last column, each label just before its box
+            for index, ctrl in controls
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length) {
+                    ctrl.GetPos(&kx, , &kw), controls[index + 1].GetPos(&ex)
+                    keywords .= ex " ", labels .= (ex - kx - kw) " "
+                }
+            eq("keyword boxes in line with the last column", keywords, cx " " cx " " cx " " cx " ")
+            eq("keyword labels just before their boxes", labels, "8 8 8 8 ")
             eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
             ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off
             ui := PrefsPages._features
@@ -2554,11 +2557,13 @@ class PreferencesTests {
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
                             , Format("{1} {1} {1}", Win.Scale(120)))
                     case "Prefs.Page.Features":
-                        widths := ""
+                        ; the four keyword boxes: from the last column up to the right edge of Hidden commands' box (maintainer 12-18)
+                        PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.SysHidden"))).GetPos(&hx, , &hw)
+                        rights := ""
                         for index, ctrl in controls
                             if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length)
-                                controls[index + 1].GetPos(, , &w), widths .= w " "
-                        eq("Features: the three keyword boxes", widths, Format("{1} {1} {1} ", Win.Scale(120)))
+                                controls[index + 1].GetPos(&x, , &w), rights .= (x + w) " "
+                        eq("Features: the four keyword boxes end with Hidden commands' box", rights, Format("{1} {1} {1} {1} ", hx + hw))
                         for index, ctrl in controls
                             if (ctrl.Type = "Edit")
                                 ctrl.GetPos(&x, , &w), (x + w > right + 1) && eq("Features: inside the page", ctrl.Value, "")

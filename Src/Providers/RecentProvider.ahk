@@ -20,7 +20,7 @@ class RecentProvider {
     static Keep := 50                                                       ; at most this many entries kept in Knowledge.json
     static KeepFrequent := 20                                               ; the most often opened ones are never dropped for being old (_Trim)
     static FrequentMin := 2                                                 ; opened once may only have been a look: not "frequent" yet
-    static Skip := Map("WebSearch", 1, "Windows", 1, "Clipboard", 1, "Calculator", 1, "Snippets", 1, "Help", 1, "Terminal", 1)
+    static Skip := Map("WebSearch", 1, "Windows", 1, "Clipboard", 1, "Calculator", 1, "Snippets", 1, "Help", 1, "Terminal", 1, "Menu", 1)
 
     static Init() {
     }

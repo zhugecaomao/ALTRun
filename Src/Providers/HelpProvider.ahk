@@ -54,6 +54,7 @@ class HelpProvider {
             ["Convert"    , "Calculator"    , "Calculator"],
             ["WebSearch"  , "WebSearch"     , "Web-Search"],
             ["Windows"    , "Windows"       , "Window-Switching"],
+            ["Menu"       , "Menu"          , "Menu-Search"],
             ["Scripts"    , "Scripts"       , "Scripts"],
             ["ScriptKeyword", "Scripts"     , "Scripts"],
             ["Query"      , "CustomCommands", "Custom-Commands"],
@@ -158,6 +159,7 @@ class HelpProvider {
             case "BrowserHistory": return [AppSettings.Feature("BrowserHistory")["Keyword"]]
             case "SearchHistory": return [AppSettings.Feature("SearchHistory")["Keyword"]]
             case "Windows":     return [AppSettings.Feature("Windows")["Keyword"]]
+            case "Menu":        return [AppSettings.Feature("Menu")["Keyword"]]
             case "Selection":   return [Win.HotkeyLabel(AppSettings.General["SelectionHotkey"])]
             case "WebSearch":
                 engines := AppSettings.Feature("WebSearch")["Engines"]

@@ -1,5 +1,5 @@
 ﻿;===============================================================================
-; FakeMenuWindow.ahk - for tests: a window with a standard menu bar, for Menu Commands.ahk (AutoHotkey v2)
+; FakeMenuWindow.ahk - for tests: a window with a standard menu bar in another process, for Menu Search (MenuProvider) (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; File: Open (Ctrl+O), Save As..., Recent > Report.txt, Print (grayed out); 视图(&V): Word Wrap (checked), Copy && Paste,
 ; Zoom In (Ctrl+=; owner-drawn with a text, as all of Total Commander's), an owner-drawn item without a text; Gone (a grayed-out submenu). A command picked (WM_COMMAND from the menu) is added to the file in its first argument, one per line.

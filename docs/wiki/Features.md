@@ -47,6 +47,9 @@ Bookmarks of Chrome, Edge, Brave and Vivaldi show up in the results (`bm` for bo
 
 ![Window switching](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
 
+### Menu search
+`m` + part of a command's name searches the menu bar of the program you came from, and `Enter` runs the command there; `m ` lists them all. Each row shows where the command is in the menu and its shortcut (`File  ·  Ctrl+O`). Works with programs that have a standard menu bar (Notepad4, SumatraPDF, 7-Zip, Total Commander...). [More](Menu-Search)
+
 ### Calculator
 Type an expression: `12*(3+4)`, `10 km in mi`, `255 in hex`, `today + 30 days`, `100 usd to sgd` (currency conversion is optional). `Enter` copies the result; an optional history keeps your calculations. [More](Calculator)
 

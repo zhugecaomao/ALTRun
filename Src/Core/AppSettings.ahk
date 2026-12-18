@@ -875,6 +875,10 @@ class AppSettings {
                     "Keyword"         , "w",                                ; "w title" searches open windows only, "w " lists them all
                     "InDefaultResults", 1                                   ; also show windows whose title matches well when typing (at most 3)
                 ),
+                "Menu", Map(
+                    "Enabled", 1,
+                    "Keyword", "m"                                          ; "m " lists the menu bar of the program ALTRun was opened from, "m word" filters it
+                ),
                 "System", Map(
                     "Enabled"       , 1,
                     "ConfirmActions", 1,                                    ; confirm before shutdown / restart / sign out / emptying the Recycle Bin
