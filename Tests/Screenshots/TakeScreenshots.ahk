@@ -82,7 +82,7 @@ class Shots {
             ["quickswitch-maximized", "Light", "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
             ["windows",     "Light", "", () => Shots.Windows()],                 ; window switching (w + Space)
             ["window-actions", "Light", "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
-            ["menu-search", "Light", "", () => Shots.MenuSearch()],             ; Wiki: menu search (m + Space over Notepad: its menu bar)
+            ["menu-search", "Light", "", () => Shots.MenuSearch(), () => Shots.SmallWindow()],   ; Wiki: menu search (m + Space over Notepad: its menu bar)
             ["window-info", "Light", "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
             ["window-info-control", "Light", "", () => Shots.WindowInfoControl()],   ; Wiki: the finder held over Notepad's text: red window, yellow control
             ["sendto",      "Light", "", () => Shots.SendTo(), () => Shots.EnableSendTo()],
@@ -1476,6 +1476,17 @@ class Shots {
         for entry in [["(1200+350)*12", "18,600"], ["2^10", "1,024"], ["86.5*1.1", "95.15"], ["3600/24", "150"], ["45*(1+0.2)", "54"]]
             items.Push(Map("Expr", entry[1], "Result", entry[2], "Time", "20261123" Format("{:02}", 18 - A_Index) "0000"))
         FileAppend(JSON.Stringify(Map("Version", 1, "Items", items), 2), Shots.AppDir "\Data\CalcHistory.json", "UTF-8")
+    }
+
+    ; A smaller search window (560 wide, 6 rows), so the program behind it shows more (menu search)
+    static SmallWindow() {
+        settingsFile := Shots.AppDir "\Data\ALTRun.json"
+        settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))
+        if !settings.Has("Appearance")
+            settings["Appearance"] := Map()
+        settings["Appearance"]["Width"] := 560, settings["Appearance"]["VisibleRows"] := 6
+        FileDelete(settingsFile)
+        FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
     static EnableContextMenu() {
