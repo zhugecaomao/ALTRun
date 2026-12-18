@@ -522,7 +522,8 @@ class PrefsPages {
                 PrefsForm.Label(row[2], 1)
                 left := PrefsForm.Check("Features." row[1] ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), , , beforeX - PrefsForm.InputX())
             }
-            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", 120, &labelX)   ; 120 as the other keyword boxes (maintainer 12-16)
+            boxW := PrefsForm.InputX() + PrefsForm.InputW() - PrefsForm.WidthS - 8 - sideX   ; up to the right edge of Hidden commands' box (maintainer 12-18)
+            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", boxW, &labelX)
             left.GetPos(&leftX), left.Move(, , labelX - 8 - leftX)          ; up to the label, as measured
             field.GetPos(, &fieldY, , &fieldH)
             PrefsForm._y := Max(rowY + 25, fieldY + fieldH + 8)             ; keyword boxes on two rows at least 5 apart (Chinese / Japanese input boxes are taller)

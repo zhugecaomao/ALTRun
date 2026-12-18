@@ -2557,11 +2557,13 @@ class PreferencesTests {
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
                             , Format("{1} {1} {1}", Win.Scale(120)))
                     case "Prefs.Page.Features":
-                        widths := ""
+                        ; the four keyword boxes: from the last column up to the right edge of Hidden commands' box (maintainer 12-18)
+                        PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.SysHidden"))).GetPos(&hx, , &hw)
+                        rights := ""
                         for index, ctrl in controls
                             if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length)
-                                controls[index + 1].GetPos(, , &w), widths .= w " "
-                        eq("Features: the four keyword boxes", widths, Format("{1} {1} {1} {1} ", Win.Scale(120)))
+                                controls[index + 1].GetPos(&x, , &w), rights .= (x + w) " "
+                        eq("Features: the four keyword boxes end with Hidden commands' box", rights, Format("{1} {1} {1} {1} ", hx + hw))
                         for index, ctrl in controls
                             if (ctrl.Type = "Edit")
                                 ctrl.GetPos(&x, , &w), (x + w > right + 1) && eq("Features: inside the page", ctrl.Value, "")
