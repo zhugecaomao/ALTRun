@@ -40,7 +40,7 @@ AutoHotkey 脚本上一次还没结束又运行时, 会停在 AutoHotkey 的 "An
 脚本库还可以在文件前 30 行写可选说明信息: `@altrun.description`, `@altrun.description_zh`, `@altrun.requires`, `@altrun.requires_zh` 和 `@altrun.network`. 选中脚本后, 下方详情会显示说明, 运行所需条件和声明的联网主机; `@altrun.network none` 表示脚本不联网. 有中文界面时优先显示 `_zh` 字段. 这些信息用于说明脚本, 不会改变脚本的运行方式. `@altrun.version` (版本号, 日期) 和 `@altrun.min_altrun` (最低需要的 ALTRun 版本) 用于 [脚本库脚本的更新](#脚本库脚本的更新); 详情里显示版本号.
 
 ### 脚本库脚本的更新
-脚本库的每个脚本都有版本号 (`@altrun.version`, 和 ALTRun 一样是日期)。自动检查更新时 (偏好设置 → 通用 → "自动检查更新", 以及托盘菜单 "检查更新"), ALTRun 也会读取网站上脚本库的版本列表 (`scripts.json`), 但只在脚本扩展打开、`Scripts\` 文件夹里有脚本库的脚本 (有 `@altrun.network` 一行) 时才读。比较的是你的文件**内容**, 不只是版本号那一行:
+脚本库的每个脚本都有版本号 (`@altrun.version`, 和 ALTRun 一样是日期)。自动检查更新时 (偏好设置 → 通用 → "自动检查更新", 托盘菜单 "检查更新", 以及 `update test`), ALTRun 也会读取网站上脚本库的版本列表 (`scripts.json`), 但只在脚本扩展打开、`Scripts\` 文件夹里有脚本库的脚本 (有 `@altrun.network` 一行) 时才读。比较的是你的文件**内容**, 不只是版本号那一行:
 
 | 你的文件 | 看到什么 |
 |---|---|

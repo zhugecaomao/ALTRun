@@ -85,8 +85,7 @@ class UpdateChecker {
         if UpdateChecker._checking
             return
         UpdateChecker._checking := true
-        if !test
-            ScriptUpdates.CheckInBackground()                               ; quietly: newer library scripts show in the search window
+        ScriptUpdates.CheckInBackground()                                   ; quietly: newer library scripts show in the search window; "update test" too (12-18: a tester only ran that one, and never saw a script update)
         UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install, test))
             , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test, true)
     }
