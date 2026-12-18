@@ -8,6 +8,15 @@
 ### 新增
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.20]
+
+测试版。
+
+Test build.
+
+### 修复
+- 从浏览器复制的文字 (例如 ChatGPT 的回答) 粘贴进片段正文等多行框时全挤在一行: 浏览器给的换行只有 `\n`, Windows 的编辑框不显示, 但换行其实还在, 再手动补上换行后保存就变成两倍, 用的时候多出空行. 现在粘贴进多行框 (片段, 自定义命令等的多行字段, 列表编辑, 导入表格) 时换行立刻统一成 Windows 换行, 看到的就是保存的. 这次粘贴之后不能用 Ctrl+Z 撤销粘贴. 已经存下的多余空行需要手动删
+
 ## [2026.12.16.19]
 
 测试版。
@@ -2290,7 +2299,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.19...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.20...HEAD
+[2026.12.16.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.19...2026.12.16.20
 [2026.12.16.19]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.18...2026.12.16.19
 [2026.12.16.18]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.17...2026.12.16.18
 [2026.12.16.17]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.16...2026.12.16.17
