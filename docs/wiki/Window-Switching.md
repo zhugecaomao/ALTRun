@@ -38,7 +38,7 @@ Every tab of a File Explorer window is a result of its own, so a folder open in 
 | Same | `downloads` (no keyword) | Apps and commands first, then the `Downloads` tab among at most 3 windows |
 
 - A tab is matched by its title (the folder's name, as on the tab), the pinyin initials of the title and `explorer`; the line below it is the folder's path, or the tab's title for places that aren't folders on disk (This PC, Home, Control Panel)
-- `Enter` shows that tab and switches to its window, restoring the window first if it is minimized. Windows has no command for showing a tab, so ALTRun selects the tab on the tab bar through UI Automation, the interface screen readers use; it works with the window behind others, and takes about 0.1-0.3 s
+- `Enter` shows that tab and switches to its window, restoring the window first if it is minimized. Windows has no command for showing a tab, so ALTRun selects the tab on the tab bar through UI Automation, the interface screen readers use; it works with the window behind others, and takes about 0.2-0.4 s
 - Two tabs with the same title (two folders called `Same` in different places) are told apart by their place on the tab bar
 - When the tab was closed in the meantime, or can't be selected (a tab bar add-on that changes it), the window is switched to as it is; the [debug log](FAQ#how-do-i-send-a-debug-log) says why
 - `→` on a tab: **Copy Path** copies the folder's path (not `explorer.exe`'s); **Close Window** closes the whole window with all its tabs
