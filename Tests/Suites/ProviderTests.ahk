@@ -968,6 +968,120 @@ class ProviderTests {
         }
     }
 
+    ; "recent": folders left in Total Commander (FolderHistory, RecentFileManager), with or without Windows' recent items
+    static RecentFolders() {
+        eq := (n, a, e) => TestRunner.Equal("RecentFolders." n, a, e)
+        FolderHistoryText(list) {
+            text := ""
+            for entry in list
+                text .= entry.Path ";"
+            return text
+        }
+        eq("defaults", AppSettings.Defaults()["Features"]["FileSearch"]["RecentWindows"] AppSettings.Defaults()["Features"]["FileSearch"]["RecentFileManager"], "10")
+        eq("Total Commander setting", FolderHistory.IsTotalCmdSetting("%OneDrive%\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S")
+            FolderHistory.IsTotalCmdSetting('"C:\My Apps\TC\totalcmd.exe" /O') FolderHistory.IsTotalCmdSetting("explorer.exe")
+            FolderHistory.IsTotalCmdSetting("") FolderHistory.IsTotalCmdSetting("C:\Tools\doublecmd.exe -C -T"), "11000")
+        eq("folder of an answer", FolderHistory.FolderOf("C:\") "|" FolderHistory.FolderOf("C:\Projects\") "|" FolderHistory.FolderOf("\\server\share\dir\")
+            "|" FolderHistory.FolderOf("ftp://host/dir/") "|" FolderHistory.FolderOf("\\server\") "|" FolderHistory.FolderOf("C:\Data\archive.zip\inner"),
+            "C:\|C:\Projects|\\server\share\dir|||C:\Data\archive.zip\inner")
+        saved := [FolderHistory.Entries, FolderHistory._window, FolderHistory._panes, FolderHistory.askFn, FolderHistory.existsFn, FolderHistory.File
+            , FolderHistory._dirty, FolderHistory._unread, FolderHistory._saveTimer, FolderHistory._pollTimer]
+        options := AppSettings.Feature("FileSearch"), savedOptions := [options["RecentWindows"], options["RecentFileManager"]]
+        root := A_Temp "\ALTRun-test-recentfolders"
+        try DirDelete(root, true)
+        try {
+            ; a panel that shows another folder left the one before; no answer changes nothing; FTP / an archive: the folder before is left
+            FolderHistory.Entries := [], FolderHistory._saveTimer := "", FolderHistory._pollTimer := ""
+            answers := Map("L", "C:\A\", "R", "D:\B\"), there := true
+            FolderHistory.askFn := (hwnd, command) => answers[SubStr(command, 1, 1)]
+            FolderHistory.existsFn := (hwnd) => there
+            FolderHistory._window := 4242, FolderHistory._panes := Map()
+            FolderHistory.Poll()
+            eq("first look notes nothing", FolderHistory.Entries.Length, 0)
+            answers["L"] := "C:\A\Sub\"
+            FolderHistory.Poll()
+            eq("another folder", FolderHistoryText(FolderHistory.Entries), "C:\A;")
+            eq("source and time", FolderHistory.Entries[1].Source "|" StrLen(FolderHistory.Entries[1].Time), "Total Commander|14")
+            answers["L"] := ""
+            FolderHistory.Poll()
+            eq("no answer", FolderHistoryText(FolderHistory.Entries), "C:\A;")
+            answers["L"] := "ftp://host/dir/"
+            FolderHistory.Poll()
+            eq("not a folder on a disk", FolderHistoryText(FolderHistory.Entries), "C:\A\Sub;C:\A;")
+            answers["L"] := "C:\A\"
+            FolderHistory.Poll()
+            eq("back from FTP", FolderHistoryText(FolderHistory.Entries), "C:\A\Sub;C:\A;")
+            answers["L"] := "c:\a\sub\"
+            FolderHistory.Poll()
+            eq("left again: to the top, once, case ignored", FolderHistoryText(FolderHistory.Entries), "C:\A;C:\A\Sub;")
+            answers["R"] := "D:\B\"
+            FolderHistory.Poll()
+            eq("same folder: nothing", FolderHistory.Entries.Length, 2)
+            FolderHistory.Front(A_ScriptHwnd)                               ; another window in front, TC still open: asked once, kept
+            eq("behind: kept", FolderHistory._window "|" FolderHistory.Entries.Length, "4242|2")
+            there := false
+            FolderHistory.Front(A_ScriptHwnd)                               ; TC closed: its last folders are left
+            eq("closed: its folders left", FolderHistoryText(FolderHistory.Entries) "|" FolderHistory._window, "D:\B;c:\a\sub;C:\A;|0")
+            eq("dirty", FolderHistory._dirty, true)
+            FolderHistory.Entries := []
+            Loop 35
+                FolderHistory.Add("C:\F" A_Index)
+            eq("at most Limit, newest first", FolderHistory.Entries.Length "|" FolderHistory.Entries[1].Path "|" FolderHistory.Entries[30].Path, "30|C:\F35|C:\F6")
+            ; the file: only usable entries, each folder once; saved and read back
+            parsed := FolderHistory.Parse('{"Folders": [{"Path": "C:\\X\\", "Time": "20261201101500", "Source": "Total Commander"}, {"Path": "c:\\x", "Time": "20261130000000"},'
+                . ' {"Path": "ftp://a", "Time": "20261130000000"}, {"Path": "D:\\Y", "Time": "2026"}, {"Path": ["D:\\Z"], "Time": "20261130000000"}, "text",'
+                . ' {"Path": "E:", "Time": 20261129000000}]}')
+            eq("parse", FolderHistoryText(parsed) "|" parsed[1].Source "|" parsed[2].Source "|" parsed[2].Time, "C:\X;E:\;|Total Commander||20261129000000")
+            eq("damaged file", FolderHistory.Parse("{not json").Length "|" FolderHistory.Parse('{"Folders": 5}').Length "|" FolderHistory.Parse("[]").Length, "0|0|0")
+            DirCreate(root "\Projects\Tower"), DirCreate(root "\Docs")
+            FolderHistory.File := root "\FolderHistory.json", FolderHistory.Entries := []
+            FolderHistory.Add(root "\Docs", "Total Commander", "20261201080000")
+            FolderHistory.Add(root "\Projects\Tower", "Total Commander", "20261201090000")
+            FolderHistory.Add(root "\Gone", "Total Commander", "20261201100000")
+            FolderHistory.Save()
+            eq("saved", FolderHistory._dirty "|" (FileExist(FolderHistory.File) != ""), "0|1")
+            FolderHistory._Load()
+            eq("read back", FolderHistoryText(FolderHistory.Entries) "|" FolderHistory.Entries[1].Time, root "\Gone;" root "\Projects\Tower;" root "\Docs;|20261201100000")
+            ; a file that couldn't be read at start-up: read again before saving, its folders after this run's
+            FolderHistory.Entries := [], FolderHistory._unread := true
+            FolderHistory.Add("C:\New", "Total Commander", "20261202000000")
+            FolderHistory.Save()
+            FolderHistory._Load()
+            eq("unread file kept", FolderHistoryText(FolderHistory.Entries), "C:\New;" root "\Gone;" root "\Projects\Tower;" root "\Docs;")
+            ; recent items: deleted local folders left out; merged with Windows' recent items by time, each path once
+            FolderHistory.Entries := []
+            FolderHistory.Add(root "\Docs", "Total Commander", "20261201080000")
+            FolderHistory.Add(root "\Gone", "Total Commander", "20261201085000")
+            FolderHistory.Add(root "\Projects\Tower", "Total Commander", "20261201090000")
+            items := FolderHistory.Items()
+            eq("items", items.Length "|" items[1].Name "|" items[1].IsFolder "|" items[2].Name, "2|Tower|1|Docs")
+            windows := [{Path: "C:\W1", Name: "W1", IsFolder: false, Time: "20261201095000"}, {Path: root "\Docs", Name: "Docs", IsFolder: true, Time: "20261201085500"}
+                , {Path: "C:\W2", Name: "W2", IsFolder: false, Time: "20261101000000"}]
+            merged := FileSearchProvider.RecentItems(windows, items)
+            eq("merged by time", FolderHistoryText(merged), "C:\W1;" root "\Projects\Tower;" root "\Docs;C:\W2;")
+            eq("in both: the newer time, where it was left", merged[3].Time "|" merged[3].Source, "20261201085500|Total Commander")
+            eq("only one source", FolderHistoryText(FileSearchProvider.RecentItems([], items)) FolderHistoryText(FileSearchProvider.RecentItems(windows, [])),
+                root "\Projects\Tower;" root "\Docs;C:\W1;" root "\Docs;C:\W2;")
+            ; the check boxes: Windows' items off, the file manager's on; both off
+            options["RecentWindows"] := 0, options["RecentFileManager"] := 1
+            listed := FileSearchProvider.RecentResults("", options, true)
+            eq("file manager only", listed.Length "|" listed[1].Title "|" listed[1].Kind "|" listed[1].Arg, "2|Tower|folder|" root "\Projects\Tower")
+            eq("subtitle: when and where", listed[1].Subtitle, I18n.T("Files.RecentLeft", FileSearchProvider.RecentTime("20261201090000"), "Total Commander") " · " root "\Projects")
+            eq("filtered", FileSearchProvider.RecentResults("doc", options, true)[1].Title, "Docs")
+            options["RecentFileManager"] := 0
+            off := FileSearchProvider.RecentResults("", options, true)
+            eq("no source", off.Length "|" off[1].Valid "|" off[1].Title, "1|0|" I18n.T("Files.RecentOff"))
+            eq("hint still shown", FileSearchProvider.RecentResults("", options, false)[1].Subtitle, "recent ...")
+            eq("time today / before", FileSearchProvider.RecentTime(FormatTime(, "yyyyMMdd") "143200") "|" FileSearchProvider.RecentTime("20251231235900"), "14:32|2025-12-31 23:59")
+        } finally {
+            FolderHistory.Entries := saved[1], FolderHistory._window := saved[2], FolderHistory._panes := saved[3], FolderHistory.askFn := saved[4]
+            FolderHistory.existsFn := saved[5], FolderHistory.File := saved[6], FolderHistory._dirty := saved[7], FolderHistory._unread := saved[8]
+            FolderHistory._saveTimer := saved[9], FolderHistory._pollTimer := saved[10]
+            options["RecentWindows"] := savedOptions[1], options["RecentFileManager"] := savedOptions[2]
+            try DirDelete(root, true)
+        }
+    }
+
     ; File-only search (space / ' first): up to Features.FileSearch.MaxResults + the fallback row, not the general 50 (#515)
     static ResultLimit() {
         eq := (n, a, e) => TestRunner.Equal("ResultLimit." n, a, e)

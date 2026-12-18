@@ -9,12 +9,12 @@
 ;   FileManagers.RecentFolders          the recent folders in the dialog panel
 ;
 ; Usage:
-;   WindowsRecent.Items(300)            -> [{Path, Name, IsFolder}], newest first
+;   WindowsRecent.Items(300)            -> [{Path, Name, IsFolder, Time}], newest first (Time: the shortcut's, local yyyyMMddHHmmss)
 ;===============================================================================
 
 class WindowsRecent {
     ; The targets of the newest maxLinks shortcuts in the Recent folder, newest first, each once:
-    ; [{Path, Name, IsFolder}]. Local targets that are gone are left out; network targets are not checked (the network can
+    ; [{Path, Name, IsFolder, Time}]. Local targets that are gone are left out; network targets are not checked (the network can
     ; be slow): no extension = folder. Reading a shortcut is a COM call, so each one is read once and kept until it
     ; changes; the whole list is kept for CacheMs (typing "recent rep" searches once per character)
     static Dir := A_AppData "\Microsoft\Windows\Recent"
@@ -59,7 +59,7 @@ class WindowsRecent {
                 continue                                                    ; deleted or moved
             seen[StrLower(target)] := true
             SplitPath(target, &name)
-            items.Push({Path: target, Name: (name != "") ? name : target, IsFolder: isFolder})
+            items.Push({Path: target, Name: (name != "") ? name : target, IsFolder: isFolder, Time: parts[1]})
         }
         if (lists.Count > 10)
             lists.Clear()

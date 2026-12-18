@@ -27,6 +27,7 @@
 | `CalcHistory.json` | 计算历史 (偏好设置 → 计算器 勾选 "记住计算" 时才有), 最多 50 条 | 历史清空 |
 | `Knowledge.v1.backup.json` | 转换成设置版本 7 的格式 (自定义命令、文字片段、同步任务按 `Id` 记) 之前的 `Knowledge.json` | 没有影响; 和 `ALTRun.v6.backup.json` 一起用来退回旧版本, 见 [常见问题](FAQ-zh#怎样退回旧版本) |
 | `Usage.json` | 使用统计 (每天每个功能用了几次) | 统计从零开始 |
+| `FolderHistory.json` | [文件管理器里离开的文件夹](File-Search-zh#文件管理器里离开的文件夹), 只在那个勾选框打开时记 (最多 30 个) | 离开新的文件夹之前 `recent` 里没有它们 |
 | `ClipboardHistory.json` | 剪贴板历史 (文字; 只在 偏好设置 → 剪贴板 → "保存位置" 不是 "全部只存本机" 时在这里)。启动时打不开就先不动它, 保存之前再读一次; 格式有错误的留成 `ClipboardHistory.json.bad` | 历史清空 |
 | `Clipboard\` | 剪贴板历史里的图片、很长的条目和格式 (`.fmt`) (只在 "保存位置" 选了 "ALTRun Data 文件夹" 时在这里) | 这些条目在历史里不再显示 |
 | `Currency.json` | 货币换算用的汇率 (打开货币换算后才有) | 下次启动重新下载 |

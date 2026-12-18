@@ -9,7 +9,7 @@ Normal searches show apps, commands, snippets and so on, but **not** files from 
 - **`file report`**, **`open report`**, **`find report`** or **`'report`**: same effect
 - **Folders only**: **`folder budget`** (change the keyword in Preferences → File Search → "Folder keywords"); `folder budget` also works in file search mode. With Everything this is the same as Everything's `folder:budget`
 
-- **Recently opened files**: **`recent report`** searches the files and folders you opened recently in any program (Windows' "Recent items"), newest first, on local disks and network shares alike; **`recent `** with nothing after it lists the newest. It reads Windows' Recent folder directly, so it works without Everything and without the built-in index (Everything doesn't list these by default: `\AppData\` is excluded in Preferences → Search Sources → "Filter"). Change the keyword in Preferences → File Search → "Recent keywords"; `recent report` also works in file search mode. Network files are listed without accessing the network, so a slow or disconnected share doesn't hold up the list
+- **Recently opened files**: **`recent report`** searches the files and folders you opened recently in any program (Windows' "Recent items"), newest first, on local disks and network shares alike; **`recent `** with nothing after it lists the newest. It reads Windows' Recent folder directly, so it works without Everything and without the built-in index (Everything doesn't list these by default: `\AppData\` is excluded in Preferences → Search Sources → "Filter"). Change the keyword in Preferences → File Search → "Recent keywords"; `recent report` also works in file search mode. Network files are listed without accessing the network, so a slow or disconnected share doesn't hold up the list. What `recent` lists can be chosen: Windows' recent items and/or the [folders left in Total Commander](#folders-left-in-the-file-manager)
 - **By type** (like Listary's filters): **`doc report`** searches documents only; there are also `pic` pictures, `video`, `audio`, `zip` archives, `exe` programs and `cad` (dwg / dxf / dgn / rvt / ifc / skp...). `doc report` also works in file search mode. Change the keywords and extensions in Preferences → File Search → "File types" → **Edit...**, one `keyword = ext ext ...` per line (the line shows just the keywords). With Everything this is the same as `ext:doc;docx;...`
 - To find files by modification date, write [Everything's syntax](#everything-search-syntax) directly, for example `Space` + `dm:today report` or `dm:thisweek`
 
@@ -51,6 +51,49 @@ Custom commands set for a file's content type (for example `Markdown` = `md, mar
 | `cad` | `dwg dxf dgn dwf rvt ifc skp` |
 
 These are the defaults; change them as described above. The leading dot is optional, commas or semicolons also separate extensions, and lines without `=` are ignored. When you click OK, lines that won't work are listed: no `=`, no extensions, a keyword used twice (the first line counts) or a keyword that is already a File, Folder or Recent keyword (which comes first).
+
+### Folders left in the file manager
+`recent` can also list the folders you left in your file manager, for example when Windows' recent items are turned off, or you work in Total Commander rather than File Explorer and it never adds folders to them.
+
+**Setting it up**:
+1. Preferences → General → **File manager**: Total Commander, e.g. `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (see [File managers](File-Managers#choosing-the-file-manager))
+2. Preferences → File Search, below "Recent keywords": tick **Folders left in the file manager** (off by default). Untick **Windows recent items** if you want only these folders
+3. Click OK. From then on ALTRun notes the folders you leave in Total Commander
+
+The two check boxes below "Recent keywords" are the sources of `recent`, each on its own:
+
+| Check box | Default | What `recent` lists |
+|---|---|---|
+| Windows recent items (files and folders) | on | files and folders opened in any program, from Windows' "Recent items" (as before) |
+| Folders left in the file manager (Total Commander) | off | folders left in Total Commander; grayed out while another file manager is set on the General page |
+
+With none ticked, `recent ` shows "No sources are checked for recent". With both ticked, the two lists are merged, newest first, and a folder in both is listed once.
+
+**What counts as leaving a folder**: while a Total Commander window is in front, ALTRun asks it about once a second which folder each of its two panels shows (TC's `WM_COPYDATA` interface, the same one the [Dialog Folder Panel](Quick-Switch) uses). A panel that now shows another folder left the one before:
+
+| You do in TC | Noted |
+|---|---|
+| Go into a subfolder, up, or to another folder (address bar, hotlist, history) | the folder you were in |
+| Switch to another tab | the folder of the tab you left |
+| Close the tab shown (`Ctrl+W`) | its folder |
+| Open an FTP connection or an archive | the folder before it |
+| Switch to another program, and close TC later while it is behind | the folders both panels showed |
+
+`recent ` then lists, for example:
+
+| Title | Subtitle |
+|---|---|
+| Tower | Left 14:32 in Total Commander · D:\Projects |
+| Contracts | Left 2026-12-17 09:05 in Total Commander · \\server\share |
+
+`recent tow` finds Tower by name, `Enter` opens it in the file manager, `Tab` lists what is inside it.
+
+**Limits**:
+- Total Commander doesn't tell other programs when a panel changes folder, and its tabs can't be listed from outside, so it is asked while it is in front: a folder you pass through in less than a second may not be noted, and a tab closed without being shown (middle-click on a tab behind) isn't seen
+- TC's own **reopen closed tab** and folder history (`Alt+↓`) still work as before; this list is for finding those folders from anywhere by name, and it is kept when TC or ALTRun restarts
+- At most 30 folders, newest first, in `Data\FolderHistory.json` (see [Data files](Data-Files)). A local folder deleted since is left out; network folders are listed without accessing the network
+- Only Total Commander for now; Directory Opus can't be asked often enough (each question starts its `dopusrt.exe`)
+- Nothing is noted while the check box is off, or while ALTRun isn't running
 
 ## Continuing in Everything
 ALTRun shows a short list for opening things quickly. To filter by size or date, sort, or look through many results, hand the search to Everything's own window:
@@ -238,7 +281,9 @@ Preferences → File Search (on / off, the same switch as "File search" on the F
 | MinQueryLength | 2 | Minimum number of letters before files are searched |
 | Keywords | `open, find, file` | Keywords that search files only |
 | FolderKeywords | `folder` | Keywords that search folders only |
-| RecentKeywords | `recent` | Keywords that search recently opened files and folders (Windows' Recent items) |
+| RecentKeywords | `recent` | Keywords that search recently used files and folders, from the sources below |
+| RecentWindows | 1 | `recent` lists Windows' recent items (files and folders) |
+| RecentFileManager | 0 | `recent` lists [folders left in the file manager](#folders-left-in-the-file-manager) (Total Commander) |
 | TypeFilters | doc / pic / video / audio / zip / exe / cad | File type filters, one `keyword = ext ...` per line |
 | QuotePrefix | 1 | Input starting with `'` searches files and folders only |
 | MaxResults | 30 | Maximum number of results when searching files only |
