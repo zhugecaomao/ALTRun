@@ -2113,31 +2113,10 @@ class CoreTests {
             TestUtil.WaitFor(() => failed != "")
             eq("update: both fail -> GitHub's error, then CNB's", got "|" (InStr(failed, " | CNB: ") > 1) "|" SubStr(failed, -StrLen(" | CNB: HTTP 404 Not Found")), "|1| | CNB: HTTP 404 Not Found")
 
-            ; a manual check: a query that differs each time; GitHub's answer not newer -> the CNB mirror asked too, the newer taken
+            ; a manual check: a query that differs each time (no cached copy on the way)
             count := fakes.Length
             HttpGet.Cancel(UpdateChecker.FetchAsync((*) => 0, (*) => 0, true, true))
             eq("manual check: no cached copy (?t=)", InStr(fakes[count + 1].Url, UpdateChecker.TestApiUrl "?t=") = 1 && StrLen(fakes[count + 1].Url) > StrLen(UpdateChecker.TestApiUrl) + 10, true)
-            mirrorJson := (version) => '{"tag": "test-latest", "version": "' version '", "zip": "ALTRun_v' version '.zip", "sha256": "' StrRepeat("b", 64) '"}'
-            ask(release, reply := "", status := 200) {
-                got := "", count := fakes.Length
-                UpdateChecker.SecondOpinion(release, true, (r) => got := r)
-                if (fakes.Length = count)
-                    return {Asked: "", Got: got}
-                fakes[count + 1].status := status, fakes[count + 1].responseText := reply, fakes[count + 1].readyState := 4
-                TestUtil.WaitFor(() => IsObject(got))
-                return {Asked: fakes[count + 1].Url, Got: got}
-            }
-            current := {Version: App.Version, Via: "GitHub", ZipUrl: "", Sha256: ""}
-            result := ask(current, mirrorJson("2999.01.01"))
-            eq("second opinion: CNB asked, its newer build taken", result.Asked "|" (IsObject(result.Got) ? result.Got.Version "|" result.Got.Via : ""), UpdateChecker.MirrorTestInfoUrl "|2999.01.01|CNB")
-            result := ask(current, mirrorJson(App.Version))
-            eq("second opinion: CNB not newer -> GitHub's", IsObject(result.Got) ? result.Got.Via : "", "GitHub")
-            result := ask(current, "", 503)
-            eq("second opinion: CNB fails -> GitHub's", IsObject(result.Got) ? result.Got.Via : "", "GitHub")
-            result := ask(current, "<html>not json</html>")
-            eq("second opinion: CNB's answer not a release -> GitHub's", IsObject(result.Got) ? result.Got.Via : "", "GitHub")
-            result := ask({Version: "2999.01.01", Via: "GitHub"})
-            eq("second opinion: GitHub newer -> CNB not asked", result.Asked "|" (IsObject(result.Got) ? result.Got.Version : ""), "|2999.01.01")
 
             ; one-click update: downloads in the background; a second request shows the same window; a broken download offers the page
             asked := [], savedAsk := UpdateChecker.askFn

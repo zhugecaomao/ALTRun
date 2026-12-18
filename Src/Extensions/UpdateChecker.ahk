@@ -43,8 +43,10 @@
 ; Update.json; its version is in the zip's name (the tag isn't a version), and an older or the same build isn't installed (no
 ; downgrade). It is installed the same way, SHA256 included; with Scoop / winget or running the source it opens its download page.
 ; Its version (2026.12.02.2) is older than the next release (a later date), which the usual check then offers.
-; A manual check (the tray, Preferences, "update", "update test") asks GitHub with a query that differs each time and, when GitHub has
-; nothing newer, asks the CNB mirror too and takes the newer (SecondOpinion): GitHub's answer lagged a new test build by about a minute.
+; A manual check (the tray, Preferences, "update", "update test") asks GitHub with a query that differs each time. GitHub's answer can
+; still lag a new build by about a minute (maintainer 12-18: the old test build 55 s after the new zip was up, the new one 6 s later;
+; GitHub sends Cache-Control: max-age=60); a check a minute or two later finds it. Asking the CNB mirror as well (#966) made every
+; manual check that found nothing newer noticeably slower, so it was taken out again
 ;===============================================================================
 
 class UpdateChecker {
@@ -85,41 +87,8 @@ class UpdateChecker {
         UpdateChecker._checking := true
         if !test
             ScriptUpdates.CheckInBackground()                               ; quietly: newer library scripts show in the search window
-        UpdateChecker.FetchAsync((release) => UpdateChecker.SecondOpinion(release, test
-                , (final) => (UpdateChecker._checking := false, UpdateChecker._Checked(final, install, test)))
+        UpdateChecker.FetchAsync((release) => (UpdateChecker._checking := false, UpdateChecker._Checked(release, install, test))
             , (message) => (UpdateChecker._checking := false, UpdateChecker._CheckFailed(message)), test, true)
-    }
-
-    ; GitHub's answer can lag behind a release by about a minute (maintainer 12-18: "update test" got the old test build 55 s after
-    ; the new zip was up, and the new one 6 s later; GitHub sends Cache-Control: max-age=60). A manual check that finds nothing newer
-    ; on GitHub asks the CNB mirror too (its release.json isn't cached; it had the new build then) and takes the newer of the two.
-    ; done(release) once: CNB failing or not newer gives GitHub's answer
-    static SecondOpinion(release, test, done) {
-        if (release.Via != "GitHub" || UpdateChecker.Compare(release.Version, App.Version) > 0)
-            return done.Call(release)
-        answered := false
-        finish(chosen) {
-            if answered                                                     ; HttpGet calls fail when done throws: not a second time
-                return
-            answered := true
-            done.Call(chosen)
-        }
-        Logger.Debug("UpdateChecker: GitHub has " release.Version ", asking the CNB mirror too")
-        HttpGet.Start(test ? UpdateChecker.MirrorTestInfoUrl : UpdateChecker.MirrorInfoUrl, (text) => finish(UpdateChecker._Newer(release, text))
-            , (message) => (Logger.Debug("UpdateChecker: the CNB mirror didn't answer (" message ")"), finish(release)), , , true)
-    }
-
-    ; The CNB mirror's release when its release.json names a newer version than release, else release
-    static _Newer(release, text) {
-        try mirror := UpdateChecker.ParseMirror(text)
-        catch as err {
-            Logger.Debug("UpdateChecker: the CNB mirror's answer isn't a release (" err.Message ")")
-            return release
-        }
-        if (UpdateChecker.Compare(mirror.Version, release.Version) <= 0)
-            return release
-        Logger.Debug("UpdateChecker: GitHub still had " release.Version ", the CNB mirror has " mirror.Version)
-        return mirror
     }
 
     static _CheckFailed(message) {
