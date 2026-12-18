@@ -1015,6 +1015,9 @@ class Shots {
         WinGetPos(&sx, &sy, &sw, &sh, hwnd)
         nx := Max(0, sx - Round(220 * k)), ny := Max(0, sy - Round(130 * k))
         WinMove(nx, ny, sx + sw + Round(120 * k) - nx, sy + sh + Round(80 * k) - ny, note)   ; WinMove doesn't activate it: the search window stays in front
+        ; the search window's corners rounded as on Windows 11 (radius 8): RoundCorners.py rounds only the corners of the whole shot (Notepad's)
+        d := 2 * Round(8 * k), rgn := DllCall("CreateRoundRectRgn", "Int", 0, "Int", 0, "Int", sw + 1, "Int", sh + 1, "Int", d, "Int", d, "Ptr")
+        DllCall("SetWindowRgn", "Ptr", hwnd, "Ptr", rgn, "Int", true)      ; the window owns the region now
         Sleep(500)
         return [note, hwnd]
     }
