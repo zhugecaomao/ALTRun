@@ -95,7 +95,7 @@ To use **Open (Enter)** on a file selected in any program (Explorer, Total Comma
 |---|---|
 | One file whose type has an **Open (Enter)** command (e.g. `notes.md` with the `Markdown` type above) | Runs that command on it at once, as `Enter` on the file in the search results |
 | Selected text that is the path of such a file | The same |
-| A file whose type has no Open (Enter) command, a program or shortcut, a folder, several files, or text | Shows the action panel, as the selection hotkey (`Ctrl+Alt+\`) does |
+| A file whose type has no Open (Enter) command (**Windows association** counts as none: the open hotkey doesn't open the file with it, it shows the panel), a program or shortcut, a folder, several files, or text | Shows the action panel, as the selection hotkey (`Ctrl+Alt+\`) does |
 | A file whose path its command can't take (see [What a command can't take](#what-a-command-cant-take)) | Shows the panel, where the command's row says why |
 | Nothing selected | Says "Nothing is selected" |
 
