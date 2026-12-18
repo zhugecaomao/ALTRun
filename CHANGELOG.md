@@ -10,6 +10,15 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.23]
+
+测试版。
+
+Test build.
+
+### 改进
+- 手动检查更新 (托盘, 偏好设置, `update`, `update test`) 又快了: 2026.12.16.21 起, GitHub 没有更新的版本时还会再问一次 CNB 镜像, 每次检查都要多等这一次请求, 现在去掉了. 刚发布后的一分钟左右 GitHub 可能还返回上一个版本, 这时过一两分钟再检查就能检测到; 请求 GitHub 时每次带不同参数 (避开缓存) 和取版本最大的 zip 保留
+
 ## [2026.12.16.22]
 
 测试版。
@@ -2319,7 +2328,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.22...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.23...HEAD
+[2026.12.16.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.22...2026.12.16.23
 [2026.12.16.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.21...2026.12.16.22
 [2026.12.16.21]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.20...2026.12.16.21
 [2026.12.16.20]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.19...2026.12.16.20
