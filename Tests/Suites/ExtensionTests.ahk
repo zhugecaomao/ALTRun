@@ -2544,6 +2544,13 @@ class ExtensionTests {
         eq("test build: page, zip, SHA256", test.Page "|" test.ZipUrl "|" test.Sha256
             , "https://github.com/zhugecaomao/ALTRun/releases/tag/test-latest|https://github.com/zhugecaomao/ALTRun/releases/download/test-latest/ALTRun_v2026.12.02.2.zip|" digest)
         eq("test build: CNB mirror", test.MirrorUrl, "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/test-latest/ALTRun_v2026.12.02.2.zip")
+        ; while a new test build is uploaded the old zip is still there, listed first: the newest is taken
+        both := UpdateChecker.ParseRelease('{"tag_name": "test-latest", "assets": [{"name": "ALTRun_v2026.12.16.9.zip", "url": "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/1"}'
+            . ', {"name": "notes.txt"}, {"name": "ALTRun_v2026.12.16.10.zip", "url": "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/2"}'
+            . ', {"name": "ALTRun_v2026.12.16.2.zip", "url": "https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/3"}]}')
+        eq("test build: two zips, the newest", both.Version "|" both.AssetUrl "|" both.MirrorUrl, "2026.12.16.10|https://api.github.com/repos/zhugecaomao/ALTRun/releases/assets/2|"
+            . "https://cnb.cool/altrun.ahk/ALTRun/-/releases/download/test-latest/ALTRun_v2026.12.16.10.zip")
+        eq("where it came from", test.Via "|" UpdateChecker.ParseMirror('{"tag": "2026.10.01", "zip": "ALTRun_v2026.10.01.zip"}').Via, "GitHub|CNB")
         eq("test build: newer than its release, older than the next", (UpdateChecker.Compare(test.Version, "2026.12.02") > 0) "|" (UpdateChecker.Compare(test.Version, "2026.12.05") < 0), "1|1")
         message := ""
         try UpdateChecker.ParseRelease('{"tag_name": "test-latest", "assets": [{"name": "notes.txt"}]}')

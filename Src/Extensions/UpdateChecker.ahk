@@ -114,6 +114,7 @@ class UpdateChecker {
 
     ; test: the test build, asked for once: it doesn't count as an update check and doesn't stay in the search window
     static _Checked(release, install, test := false) {
+        Logger.Debug("UpdateChecker: " (test ? "test build " : "latest ") release.Version " (from " release.Via "), this version " App.Version)
         if !test {
             state := UpdateChecker.LoadState()
             state["LastCheck"] := A_Now
@@ -309,39 +310,46 @@ class UpdateChecker {
         if !TextTools.Match(zip, "i)^ALTRun_v(\d+(?:\.\d+)*)\.zip$", &name) || !TextTools.Match(tag, "^[0-9A-Za-z][0-9A-Za-z._-]*$") || InStr(tag, "..")
             throw Error("The CNB mirror's release.json has no zip.")
         return {Version: name[1], Page: UpdateChecker.MirrorPage tag, ZipUrl: UpdateChecker.MirrorUrl tag "/" zip, AssetUrl: "", MirrorUrl: ""
-              , Sha256: TextTools.Match(sha, "^[0-9a-f]{64}$") ? sha : ""}
+              , Sha256: TextTools.Match(sha, "^[0-9a-f]{64}$") ? sha : "", Via: "CNB"}
     }
 
-    ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, MirrorUrl, Sha256} ("" without zip / SHA256); AssetUrl:
+    ; GitHub API releases/latest (or tags/test-latest) -> {Version, Page, ZipUrl, AssetUrl, MirrorUrl, Sha256, Via} ("" without zip / SHA256); AssetUrl:
     ; the zip in GitHub's API; MirrorUrl: the same tag and zip on CNB. A tag that isn't a version (test-latest) takes the version from the
-    ; zip's name (ALTRun_v2026.12.02.2.zip)
+    ; zip's name (ALTRun_v2026.12.02.2.zip). With more than one zip the newest is taken: a new test build is uploaded before the old zip is
+    ; deleted (packaging/Update-TestRelease.ps1), and the first one listed then was the old one (maintainer 12-18: "update test" found
+    ; nothing, and the new build when asked again at once)
     static ParseRelease(text) {
         data := JSON.Parse(text)
         if !(data is Map) || !data.Has("tag_name") || data["tag_name"] = ""
             throw Error("Cannot find 'tag_name' in the GitHub response.")
         tag := Trim(data["tag_name"], "vV ")
-        release := {Version: tag, Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", MirrorUrl: "", Sha256: ""}
+        release := {Version: tag, Page: UpdateChecker.ReleasePage, ZipUrl: "", AssetUrl: "", MirrorUrl: "", Sha256: "", Via: "GitHub"}
         ; The page is opened with Run and the zip is downloaded: only addresses in this repository are used, whatever
         ; else the response says (the SHA256 comes from the same response, so it only catches a broken download)
         if data.Has("html_url") && UpdateChecker.InRepo(data["html_url"])
             release.Page := data["html_url"]
+        newest := "", newestVersion := ""
         if data.Has("assets") && data["assets"] is Array {
             for asset in data["assets"] {
                 if !(asset is Map) || !asset.Has("name") || !TextTools.Match(asset["name"], "i)^ALTRun_v?(\d+(?:\.\d+)*)\.zip$", &name)
                     continue
-                if !TextTools.Match(tag, "^\d+(\.\d+)*$")
-                    release.Version := name[1]
-                release.ZipUrl := (asset.Has("browser_download_url") && UpdateChecker.InRepo(asset["browser_download_url"], "releases/download/"))
-                    ? asset["browser_download_url"] : ""
-                if asset.Has("url") && (asset["url"] is String) && TextTools.Match(asset["url"], "^\Q" UpdateChecker.AssetApiUrl "\E\d+$")
-                    release.AssetUrl := asset["url"]
-                if asset.Has("digest") && TextTools.Match(asset["digest"], "i)^sha256:([0-9a-f]{64})$", &m)
-                    release.Sha256 := StrLower(m[1])
-                ; built from the fixed address, the tag and the zip's name (both checked), never from an address in the response
-                if TextTools.Match(data["tag_name"], "^[0-9A-Za-z][0-9A-Za-z._-]*$") && !InStr(data["tag_name"], "..")
-                    release.MirrorUrl := UpdateChecker.MirrorUrl data["tag_name"] "/" asset["name"]
-                break
+                if (newest = "" || UpdateChecker.Compare(name[1], newestVersion) > 0)
+                    newest := asset, newestVersion := name[1]
             }
+        }
+        if (newest != "") {
+            asset := newest
+            if !TextTools.Match(tag, "^\d+(\.\d+)*$")
+                release.Version := newestVersion
+            release.ZipUrl := (asset.Has("browser_download_url") && UpdateChecker.InRepo(asset["browser_download_url"], "releases/download/"))
+                ? asset["browser_download_url"] : ""
+            if asset.Has("url") && (asset["url"] is String) && TextTools.Match(asset["url"], "^\Q" UpdateChecker.AssetApiUrl "\E\d+$")
+                release.AssetUrl := asset["url"]
+            if asset.Has("digest") && TextTools.Match(asset["digest"], "i)^sha256:([0-9a-f]{64})$", &m)
+                release.Sha256 := StrLower(m[1])
+            ; built from the fixed address, the tag and the zip's name (both checked), never from an address in the response
+            if TextTools.Match(data["tag_name"], "^[0-9A-Za-z][0-9A-Za-z._-]*$") && !InStr(data["tag_name"], "..")
+                release.MirrorUrl := UpdateChecker.MirrorUrl data["tag_name"] "/" asset["name"]
         }
         if !TextTools.Match(release.Version, "^\d+(\.\d+)*$")
             throw Error("The release '" data["tag_name"] "' has no zip.")
