@@ -559,7 +559,7 @@
   "Prefs.Feature.Windows": "ウィンドウ切り替え",
   "Prefs.Feature.Menu": "メニュー検索",
   "Prefs.FeatureKeyword": "キーワード",
-  "Prefs.FeatureKeyword.Desc": "通常検索ではブックマークはアプリとコマンドの後、ウィンドウはタイトルがよく一致するものだけ。\"bm / w / h 語句\" でブックマーク / ウィンドウ / 閲覧履歴に絞り込み。\"m\" で元のプログラムのメニューバーを一覧表示",
+  "Prefs.FeatureKeyword.Desc": "通常検索ではブックマークはアプリとコマンドの後、ウィンドウはタイトルがよく一致するものだけ。\"bm / w / h 語句\" でブックマーク / ウィンドウ / 閲覧履歴に絞り込み",
   "Prefs.FileDefaultLimit": "通常結果に表示するファイル数",
   "Prefs.FileInDefault": "通常の検索結果にも一致するファイルとフォルダーを表示",
   "Prefs.FileInDefault.Desc": "先に Space を押さなくても、入力中にファイルとフォルダーがアプリとコマンドの下に表示されます。",
