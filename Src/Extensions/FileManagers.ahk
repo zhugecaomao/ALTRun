@@ -9,6 +9,7 @@
 ;   FileManagers.FileManagerFolder()        {Path, Tag} of the file manager used last
 ;   FileManagers.FolderOfWindow(hwnd)       current folder of a TC / Opus / Arke / ZSDesk / Explorer window (read only, for "terminal here")
 ;   FileManagers.RecentFolders(n)           the n most recently used folders (opened files count by their folder)
+;   FileManagers.RecentFolderList(n, left)  the same with the folders left in the file manager (FolderHistory), newest first: [{Path, Source}]
 ;===============================================================================
 
 class FileManagers {
@@ -53,19 +54,31 @@ class FileManagers {
     ; The newest limit folders of Windows "Recent items" (WindowsRecent); a file gives its folder.
     ; Only the newest limit * 6 shortcuts are looked at, not all of the hundreds there may be
     static RecentFolders(limit, recentDir := "") {
-        folders := [], seen := Map()
+        folders := []
+        for entry in FileManagers.RecentFolderList(limit, [], recentDir)
+            folders.Push(entry.Path)
+        return folders
+    }
+
+    ; The newest limit folders of Windows "Recent items" and of left (the folders left in the file manager, FolderHistory.Items():
+    ; [{Path, Time, Source}], newest first), merged newest first, each folder once -> [{Path, Source}] (Source "" for Windows' items).
+    ; For users who turned Windows' recent items off, the folders left in TC fill the list (12-18: the panel listed none)
+    static RecentFolderList(limit, left := "", recentDir := "") {
+        folders := [], seen := Map(), left := IsObject(left) ? left : []
         if (limit <= 0)
             return folders
-        for item in WindowsRecent.Items(limit * 6, recentDir) {
-            folder := RTrim(item.IsFolder ? item.Path : FileManagers._Parent(item.Path), "\")
+        windows := WindowsRecent.Items(limit * 6, recentDir), i := 1, j := 1
+        while ((i <= windows.Length || j <= left.Length) && folders.Length < limit) {
+            if (j > left.Length || (i <= windows.Length && StrCompare(windows[i].Time, left[j].Time) > 0))
+                item := windows[i++], folder := RTrim(item.IsFolder ? item.Path : FileManagers._Parent(item.Path), "\"), source := ""
+            else
+                item := left[j++], folder := RTrim(item.Path, "\"), source := item.Source
             if TextTools.Match(folder, "^[A-Za-z]:$")
                 folder .= "\"
             if (folder = "" || seen.Has(StrLower(folder)))
                 continue
             seen[StrLower(folder)] := true
-            folders.Push(folder)
-            if (folders.Length >= limit)
-                break
+            folders.Push({Path: folder, Source: source})
         }
         return folders
     }

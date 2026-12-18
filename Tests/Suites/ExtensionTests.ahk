@@ -1426,6 +1426,15 @@ class ExtensionTests {
         eq("second", folders.Length > 1 ? folders[2] : "", root "\Projects\Tower")
         eq("limit", FileManagers.RecentFolders(1, root "\Recent").Length, 1)
         eq("zero", FileManagers.RecentFolders(0, root "\Recent").Length, 0)
+        ; with the folders left in Total Commander (FolderHistory.Items, newest first): merged newest first, each folder once
+        left := [{Path: "C:\Left1", Time: "20260210000000", Source: "Total Commander"}, {Path: root "\Docs\", Time: "20260120000000", Source: "Total Commander"}
+            , {Path: "D:\Old", Time: "20251201000000", Source: "Total Commander"}]
+        listed := ""
+        for entry in FileManagers.RecentFolderList(10, left, root "\Recent")
+            listed .= entry.Path "|" entry.Source ";"
+        eq("with folders left", listed, "C:\Left1|Total Commander;" root "\Docs|;" root "\Projects\Tower|;D:\Old|Total Commander;")
+        eq("with folders left: limit", FileManagers.RecentFolderList(2, left, root "\Recent").Length, 2)
+        eq("only folders left", FileManagers.RecentFolderList(10, left, root "\Nothing").Length, 3)
         eq("default hotkey", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["MenuHotkey"], "^+g")
         eq("panel on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["ShowPanel"], 1)
         area := {Left: 0, Top: 0, Right: 1920, Bottom: 1040}

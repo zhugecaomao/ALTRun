@@ -88,7 +88,7 @@ ALTRun asks only when nothing is in progress in TC: not while a text box in it t
 | Tower | Left 14:32 in Total Commander · D:\Projects |
 | Contracts | Left 2026-12-17 09:05 in Total Commander · \\server\share |
 
-`recent tow` finds Tower by name, `Enter` opens it in the file manager, `Tab` lists what is inside it.
+`recent tow` finds Tower by name, `Enter` opens it in the file manager, `Tab` lists what is inside it. The same folders are listed among the recent folders of the [Dialog Folder Panel](Quick-Switch-Panel).
 
 **Limits**:
 - Total Commander doesn't tell other programs when a panel changes folder, and its tabs can't be listed from outside, so it is asked while it is in front: a folder you pass through in less than a second may not be noted, and a tab closed without being shown (middle-click on a tab behind) isn't seen

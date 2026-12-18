@@ -44,7 +44,7 @@ Preferences → Dialog Panel → **Search box finds** controls the scope:
 - **Folders only** (default): only matching folders are shown.
 - **Folders and files**: search both; folders remain grouped first so files with the same name do not push them out.
 
-Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. The default is 10 recent folders; set it to 0 to hide them.
+Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. With [Folders left in Total Commander](File-Search#folders-left-in-the-file-manager) ticked, the folders you left in Total Commander are listed too, merged with Windows' items newest first and tagged "Left in Total Commander": the list isn't empty when Windows' recent items are turned off. The default is 10 recent folders; set it to 0 to hide them.
 
 ## Settings
 

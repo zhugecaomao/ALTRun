@@ -16,7 +16,7 @@ class QuickSwitchFavorites {
     ;---------------------------------------------------------------------------
     ; [{Path, Group: "open" / "recent", Tag}]: the active and other panel of each TC window, the active and other pane of each
     ; Arke window (its active tab), the tab shown of each ZSDesk window, each Explorer window,
-    ; recent folders (RecentFolders of them), without duplicates. The favorite folders are in the ☆ menu (and in searches, SearchBase)
+    ; recent folders (RecentFolders of them: Windows' recent items, and the folders left in Total Commander when "recent" lists them), without duplicates. The favorite folders are in the ☆ menu (and in searches, SearchBase)
     ; opus = false: without Directory Opus (the panel adds those a moment later, see QuickSwitchPanel._RefreshFolders)
     static MenuFolders(opus := true) {
         list := [], seen := Map()
@@ -46,8 +46,8 @@ class QuickSwitchFavorites {
                 try add(window.Document.Folder.Self.Path, "open", I18n.T("QuickSwitch.TagExplorer"))
         }
         count := QuickSwitch.Options.Has("RecentFolders") ? QuickSwitch.Options["RecentFolders"] : 10
-        for folder in FileManagers.RecentFolders(count)
-            add(folder, "recent", I18n.T("QuickSwitch.TagRecent"))
+        for entry in FileManagers.RecentFolderList(count, FolderHistory.Listed() ? FolderHistory.Items() : [])
+            add(entry.Path, "recent", entry.Source != "" ? I18n.T("QuickSwitch.TagLeft", entry.Source) : I18n.T("QuickSwitch.TagRecent"))
         return list
     }
 
