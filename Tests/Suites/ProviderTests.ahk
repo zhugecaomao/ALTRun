@@ -4176,73 +4176,101 @@ class ProviderTests {
         }
     }
 
-    ; docs\scripts\Menu Commands.ahk with FakeMenuWindow: the list (menu order, the path and shortcut in the subtitle, "&" taken out,
-    ; a checked item marked, a grayed-out item listed but not runnable, a grayed-out submenu left out, an owner-drawn item listed by
-    ; its text and one without a text left out), Enter sends the command's
-    ; WM_COMMAND (the fixture's menu runs it), a grayed-out or unknown command and a closed window fail; without a window or menu a hint
-    static ScriptFilterMenuCommands() {
-        eq := (n, a, e) => TestRunner.Equal("ScriptFilterMenuCommands." n, a, e)
-        script := A_ScriptDir "\..\docs\scripts\Menu Commands.ahk", pickedFile := A_Temp "\ALTRun-menu-test.txt"
-        if !FileExist(script)
-            return TestRunner.True("ScriptFilterMenuCommands.script found: " script, false)
-        try FileDelete(pickedFile)
-        Run('"' A_AhkPath '" "' A_ScriptDir '\Fixtures\FakeMenuWindow.ahk" "' pickedFile '"', , , &fakePid)
-        fakeHwnd := WinWait("ALTRun Fake Menu Window ahk_pid " fakePid, , 5)
-        runScript(action, hwnd, arg := "") {
-            env := Map("ALTRUN_ACTION", action, "ALTRUN_HWND", hwnd, "ALTRUN_PROCESS", "AutoHotkey64.exe", "ALTRUN_ARG", arg)
-            return CoreTests._RunChild('"' A_AhkPath '" /ErrorStdOut "' script '"' (arg != "" ? " " Win.QuoteArg(arg) : ""), {Env: env, TimeoutMs: 15000})
-        }
-        show(result) {
-            list := ""
-            for each in ScriptFilter.Parse(result.Stdout, ScriptFilter.MaxListItems)
-                list .= each.Title "|" each.Subtitle "|" each.Type "/"
-            return list result.Stderr
-        }
-        program(hwnd) {                                                     ; as the script names it (Wine may not tell a window's program)
-            name := ""
-            try name := WinGetProcessName("ahk_id " hwnd)
-            return (name = "") ? "This window" : (SubStr(name, -4) = ".exe") ? SubStr(name, 1, -4) : name
-        }
-        picked(expected) {
-            TestUtil.WaitFor(() => FileExist(pickedFile) && InStr(FileRead(pickedFile, "UTF-8"), expected) > 0, 3000)
-            return FileExist(pickedFile) ? Trim(StrReplace(FileRead(pickedFile, "UTF-8"), "`n", "/"), "/") : ""
-        }
-        try {
-            if !fakeHwnd
-                return TestRunner.True("ScriptFilterMenuCommands.window shown", false)
-            ; Wine keeps a menu to its process (GetMenu of another process's window: ERROR_INVALID_MENU_HANDLE): the list and running
-            ; are checked on Windows only
-            if !DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr") {
-                dot := "  " Chr(0xB7) "  ", inside := " " Chr(0x203A) " "
-                eq("list", show(runScript("filter", fakeHwnd)), "Open|File" dot "Ctrl+O|script/Save As...|File|script/Report.txt|File" inside "Recent|script/"
-                    . "Print|File" dot "not available now|text/Word Wrap|" Chr(0x2713) " 视图|script/Copy & Paste|视图|script/Zoom In|视图" dot "Ctrl+=|script/")
-                items := ScriptFilter.Parse(runScript("filter", fakeHwnd).Stdout, ScriptFilter.MaxListItems)
-                saveAs := (items.Length >= 2) ? items[2] : {Arg: "", Match: "", Uid: ""}
-                eq("matched on the path and shortcut too", (items.Length ? items[1].Match : ""), "Open File Ctrl+O")
-                eq("the same uid each time", saveAs.Uid, program(fakeHwnd) ">File>Save As...")
-                result := runScript("run", fakeHwnd, saveAs.Arg)
-                eq("run", result.ExitCode "|" result.Stdout result.Stderr "|" picked("Save &As..."), "0||Save &As...")
-                runScript("run", fakeHwnd, items.Length >= 3 ? items[3].Arg : "")
-                eq("run from a submenu", picked("Report.txt"), "Save &As.../Report.txt")
-                fileMenu := DllCall("GetSubMenu", "Ptr", DllCall("GetMenu", "Ptr", fakeHwnd, "Ptr"), "Int", 0, "Ptr")
-                printId := DllCall("GetMenuItemID", "Ptr", fileMenu, "Int", 4, "UInt")   ; Open, Save As, -, Recent, Print
-                result := runScript("run", fakeHwnd, fakeHwnd "/" printId)
-                eq("grayed out: not run", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The command isn't available now")
+    ; Menu Search (MenuProvider): "m" alone is a hint; "m " lists the menu bar of App.PreviousWindow in menu order (the path and
+    ; shortcut in the subtitle, "&" taken out, a checked item marked, a grayed-out item listed but not runnable, a grayed-out submenu
+    ; left out, an owner-drawn item listed by its text and one without a text left out); "m word" filters by the name, the path, the
+    ; shortcut and pinyin initials; Enter sends the command's WM_COMMAND; a grayed-out or gone command and a closed window aren't run;
+    ; hints without a window or menu bar. First a window of this process (Wine keeps a menu to its process), then FakeMenuWindow in
+    ; another process (Windows only), as a real program is
+    static MenuSearch() {
+        eq := (n, a, e) => TestRunner.Equal("MenuSearch." n, a, e)
+        ok := (n, c) => TestRunner.True("MenuSearch." n, c)
+        options := AppSettings.Feature("Menu"), notices := [], picked := []
+        saved := {Keyword: options["Keyword"], Previous: App.PreviousWindow, Notify: MenuProvider.NotifyFn}
+        options["Keyword"] := "m", MenuProvider.NotifyFn := (text) => notices.Push(text)
+        pick := (name, *) => picked.Push(name)
+        fileMenu := Menu(), fileMenu.Add("&Open`tCtrl+O", pick), fileMenu.Add("Save &As...", pick), fileMenu.Add()
+        recent := Menu(), recent.Add("Report.txt", pick), fileMenu.Add("&Recent", recent)
+        fileMenu.Add("&Print", pick), fileMenu.Disable("&Print")
+        view := Menu(), view.Add("&Word Wrap", pick), view.Check("&Word Wrap"), view.Add("Copy && Paste", pick), view.Add("&Zoom In`tCtrl+=", pick)
+        gone := Menu(), gone.Add("Hidden", pick)
+        bar := MenuBar(), bar.Add("&File", fileMenu), bar.Add("视图(&V)", view), bar.Add("Gone", gone), bar.Disable("Gone")
+        g := Gui("+ToolWindow", "ALTRun menu search test"), g.MenuBar := bar
+        g.Show("NA x0 y0 w240 h80")
+        ownerDrawn(view.Handle, 2), ownerDrawn(view.Handle, -1)             ; Zoom In: drawn by the program, its text kept; an item with no text
+        ownerDrawn(menu, pos) {                                             ; as FakeMenuWindow.OwnerDrawn
+            info := Buffer(((A_PtrSize = 8) ? 24 : 20) + 7 * A_PtrSize, 0)
+            NumPut("UInt", info.Size, info, 0), NumPut("UInt", 0x100, info, 8)
+            if (pos >= 0) {
+                NumPut("UInt", 0x100, info, 4)
+                return DllCall("SetMenuItemInfoW", "Ptr", menu, "UInt", pos, "Int", true, "Ptr", info)
             }
-            result := runScript("run", fakeHwnd, fakeHwnd "/65000")
-            eq("unknown command", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The command isn't in the menu anymore")
-            result := runScript("run", fakeHwnd, "notepad.exe")
-            eq("not a command", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|Not a menu command: notepad.exe")
-            eq("no window: a hint", show(runScript("filter", "")), "Open ALTRun from a program's window, then type m|Menu Commands lists the menu bar of the window you came from|text/")
+            NumPut("UInt", 0x102, info, 4), NumPut("UInt", 0x7F00, info, 16)
+            DllCall("InsertMenuItemW", "Ptr", menu, "UInt", DllCall("GetMenuItemCount", "Ptr", menu, "Int"), "Int", true, "Ptr", info)
+        }
+        search(text, hwnd) {
+            App.PreviousWindow := hwnd, MenuProvider._cache := {Hwnd: 0, Time: 0, Commands: []}
+            return MenuProvider.Search(SearchQuery(text))
+        }
+        show(items) {
+            list := ""
+            for item in items
+                list .= item.Title "|" item.Subtitle "|" (item.Valid ? 1 : 0) "/"
+            return list
+        }
+        dot := "  " Chr(0xB7) "  ", inside := " " Chr(0x203A) " "
+        expected := "Open|File" dot "Ctrl+O|1/Save As...|File|1/Report.txt|File" inside "Recent|1/Print|File" dot "not available now|0/"
+            . "Word Wrap|" Chr(0x2713) " 视图|1/Copy & Paste|视图|1/Zoom In|视图" dot "Ctrl+=|1/"
+        try {
+            hint := search("m", g.Hwnd)
+            eq("m alone: the keyword's hint", hint.Length ? hint[1].Title "|" hint[1].AutoComplete "|" hint[1].Valid : "", "Search the menu bar of the program you came from|m |0")
+            eq("list in this process", show(search("m ", g.Hwnd)), expected)
+            items := search("m ", g.Hwnd)
+            eq("uid: the program and the place", items.Length >= 2 ? items[2].Uid : "", "menu:" StrLower(MenuProvider.ProgramName(g.Hwnd)) ">File>Save As...")
+            eq("filter: the name", (items := search("m zoom", g.Hwnd)).Length ? items[1].Title : "", "Zoom In")
+            eq("filter: the menu above it", (items := search("m recent", g.Hwnd)).Length ? items[1].Title : "", "Report.txt")
+            eq("filter: the shortcut", (items := search("m ctrl+o", g.Hwnd)).Length ? items[1].Title : "", "Open")
+            ok("filter: pinyin initials of the menu", InStr(show(search("m st", g.Hwnd)), "Word Wrap|"))
+            eq("filter: nothing", search("m qqqqzz", g.Hwnd).Length, 0)
+
+            items := search("m save", g.Hwnd)
+            eq("run", (items.Length ? items[1].OnRun.Call() : "") "|" TestUtil.WaitFor(() => picked.Length, 2000) "|" (picked.Length ? picked[1] : ""), "1|1|Save &As...")
+            printId := DllCall("GetMenuItemID", "Ptr", fileMenu.Handle, "Int", 4, "UInt")   ; Open, Save As, -, Recent, Print
+            eq("grayed out: not run", MenuProvider.Run(g.Hwnd, printId) "|" (notices.Length ? notices[notices.Length] : ""), "0|That command isn't available now")
+            eq("gone: not run", MenuProvider.Run(g.Hwnd, 65000) "|" (notices.Length ? notices[notices.Length] : ""), "0|That command isn't in the menu anymore")
+            Sleep(100)
+            eq("only Save As ran", picked.Length, 1)
+
+            eq("no window: a hint", show(search("m ", 0)), "Open ALTRun from a program's window, then type m|Menu Search lists the menu bar of the window you came from|0/")
             noMenu := Gui("+ToolWindow", "ALTRun menu test without a menu"), noMenu.Show("NA x0 y100 w200 h60")
-            try eq("no menu bar: a hint", show(runScript("filter", noMenu.Hwnd)), program(noMenu.Hwnd) " has no menu bar to list|Ribbons, browsers and programs that draw their own menus have none; classic programs do|text/")
+            try eq("no menu bar: a hint", show(search("m ", noMenu.Hwnd)), MenuProvider.ProgramName(noMenu.Hwnd) " has no menu bar to search|Ribbons, browsers and programs that draw their own menus have none; classic programs do|0/")
             finally noMenu.Destroy()
-            ProcessClose(fakePid), WinWaitClose("ahk_id " fakeHwnd, , 3)
-            result := runScript("run", fakeHwnd, fakeHwnd "/1")
-            eq("window closed", result.ExitCode "|" Trim(result.Stderr, "`r`n"), "1|The window was closed")
+            closed := g.Hwnd
+            g.Destroy()
+            eq("window closed: not run", MenuProvider.Run(closed, 1) "|" (notices.Length ? notices[notices.Length] : ""), "0|That window has been closed")
+
+            ; another program's menu bar, as in real use (Wine keeps a menu to its process: ERROR_INVALID_MENU_HANDLE)
+            if !DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr") {
+                pickedFile := A_Temp "\ALTRun-menu-test.txt"
+                try FileDelete(pickedFile)
+                Run('"' A_AhkPath '" "' A_ScriptDir '\Fixtures\FakeMenuWindow.ahk" "' pickedFile '"', , , &fakePid)
+                try {
+                    fakeHwnd := WinWait("ALTRun Fake Menu Window ahk_pid " fakePid, , 5)
+                    eq("another program: list", show(search("m ", fakeHwnd)), expected)
+                    items := search("m report", fakeHwnd)
+                    if items.Length
+                        items[1].OnRun.Call()
+                    TestUtil.WaitFor(() => FileExist(pickedFile) && InStr(FileRead(pickedFile, "UTF-8"), "Report.txt"), 3000)
+                    eq("another program: run", FileExist(pickedFile) ? Trim(FileRead(pickedFile, "UTF-8"), "`n") : "", "Report.txt")
+                } finally {
+                    ProcessClose(fakePid)
+                    try FileDelete(pickedFile)
+                }
+            }
         } finally {
-            ProcessClose(fakePid)
-            try FileDelete(pickedFile)
+            try g.Destroy()
+            options["Keyword"] := saved.Keyword, App.PreviousWindow := saved.Previous, MenuProvider.NotifyFn := saved.Notify
+            MenuProvider._cache := {Hwnd: 0, Time: 0, Commands: []}
         }
     }
 

@@ -226,17 +226,6 @@ A command palette for [Total Commander](https://www.ghisler.com): type `tc` and 
 
 How it works: the script reads `TOTALCMD.INC` in Total Commander's program folder, and `wincmd.ini` (where `COMMANDER_INI`, the registry value `IniFileName` or the program folder says, else `%APPDATA%\GHISLER`) for the language file and the folder of `usercmd.ini`. `Enter` sends a `cm_` command as its number (the message `WM_USER+51`) and an `em_` command by name (`WM_COPYDATA`), as Total Commander's documentation describes. A Total Commander running as administrator doesn't accept them from ALTRun. Commands that need parameters (`CD <directory>` and the like) aren't listed.
 
-### Example: menu commands of any program
-The menu bar of the program you came from, as a list to search: type `m` and part of a command's name (pinyin initials too), and `Enter` runs it in that program, as if you had picked it in the menu. Each row shows where the command is in the menu and its shortcut (`File › Recent`, `Ctrl+O`), so you learn the shortcut on the way. Needs ALTRun 2026.11.23 or later.
-
-1. Download [Menu Commands.ahk](https://github.com/zhugecaomao/ALTRun/blob/main/docs/scripts/Menu%20Commands.ahk) ([raw file](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/scripts/Menu%20Commands.ahk): right-click → Save link as) into the `Scripts\` folder (Preferences → Scripts → Open Scripts Folder).
-2. In a program with a menu bar, open ALTRun and type `m ` (with the space): its menu commands are listed; type to filter, `Enter` to run.
-3. Optionally give it a hotkey: Preferences → Hotkeys → Add..., the action "Search in ALTRun", the search text `m ` (with the space). As with Total Commander above, use "Search in ALTRun" rather than the script itself as the action.
-
-It works with programs that have a standard Windows menu bar: Notepad4, SumatraPDF, 7-Zip, Total Commander and many classic programs. A ribbon (Office), a browser, or a program that draws its own menus (Electron, Qt, the new Windows 11 Notepad and Paint) has no menu ALTRun can read, and the list says so. Grayed-out commands are listed but don't run; a submenu that a program fills only when it opens is empty here. For Total Commander, `tc` (above) lists all its commands, also those that aren't in its menu.
-
-How it works: the script reads the menu of the window you came from (`ALTRUN_HWND`; `GetMenu`, `GetMenuItemInfo`, `GetMenuString`). `Enter` reads it again (the command must still be there and not grayed out) and sends the window `WM_COMMAND` with the command's number, as when it is picked. A program running as administrator doesn't accept it from ALTRun.
-
 ### Example: reminders
 Type `timer` and a time, and a reminder window comes up then: `timer 25m`, `timer 1h30m Tea` (the text after the time is shown in the window), `timer 15:30 Send the drawings` (at 15:30 today, or tomorrow when that has passed). Durations can be `90s`, `25m`, `1.5h`, `1h30m`, `1h30` or just `25` (minutes), also in Chinese (`25分钟`, `2小时`); up to 7 days. `Enter` starts it.
 

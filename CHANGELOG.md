@@ -6,9 +6,17 @@
 ## [未发布]
 
 ### 新增
-- [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Menu Commands** 脚本 (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表, 输入 `m` 和命令名的一部分 (也认拼音首字母), 回车就在那个程序里执行; 每行显示命令在菜单里的位置和快捷键. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单的程序没有可读的菜单, 列表里会提示; 灰色的命令列出但不执行. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
+
+## [2026.12.16.25]
+
+测试版。
+
+Test build.
+
+### 新增
+- **菜单搜索** (`m`): 把打开 ALTRun 之前那个程序的菜单栏变成可搜索的列表. 输入 `m ` 列出全部命令, `m` 加命令名的一部分过滤 (菜单名、快捷键、拼音首字母也可以), `Enter` 在那个程序里执行, 和在菜单里点一样. 每行显示命令在菜单里的位置和快捷键, 打勾的命令标 ✓, 灰色的命令列出但不执行. 适用于有标准菜单栏的程序 (Notepad4, SumatraPDF, 7-Zip, Total Commander 等); 功能区, 浏览器和自己画菜单栏的程序没有可读的菜单, 列表里会提示. 偏好设置 → 功能里可以关掉或换关键字. 原来是脚本库里的 Menu Commands 脚本, 现在内置, 不用再启动脚本, 输入 `m ` 马上列出; 脚本库里的 Menu Commands 已删除, 保存过的话把 `Scripts\` 文件夹里的 `Menu Commands.ahk` 删掉. Wiki 新增 [菜单搜索](https://github.com/zhugecaomao/ALTRun/wiki/Menu-Search-zh) 页面
 
 ## [2026.12.16.24]
 
@@ -2337,7 +2345,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.24...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.25...HEAD
+[2026.12.16.25]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.24...2026.12.16.25
 [2026.12.16.24]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.23...2026.12.16.24
 [2026.12.16.23]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.22...2026.12.16.23
 [2026.12.16.22]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.21...2026.12.16.22

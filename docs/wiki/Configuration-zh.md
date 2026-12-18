@@ -32,7 +32,7 @@
 | 偏好设置页面 | 文档 |
 |---|---|
 | 通用 / 高级 | [设置文件参考](Configuration-zh) |
-| 搜索窗口 / 功能 / 使用统计 | [搜索与快捷键](Usage-zh)、[置顶、常用和最近使用](Recent-zh) (空搜索框); 功能页里的各项: [浏览器书签](Bookmarks-zh)、[窗口切换](Window-Switching-zh)、[系统命令和终端](System-Commands-zh) |
+| 搜索窗口 / 功能 / 使用统计 | [搜索与快捷键](Usage-zh)、[置顶、常用和最近使用](Recent-zh) (空搜索框); 功能页里的各项: [浏览器书签](Bookmarks-zh)、[窗口切换](Window-Switching-zh)、[菜单搜索](Menu-Search-zh)、[系统命令和终端](System-Commands-zh) |
 | 网页搜索 | [网页搜索](Web-Search-zh) |
 | 外观 | [主题](Themes-zh) |
 | 应用 | [设置文件参考: 应用索引](Configuration-zh#applications-应用) |

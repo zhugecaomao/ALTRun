@@ -95,6 +95,7 @@
 #Include %A_ScriptDir%\..\Src\Providers\FileSearchProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\TerminalProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\WindowProvider.ahk
+#Include %A_ScriptDir%\..\Src\Providers\MenuProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\RecentProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ScriptProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ScriptFilter.ahk

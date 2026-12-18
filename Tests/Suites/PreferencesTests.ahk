@@ -2032,7 +2032,7 @@ class PreferencesTests {
             for ctrl in controls
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword"))
                     ctrl.GetPos(&kx), keywords .= kx " "
-            eq("keywords in line with the right column", keywords, cx " " cx " " cx " ")
+            eq("keywords in line with the right column", keywords, cx " " cx " " cx " " cx " ")
             eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
             ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off
             ui := PrefsPages._features
@@ -2558,7 +2558,7 @@ class PreferencesTests {
                         for index, ctrl in controls
                             if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length)
                                 controls[index + 1].GetPos(, , &w), widths .= w " "
-                        eq("Features: the three keyword boxes", widths, Format("{1} {1} {1} ", Win.Scale(120)))
+                        eq("Features: the four keyword boxes", widths, Format("{1} {1} {1} {1} ", Win.Scale(120)))
                         for index, ctrl in controls
                             if (ctrl.Type = "Edit")
                                 ctrl.GetPos(&x, , &w), (x + w > right + 1) && eq("Features: inside the page", ctrl.Value, "")

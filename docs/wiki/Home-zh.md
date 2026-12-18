@@ -33,6 +33,7 @@ ALTRun 是一个参照 macOS 上的 [Alfred](https://www.alfredapp.com/) 设计�
 | [网页搜索](Web-Search-zh) | `g` / `bd` 等关键字、自己加搜索引擎、兜底搜索 |
 | [浏览器书签](Bookmarks-zh) | 搜索、打开和复制书签 URL; 搜索浏览器历史记录 (`h`) |
 | [窗口切换](Window-Switching-zh) | 搜索已经打开的窗口并切换过去 |
+| [菜单搜索](Menu-Search-zh) | `m`: 搜索当前程序的菜单栏, 执行里面的命令 |
 | [计算器](Calculator-zh) | 算式、单位和货币换算、人民币大写金额、附带的结构计算 |
 | [系统命令和终端](System-Commands-zh) | 锁屏、关机等系统命令的完整列表; `>` 运行命令 |
 

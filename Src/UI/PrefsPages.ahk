@@ -452,7 +452,7 @@ class PrefsPages {
         PrefsForm.BeginPage("Prefs.Page.Features", 130, true), page := PrefsForm._current   ; in sections: no group labels; 130: room for "Browser bookmarks"
         PrefsForm.Section("Prefs.EnabledFeatures")
         checks := Map(), update := ""                                       ; feature -> its check box; update: below, grays out the options of features turned off
-        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "FileSearch", "Scripts", "Terminal", "System", "Help"]
+        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu", "FileSearch", "Scripts", "Terminal", "System", "Help"]
         x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // 2   ; two columns across the page: the English names are long, three would wrap
         startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW
         rowH := 20                                                          ; row spacing: at least 4 more than a check box (Chinese and Japanese check boxes are taller)
@@ -504,11 +504,12 @@ class PrefsPages {
         browse := PrefsForm.Add("Button", "x" browseX " y" (shellY - 1) " w30", I18n.T("Prefs.Browse"))
         browse.OnEvent("Click", (*) => PrefsPages.BrowseShell(terminal.Second))
         added(() => checks["Terminal"].Value)
-        ; bookmarks and windows: also in normal search + a keyword that searches only them; browser history: only with its keyword (private)
-        for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"]] {
+        ; bookmarks and windows: also in normal search + a keyword that searches only them; browser history (private) and menu search:
+        ; only with their keyword
+        for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"], ["Menu", "Prefs.Feature.Menu"]] {
             rowY := PrefsForm._y
             sideX := x0 + columnW                                           ; the keyword: aligned with the right column of the features above
-            if (row[1] = "BrowserHistory") {
+            if (row[1] = "BrowserHistory" || row[1] = "Menu") {
                 PrefsForm.Label(row[2])
                 PrefsForm._y += 3
                 PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" (sideX - 8 - PrefsForm.InputX()), I18n.T("Prefs.KeywordOnly"))
@@ -524,7 +525,7 @@ class PrefsPages {
         }
         PrefsForm._y -= 3
         PrefsForm.Desc("Prefs.FeatureKeyword", PrefsForm.LabelX())        ; below the rows' names, as other descriptions on a page in sections
-        from := page.Controls.Length                                        ; the description is for all three rows: never grayed out
+        from := page.Controls.Length                                        ; the description is for all the rows: never grayed out
         PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines)})   ; no description: this page is full (it is in the Edit... window)
         added(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value)   ; the other browsers' folders: read for bookmarks and history
         update := () => PrefsPages._GrayFeatureOptions(groups)
