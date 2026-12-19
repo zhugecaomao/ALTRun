@@ -96,5 +96,50 @@
     });
   });
 
+  // 下载次数: 页面里是生成网站时的数字 (定时任务常晚几个小时), 打开时再向 GitHub API 要一次现在的; 算法同 site/build.py
+  // release_downloads (正式版 + 测试版, 加上测试版说明里记下的被替换 zip 的次数). 不带 token 每个 IP 每小时 60 次, 所以 10 分钟内
+  // 用 localStorage 里上次的结果; 读不到或比页面里的数字小 (只读到一部分等) 就保留页面里的
+  var downloads = document.getElementById("downloads");                // theme.html has none
+  if (downloads && window.fetch) {
+    var shown = parseInt(downloads.textContent.replace(/\D/g, ""), 10) || 0;
+    var showCount = function (total) {
+      if (total > shown) downloads.textContent = total.toLocaleString("en-US");
+    };
+    var releaseDownloads = function (release) {
+      var total = 0, counted = {}, asset;
+      var mark = /<!--\s*altrun-test-downloads:\s*(\d+)(?:\s+counted:\s*([\d=,]*))?\s*-->/.exec(release.body || "");
+      if (mark) {
+        total = parseInt(mark[1], 10);
+        (mark[2] || "").replace(/(\d+)=(\d+)/g, function (all, id, count) { counted[id] = parseInt(count, 10); });
+      }
+      (release.assets || []).forEach(function (a) {
+        total += Math.max(a.download_count - (counted[a.id] || 0), 0);
+      });
+      return total;
+    };
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem("altrun-downloads") || "null"); } catch (e) { cached = null; }
+    if (cached && typeof cached.total === "number" && Date.now() - cached.time < 10 * 60 * 1000) {
+      showCount(cached.total);
+    } else {
+      var sum = 0;
+      var page = function (n) {
+        return fetch("https://api.github.com/repos/zhugecaomao/ALTRun/releases?per_page=100&page=" + n, { headers: { Accept: "application/vnd.github+json" } })
+          .then(function (response) {
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+          })
+          .then(function (releases) {
+            releases.forEach(function (r) { sum += releaseDownloads(r); });
+            return releases.length < 100 ? sum : page(n + 1);
+          });
+      };
+      page(1).then(function (total) {
+        try { localStorage.setItem("altrun-downloads", JSON.stringify({ total: total, time: Date.now() })); } catch (e) { /* 不记住也能用 */ }
+        showCount(total);
+      }, function () { /* 没网、超出次数限制等: 保留生成网站时的数字 */ });
+    }
+  }
+
   setLang(preferred);
 })();
