@@ -70,12 +70,12 @@
 <td width="50%"><img src="docs/images/screenshots/demo-snippets.png" alt="文字片段: ;thx 展开成一封回复"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>计算器</b>: <code>12*(3+4)</code>、<code>10 km in mi</code>、<code>255 in hex</code>、<code>today + 30 days</code>、<code>100 usd to cny</code>, 输入即出结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Calculator-zh">详情</a>)</td>
 <td width="50%" align="center"><b>文件搜索</b>: <code>空格</code> + 名称; 开着 Everything 时搜遍全盘, 否则用内置索引 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh">详情</a>)</td>
+<td width="50%" align="center"><b>按类型搜索</b>: <code>doc 报告</code> 只搜文档; 还有 <code>pic</code>、<code>video</code>、<code>zip</code>、<code>exe</code>、<code>cad</code>... 类型可以自己加 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh#文件类型和扩展名">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/demo-calculator.png" alt="计算器: 输入即出结果, 也能换算单位"></td>
 <td width="50%"><img src="docs/images/screenshots/files.png" alt="文件搜索"></td>
+<td width="50%"><img src="docs/images/screenshots/filetype.png" alt="按类型搜索: doc report 只搜文档"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>浏览文件夹</b>: 输入路径; <code>Tab</code> 进入, <code>Backspace</code> 返回上一级 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh#浏览文件夹">详情</a>)</td>
@@ -86,12 +86,20 @@
 <td width="50%"><img src="docs/images/screenshots/pinyin.png" alt="拼音首字母"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>网页搜索</b>: <code>g 关键词</code>、<code>bd 关键词</code> 或自己加的搜索引擎; 一个关键字可以同时打开几个网站 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search-zh">详情</a>)</td>
 <td width="50%" align="center"><b>窗口切换</b>: <code>w</code> + 标题或程序名, 切换到已经打开的窗口 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Window-Switching-zh">详情</a>)</td>
+<td width="50%" align="center"><b>菜单搜索</b>: <code>m</code> + 命令名的一部分, 执行打开 ALTRun 之前那个程序的菜单命令, 比如记事本、Total Commander (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Menu-Search-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/websearch.png" alt="网页搜索"></td>
 <td width="50%"><img src="docs/images/screenshots/windows.png" alt="窗口切换"></td>
+<td width="50%"><img src="docs/images/screenshots/menu-search.png" alt="菜单搜索: m 加命令名的一部分, 在记事本里执行"></td>
+</tr>
+<tr>
+<td width="50%" align="center"><b>计算器</b>: <code>12*(3+4)</code>、<code>10 km in mi</code>、<code>255 in hex</code>、<code>today + 30 days</code>、<code>100 usd to cny</code>, 输入即出结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Calculator-zh">详情</a>)</td>
+<td width="50%" align="center"><b>网页搜索</b>: <code>g 关键词</code>、<code>bd 关键词</code> 或自己加的搜索引擎; 一个关键字可以同时打开几个网站 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search-zh">详情</a>)</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/demo-calculator.png" alt="计算器: 输入即出结果, 也能换算单位"></td>
+<td width="50%"><img src="docs/images/screenshots/websearch.png" alt="网页搜索"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>脚本</b>: <code>.ahk</code>、<code>.ps1</code>、<code>.py</code> 脚本变成命令, 还能在你打字时列出实时结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts-zh#实时结果">详情</a>)</td>
