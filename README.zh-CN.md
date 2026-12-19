@@ -86,20 +86,26 @@
 <td width="50%"><img src="docs/images/screenshots/pinyin.png" alt="拼音首字母"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>网页搜索</b>: <code>g 关键词</code>、<code>bd 关键词</code> 或自己加的搜索引擎; 一个关键字可以同时打开几个网站 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search-zh">详情</a>)</td>
 <td width="50%" align="center"><b>窗口切换</b>: <code>w</code> + 标题或程序名, 切换到已经打开的窗口 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Window-Switching-zh">详情</a>)</td>
+<td width="50%" align="center"><b>菜单搜索</b>: <code>m</code> + 命令名的一部分, 执行打开 ALTRun 之前那个程序的菜单命令, 比如记事本、Total Commander (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Menu-Search-zh">详情</a>)</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/windows.png" alt="窗口切换"></td>
+<td width="50%"><img src="docs/images/screenshots/menu-search.png" alt="菜单搜索: m 加命令名的一部分, 在记事本里执行"></td>
+</tr>
+<tr>
+<td width="50%" align="center"><b>网页搜索</b>: <code>g 关键词</code>、<code>bd 关键词</code> 或自己加的搜索引擎; 一个关键字可以同时打开几个网站 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search-zh">详情</a>)</td>
+<td width="50%" align="center"><b>脚本</b>: <code>.ahk</code>、<code>.ps1</code>、<code>.py</code> 脚本变成命令, 还能在你打字时列出实时结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts-zh#实时结果">详情</a>)</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/screenshots/websearch.png" alt="网页搜索"></td>
-<td width="50%"><img src="docs/images/screenshots/windows.png" alt="窗口切换"></td>
-</tr>
-<tr>
-<td width="50%" align="center"><b>脚本</b>: <code>.ahk</code>、<code>.ps1</code>、<code>.py</code> 脚本变成命令, 还能在你打字时列出实时结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts-zh#实时结果">详情</a>)</td>
-<td width="50%" align="center"><b>主题</b>: 22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式; 也可以用<a href="https://zhugecaomao.github.io/ALTRun/theme.html">在线主题生成器</a>做自己的主题 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes-zh">详情</a>)</td>
-</tr>
-<tr>
 <td width="50%"><img src="docs/images/screenshots/script-filter.png" alt="脚本的实时结果"></td>
-<td width="50%"><img src="docs/images/screenshots/prefs-appearance.png" alt="主题"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><b>主题</b>: 22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式; 也可以用<a href="https://zhugecaomao.github.io/ALTRun/theme.html">在线主题生成器</a>做自己的主题 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes-zh">详情</a>)</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img width="50%" src="docs/images/screenshots/prefs-appearance.png" alt="主题"></td>
 </tr>
 </table>
 

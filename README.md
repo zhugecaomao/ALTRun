@@ -86,20 +86,26 @@
 <td width="50%"><img src="docs/images/screenshots/pinyin.png" alt="Pinyin initials"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>Web search</b>: <code>g keywords</code>, <code>bd keywords</code> or your own engines; one keyword can open several sites (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search">more</a>)</td>
 <td width="50%" align="center"><b>Window switching</b>: <code>w</code> + a title or program name switches to an open window (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Window-Switching">more</a>)</td>
+<td width="50%" align="center"><b>Menu search</b>: <code>m</code> + part of a command's name runs a menu command of the program you came from, such as Notepad or Total Commander (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Menu-Search">more</a>)</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/windows.png" alt="Window switching"></td>
+<td width="50%"><img src="docs/images/screenshots/menu-search.png" alt="Menu search: m and part of a command's name runs it in Notepad"></td>
+</tr>
+<tr>
+<td width="50%" align="center"><b>Web search</b>: <code>g keywords</code>, <code>bd keywords</code> or your own engines; one keyword can open several sites (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search">more</a>)</td>
+<td width="50%" align="center"><b>Scripts</b>: <code>.ahk</code>, <code>.ps1</code> and <code>.py</code> scripts become commands, and can show live results while you type (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts#live-results">more</a>)</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/screenshots/websearch.png" alt="Web search"></td>
-<td width="50%"><img src="docs/images/screenshots/windows.png" alt="Window switching"></td>
-</tr>
-<tr>
-<td width="50%" align="center"><b>Scripts</b>: <code>.ahk</code>, <code>.ps1</code> and <code>.py</code> scripts become commands, and can show live results while you type (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts#live-results">more</a>)</td>
-<td width="50%" align="center"><b>Themes</b>: 22 built-in themes in three densities, optionally following the Windows light / dark mode; make your own with the <a href="https://zhugecaomao.github.io/ALTRun/theme.html">online theme builder</a> (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes">more</a>)</td>
-</tr>
-<tr>
 <td width="50%"><img src="docs/images/screenshots/script-filter.png" alt="Live results of a script"></td>
-<td width="50%"><img src="docs/images/screenshots/prefs-appearance.png" alt="Themes"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><b>Themes</b>: 22 built-in themes in three densities, optionally following the Windows light / dark mode; make your own with the <a href="https://zhugecaomao.github.io/ALTRun/theme.html">online theme builder</a> (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes">more</a>)</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img width="50%" src="docs/images/screenshots/prefs-appearance.png" alt="Themes"></td>
 </tr>
 </table>
 
