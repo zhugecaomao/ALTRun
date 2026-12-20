@@ -243,16 +243,23 @@ Round_(label, appDir, outFile, seed, searches, others) {
 ; From ALTRun's log: background tasks over 50 ms ("Perf: slow <task> N ms", in versions that log it) are recorded as "bg <task>",
 ; errors as "log error", the icon cache save time and steps over 200 ms after start-up as "note"; searches over ProviderRegistry.SlowSearchMs
 ; (30 ms) as "prov (slow search)" with their total, and each source that took 10 ms or more in them as "prov <source id>" (which sources make
-; typing slow: Everything, script filters, browser history...)
+; typing slow: Everything, script filters, browser history...); each of those with the time it was logged as "bg at" (when it ended, to the
+; second), for bench_stats.py to find what ran during a slow keystroke
 HarvestLog() {
     try text := FileRead(LogFile, "UTF-8")
     catch
         return
     Loop Parse, text, "`n", "`r" {
-        if RegExMatch(A_LoopField, "\[DBG\] Perf: slow (.+) (\d+) ms$", &m)
+        logged := RegExMatch(A_LoopField, "^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d) ", &t) ? t[1] t[2] t[3] t[4] t[5] t[6] : ""
+        if RegExMatch(A_LoopField, "\[DBG\] Perf: slow (.+) (\d+) ms$", &m) {
             Rec("bg " m[1], m[2])
+            if (logged != "")
+                Rec("bg at", logged " " m[2] " " m[1])
+        }
         else if RegExMatch(A_LoopField, "\[DBG\] Perf: search \(\d+ chars\) (\d+) ms,(.*)$", &m) {
             Rec("prov (slow search)", m[1])
+            if (logged != "")
+                Rec("bg at", logged " " m[1] " (slow search)")
             pos := 1
             while (pos := RegExMatch(m[2], "(\S+)=(\d+)", &p, pos)) > 0
                 Rec("prov " p[1], p[2]), pos += p.Len
@@ -383,12 +390,13 @@ Type(text) {                                                                ; ty
 ; from the last character typed until the results are drawn
 TypeAndWait(text, metric, length := "") {
     Type(text)
-    start := NowMs()
+    start := NowMs(), at := A_Now
     ms := WaitFor(() => Probe(1, (length = "") ? StrLen(text) : length) = 1, 5000)
     if (ms = "")
         throw Error("results not ready for [" text "]: visible " Visible() " input length " Probe(8) " expected " ((length = "") ? StrLen(text) : length)
             . " SetResults calls " Probe(9) " active [" ActiveTitle() "]")
     Rec(metric, ms)
+    Rec("key at", at " " Round(ms))                                         ; when (to the second): bench_stats.py puts the slow ones next to the background work logged then
     if (ms > 300)
         Rec("slow " metric, "[" text "] " Round(ms))
 }
