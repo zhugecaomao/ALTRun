@@ -184,12 +184,14 @@ class TestRunner {
 
     ; The groups for -Shard N/5, about the same running time each (the slowest tests are printed as SLOW: when one group gets much
     ; longer, move a suite, or a single slow test with MovedTests). Tests.yml runs one job per group, so the count here and its matrix go together
-    static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, TimerScriptTests, ColorPickerTests, ProjectTests],
-                      [ProviderTests], [CoreTests, SearchWindowTests], [File2AhkTests]]
+    ; (12-20: group 2 took 36 ~ 48 s and the others 13 ~ 29 s, so every run waited for it: TimerScriptTests went to group 5 and
+    ; PreferencesFit to group 4)
+    static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, ColorPickerTests, ProjectTests],
+                      [ProviderTests], [CoreTests, SearchWindowTests], [File2AhkTests, TimerScriptTests]]
     ; Single tests that run in another group than their suite: the slowest of ExtensionTests (8.7 / 5.1 / 2.9 / 2.4 s on Windows),
-    ; which alone took 44 s as one group
+    ; which alone took 44 s as one group, and of PreferencesTests (PreferencesFit, 5.6 s)
     static MovedTests := Map("ExtensionTests.SyncWindowReal", 5, "ExtensionTests.QuickSwitchFavorites", 5,
-                             "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5)
+                             "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5, "PreferencesTests.PreferencesFit", 4)
     static SlowMs := 2000
 
     ; Runs every test of every suite (or of one group): a test is a static method whose name doesn't start with "_".
