@@ -10,19 +10,19 @@
 #SingleInstance Off
 #NoTrayIcon
 
-log := A_Args[1]
-edit := Menu(), edit.Add("&Paste", (name, *) => FileAppend(name "`n", log, "UTF-8")), edit.Disable("&Paste")
-bar := MenuBar(), bar.Add("&Edit", edit)
+logFile := A_Args[1]
+editMenu := Menu(), editMenu.Add("&Paste", (name, *) => FileAppend(name "`n", logFile, "UTF-8")), editMenu.Disable("&Paste")
+bar := MenuBar(), bar.Add("&Edit", editMenu)
 g := Gui("+ToolWindow", "ALTRun Fake Menu Init Window")
 g.MenuBar := bar
 OnMessage(0x117, Init)                                                      ; WM_INITMENUPOPUP
-OnMessage(0x8001, (*) => edit.Disable("&Paste"))                            ; WM_APP + 1: grayed out again
+OnMessage(0x8001, (*) => editMenu.Disable("&Paste"))                        ; WM_APP + 1: grayed out again
 g.Show("NA x0 y0 w240 h80")
 SetTimer(() => ExitApp(), -20000)
 
 Init(wParam, lParam, msg, hwnd) {
-    if (hwnd != g.Hwnd || wParam != edit.Handle)
+    if (hwnd != g.Hwnd || wParam != editMenu.Handle)
         return
-    FileAppend("init " (lParam & 0xFFFF) "`n", log, "UTF-8")
-    edit.Enable("&Paste")
+    FileAppend("init " (lParam & 0xFFFF) "`n", logFile, "UTF-8")
+    editMenu.Enable("&Paste")
 }
