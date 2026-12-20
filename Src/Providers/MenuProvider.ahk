@@ -68,7 +68,7 @@ class MenuProvider {
         return ResultItem(command.Title, subtitle, {
             Icon: icon, Score: score, Exclusive: true, Valid: !command.Grayed, Source: command,
             Uid: "menu:" StrLower(program) ">" TextTools.JoinList(command.Path, ">") ">" command.Title,   ; the same command in the same program each time
-            RunTitle: I18n.T("MenuSearch.RunTitle"), OnRun: (*) => MenuProvider.Run(hwnd, id)
+            RunTitle: I18n.T("MenuSearch.RunTitle"), OnRun: (*) => MenuProvider.Run(hwnd, id, command.Owner)
         })
     }
 
@@ -78,7 +78,9 @@ class MenuProvider {
         if (cache.Hwnd = hwnd && A_TickCount - cache.Time < MenuProvider.CacheMs)
             return cache.Commands
         commands := []
-        MenuProvider.ReadMenu(menu, [], commands)
+        MenuProvider._initFailed := false
+        MenuProvider.InitMenu(hwnd, 0x116, menu, 0)                         ; WM_INITMENU: the menu bar is about to be used
+        MenuProvider.ReadMenu(menu, [], commands, hwnd)
         for command in commands {
             place := TextTools.JoinList(command.Path, " ")
             command.Keys := [FuzzyMatcher.Key(command.Title), FuzzyMatcher.Key(command.Title " " place " " command.Shortcut), FuzzyMatcher.PinyinKey(command.Title)
@@ -88,9 +90,12 @@ class MenuProvider {
         return commands
     }
 
-    ; The commands of a menu and its submenus -> commands: [{Title, Shortcut, Path, Id, Grayed, Checked}], in menu order. above: the
-    ; names of the menus above it
-    static ReadMenu(menu, above, commands) {
+    ; The commands of a menu and its submenus -> commands: [{Title, Shortcut, Path, Id, Grayed, Checked, Owner}], in menu order. above:
+    ; the names of the menus above it. With hwnd, each submenu is first announced to the window (WM_INITMENUPOPUP) as when it opens:
+    ; many programs (all MFC ones: ON_UPDATE_COMMAND_UI) gray out and check their items only then, so without it the states were
+    ; those of the last time the menu was opened (a Paste grayed out with text on the clipboard: Enter refused it), and menus they
+    ; fill only then ("recent files") were empty. Owner: {Menu, Pos} of the submenu the command is in, announced again before it runs
+    static ReadMenu(menu, above, commands, hwnd := 0, owner := "") {
         count := DllCall("GetMenuItemCount", "Ptr", menu, "Int")
         if (count <= 0 || above.Length >= 8 || (MenuProvider.MenuStyle(menu) & 0x08000000))   ; MNS_NOTIFYBYPOS: its items are told by position (WM_MENUCOMMAND), not run here
             return
@@ -106,15 +111,30 @@ class MenuProvider {
             if (title = "")
                 continue
             if info.Sub {
-                if !(info.State & 0x3)                                      ; a grayed-out submenu: none of it can be picked
-                    MenuProvider.ReadMenu(info.Sub, MenuProvider._Append(above, title), commands)
+                if !(info.State & 0x3) {                                    ; a grayed-out submenu: none of it can be picked
+                    sub := {Menu: info.Sub, Pos: A_Index - 1}
+                    MenuProvider.InitMenu(hwnd, 0x117, sub.Menu, sub.Pos)
+                    MenuProvider.ReadMenu(sub.Menu, MenuProvider._Append(above, title), commands, hwnd, sub)
+                }
                 continue
             }
-            commands.Push({Title: title, Shortcut: shortcut, Path: above, Id: info.Id, Grayed: (info.State & 0x3) != 0, Checked: (info.State & 0x8) != 0})
+            commands.Push({Title: title, Shortcut: shortcut, Path: above, Id: info.Id, Grayed: (info.State & 0x3) != 0, Checked: (info.State & 0x8) != 0
+                , Owner: owner})
         }
     }
 
     static _Append(list, value) => (copy := list.Clone(), copy.Push(value), copy)
+
+    ; WM_INITMENU (0x116) / WM_INITMENUPOPUP (0x117, lParam: the submenu's position in its menu) to hwnd, waiting at most 200 ms (not at
+    ; all for a program that doesn't respond). After one that fails (a hung or slow program, one running as administrator), none more
+    ; until the menu is read again: the states are then read as they are, as before
+    static _initFailed := false
+    static InitMenu(hwnd, msg, menu, pos) {
+        if (!hwnd || MenuProvider._initFailed)
+            return
+        if !DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", menu, "Ptr", pos & 0xFFFF, "UInt", 0x2, "UInt", 200, "Ptr*", &result := 0, "Ptr")   ; SMTO_ABORTIFHUNG
+            MenuProvider._initFailed := true
+    }
 
     ; MENUITEMINFOW of the item at pos -> {Type, State, Id, Sub}, or "" when it can't be read
     static ItemInfo(menu, pos) {
@@ -147,12 +167,18 @@ class MenuProvider {
         return Trim(StrReplace(StrReplace(StrReplace(text, "&&", Chr(1)), "&"), Chr(1), "&"))
     }
 
-    ; Enter: the command must still be in the menu and not grayed out (read again by its id, also in the submenus); the window comes
-    ; back to the front, then gets WM_COMMAND as when the command is picked (posted: a command opening a dialog doesn't hold ALTRun)
-    static Run(hwnd, id) {
+    ; Enter: the command must still be in the menu and not grayed out (read again by its id, also in the submenus; its submenu, owner,
+    ; announced to the window first, as when it opens); the window comes back to the front, then gets WM_COMMAND as when the command
+    ; is picked (posted: a command opening a dialog doesn't hold ALTRun)
+    static Run(hwnd, id, owner := "") {
         if !WinExist("ahk_id " hwnd)
             return (MenuProvider.NotifyFn.Call(I18n.T("Win.Gone")), false)
         bar := DllCall("GetMenu", "Ptr", hwnd, "Ptr")
+        if (bar && IsObject(owner)) {
+            MenuProvider._initFailed := false
+            MenuProvider.InitMenu(hwnd, 0x116, bar, 0)
+            MenuProvider.InitMenu(hwnd, 0x117, owner.Menu, owner.Pos)
+        }
         state := bar ? DllCall("GetMenuState", "Ptr", bar, "UInt", id, "UInt", 0, "UInt") : 0xFFFFFFFF   ; MF_BYCOMMAND
         if (state = 0xFFFFFFFF || (state & 0x10))                           ; not there anymore, or a submenu (MF_POPUP)
             return (MenuProvider.NotifyFn.Call(I18n.T("MenuSearch.NotThere")), false)
