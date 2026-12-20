@@ -1,6 +1,8 @@
 # Makes the UI screenshots for the README / Wiki on Windows (Tests\Screenshots\TakeScreenshots.ahk),
 # uploads the changed ones as artifacts (one per group); on branches other than main it commits them back to the branch.
 # Run by hand, "scenes" can name only the scenes to shoot (e.g. "prefs-general shellmenu"); empty = all of them.
+# On a push, a line "Shots: prefs-general shellmenu" in the message of its last commit does the same, and "Shots: none" shoots nothing
+# (a push shot all of them before: about 400 s on three runners, and pixel noise in images the change didn't touch, 12-18)
 # Not on Dependabot's branches: a version bump of an action in this file doesn't change the screenshots, and the commit would add
 # pixel noise to its pull request (and clash with screenshots changed on main meanwhile)
 name: Screenshots
@@ -32,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       shoot: ${{ steps.check.outputs.shoot }}
+      scenes: ${{ steps.check.outputs.scenes }}
     steps:
       - uses: actions/checkout@v7
         if: github.event_name == 'push'
@@ -45,7 +48,15 @@ jobs:
           if git diff --quiet "$base" HEAD -- Tests/Screenshots .github/workflows/screenshots.yml; then
             echo "Only changes from main: no screenshots"; echo "shoot=false" >> "$GITHUB_OUTPUT"
           else
+            # "Shots: a b" in the last commit's message: only those scenes ("none": no run). Only names (letters, digits, -) are taken
+            line=$(git log -1 --format=%B | grep -iE '^Shots:' | tail -n 1 | sed -E 's/^[Ss][Hh][Oo][Tt][Ss]:[[:space:]]*//' || true)
+            scenes=$(tr -s ' \t' '\n\n' <<<"$line" | grep -E '^[A-Za-z0-9-]+$' | tr '\n' ' ' | sed 's/ *$//' || true)
+            if [ "$(tr 'A-Z' 'a-z' <<<"$scenes")" = "none" ]; then
+              echo "Shots: none"; echo "shoot=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "Scenes: ${scenes:-all}"
             echo "shoot=true" >> "$GITHUB_OUTPUT"
+            echo "scenes=$scenes" >> "$GITHUB_OUTPUT"
           fi
 
   # Three runners in parallel, each with its own display scale: the themes (150%), the other search window scenes (150%) and the
@@ -74,7 +85,7 @@ jobs:
             skip: ""
     env:
       GH_TOKEN: ${{ github.token }}
-      SCENES: ${{ inputs.scenes }}
+      SCENES: ${{ inputs.scenes || needs.changes.outputs.scenes }}
     steps:
       - uses: actions/checkout@v7
 
@@ -184,6 +195,8 @@ jobs:
 
       - name: Commit screenshots to the branch
         shell: bash
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           cp shots/*.png docs/images/screenshots/ 2>/dev/null || true
           git config user.name "github-actions[bot]"
@@ -193,4 +206,12 @@ jobs:
           # [skip ci]: a push with GITHUB_TOKEN starts PR checks only after someone approves them (they waited with no jobs
           # and turned red when the PR closed); this commit only changes images, the commit before it was tested
           git commit -m "Update screenshots [skip ci]"
-          git push origin "HEAD:${{ github.ref_name }}"
+          # Another run (one started by hand next to one started by a push) may have committed meanwhile: rebase on it and push
+          # again. Only images change here; for an image both changed, this run's (the newer) is kept (12-18: the push was rejected)
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            echo "Push rejected, rebasing on $BRANCH (attempt $attempt)"
+            sleep $((attempt * 5))
+            git pull --rebase -X theirs origin "$BRANCH" || { git rebase --abort || true; exit 1; }
+          done
+          exit 1
