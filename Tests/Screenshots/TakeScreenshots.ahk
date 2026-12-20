@@ -297,11 +297,17 @@ class Shots {
             "Annual Report 2026\Archive\Annual Report 2025.pdf",
             "Travel\Tokyo Trip Itinerary.pdf"
         ]
+        ; Fixed "date modified" (Explorer, Quick Switch): with the time of the run, every full run changed those screenshots (12-20).
+        ; In the order they were made, as before, and the folders newest
+        stamp := "20261116080000"
         for relative in files {
             SplitPath(Shots.DemoDir "\" relative, , &dir)
             DirCreate(dir)
             FileAppend("", Shots.DemoDir "\" relative)
+            FileSetTime(stamp := DateAdd(stamp, 47, "Minutes"), Shots.DemoDir "\" relative)
         }
+        FileSetTime("20261116160000", Shots.DemoDir "\*", "M", "DR")              ; after the files: adding one changes its folder's time
+        FileSetTime("20261116160000", Shots.DemoDir, "M", "D")
         ; Applications: only the shortcuts here are indexed, so the results don't depend on what the machine has installed
         ; (Notepad, Command Prompt and other Windows tools are ALTRun's built-in system commands, no need to create them)
         appDir := drive "\ALTRun Demo Apps"
@@ -402,9 +408,10 @@ class Shots {
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; Clipboard history: a few common texts, one of them pinned
+    ; Clipboard history: a few common texts, one of them pinned. Today at fixed times: the list shows only the time for today's
+    ; entries, and with the time of the run every run changed the screenshot
     static WriteClipboard() {
-        entries := [], stamp := A_Now
+        entries := [], stamp := FormatTime(, "yyyyMMdd") "103000"
         for item in [["SELECT name, total FROM orders WHERE total > 100", 0],
                      ["Thanks, the new homepage looks great!", 0],
                      ["C:\Demo Projects\Annual Report 2026", 0],
