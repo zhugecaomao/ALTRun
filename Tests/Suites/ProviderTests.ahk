@@ -4250,8 +4250,6 @@ class ProviderTests {
         gone := Menu(), gone.Add("Hidden", pick)
         bar := MenuBar(), bar.Add("&File", fileMenu), bar.Add("视图(&V)", view), bar.Add("Gone", gone), bar.Disable("Gone")
         g := Gui("+ToolWindow", "ALTRun menu search test"), g.MenuBar := bar
-        editMenu := Menu(), editMenu.Add("&Paste", pick), editMenu.Disable("&Paste")   ; for the WM_INITMENUPOPUP test below
-        editBar := MenuBar(), editBar.Add("&Edit", editMenu)
         g.Show("NA x0 y0 w240 h80")
         ownerDrawn(view.Handle, 2), ownerDrawn(view.Handle, -1)             ; Zoom In: drawn by the program, its text kept; an item with no text
         ownerDrawn(menu, pos) {                                             ; as FakeMenuWindow.OwnerDrawn
@@ -4267,6 +4265,10 @@ class ProviderTests {
         search(text, hwnd) {
             App.PreviousWindow := hwnd, MenuProvider._cache := {Hwnd: 0, Time: 0, Commands: []}
             return MenuProvider.Search(SearchQuery(text))
+        }
+        logged() {                                                          ; FakeMenuInitWindow's log (read again while it may be being written)
+            try return StrReplace(Trim(FileRead(A_Temp "\ALTRun-menu-init-test.txt", "UTF-8"), "`n"), "`n", "|")
+            return ""
         }
         show(items) {
             list := ""
@@ -4297,24 +4299,6 @@ class ProviderTests {
             Sleep(100)
             eq("only Save As ran", picked.Length, 1)
 
-            ; A program that sets its states only when a submenu opens (WM_INITMENUPOPUP, as all MFC programs do): told before the list is
-            ; read, with the submenu's position, and again before Enter runs a command (grayed out since, enabled again by the program)
-            eg := Gui("+ToolWindow", "ALTRun menu init test"), eg.MenuBar := editBar
-            eg.Show("NA x0 y200 w200 h60")
-            inits := []
-            onInit := (wParam, lParam, msg, hwnd) => (hwnd = eg.Hwnd && wParam = editMenu.Handle) ? (inits.Push(lParam), editMenu.Enable("&Paste"), "") : ""
-            OnMessage(0x117, onInit)
-            try {
-                eq("states set when the submenu opens: read after it", show(search("m ", eg.Hwnd)), "Paste|Edit|1/")
-                eq("the submenu's position", inits.Length ? inits[1] : "", 0)
-                items := search("m paste", eg.Hwnd)
-                editMenu.Disable("&Paste"), count := inits.Length
-                eq("run: told again first", (items.Length ? items[1].OnRun.Call() : "") "|" (inits.Length - count) "|" TestUtil.WaitFor(() => picked.Length = 2, 2000)
-                    . "|" picked[picked.Length], "1|1|1|&Paste")
-            } finally {
-                OnMessage(0x117, onInit, 0)
-                eg.Destroy()
-            }
 
             eq("no window: a hint", show(search("m ", 0)), "Open ALTRun from a program's window, then type m|Menu Search lists the menu bar of the window you came from|0/")
             noMenu := Gui("+ToolWindow", "ALTRun menu test without a menu"), noMenu.Show("NA x0 y100 w200 h60")
@@ -4340,6 +4324,25 @@ class ProviderTests {
                 } finally {
                     ProcessClose(fakePid)
                     try FileDelete(pickedFile)
+                }
+
+                ; A program that sets its states only when a submenu opens (WM_INITMENUPOPUP, as all MFC programs do): told before the
+                ; list is read, with the submenu's position, and again before Enter runs a command (grayed out since, enabled again by
+                ; the program). In another process: a menu changed by the script's own handler of the message crashed AutoHotkey at exit
+                logFile := A_Temp "\ALTRun-menu-init-test.txt"
+                try FileDelete(logFile)
+                Run('"' A_AhkPath '" "' A_ScriptDir '\Fixtures\FakeMenuInitWindow.ahk" "' logFile '"', , , &initPid)
+                try {
+                    initHwnd := WinWait("ALTRun Fake Menu Init Window ahk_pid " initPid, , 5)
+                    eq("states set when the submenu opens: read after it", show(search("m ", initHwnd)), "Paste|Edit|1/")
+                    eq("the submenu's position", logged(), "init 0")
+                    items := search("m paste", initHwnd)
+                    SendMessage(0x8001, 0, 0, , "ahk_id " initHwnd)            ; Paste grayed out again
+                    eq("run: told again first", (items.Length ? items[1].OnRun.Call() : "") "|" TestUtil.WaitFor(() => InStr(logged(), "&Paste"), 3000) "|" logged()
+                        , "1|1|init 0|init 0|init 0|&Paste")
+                } finally {
+                    ProcessClose(initPid)
+                    try FileDelete(logFile)
                 }
             }
         } finally {
