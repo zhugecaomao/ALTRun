@@ -181,10 +181,8 @@ class MenuProvider {
     static _TcKeyword() {
         if !ProviderRegistry.IsEnabled(ScriptProvider)
             return ""
-        for script in ScriptProvider.Scripts
-            if (script.Name = "TC Commands.ahk" && script.Keyword != "")
-                return script.Keyword
-        return ""
+        script := ScriptProvider.FindByFileName("TC Commands.ahk", ScriptProvider.Scripts)   ; also in a subfolder
+        return IsObject(script) ? script.Keyword : ""
     }
 
     static _Hint(title, subtitle, icon) => ResultItem(title, subtitle, {Icon: icon, Valid: false, Score: 1000, Exclusive: true})
