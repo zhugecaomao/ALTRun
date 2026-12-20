@@ -3745,6 +3745,13 @@ class ProviderTests {
             eq("subfolder, file name, uid", ocr.Subfolder "|" ocr.FileName "|" ScriptProvider.Uid(ocr), "Tools|ocr.ahk|script:tools\ocr.ahk")
             eq("same file name in two folders", ScriptProvider.FindByName("Another\ocr.ahk").Path, root "\Another\ocr.ahk")
             eq("the folder's own: as before", ScriptProvider.Uid(ScriptProvider.FindByName("a.ahk")) "|" ScriptProvider.FindByName("a.ahk").Subfolder, "script:a.ahk|")
+            ; By file name (TC Commands, Media Keys): also in a subfolder, the first folder that has it; the folder's own first
+            eq("by file name: in a subfolder", ScriptProvider.FindByFileName("X.ahk").Path, root "\Tools\Deep\x.ahk")
+            eq("by file name: two folders, the first", ScriptProvider.FindByFileName("ocr.ahk").Path, root "\Another\ocr.ahk")
+            eq("by file name: none", ScriptProvider.FindByFileName("missing.ahk"), "")
+            FileAppend("; @altrun.title Own ocr`n", root "\ocr.ahk", "UTF-8")
+            ScriptProvider.Load()
+            eq("by file name: the folder's own first", ScriptProvider.FindByFileName("ocr.ahk").Path, root "\ocr.ahk")
             FileAppend("; @altrun.title Fresh`n", root "\Tools\Deep\fresh.ahk", "UTF-8")
             ScriptProvider._checked := 0                                     ; a new file in a subfolder: read again at the next search
             found := ""

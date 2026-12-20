@@ -270,7 +270,7 @@ class HotkeyEditor {
             return {Text: I18n.T("CommandPicker.Kind.Script") " · " script.Name " · " I18n.T(rule), Missing: false}
         }
         if (SystemProvider.MovedId(id) != "") {                            ; runs the script's item, or says it needs the script (in red)
-            missing := !IsObject(ScriptProvider.FindByName(SystemProvider.MediaScript))
+            missing := !IsObject(ScriptProvider.FindByFileName(SystemProvider.MediaScript))
             return {Text: I18n.T(missing ? "HotkeyEditor.Detail.MovedMissing" : "HotkeyEditor.Detail.Moved", SystemProvider.MediaTitle()), Missing: missing}
         }
         command := HotkeyEditor._System(id)

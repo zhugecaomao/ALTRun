@@ -198,7 +198,7 @@ class SystemProvider {
     ; A moved command: its item in MediaScript, run as Enter on it in the search window would; without the script, where it went
     static _RunMoved(id) {
         ScriptProvider._RefreshIfChanged()                                  ; just added to the Scripts folder: found at once
-        script := ScriptProvider.FindByName(SystemProvider.MediaScript)
+        script := ScriptProvider.FindByFileName(SystemProvider.MediaScript)      ; also in a subfolder
         if IsObject(script)
             return ScriptFilter.RunItem(script, SystemProvider.MovedToScript[id], "")
         Logger.Warn("SystemProvider: " id " is in the script library now, and " SystemProvider.MediaScript " isn't in the Scripts folder")

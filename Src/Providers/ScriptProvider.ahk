@@ -121,6 +121,16 @@ class ScriptProvider {
         return ""
     }
 
+    ; The script with this file name (any case) wherever it is: in the folder itself, else the first subfolder that has it (the
+    ; folder's own scripts come first). For the library scripts ALTRun looks for by name (TC Commands, Media Keys), which a user may
+    ; keep in a subfolder; "" when there is none. scripts: the list to look in (default: as the folder has them now)
+    static FindByFileName(fileName, scripts := "") {
+        for script in IsObject(scripts) ? scripts : ScriptProvider.Current()
+            if (script.FileName = fileName)
+                return script
+        return ""
+    }
+
     ; Whether "@altrun.selection" (or "@altrun.types") names one of these content types (any case)
     static ForTypes(script, types) {
         for name in script.Selection
