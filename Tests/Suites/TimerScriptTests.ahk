@@ -71,7 +71,7 @@ class TimerScriptTests {
             TimerScript.Save("2", DateAdd(A_NowUTC, 3030, "Seconds"), A_NowUTC, "Later")                         ; just set: its program may be starting
             TimerScript.Save("3", DateAdd(A_NowUTC, 630, "Seconds"), A_NowUTC, "")
             FileAppend("not a reminder", TimerScript.Dir "\4.txt")
-            left := (rows) => RegExReplace(rows, "(\d+ min)( \d+ s)? left" dot "at \d\d:\d\d", "$1 left")   ; (the seconds go by)
+            left := (rows) => RegExReplace(rows, "(\d+ min)( \d+ s)? left" dot "at (tomorrow )?\d\d:\d\d", "$1 left")   ; (the seconds go by; due after midnight in the last hour of a day)
             eq("running, the soonest first", left(show(TimerScript.List(""))),
                 "Reminder|10 min left" dot "Enter cancels it|cancel|3|script|1/Later|50 min left" dot "Enter cancels it|cancel|2|script|1/")
             eq("gone: deleted", FileExist(TimerScript.File("1")) "|" (FileExist(TimerScript.File("2")) != ""), "|1")
