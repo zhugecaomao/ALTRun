@@ -2852,14 +2852,34 @@ Func | PTTools | PT Tools (AHK)=99
         if failed                                                           ; Wine may not support exclusive opening; then the write just succeeds
             eq("write file: gives up, original kept, no tmp left", JSON.Parse(FileRead(jsonFile, "UTF-8"))["k"] "|" (FileExist(jsonFile "*.tmp") ? "tmp" : ""), "v3|")
         binFile := dir "\data.bin", bytes := Buffer(4), NumPut("UInt", 0x01020304, bytes)    ; binary content through SafeFile.Write
-        SafeFile.Write(binFile, (out) => (out.Write("AB"), out.RawWrite(bytes, 4)))
+        SafeFile.Write(binFile, (out) => (out.Write("AB"), out.RawWrite(bytes, 4)), 6)
         back := FileRead(binFile, "RAW")
         eq("write binary", back.Size "|" StrGet(back, 2, "CP0") "|" Format("{:X}", NumGet(back, 2, "UInt")), "6|AB|1020304")
         failed := false
-        try SafeFile.Write(binFile, (out) => (out.Write("x"), Integer("not a number")))
+        try SafeFile.Write(binFile, (out) => (out.Write("x"), Integer("not a number")), 1)
         catch
             failed := true
         eq("write: a writer error keeps the old file, no tmp left", failed "|" FileGetSize(binFile) "|" (FileExist(binFile "*.tmp") ? "tmp" : ""), "1|6|")
+        ; A full disk: AutoHotkey's Write / RawWrite don't report it, the file is only shorter. It must not replace the good one (settings were lost so)
+        failed := ""
+        try SafeFile.Write(binFile, (out) => out.RawWrite(bytes, 3), 4)
+        catch as e
+            failed := InStr(e.Message, "(3 / 4 bytes)") > 0
+        eq("write: cut short is an error, old file kept, no tmp left", failed "|" FileGetSize(binFile) "|" (FileExist(binFile "*.tmp") ? "tmp" : ""), "1|6|")
+        flush := SafeFile.flushFn, failed := ""
+        try {
+            SafeFile.flushFn := (handle) => 112                             ; ERROR_DISK_FULL
+            try SafeFile.WriteText(jsonFile, "lost")
+            catch OSError as e
+                failed := e.Number
+            eq("write: a failed flush is an error, old file kept, no tmp left", failed "|" (FileRead(jsonFile, "UTF-8") = "lost") "|" (FileExist(jsonFile "*.tmp") ? "tmp" : ""), "112|0|")
+            SafeFile.flushFn := (handle) => 50                              ; ERROR_NOT_SUPPORTED: a drive that can't flush; saving still works there
+            SafeFile.WriteText(dir "\noflush.txt", "a中😀" Chr(0xD83D) "`n")   ; also a lone surrogate: the size must still match
+            eq("write: a drive that can't flush", FileRead(dir "\noflush.txt", "UTF-8"), "a中😀" Chr(0xFFFD) "`n")
+        } finally
+            SafeFile.flushFn := flush
+        SafeFile.WriteText(dir "\empty.txt", "")
+        eq("write: an empty text", FileGetSize(dir "\empty.txt"), 0)
         ; Overlapping writes of one file: while the first waits for the locked file (Sleep), a timer writes the file again. Each has
         ; its own temporary file (a shared one was deleted by the second write and the first failed after 2 s of retries), and the
         ; first, finding the later content already written, keeps it instead of putting its older content over it
