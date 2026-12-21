@@ -4266,10 +4266,12 @@ class ProviderTests {
             App.PreviousWindow := hwnd, MenuProvider._cache := {Hwnd: 0, Time: 0, Commands: []}
             return MenuProvider.Search(SearchQuery(text))
         }
-        logged() {                                                          ; FakeMenuInitWindow's log (read again while it may be being written)
-            try return StrReplace(Trim(FileRead(A_Temp "\ALTRun-menu-init-test.txt", "UTF-8"), "`n"), "`n", "|")
+        ; A fake window's log, its lines joined by "|"; "" while the window is writing it (a sharing violation: 12-19 on main) or before it is there
+        readLog(path) {
+            try return StrReplace(Trim(FileRead(path, "UTF-8"), "`n"), "`n", "|")
             return ""
         }
+        logged() => readLog(A_Temp "\ALTRun-menu-init-test.txt")      ; FakeMenuInitWindow's
         show(items) {
             list := ""
             for item in items
@@ -4319,8 +4321,8 @@ class ProviderTests {
                     items := search("m report", fakeHwnd)
                     if items.Length
                         items[1].OnRun.Call()
-                    TestUtil.WaitFor(() => FileExist(pickedFile) && InStr(FileRead(pickedFile, "UTF-8"), "Report.txt"), 3000)
-                    eq("another program: run", FileExist(pickedFile) ? Trim(FileRead(pickedFile, "UTF-8"), "`n") : "", "Report.txt")
+                    TestUtil.WaitFor(() => InStr(readLog(pickedFile), "Report.txt"), 3000)
+                    eq("another program: run", readLog(pickedFile), "Report.txt")
                 } finally {
                     ProcessClose(fakePid)
                     try FileDelete(pickedFile)
