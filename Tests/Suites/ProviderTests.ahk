@@ -321,6 +321,56 @@ class ProviderTests {
         eq("free again: write and read", ClipboardData.Write("after") "|" ClipboardData.ReadText(), "1|after")
     }
 
+    ; A copy marked CanIncludeInClipboardHistory = 0 (a password) isn't recorded, also when another program keeps the clipboard open while the
+    ; mark is read: it used to count as allowed then, and the text, read again until it worked, went into the history
+    static ClipboardPrivateBusy() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardPrivateBusy." n, a, e)
+        dir := A_Temp "\ALTRunClipboardPrivate" A_TickCount
+        DirCreate(dir)
+        holder := dir "\Hold.ahk", opened := dir "\opened", pid := 0
+        options := AppSettings.Feature("Clipboard")
+        saved := [options["Persist"], ClipboardProvider.Folder, ClipboardProvider.Entries, ClipboardProvider.File]
+        options["Persist"] := 0
+        ClipboardProvider.Folder := dir "\Clipboard", ClipboardProvider.File := dir "\Clipboard.json", ClipboardProvider.Entries := []
+        ClipboardData.Borrow(20000)                                         ; (the history's own clipboard watch leaves these alone)
+        mark(text, allowed) {
+            ClipboardData.Write("")
+            ProviderTests._AddClipboardText(text)
+            hMem := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", 4, "Ptr")
+            NumPut("UInt", allowed, DllCall("GlobalLock", "Ptr", hMem, "Ptr")), DllCall("GlobalUnlock", "Ptr", hMem)
+            DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+            DllCall("SetClipboardData", "UInt", DllCall("RegisterClipboardFormat", "Str", "CanIncludeInClipboardHistory", "UInt"), "Ptr", hMem, "Ptr")
+            DllCall("CloseClipboard")
+        }
+        try {
+            mark("allowed text", 1)
+            eq("marked 1: recorded", ClipboardProvider.IsPrivate() "|" ClipboardProvider._Record(1, "test.exe") "|" ClipboardProvider.Entries.Length, "0|1|1")
+            ClipboardProvider.Entries := []
+            mark("secret", 0)
+            eq("marked 0: not recorded", ClipboardProvider.IsPrivate() "|" ClipboardProvider._Record(1, "test.exe") "|" ClipboardProvider.Entries.Length, "1|1|0")
+            FileAppend('#NoTrayIcon`nDllCall("OpenClipboard", "Ptr", A_ScriptHwnd)`nFileAppend("1", A_Args[1])`nSleep(15000)`n', holder, "UTF-8")
+            Run('"' A_AhkPath '" /ErrorStdOut "' holder '" "' opened '"', , , &pid)
+            start := A_TickCount
+            while !FileExist(opened) && A_TickCount - start < 10000
+                Sleep(50)
+            eq("the other process holds the clipboard", FileExist(opened) != "", true)
+            eq("busy: private for now", ClipboardProvider.IsPrivate(&busy) "|" busy, "1|1")
+            eq("busy: read again later", ClipboardProvider._Record(1, "test.exe") "|" ClipboardProvider.Entries.Length, "0|0")
+            eq("busy: not used for a web search", WebSearchProvider.ClipboardText(), "")
+            SetTimer(() => (ProcessClose(pid), pid := 0), -60)              ; closed a moment later, as programs do
+            eq("free a moment later: still not recorded", ClipboardProvider._Record(1, "test.exe") "|" ClipboardProvider.Entries.Length, "1|0")
+        } finally {
+            if IsObject(ClipboardProvider._saveTimer)
+                SetTimer(ClipboardProvider._saveTimer, 0)
+            options["Persist"] := saved[1]
+            ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardProvider.File := saved[4]
+            if pid
+                ProcessClose(pid), ProcessWaitClose(pid, 5)
+            ClipboardData.Write("")
+            try DirDelete(dir, true)
+        }
+    }
+
     ; Adds CF_UNICODETEXT to what is on the clipboard (without emptying it first, unlike A_Clipboard)
     static _AddClipboardText(text) {
         hMem := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", StrPut(text, "UTF-16"), "Ptr")
