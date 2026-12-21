@@ -107,7 +107,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 ### 数据和安全的不变量
 每次修改都要保持的规则; 有自动检查的写明是哪一个。
 - **写数据**: 会整个读回的数据文件 (`ALTRun.json`、`Data\` 里其它 `.json`、`FileIndex.bin`) 都用 `SafeFile` / `JSON.WriteFile` 写 (`ProjectTests.DataWrites`). 只有写完整的文件才会替换原文件: AutoHotkey 的 `File.Write` / `RawWrite` 在磁盘满时不报错, 所以 `SafeFile` 会核对磁盘上的大小和应有的大小 (`SafeFile.Write` 的第三个参数), 不一致就抛错
-- **读数据**: 读不出来的文件不当成空的, 也不覆盖 (`SafeFile.ReadText`、`AppSettings._ReadFile`、`ClipboardProvider._Load`); 读到的内容先检查再用, 只保留代码能用的条目 (`Knowledge.ValidPicks`、`Usage.ValidDays`、`ApplicationProvider._LoadCache`), 手动改坏或只写了一半的文件不会让每次搜索都报错
+- **读数据**: 读不出来的文件不当成空的, 也不覆盖 (`SafeFile.ReadText`、`AppSettings._ReadFile`、`ClipboardProvider._Load`、`Knowledge.ReadUnread`); 读到的内容先检查再用, 只保留代码能用的条目 (`Knowledge.ValidPicks`、`Usage.ValidDays`、`ApplicationProvider._LoadCache`), 手动改坏或只写了一半的文件不会让每次搜索都报错
 - **日志**: 不写搜索框里输入的文字, 只写长度 (`ProjectTests.NoInputTextInLog`)
 - **剪贴板**: 借用剪贴板的代码 (`saved := ClipboardAll()`) 在 `finally` 里还原 (`ProjectTests.ClipboardRestore`)
 - **其他程序发来的消息**: WM_COPYDATA 只在发送方给出的长度内读取 (`Win.CopyDataText`、`Everything.ParseList`); 另一个实例转交过来、会改动程序的命令 (`-Update`) 先询问

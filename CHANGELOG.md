@@ -9,6 +9,15 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.31]
+
+测试版。
+
+Test build.
+
+### 修复
+- 启动时 `Knowledge.json` (学习排序, 搜索历史, 最近使用) 或 `Usage.json` (使用统计) 正被别的程序占用 (网盘同步, 杀毒软件), ALTRun 会当成空的, 之后保存时把学到的全部清掉. 现在读不出来就先不动它, 过一会儿再读, 并把这期间学到的加进去; 内容损坏的文件留成 `.bad`, 不再直接覆盖
+
 ## [2026.12.16.30]
 
 测试版。
@@ -2390,7 +2399,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.30...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.31...HEAD
+[2026.12.16.31]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.30...2026.12.16.31
 [2026.12.16.30]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.29...2026.12.16.30
 [2026.12.16.29]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.28...2026.12.16.29
 [2026.12.16.28]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.27...2026.12.16.28

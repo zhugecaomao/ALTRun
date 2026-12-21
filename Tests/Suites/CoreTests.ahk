@@ -1210,6 +1210,73 @@ class CoreTests {
         }
     }
 
+    ; Knowledge.json / Usage.json held by another program at start-up (a sync folder, antivirus software): never written over while they
+    ; can't be read, then read and this run's part added. They used to be taken for empty and the next save wiped what was learned
+    static DataFilesBusy() {
+        eq := (n, a, e) => TestRunner.Equal("DataFilesBusy." n, a, e)
+        dir := A_Temp "\ALTRun-busy-test"
+        try DirDelete(dir, true)
+        DirCreate(dir)
+        saved := {Read: SafeFile.readFn, Wait: SafeFile.ReadWaitMs, KFile: Knowledge.File, Picks: Knowledge.Picks, QueryPicks: Knowledge.QueryPicks, Recent: Knowledge.Recent
+            , History: Knowledge.History, Runs: Knowledge.Runs, Everything: Knowledge.EverythingExe, Version: Knowledge.FileVersion, UFile: Usage.File, Days: Usage.Days, Since: Usage.Since}
+        busy := {On: true}
+        SafeFile.readFn := (file, encoding) => busy.On ? CoreTests._ReadFails() : FileRead(file, encoding), SafeFile.ReadWaitMs := 0
+        try {
+            Knowledge.File := dir "\Knowledge.json"
+            original := '{"Version": 2, "Picks": {"app:a": {"Count": 5, "Last": "20261101000000"}, "app:b": {"Count": 2, "Last": "20261102000000"}}, "QueryPicks": {"aa": {"app:a": 4}}'
+                . ', "History": ["old", "aa"], "HistoryRuns": {"old": {"Uid": "app:b", "How": ""}}, "Recent": [{"Uid": "app:b", "Count": 2}, {"Uid": "app:a", "Count": 5}], "EverythingExe": "D:\\E.exe"}'
+            FileAppend(original, Knowledge.File, "UTF-8-RAW")
+            Knowledge.Load()
+            eq("knowledge: noted, nothing learned yet", Knowledge._unread "|" Knowledge.Picks.Count, "1|0")
+            Knowledge.Record("aa", "app:a", "ctrl", "A"), Knowledge.Record("new", "app:c")
+            Knowledge.Recent := [Map("Uid", "app:c", "Count", 1), Map("Uid", "app:a", "Count", 1)]
+            Knowledge.Save()
+            eq("knowledge: not written over while it can't be read", FileRead(Knowledge.File, "UTF-8") == original, true)
+            busy.On := false
+            Knowledge.Save(), Knowledge.Load()
+            eq("knowledge: counts add up", Knowledge.Picks["app:a"]["Count"] "|" Knowledge.Picks["app:b"]["Count"] "|" Knowledge.Picks["app:c"]["Count"] "|" Knowledge.QueryPicks["aa"]["app:a"], "6|2|1|5")
+            eq("knowledge: the later time", Knowledge.Picks["app:a"]["Last"] > "20261101000000", true)
+            eq("knowledge: this run's history first", TextTools.JoinList(Knowledge.History, ","), "new,aa,old")
+            eq("knowledge: last runs", Knowledge.LastRun("aa")["How"] "|" Knowledge.LastRun("old")["Uid"], "ctrl|app:b")
+            recent := ""
+            for entry in Knowledge.Recent
+                recent .= entry["Uid"] "=" entry["Count"] " "
+            eq("knowledge: recent items", recent, "app:c=1 app:a=6 app:b=2 ")
+            eq("knowledge: the rest", Knowledge.EverythingExe "|" Knowledge._unread, "D:\E.exe|0")
+            busy.On := true, Knowledge.Load()                               ; removing something while the file is there but unread
+            busy.On := false
+            eq("knowledge: a search in the unread file can be removed", Knowledge.RemoveHistory("old") "|" Knowledge.History.Length, "1|2")
+            busy.On := true, Knowledge.Load()
+            Knowledge.Reset(), busy.On := false, Knowledge.Load()
+            eq("knowledge: reset wins over an unread file", Knowledge.Picks.Count "|" Knowledge.History.Length, "0|0")
+            FileDelete(Knowledge.File), FileAppend("{broken", Knowledge.File, "UTF-8-RAW")
+            Knowledge.Load()
+            eq("knowledge: damaged, kept as .bad", Knowledge._unread "|" FileRead(Knowledge.File ".bad", "UTF-8"), "0|{broken")
+
+            Usage.File := dir "\Usage.json", today := FormatTime(, "yyyy-MM-dd"), yesterday := Usage._DaysAgo(1)
+            original := '{"Since": "' yesterday '", "Days": {"' yesterday '": {"Show": 3}, "' today '": {"Show": 2}}}'
+            FileAppend(original, Usage.File, "UTF-8-RAW")
+            busy.On := true, Usage.Load()
+            Usage.Count("Show"), Usage.Count("Clipboard"), Usage.Save()
+            eq("usage: not written over while it can't be read", FileRead(Usage.File, "UTF-8") == original, true)
+            busy.On := false
+            Usage.Save(), Usage.Load()
+            eq("usage: counts add up", Usage.Since "|" Usage.Days[yesterday]["Show"] "|" Usage.Days[today]["Show"] "|" Usage.Days[today]["Clipboard"], yesterday "|3|3|1")
+            busy.On := true, Usage.Load()
+            Usage.Clear(), busy.On := false, Usage.Load()
+            eq("usage: clear wins over an unread file", Usage.Days.Count, 0)
+        } finally {
+            for timer in [Knowledge._saveTimer, Usage._saveTimer]
+                if IsObject(timer)
+                    SetTimer(timer, 0)
+            SafeFile.readFn := saved.Read, SafeFile.ReadWaitMs := saved.Wait
+            Knowledge.File := saved.KFile, Knowledge.Picks := saved.Picks, Knowledge.QueryPicks := saved.QueryPicks, Knowledge.Recent := saved.Recent, Knowledge.History := saved.History
+            Knowledge.Runs := saved.Runs, Knowledge.EverythingExe := saved.Everything, Knowledge.FileVersion := saved.Version, Knowledge._unread := false
+            Usage.File := saved.UFile, Usage.Days := saved.Days, Usage.Since := saved.Since, Usage._unread := false
+            try DirDelete(dir, true)
+        }
+    }
+
     static SettingsKeys() {
         defaults := AppSettings.Defaults(), missing := "", count := 0
         Loop Files, A_ScriptDir "\..\Src\*.ahk", "R" {
