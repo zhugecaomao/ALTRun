@@ -567,8 +567,8 @@ class ClipboardProvider {
 
     ; false: the clipboard couldn't be read (another program keeps it open), try again later
     static _Record(dataType, processName) {
-        if ClipboardProvider.IsPrivate()
-            return true
+        if ClipboardProvider.IsPrivate(&busy)
+            return !busy
         options := AppSettings.Feature("Clipboard")
         for ignored in options["IgnoreApps"]
             if (processName = ignored)
@@ -619,24 +619,27 @@ class ClipboardProvider {
         return true
     }
 
-    ; Password managers and the like mark clipboard content "don't record" (Windows' clipboard history respects it too; {query|clipboard} in web searches doesn't read it either)
-    static IsPrivate() {
+    ; Password managers and the like mark clipboard content "don't record" (Windows' clipboard history respects it too; {query|clipboard} in web searches doesn't read it either).
+    ; CanIncludeInClipboardHistory has to be read (0 = don't): when it can't be, the content counts as private, and busy tells that another
+    ; program keeps the clipboard open. It used to count as allowed, so a password could be recorded when the clipboard was free again a moment later
+    static IsPrivate(&busy := false) {
         static excludeFormat := DllCall("RegisterClipboardFormat", "Str", "ExcludeClipboardContentFromMonitorProcessing", "UInt")
         static historyFormat := DllCall("RegisterClipboardFormat", "Str", "CanIncludeInClipboardHistory", "UInt")
+        busy := false
         if DllCall("IsClipboardFormatAvailable", "UInt", excludeFormat)
             return true
         if !DllCall("IsClipboardFormatAvailable", "UInt", historyFormat)
             return false
-        allowed := 1
-        if DllCall("OpenClipboard", "Ptr", A_ScriptHwnd) {
-            if (handle := DllCall("GetClipboardData", "UInt", historyFormat, "Ptr")) {
-                if (pointer := DllCall("GlobalLock", "Ptr", handle, "Ptr")) {
-                    allowed := NumGet(pointer, "UInt")
-                    DllCall("GlobalUnlock", "Ptr", handle)
-                }
+        if (busy := !ClipboardData._Open())
+            return true
+        allowed := 0
+        if (handle := DllCall("GetClipboardData", "UInt", historyFormat, "Ptr")) {
+            if (pointer := DllCall("GlobalLock", "Ptr", handle, "Ptr")) {
+                allowed := NumGet(pointer, "UInt")
+                DllCall("GlobalUnlock", "Ptr", handle)
             }
-            DllCall("CloseClipboard")
         }
+        DllCall("CloseClipboard")
         return !allowed
     }
 
