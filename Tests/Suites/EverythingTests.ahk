@@ -76,6 +76,31 @@ class EverythingTests {
         eq("length past the end", paths(Everything.ParseList(bad.Ptr, bad.Size)), "")
     }
 
+    ; Each query has an id of its own that no other WM_COPYDATA of ALTRun uses. They used to count up from 0x414C5400 and reach
+    ; App.CopyDataId (0x414C5452) with the 82nd query of a run: App took that reply for a command line, and the query timed out
+    static ReplyIds() {
+        eq := (n, a, e) => TestRunner.Equal("EverythingReplyIds." n, a, e)
+        outside := (id) => id <= Everything.ReplyIdBase || id > Everything.ReplyIdBase + 0xFFFF
+        eq("App's id is outside the range", outside(App.CopyDataId), true)
+        eq("Arke's and Total Commander's too", outside(0x454B5241) "|" outside(Ord("R") + 256 * Ord("W")), "1|1")   ; "ARKE", "RW"
+        saved := Everything._replyCount
+        Everything._replyCount := 0xFFFF
+        eq("from the start again after the last", Everything._NextReplyId() - Everything.ReplyIdBase, 1)
+        Everything._replyCount := saved
+        if EverythingTests._Skip("ReplyIds")
+            return
+        fake := FakeEverything(EverythingTests._Items), taken := 0, answered := 0
+        OnMessage(0x4A, handler := (wParam, lParam, *) => (NumGet(lParam, 0, "UPtr") = App.CopyDataId) ? (taken += 1) : "", -1)   ; as App's: asked before Everything's
+        try {
+            Loop 120
+                answered += Everything.Query("report", 30, 14, 300).Length = 2
+            eq("120 queries: all answered, none taken by App", answered "|" taken, "120|0")
+        } finally {
+            OnMessage(0x4A, handler, 0)
+            fake.Close()
+        }
+    }
+
     ; A reply coming later is waited for; none at all ends at the timeout, with the reason
     static Waiting() {
         eq := (n, a, e) => TestRunner.Equal("EverythingWaiting." n, a, e)

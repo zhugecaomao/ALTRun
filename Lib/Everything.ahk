@@ -18,7 +18,9 @@
 class Everything {
     static SORT_NAME := 1, SORT_DATE_MODIFIED_DESC := 14
     static MATCHPATH := 0x4                                                 ; search flag: the words match the full path, as Everything's "Match Path" (#909)
-    static _replyId := 0x414C5400, _listening := false
+    ; Reply ids: ReplyIdBase + 1 to ReplyIdBase + 0xFFFF, then from the start again. The other WM_COPYDATA ids this window gets must stay outside
+    ; that range (App.CopyDataId, Arke's, Total Commander's): the reply would go to the other handler and the query time out
+    static ReplyIdBase := 0x45560000, _replyCount := 0, _listening := false
     ; The queries waiting for their reply: reply id -> "" until the reply has come, then its results. One slot per query, since a
     ; query can start while another waits (the wait handles messages, and a keystroke handled then may start a new search)
     static _replies := Map()
@@ -69,7 +71,7 @@ class Everything {
             Everything._listening := true
         }
 
-        replyId := ++Everything._replyId
+        replyId := Everything._NextReplyId()
         Everything._replies[replyId] := "", Everything._foreign := 0       ; a reply can already come while the query is being sent
 
         ; EVERYTHING_IPC_QUERY2: 7 DWORDs + the UTF-16 search text (with the terminating 0)
@@ -101,6 +103,8 @@ class Everything {
         }
         return results
     }
+
+    static _NextReplyId() => Everything.ReplyIdBase + (Everything._replyCount := Mod(Everything._replyCount, 0xFFFF) + 1)
 
     ; Waits until the reply has come (or the deadline): MsgWaitForMultipleObjects returns as soon as a message arrives
     ; (Everything's reply is a WM_COPYDATA sent from its thread: QS_SENDMESSAGE), and Sleep(-1) lets AutoHotkey hand it to
