@@ -26,19 +26,55 @@ class Usage {
                         "Snippets", "System", "Windows", "Menu", "Scripts", "Recent", "Terminal", "SnippetExpand", "Selection", "QuickSwitch", "AutoDate", "TypeToSearch"]
     static Days  := Map()        ; "yyyy-MM-dd" -> Map(feature -> count)
     static Since := ""           ; the date counting started
-    static _saveTimer := ""
+    static UnreadRetryMs := 30000
+    static _saveTimer := "", _unread := false                               ; the file is there but couldn't be read: nothing is written over it until it was
 
+    ; A file held by another program (a sync folder, antivirus software) is read again when saving; the counts of this run are added to it
     static Load() {
-        Usage.Days := Map(), Usage.Since := ""
+        Usage.Days := Map(), Usage.Since := "", Usage._unread := false
         if !FileExist(Usage.File)
             return
+        try text := SafeFile.ReadText(Usage.File, , 1)                      ; start-up doesn't wait for counts
+        catch as e {
+            Usage._unread := true
+            Logger.Error("Usage: cannot read the counts now (kept; read again before saving) - " e.Message)
+            return Usage._SaveLater()
+        }
+        Usage._Read(text)
+    }
+
+    ; false = the file still can't be read
+    static _ReadUnread() {
+        if FileExist(Usage.File) {
+            try text := SafeFile.ReadText(Usage.File, , 1)
+            catch
+                return false
+            days := Usage.Days, since := Usage.Since
+            Usage.Days := Map(), Usage.Since := ""
+            Usage._Read(text)
+            for date, day in days {
+                if !Usage.Days.Has(date)
+                    Usage.Days[date] := Map()
+                have := Usage.Days[date]
+                for feature, n in day
+                    have[feature] := (have.Has(feature) ? have[feature] : 0) + n
+            }
+            if (Usage.Since = "")
+                Usage.Since := since
+        }
+        Usage._unread := false
+        return true
+    }
+
+    static _Read(text) {
         try {
-            data := JSON.Parse(FileRead(Usage.File, "UTF-8"))
+            data := JSON.Parse(text)
             Usage.Days := Usage.ValidDays(data.Has("Days") ? data["Days"] : "")
             if (data.Has("Since") && !IsObject(data["Since"]) && TextTools.Match(data["Since"], "^\d{4}-\d{2}-\d{2}$"))
                 Usage.Since := data["Since"]
         } catch as e {
-            Logger.Error("Usage.Load: " e.Message)
+            Logger.Error("Usage: the file is damaged, kept as .bad - " e.Message)
+            try FileCopy(Usage.File, Usage.File ".bad", true)
         }
     }
 
@@ -59,6 +95,8 @@ class Usage {
     }
 
     static Save() {
+        if (Usage._unread && !Usage._ReadUnread())                          ; nothing is written over a file that still can't be read
+            return
         try {
             Usage._Prune()
             JSON.WriteFile(Usage.File, Map("Since", Usage.Since, "Days", Usage.Days))
@@ -125,7 +163,7 @@ class Usage {
     }
 
     static Clear() {
-        Usage.Days := Map(), Usage.Since := ""
+        Usage.Days := Map(), Usage.Since := "", Usage._unread := false
         Usage.Save()
     }
 
@@ -156,5 +194,7 @@ class Usage {
         if !BackgroundWork.CanRun()
             return SetTimer(Usage._saveTimer, -3000)
         Usage.Save()
+        if Usage._unread
+            SetTimer(Usage._saveTimer, -Usage.UnreadRetryMs)
     }
 }

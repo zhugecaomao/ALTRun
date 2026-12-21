@@ -23,10 +23,10 @@
 | `ALTRun.json.bad` | 设置文件格式有错误时, 原文件改成这个名字保留下来 (并提示可以用 `ALTRun.json.bak` 恢复), 修好后改回 `ALTRun.json`。文件根本打不开时 (别的程序正在用, 或者云端文件离线) 不改名: ALTRun 先试一两秒, 然后问要重试还是退出, 什么都不改 | 没有影响 |
 | `AppIndex.json` | 应用索引 | 启动时重新扫描 |
 | `FileIndex.bin` | 内置文件索引 (没有 Everything 时用) | 后台重新扫描 |
-| `Knowledge.json` | 学习排序、搜索历史、最近使用的项目 (置顶的项目在 `ALTRun.json` 里)、上次看到运行的 Everything 的位置 (用于 [Ctrl+F](File-Search-zh#找到-everything)) | 排序要重新学, 最近使用清空, 便携版 Everything 要再运行一次 |
+| `Knowledge.json` | 学习排序、搜索历史、最近使用的项目 (置顶的项目在 `ALTRun.json` 里)、上次看到运行的 Everything 的位置 (用于 [Ctrl+F](File-Search-zh#找到-everything)). 启动时打不开 (别的程序正在用) 就先不动它, 过一会儿再读, 并把这期间学到的加进去; 格式有错误的留成 `Knowledge.json.bad` | 排序要重新学, 最近使用清空, 便携版 Everything 要再运行一次 |
 | `CalcHistory.json` | 计算历史 (偏好设置 → 计算器 勾选 "记住计算" 时才有), 最多 50 条 | 历史清空 |
 | `Knowledge.v1.backup.json` | 转换成设置版本 7 的格式 (自定义命令、文字片段、同步任务按 `Id` 记) 之前的 `Knowledge.json` | 没有影响; 和 `ALTRun.v6.backup.json` 一起用来退回旧版本, 见 [常见问题](FAQ-zh#怎样退回旧版本) |
-| `Usage.json` | 使用统计 (每天每个功能用了几次) | 统计从零开始 |
+| `Usage.json` | 使用统计 (每天每个功能用了几次). 打不开或损坏时和 `Knowledge.json` 一样处理 | 统计从零开始 |
 | `FolderHistory.json` | [文件管理器里离开的文件夹](File-Search-zh#文件管理器里离开的文件夹), 只在那个勾选框打开时记 (最多 30 个) | 离开新的文件夹之前 `recent` 里没有它们 |
 | `ClipboardHistory.json` | 剪贴板历史 (文字; 只在 偏好设置 → 剪贴板 → "保存位置" 不是 "全部只存本机" 时在这里)。启动时打不开就先不动它, 保存之前再读一次; 格式有错误的留成 `ClipboardHistory.json.bad` | 历史清空 |
 | `Clipboard\` | 剪贴板历史里的图片、很长的条目和格式 (`.fmt`) (只在 "保存位置" 选了 "ALTRun Data 文件夹" 时在这里) | 这些条目在历史里不再显示 |

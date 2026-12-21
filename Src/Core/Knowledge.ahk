@@ -17,6 +17,8 @@
 ;   Knowledge.RemoveHistory(text)       Ctrl+Del on a search history row
 ;   Knowledge.LastRun(text)             how text was run last: Map(Uid, How, Title) or "" (running a search history row again)
 ;   Knowledge.RerunIndex(text, results) the result to run again for text: the one run last, else the one chosen most often
+;   Knowledge.Reset()                   forgets everything ("Reset learned ranking" in Preferences)
+;   Knowledge.ReadUnread()              before removing something: a file that couldn't be read at start-up is read now
 ;   Knowledge.Prune()                   before each save: forgets the results chosen longest ago past MaxPicks / MaxQueries
 ;
 ; The file has a "Version" (none = 1). Version 2 (settings version 7) keys custom commands, snippets and sync tasks by their Id and
@@ -37,15 +39,95 @@ class Knowledge {
     static Version     := 2          ; the version this ALTRun writes (see the top); a newer file keeps its own
     static FileVersion := 2          ; the version of the file loaded
     static V1BackupFile => TextTools.Replace(Knowledge.File, "i)\.json$", ".v1.backup.json")   ; Knowledge.v1.backup.json next to it
-    static _saveTimer  := ""
+    static UnreadRetryMs := 30000
+    static _saveTimer  := "", _unread := false                              ; the file is there but couldn't be read: nothing is written over it until it was
 
+    ; A file held by another program (a sync folder, antivirus software) is read again when saving; what this run learned meanwhile is added to it
     static Load() {
-        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := [], Knowledge.Runs := Map(), Knowledge.EverythingExe := ""
-        Knowledge.FileVersion := Knowledge.Version
+        Knowledge._Empty(), Knowledge._unread := false
         if !FileExist(Knowledge.File)
             return
+        try text := SafeFile.ReadText(Knowledge.File, , 3)                  ; start-up doesn't wait longer: it is read again soon
+        catch as e {
+            Knowledge._unread := true
+            Logger.Error("Knowledge: cannot read the learned ranking now (kept; read again before saving) - " e.Message)
+            return Knowledge._SaveLater()
+        }
+        Knowledge._Read(text)
+    }
+
+    static _Empty() {
+        Knowledge.Picks := Map(), Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Recent := [], Knowledge.Runs := Map(), Knowledge.EverythingExe := ""
+        Knowledge.FileVersion := Knowledge.Version
+    }
+
+    static Reset() {
+        Knowledge._unread := false, everythingExe := Knowledge.EverythingExe
+        Knowledge._Empty(), Knowledge.EverythingExe := everythingExe
+        try FileDelete(Knowledge.File ".bad")
+        Knowledge.Save()
+    }
+
+    ; false = the file still can't be read
+    static ReadUnread() {
+        if !Knowledge._unread
+            return true
+        if FileExist(Knowledge.File) {
+            try text := SafeFile.ReadText(Knowledge.File, , 1)
+            catch
+                return false
+            learned := {Picks: Knowledge.Picks, QueryPicks: Knowledge.QueryPicks, History: Knowledge.History, Recent: Knowledge.Recent, Runs: Knowledge.Runs, EverythingExe: Knowledge.EverythingExe}
+            Knowledge._unread := false                                      ; before _Read: converting an old file saves it
+            Knowledge._Empty(), Knowledge._Read(text), Knowledge._Add(learned)
+            Logger.Debug("Knowledge: read now, with " learned.Picks.Count " results chosen meanwhile")
+        }
+        Knowledge._unread := false
+        return true
+    }
+
+    ; Adds what was learned while the file couldn't be read: counts add up, its history and recent items come first
+    static _Add(learned) {
+        for uid, entry in learned.Picks
+            Knowledge._AddPick(Knowledge.Picks, uid, entry)
+        for queryText, chosen in learned.QueryPicks {
+            if !Knowledge.QueryPicks.Has(queryText)
+                Knowledge.QueryPicks[queryText] := Map()
+            picks := Knowledge.QueryPicks[queryText]
+            for uid, count in chosen
+                picks[uid] := (picks.Has(uid) ? picks[uid] : 0) + count
+        }
+        Loop learned.History.Length
+            Knowledge.AddHistory(learned.History[learned.History.Length - A_Index + 1])
+        for text, last in learned.Runs
+            Knowledge.Runs[text] := last
+        Loop learned.Recent.Length {
+            entry := learned.Recent[learned.Recent.Length - A_Index + 1]
+            for index, previous in Knowledge.Recent {
+                if (previous["Uid"] = entry["Uid"]) {
+                    if (IsNumber(previous["Count"]))
+                        entry["Count"] += previous["Count"]
+                    Knowledge.Recent.RemoveAt(index)
+                    break
+                }
+            }
+            Knowledge.Recent.InsertAt(1, entry)
+        }
+        if (learned.EverythingExe != "")
+            Knowledge.EverythingExe := learned.EverythingExe
+    }
+
+    static _AddPick(picks, uid, entry) {
+        if !picks.Has(uid)
+            return picks[uid] := entry.Clone()
+        have := picks[uid]
+        have["Count"] := have["Count"] + entry["Count"]
+        if (Knowledge._Last(entry) > Knowledge._Last(have))
+            have["Last"] := entry["Last"]
+    }
+
+    static _Read(text) {
         try {
-            data := JSON.Parse(FileRead(Knowledge.File, "UTF-8"))
+            data := JSON.Parse(text)
             Knowledge.FileVersion := (data is Map && data.Has("Version") && IsInteger(data["Version"])) ? data["Version"] + 0 : 1
             Knowledge.Picks := Knowledge.ValidPicks(data.Has("Picks") ? data["Picks"] : "")
             Knowledge.QueryPicks := Knowledge.ValidQueryPicks(data.Has("QueryPicks") ? data["QueryPicks"] : "")
@@ -64,7 +146,8 @@ class Knowledge {
                         Knowledge.Recent.Push(entry)
                     }
         } catch as e {
-            Logger.Error("Knowledge.Load: " e.Message)
+            Logger.Error("Knowledge: the file is damaged, kept as .bad - " e.Message)
+            try FileCopy(Knowledge.File, Knowledge.File ".bad", true)
             return
         }
         if (Knowledge.FileVersion < 2) {
@@ -121,16 +204,8 @@ class Knowledge {
     static ConvertUids(uidMap) {
         picks := Map()
         for uid, entry in Knowledge.Picks {
-            for newUid in Knowledge.NewUids(uid, uidMap) {
-                if !picks.Has(newUid) {
-                    picks[newUid] := entry.Clone()
-                    continue
-                }
-                have := picks[newUid]
-                have["Count"] := have["Count"] + entry["Count"]
-                if (Knowledge._Last(entry) > Knowledge._Last(have))
-                    have["Last"] := entry["Last"]
-            }
+            for newUid in Knowledge.NewUids(uid, uidMap)
+                Knowledge._AddPick(picks, newUid, entry)
         }
         queryPicks := Map()
         for queryText, chosen in Knowledge.QueryPicks {
@@ -183,6 +258,8 @@ class Knowledge {
     static Hows := Map("", 1, "ctrl", 1, "alt", 1, "shift", 1, "admin", 1)
 
     static Save() {
+        if !Knowledge.ReadUnread()                                          ; nothing is written over a file that still can't be read
+            return
         Knowledge.Prune()
         try {
             JSON.WriteFile(Knowledge.File, Map("Version", Max(Knowledge.Version, Knowledge.FileVersion), "Picks", Knowledge.Picks
@@ -306,6 +383,7 @@ class Knowledge {
 
     ; Ctrl+Del on a search history row; true = it was there (any case)
     static RemoveHistory(text) {
+        Knowledge.ReadUnread()
         for index, previous in Knowledge.History
             if (previous = text) {
                 Knowledge.History.RemoveAt(index)
@@ -398,5 +476,7 @@ class Knowledge {
         if !BackgroundWork.CanRun()
             return SetTimer(Knowledge._saveTimer, -2000)
         Knowledge.Save()
+        if Knowledge._unread
+            SetTimer(Knowledge._saveTimer, -Knowledge.UnreadRetryMs)
     }
 }
