@@ -6,6 +6,8 @@
 ; after saving could leave the new file zero-filled once the old one is gone. Creates the folder if needed; UTF-8 without BOM.
 ; Sync folders such as OneDrive and antivirus software hold a just-changed file for a moment: on failure retry every 100 ms,
 ; up to MoveTries times, then throw (the original is kept, the temporary file deleted).
+; The original is replaced only by a complete file: AutoHotkey's File object doesn't report a write that failed (a full disk, a quota),
+; so the size on the disk is compared with the size it should have. Before that check a full disk left settings cut short, reported as saved
 ;
 ; Writes of the same file can overlap: while one waits to retry (Sleep), a timer or hotkey thread may write the file again. So
 ; each write has a temporary file of its own (<file>.<process id>.<count>.tmp; one shared name let the second write delete the
@@ -15,14 +17,19 @@
 ;
 ; Usage:
 ;   SafeFile.WriteText("x.txt", text)
-;   SafeFile.Write("x.bin", (out) => out.RawWrite(buf, buf.Size))   writer gets the File object (opened as UTF-8 without BOM)
+;   SafeFile.Write("x.bin", (out) => out.RawWrite(buf, buf.Size), buf.Size)   writer gets the File object (opened as UTF-8 without BOM);
+;                                            then how many bytes it writes
 ;   text := SafeFile.ReadText("x.txt")       tries again while the file is busy, then throws; never "" for a file that couldn't be read
 ;===============================================================================
 class SafeFile {
     static MoveTries := 20
     static _count := 0, _saved := Map()                                    ; writes started; file -> number of the last write that replaced it
 
-    static WriteText(file, text) => SafeFile.Write(file, (out) => out.Write(text))
+    static WriteText(file, text) {
+        bytes := Buffer(StrPut(text, "UTF-8")), size := bytes.Size - 1      ; without the terminating 0
+        StrPut(text, bytes, "UTF-8")
+        SafeFile.Write(file, (out) => out.RawWrite(bytes, size), size)
+    }
 
     ; Reads a data file. The same sync folders and antivirus software, or a program writing it, can hold the file for a moment: on failure
     ; it is read again every ReadWaitMs, up to tries times, then the error is thrown (at once when the file isn't there). A caller must
@@ -41,8 +48,11 @@ class SafeFile {
         }
     }
 
-    ; writer(out) writes the content into out, a File object open for writing (UTF-8 without BOM for text; RawWrite for binary data)
-    static Write(file, writer) {
+    static flushFn := (handle) => DllCall("FlushFileBuffers", "Ptr", handle) ? 0 : A_LastError   ; 0 or the error's number; replaced in the tests
+
+    ; writer(out) writes the content into out, a File object open for writing (UTF-8 without BOM for text; RawWrite for binary data);
+    ; size: how many bytes that is. Throws when fewer (or more) are in the file
+    static Write(file, writer, size) {
         SplitPath(file, , &dir)
         if (dir != "")
             DirCreate(dir)
@@ -52,7 +62,11 @@ class SafeFile {
             throw OSError(A_LastError, -1, tmpFile)
         try {
             writer(out)
-            DllCall("FlushFileBuffers", "Ptr", out.Handle)                  ; reading Handle writes AutoHotkey's buffer to the file; then Windows' cache to the disk
+            code := SafeFile.flushFn.Call(out.Handle)                       ; reading Handle writes AutoHotkey's buffer to the file; then Windows' cache to the disk
+            if (code && code != 1 && code != 50)                            ; ERROR_INVALID_FUNCTION / ERROR_NOT_SUPPORTED: a drive that can't flush (some network and virtual ones)
+                throw OSError(code, -1, tmpFile)
+            if ((written := out.Length) != size)                            ; 112 = ERROR_DISK_FULL: its text in Windows' language
+                throw Error(OSError(112).Message " (" written " / " size " bytes)", -1, tmpFile)
         } catch as e {
             out.Close()
             try FileDelete(tmpFile)

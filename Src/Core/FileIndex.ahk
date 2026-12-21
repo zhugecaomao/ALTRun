@@ -580,6 +580,8 @@ class FileIndex {
             }
         }
 
+        static HeaderSize := 28                                             ; the cache file's magic and five UInt32
+
         ; The cache file, binary, little-endian: the magic "ALTRunIX" (8 bytes), five UInt32 (version, Count, then the lengths in UTF-16
         ; characters of the names, the folders and the initials), Info as it is, the names as in Shown, the folder paths each followed
         ; by "`n", the pinyin initials as "index Tab initials`n" lines. Written in one go, replacing the old file only when complete (SafeFile)
@@ -593,12 +595,13 @@ class FileIndex {
             SafeFile.Write(file, (out) => (out.Write(FileIndex.CacheMagic)
                 , out.WriteUInt(FileIndex.CacheVersion), out.WriteUInt(this.Count), out.WriteUInt(shownChars), out.WriteUInt(StrLen(dirs)), out.WriteUInt(StrLen(lines))
                 , out.RawWrite(this.Info, (this.Count + 1) * 8), out.RawWrite(this.Shown, shownChars * 2)
-                , StrLen(dirs) && out.RawWrite(StrPtr(dirs), StrLen(dirs) * 2), StrLen(lines) && out.RawWrite(StrPtr(lines), StrLen(lines) * 2)))
+                , StrLen(dirs) && out.RawWrite(StrPtr(dirs), StrLen(dirs) * 2), StrLen(lines) && out.RawWrite(StrPtr(lines), StrLen(lines) * 2))
+                , FileIndex.Entries.HeaderSize + (this.Count + 1) * 8 + (shownChars + StrLen(dirs) + StrLen(lines)) * 2)
         }
 
         ; Reads a cache written by Save -> {Data, Initials}; "" if it isn't one of this version or doesn't add up (cut short, damaged)
         static Load(file) {
-            static headerSize := 28
+            headerSize := FileIndex.Entries.HeaderSize
             if !(input := FileOpen(file, "r"))
                 return ""
             try {
