@@ -415,19 +415,30 @@ class ActionCatalog {
         return false
     }
 
+    ; Instead of a paste whose window isn't in front: setter puts the content on the clipboard, for the user to paste.
+    ; fromHistory: it is a clipboard history entry, not recorded as a new copy. Always false (nothing was pasted)
+    static CopyInstead(setter, fromHistory := false) {
+        if fromHistory
+            ClipboardData.Borrow(1000)
+        App.Notify(I18n.T(setter() ? "Paste.CopiedInstead" : "Clipboard.Busy"), 4000)
+        return false
+    }
+
     ; Pastes text into the window that was active before ALTRun was shown (focusPrevious = false: into the current window).
     ; Paste mode, see Features.Snippets.PasteMode: "Clipboard" = borrow the clipboard + Ctrl+V
     ; (restored afterwards; the clipboard history doesn't record it meanwhile); "Type" = typed character by character
     ; keep: the text stays on the clipboard afterwards, so Ctrl+V pastes it again (the clipboard history, like Ditto and Win+V);
     ; then it is pasted with the clipboard even when short (no restoring, so no wait), or typed and also put on the clipboard in Type mode
     ; formats: the formatting a clipboard history entry was copied with (HTML, RTF), put on the clipboard with the text
+    ; false: not pasted. When the window can't be brought back (closed, not responding), the text is only copied, with a notice: keys sent
+    ; then would go into whatever window is in front
     static PasteText(text, focusPrevious := true, keep := false, formats := "") {
         snippetSettings := AppSettings.Feature("Snippets")
         mode  := snippetSettings["PasteMode"]
         delay := snippetSettings["PasteDelay"]
 
-        if focusPrevious
-            App.FocusPreviousWindow()
+        if (focusPrevious && !App.FocusPreviousWindow())
+            return ActionCatalog.CopyInstead(() => IsObject(formats) ? ClipboardData.SetText(text, formats) : ClipboardData.Write(text), keep)
         Win.WaitModifiersUp()
         typed := keep ? mode = "Type" : ActionCatalog.TypesText(text, mode)
         typed := typed || ActionCatalog.LacksCtrlV(ActionCatalog._ActiveClass())

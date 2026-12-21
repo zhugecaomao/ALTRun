@@ -403,6 +403,7 @@ class I18n {
         s["Clipboard.PasteFiles"]      := "Paste Files"
         s["Clipboard.PasteImage"]      := "Paste Image"
         s["Clipboard.Busy"]            := "Another program is using the clipboard. Try again in a moment."
+        s["Paste.CopiedInstead"]       := "Couldn't switch back to your window. Copied instead: press Ctrl+V to paste."
         s["Clipboard.Merged"]          := "Appended to the previous clipboard item"
         s["Custom.Added"]              := "Added '{1}' to Custom Commands."
         s["Custom.AddedMany"]          := "Added {1} commands to Custom Commands."

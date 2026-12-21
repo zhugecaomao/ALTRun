@@ -110,6 +110,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 - **读数据**: 读不出来的文件不当成空的, 也不覆盖 (`SafeFile.ReadText`、`AppSettings._ReadFile`、`ClipboardProvider._Load`、`Knowledge.ReadUnread`); 读到的内容先检查再用, 只保留代码能用的条目 (`Knowledge.ValidPicks`、`Usage.ValidDays`、`ApplicationProvider._LoadCache`), 手动改坏或只写了一半的文件不会让每次搜索都报错
 - **日志**: 不写搜索框里输入的文字, 只写长度 (`ProjectTests.NoInputTextInLog`)
 - **剪贴板**: 借用剪贴板的代码 (`saved := ClipboardAll()`) 在 `finally` 里还原 (`ProjectTests.ClipboardRestore`)
+- **向原来的窗口发按键**: 只在 `App.FocusPreviousWindow()` 返回 true 之后; 否则改为复制 (`ActionCatalog.CopyInstead`, `ExtensionTests.PasteWindowGone`)
 - **其他程序发来的消息**: WM_COPYDATA 只在发送方给出的长度内读取 (`Win.CopyDataText`、`Everything.ParseList`); 另一个实例转交过来、会改动程序的命令 (`-Update`) 先询问
 - **命令行**: 参数用 `Win.QuoteArg` 加引号; 用户输入的内容带双引号时不经过 `cmd.exe` (`ScriptProvider.ThroughCmd`)
 - **`{query}` 占位符**: 网页搜索网址和自定义命令用同一套规则 (`{query}`, `{query|默认值}`, `{query|clipboard}`, `{query|}`), 在 `SearchQuery.HasPlaceholder` / `PlaceholderDefault` / `FillPlaceholder` 里; 不要用 `InStr` / `StrReplace` 找 `"{query}"`. 自定义命令还有编号的 `{query1}` ... `{query9}` (`SearchQuery.NumberedCount` / `SplitTerm`, 由 `FillAll` 和 `{query}` 一次填好, 输入的文字像占位符也不会再被替换). 要看 `{query}` 在命令行里位置的代码 (`SelectionActions.PowerShellMode`) 用 `SearchQuery.PlainPlaceholder` 之后的文字. 剪贴板的文字进命令行 (不是网址) 时和选中的内容一样检查 (`SelectionActions.ArgumentProblem`)

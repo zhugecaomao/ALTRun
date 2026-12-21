@@ -562,6 +562,41 @@ class ExtensionTests {
         }
     }
 
+    ; The window to paste into can't be brought back (closed meanwhile): nothing is typed or pasted into the window in front, the
+    ; content is on the clipboard instead. A dialog open over that window counts as the window
+    static PasteWindowGone() {
+        eq := (n, a, e) => TestRunner.Equal("PasteWindowGone." n, a, e)
+        snippets := AppSettings.Feature("Snippets")
+        saved := {Mode: snippets["PasteMode"], Clip: ClipboardAll(), Previous: App.PreviousWindow}
+        gone := Gui(), goneHwnd := gone.Hwnd, gone.Destroy()
+        front := Gui("+AlwaysOnTop", "ALTRun paste elsewhere test"), box := front.Add("Edit", "w300 r3")
+        dialog := Gui("+Owner" front.Hwnd), other := Gui()
+        try {
+            eq("the window itself, its dialog", App.BelongsTo(front.Hwnd, front.Hwnd) "|" App.BelongsTo(dialog.Hwnd, front.Hwnd), "1|1")
+            eq("another window, none", App.BelongsTo(other.Hwnd, front.Hwnd) "|" App.BelongsTo(0, front.Hwnd) "|" App.BelongsTo(front.Hwnd, 0), "0|0|0")
+            front.Show(), WinActivate("ahk_id " front.Hwnd)
+            if !WinWaitActive("ahk_id " front.Hwnd, , 2)
+                FileAppend("NOTE PasteWindowGone: test window not active, only the clipboard is checked`n", "*")
+            ControlFocus(box)
+            App.PreviousWindow := goneHwnd
+            for mode in ["Auto", "Clipboard", "Type"] {
+                snippets["PasteMode"] := mode, A_Clipboard := "before"
+                eq(mode ": not pasted, copied", ActionCatalog.PasteText("short text") "|" A_Clipboard, "0|short text")
+            }
+            A_Clipboard := "before"
+            SnippetProvider.Paste("one{tab}two{enter}{cursor}three")
+            eq("snippet with keys: the whole text copied", A_Clipboard, "one`ttwo`r`nthree")
+            eq("history files: copied", ClipboardProvider._PasteWith(() => ClipboardData.SetFiles([A_ScriptDir])) "|" ClipboardData.HasFiles(), "0|1")
+            Sleep(200)
+            eq("nothing in the window in front", box.Value, "")
+        } finally {
+            snippets["PasteMode"] := saved.Mode, App.PreviousWindow := saved.Previous
+            for each in [dialog, other, front]
+                each.Destroy()
+            A_Clipboard := saved.Clip
+        }
+    }
+
     static SnippetExpander() {
         eq := (n, a, e) => TestRunner.Equal("SnippetExpander." n, a, e)
         abbr := (snippet, prefix) => TextTools.JoinList(SnippetExpander.Abbreviations(snippet, prefix), ",")

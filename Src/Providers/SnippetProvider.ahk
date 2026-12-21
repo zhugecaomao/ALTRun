@@ -229,17 +229,19 @@ class SnippetProvider {
     ; focusPrevious = false: auto expansion pastes into the current window directly
     static Paste(text, focusPrevious := true) {
         parts := SnippetProvider.KeyParts(text)                             ; split first: {enter} in the clipboard text is only text
+        if focusPrevious {
+            if !App.FocusPreviousWindow()                                   ; no keys into another window: the whole text is copied instead
+                return ActionCatalog.CopyInstead(() => ClipboardData.Write(SnippetProvider.PlainText(parts)))
+            Win.WaitModifiersUp()
+        }
         for index, part in parts {
             text := SnippetProvider.Expand(part.Text)
             if (index < parts.Length)                                       ; {cursor} counts only after the last key: the caret can't go back past one
                 text := StrReplace(text, "{cursor}")
             caretBack := SnippetProvider.CaretBack(&text)
             if (text != "") {
-                if !ActionCatalog.PasteText(text, focusPrevious)
+                if !ActionCatalog.PasteText(text, false)
                     return
-                focusPrevious := false
-            } else if focusPrevious {
-                App.FocusPreviousWindow(), Win.WaitModifiersUp(), focusPrevious := false
             }
             if (caretBack > 0)
                 SendInput("{Left " caretBack "}")
@@ -263,6 +265,14 @@ class SnippetProvider {
             rest := ""
         parts.Push({Text: rest, Key: ""})
         return parts
+    }
+
+    ; KeyParts as one text for the clipboard: a line break and a tab for the keys, without {cursor}
+    static PlainText(parts) {
+        text := ""
+        for part in parts
+            text .= StrReplace(SnippetProvider.Expand(part.Text), "{cursor}") (part.Key = "Enter" ? "`r`n" : part.Key = "Tab" ? "`t" : "")
+        return text
     }
 
     ; Takes {cursor} out of the text; returns how many times Left moves the caret back there after pasting (0 = no {cursor}).

@@ -309,7 +309,8 @@ class ClipboardProvider {
 
     ; Puts files / an image on the clipboard and pastes them with Ctrl+V; they stay there, like text (see Paste)
     static _PasteWith(setter) {
-        App.FocusPreviousWindow()
+        if !App.FocusPreviousWindow()
+            return ActionCatalog.CopyInstead(setter, true)
         Win.WaitModifiersUp()
         ClipboardData.Borrow(AppSettings.Feature("Snippets")["PasteDelay"] + 1000)
         saved := ClipboardData.Save(&ok), pasted := false

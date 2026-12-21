@@ -20,14 +20,14 @@
 ; Usage (from other modules):
 ;   App.Notify("...")              a short notice after an action (HUD)
 ;   App.Toast("...")               a Windows notification for a background event (the HUD while the tray icon is hidden)
-;   App.FocusPreviousWindow()      back to the window that was active before ALTRun was shown (for pasting)
+;   App.FocusPreviousWindow()      back to the window that was active before ALTRun was shown (for pasting); false: another one is in front
 ;   App.OpenPreferences() / App.EditSettingsFile() / App.Reload() / App.Restart(args)
 ;   App.Quit() / App.RebuildIndex()
 ;===============================================================================
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.32"
+    static Version := "2026.12.16.33"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -265,7 +265,13 @@ class App {
             WinActivate("ahk_id " target)
             WinWaitActive("ahk_id " target, , 1)
         }
-        return WinActive("ahk_id " target) ? true : false
+        return App.BelongsTo(DllCall("GetForegroundWindow", "Ptr"), target)
+    }
+
+    ; front is target, or a dialog open over it: Windows puts that in front when target, disabled meanwhile, is activated
+    static BelongsTo(front, target) {
+        root := (hwnd) => DllCall("GetAncestor", "Ptr", hwnd, "UInt", 3, "Ptr")   ; GA_ROOTOWNER
+        return front && target && (front = target || root(front) = root(target))
     }
 
     ; A short notice after an action (copied, cleared...): a HUD in the theme's colors that disappears after duration ms, see Hud.ahk
