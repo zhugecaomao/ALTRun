@@ -117,9 +117,9 @@ class App {
 
     ; Temporary files that saving left behind (SafeFile): in the data folder and, for the clipboard history, on this PC. Whatever the clipboard's
     ; storage setting is now, both places are looked at: a leftover there can hold copied text
-    static _CleanUpTempFiles(folders := [AppSettings.DataDir, ClipboardProvider.LocalDir]) {
+    static _CleanUpTempFiles(folders := "") {
         count := 0
-        for folder in folders
+        for folder in (folders || [AppSettings.DataDir, ClipboardProvider.LocalDir])
             if (folder != "")
                 count += SafeFile.CleanUp(folder, PrefsToolPages.DataFilePattern) + SafeFile.CleanUp(folder "\Clipboard", ClipboardProvider.LongEntryPattern)
         if count

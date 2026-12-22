@@ -25,6 +25,9 @@
 ;   count := SafeFile.CleanUp(folder, "i)^x\.txt$")   deletes temporary files left behind in folder by writes of the files that match, a day old or more
 ;   text := SafeFile.ReadText("x.txt")       tries again while the file is busy, then throws; never "" for a file that couldn't be read
 ;===============================================================================
+
+#Include %A_LineFile%\..\TextTools.ahk                                         ; TextTools.Match, for CleanUp
+
 class SafeFile {
     static MoveTries := 20
     static _count := 0, _saved := Map()                                    ; writes started; file -> number of the last write that replaced it
@@ -100,7 +103,7 @@ class SafeFile {
     static CleanUp(folder, filePattern, days := 1) {
         count := 0
         Loop Files RTrim(folder, "\") "\*.tmp", "F" {
-            if (!RegExMatch(A_LoopFileName, "i)^(.+)\.\d+\.\d+\.tmp$", &m) || !RegExMatch(m[1], filePattern)
+            if (!TextTools.Match(A_LoopFileName, "i)^(.+)\.\d+\.\d+\.tmp$", &m) || !TextTools.Match(m[1], filePattern)
                 || DateDiff(A_Now, A_LoopFileTimeModified, "Hours") < days * 24)
                 continue
             try FileDelete(A_LoopFilePath), count++                         ; still held: the next start tries again
