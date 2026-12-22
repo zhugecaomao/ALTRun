@@ -52,12 +52,14 @@ class ContentTypes {
         return {Kind: "text", Types: ContentTypes._TextTypes(trimmed, "Text", userTypes), Term: trimmed, Quoted: SelectionActions.Quote(trimmed), Text: text}
     }
 
-    static _PathInfo(filePath, userTypes) {
-        isFolder := (InStr(FileExist(filePath), "D") || SubStr(filePath, -1) = "\") ? true : false
+    ; isFolder: when known already (ForResult); the disk is asked when not given
+    static _PathInfo(filePath, userTypes, isFolder := InStr(FileExist(filePath), "D") > 0) {
+        isFolder := isFolder || SubStr(filePath, -1) = "\"
+        SplitPath(filePath, , , &ext)
         types := [isFolder ? "Folder" : "File"]
         if !isFolder
             for userType in userTypes
-                if (userType.Kind = "File" && ContentTypes._ExtMatches(userType, filePath))
+                if ContentTypes._HasExt(userType, ext)
                     types.Push(userType.Name)
         return {Kind: isFolder ? "folder" : "file", Types: types, Term: filePath, Quoted: SelectionActions.Quote(filePath), Path: filePath}
     }
@@ -184,12 +186,12 @@ class ContentTypes {
 
     ; A file or folder in the search results (search, pinned, recent, browsing) -> Classify's result for its path, as if it were selected;
     ; "" for other results, programs started with parameters (a custom command), results with their own action, and paths that aren't
-    ; there (a path on a network drive counts as there without asking the network: Path.ExistsOrRemote)
+    ; there (a path on a network drive counts as there, and as the result's kind, without asking the network: Path.ExistsOrRemote)
     static ForResult(item) {
         if (!IsObject(item) || !(item.Kind = "file" || item.Kind = "folder") || item.Provider = "Selection" || IsObject(item.OnRun)
             || item.Arguments != "" || item.WindowArgs || !TextTools.Match(full := item.FullPath(), "^(?:[A-Za-z]:\\|\\\\)") || !Path.ExistsOrRemote(full))
             return ""
-        return ContentTypes.Classify({Files: [full]})
+        return Path.IsRemote(full) ? ContentTypes._PathInfo(full, ContentTypes.UserTypes(), item.Kind = "folder") : ContentTypes.Classify({Files: [full]})
     }
 
     ; Whether one of a File type's extensions is ext (the name only, no disk)

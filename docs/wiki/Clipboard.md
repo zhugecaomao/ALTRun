@@ -23,7 +23,7 @@ Press `Ctrl+Alt+C` or type `clip` to list the text, files and images you copied 
 | Files | The file names (separated by commas); one image file (a picture copied in QQ, WeChat and other chat programs is usually a file in their cache) with a thumbnail | Pastes the files (in Explorer that copies them there) | Add to custom commands / for one file: open, reveal in the file manager, copy path and more |
 | Image (screenshot, picture from a web page...) | "Image 1920 × 1080" with a thumbnail | Pastes the image | - / open in the image viewer, reveal in the file manager |
 
-One copied file or folder on a network location (`\\server\share\...` or a mapped network drive) is listed without asking the server, so the list opens at once when the server is offline. A name without an extension is taken as a folder there (since 2026.12.16.36).
+One copied file or folder on a network location (`\\server\share\...` or a mapped network drive) is listed without asking the server, so the list and the `→` panel open at once when the server is offline. A name without an extension is taken as a folder there (since 2026.12.16.36).
 
 ## Running your commands on copied text
 (Since 2026.11.25.) The `→` panel of a text item lists, right after Copy and Paste, the custom commands and scripts set for its [content types](Content-Types), the same rows as when you select that text in a program and press the selection hotkey. So text you copied earlier doesn't have to be found and selected again. `Enter` on the item itself still pastes.

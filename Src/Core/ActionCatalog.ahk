@@ -531,12 +531,12 @@ class ActionCatalog {
     }
 
     ; The "Edit" program Windows has registered for this file type ("Edit" in the context menu) -> {Name, Icon, Exe}; "" if none.
-    ; Exe: the program's path, "" when Windows doesn't give one that exists
+    ; Exe: the program's path, "" when Windows doesn't give one that exists. A path on the network counts as a file that is there: the
+    ; actions panel asks this, and an offline server would hold it up (some 20 s)
     static EditorFor(target) {
         static ASSOCSTR_COMMAND := 1, ASSOCSTR_EXECUTABLE := 2, ASSOCSTR_FRIENDLYAPPNAME := 4
         SplitPath(target, , , &ext)
-        attributes := FileExist(target)
-        if (ext = "" || attributes = "" || InStr(attributes, "D"))
+        if (ext = "" || !Path.IsRemote(target) && ((attributes := FileExist(target)) = "" || InStr(attributes, "D")))
             return ""
         if (ActionCatalog.AssocString(ASSOCSTR_COMMAND, "." ext, "edit") = "")
             return ""
