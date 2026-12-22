@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.40"
+    static Version := "2026.12.16.41"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -99,6 +99,7 @@ class App {
         UpdateChecker.CleanUp()
         SetTimer(() => (IconCache.LoadDisk(), ProviderRegistry.WarmUp(), SearchWindow._PrepareLater()), -500)   ; before the first input: load the icon cache, compute the search keys, prepare the empty search box
         SetTimer(() => IconCache.Prefetch(ProviderRegistry.IconSpecs()), -SearchWindow.IconPrefetchDelay)   ; then read the common items' icons in the background
+        SetTimer(() => App._CleanUpTempFiles(), -10000)                     ; not urgent: after the busy first seconds
         if AppSettings.General["CheckForUpdates"]
             UpdateChecker.Schedule()                                        ; checked in the background (see UpdateChecker); a new version shows in the search window
         SyncJobs.Adopt()                                                    ; sync tasks a restart left running
@@ -112,6 +113,18 @@ class App {
         if AppSettings.FirstRun
             App.AskLaunchAtLogin()                                          ; last: hotkeys, the tray and handing over (WM_COPYDATA) work while it asks
         App._HandleCommandLine(A_Args)
+    }
+
+    ; Temporary files that saving left behind (SafeFile): in the data folder and, for the clipboard history, on this PC. Whatever the clipboard's
+    ; storage setting is now, both places are looked at: a leftover there can hold copied text
+    static _CleanUpTempFiles(folders := "") {
+        count := 0
+        for folder in (folders || [AppSettings.DataDir, ClipboardProvider.LocalDir])
+            if (folder != "")
+                count += SafeFile.CleanUp(folder, PrefsToolPages.DataFilePattern) + SafeFile.CleanUp(folder "\Clipboard", ClipboardProvider.LongEntryPattern)
+        if count
+            Logger.Debug("App: deleted " count " temporary file(s) left behind by saving")
+        return count
     }
 
     ; A new installation (AppSettings.FirstRun) asks once whether to start at login, instead of writing to the Startup folder unasked.

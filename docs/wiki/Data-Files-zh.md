@@ -21,6 +21,7 @@
 | `ALTRun.reset.backup.json` | 偏好设置 → 高级 → "恢复默认设置" 之前的备份 | 没有影响 |
 | `ALTRun.v<版本>.backup.json` | 设置格式升级之前的备份, `<版本>` 是升级前的设置版本 (例如从 5 升级到 6 时是 `ALTRun.v5.backup.json`) | 没有影响; 想退回旧版本时用它 |
 | `ALTRun.json.bad` | 设置文件格式有错误时, 原文件改成这个名字保留下来 (并提示可以用 `ALTRun.json.bak` 恢复), 修好后改回 `ALTRun.json`。文件根本打不开时 (别的程序正在用, 或者云端文件离线) 不改名: ALTRun 先试一两秒, 然后问要重试还是退出, 什么都不改 | 没有影响 |
+| `<文件>.<数字>.<数字>.tmp` (例如 `Knowledge.json.31784.22.tmp`) | 保存时先写的临时文件, 写完整后才换掉原文件, 平时只存在一瞬间. 保存时 ALTRun 被强行结束, 或同步软件、杀毒软件正占着它, 才会留下来. 原文件不会损坏 | 没有影响. 超过 1 天的, ALTRun 启动后不久会自己删掉 |
 | `AppIndex.json` | 应用索引 | 启动时重新扫描 |
 | `FileIndex.bin` | 内置文件索引 (没有 Everything 时用) | 后台重新扫描 |
 | `Knowledge.json` | 学习排序、搜索历史、最近使用的项目 (置顶的项目在 `ALTRun.json` 里)、上次看到运行的 Everything 的位置 (用于 [Ctrl+F](File-Search-zh#找到-everything)). 启动时打不开 (别的程序正在用) 就先不动它, 过一会儿再读, 并把这期间学到的加进去; 格式有错误的留成 `Knowledge.json.bad` | 排序要重新学, 最近使用清空, 便携版 Everything 要再运行一次 |
