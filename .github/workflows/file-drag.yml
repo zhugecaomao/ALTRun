@@ -43,8 +43,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [ours]
+        source: [ours, shell]
         copy: [1, 2, 3]
+        exclude:
+          - {source: shell, copy: 2}
+          - {source: shell, copy: 3}
+          - {source: shell, background: busy}
         background: [idle, busy]                                          # busy: script threads run during each drag (Tests/Fixtures/FileDragBusy.ahk)
     steps:
       - uses: actions/checkout@v7

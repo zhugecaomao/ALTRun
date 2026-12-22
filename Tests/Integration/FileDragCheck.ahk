@@ -136,7 +136,7 @@ DragOut(n) {
         return (Click("Up"), Result("drag-out", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(300)
-    Sleep(400), Shot("drop-" n), Glide(row.X + 60, row.Y + 200), Sleep(400), Shot("own-" n), Glide(drop.X, drop.Y), Sleep(300)
+    Sleep(400), Shot("drop-" n), Glide(row.X + 60, row.Y + 30), Sleep(400), Shot("own-" n), Glide(drop.X, drop.Y), Sleep(300)
     before := Diagnose(drop)                                                ; what is under the drop point, and how fast Explorer answers (CI investigation)
     Click("Up")
     start := A_TickCount
