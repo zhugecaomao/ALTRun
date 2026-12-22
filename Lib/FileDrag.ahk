@@ -94,8 +94,8 @@ class FileDrag {
         if ((DllCall("GetKeyState", "Int", 1, "Short") & 0x8000) || !DllCall("GetCapture", "Ptr"))
             FileDrag._missed := 0
         else if (Mod(++FileDrag._missed, 3) = 0) {
-            Logger.Debug("FileDrag: the drag missed the button's release, sent again")
-            DllCall("mouse_event", "UInt", DllCall("GetSystemMetrics", "Int", 23) ? 0x10 : 0x4, "UInt", 0, "UInt", 0, "UInt", 0, "UPtr", 0)   ; SM_SWAPBUTTON: MOUSEEVENTF_RIGHTUP / LEFTUP
+            Logger.Debug("FileDrag: the drag missed the button's release, a tap of Ctrl makes it look")
+            Send("{Blind}{RCtrl}")
         }
     }
 
