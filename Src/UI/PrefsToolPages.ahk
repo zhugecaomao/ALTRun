@@ -423,7 +423,41 @@ class PrefsToolPages {
         return "Shared"
     }
 
-    static _CopyData(from, to) => DirCopy(Path.WithRoot(from), Path.WithRoot(to), true)
+    ; The files ALTRun writes to the data folder, their backups (.bak, .bad, .v7.backup.json...) too. DataLocationRoot in the tests compares it
+    ; with the source
+    static DataFilePattern := "i)^(ALTRun|AppIndex|CalcHistory|ClipboardHistory|Currency|FileIndex|FolderHistory|Knowledge|SyncRunning|Update|Usage)"
+        . "(\.(v\d+|reset)\.backup)?\.(json|bin)(\.bak|\.bad)?$"
+
+    ; The data folder copied to another place: all of it, but from a drive root only what is ALTRun's, not the whole drive
+    static _CopyData(from, to, settings := AppSettings.Data) {
+        if !TextTools.Match(from, "^[A-Za-z]:\\?$")
+            return DirCopy(from, Path.WithRoot(to), true)
+        from := RTrim(from, "\"), to := RTrim(to, "\")
+        DirCreate(Path.WithRoot(to))
+        Loop Files from "\*", "F"
+            if TextTools.Match(A_LoopFileName, PrefsToolPages.DataFilePattern)
+                FileCopy(A_LoopFileFullPath, to "\" A_LoopFileName, true)
+        if DirExist(from "\Clipboard")
+            DirCopy(from "\Clipboard", to "\Clipboard", true)
+        for icon in PrefsToolPages._RelativeIcons(settings) {
+            if (!FileExist(from "\" icon) || DirExist(from "\" icon))
+                continue
+            SplitPath(to "\" icon, , &folder)
+            DirCreate(folder)
+            FileCopy(from "\" icon, to "\" icon, true)
+        }
+    }
+
+    ; The icons in the settings given relative to the data folder ("Icons\github.com.png"), those of commands and web searches alike
+    static _RelativeIcons(node, icons := []) {
+        for key, value in node {
+            if IsObject(value)
+                PrefsToolPages._RelativeIcons(value, icons)
+            else if (key = "Icon" && (value := Trim(value, " `t`"")) != "" && !InStr(value, ":") && SubStr(value, 1, 1) != "\" && !InStr(value, "..") && !InStr(value, "%"))
+                icons.Push(value)
+        }
+        return icons
+    }
 
     ; Switch to the data folder text (as written, may have environment variables): copy the current settings and data there (if ALTRun settings
     ; are already there, they can be used directly); text goes into ALTRun.json at the default location ("DataLocation") and ALTRun reloads.
