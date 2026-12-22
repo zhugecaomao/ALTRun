@@ -629,6 +629,17 @@ class ProviderTests {
         single := ClipboardProvider.Search(SearchQuery("clip"))[1]
         eq("single kind", single.Kind, "folder")
         eq("single arg", single.Arg, A_WinDir)
+        ; on an offline server: listed without asking it (Windows waits some 20 s), told apart by the name
+        kinds := "", started := A_TickCount
+        for onServer in ["\\192.0.2.1\share\report.docx", "\\192.0.2.1\share\26. Main Street (A)"] {
+            item := ClipboardProvider._ToItem(Map("Type", "files", "Files", [onServer], "Text", onServer, "Time", "20261201010102", "App", "explorer.exe"), "", 1)
+            item.Provider := "Clipboard", ResultActions.ListFor(item)
+            kinds .= item.Kind " " item.Icon "|"
+            recent := ResultItem("r", "", {Kind: item.Kind, Arg: onServer})   ; as in the recent items: also its content types
+            ResultActions.ListFor(recent), kinds .= ContentTypes.ForResult(recent).Types[1] "|"
+        }
+        eq("offline server: kinds", kinds, "file \\192.0.2.1\share\report.docx|File|folder folder:|Folder|")
+        ok("offline server: no waiting", A_TickCount - started < 1000)
         eq("text at 1", ClipboardProvider.TextAt(1), "C:\Reports\a.xlsx`r`nC:\Reports\b.docx")
         eq("text at 2", ClipboardProvider.TextAt(2), "some text")
         eq("text at 3", ClipboardProvider.TextAt(3), "")
