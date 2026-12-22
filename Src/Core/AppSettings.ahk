@@ -82,7 +82,8 @@ class AppSettings {
     ; The folder given by "DataLocation" in the settings file ("" when missing, empty or the default location). Called at start-up:
     ; it only looks for this entry without parsing the whole file (without a redirect the same file is fully read right after).
     ; raw: the entry as written; missing: an environment variable in it this PC doesn't have (then "": the default folder is used)
-    static DataLocationIn(settingsFile, &raw := "", &missing := "") {
+    ; programDir: ALTRun's folder (the tests give their own)
+    static DataLocationIn(settingsFile, &raw := "", &missing := "", programDir := A_ScriptDir) {
         raw := "", missing := ""
         if !FileExist(settingsFile)
             return ""
@@ -92,6 +93,9 @@ class AppSettings {
             raw := Trim(JSON.Parse("[" m[1] "]")[1])
             if (raw = "" || (missing := Path.MissingEnv(raw)) != "")
                 return ""
+            ; Until 2026.12.16.38 the dialog wrote a drive root as "D:", and with ALTRun on that drive the data went to its own folder: still there, still used
+            if (TextTools.Match(raw, "^[A-Za-z]:$") && InStr(programDir, raw "\") = 1 && !FileExist(raw "\ALTRun.json") && FileExist(programDir "\ALTRun.json"))
+                return programDir
             if ((location := Path.Full(raw)) != AppSettings.DefaultDataDir())
                 return location
         }

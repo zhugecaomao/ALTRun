@@ -161,16 +161,16 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Section.Data")
         ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS), the full path on hover
         ; With environment variables ("%OneDrive%\ALTRun\Data-%COMPUTERNAME%"): as written, and the folder on this PC below it
-        shown := (AppSettings.DataLocation != "") ? AppSettings.DataLocation : AppSettings.DataDir
+        dataDir := Path.WithRoot(AppSettings.DataDir), shown := (AppSettings.DataLocation != "") ? AppSettings.DataLocation : dataDir
         folder := PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8100")
-        Win.AddTooltip(folder.Hwnd, AppSettings.DataDir)
-        if (AppSettings.DataLocationMissing != "" || shown != AppSettings.DataDir) {
+        Win.AddTooltip(folder.Hwnd, dataDir)
+        if (AppSettings.DataLocationMissing != "" || shown != dataDir) {
             PrefsForm._y -= 2
             here := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x8100"
                 . (AppSettings.DataLocationMissing != "" ? " cC42B1C" : " " Win.GrayText)
-                , (AppSettings.DataLocationMissing != "") ? I18n.T("Prefs.DataFolderMissingNow", "%" AppSettings.DataLocationMissing "%", AppSettings.DataDir)
-                : I18n.T("Prefs.DataFolderHere", AppSettings.DataDir))
-            Win.AddTooltip(here.Hwnd, AppSettings.DataDir)
+                , (AppSettings.DataLocationMissing != "") ? I18n.T("Prefs.DataFolderMissingNow", "%" AppSettings.DataLocationMissing "%", dataDir)
+                : I18n.T("Prefs.DataFolderHere", dataDir))
+            Win.AddTooltip(here.Hwnd, dataDir)
             PrefsForm.Below(6, here)
         }
         PrefsForm._y += 4
@@ -372,16 +372,16 @@ class PrefsToolPages {
                 default:         meaning.Value := I18n.T("Prefs.DataFolderKind.Shared")
             }
             here.SetFont("cDefault")
-            here.Value := I18n.T("Prefs.DataFolderHere", Path.Full(text))
+            here.Value := I18n.T("Prefs.DataFolderHere", Path.WithRoot(Path.Full(text)))
             ok.Enabled := true
         }
         Browse(*) {
             g.Opt("+OwnDialogs")
             start := Path.MissingEnv(box.Text) = "" && Trim(box.Text) != "" ? Path.Full(box.Text) : AppSettings.DataDir
-            folder := DirSelect("*" start, 3, I18n.T("Prefs.DataFolderPrompt"))
+            folder := DirSelect("*" Path.WithRoot(start), 3, I18n.T("Prefs.DataFolderPrompt"))
             if (folder = "")
                 return
-            box.Text := RTrim(folder, "\")
+            box.Text := Path.WithRoot(RTrim(folder, "\"))
             Update()
         }
         Accept(*) {
@@ -423,6 +423,8 @@ class PrefsToolPages {
         return "Shared"
     }
 
+    static _CopyData(from, to) => DirCopy(Path.WithRoot(from), Path.WithRoot(to), true)
+
     ; Switch to the data folder text (as written, may have environment variables): copy the current settings and data there (if ALTRun settings
     ; are already there, they can be used directly); text goes into ALTRun.json at the default location ("DataLocation") and ALTRun reloads.
     ; The old folder is left alone, like a backup. The same folder written another way (an environment variable instead of the full path) is only saved
@@ -437,11 +439,11 @@ class PrefsToolPages {
             return MsgBox(I18n.T("Prefs.DataFolderNested"), App.Name, "Icon!" owner)
         useExisting := false
         if FileExist(folder "\ALTRun.json") {
-            answer := MsgBox(I18n.T("Prefs.DataFolderExisting", folder), App.Name, "YesNoCancel Icon?" owner)
+            answer := MsgBox(I18n.T("Prefs.DataFolderExisting", Path.WithRoot(folder)), App.Name, "YesNoCancel Icon?" owner)
             if (answer = "Cancel")
                 return
             useExisting := (answer = "Yes")
-        } else if (MsgBox(I18n.T("Prefs.DataFolderCopy", folder), App.Name, "OKCancel Icon?" owner) != "OK") {
+        } else if (MsgBox(I18n.T("Prefs.DataFolderCopy", Path.WithRoot(folder)), App.Name, "OKCancel Icon?" owner) != "OK") {
             return
         }
         if PreferencesWindow.Cancel()                                       ; with unsaved changes, ask whether to discard them first
@@ -449,11 +451,11 @@ class PrefsToolPages {
         try {
             if !useExisting {
                 AppSettings.Save(), Knowledge.Save(), Usage.Save(), ClipboardProvider.Save()
-                DirCopy(current, folder, true)
+                PrefsToolPages._CopyData(current, folder)
             }
             AppSettings.SetDataLocation(text)
         } catch as e {
-            return MsgBox(I18n.T("Prefs.DataFolderFailed", folder, e.Message), App.Name, "Icon!")
+            return MsgBox(I18n.T("Prefs.DataFolderFailed", Path.WithRoot(folder), e.Message), App.Name, "Icon!")
         }
         App.Reload()
     }
