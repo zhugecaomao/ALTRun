@@ -589,6 +589,11 @@ class ExtensionTests {
             eq("history files: copied", ClipboardProvider._PasteWith(() => ClipboardData.SetFiles([A_ScriptDir])) "|" ClipboardData.HasFiles(), "0|1")
             Sleep(200)
             eq("nothing in the window in front", box.Value, "")
+            ; the window is there, but disabled by a dialog of its own that isn't in front: keys sent to it would be lost
+            App.PreviousWindow := front.Hwnd, A_Clipboard := "before"
+            front.Opt("+Disabled")
+            eq("disabled window: not pasted, copied", ActionCatalog.PasteText("short text") "|" A_Clipboard, "0|short text")
+            front.Opt("-Disabled")
         } finally {
             snippets["PasteMode"] := saved.Mode, App.PreviousWindow := saved.Previous
             for each in [dialog, other, front]

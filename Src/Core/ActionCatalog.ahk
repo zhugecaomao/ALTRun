@@ -430,7 +430,7 @@ class ActionCatalog {
     ; keep: the text stays on the clipboard afterwards, so Ctrl+V pastes it again (the clipboard history, like Ditto and Win+V);
     ; then it is pasted with the clipboard even when short (no restoring, so no wait), or typed and also put on the clipboard in Type mode
     ; formats: the formatting a clipboard history entry was copied with (HTML, RTF), put on the clipboard with the text
-    ; false: not pasted. When the window can't be brought back (closed, not responding), the text is only copied, with a notice: keys sent
+    ; false: not pasted. When the window can't be brought back or takes no keys (closed, not responding, disabled by its own dialog), the text is only copied, with a notice: keys sent
     ; then would go into whatever window is in front
     static PasteText(text, focusPrevious := true, keep := false, formats := "") {
         snippetSettings := AppSettings.Feature("Snippets")

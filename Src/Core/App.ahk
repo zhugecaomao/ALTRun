@@ -265,10 +265,11 @@ class App {
             WinActivate("ahk_id " target)
             WinWaitActive("ahk_id " target, , 1)
         }
-        return App.BelongsTo(DllCall("GetForegroundWindow", "Ptr"), target)
+        front := DllCall("GetForegroundWindow", "Ptr")
+        return App.BelongsTo(front, target) && DllCall("IsWindowEnabled", "Ptr", front)   ; disabled by its own dialog: keys sent to it are lost
     }
 
-    ; front is target, or a dialog open over it: Windows puts that in front when target, disabled meanwhile, is activated
+    ; front is target, or a window of the same program over it, such as a dialog it opened
     static BelongsTo(front, target) {
         root := (hwnd) => DllCall("GetAncestor", "Ptr", hwnd, "UInt", 3, "Ptr")   ; GA_ROOTOWNER
         return front && target && (front = target || root(front) = root(target))
