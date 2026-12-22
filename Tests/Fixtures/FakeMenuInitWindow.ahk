@@ -11,6 +11,7 @@
 #NoTrayIcon
 
 logFile := A_Args[1]
+FileAppend("", logFile, "UTF-8")                                            ; made before the window shows: ALTRun waits only 200 ms for Init, and making the file there once took longer (12-22 on main)
 editMenu := Menu(), editMenu.Add("&Paste", (name, *) => FileAppend(name "`n", logFile, "UTF-8")), editMenu.Disable("&Paste")
 bar := MenuBar(), bar.Add("&Edit", editMenu)
 g := Gui("+ToolWindow", "ALTRun Fake Menu Init Window")
