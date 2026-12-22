@@ -190,9 +190,11 @@ class TestRunner {
     static Shards := [[ExtensionTests], [PreferencesTests, EverythingTests, SearchSessionTests, PTToolsTests, DelayedStartTests, ColorPickerTests, ProjectTests],
                       [ProviderTests], [CoreTests, SearchWindowTests], [File2AhkTests, TimerScriptTests]]
     ; Single tests that run in another group than their suite: the slowest of ExtensionTests (8.7 / 5.1 / 2.9 / 2.4 s on Windows),
-    ; which alone took 44 s as one group, and of PreferencesTests (PreferencesFit, 5.6 s)
+    ; which alone took 44 s as one group, and of PreferencesTests (PreferencesFit, 5.6 s).
+    ; PreferencesFastSwitch, PreferencesSpacing and ThemeGallery are short on Windows but took 18 of the 48 s of group 2 in Wine (10.8 / 3.6 / 4.0 s)
     static MovedTests := Map("ExtensionTests.SyncWindowReal", 5, "ExtensionTests.QuickSwitchFavorites", 5,
-                             "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5, "PreferencesTests.PreferencesFit", 4)
+                             "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5, "PreferencesTests.PreferencesFit", 4,
+                             "PreferencesTests.PreferencesFastSwitch", 1, "PreferencesTests.PreferencesSpacing", 5, "PreferencesTests.ThemeGallery", 5)
     static SlowMs := 2000
 
     ; Runs every test of every suite (or of one group): a test is a static method whose name doesn't start with "_".

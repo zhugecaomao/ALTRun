@@ -4442,6 +4442,8 @@ class ProviderTests {
                 Run('"' A_AhkPath '" "' A_ScriptDir '\Fixtures\FakeMenuInitWindow.ahk" "' logFile '"', , , &initPid)
                 try {
                     initHwnd := WinWait("ALTRun Fake Menu Init Window ahk_pid " initPid, , 5)
+                    ; shown but still starting: ALTRun gives a program 200 ms to answer, so wait until it answers at all (WM_NULL)
+                    try SendMessage(0, 0, 0, , "ahk_id " initHwnd, , , , 5000)
                     eq("states set when the submenu opens: read after it", show(search("m ", initHwnd)), "Paste|Edit|1/")
                     eq("the submenu's position", logged(), "init 0")
                     items := search("m paste", initHwnd)
