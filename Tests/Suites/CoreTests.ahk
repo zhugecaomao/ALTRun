@@ -1569,6 +1569,17 @@ class CoreTests {
     static DataLocationRoot() {
         eq := (n, a, e) => TestRunner.Equal("DataLocationRoot." n, a, e)
         eq("root text", Path.WithRoot("D:") "|" Path.WithRoot("D:\") "|" Path.WithRoot("D:\x") "|" Path.WithRoot("\\server\share") "|" Path.WithRoot(""), "D:\|D:\|D:\x|\\server\share|")
+        names := 0, missing := ""                                             ; every file the source writes to the data folder is in the pattern
+        Loop Files A_ScriptDir "\..\Src\*.ahk", "R" {
+            text := FileRead(A_LoopFileFullPath, "UTF-8"), pos := 1
+            while (pos := RegExMatch(text, 'DataDir "\\([\w.]+\.(?:json|bin))"', &m, pos))
+                pos += m.Len, names++, missing .= RegExMatch(m[1], PrefsToolPages.DataFilePattern) ? "" : m[1] " "
+        }
+        eq("files in the source", (names >= 10) "|" missing, "1|")
+        for name in ["ALTRun.json.bak", "ALTRun.json.bad", "ALTRun.reset.backup.json", "Knowledge.v1.backup.json", "ClipboardHistory.json.bad"]
+            eq("a backup is ALTRun's: " name, RegExMatch(name, PrefsToolPages.DataFilePattern), 1)
+        for name in ["package.json", "ALTRun.exe", "ALTRun.ahk", "MyUsage.json", "Usage.json.txt"]
+            eq("not ALTRun's data: " name, RegExMatch(name, PrefsToolPages.DataFilePattern), 0)
         root := A_Temp "\ALTRun-drive-root-test", workingDir := A_WorkingDir, drive := SubStr(A_Temp, 1, 2)
         SetWorkingDir(A_Temp)
         eq("full: root", Path.Full(drive "\") "|" Path.Full(drive) "|" Path.Full(drive "\Data\"), drive "|" drive "|" drive "\Data")
@@ -1590,8 +1601,25 @@ class CoreTests {
             FileAppend("{}", root "\data\ALTRun.json"), FileAppend("i", root "\data\Icons\a.ico")
             PrefsToolPages._CopyData(root "\data", Path.Full(drive "\"))
             eq("copied to the root", (FileExist(root "\drive\ALTRun.json") != "") "|" (FileExist(root "\drive\Icons\a.ico") != "") "|" (FileExist(root "\drive\Tools\ALTRun.json") != ""), "1|1|0")
-            PrefsToolPages._CopyData(drive, root "\copy")
-            eq("copied from the root", (FileExist(root "\copy\ALTRun.json") != "") "|" (FileExist(root "\copy\Tools") != ""), "1|1")
+            ; from the root: ALTRun's files, its clipboard folder and the icons its settings use, nothing else on the drive
+            for name in ["ALTRun.v7.backup.json", "Usage.json", "FileIndex.bin", "Clipboard\1.png", "MyIcons\b.png", "MyIcons\other.png", "Tools\big.iso", "notes.json"] {
+                SplitPath(root "\drive\" name, , &folder)
+                DirCreate(folder), FileAppend("x", root "\drive\" name)
+            }
+            settings := Map("CustomCommands", [Map("Title", "b", "Icon", '"MyIcons\b.png"'), Map("Title", "gone", "Icon", "Icons\gone.png")]
+                , "Features", Map("WebSearch", Map("Engines", [Map("Icon", "Icons\a.ico"), Map("Icon", "res:shell32.dll,-1"), Map("Icon", "C:\x.ico")])))
+            for from in [drive, drive "\"] {
+                try DirDelete(root "\copy", true)
+                PrefsToolPages._CopyData(from, root "\copy", settings)
+                copied := ""
+                Loop Files root "\copy\*", "FR"
+                    copied .= SubStr(A_LoopFilePath, StrLen(root "\copy\") + 1) "`n"      ; not A_LoopFileFullPath: the long form of a short A_Temp (RUNNER~1)
+                eq("copied from the root (" StrLen(from) ")", StrReplace(RTrim(Sort(copied), "`n"), "`n", "|")
+                    , "ALTRun.json|ALTRun.v7.backup.json|Clipboard\1.png|FileIndex.bin|Icons\a.ico|MyIcons\b.png|Usage.json")
+            }
+            try DirDelete(root "\copy", true)
+            PrefsToolPages._CopyData(drive "\MyIcons", root "\copy", settings)
+            eq("another folder: all of it", (FileExist(root "\copy\b.png") != "") "|" (FileExist(root "\copy\other.png") != ""), "1|1")
 
             settingsFile := root "\location.json"
             eq("location: root", location(drive "\"), drive)
