@@ -42,6 +42,7 @@ class ScriptProvider {
     static MaxDepth := 3                                                    ; with Subfolders: how many levels of subfolders are read
     static SkipFolders := Map("lib", 1, "node_modules", 1, "venv", 1)       ; subfolders never read (and those starting with . or _)
     static Scripts := []
+    static PowerShell := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
     static _lastStamp := "", _checked := 0
     static TimeoutMs := 120000                                              ; how long a background script may run at most
     static MaxOutput := 16777216                                            ; the most an "output" script's text can be (16 MB; more is cut)
@@ -255,7 +256,7 @@ class ScriptProvider {
     static IconOf(script) {
         switch script.Ext {
             case "ahk": return A_IsCompiled ? A_ScriptFullPath : A_AhkPath
-            case "ps1": return A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
+            case "ps1": return ScriptProvider.PowerShell
             default:    return A_ComSpec
         }
     }
@@ -267,7 +268,7 @@ class ScriptProvider {
             quoted .= " " Win.QuoteArg(each)
         switch script.Ext {
             case "ahk": return '"' A_AhkPath '"' (A_IsCompiled ? " /script " : " ") quoted
-            case "ps1": return 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ' quoted
+            case "ps1": return '"' ScriptProvider.PowerShell '" -NoProfile -ExecutionPolicy Bypass -File ' quoted
             case "py":  return 'py ' quoted
             default:    return A_ComSpec ' /c "' quoted '"'
         }

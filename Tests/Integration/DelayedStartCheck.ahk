@@ -126,6 +126,12 @@ class DelayedStartCheck {
             tasks := DelayedStartCheck.ByName(TaskScheduler.Tasks("\"))
             DelayedStartCheck.Check("old task moved to the new name", code = 0 && tasks.Has(AdminHelper.TaskName) && !tasks.Has(AdminHelper.OldTaskName)
                 && RegExMatch(tasks[AdminHelper.TaskName].Arguments, " -AdminHelper$") > 0, "create " code ", " DelayedStartCheck.Names(tasks))
+            AdminHelper.RegisterXml(AdminHelper.OldTaskName, AdminHelper.OwnTaskXml())   ; turning the option off deletes both names
+            both := DelayedStartCheck.ByName(TaskScheduler.Tasks("\"))
+            AdminHelper.Uninstall()
+            tasks := DelayedStartCheck.ByName(TaskScheduler.Tasks("\"))
+            DelayedStartCheck.Check("turned off: both tasks deleted", both.Has(AdminHelper.TaskName) && both.Has(AdminHelper.OldTaskName)
+                && !tasks.Has(AdminHelper.TaskName) && !tasks.Has(AdminHelper.OldTaskName), DelayedStartCheck.Names(tasks))
         } catch as e
             DelayedStartCheck.Check("old task moved: no error", false, e.Message " (" e.What ", line " e.Line ")")
         try TaskScheduler.Delete("\", AdminHelper.OldTaskName)

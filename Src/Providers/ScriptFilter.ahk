@@ -114,7 +114,7 @@ class ScriptFilter {
         switch script.Ext {
             case "ahk": return '"' A_AhkPath '"' (A_IsCompiled ? " /script" : "") ' /ErrorStdOut "' script.Path '" ' Win.QuoteArg(text)
             case "py":  return 'py "' script.Path '" ' Win.QuoteArg(text)
-            case "ps1": return '"' A_WinDir '\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "'
+            case "ps1": return '"' ScriptProvider.PowerShell '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "'
                 . "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '" StrReplace(script.Path, "'", "''") "' $env:" variable "; exit $LASTEXITCODE" '"'
         }
         throw ValueError("not a filter script type: " script.Ext)

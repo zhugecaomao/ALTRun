@@ -65,6 +65,8 @@ class ExtensionTests {
         eq("task names: new and old differ", AdminHelper.TaskName != AdminHelper.OldTaskName && AdminHelper.OldTaskName = "ALTRun CapsLock Helper" ? 1 : 0, 1)
         eq("turning off deletes both names", (InStr(AdminHelper.DeleteCommand(), '/tn "ALTRun Admin Helper" /f &') > 0 ? 1 : 0)
             . (InStr(AdminHelper.DeleteCommand(), '/tn "ALTRun CapsLock Helper" /f') > 0 ? 1 : 0), "11")
+        full := A_WinDir "\System32\schtasks.exe /delete ", StrReplace(AdminHelper.DeleteCommand(), full, "", true, &fullPaths)
+        eq("schtasks by its full path", fullPaths "|" (FileExist(AdminHelper.Schtasks) ? 1 : 0), "2|1")
         eq("task: own command is the helper", InStr(AdminHelper.OwnTaskXml(), "<Arguments>" (A_IsCompiled ? "" : "&quot;")) > 0
             && InStr(AdminHelper.OwnTaskXml(), "-AdminHelper</Arguments>") > 0 ? 1 : 0, 1)
         ; jumps in dialogs of administrator programs (Extensions.QuickSwitch.AdminDialogs) use the same helper and task
