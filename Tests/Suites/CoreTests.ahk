@@ -1569,7 +1569,12 @@ class CoreTests {
     static DataLocationRoot() {
         eq := (n, a, e) => TestRunner.Equal("DataLocationRoot." n, a, e)
         eq("root text", Path.WithRoot("D:") "|" Path.WithRoot("D:\") "|" Path.WithRoot("D:\x") "|" Path.WithRoot("\\server\share") "|" Path.WithRoot(""), "D:\|D:\|D:\x|\\server\share|")
-        root := A_Temp "\ALTRun-drive-root-test", workingDir := A_WorkingDir, drive := ""
+        root := A_Temp "\ALTRun-drive-root-test", workingDir := A_WorkingDir, drive := SubStr(A_Temp, 1, 2)
+        SetWorkingDir(A_Temp)
+        eq("full: root", Path.Full(drive "\") "|" Path.Full(drive) "|" Path.Full(drive "\Data\"), drive "|" drive "|" drive "\Data")
+        SetWorkingDir(workingDir), drive := ""
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return                                                          ; Wine doesn't show a drive letter made this way
         try DirDelete(root, true)
         DirCreate(root "\drive\Tools"), DirCreate(root "\data\Icons"), DirCreate(root "\copy")
         for letter in ["R", "S", "T", "U", "V", "W"]
@@ -1582,17 +1587,13 @@ class CoreTests {
             return
         try {
             SetWorkingDir(drive "\Tools")
-            eq("full: root", Path.Full(drive "\"), drive)
-            eq("full: root without a backslash", Path.Full(drive), drive)
-            eq("full: a folder on it", Path.Full(drive "\Data\"), drive "\Data")
             FileAppend("{}", root "\data\ALTRun.json"), FileAppend("i", root "\data\Icons\a.ico")
             PrefsToolPages._CopyData(root "\data", Path.Full(drive "\"))
             eq("copied to the root", (FileExist(root "\drive\ALTRun.json") != "") "|" (FileExist(root "\drive\Icons\a.ico") != "") "|" (FileExist(root "\drive\Tools\ALTRun.json") != ""), "1|1|0")
             PrefsToolPages._CopyData(drive, root "\copy")
             eq("copied from the root", (FileExist(root "\copy\ALTRun.json") != "") "|" (FileExist(root "\copy\Tools") != ""), "1|1")
 
-            settingsFile := root "\location.json", location := (text) => (FileOpen(settingsFile, "w", "UTF-8").Write(JSON.Stringify(Map("DataLocation", text)))
-                , AppSettings.DataLocationIn(settingsFile, , , drive "\Tools"))
+            settingsFile := root "\location.json"
             eq("location: root", location(drive "\"), drive)
             FileAppend("{}", root "\drive\Tools\ALTRun.json")
             eq("location: written as D: before, data in the root", location(drive), drive)
@@ -1605,6 +1606,12 @@ class CoreTests {
             SetWorkingDir(workingDir)
             DllCall("DefineDosDeviceW", "UInt", 2, "Str", drive, "Ptr", 0)       ; DDD_REMOVE_DEFINITION
             try DirDelete(root, true)
+        }
+
+        location(text) {
+            try FileDelete(settingsFile)
+            FileAppend(JSON.Stringify(Map("DataLocation", text)), settingsFile, "UTF-8")
+            return AppSettings.DataLocationIn(settingsFile, , , drive "\Tools")
         }
     }
 
