@@ -2,10 +2,14 @@
 ; FileDrag.ahk - drag files / folders with the mouse from a window of this program to another program (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; The data is the shell's own data object for the items (IShellItemArray → BHID_DataObject), the same one Explorer drags: other
-; programs get CF_HDROP, file names and file contents as from Explorer. SHDoDragDrop makes its own drop source (left button held;
-; Esc cancels) and shows the shell's drag image.
+; programs get CF_HDROP, file names and file contents as from Explorer. SHDoDragDrop shows the shell's drag image.
+;
+; The drop source is ours, not the shell's: a script thread that runs during the drag (a timer, a WinEvent callback) takes messages
+; from the queue the drag loop reads, so an Esc could reach the script and never the loop, which then still dropped the file on
+; release (Windows CI, 2026-12-22). The program hands such an Esc to FileDrag.Cancel, and the source answers "cancel" from then on.
 ;
 ;   effect := FileDrag.Start(hwnd, ["C:\a.txt"])               while the left button is down (from LVN_BEGINDRAG); waits until it's dropped
+;   FileDrag.Cancel()                                          Esc arrived in the program: true when a drag was going on (it ends now)
 ;   effect: FileDrag.Copy / Link (/ Move when allowed), 0 when cancelled, dropped where it can't go, or the paths couldn't be read
 ;
 ; Only copy and link are offered by default: dragging a search result somewhere never moves the user's file (Explorer would move it
@@ -14,7 +18,9 @@
 
 class FileDrag {
     static Copy := 1, Move := 2, Link := 4
-    static DRAGDROP_S_DROP := 0x40100, Active := false, Cancelled := false, Probe := EnvGet("DRAG_PROBE")
+    static DRAGDROP_S_DROP := 0x40100, DRAGDROP_S_CANCEL := 0x40101, DRAGDROP_S_USEDEFAULTCURSORS := 0x40102
+    static WatchMs := 100
+    static _active := false, _cancelled := false
 
     static Start(hwnd, paths, allowed := FileDrag.Copy | FileDrag.Link) {
         static ole := DllCall("ole32\OleInitialize", "Ptr", 0, "Int")       ; DoDragDrop needs OLE on this thread (S_FALSE when it already was)
@@ -40,25 +46,17 @@ class FileDrag {
             ; Tests\Integration\FileDragCheck.ahk waits for this line: Esc before the drag loop isn't the drag's. The times and the left button's
             ; state are for a drop that was never seen (once on Windows CI, 2026-11-30: the loop went on for 10 s after the release)
             Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
-            loopStart := A_TickCount, FileDrag.Active := true, FileDrag.Cancelled := false, source := 0
-            if InStr(FileDrag.Probe, "crit")
-                Critical()
-            if InStr(FileDrag.Probe, "source")
-                source := FileDrag._Source()
-            if InStr(FileDrag.Probe, "busy")
-                SetTimer(FileDrag._busyTimer := () => FileDrag._Busy(), 100)
-            if InStr(FileDrag.Probe, "callback") {                          ; a callback Windows calls, as WinEvent hooks: Critical doesn't hold it back
-                static proc := CallbackCreate((*) => FileDrag._Busy(), , 4)
-                timerId := DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", 100, "Ptr", proc, "Ptr")
+            loopStart := A_TickCount
+            static watchTimer := () => FileDrag._Watch()
+            FileDrag._cancelled := false, FileDrag._active := true
+            SetTimer(watchTimer, FileDrag.WatchMs)
+            try hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", FileDrag._Source(), "UInt", allowed, "UInt*", &effect, "Int")
+            finally {
+                SetTimer(watchTimer, 0)
+                FileDrag._active := false
             }
-            hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", source, "UInt", allowed, "UInt*", &effect, "Int")
             Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect ", after " (A_TickCount - loopStart)
                 . " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
-            FileDrag.Active := false
-            if FileDrag.HasOwnProp("_busyTimer")
-                SetTimer(FileDrag._busyTimer, 0)
-            if IsSet(timerId)
-                DllCall("KillTimer", "Ptr", 0, "Ptr", timerId)
             return (hr = FileDrag.DRAGDROP_S_DROP) ? effect : 0
         } catch as e {
             Logger.Warn("FileDrag: " e.Message)
@@ -73,31 +71,57 @@ class FileDrag {
         }
     }
 
-    static _Busy() {
-        start := A_TickCount
-        while (A_TickCount - start < 30)
-            Sleep(-1)
+    static Cancel() {
+        if !FileDrag._active
+            return false
+        Logger.Debug("FileDrag: Esc arrived in the program, cancelling")
+        FileDrag._cancelled := true
+        FileDrag._Wake()
+        return true
     }
 
+    ; The button's release can be taken from the loop as Esc can, and it asks the source only when a message comes in: without one the
+    ; drag stayed "held" until the mouse moved again. So while the loop still has the mouse and there is something to tell it, wake it
+    static _Watch() {
+        if (FileDrag._active && (FileDrag._cancelled || !(DllCall("GetKeyState", "Int", 1, "Short") & 0x8000)))   ; VK_LBUTTON: the primary button, also when swapped
+            FileDrag._Wake()
+    }
+
+    static _Wake() {
+        if !(capture := DllCall("GetCapture", "Ptr"))                       ; the loop has ended (the target may still be busy with the drop)
+            return
+        point := Buffer(8, 0)
+        DllCall("GetCursorPos", "Ptr", point), DllCall("ScreenToClient", "Ptr", capture, "Ptr", point)
+        DllCall("PostMessageW", "Ptr", capture, "UInt", 0x200, "Ptr", 0, "Ptr", (NumGet(point, 4, "Int") & 0xFFFF) << 16 | NumGet(point, 0, "Int") & 0xFFFF)   ; WM_MOUSEMOVE
+    }
+
+    ; Our IDropSource, one for the life of the program (so AddRef / Release only answer): QueryInterface, AddRef, Release,
+    ; QueryContinueDrag, GiveFeedback
     static _Source() {
-        static table := 0, object := 0
-        if !object {
-            table := Buffer(5 * A_PtrSize), object := Buffer(A_PtrSize)
-            for index, fn in [CallbackCreate((obj, iid, out) => FileDrag._Query(obj, iid, out)), CallbackCreate((*) => 1, , 1), CallbackCreate((*) => 1, , 1)
-                , CallbackCreate((obj, esc, keys) => FileDrag._Continue(esc & 0xFFFFFFFF, keys & 0xFFFFFFFF)), CallbackCreate((*) => 0x40102, , 2)]
-                NumPut("Ptr", fn, table, (index - 1) * A_PtrSize)
+        static table := Buffer(5 * A_PtrSize), object := Buffer(A_PtrSize, 0)
+        if !NumGet(object, "Ptr") {
+            for index, method in [CallbackCreate((self, iid, out) => FileDrag._QueryInterface(self, iid, out), "F"), CallbackCreate((*) => 1, "F", 1)
+                , CallbackCreate((*) => 1, "F", 1), CallbackCreate((self, escape, keys) => FileDrag._QueryContinue(escape, keys), "F")
+                , CallbackCreate((*) => FileDrag.DRAGDROP_S_USEDEFAULTCURSORS, "F", 2)]
+                NumPut("Ptr", method, table, (index - 1) * A_PtrSize)
             NumPut("Ptr", table.Ptr, object)
         }
-        return object
+        return object.Ptr
     }
 
-    static _Query(obj, iid, out) {
-        id := NumGet(iid, 0, "UInt"), known := (id = 0 || id = 0x121) && NumGet(iid, 8, "Int64") = 0x46000000000000C0   ; IUnknown, IDropSource
-        NumPut("Ptr", known ? obj : 0, out)
-        return known ? 0 : 0x80004002
+    static _QueryInterface(self, iid, out) {
+        first := NumGet(iid, 0, "UInt")                                     ; IUnknown {00000000-...}, IDropSource {00000121-0000-0000-C000-000000000046}
+        known := (first = 0 || first = 0x121) && NumGet(iid, 4, "UInt") = 0 && NumGet(iid, 8, "Int64") = 0x46000000000000C0
+        NumPut("Ptr", known ? self : 0, out)
+        return known ? 0 : 0x80004002                                       ; E_NOINTERFACE
     }
 
-    static _Continue(esc, keys) => (esc || FileDrag.Cancelled) ? 0x40101 : (keys & 0x3) ? 0 : 0x40100
+    ; escape, keys: 32-bit values, the upper half of the parameters is not cleared. As in the shell's own source, the other mouse button cancels
+    static _QueryContinue(escape, keys) {
+        if ((escape & 0xFFFFFFFF) || FileDrag._cancelled || (keys & 0x2))   ; MK_RBUTTON
+            return FileDrag.DRAGDROP_S_CANCEL
+        return (keys & 0x1) ? 0 : FileDrag.DRAGDROP_S_DROP                  ; MK_LBUTTON: still held
+    }
 
     static _Guid(text) {
         guid := Buffer(16)

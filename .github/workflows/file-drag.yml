@@ -6,7 +6,9 @@ on:
   pull_request:
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
+      - Tests/Fixtures/FileDragBusy.ahk
       - Tests/Integration/FileDragCheck.ahk
       - .github/workflows/file-drag.yml
       - .github/actions/setup-ahk/**
@@ -14,7 +16,9 @@ on:
     branches: [main]
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
+      - Tests/Fixtures/FileDragBusy.ahk
       - Tests/Integration/FileDragCheck.ahk
       - .github/workflows/file-drag.yml
       - .github/actions/setup-ahk/**
@@ -39,10 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [busy-crit, callback, callback-crit, busy-source, callback-source, callback-crit-source]
-        copy: [1, 2]
-    env:
-      DRAG_PROBE: ${{ matrix.probe }}
+        background: [idle, busy]                                          # busy: script threads run during each drag (Tests/Fixtures/FileDragBusy.ahk)
     steps:
       - uses: actions/checkout@v7
 
@@ -56,10 +57,14 @@ jobs:
           $app = "C:\FileDragCheck\app"
           New-Item -ItemType Directory $app -Force | Out-Null
           Copy-Item ALTRun.ahk, Lib, Src, Resources -Destination $app -Recurse
+          if ("${{ matrix.background }}" -eq "busy") {
+            Copy-Item Tests\Fixtures\FileDragBusy.ahk $app
+            Add-Content "$app\ALTRun.ahk" "`r`n#Include $app\FileDragBusy.ahk"
+          }
           $rounds = "${{ inputs.rounds }}"
           if (-not $rounds) { $rounds = 3 }
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
-          if (-not $proc.WaitForExit(420000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
+          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }

@@ -5,7 +5,8 @@
 ; starts its own copy of ALTRun from <appDir> with settings of its own: one pinned file, so the empty search box lists it):
 ;   drag-out    Alt+Space, drag the pinned file (row 1) onto an Explorer window of another folder: the file is copied there, the
 ;               original stays (never moved), and the search window hides
-;   cancel      the same drag, Esc before letting go: nothing is copied, the search window is still shown
+;   cancel      the same drag, Esc before letting go: nothing is copied, the search window is still shown (the workflow also runs it with
+;               script threads busy during the drag, which can get the Esc before the drag loop does: Tests\Fixtures\FileDragBusy.ahk)
 ;   click       Alt+Space, click row 1: the result list keeps no selection of its own (no LVS_SHOWSELALWAYS, the row's list state
 ;               cleared), or a row painted without ALTRun's drawing showed up as a light gray bar (#744)
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
@@ -29,10 +30,12 @@ OnError(Crashed)
 
 try {
     Setup()
-    Loop 2
+    Loop Rounds
         DragOut(A_Index)
     Loop Rounds
         DragCancel(A_Index)
+    Loop Rounds
+        ClickRow(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -169,7 +172,6 @@ DragCancel(n) {
     none := !FileExist(copied), shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
     if shown
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
-    Say("PROBE cancel " n ": " LogLines(offset, "PROBE") LogLines(offset, "FileDrag:") LogLines(offset, "hide (") " END")
     Result("cancel", n, none && shown, !none ? "the file was copied although Esc cancelled the drag" : !shown ? "nothing copied, but the search window hid" : "nothing copied, window still shown", offset)
 }
 

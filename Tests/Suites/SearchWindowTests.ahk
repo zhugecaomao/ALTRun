@@ -68,6 +68,46 @@ class SearchWindowTests {
             SearchWindow.Session := saved
     }
 
+    ; The drop source of a drag (FileDrag._Source), called as Windows calls it: held = go on, released = drop, Esc or the other button =
+    ; cancel. An Esc that arrives in the search window during a drag cancels the drag and leaves the window open
+    static DragSource() {
+        eq := (n, a, e) => TestRunner.Equal("DragSource." n, a, e)
+        source := FileDrag._Source(), out := Buffer(A_PtrSize, 0)
+        go := (escape, keys) => Format("{:X}", ComCall(3, source, "Int", escape, "UInt", keys, "Int"))
+        query(id) {
+            iid := Buffer(16)
+            DllCall("ole32\CLSIDFromString", "WStr", id, "Ptr", iid)
+            hr := ComCall(0, source, "Ptr", iid, "Ptr", out, "Int")
+            return Format("{:X}", hr & 0xFFFFFFFF) "|" (NumGet(out, "Ptr") = source)
+        }
+        eq("IDropSource", query("{00000121-0000-0000-C000-000000000046}"), "0|1")
+        eq("IUnknown", query("{00000000-0000-0000-C000-000000000046}"), "0|1")
+        eq("another interface", query("{0000010E-0000-0000-C000-000000000046}") "|" NumGet(out, "Ptr"), "80004002|0|0")
+        eq("held", go(0, 1), "0")
+        eq("held with Ctrl", go(0, 1 | 8), "0")
+        eq("released", go(0, 0), "40100")
+        eq("Esc", go(1, 1), "40101")
+        eq("the other button", go(0, 3), "40101")
+        eq("cursors", Format("{:X}", ComCall(4, source, "UInt", 1, "Int")), "40102")
+
+        saved := {Own: SearchKeys.GetOwnPropDesc("IsOwnWindow"), Hide: SearchWindow.GetOwnPropDesc("Hide"), Mode: SearchWindow.Session.Mode}
+        hidden := 0
+        SearchKeys.DefineProp("IsOwnWindow", {Call: (*) => true})
+        SearchWindow.DefineProp("Hide", {Call: (*) => hidden++})
+        SearchWindow.Session.Mode := "results"
+        try {
+            eq("no drag: nothing to cancel", FileDrag.Cancel(), false)
+            FileDrag._active := true
+            eq("Esc during a drag", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" go(0, 1) "|" go(0, 0), "0|0|40101|40101")
+            FileDrag._active := false, FileDrag._cancelled := false
+            eq("Esc without one", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" go(0, 1), "0|1|0")
+        } finally {
+            FileDrag._active := false, FileDrag._cancelled := false
+            SearchKeys.DefineProp("IsOwnWindow", saved.Own), SearchWindow.DefineProp("Hide", saved.Hide)
+            SearchWindow.Session.Mode := saved.Mode
+        }
+    }
+
     static EditAction() {
         eq := (n, a, e) => TestRunner.Equal("EditAction." n, a, e)
         root := A_Temp "\ALTRun-test-edit"
