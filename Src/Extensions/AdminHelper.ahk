@@ -39,6 +39,8 @@ class AdminHelper {
     static OldArg      := "-CapsLockHelper"                                 ; versions up to 2026.11.13: the task and the helper had these names
     static OldTaskName := "ALTRun CapsLock Helper"
     static OldTitle    := "ALTRun CapsLock Helper"
+    ; By full path, also cmd in Uninstall: started as administrator, a bare name (App Paths, PATH) or %ComSpec% could lead to another program
+    static Schtasks    := A_WinDir "\System32\schtasks.exe"
 
     ; ALTRun was started as the helper (by the task, new or old)
     static IsHelperArg(arg) => arg = AdminHelper.Arg || arg = AdminHelper.OldArg
@@ -312,7 +314,7 @@ class AdminHelper {
     static _RunTask() {
         for name in [AdminHelper.TaskName, AdminHelper.OldTaskName] {
             code := -1
-            try code := RunWait('schtasks.exe /run /tn "' name '"', , "Hide")
+            try code := RunWait(AdminHelper.Schtasks ' /run /tn "' name '"', , "Hide")
             Logger.Debug("AdminHelper: schtasks /run " name " -> " code)
             if (code = 0)
                 return true
@@ -420,7 +422,7 @@ class AdminHelper {
         code := AdminHelper.RegisterXml(AdminHelper.TaskName, AdminHelper.OwnTaskXml(), false)
         deleted := -1
         if (code = 0)
-            try deleted := RunWait('schtasks.exe /delete /tn "' AdminHelper.OldTaskName '" /f', , "Hide")
+            try deleted := RunWait(AdminHelper.Schtasks ' /delete /tn "' AdminHelper.OldTaskName '" /f', , "Hide")
         AdminHelper._TellMain("-AdminHelperNote", "moved the task to its new name: create " code ", delete the old one " deleted)
     }
 
@@ -438,7 +440,7 @@ class AdminHelper {
             held := FileOpen(xmlFile, "r-wd", "UTF-16")
             if (held.Read() !== xml)
                 throw Error("the task file was changed before it could be locked")
-            code := RunWait((elevate ? '*RunAs ' : '') 'schtasks.exe /create /tn "' taskName '" /xml "' xmlFile '" /f', , "Hide")
+            code := RunWait((elevate ? '*RunAs ' : '') AdminHelper.Schtasks ' /create /tn "' taskName '" /xml "' xmlFile '" /f', , "Hide")
         } catch as e {
             Logger.Debug("AdminHelper: registering " taskName " failed - " e.Message)
             code := -1
@@ -465,11 +467,11 @@ class AdminHelper {
     ; Deletes the scheduled task, under both names (one UAC prompt; canceling is fine, it won't run anymore with the option off)
     static Uninstall() {
         AdminHelper.Stop()
-        try RunWait('*RunAs ' A_ComSpec ' /c ' AdminHelper.DeleteCommand(), , "Hide")
+        try RunWait('*RunAs ' A_WinDir '\System32\cmd.exe /c ' AdminHelper.DeleteCommand(), , "Hide")
     }
 
     ; Both names in one command line, so one UAC prompt is enough (fixed names, nothing the user typed)
-    static DeleteCommand() => 'schtasks.exe /delete /tn "' AdminHelper.TaskName '" /f & schtasks.exe /delete /tn "' AdminHelper.OldTaskName '" /f'
+    static DeleteCommand() => AdminHelper.Schtasks ' /delete /tn "' AdminHelper.TaskName '" /f & ' AdminHelper.Schtasks ' /delete /tn "' AdminHelper.OldTaskName '" /f'
 
     static UserId() {
         domain := EnvGet("USERDOMAIN")

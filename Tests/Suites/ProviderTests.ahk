@@ -3924,10 +3924,10 @@ class ProviderTests {
         eq("keyword start: two letters are not enough", ScriptProvider.Search(SearchQuery("sc")).Length, 0)
         eq("keyword with space: no hint", titles("script "), "Clean Temp|Ping Host|Restart Explorer")
         eq("default script keyword", AppSettings.Defaults()["Features"]["Scripts"]["Keyword"], "script")
-        eq("ps1 command", ScriptProvider.CommandLine(byTitle["Ping Host"], "a b"), 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' root '\ping.ps1" "a b"')
+        eq("ps1 command", ScriptProvider.CommandLine(byTitle["Ping Host"], "a b"), '"' A_WinDir '\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "' root '\ping.ps1" "a b"')
         eq("bat command", ScriptProvider.CommandLine(byTitle["Clean Temp"]), A_ComSpec ' /c ""' root '\clean.bat""')
         ; arguments as programs read them; through cmd.exe (batch files) a quote isn't safe and is refused
-        eq("argument: quote and trailing backslash", ScriptProvider.CommandLine(byTitle["Ping Host"], 'say "hi" C:\'), 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' root '\ping.ps1" "say \"hi\" C:\\"')
+        eq("argument: quote and trailing backslash", ScriptProvider.CommandLine(byTitle["Ping Host"], 'say "hi" C:\'), '"' A_WinDir '\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "' root '\ping.ps1" "say \"hi\" C:\\"')
         eq("through cmd: batch files only", ScriptProvider.ThroughCmd({Ext: "bat", Mode: "silent"}) "|" ScriptProvider.ThroughCmd({Ext: "cmd", Mode: "window"}) "|"
             . ScriptProvider.ThroughCmd({Ext: "ps1", Mode: "output"}) "|" ScriptProvider.ThroughCmd({Ext: "ahk", Mode: "silent"}) "|" ScriptProvider.ThroughCmd({Ext: "py", Mode: "window"}), "1|1|0|0|0")
         eq("background ahk: errors printed", ScriptProvider.BackgroundLine(byTitle["Restart Explorer"], 'a "b" & c')
