@@ -32,9 +32,9 @@ try {
     Setup()
     Loop Rounds
         DragOut(A_Index)
-    Loop 2
+    Loop Rounds
         DragCancel(A_Index)
-    Loop 2
+    Loop Rounds
         ClickRow(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
@@ -143,7 +143,7 @@ DragOut(n) {
     while (!FileExist(copied) && A_TickCount - start < 5000)
         Sleep(100)
     there := FileExist(copied) != "", kept := FileExist(DragFile) != ""
-    Say("INFO drag-out " n ": before the drop " before (there ? "" : "; 5 s after it " Diagnose(drop)) LogLines(offset, "FileDrag: ") LogLines(offset, "PROBE"))
+    Say("INFO drag-out " n ": before the drop " before (there ? "" : "; 5 s after it " Diagnose(drop)) LogLines(offset, "FileDrag: "))
     hidden := WinWaitClose(win, , 3)
     if !hidden
         SendEvent("{Esc}"), WinWaitClose(win, , 2)

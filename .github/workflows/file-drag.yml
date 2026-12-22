@@ -44,8 +44,8 @@ jobs:
       fail-fast: false
       matrix:
         source: [ours]
-        copy: [1, 2]
-        background: [busy]                                          # busy: script threads run during each drag (Tests/Fixtures/FileDragBusy.ahk)
+        copy: [1, 2, 3]
+        background: [idle, busy]                                          # busy: script threads run during each drag (Tests/Fixtures/FileDragBusy.ahk)
     steps:
       - uses: actions/checkout@v7
         with:
