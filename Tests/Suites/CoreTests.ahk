@@ -3055,7 +3055,7 @@ Func | PTTools | PT Tools (AHK)=99
 
         ; Temporary files a killed ALTRun left behind: only ALTRun's own, a day old or more, in the folder itself and in Clipboard
         old := ["Knowledge.json.31784.22.tmp", "FileIndex.bin.8.1.tmp", "ALTRun.json.bak.8.2.tmp", "Clipboard\20261218102000-123456.txt.8.3.tmp"]
-        kept := ["Knowledge.json", "Knowledge.json.tmp", "Knowledge.json.22.tmp", "Knowledge.json.31784.22.tmp.txt", "other.json.31784.22.tmp", "31784.22.tmp", "，（a.json.8.1.tmp"
+        kept := ["Knowledge.json", "Knowledge.json.tmp", "Knowledge.json.22.tmp", "Knowledge.json.31784.22.tmp.txt", "other.json.31784.22.tmp", "31784.22.tmp"
             , "Sub\Knowledge.json.8.1.tmp", "Clipboard\20261218102000-123456.txt", "Clipboard\notes.txt.8.3.tmp"]
         DirCreate(dir "\Sub"), DirCreate(dir "\Clipboard")
         for names in [old, kept]
@@ -3063,6 +3063,7 @@ Func | PTTools | PT Tools (AHK)=99
                 FileAppend("x", dir "\" name), FileSetTime(DateAdd(A_Now, -25, "Hours"), dir "\" name)
         FileAppend("x", dir "\Usage.json.8.4.tmp"), FileSetTime(DateAdd(A_Now, -23, "Hours"), dir "\Usage.json.8.4.tmp")   ; not a day old: maybe being written
         kept.Push("Usage.json.8.4.tmp")
+        try FileAppend("x", dir "\，（a.json.8.1.tmp"), kept.Push("，（a.json.8.1.tmp")    ; RegExMatch throws on such a name; Wine in the C locale can't create it
         eq("left behind: deleted", App._CleanUpTempFiles(["", dir, dir "\none"]), old.Length)
         wrong := ""
         for name in old
