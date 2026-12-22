@@ -3053,6 +3053,29 @@ Func | PTTools | PT Tools (AHK)=99
             eq("temporary file gone: fails at once, content kept", code "|" (A_TickCount - start < 1500) "|" FileRead(overlap, "UTF-8"), "2|1|second")
         DirDelete(dir, true)
 
+        ; Temporary files a killed ALTRun left behind: only ALTRun's own, a day old or more, in the folder itself and in Clipboard
+        old := ["Knowledge.json.31784.22.tmp", "FileIndex.bin.8.1.tmp", "ALTRun.json.bak.8.2.tmp", "Clipboard\20261218102000-123456.txt.8.3.tmp"]
+        kept := ["Knowledge.json", "Knowledge.json.tmp", "Knowledge.json.22.tmp", "Knowledge.json.31784.22.tmp.txt", "other.json.31784.22.tmp", "31784.22.tmp"
+            , "Sub\Knowledge.json.8.1.tmp", "Clipboard\20261218102000-123456.txt", "Clipboard\notes.txt.8.3.tmp"]
+        DirCreate(dir "\Sub"), DirCreate(dir "\Clipboard")
+        for names in [old, kept]
+            for name in names
+                FileAppend("x", dir "\" name), FileSetTime(DateAdd(A_Now, -25, "Hours"), dir "\" name)
+        FileAppend("x", dir "\Usage.json.8.4.tmp"), FileSetTime(DateAdd(A_Now, -23, "Hours"), dir "\Usage.json.8.4.tmp")   ; not a day old: maybe being written
+        kept.Push("Usage.json.8.4.tmp")
+        eq("left behind: deleted", App._CleanUpTempFiles(["", dir, dir "\none"]), old.Length)
+        wrong := ""
+        for name in old
+            wrong .= FileExist(dir "\" name) ? name " still there " : ""
+        for name in kept
+            wrong .= FileExist(dir "\" name) ? "" : name " deleted "
+        eq("left behind: only those", wrong, "")
+        FileAppend("x", dir "\Knowledge.json.8.9.tmp"), FileSetTime(DateAdd(A_Now, -3, "Days"), dir "\Knowledge.json.8.9.tmp"), locked := FileOpen(dir "\Knowledge.json.8.9.tmp", "r -rwd")
+        count := App._CleanUpTempFiles([dir]), locked.Close()
+        if FileExist(dir "\Knowledge.json.8.9.tmp")                         ; Wine may not support exclusive opening; then it is just deleted
+            eq("left behind: still held, not counted, deleted the next time", count "|" App._CleanUpTempFiles([dir]), "0|1")
+        DirDelete(dir, true)
+
         paths := []
         Loop 20000
             paths.Push("C:\Users\someone\Documents\Folder" A_Index "\Report " A_Index ".docx")

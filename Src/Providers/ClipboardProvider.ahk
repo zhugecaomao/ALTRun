@@ -43,6 +43,7 @@ class ClipboardProvider {
     static Folder  := AppSettings.DataDir "\Clipboard"                         ; very long entries and images
     static LocalDir := EnvGet("LOCALAPPDATA") != "" ? EnvGet("LOCALAPPDATA") "\ALTRun" : ""   ; stored here with LocalFiles = 1 / 2 (default)
     static LargeText := 4000
+    static LongEntryPattern := "^\d{14}-\d{6}\.txt$"                       ; the file name of a very long entry (see Save)
     static Icon => IconCache.Own("Clipboard", "res:imageres.dll,-5314")   ; icon of text entries
     static MergeWindow := 400                                               ; at most this many milliseconds between two Ctrl+C count as a double press
     static Entries := []              ; newest first, see the top of the file
