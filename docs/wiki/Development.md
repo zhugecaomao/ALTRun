@@ -25,7 +25,7 @@ Src\Core\           App (startup, single instance, shutdown), ErrorHandler (unca
                     SearchQuery / ResultItem (search model), FuzzyMatcher (match scoring),
                     Knowledge (learned ranking), Usage (usage statistics), ActionCatalog (running results: open, copy, paste...),
                     ProviderRegistry, FileIndex, BackgroundWork (when background work may run)
-Src\UI\             SearchWindow (+ SearchSession, SearchKeys, ResultRows, SearchStatusBar, TypeAhead, SearchInputLanguage,
+Src\UI\             SearchWindow (+ SearchSession, SearchKeys, ResultRows, SearchReader, SearchStatusBar, TypeAhead, SearchInputLanguage,
                     WindowFade), ResultActions (actions panel, edit, delete), PreferencesWindow (+ PrefsPages, PrefsSearchPages, PrefsListPages, PrefsToolPages: the pages by group,
                     PrefsForm: form helpers and layout constants), ItemEditor, HotkeyEditor (the custom hotkey window), CommandPicker (choosing a hotkey's command), HotkeyBox, LargeType, Hud (short notices),
                     ThemeManager + ThemePreview, IconCache, NavIcons, SyncEditor + SyncPreview (sync task editor and sync window)
@@ -80,7 +80,7 @@ When it runs, ALTRun creates `Data\` in its folder (the settings file `ALTRun.js
 2. The text is parsed into a `SearchQuery` (keyword, prefix, remaining text)
 3. Each enabled provider's `Search(query)` returns an array of `ResultItem`s
 4. `ProviderRegistry` merges the results, adds the learned bonus from `Knowledge`, sorts by score and keeps one result per `Uid`; if there are `Exclusive` results only those are shown; if there are none at all, the providers' fallback items are shown (`Fallbacks(query)`, WebSearch)
-5. `SearchWindow` draws every row itself with NM_CUSTOMDRAW; the ListView keeps no selection of its own (no `LVS_SHOWSELALWAYS`, cleared after each mouse action): the selected row is `Session.Selected`, and a row painted without the callback would otherwise show the list's selection as a light gray bar (#744)
+5. `SearchWindow` draws every row itself with NM_CUSTOMDRAW; the ListView keeps no selection of its own (no `LVS_SHOWSELALWAYS`, cleared after each mouse action): the selected row is `Session.Selected`, and a row painted without the callback would otherwise show the list's selection as a light gray bar (#744). `SearchReader` is for screen readers: the rows give their text only when a program asks (`LPSTR_TEXTCALLBACK`), and the selected result goes into a hidden text control marked as a live region (`SearchReader.Changed()` whenever the results or `Session.Selected` change on screen)
 6. When a result runs, `ActionCatalog` decides how to open it from its `Kind` (the actions panel, F3 and Ctrl+Del go through `ResultActions`), and `Knowledge.Record()` remembers the choice
 
 ## Core modules and runtime lifecycle

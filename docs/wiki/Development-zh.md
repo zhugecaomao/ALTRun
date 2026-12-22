@@ -25,7 +25,7 @@ Src\Core\           App (启动、单实例、退出), ErrorHandler (未捕获�
                     SearchQuery / ResultItem (搜索模型), FuzzyMatcher (匹配打分),
                     Knowledge (学习排序), Usage (使用统计), ActionCatalog (执行结果: 打开、复制、粘贴...),
                     ProviderRegistry, FileIndex, BackgroundWork (后台任务什么时候可以运行)
-Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRows 结果行绘制、SearchStatusBar 状态栏、TypeAhead、
+Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRows 结果行绘制、SearchReader 读屏软件、SearchStatusBar 状态栏、TypeAhead、
                     SearchInputLanguage、WindowFade), ResultActions (操作面板、编辑、删除), PreferencesWindow (+ PrefsPages、PrefsSearchPages、PrefsListPages、PrefsToolPages 按分组的各个页面、
                     PrefsForm 表单工具和布局尺寸), ItemEditor, HotkeyEditor (自定义热键窗口), CommandPicker (选择热键的命令), HotkeyBox, LargeType, Hud (简短提示),
                     ThemeManager + ThemePreview, IconCache, NavIcons, SyncEditor + SyncPreview (同步任务编辑和同步窗口)
@@ -80,7 +80,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 2. 文字被解析成 `SearchQuery` (关键字、前缀、剩余文字)
 3. 每个启用的 Provider 的 `Search(query)` 返回 `ResultItem` 数组
 4. `ProviderRegistry` 合并结果, 加上 `Knowledge` 的学习加分, 按分数排序, 同一个 `Uid` 只保留一条; 有 `Exclusive` 结果时只显示这些; 一条都没有时显示 Provider 的兜底项 (`Fallbacks(query)`, 网页搜索)
-5. `SearchWindow` 用 NM_CUSTOMDRAW 自己画每一行; ListView 自己不保留选中 (去掉 `LVS_SHOWSELALWAYS`, 每次鼠标操作后清掉): 选中的是 `Session.Selected`, 否则某一行没走自绘时, 列表自己的选中会显示成一条浅灰色空白条 (#744)
+5. `SearchWindow` 用 NM_CUSTOMDRAW 自己画每一行; ListView 自己不保留选中 (去掉 `LVS_SHOWSELALWAYS`, 每次鼠标操作后清掉): 选中的是 `Session.Selected`, 否则某一行没走自绘时, 列表自己的选中会显示成一条浅灰色空白条 (#744)。`SearchReader` 给读屏软件用: 有程序来读时列表才给出行文字 (`LPSTR_TEXTCALLBACK`), 选中的结果写进一个隐藏的、标记为实时区域 (live region) 的文字控件 (屏幕上的结果或 `Session.Selected` 变了就调 `SearchReader.Changed()`)
 6. 执行时 `ActionCatalog` 按 `Kind` 决定怎么打开 (操作面板、F3、Ctrl+Del 经过 `ResultActions`), `Knowledge.Record()` 记住这次选择
 
 ## 核心模块与运行生命周期
