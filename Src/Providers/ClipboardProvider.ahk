@@ -197,7 +197,7 @@ class ClipboardProvider {
             case "files":
                 files := entry["Files"]
                 if (files.Length = 1) {                                     ; one file: like a file search result, with open / reveal and the other actions
-                    filePath := files[1], isFolder := InStr(FileExist(filePath), "D") ? true : false
+                    filePath := files[1], isFolder := ClipboardProvider._IsFolder(filePath)
                     props.Kind := isFolder ? "folder" : "file", props.Arg := filePath
                     props.Icon := isFolder ? IconCache.FolderIcon(filePath) : ClipboardProvider.FileIcon(filePath)
                     title := Path.Leaf(RTrim(filePath, "\"))
@@ -228,6 +228,9 @@ class ClipboardProvider {
         props.Pinned := pinned                                              ; pinned: a pin is drawn on the icon (SearchWindow)
         return ResultItem(title, subtitle, props)
     }
+
+    ; On the network the name decides, as in WindowsRecent: asking an offline server would hold up the list for each such entry (seconds)
+    static _IsFolder(file) => Path.IsRemote(file) ? Path.Extension(file) = "" : InStr(FileExist(file), "D") > 0
 
     ; Icon of an image: its thumbnail, filling the icon square or the whole image (Features.Clipboard.FillThumbnails, see IconCache)
     static Thumbnail(file) => (AppSettings.Feature("Clipboard")["FillThumbnails"] ? "thumbfill:" : "thumb:") file
