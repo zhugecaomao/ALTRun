@@ -68,42 +68,33 @@ class SearchWindowTests {
             SearchWindow.Session := saved
     }
 
-    ; The drop source of a drag (FileDrag._Source), called as Windows calls it: held = go on, released = drop, Esc or the other button =
-    ; cancel. An Esc that arrives in the search window during a drag cancels the drag and leaves the window open
-    static DragSource() {
-        eq := (n, a, e) => TestRunner.Equal("DragSource." n, a, e)
-        source := FileDrag._Source(), out := Buffer(A_PtrSize, 0)
-        go := (escape, keys) => Format("{:X}", ComCall(3, source, "Int", escape, "UInt", keys, "Int"))
-        query(id) {
-            iid := Buffer(16)
-            DllCall("ole32\CLSIDFromString", "WStr", id, "Ptr", iid)
-            hr := ComCall(0, source, "Ptr", iid, "Ptr", out, "Int")
-            return Format("{:X}", hr & 0xFFFFFFFF) "|" (NumGet(out, "Ptr") = source)
-        }
-        eq("IDropSource", query("{00000121-0000-0000-C000-000000000046}"), "0|1")
-        eq("IUnknown", query("{00000000-0000-0000-C000-000000000046}"), "0|1")
-        eq("another interface", query("{0000010E-0000-0000-C000-000000000046}") "|" NumGet(out, "Ptr"), "80004002|0|0")
-        eq("held", go(0, 1), "0")
-        eq("held with Ctrl", go(0, 1 | 8), "0")
-        eq("released", go(0, 0), "40100")
-        eq("Esc", go(1, 1), "40101")
-        eq("the other button", go(0, 3), "40101")
-        eq("cursors", Format("{:X}", ComCall(4, source, "UInt", 1, "Int")), "40102")
-
-        saved := {Own: SearchKeys.GetOwnPropDesc("IsOwnWindow"), Hide: SearchWindow.GetOwnPropDesc("Hide"), Mode: SearchWindow.Session.Mode}
-        hidden := 0
+    ; Esc that arrives in the search window while a result is dragged out: the window stays, and the drag gets one Esc for it (sent by a
+    ; timer; not a real key here). Without a drag it hides the window
+    static EscDuringDrag() {
+        eq := (n, a, e) => TestRunner.Equal("EscDuringDrag." n, a, e)
+        saved := {Own: SearchKeys.GetOwnPropDesc("IsOwnWindow"), Hide: SearchWindow.GetOwnPropDesc("Hide"), Send: FileDrag.GetOwnPropDesc("_SendEscape")
+            , Mode: SearchWindow.Session.Mode}
+        hidden := 0, sent := 0
         SearchKeys.DefineProp("IsOwnWindow", {Call: (*) => true})
         SearchWindow.DefineProp("Hide", {Call: (*) => hidden++})
+        FileDrag.DefineProp("_SendEscape", {Call: (*) => sent++})
         SearchWindow.Session.Mode := "results"
         try {
-            eq("no drag: nothing to cancel", FileDrag.Cancel(), false)
             FileDrag._active := true
-            eq("Esc during a drag", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" go(0, 1) "|" go(0, 0), "0|0|40101|40101")
-            FileDrag._active := false, FileDrag._cancelled := false
-            eq("Esc without one", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" go(0, 1), "0|1|0")
+            FileDrag._Watch()
+            eq("no Esc: nothing sent", sent, 0)
+            eq("the window stays", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" sent, "0|0|0")
+            FileDrag._Watch(), FileDrag._Watch()
+            eq("sent once", sent, 1)
+            SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0), FileDrag._Watch()
+            eq("taken again: sent again", sent "|" hidden, "2|0")
+            FileDrag._active := false
+            eq("no drag: hides", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden, "0|1")
+            FileDrag._Watch()
+            eq("no drag: nothing sent", sent, 2)
         } finally {
-            FileDrag._active := false, FileDrag._cancelled := false
-            SearchKeys.DefineProp("IsOwnWindow", saved.Own), SearchWindow.DefineProp("Hide", saved.Hide)
+            FileDrag._active := false, FileDrag._escape := false
+            SearchKeys.DefineProp("IsOwnWindow", saved.Own), SearchWindow.DefineProp("Hide", saved.Hide), FileDrag.DefineProp("_SendEscape", saved.Send)
             SearchWindow.Session.Mode := saved.Mode
         }
     }

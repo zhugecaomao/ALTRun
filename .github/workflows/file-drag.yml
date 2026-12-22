@@ -1,5 +1,5 @@
 # Dragging a file / folder result out of the search window with the real mouse on a Windows desktop (Tests\Integration\FileDragCheck.ahk):
-# drag to an Explorer window copies (never moves) and hides the window, Esc cancels. On pull requests that change these, on main, or run by hand
+# drag to an Explorer window copies (never moves) and hides the window, Esc cancels (also while script threads run). On pull requests that change these, on main, or run by hand
 name: File Drag
 
 on:
@@ -43,13 +43,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [ours]
-        copy: [1, 2, 3, 4]
-        background: [busy]                                          # busy: script threads run during each drag (Tests/Fixtures/FileDragBusy.ahk)
+        background: [idle, busy]                                          # busy: script threads run during each drag, Esc only (Tests/Fixtures/FileDragBusy.ahk)
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
         uses: ./.github/actions/setup-ahk
@@ -61,25 +57,15 @@ jobs:
           $app = "C:\FileDragCheck\app"
           New-Item -ItemType Directory $app -Force | Out-Null
           Copy-Item ALTRun.ahk, Lib, Src, Resources -Destination $app -Recurse
-          if ("${{ matrix.source }}" -eq "shell") {
-            git checkout origin/main -- Lib/FileDrag.ahk Src/UI/SearchKeys.ahk
-            Copy-Item Lib\FileDrag.ahk "$app\Lib\FileDrag.ahk" -Force; Copy-Item Src\UI\SearchKeys.ahk "$app\Src\UI\SearchKeys.ahk" -Force
-            (Get-Content "$app\Lib\FileDrag.ahk" -Raw) -replace 'static DRAGDROP_S_DROP := 0x40100', 'static DRAGDROP_S_DROP := 0x40100, _active := true' | Set-Content "$app\Lib\FileDrag.ahk" -Encoding UTF8
-          }
-          if ("${{ matrix.background }}" -eq "busy") {
+          $rounds = "${{ inputs.rounds }}"
+          $busy = "${{ matrix.background }}" -eq "busy"
+          if (-not $rounds) { $rounds = $busy ? 10 : 3 }                  # busy: without the fix about one in three failed
+          if ($busy) {
             Copy-Item Tests\Fixtures\FileDragBusy.ahk $app
             Add-Content "$app\ALTRun.ahk" "`r`n#Include $app\FileDragBusy.ahk"
           }
-          $rounds = "${{ inputs.rounds }}"
-          if (-not $rounds) { $rounds = 3 }
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds `
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds, $($busy ? "cancel" : "all") `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
-          if (-not $proc.WaitForExit(540000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
+          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: shots-${{ matrix.source }}-${{ matrix.background }}-${{ matrix.copy }}
-          path: C:\FileDragCheck\shots

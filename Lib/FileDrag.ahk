@@ -6,9 +6,9 @@
 ; Esc cancels) and shows the shell's drag image with its hint ("Copy to ...").
 ;
 ; A script thread that runs during the drag takes messages from the queue the drag loop reads: an Esc reached the search window and
-; never the loop, which then still dropped the file, and after a release it missed, the drag went on (Windows CI, 2026-12-22). So
-; the script's timers wait until the drag ends (Critical), and what a callback of Windows (WinEvent) still takes is made again as
-; real input: the loop doesn't look at posted messages.
+; never the loop, which then still dropped the file on release (Windows CI, 2026-12-22). So the script's timers wait until the drag
+; ends (Critical), and an Esc that a callback of Windows (WinEvent) still takes is sent again, as real input: a posted message or an
+; Esc sent back at once never reached the loop. A drop source of our own could cancel too, but loses the hint ("Copy to ...").
 ;
 ;   effect := FileDrag.Start(hwnd, ["C:\a.txt"])               while the left button is down (from LVN_BEGINDRAG); waits until it's dropped
 ;   FileDrag.Cancel()                                          Esc arrived in the program: true when a drag was going on (it gets the Esc)
@@ -22,7 +22,7 @@ class FileDrag {
     static Copy := 1, Move := 2, Link := 4
     static DRAGDROP_S_DROP := 0x40100
     static WatchMs := 30
-    static _active := false, _escape := false, _missed := 0
+    static _active := false, _escape := false
 
     static Start(hwnd, paths, allowed := FileDrag.Copy | FileDrag.Link) {
         static ole := DllCall("ole32\OleInitialize", "Ptr", 0, "Int")       ; DoDragDrop needs OLE on this thread (S_FALSE when it already was)
@@ -50,7 +50,7 @@ class FileDrag {
             Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             loopStart := A_TickCount
             static watch := CallbackCreate((*) => FileDrag._Watch(), "F", 4)   ; a timer of Windows: Critical holds the script's own back
-            wasCritical := Critical("On"), FileDrag._active := true, FileDrag._escape := false, FileDrag._missed := 0
+            wasCritical := Critical("On"), FileDrag._active := true, FileDrag._escape := false
             timerId := DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", FileDrag.WatchMs, "Ptr", watch, "Ptr")
             try hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
             finally {
@@ -81,22 +81,18 @@ class FileDrag {
         return true
     }
 
+    ; One Esc for each that was taken: a second one would arrive after the drag and close the search window
     static _Watch() {
-        if !FileDrag._active
+        if !(FileDrag._active && FileDrag._escape)
             return
-        if FileDrag._escape {                                               ; one at a time: a second one would arrive after the drag and close the window
-            FileDrag._escape := false
-            Logger.Debug("FileDrag: Esc arrived in the program, sent to the drag again")
-            DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0, "UPtr", 0)
-            DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0x2, "UPtr", 0)   ; KEYEVENTF_KEYUP
-        }
-        ; the button is up (VK_LBUTTON: the primary one, also when swapped) but the loop still has the mouse after a few rounds: it missed the release
-        if ((DllCall("GetKeyState", "Int", 1, "Short") & 0x8000) || !DllCall("GetCapture", "Ptr"))
-            FileDrag._missed := 0
-        else if (Mod(++FileDrag._missed, 3) = 0) {
-            Logger.Debug("FileDrag: the drag missed the button's release, a tap of Ctrl makes it look")
-            Send("{Blind}{RCtrl}")
-        }
+        FileDrag._escape := false
+        Logger.Debug("FileDrag: Esc arrived in the program, sent to the drag again")
+        FileDrag._SendEscape()
+    }
+
+    static _SendEscape() {
+        DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0, "UPtr", 0)
+        DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0x2, "UPtr", 0)   ; KEYEVENTF_KEYUP
     }
 
     static _Guid(text) {

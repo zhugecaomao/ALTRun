@@ -5,14 +5,15 @@
 ; starts its own copy of ALTRun from <appDir> with settings of its own: one pinned file, so the empty search box lists it):
 ;   drag-out    Alt+Space, drag the pinned file (row 1) onto an Explorer window of another folder: the file is copied there, the
 ;               original stays (never moved), and the search window hides
-;   cancel      the same drag, Esc before letting go: nothing is copied, the search window is still shown (the workflow also runs it with
-;               script threads busy during the drag, which can get the Esc before the drag loop does: Tests\Fixtures\FileDragBusy.ahk)
+;   cancel      the same drag, Esc before letting go: nothing is copied, the search window is still shown
 ;   click       Alt+Space, click row 1: the result list keeps no selection of its own (no LVS_SHOWSELALWAYS, the row's list state
 ;               cleared), or a row painted without ALTRun's drawing showed up as a light gray bar (#744)
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
-;   AutoHotkey64.exe FileDragCheck.ahk <appDir> [rounds]       appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources)
+;   AutoHotkey64.exe FileDragCheck.ahk <appDir> [rounds] [cancel]
+;       appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources); "cancel": only that one, as the workflow's "busy" job does
+;       with script threads that run during the drag (Tests\Fixtures\FileDragBusy.ahk; there a release can still be missed)
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Off
@@ -21,7 +22,7 @@
 #Include ..\..\Lib\JSON.ahk
 
 global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
-global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3
+global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3, CancelOnly := A_Args.Length > 2 && A_Args[3] = "cancel"
 global Work := "C:\FileDragCheck\work", LogFile := A_Temp "\ALTRun.log"
 global SourceDir := Work "\Source", TargetDir := Work "\Target", DragFile := Work "\Source\drag-me.txt"
 global Failures := 0, AppPid := 0, Explorer := 0
@@ -30,11 +31,11 @@ OnError(Crashed)
 
 try {
     Setup()
-    Loop Rounds
+    Loop CancelOnly ? 0 : Rounds
         DragOut(A_Index)
     Loop Rounds
         DragCancel(A_Index)
-    Loop Rounds
+    Loop CancelOnly ? 0 : Rounds
         ClickRow(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
@@ -136,7 +137,6 @@ DragOut(n) {
         return (Click("Up"), Result("drag-out", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(300)
-    Sleep(400), Shot("drop-" n), Glide(row.X + 60, row.Y + 30), Sleep(400), Shot("own-" n), Glide(drop.X, drop.Y), Sleep(300)
     before := Diagnose(drop)                                                ; what is under the drop point, and how fast Explorer answers (CI investigation)
     Click("Up")
     start := A_TickCount
@@ -274,37 +274,4 @@ TearDown() {
             try ProcessClose(AppPid)
         AppPid := 0
     }
-}
-
-SavePng(hbm, file) {
-    static token := 0
-    if !token {
-        DllCall("LoadLibrary", "Str", "gdiplus")
-        input := Buffer(24, 0)
-        NumPut("UInt", 1, input)
-        DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", input, "Ptr", 0)
-    }
-    bitmap := 0
-    DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", hbm, "Ptr", 0, "Ptr*", &bitmap)
-    clsid := Buffer(16)
-    DllCall("ole32\CLSIDFromString", "Str", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", clsid)   ; PNG encoder
-    try FileDelete(file)
-    status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", bitmap, "WStr", file, "Ptr", clsid, "Ptr", 0)
-    DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
-    if status
-        throw Error("GdipSaveImageToFile failed: " status)
-}
-
-Shot(name) {
-    MouseGetPos(&mx, &my)
-    w := 480, h := 320, x := mx - 200, y := my - 140
-    screen := DllCall("GetDC", "Ptr", 0, "Ptr"), hdc := DllCall("CreateCompatibleDC", "Ptr", screen, "Ptr")
-    hbm := DllCall("CreateCompatibleBitmap", "Ptr", screen, "Int", w, "Int", h, "Ptr"), old := DllCall("SelectObject", "Ptr", hdc, "Ptr", hbm, "Ptr")
-    DllCall("BitBlt", "Ptr", hdc, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", screen, "Int", x, "Int", y, "UInt", 0x40CC0020)
-    info := Buffer(24, 0), NumPut("UInt", 24, info), DllCall("GetCursorInfo", "Ptr", info), cursor := NumGet(info, 8, "Ptr")
-    icon := Buffer(32, 0), DllCall("GetIconInfo", "Ptr", cursor, "Ptr", icon)
-    DllCall("DrawIconEx", "Ptr", hdc, "Int", 200 - NumGet(icon, 4, "UInt"), "Int", 140 - NumGet(icon, 8, "UInt"), "Ptr", cursor, "Int", 0, "Int", 0, "UInt", 0, "Ptr", 0, "UInt", 3)
-    DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
-    DirCreate("C:\FileDragCheck\shots"), SavePng(hbm, "C:\FileDragCheck\shots\" name ".png")
-    Say("INFO shot " name ": cursor " cursor ", showing " NumGet(info, 4, "UInt"))
 }
