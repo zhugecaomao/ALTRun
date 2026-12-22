@@ -121,6 +121,13 @@ class SearchKeys {
         if !SearchKeys.IsOwnWindow(hwnd)
             return
         vk := wParam
+        if (vk = 0x1B && FileDrag.Active) {                                 ; PROBE
+            Logger.Debug("PROBE: Esc reached ALTRun during the drag, msg 0x" Format("{:X}", msg) ", threads " A_IsCritical " " A_ThisHotkey)
+            if InStr(EnvGet("DRAG_PROBE"), "fix") {
+                DllCall("PostMessageW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam)
+                return 0
+            }
+        }
         ctrl  := SearchKeys.KeyState.Call("Ctrl")
         shift := SearchKeys.KeyState.Call("Shift")
         alt   := (msg = 0x104) || SearchKeys.KeyState.Call("Alt")

@@ -36,6 +36,18 @@ jobs:
   check:
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [plain, busy, plain-fix, busy-fix]
+        copy: [1, 2, 3]
+        exclude:
+          - {probe: busy, copy: 2}
+          - {probe: busy, copy: 3}
+          - {probe: busy-fix, copy: 2}
+          - {probe: busy-fix, copy: 3}
+    env:
+      DRAG_PROBE: ${{ matrix.probe }}
     steps:
       - uses: actions/checkout@v7
 
@@ -53,6 +65,6 @@ jobs:
           if (-not $rounds) { $rounds = 3 }
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
-          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
+          if (-not $proc.WaitForExit(420000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }

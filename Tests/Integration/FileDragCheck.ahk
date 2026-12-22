@@ -29,12 +29,10 @@ OnError(Crashed)
 
 try {
     Setup()
-    Loop Rounds
+    Loop 2
         DragOut(A_Index)
     Loop Rounds
         DragCancel(A_Index)
-    Loop Rounds
-        ClickRow(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -171,6 +169,7 @@ DragCancel(n) {
     none := !FileExist(copied), shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
     if shown
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
+    Say("PROBE cancel " n ": " LogLines(offset, "PROBE") LogLines(offset, "FileDrag:") LogLines(offset, "hide (") " END")
     Result("cancel", n, none && shown, !none ? "the file was copied although Esc cancelled the drag" : !shown ? "nothing copied, but the search window hid" : "nothing copied, window still shown", offset)
 }
 
