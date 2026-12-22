@@ -1613,7 +1613,7 @@ class CoreTests {
                 PrefsToolPages._CopyData(from, root "\copy", settings)
                 copied := ""
                 Loop Files root "\copy\*", "FR"
-                    copied .= SubStr(A_LoopFileFullPath, StrLen(root "\copy\") + 1) "`n"
+                    copied .= SubStr(A_LoopFilePath, StrLen(root "\copy\") + 1) "`n"      ; not A_LoopFileFullPath: the long form of a short A_Temp (RUNNER~1)
                 eq("copied from the root (" StrLen(from) ")", StrReplace(RTrim(Sort(copied), "`n"), "`n", "|")
                     , "ALTRun.json|ALTRun.v7.backup.json|Clipboard\1.png|FileIndex.bin|Icons\a.ico|MyIcons\b.png|Usage.json")
             }
