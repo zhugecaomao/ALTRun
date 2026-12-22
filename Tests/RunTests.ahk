@@ -59,6 +59,7 @@
 #Include %A_ScriptDir%\..\Src\UI\SearchSession.ahk
 #Include %A_ScriptDir%\..\Src\UI\SearchWindow.ahk
 #Include %A_ScriptDir%\..\Src\UI\ResultRows.ahk
+#Include %A_ScriptDir%\..\Src\UI\SearchReader.ahk
 #Include %A_ScriptDir%\..\Src\UI\SearchStatusBar.ahk
 #Include %A_ScriptDir%\..\Src\UI\TypeAhead.ahk
 #Include %A_ScriptDir%\..\Src\UI\SearchInputLanguage.ahk

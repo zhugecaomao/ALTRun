@@ -126,6 +126,7 @@ class SearchWindow {
         list.OnEvent("DoubleClick", (ctrl, row) => SearchWindow._OnRowDoubleClick(row))
         list.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => SearchWindow._OnRowContextMenu(row, x, y))
         list.OnNotify(-109, (ctrl, lParam) => SearchWindow._OnBeginDrag(lParam))  ; LVN_BEGINDRAG
+        SearchReader.Create(g, list)
 
         g.OnEvent("Close", (*) => SearchWindow.Hide())
 
@@ -371,6 +372,7 @@ class SearchWindow {
         else
             SendMessage(0xB1, len, len, SearchWindow.Input.Hwnd)            ; the Edit selects all on focus: put the caret back at the end
         SearchInputLanguage.SwitchOnShow(wasVisible)
+        SearchReader.Shown()
         if prepared {
             request := SearchWindow.Session.Request
             SetTimer(() => SearchWindow._RefreshShown(request), -1)
@@ -663,6 +665,7 @@ class SearchWindow {
         if (SearchWindow._repaintLater = "")                                ; paint again after this input is handled: in case no result rows were painted at that moment (blank rows), they appear right after
             SearchWindow._repaintLater := () => SearchWindow._AfterResults()
         SetTimer(SearchWindow._repaintLater, -30)
+        SearchReader.Changed()
     }
     static _repaintLater := ""
 
@@ -733,7 +736,7 @@ class SearchWindow {
             list.Opt("-Redraw")
             list.Delete()
             Loop visibleCount
-                list.Add("", "")
+                SearchReader.NameRow(list, list.Add("", ""))
             list.Move(, , , visibleCount * SearchWindow.RowHeight)
             list.Opt("+Redraw")
         }
@@ -795,7 +798,7 @@ class SearchWindow {
     ; wrap: past the last result go back to the first (and the other way round), used by Tab cycling
     static MoveSelection(step, wrap := false) {
         if SearchWindow.Session.MoveSelection(step, SearchWindow.VisibleRows, wrap)
-            SearchWindow._Repaint()
+            SearchWindow._Repaint(), SearchReader.Changed()
     }
 
     ;---------------------------------------------------------------------------
@@ -1162,7 +1165,7 @@ class SearchWindow {
             return
         if (SearchWindow.Session.Mode = "results") {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
-            SearchWindow._Repaint()
+            SearchWindow._Repaint(), SearchReader.Changed()
         }
         item := SearchWindow._TargetItem()
         if (!IsObject(item) || !item.Valid && !ResultActions.CanEdit(item))
@@ -1398,7 +1401,7 @@ class SearchWindow {
         SearchWindow.ForgetListSelection("click " row)
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
-            SearchWindow._Repaint()
+            SearchWindow._Repaint(), SearchReader.Changed()
             if (AppSettings.Window["SingleClick"] && A_TickCount - SearchWindow._dragTick > 500)
                 return SearchWindow._Execute()
         }

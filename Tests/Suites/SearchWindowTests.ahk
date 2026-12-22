@@ -2104,6 +2104,64 @@ class SearchWindowTests {
         TestRunner.Equal("ImeToggle.english mode (already english)", english.Open " " english.Conv, "0 0")
     }
 
+    ; Screen readers: the rows' text is asked for when it is read, and the selected result is told once things settle
+    static ScreenReader() {
+        eq := (n, a, e) => TestRunner.Equal("ScreenReader." n, a, e)
+        session := SearchWindow.Session
+        saved := {Gui: SearchWindow.Gui, List: SearchWindow.List, Results: session.Results, Selected: session.Selected, Offset: session.Offset
+            , Tell: SearchReader.tellFn, Label: SearchReader._label, Marked: SearchReader._marked, Last: SearchReader._last}
+        g := Gui("-Caption"), list := g.AddListView("w200 r3 -Hdr", [""]), told := []
+        SearchReader.Create(g, list)
+        SearchWindow.Gui := g, SearchWindow.List := list
+        SearchReader.tellFn := (text) => told.Push(text)
+        try {
+            session.Results := [ResultItem("Notepad", "C:\Windows\notepad.exe"), ResultItem("计算器"), ResultItem("Paint", "Drawing")], session.Selected := 1, session.Offset := 0
+            Loop 2
+                SearchReader.NameRow(list, list.Add("", ""))
+            eq("names", list.GetText(1) "|" list.GetText(2), "Notepad, C:\Windows\notepad.exe|计算器")
+            session.Offset := 1
+            eq("scrolled: the results shown now", list.GetText(1) "|" list.GetText(2), "计算器|Paint, Drawing")
+            session.Results := [ResultItem("Only")], session.Offset := 0
+            eq("fewer results than rows", list.GetText(1) "|" list.GetText(2), "Only|")
+            long := ""
+            Loop 100
+                long .= "long name "
+            session.Results := [ResultItem(long)]
+            eq("a long name is cut", list.GetText(1), SubStr(long, 1, SearchReader.MaxLength))
+            info := Buffer(3 * A_PtrSize + 88, 0), text := Buffer(20, 0xFF), at := 3 * A_PtrSize
+            NumPut("UInt", 1, info, at), NumPut("Ptr", text.Ptr, info, at + (A_PtrSize = 8 ? 24 : 20)), NumPut("Int", 5, info, at + (A_PtrSize = 8 ? 32 : 24))
+            SearchReader.OnTextRequest(info.Ptr)
+            eq("a small buffer isn't overrun", StrGet(text, "UTF-16") "|" NumGet(text, 10, "UShort"), "long|65535")
+
+            session.Results := [ResultItem("Notepad"), ResultItem("Paint")], session.Selected := 1, SearchReader._last := ""
+            SearchReader._Tell()
+            eq("window hidden: nothing told", told.Length, 0)
+            g.Show("NA x0 y0")
+            SearchReader._Tell(), SearchReader._Tell()
+            session.Selected := 2, SearchReader._Tell()
+            eq("told once each", told.Length ? told[1] "|" told[told.Length] "|" told.Length : "", "Notepad, 1 / 2|Paint, 2 / 2|2")
+            session.Selected := 1
+            Loop 5
+                SearchReader.Changed()
+            Sleep(SearchReader.Delay + 150)
+            eq("several changes: told once", told.Length "|" told[told.Length], "3|Notepad, 1 / 2")
+            SearchReader.Shown(), Sleep(SearchReader.Delay + 150)
+            eq("shown again: told again", told.Length, 4)
+
+            ; for real: the hidden text control has the text, and the event for it comes
+            events := [], callback := CallbackCreate((hook, event, hwnd, object, child, *) => events.Push(event " " (hwnd = SearchReader._label.Hwnd) " " (object << 32 >> 32) " " child), , 7)
+            hook := DllCall("SetWinEventHook", "UInt", 0x8019, "UInt", 0x8019, "Ptr", 0, "Ptr", callback, "UInt", DllCall("GetCurrentProcessId"), "UInt", 0, "UInt", 0, "Ptr")
+            session.Results[1].Title := "R&D & Q&A", SearchReader.tellFn := saved.Tell, SearchReader._Tell(), Sleep(100)
+            DllCall("UnhookWinEvent", "Ptr", hook), CallbackFree(callback)
+            eq("live region", SearchReader._label.Text "|" SearchReader._label.Visible "|" (events.Length ? events[1] : "no event"), "R&&D & Q&A, 1 / 2|0|32793 1 -4 0")
+        } finally {
+            SearchReader.tellFn := saved.Tell, SearchReader._label := saved.Label, SearchReader._marked := saved.Marked, SearchReader._last := saved.Last
+            SearchWindow.Gui := saved.Gui, SearchWindow.List := saved.List
+            session.Results := saved.Results, session.Selected := saved.Selected, session.Offset := saved.Offset
+            g.Destroy()
+        }
+    }
+
     static SkippedPaint() {
         eq := (n, a, e) => TestRunner.Equal("SkippedPaint." n, a, e)
         saved := [SearchWindow.Gui, SearchWindow.List, SearchWindow.Input, SearchWindow.Session.Results, Logger.Enabled, Logger.File, Logger.Immediate]

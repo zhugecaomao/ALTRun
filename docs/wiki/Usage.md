@@ -32,6 +32,11 @@ The line at the bottom of the search window (like Listary and Raycast), shown wh
 
 The ALTRun icon at the right of the search box opens the menu: Preferences, shortcuts and syntax, rebuild index, check for updates, reload, quit. It's there also with the status bar off. To hide it, untick "Show the menu icon right of the search box" in Preferences → Search Window (the search box then reaches the right edge); the tray icon's menu has Preferences, Reload and Quit too, and you can type these commands in the search box (for example `Preferences`; `Ctrl+,` opens Preferences from the search window).
 
+## Screen readers
+Screen readers such as NVDA and Narrator can read the results; there is nothing to turn on. The keyboard focus stays in the search box, and shortly after you stop typing or move with `↑` `↓`, the selected result is spoken: its title, its description and its place in the list, for example "Notepad, C:\Windows\notepad.exe, 1 / 8". While you type fast or hold an arrow key, only the last one is spoken. The same goes for the [action panel](#action-panel). Each row of the list also has its title and description as its name, for screen readers that go through the window piece by piece. Very long texts (a clipboard entry, for example) are cut after 300 characters. When a search finds nothing, nothing is spoken.
+
+Tested with NVDA; not yet with Narrator or JAWS. If yours doesn't read the results, please [report it](FAQ#how-do-i-report-a-problem).
+
 ## Search syntax
 | Input | Result |
 |---|---|
