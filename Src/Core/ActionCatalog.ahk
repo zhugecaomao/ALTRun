@@ -172,7 +172,7 @@ class ActionCatalog {
     ; interface (its command line has no switch for it; when no Arke window answers, the command line as before); other file
     ; managers use their own parameters
     static OpenFolder(target) {
-        resolved := Path.Resolve(target)
+        resolved := Path.WithRoot(Path.Resolve(target))
         manager := ActionCatalog.FileManagerCommand(AppSettings.General["FileManager"])
         if manager.Explorer {
             if (AppSettings.General["FolderNewTab"] && ActionCatalog._InExplorerTab(resolved))

@@ -60,7 +60,8 @@ class Path {
         return Path._varCache
     }
 
-    ; A folder path the user wrote -> full path: expands %environment variables% and built-in variables starting with A_; relative paths start from base
+    ; A folder path the user wrote -> full path: expands %environment variables% and built-in variables starting with A_; relative paths start from base.
+    ; Without a backslash at the end, so that "\name" can follow: a drive root is "D:" (WithRoot for the folder itself)
     static Full(raw, base := A_ScriptDir) {
         raw := Trim(raw)
         if (InStr(raw, "A_") = 1)
@@ -68,11 +69,15 @@ class Path {
         raw := Path.ExpandEnv(raw)
         if !TextTools.Match(raw, "^([A-Za-z]:|\\\\)")
             raw := RTrim(base, "\") "\" raw
+        raw := Path.WithRoot(raw)
         buf := Buffer(32767 * 2)
         if DllCall("GetFullPathNameW", "WStr", raw, "UInt", 32767, "Ptr", buf, "Ptr", 0, "UInt")
             raw := StrGet(buf)
         return RTrim(raw, "\")
     }
+
+    ; "D:" -> "D:\", others as they are: to Windows "D:" alone is the folder this process is in on that drive (ALTRun's own when it runs from there)
+    static WithRoot(folder) => TextTools.Match(folder, "^[A-Za-z]:$") ? folder "\" : folder
 
     ; %Environment variables% expanded (%OneDrive%, %LocalAppData%, %ProgramFiles%...); unknown ones stay as they are
     static ExpandEnv(text) {

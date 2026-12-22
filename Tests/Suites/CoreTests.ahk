@@ -1564,6 +1564,57 @@ class CoreTests {
         DirDelete(root, true)
     }
 
+    ; A drive root as the data folder, with ALTRun running from a folder on that drive ("D:" alone means that folder to Windows): a free
+    ; drive letter stands for a folder of its own
+    static DataLocationRoot() {
+        eq := (n, a, e) => TestRunner.Equal("DataLocationRoot." n, a, e)
+        eq("root text", Path.WithRoot("D:") "|" Path.WithRoot("D:\") "|" Path.WithRoot("D:\x") "|" Path.WithRoot("\\server\share") "|" Path.WithRoot(""), "D:\|D:\|D:\x|\\server\share|")
+        root := A_Temp "\ALTRun-drive-root-test", workingDir := A_WorkingDir, drive := SubStr(A_Temp, 1, 2)
+        SetWorkingDir(A_Temp)
+        eq("full: root", Path.Full(drive "\") "|" Path.Full(drive) "|" Path.Full(drive "\Data\"), drive "|" drive "|" drive "\Data")
+        SetWorkingDir(workingDir), drive := ""
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return                                                          ; Wine doesn't show a drive letter made this way
+        try DirDelete(root, true)
+        DirCreate(root "\drive\Tools"), DirCreate(root "\data\Icons"), DirCreate(root "\copy")
+        for letter in ["R", "S", "T", "U", "V", "W"]
+            if (!DirExist(letter ":\") && DllCall("DefineDosDeviceW", "UInt", 0, "Str", letter ":", "Str", root "\drive")) {
+                drive := letter ":"
+                break
+            }
+        eq("a drive for the test", drive != "" && DirExist(drive "\Tools") != "", true)
+        if (drive = "")
+            return
+        try {
+            SetWorkingDir(drive "\Tools")
+            FileAppend("{}", root "\data\ALTRun.json"), FileAppend("i", root "\data\Icons\a.ico")
+            PrefsToolPages._CopyData(root "\data", Path.Full(drive "\"))
+            eq("copied to the root", (FileExist(root "\drive\ALTRun.json") != "") "|" (FileExist(root "\drive\Icons\a.ico") != "") "|" (FileExist(root "\drive\Tools\ALTRun.json") != ""), "1|1|0")
+            PrefsToolPages._CopyData(drive, root "\copy")
+            eq("copied from the root", (FileExist(root "\copy\ALTRun.json") != "") "|" (FileExist(root "\copy\Tools") != ""), "1|1")
+
+            settingsFile := root "\location.json"
+            eq("location: root", location(drive "\"), drive)
+            FileAppend("{}", root "\drive\Tools\ALTRun.json")
+            eq("location: written as D: before, data in the root", location(drive), drive)
+            FileDelete(root "\drive\ALTRun.json")
+            eq("location: written as D: before, data in ALTRun's folder", location(drive), drive "\Tools")
+            eq("location: D:\ is always the root", location(drive "\"), drive)
+            FileDelete(root "\drive\Tools\ALTRun.json")
+            eq("location: no data anywhere", location(drive), drive)
+        } finally {
+            SetWorkingDir(workingDir)
+            DllCall("DefineDosDeviceW", "UInt", 2, "Str", drive, "Ptr", 0)       ; DDD_REMOVE_DEFINITION
+            try DirDelete(root, true)
+        }
+
+        location(text) {
+            try FileDelete(settingsFile)
+            FileAppend(JSON.Stringify(Map("DataLocation", text)), settingsFile, "UTF-8")
+            return AppSettings.DataLocationIn(settingsFile, , , drive "\Tools")
+        }
+    }
+
     static _Has(list, value) {
         for each in list
             if (each == value)
