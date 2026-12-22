@@ -3063,7 +3063,7 @@ Func | PTTools | PT Tools (AHK)=99
                 FileAppend("x", dir "\" name), FileSetTime(DateAdd(A_Now, -25, "Hours"), dir "\" name)
         FileAppend("x", dir "\Usage.json.8.4.tmp"), FileSetTime(DateAdd(A_Now, -23, "Hours"), dir "\Usage.json.8.4.tmp")   ; not a day old: maybe being written
         kept.Push("Usage.json.8.4.tmp")
-        try FileAppend("x", dir "\，（a.json.8.1.tmp"), kept.Push("，（a.json.8.1.tmp")    ; RegExMatch throws on such a name; Wine in the C locale can't create it
+        try FileAppend("x", dir "\，（a.json.8.1.tmp"), kept.Push("，（a.json.8.1.tmp")    ; see ProjectTests.RawRegex; Wine in the C locale can't create such a name
         eq("left behind: deleted", App._CleanUpTempFiles(["", dir, dir "\none"]), old.Length)
         wrong := ""
         for name in old
