@@ -68,6 +68,37 @@ class SearchWindowTests {
             SearchWindow.Session := saved
     }
 
+    ; Esc that arrives in the search window while a result is dragged out: the window stays, and the drag gets one Esc for it (sent by a
+    ; timer; not a real key here). Without a drag it hides the window
+    static EscDuringDrag() {
+        eq := (n, a, e) => TestRunner.Equal("EscDuringDrag." n, a, e)
+        saved := {Own: SearchKeys.GetOwnPropDesc("IsOwnWindow"), Hide: SearchWindow.GetOwnPropDesc("Hide"), Send: FileDrag.GetOwnPropDesc("_SendEscape")
+            , Mode: SearchWindow.Session.Mode}
+        hidden := 0, sent := 0
+        SearchKeys.DefineProp("IsOwnWindow", {Call: (*) => true})
+        SearchWindow.DefineProp("Hide", {Call: (*) => hidden++})
+        FileDrag.DefineProp("_SendEscape", {Call: (*) => sent++})
+        SearchWindow.Session.Mode := "results"
+        try {
+            FileDrag._active := true
+            FileDrag._Watch()
+            eq("no Esc: nothing sent", sent, 0)
+            eq("the window stays", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden "|" sent, "0|0|0")
+            FileDrag._Watch(), FileDrag._Watch()
+            eq("sent once", sent, 1)
+            SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0), FileDrag._Watch()
+            eq("taken again: sent again", sent "|" hidden, "2|0")
+            FileDrag._active := false
+            eq("no drag: hides", SearchKeys.OnKeyDown(0x1B, 0, 0x100, 0) "|" hidden, "0|1")
+            FileDrag._Watch()
+            eq("no drag: nothing sent", sent, 2)
+        } finally {
+            FileDrag._active := false, FileDrag._escape := false
+            SearchKeys.DefineProp("IsOwnWindow", saved.Own), SearchWindow.DefineProp("Hide", saved.Hide), FileDrag.DefineProp("_SendEscape", saved.Send)
+            SearchWindow.Session.Mode := saved.Mode
+        }
+    }
+
     static EditAction() {
         eq := (n, a, e) => TestRunner.Equal("EditAction." n, a, e)
         root := A_Temp "\ALTRun-test-edit"

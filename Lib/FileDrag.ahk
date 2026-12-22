@@ -3,9 +3,15 @@
 ;-------------------------------------------------------------------------------
 ; The data is the shell's own data object for the items (IShellItemArray → BHID_DataObject), the same one Explorer drags: other
 ; programs get CF_HDROP, file names and file contents as from Explorer. SHDoDragDrop makes its own drop source (left button held;
-; Esc cancels) and shows the shell's drag image.
+; Esc cancels) and shows the shell's drag image with its hint ("Copy to ...").
+;
+; A script thread that runs during the drag takes messages from the queue the drag loop reads: an Esc reached the search window and
+; never the loop, which then still dropped the file on release (Windows CI, 2026-12-22). So the script's timers wait until the drag
+; ends (Critical), and an Esc that a callback of Windows (WinEvent) still takes is sent again, as real input: a posted message or an
+; Esc sent back at once never reached the loop. A drop source of our own could cancel too, but loses the hint ("Copy to ...").
 ;
 ;   effect := FileDrag.Start(hwnd, ["C:\a.txt"])               while the left button is down (from LVN_BEGINDRAG); waits until it's dropped
+;   FileDrag.Cancel()                                          Esc arrived in the program: true when a drag was going on (it gets the Esc)
 ;   effect: FileDrag.Copy / Link (/ Move when allowed), 0 when cancelled, dropped where it can't go, or the paths couldn't be read
 ;
 ; Only copy and link are offered by default: dragging a search result somewhere never moves the user's file (Explorer would move it
@@ -15,6 +21,8 @@
 class FileDrag {
     static Copy := 1, Move := 2, Link := 4
     static DRAGDROP_S_DROP := 0x40100
+    static WatchMs := 30
+    static _active := false, _escape := false
 
     static Start(hwnd, paths, allowed := FileDrag.Copy | FileDrag.Link) {
         static ole := DllCall("ole32\OleInitialize", "Ptr", 0, "Int")       ; DoDragDrop needs OLE on this thread (S_FALSE when it already was)
@@ -41,7 +49,15 @@ class FileDrag {
             ; state are for a drop that was never seen (once on Windows CI, 2026-11-30: the loop went on for 10 s after the release)
             Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             loopStart := A_TickCount
-            hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
+            static watch := CallbackCreate((*) => FileDrag._Watch(), "F", 4)   ; a timer of Windows: Critical holds the script's own back
+            wasCritical := Critical("On"), FileDrag._active := true, FileDrag._escape := false
+            timerId := DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", FileDrag.WatchMs, "Ptr", watch, "Ptr")
+            try hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
+            finally {
+                DllCall("KillTimer", "Ptr", 0, "Ptr", timerId)
+                FileDrag._active := false
+                Critical(wasCritical)
+            }
             Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect ", after " (A_TickCount - loopStart)
                 . " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             return (hr = FileDrag.DRAGDROP_S_DROP) ? effect : 0
@@ -56,6 +72,27 @@ class FileDrag {
             Loop count
                 DllCall("ole32\CoTaskMemFree", "Ptr", NumGet(pidls, (A_Index - 1) * A_PtrSize, "Ptr"))
         }
+    }
+
+    static Cancel() {
+        if !FileDrag._active
+            return false
+        FileDrag._escape := true                                            ; sent by _Watch, not here: the thread that took this one would take it again at once
+        return true
+    }
+
+    ; One Esc for each that was taken: a second one would arrive after the drag and close the search window
+    static _Watch() {
+        if !(FileDrag._active && FileDrag._escape)
+            return
+        FileDrag._escape := false
+        Logger.Debug("FileDrag: Esc arrived in the program, sent to the drag again")
+        FileDrag._SendEscape()
+    }
+
+    static _SendEscape() {
+        DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0, "UPtr", 0)
+        DllCall("keybd_event", "UChar", 0x1B, "UChar", 1, "UInt", 0x2, "UPtr", 0)   ; KEYEVENTF_KEYUP
     }
 
     static _Guid(text) {

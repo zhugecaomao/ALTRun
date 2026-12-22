@@ -121,6 +121,8 @@ class SearchKeys {
         if !SearchKeys.IsOwnWindow(hwnd)
             return
         vk := wParam
+        if (vk = 0x1B && FileDrag.Cancel())                                 ; a result is being dragged out: Esc is the drag's, the window stays
+            return 0
         ctrl  := SearchKeys.KeyState.Call("Ctrl")
         shift := SearchKeys.KeyState.Call("Shift")
         alt   := (msg = 0x104) || SearchKeys.KeyState.Call("Alt")

@@ -11,7 +11,9 @@
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
-;   AutoHotkey64.exe FileDragCheck.ahk <appDir> [rounds]       appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources)
+;   AutoHotkey64.exe FileDragCheck.ahk <appDir> [rounds] [cancel]
+;       appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources); "cancel": only that one, as the workflow's "busy" job does
+;       with script threads that run during the drag (Tests\Fixtures\FileDragBusy.ahk; there a release can still be missed)
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Off
@@ -20,7 +22,7 @@
 #Include ..\..\Lib\JSON.ahk
 
 global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
-global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3
+global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3, CancelOnly := A_Args.Length > 2 && A_Args[3] = "cancel"
 global Work := "C:\FileDragCheck\work", LogFile := A_Temp "\ALTRun.log"
 global SourceDir := Work "\Source", TargetDir := Work "\Target", DragFile := Work "\Source\drag-me.txt"
 global Failures := 0, AppPid := 0, Explorer := 0
@@ -29,11 +31,11 @@ OnError(Crashed)
 
 try {
     Setup()
-    Loop Rounds
+    Loop CancelOnly ? 0 : Rounds
         DragOut(A_Index)
     Loop Rounds
         DragCancel(A_Index)
-    Loop Rounds
+    Loop CancelOnly ? 0 : Rounds
         ClickRow(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")

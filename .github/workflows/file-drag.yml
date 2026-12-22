@@ -1,12 +1,14 @@
 # Dragging a file / folder result out of the search window with the real mouse on a Windows desktop (Tests\Integration\FileDragCheck.ahk):
-# drag to an Explorer window copies (never moves) and hides the window, Esc cancels. On pull requests that change these, on main, or run by hand
+# drag to an Explorer window copies (never moves) and hides the window, Esc cancels (also while script threads run). On pull requests that change these, on main, or run by hand
 name: File Drag
 
 on:
   pull_request:
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
+      - Tests/Fixtures/FileDragBusy.ahk
       - Tests/Integration/FileDragCheck.ahk
       - .github/workflows/file-drag.yml
       - .github/actions/setup-ahk/**
@@ -14,7 +16,9 @@ on:
     branches: [main]
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
+      - Tests/Fixtures/FileDragBusy.ahk
       - Tests/Integration/FileDragCheck.ahk
       - .github/workflows/file-drag.yml
       - .github/actions/setup-ahk/**
@@ -36,6 +40,10 @@ jobs:
   check:
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        background: [idle, busy]                                          # busy: script threads run during each drag, Esc only (Tests/Fixtures/FileDragBusy.ahk)
     steps:
       - uses: actions/checkout@v7
 
@@ -50,8 +58,13 @@ jobs:
           New-Item -ItemType Directory $app -Force | Out-Null
           Copy-Item ALTRun.ahk, Lib, Src, Resources -Destination $app -Recurse
           $rounds = "${{ inputs.rounds }}"
-          if (-not $rounds) { $rounds = 3 }
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds `
+          $busy = "${{ matrix.background }}" -eq "busy"
+          if (-not $rounds) { $rounds = $busy ? 10 : 3 }                  # busy: without the fix about one in three failed
+          if ($busy) {
+            Copy-Item Tests\Fixtures\FileDragBusy.ahk $app
+            Add-Content "$app\ALTRun.ahk" "`r`n#Include $app\FileDragBusy.ahk"
+          }
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\FileDragCheck.ahk', "`"$app`"", $rounds, $($busy ? "cancel" : "all") `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 5 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
