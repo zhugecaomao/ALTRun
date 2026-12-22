@@ -124,7 +124,10 @@ class SearchKeys {
         if (vk = 0x1B && FileDrag.Active) {                                 ; PROBE
             Logger.Debug("PROBE: Esc reached ALTRun during the drag, msg 0x" Format("{:X}", msg) ", threads " A_IsCritical " " A_ThisHotkey)
             if InStr(EnvGet("DRAG_PROBE"), "fix") {
-                DllCall("PostMessageW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam)
+                if InStr(EnvGet("DRAG_PROBE"), "late")
+                    SetTimer(() => DllCall("PostMessageW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam), -10)
+                else
+                    DllCall("PostMessageW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam)
                 return 0
             }
         }

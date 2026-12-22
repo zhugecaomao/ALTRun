@@ -42,7 +42,7 @@ class FileDrag {
             Logger.Debug("FileDrag: dragging " count " item(s), prepared in " (A_TickCount - started) " ms, left button " (GetKeyState("LButton") ? "down" : "up"))
             loopStart := A_TickCount, FileDrag.Active := true
             if InStr(EnvGet("DRAG_PROBE"), "busy") {                        ; PROBE
-                SetTimer(FileDrag._busyTimer := () => FileDrag._Busy(), 20)
+                SetTimer(FileDrag._busyTimer := () => FileDrag._Busy(), 100)
             }
             hr := DllCall("shell32\SHDoDragDrop", "Ptr", hwnd, "Ptr", dataObject, "Ptr", 0, "UInt", allowed, "UInt*", &effect, "Int")
             Logger.Debug("FileDrag: " count " item(s), result 0x" Format("{:X}", hr & 0xFFFFFFFF) ", effect " effect ", after " (A_TickCount - loopStart)
@@ -66,7 +66,7 @@ class FileDrag {
 
     static _Busy() {
         start := A_TickCount
-        while (A_TickCount - start < 40)                                    ; a script thread that runs for a while and checks messages, as any timer does
+        while (A_TickCount - start < 30)                                    ; a script thread that runs for a while and checks messages, as any timer does
             Sleep(-1)
     }
 
