@@ -136,6 +136,7 @@ DragOut(n) {
         return (Click("Up"), Result("drag-out", n, false, "the drag didn't start in 3 s", offset))
     Glide(drop.X, drop.Y)
     Sleep(300)
+    Sleep(400), Shot("drop-" n), Glide(row.X + 60, row.Y + 200), Sleep(400), Shot("own-" n), Glide(drop.X, drop.Y), Sleep(300)
     before := Diagnose(drop)                                                ; what is under the drop point, and how fast Explorer answers (CI investigation)
     Click("Up")
     start := A_TickCount
@@ -273,4 +274,37 @@ TearDown() {
             try ProcessClose(AppPid)
         AppPid := 0
     }
+}
+
+SavePng(hbm, file) {
+    static token := 0
+    if !token {
+        DllCall("LoadLibrary", "Str", "gdiplus")
+        input := Buffer(24, 0)
+        NumPut("UInt", 1, input)
+        DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", input, "Ptr", 0)
+    }
+    bitmap := 0
+    DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", hbm, "Ptr", 0, "Ptr*", &bitmap)
+    clsid := Buffer(16)
+    DllCall("ole32\CLSIDFromString", "Str", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", clsid)   ; PNG encoder
+    try FileDelete(file)
+    status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", bitmap, "WStr", file, "Ptr", clsid, "Ptr", 0)
+    DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
+    if status
+        throw Error("GdipSaveImageToFile failed: " status)
+}
+
+Shot(name) {
+    MouseGetPos(&mx, &my)
+    w := 480, h := 320, x := mx - 200, y := my - 140
+    screen := DllCall("GetDC", "Ptr", 0, "Ptr"), hdc := DllCall("CreateCompatibleDC", "Ptr", screen, "Ptr")
+    hbm := DllCall("CreateCompatibleBitmap", "Ptr", screen, "Int", w, "Int", h, "Ptr"), old := DllCall("SelectObject", "Ptr", hdc, "Ptr", hbm, "Ptr")
+    DllCall("BitBlt", "Ptr", hdc, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", screen, "Int", x, "Int", y, "UInt", 0x40CC0020)
+    info := Buffer(24, 0), NumPut("UInt", 24, info), DllCall("GetCursorInfo", "Ptr", info), cursor := NumGet(info, 8, "Ptr")
+    icon := Buffer(32, 0), DllCall("GetIconInfo", "Ptr", cursor, "Ptr", icon)
+    DllCall("DrawIconEx", "Ptr", hdc, "Int", 200 - NumGet(icon, 4, "UInt"), "Int", 140 - NumGet(icon, 8, "UInt"), "Ptr", cursor, "Int", 0, "Int", 0, "UInt", 0, "Ptr", 0, "UInt", 3)
+    DllCall("SelectObject", "Ptr", hdc, "Ptr", old)
+    DirCreate("C:\FileDragCheck\shots"), SavePng(hbm, "C:\FileDragCheck\shots\" name ".png")
+    Say("INFO shot " name ": cursor " cursor ", showing " NumGet(info, 4, "UInt"))
 }
