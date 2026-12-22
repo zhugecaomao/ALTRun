@@ -39,8 +39,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        probe: [busy, busy-fix, busy-fix-late]
-        copy: [1, 2, 3]
+        probe: [busy-crit, callback, callback-crit, busy-source, callback-source, callback-crit-source]
+        copy: [1, 2]
     env:
       DRAG_PROBE: ${{ matrix.probe }}
     steps:
