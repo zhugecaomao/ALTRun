@@ -83,7 +83,23 @@ class FileDrag {
     ; The button's release can be taken from the loop as Esc can, and it asks the source only when a message comes in: without one the
     ; drag stayed "held" until the mouse moved again. So while the loop still has the mouse and there is something to tell it, wake it
     static _Watch() {
-        if (FileDrag._active && (FileDrag._cancelled || !(DllCall("GetKeyState", "Int", 1, "Short") & 0x8000)))   ; VK_LBUTTON: the primary button, also when swapped
+        static ticks := 0
+        if (!FileDrag._active || (DllCall("GetKeyState", "Int", 1, "Short") & 0x8000)) {
+            if (FileDrag._active && !(DllCall("GetAsyncKeyState", "Int", 1, "Short") & 0x8000))
+                Logger.Debug("PROBE watch: GetKeyState down, GetAsyncKeyState up")
+            ticks := 0
+            return
+        }
+        capture := DllCall("GetCapture", "Ptr"), name := "", ticks++
+        try name := WinGetClass(capture)
+        Logger.Debug("PROBE watch: up, tick " ticks ", capture " capture " " name)
+        if (ticks = 6 && capture)
+            DllCall("PostMessageW", "Ptr", capture, "UInt", 0x202, "Ptr", 0, "Ptr", 0), Logger.Debug("PROBE watch: posted WM_LBUTTONUP")
+        else if (ticks = 12)
+            DllCall("mouse_event", "UInt", 1, "UInt", 1, "UInt", 0, "UInt", 0, "UPtr", 0), Logger.Debug("PROBE watch: real move")
+        else if (ticks = 18)
+            DllCall("mouse_event", "UInt", 4, "UInt", 0, "UInt", 0, "UInt", 0, "UPtr", 0), Logger.Debug("PROBE watch: real release")
+        else if (ticks > 1 && ticks < 5)
             FileDrag._Wake()
     }
 
@@ -118,6 +134,9 @@ class FileDrag {
 
     ; escape, keys: 32-bit values, the upper half of the parameters is not cleared. As in the shell's own source, the other mouse button cancels
     static _QueryContinue(escape, keys) {
+        static last := ""
+        if (last != (now := (escape & 0xFFFFFFFF) " " (keys & 0xFFFFFFFF)))
+            Logger.Debug("PROBE continue: escape, keys " (last := now))
         if ((escape & 0xFFFFFFFF) || FileDrag._cancelled || (keys & 0x2))   ; MK_RBUTTON
             return FileDrag.DRAGDROP_S_CANCEL
         return (keys & 0x1) ? 0 : FileDrag.DRAGDROP_S_DROP                  ; MK_LBUTTON: still held
