@@ -23,7 +23,11 @@ class FolderWatcher {
     static ReachableFn := (folder) => ExplorerTabs.Reachable(folder)       ; replaced in tests
 
     ; The folder is there; a network folder only when it answers within ExplorerTabs.NetworkTimeout (no waiting on an offline server)
-    static IsThere(folder) => FolderWatcher.ReachableFn.Call(folder) && DirExist(folder) != ""
+    static IsThere(folder) => FolderWatcher.ReachableFn.Call(folder) && DirExist(FolderWatcher._ToOpen(folder)) != ""
+
+    ; Folders are kept without a "\" at the end, but to Windows "D:" is the current folder of drive D: (the working directory when it is on that
+    ; drive), not its root: opened that way, changes in the root were missed and those in that folder reported with a wrong path
+    static _ToOpen(folder) => SubStr(folder, -1) = ":" ? folder "\" : folder
     static NameChanges := 0x1 | 0x2, AllChanges := 0x1 | 0x2 | 0x10    ; file names, folder names (| modified time)
 
     __New(folders, filter := FolderWatcher.AllChanges) {
@@ -118,7 +122,7 @@ class FolderWatcher {
         folder := RTrim(folder, "\")
         if (folder = "" || !FolderWatcher.IsThere(folder))
             return ""
-        handle := DllCall("CreateFileW", "Str", folder, "UInt", FILE_LIST_DIRECTORY, "UInt", SHARE_ALL, "Ptr", 0, "UInt", OPEN_EXISTING
+        handle := DllCall("CreateFileW", "Str", FolderWatcher._ToOpen(folder), "UInt", FILE_LIST_DIRECTORY, "UInt", SHARE_ALL, "Ptr", 0, "UInt", OPEN_EXISTING
             , "UInt", BACKUP_SEMANTICS | OVERLAPPED, "Ptr", 0, "Ptr")
         if (handle = -1 || !handle)
             return ""
