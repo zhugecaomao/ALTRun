@@ -81,6 +81,7 @@
   "Caps.Off": "Caps Lock: オフ",
   "Caps.On": "Caps Lock: オン",
   "Clipboard.Busy": "クリップボードは別のプログラムが使用中です。しばらくしてからもう一度お試しください。",
+  "Paste.CopiedInstead": "元のウィンドウに戻れませんでした。コピーしたので Ctrl+V で貼り付けてください。",
   "Clipboard.Clear": "クリップボード履歴を消去",
   "Clipboard.ClearHint": "{1} 件",
   "Clipboard.Cleared": "クリップボード履歴を消去しました",

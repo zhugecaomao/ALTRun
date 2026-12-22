@@ -83,6 +83,8 @@ In the **console on Windows 7 / 8 / 8.1** (cmd, PowerShell: window class `Consol
 
 The clipboard history uses the same setting, but what it pastes stays on the clipboard: with `Auto` and `Clipboard` it always goes through the clipboard (nothing is restored, so there is no wait); with `Type` it is typed and also put on the clipboard.
 
+**When the window can't be brought back** (since 2026.12.16): a snippet or clipboard history item picked in the search window goes into the window you were in before. If ALTRun can't switch back to it (it was closed meanwhile, it doesn't respond, another window came to the front, or a dialog it opened meanwhile blocks it), nothing is typed or pasted, so the text doesn't end up in another window. It is copied instead, and a notice says so: click where you want it and press `Ctrl+V`. A snippet with `{enter}` / `{tab}` is copied as one text, with a line break / tab in their place. A dialog open over that window (Find, Save As...) counts as the window. Automatic expansion isn't affected: it replaces what you just typed in the current window.
+
 **Windows 11 Notepad** reads keys later than they arrive: when a whole batch is sent at once, `Ctrl+V` comes out as a single `v` and typed text as the last character over and over. In its text box (`RichEditD2DPT`) ALTRun sends the keys one by one with a short pause instead (about 20 ms per character when typing, 60 ms for `Ctrl+V`); everywhere else they go in one batch, which is faster.
 
 ## Importing and exporting

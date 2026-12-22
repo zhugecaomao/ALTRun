@@ -81,6 +81,7 @@
   "Caps.Off": "大写锁定: 关",
   "Caps.On": "大写锁定: 开",
   "Clipboard.Busy": "剪贴板正被其他程序占用, 请稍后再试。",
+  "Paste.CopiedInstead": "没能切回原来的窗口, 内容已复制: 按 Ctrl+V 粘贴。",
   "Clipboard.Clear": "清空剪贴板历史",
   "Clipboard.ClearHint": "{1} 条",
   "Clipboard.Cleared": "剪贴板历史已清空",
