@@ -20,6 +20,7 @@ concurrency:                                                            # a new 
 jobs:
   bench:
     runs-on: windows-latest
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
     steps:

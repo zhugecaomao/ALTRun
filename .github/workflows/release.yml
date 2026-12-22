@@ -47,6 +47,7 @@ permissions:
 jobs:
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
@@ -68,6 +69,12 @@ jobs:
   build:
     needs: version
     if: needs.version.outputs.changed == 'true'
+    # Two test builds merged within minutes would both write the pre-release test-latest, and the older one could finish last: one at
+    # a time (a third one replaces the one waiting; it contains that change too). A publish run has a queue of its own, and a run
+    # that builds nothing (App.Version unchanged) joins none, so neither can replace a test build that is waiting
+    concurrency:
+      group: ${{ needs.version.outputs.changed == 'true' && format('release-{0}-{1}', github.ref, inputs.publish && 'publish' || 'test') || github.run_id }}
+      cancel-in-progress: false
     runs-on: windows-latest
     timeout-minutes: 45                                    # a normal run takes under 10 minutes; the unit tests have their own limit (Tests/Tools/RunAhk.ps1)
     env:
