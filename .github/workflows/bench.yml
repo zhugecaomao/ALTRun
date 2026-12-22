@@ -62,6 +62,7 @@ concurrency:                                                            # a new 
 jobs:
   plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       runners: ${{ steps.plan.outputs.runners }}
     steps:
@@ -193,6 +194,7 @@ jobs:
     needs: bench
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       SEARCHES: ${{ inputs.searches || (github.event_name == 'schedule' && '500') || '20' }}
       OTHERS: ${{ inputs.others || (github.event_name == 'schedule' && '100') || '4' }}

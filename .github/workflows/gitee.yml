@@ -23,6 +23,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       HAS_GITEE_KEY: ${{ secrets.GITEE_SSH_KEY != '' }}               # the key itself only goes to the push step
       GITEE_REPO: ${{ vars.GITEE_REPO || 'zhugecaomao/ALTRun' }}
