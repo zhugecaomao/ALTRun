@@ -2013,6 +2013,51 @@ class ProviderTests {
         }
     }
 
+    ; The root of a drive is watched itself, not the current folder of that drive ("D:" without a "\"). On a drive letter made
+    ; for the test; Wine can't make one: there only the last check, on the drive of the temporary folder
+    static WatcherDriveRoot() {
+        eq := (n, a, e) => TestRunner.Equal("WatcherDriveRoot." n, a, e)
+        root := A_Temp "\ALTRunWatcherDriveTest", drive := "", watcher := "", savedDir := A_WorkingDir
+        try DirDelete(root, true)
+        DirCreate(root "\current")
+        for free in ["Q", "R", "S", "T", "U", "V", "W", "X"]
+            if !DirExist(free ":\") {
+                drive := free ":"
+                break
+            }
+        defined := drive != "" && DllCall("DefineDosDeviceW", "UInt", 0, "Str", letter := drive, "Str", root)
+        made := defined && DirExist(drive "\current") != ""
+        try {
+            onWine := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            if !made
+                drive := SubStr(root, 1, 2)
+            current := made ? drive "\current" : root "\current"
+            SetWorkingDir(current)
+            watcher := FolderWatcher([drive "\"], FolderWatcher.NameChanges)
+            eq("watched", watcher.Count "|" (watcher.Count ? watcher.Watches[1].Folder : ""), "1|" drive)
+            if made {
+                FileAppend("", drive "\In root.txt")
+                Sleep(300)
+                changes := watcher.Poll()
+                eq("a new file in the root", changes.Length ? changes[1] : "nothing", drive "\In root.txt")
+            } else if !onWine
+                eq("test drive", "not made, error " A_LastError, "made")
+            FileAppend("", current "\In folder.txt")
+            Sleep(300)
+            wrong := 0
+            for changed in watcher.Poll()
+                wrong += (changed = drive "\In folder.txt")
+            eq("a file in the current folder isn't reported as one in the root", wrong, 0)
+        } finally {
+            if IsObject(watcher)
+                watcher.Stop()
+            SetWorkingDir(savedDir)
+            if defined
+                DllCall("DefineDosDeviceW", "UInt", 2, "Str", letter, "Ptr", 0)   ; DDD_REMOVE_DEFINITION
+            try DirDelete(root, true)
+        }
+    }
+
     static HiddenSystemCommands() {
         eq := (n, a, e) => TestRunner.Equal("HiddenSystemCommands." n, a, e)
         saved := ProviderRegistry.Providers
