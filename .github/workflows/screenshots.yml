@@ -32,6 +32,7 @@ jobs:
   # (compared with where it left main), so a merge of main doesn't start a full run that only commits pixel noise
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       shoot: ${{ steps.check.outputs.shoot }}
       scenes: ${{ steps.check.outputs.scenes }}
@@ -184,6 +185,7 @@ jobs:
     needs: screenshots
     if: github.ref_name != 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
