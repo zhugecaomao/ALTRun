@@ -7,6 +7,8 @@ One hotkey adds today's date while you rename a file or type a note: `Report.doc
 ## Renaming files
 Press the hotkey while the file name is being edited (`F2` in File Explorer, `Shift+F6` in Total Commander, on the desktop or in an Open / Save dialog). ALTRun puts ` - date` before the extension (or another [separator](#separator)); a date that is already at the end of the name is replaced by today's, so the name never gets two dates. The cursor ends up after the date, and nothing is renamed until you press `Enter` as usual.
 
+In [Arke](File-Managers#arke) 0.15 or later it works the same in its rename box (`F2`), in every Arke window, with nothing to add to the list: Arke draws the box itself, so ALTRun reads and fills it in through Arke's interface. With extensions hidden in Arke, the date goes at the end of the name shown. `Ctrl+Z` takes it back; outside the rename box the hotkey stays Arke's.
+
 | The name before | After `Ctrl+D` (on 23.09.2026) | Why |
 |---|---|---|
 | `Report.docx` | `Report - 23.09.2026.docx` | Added before the extension |

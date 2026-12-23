@@ -2161,6 +2161,57 @@ class ExtensionTests {
         eq("closed: no windows", Arke.Windows().Length "|" Arke.Open("D:\x", true), "0|0")
     }
 
+    ; Ctrl+D in Arke's rename box (0.15.0+, #938): Arke draws the box itself, so it is read from "rename" in the state of the window's
+    ; active pane and filled in with "rename_text" (not applied: Enter does). FakeArke answers as Arke does
+    static ArkeRenameDate() {
+        eq := (n, a, e) => TestRunner.Equal("ArkeRenameDate." n, a, e)
+        box := (b) => b = "" ? "none" : b.Text "|" b.Extension
+        pane := (rename, active := "true") => '{"active":' active ',"location":{"kind":"folder","path":"D:\\Work"}' (rename != "" ? ',"rename":' rename : "") '}'
+        window(hwnd, active, panes*) {
+            list := ""
+            for p in panes
+                list .= (list != "" ? "," : "") p
+            return '{"hwnd":"' hwnd '","active":' active ',"tabs":[{"active":false,"panes":[' pane('{"text":"Old tab.txt","selection":[0,3]}') ']},{"active":true,"panes":[' list ']}]}'
+        }
+        state := '{"v":1,"windows":[' window("0x1A", "true", pane(""), pane('{"text":"Other pane.txt","selection":[0,5]}', "false")) ","
+            . window("0x2B", "false", pane('{"text":"Report.docx","selection":[0,6]}')) "," window("0x3C", "false", pane('{"text":"Report","selection":[6,6],"extension":".docx"}')) ']}'
+        eq("the given window's active pane", box(Arke.ParseRename(state, 0x2B)), "Report.docx|")
+        eq("extensions hidden", box(Arke.ParseRename(state, 0x3C)), "Report|.docx")
+        eq("not renaming there (the other pane / an inactive tab is)", box(Arke.ParseRename(state, 0x1A)), "none")
+        eq("a window not listed: the active one", box(Arke.ParseRename(state, 0x99)), "none")
+        eq("older Arke (no rename) / no reply / an error", box(Arke.ParseRename('{"v":1,"windows":[' window("0x2B", "true", pane("")) ']}', 0x2B))
+            . " " box(Arke.ParseRename("", 0x2B)) " " box(Arke.ParseRename('{"v":1,"error":{"code":"bad_request","message":"m"}}', 0x2B)), "none none none")
+        ; Extensions hidden: the date goes at the end, a dot in the name isn't taken for an extension
+        eq("no extension: at the end", AutoDate.AddDateToName("Report.v2", "23.09.2026", "dd.MM.yyyy", " - ", true), "Report.v2 - 23.09.2026")
+        eq("no extension: a date updated", AutoDate.AddDateToName("Report - 01.01.2020", "23.09.2026", "dd.MM.yyyy", " - ", true), "Report - 23.09.2026")
+        eq("with extension: as before", AutoDate.AddDateToName("Report.v2", "23.09.2026", "dd.MM.yyyy", " - "), "Report - 23.09.2026.v2")
+        if WinExist("ahk_class ArkeWindow")                                 ; a real Arke is open on this PC: leave it alone
+            return FileAppend("NOTE ArkeRenameDate: window tests skipped, an Arke window is open`n", "*")
+
+        fake := FakeArke()
+        last := () => fake.Requests.Length ? fake.Requests[fake.Requests.Length] : ""
+        renaming := (rename) => '{"v":1,"windows":[' window(fake.Hwnd, "true", pane(rename)) ']}'
+        try {
+            fake.State := renaming('{"text":"Report.docx","selection":[0,6]}')
+            eq("renaming: asked with state", AutoDate.ArkeRenaming(fake.Hwnd) "|" last(), '1|{"v":1,"cmd":"state","selection":false}')
+            AutoDate._OnArkeRename(fake.Hwnd)
+            eq("the dated name put in the box", last(), '{"v":1,"cmd":"rename_text","text":"' JSON.Escape(AutoDate.AddDateToName("Report.docx")) '"}')
+            fake.State := renaming('{"text":"Report","selection":[6,6],"extension":".docx"}')
+            AutoDate._OnArkeRename(fake.Hwnd)
+            eq("extensions hidden: without it", last(), '{"v":1,"cmd":"rename_text","text":"' JSON.Escape(AutoDate.AddDateToName("Report", , , , true)) '"}')
+            fake.State := renaming(""), fake.Requests := []
+            eq("not renaming: the key stays Arke's", AutoDate.ArkeRenaming(fake.Hwnd), false)
+            AutoDate._OnArkeRename(fake.Hwnd)
+            eq("closed before the key was handled: nothing put", fake.Requests.Length "|" last(), '2|{"v":1,"cmd":"state","selection":false}')
+            fake.RenameReply := '{"v":1,"error":{"code":"not_renaming","message":"m"}}'
+            eq("not_renaming / no reply: false", Arke.SetRenameText(fake.Hwnd, "x") "|" (fake.RenameReply := "", Arke.SetRenameText(fake.Hwnd, "x")), "0|0")
+            fake.RenameReply := '{"v":1,"ok":true}'
+            eq("taken", Arke.SetRenameText(fake.Hwnd, "x"), true)
+        } finally
+            fake.Close()
+        eq("closed: not renaming", AutoDate.ArkeRenaming(fake.Hwnd), false)
+    }
+
     ; ZSDesk (#902): the folder of each window is the text of its child window made for Listary (FakeZSDesk stands in): the jump /
     ; terminal / panel entry points; a search or a virtual location gives no folder
     static ZSDeskFileManager() {

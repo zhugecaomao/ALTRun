@@ -33,6 +33,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
 | [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - |
 | Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| [Date Stamp](Date-Stamp) `Ctrl+D` while renaming | ✓ | ✓ | add its windows to the list | 0.15 or later | add its windows to the list | add its windows to the list |
 | [`recent` lists the folders left in it](File-Search#folders-left-in-the-file-manager) (off by default) | - | ✓ (both panels, while it is in front) | - | - | - | - |
 
 The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
@@ -62,6 +63,7 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 | In Word press `Ctrl+O`, then `Ctrl+G` | the dialog jumps to the folder of Arke's active pane |
 | Look at the folder panel below that dialog | each Arke window has a row "Arke" (the active pane) and, in split view, "Arke (other pane)" |
 | Add a [custom hotkey](Hotkeys) with the action `TerminalHere` and the window `ahk_class ArkeWindow` (the default `Ctrl+Alt+T` is for Explorer only), then press it in Arke | a terminal opens in Arke's current folder |
+| Arke 0.15 or later: rename a file (`F2`) and press `Ctrl+D` | the [date](Date-Stamp) is added to the name in the box; `Enter` renames |
 
 ### Which folder counts
 - Only the **active tab** of each window: the active pane, and in split view the other pane too (in the panel). Other tabs aren't listed

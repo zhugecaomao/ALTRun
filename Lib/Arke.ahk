@@ -1,5 +1,6 @@
 ;===============================================================================
-; Arke.ahk - asks the Arke file manager (0.8.0 or later; 0.9.1+ leaves out the selection) for its folders and to open one (AutoHotkey v2)
+; Arke.ahk - asks the Arke file manager (0.8.0 or later; 0.9.1+ leaves out the selection) for its folders and to open one,
+;            and (0.15.0+) reads and fills in its rename box (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Arke's integration interface (docs/integration.md in github.com/Koimsurai/Arke): a request is WM_COPYDATA with
 ; dwData = "ARKE" and UTF-8 JSON; Arke replies while handling it, as Total Commander does, with a WM_COPYDATA (same dwData,
@@ -11,6 +12,8 @@
 ;   Arke.Windows()                    [{Hwnd, Folder, Other}] front to back; "" for what isn't a folder
 ;   Arke.Folder(hwnd := 0)            the folder of that Arke window (0: the one used last)
 ;   Arke.Open(path, newTab, previous) shows a folder (a file: its folder, the file selected); false if Arke didn't take it
+;   Arke.RenameBox(hwnd)              {Text, Extension} of the open rename box in that window's active pane, "" when none (#938)
+;   Arke.SetRenameText(hwnd, text)    puts text in that rename box without applying it (Enter does); false if Arke didn't take it
 ;===============================================================================
 
 class Arke {
@@ -126,6 +129,51 @@ class Arke {
             if (hwnd && window.Hwnd = hwnd)
                 return otherPane ? window.Other : window.Folder
         return windows.Length ? (otherPane ? windows[1].Other : windows[1].Folder) : ""
+    }
+
+    ; The rename box open in the active pane of Arke window hwnd: {Text, Extension}; Extension is ".docx" while Arke hides
+    ; extensions and the box leaves it out, else "". "" when no box is open there, or Arke doesn't answer or is older than 0.15.0
+    ; (no "rename" in its state). Short timeout: AutoDate asks while a key is held up by the keyboard hook (about 300 ms at most)
+    static RenameBox(hwnd, timeoutMs := 200) => Arke.ParseRename(Arke.Ask(hwnd, '{"v":1,"cmd":"state","selection":false}', timeoutMs), hwnd)
+
+    ; "rename":{"text":"Report.docx","selection":[0,6]} (+ "extension":".docx" when the text leaves it out) on the active pane of the
+    ; active tab of window hwnd (not listed: the active window)
+    static ParseRename(text, hwnd := 0) {
+        try state := JSON.Parse(text)
+        catch
+            return ""
+        chosen := ""
+        for window in Arke._List(state, "windows") {
+            id := (window is Map && window.Has("hwnd")) ? window["hwnd"] : ""
+            if (hwnd && IsInteger(id) && Integer(id) = hwnd) {
+                chosen := window
+                break
+            }
+            if (chosen = "" && Arke._Active(window))
+                chosen := window
+        }
+        for tab in Arke._List(chosen, "tabs") {
+            if !Arke._Active(tab)
+                continue
+            for pane in Arke._List(tab, "panes") {
+                if !(Arke._Active(pane) && pane.Has("rename") && pane["rename"] is Map && pane["rename"].Has("text"))
+                    continue
+                box := pane["rename"]
+                return {Text: box["text"] "", Extension: box.Has("extension") ? box["extension"] "" : ""}
+            }
+            break
+        }
+        return ""
+    }
+
+    ; Replaces the text in the rename box of Arke window hwnd's active pane, caret at the end; it isn't applied (the user presses
+    ; Enter; Ctrl+Z takes it back). false when no box is open there (not_renaming), Arke refused the text or didn't answer
+    static SetRenameText(hwnd, text) {
+        reply := Arke.Ask(hwnd, '{"v":1,"cmd":"rename_text","text":"' JSON.Escape(text) '"}')
+        if (reply != "" && !Arke._IsError(reply))
+            return true
+        Logger.Debug("Arke: rename box not filled in - " (reply = "" ? "no reply" : reply))
+        return false
     }
 
     ; Shows path in an Arke window: previous when it is one (the window in front before ALTRun was shown), else the one used last.
