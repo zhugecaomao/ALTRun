@@ -3,7 +3,8 @@
 ;-------------------------------------------------------------------------------
 ; Two cases:
 ;   1. renaming (windows in RenameWindows, e.g. Explorer / Total Commander): adds separator + date before the
-;      file name's extension; an existing date is updated to today.
+;      file name's extension; an existing date is updated to today. Arke (0.15.0+) draws its own rename box: it is read and
+;      filled in through Arke's interface (Lib\Arke.ahk), in any Arke window, whatever RenameWindows says (#938).
 ;   2. text comments (windows in AppendWindows, e.g. TC's file comment box): adds separator + date at the end of the text.
 ; Date format: see DateFormat (default dd.MM.yyyy). Separator: default " - ", "" puts the date right after the name (#830).
 ;
@@ -34,6 +35,9 @@ class AutoDate {
             Hotkey(options["Hotkey"], (*) => AutoDate._OnRename())
             HotIfWinActive("ahk_group ALTRunAppendWindows")                 ; the same hotkey: the window decides
             Hotkey(options["Hotkey"], (*) => AutoDate._OnAppend())
+            ; Arke: only while its rename box is open (asked when the key is pressed); in the file list the key stays Arke's
+            HotIf((*) => WinActive("ahk_class ArkeWindow") && AutoDate.ArkeRenaming(WinExist("A")))
+            Hotkey(options["Hotkey"], (*) => AutoDate._OnArkeRename(WinExist("A")))
         } catch as e {
             Logger.Error("AutoDate: cannot register hotkeys - " e.Message)
         }
@@ -102,6 +106,21 @@ class AutoDate {
         SendInput("{Blind}{End}")
     }
 
+    ; Whether Arke window hwnd has a rename box open (an Arke older than 0.15.0 never has: the key stays Arke's)
+    static ArkeRenaming(hwnd) => Arke.RenameBox(hwnd) != ""
+
+    ; Arke's rename box, read again (the hotkey may have waited) and filled in with the dated name; Enter still applies it
+    static _OnArkeRename(hwnd := WinExist("A")) {
+        if !(box := Arke.RenameBox(hwnd, 500)) {
+            Logger.Debug("AutoDate: Arke's rename box closed, nothing done")
+            return
+        }
+        Usage.Count("AutoDate")
+        newText := AutoDate.AddDateToName(box.Text, , , , box.Extension != "")
+        Logger.Debug("AutoDate: Arke rename box, " StrLen(box.Text) " -> " StrLen(newText) " characters")
+        Arke.SetRenameText(hwnd, newText)
+    }
+
     static _OnAppend() {
         Usage.Count("AutoDate")
         SendInput("{End}")
@@ -112,10 +131,13 @@ class AutoDate {
     ; Pure function, easy to test: a file name (with or without extension) -> the name with the date added / updated
     ; format: the date format (default: DateFormat from the settings); a date in this format at the end of the name is replaced by today
     ; separator: what goes before the date (default: Separator from the settings)
-    static AddDateToName(fileName, today := "", format := "", separator := unset) {
+    ; noExtension: the name comes without its extension (Arke's rename box while extensions are hidden): the date goes at the end
+    static AddDateToName(fileName, today := "", format := "", separator := unset, noExtension := false) {
         today := (today != "") ? today : AutoDate.Today()
         format := (format != "") ? format : AutoDate.Format()
         separator := IsSet(separator) ? separator : AutoDate.Separator()
+        if noExtension
+            return AutoDate.WithoutDate(fileName, format, separator) separator today
         ; only "dot + 1~4 letters or digits" that aren't all digits count as an extension ("1. DWG" doesn't)
         if TextTools.Match(fileName, "^(.*)\.([A-Za-z0-9]{1,4})$", &m) && !TextTools.Match(m[2], "^\d+$")
             return AutoDate.WithoutDate(m[1], format, separator) separator today "." m[2]
