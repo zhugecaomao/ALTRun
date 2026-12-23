@@ -231,6 +231,7 @@
 ### Calculator 计算器
 | 键 | 默认 | 说明 |
 |---|---|---|
+| Decimals | 10 | 计算结果最多保留几位小数 (0-15, 末尾的 0 不显示), 见 [计算器](Calculator-zh) |
 | StructuralCalc | 0 | 结果下方附带梁主筋 / 配筋面积计算, 见 [计算器](Calculator-zh) |
 | RmbUppercase | 0 | 每个计算结果下方附带人民币大写金额, 见 [人民币大写金额](Calculator-zh#人民币大写金额) |
 | RebarCover | 40 | 结构计算: 保护层 (mm, 每边) |

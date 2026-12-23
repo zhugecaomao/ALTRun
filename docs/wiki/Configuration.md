@@ -231,6 +231,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 ### Calculator
 | Key | Default | Description |
 |---|---|---|
+| Decimals | 10 | At most this many decimals in results (0-15, trailing zeros dropped), see [Calculator](Calculator) |
 | StructuralCalc | 0 | Add beam main bar / rebar area results below the result, see [Calculator](Calculator) |
 | RmbUppercase | 0 | Add the amount in Chinese uppercase (RMB) below each calculation result, see [Amount in Chinese uppercase](Calculator#amount-in-chinese-uppercase-rmb) |
 | RebarCover | 40 | Structural results: rebar cover (mm, each side) |

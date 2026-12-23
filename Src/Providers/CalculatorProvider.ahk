@@ -1,7 +1,7 @@
 ;===============================================================================
 ; CalculatorProvider.ahk - calculator (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; Typing an expression shows the result directly ("12*(3+4)" / "=2^10"), at most two decimals; Enter copies the result.
+; Typing an expression shows the result directly ("12*(3+4)" / "=2^10"), at most Decimals decimals (10; #1005); Enter copies the result.
 ; With Features.Calculator.StructuralCalc on, two rows of structural calculation follow the result:
 ;   - the result as a beam width (mm): number and spacing of main bars (cover RebarCover, default 40 mm; maximum spacing MaxBarSpacing, default 300 mm)
 ;   - the result as a steel area As (mm²): the number of bars needed for each diameter in BarSizes (default H13 / H16 / H20 / H25 / H32, prefix BarPrefix)
@@ -72,6 +72,13 @@ class CalculatorProvider {
     ; History
     ;---------------------------------------------------------------------------
     static HistoryOn() => AppSettings.Feature("Calculator")["History"] ? true : false
+
+    ; Decimals in results (0-15, #1005); was always 2 before
+    static Decimals() {
+        options := AppSettings.Feature("Calculator")
+        decimals := options.Has("Decimals") ? options["Decimals"] : 10
+        return IsInteger(decimals) ? Max(Min(Integer(decimals), 15), 0) : 10
+    }
 
     static _HistoryCount() {
         options := AppSettings.Feature("Calculator")
@@ -187,11 +194,18 @@ class CalculatorProvider {
     ; At most two decimals, trailing 0s dropped, thousands separators in the integer part: 1234567.504 -> 1,234,567.5, 10/3 -> 3.33
     ; (turning a float into text directly brings tails like 774.39999999999998).
     ; Numbers below 0.005 would become 0 with two decimals, so they keep one digit after the first significant one: 0.004, 0.000031
-    static Format(value) {
-        decimals := 2
-        if (value != 0 && Abs(value) < 0.005)
-            decimals := Min(Ceil(-Log(Abs(value))) + 1, 10)
-        text := Format("{:." decimals "f}", value)
+    ; A result as shown and copied: at most decimals decimals (default: the Decimals setting), trailing zeros dropped, thousands
+    ; separators. A number that would show as 0 gets its first significant digit and one more. At most 15 significant digits
+    ; (what a double holds): 0.1+0.2 shows 0.3, 1e15/3 no made-up decimals
+    static Format(value, decimals := unset) {
+        decimals := IsSet(decimals) ? decimals : CalculatorProvider.Decimals()
+        if (value != 0 && Abs(value) < 0.5 * 10 ** -decimals)
+            decimals := Ceil(-Log(Abs(value))) + 1
+        whole := (Abs(value) >= 1) ? Floor(Log(Abs(value))) + 1 : 0             ; digits before the point
+        decimals := Max(Min(decimals, 15 - whole, 15), 0)
+        ; Round: a half away from zero (2.5 -> 3; Format alone gives 2). Not past 15 digits: no decimals there, and Round(x, 0) is an
+        ; integer, which can't hold 1e20
+        text := Format("{:." decimals "f}", (whole <= 15) ? Round(value, decimals) : value)
         if InStr(text, ".")
             text := RTrim(RTrim(text, "0"), ".")
         if (text = "-0")

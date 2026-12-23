@@ -470,6 +470,8 @@
   "Prefs.ConfirmDeleteMany": "この {1} 件を削除しますか?",
   "Prefs.Hotkey.Search": "検索: {1}",
   "Prefs.Hotkey.Run": "実行: {1}",
+  "Prefs.CalcDecimals": "小数点以下の桁数",
+  "Prefs.CalcDecimals.Desc": "計算結果の小数点以下の最大桁数、0〜15 (末尾の 0 は表示しない)。10 桁なら 10/3 → 3.3333333333、2 桁なら 3.33。",
   "Prefs.Currency": "通貨換算",
   "Prefs.Currency.Desc": "100 usd to sgd。frankfurter.dev から中央銀行のレートを 1 日 1 回取得します (GitHub 以外で ALTRun が自分からアクセスする唯一のサイト)。",
   "Prefs.RmbUppercase": "人民元の大写金額を追加",

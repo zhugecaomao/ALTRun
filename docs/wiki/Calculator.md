@@ -4,7 +4,7 @@
 
 ## Calculating
 
-Type an expression directly: `12*(3+4)`, `=2^10`; `Enter` copies the result. Supports `+ - * /` (or `×` `÷`; a letter `x` isn't a times sign, so `1920x1080` stays a file search), powers `^` (or `**`) and parentheses; results keep at most two decimals (`10/3` shows `3.33`; numbers below 0.005 keep one digit after the first significant digit, for example `0.004`).
+Type an expression directly: `12*(3+4)`, `=2^10`; `Enter` copies the result. Supports `+ - * /` (or `×` `÷`; a letter `x` isn't a times sign, so `1920x1080` stays a file search), powers `^` (or `**`) and parentheses; results keep at most 10 decimals, trailing zeros dropped (`10/3` shows `3.3333333333`, `0.1+0.2` shows `0.3`); change it under Preferences → Calculator → **Decimal places** (0 to 15, for example 2 for `3.33`). A number too small for that keeps one digit after its first significant digit, and results keep at most 15 significant digits. Unit and currency conversions use the same setting.
 
 ## Using the result
 
@@ -66,7 +66,7 @@ There are two ways:
 | `v10001000` | 壹仟万零壹仟元整 |
 | `v0.05` | 伍分 |
 | `1200*3+450.5` (setting on) | 4,050.5, and below it 肆仟零伍拾元伍角整 |
-| `10/3` (setting on) | 3.33, and below it 叁元叁角叁分 (rounded to fen) |
+| `10/3` (setting on) | 3.3333333333, and below it 叁元叁角叁分 (rounded to fen) |
 | `=123.22` (setting on) | a single number needs `=` to be a calculation |
 
 How the amount is written:
