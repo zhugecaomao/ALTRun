@@ -1051,6 +1051,8 @@ class I18n {
         s["Prefs.Feature.SearchHistory"] := "Search history"
         s["Prefs.StructuralCalc"]      := "Add structural results (main bars / rebar area)"
         s["Prefs.StructuralCalc.Desc"] := "Two more rows under results above 2 × cover: the result as beam width (main bars and spacing) and as rebar area As (bars needed of each size)."
+        s["Prefs.CalcDecimals"]        := "Decimal places"
+        s["Prefs.CalcDecimals.Desc"]   := "At most this many decimals in results, 0 to 15 (trailing zeros dropped): 10/3 → 3.3333333333 with 10, 3.33 with 2."
         s["Prefs.Currency"]            := "Currency conversion"
         s["Prefs.Currency.Desc"]       := "100 usd to sgd. Downloads central bank rates from frankfurter.dev once a day, the only site besides GitHub that ALTRun visits on its own."
         s["Prefs.RmbUppercase"]        := "Add amount in Chinese uppercase (RMB)"

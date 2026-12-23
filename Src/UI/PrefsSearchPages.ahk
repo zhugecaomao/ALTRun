@@ -190,6 +190,7 @@ class PrefsSearchPages {
         grayOut := ""
         toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
         after := page.Controls.Length
+        PrefsForm.Field(base "Decimals", "Prefs.CalcDecimals", 120, "number")   ; 120 as the other number boxes on this page
         PrefsForm.Check(base "Currency", "Prefs.Currency")
         PrefsForm.Check(base "RmbUppercase", "Prefs.RmbUppercase")
         ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row

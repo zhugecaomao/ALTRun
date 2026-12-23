@@ -788,6 +788,7 @@ class AppSettings {
                 ),
                 "Calculator", Map(
                     "Enabled"       , 1,
+                    "Decimals"      , 10,                                   ; at most this many decimals in results (0-15; trailing zeros dropped, #1005)
                     "StructuralCalc", 0,                                    ; beam main bars / steel area below the result
                     "RmbUppercase"  , 0,                                    ; the amount in Chinese uppercase (RMB) below each calculation result (#914)
                     "RebarCover"    , 40,                                   ; cover (mm, each side)

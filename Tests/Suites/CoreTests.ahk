@@ -319,8 +319,23 @@ class CoreTests {
         title := (text) => (r := CalculatorProvider.Search(SearchQuery(text))).Length ? r[1].Title : "(none)"
         eq("two decimals", title("113.6+296.6+87.7+143.6+132.9"), "774.4")
         eq("0.1+0.2", title("0.1+0.2"), "0.3")
-        eq("round 10/3", title("10/3"), "3.33")
-        eq("round 2/3", title("2/3"), "0.67")
+        ; At most Decimals decimals (10 by default; it was always 2, #1005: 1.21222/1.211111 showed 1), at most 15 significant digits
+        eq("round 10/3", title("10/3"), "3.3333333333")
+        eq("round 2/3", title("2/3"), "0.6666666667")
+        eq("#1005: differs after two decimals", title("1.21222/1.211111"), "1.0009156882")
+        eq("15 significant digits", title("1000000/3") " " title("10^15/3") " " title("10^16/3"), "333,333.333333333 333,333,333,333,333 3,333,333,333,333,334")
+        fmt := (value, decimals) => CalculatorProvider.Format(value, decimals)
+        eq("2 decimals", fmt(10/3, 2) " " fmt(2/3, 2) " " fmt(1.21222/1.211111, 2) " " fmt(0.004, 2) " " fmt(-0.001, 2), "3.33 0.67 1 0.004 -0.001")
+        eq("0 decimals", fmt(2.5, 0) " " fmt(1234.56, 0) " " fmt(0.3, 0) " " fmt(-0.4, 0), "3 1,235 0.3 -0.4")
+        eq("too small for 10: first significant digit and one more", fmt(0.00000000001234, 10) " " fmt(1e-30, 10), "0.000000000012 0")
+        decimals := "", saved := AppSettings.Feature("Calculator").Has("Decimals") ? AppSettings.Feature("Calculator")["Decimals"] : 10
+        try {
+            for setting in [3, 0, 99, -1, "x"]
+                AppSettings.Feature("Calculator")["Decimals"] := setting, decimals .= (A_Index > 1 ? " " : "") CalculatorProvider.Decimals() ":" title("10/3")
+        } finally
+            AppSettings.Feature("Calculator")["Decimals"] := saved
+        eq("the setting (0-15; not a number: 10)", decimals, "3:3.333 0:3 15:3.33333333333333 0:3 10:3.3333333333")
+        eq("default", AppSettings.Defaults()["Features"]["Calculator"]["Decimals"], 10)
         eq("small", title("0.001*4"), "0.004")
         eq("negative", title("-1234.5*2"), "-2,469")
         eq("big", title("100000^4"), "100,000,000,000,000,000,000")
@@ -416,7 +431,7 @@ class CoreTests {
             eq("off: no row under a result", titles("1200*3+450.5"), "4,050.5")
             options["RmbUppercase"] := 1
             eq("on: below the result", titles("1200*3+450.5"), "4,050.5|肆仟零伍拾元伍角整")
-            eq("on: rounded to fen", titles("10/3"), "3.33|叁元叁角叁分")
+            eq("on: rounded to fen", titles("10/3"), "3.3333333333|叁元叁角叁分")
             eq("on: = with one number", titles("=123.22"), "123.22|壹佰贰拾叁元贰角贰分")
             eq("on: negative, none", titles("1-3"), "-2")
             eq("on: a plain number isn't a calculation", titles("2024"), "")
@@ -3102,7 +3117,7 @@ Func | PTTools | PT Tools (AHK)=99
         eq("parse chinese", r.From "|" r.To, "亩|平方米")
         eq("not a conversion", Units.Parse("notepad"), "")
         eq("not a conversion 2", Units.Parse("12*3"), "")
-        fmt := (v) => CalculatorProvider.Format(v)
+        fmt := (v) => CalculatorProvider.Format(v, 2)                    ; the conversions, checked to 2 decimals
         eq("km mi", fmt(Units.Convert(10, "km", "mi")), "6.21")
         eq("f c", fmt(Units.Convert(212, "f", "c")), "100")
         eq("c f", fmt(Units.Convert(-40, "°c", "f")), "-40")
@@ -3120,8 +3135,8 @@ Func | PTTools | PT Tools (AHK)=99
 
         ; results in the calculator
         results := CalculatorProvider.Search(SearchQuery("10 km in mi"))
-        eq("calc result", results.Length ? results[1].Title "|" results[1].Arg : "", "6.21 mi|6.21")
-        ok("calc subtitle", results.Length && InStr(results[1].Subtitle, "10 km = 6.21 mi"))
+        eq("calc result", results.Length ? results[1].Title "|" results[1].Arg : "", "6.2137119224 mi|6.2137119224")
+        ok("calc subtitle", results.Length && InStr(results[1].Subtitle, "10 km = 6.2137119224 mi"))
         saved := Units.Rates
         Units.Rates := Map()
         results := CalculatorProvider.Search(SearchQuery("100 usd to sgd"))

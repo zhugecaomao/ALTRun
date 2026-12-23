@@ -9,6 +9,15 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.43]
+
+测试版。
+
+Test build.
+
+### 改进
+- 计算器的结果默认最多保留 10 位小数 (末尾的 0 不显示), 以前固定两位: `1.21222/1.211111` 以前显示 `1`, 现在是 `1.0009156882`; `10/3` 显示 `3.3333333333`, `0.1+0.2` 仍显示 `0.3`. 偏好设置 → 计算器 新增 "小数位数" (0 到 15), 想要两位的可以改回 2; 单位和汇率换算用同一个设置, 人民币大写照旧按分取整 (#1005)
+
 ## [2026.12.16.42]
 
 测试版。
@@ -2499,7 +2508,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.42...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.43...HEAD
+[2026.12.16.43]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.42...2026.12.16.43
 [2026.12.16.42]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.41...2026.12.16.42
 [2026.12.16.41]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.40...2026.12.16.41
 [2026.12.16.40]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.39...2026.12.16.40
