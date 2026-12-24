@@ -7,7 +7,7 @@
 ;
 ; Usage:
 ;   ResultRows.CreateGdi()                  after the theme is loaded (SearchWindow.Create)
-;   ResultRows.OnCustomDraw(lParam)         the list's NM_CUSTOMDRAW handler
+;   ResultRows.OnCustomDraw(lParam)         the list's NM_CUSTOMDRAW handler (selected row, hovered row: SearchWindow.IsHovered)
 ;   ResultRows.HighlightRanges(item)        the highlighted ranges of a result's title
 ;===============================================================================
 
@@ -25,9 +25,22 @@ class ResultRows {
         gdi["Background"]   := DllCall("CreateSolidBrush", "UInt", Win.ColorToBgr(ThemeManager.Get("Background")), "Ptr")
         gdi["SelectedBgr"]  := Win.ColorToBgr(ThemeManager.Get("SelectedBackground"))
         gdi["Selected"]     := DllCall("CreateSolidBrush", "UInt", gdi["SelectedBgr"], "Ptr")
+        ; the row under the pointer (#1007): 40% of the way from the background to the selection, so every theme has it and it stays lighter
+        gdi["HoverBgr"]     := ResultRows.Blend(Win.ColorToBgr(ThemeManager.Get("Background")), gdi["SelectedBgr"], 0.4)
+        gdi["Hover"]        := DllCall("CreateSolidBrush", "UInt", gdi["HoverBgr"], "Ptr")
         for key in ["Title", "Subtitle", "Shortcut", "SelectedTitle", "SelectedSubtitle", "SelectedShortcut", "Highlight", "SelectedHighlight"]
             gdi[key "Color"] := Win.ColorToBgr(ThemeManager.Get(key))
         ResultRows._ScheduleFontWarmUp()
+    }
+
+    ; A color part of the way (0-1) from one to the other (BGR or RGB alike: each byte on its own)
+    static Blend(from, to, part) {
+        color := 0
+        Loop 3 {
+            shift := (A_Index - 1) * 8, a := (from >> shift) & 0xFF, b := (to >> shift) & 0xFF
+            color |= Round(a + (b - a) * part) << shift
+        }
+        return color
     }
 
     ; Warms up the fallback fonts: Segoe UI in the English UI has no CJK characters, so the first time they are drawn Windows loads a fallback font (Microsoft YaHei etc.).
@@ -96,7 +109,7 @@ class ResultRows {
 
         rect := Buffer(16, 0)                                               ; left = LVIR_BOUNDS (0)
         SendMessage(0x100E, row, rect.Ptr, SearchWindow.List.Hwnd)          ; LVM_GETITEMRECT
-        ResultRows._PaintRow(hdc, rect, item, index = SearchWindow.Session.Selected, row + 1)
+        ResultRows._PaintRow(hdc, rect, item, index = SearchWindow.Session.Selected, row + 1, SearchWindow.IsHovered(index))
         return CDRF_SKIPDEFAULT
     }
 
@@ -108,7 +121,7 @@ class ResultRows {
         return icons[size]
     }
 
-    static _PaintRow(hdc, rect, item, selected, visibleRow) {
+    static _PaintRow(hdc, rect, item, selected, visibleRow, hovered := false) {
         static DT_RIGHT := 0x2, DT_VCENTER := 0x4, DT_BOTTOM := 0x8, DT_SINGLELINE := 0x20
         static DT_NOPREFIX := 0x800, DT_PATH_ELLIPSIS := 0x4000, DT_END_ELLIPSIS := 0x8000
         gdi := ResultRows.Gdi
@@ -116,12 +129,13 @@ class ResultRows {
         right := NumGet(rect, 8, "Int"), bottom := NumGet(rect, 12, "Int")
         pad := SearchWindow.Padding, iconSize := SearchWindow.IconSize, rowH := bottom - top
 
-        if (selected && SearchWindow.SelectedRadius > 0) {                 ; rounded selection: a little margin left and right, an antialiased rounded rectangle
+        lit := selected || hovered                                          ; hovered: the same shape in a lighter color, text as on a normal row
+        if (lit && SearchWindow.SelectedRadius > 0) {                      ; rounded selection: a little margin left and right, an antialiased rounded rectangle
             DllCall("FillRect", "Ptr", hdc, "Ptr", rect, "Ptr", gdi["Background"])
             inset := Win.Scale(6), gap := Win.Scale(2)
-            Win.FillRoundRect(hdc, left + inset, top + gap, right - inset + 1, bottom - gap + 1, SearchWindow.SelectedRadius, gdi["SelectedBgr"])
+            Win.FillRoundRect(hdc, left + inset, top + gap, right - inset + 1, bottom - gap + 1, SearchWindow.SelectedRadius, selected ? gdi["SelectedBgr"] : gdi["HoverBgr"])
         } else {
-            DllCall("FillRect", "Ptr", hdc, "Ptr", rect, "Ptr", selected ? gdi["Selected"] : gdi["Background"])
+            DllCall("FillRect", "Ptr", hdc, "Ptr", rect, "Ptr", selected ? gdi["Selected"] : hovered ? gdi["Hover"] : gdi["Background"])
         }
         DllCall("SetBkMode", "Ptr", hdc, "Int", 1)                          ; TRANSPARENT
         if (SearchWindow.Session.Mode = "results" && SearchWindow.IsMarked(item)) {  ; marked: a vertical bar in the highlight color on the left
