@@ -1359,6 +1359,59 @@ class SearchWindowTests {
         }
     }
 
+    ; Hover (#1007): the row under the pointer is lit once the mouse really moves; the selection stays. Not while a button is held
+    ; (dragging), not when the list scrolled or the pointer left it. Windows' WM_MOUSEMOVE without a move (shown under the pointer,
+    ; rows changed) lights nothing: the cursor position is compared (_CursorPos, faked here)
+    static HoverRow() {
+        eq := (n, a, e) => TestRunner.Equal("HoverRow." n, a, e)
+        saved := {Input: SearchWindow.Input, List: SearchWindow.List, Gui: SearchWindow.Gui, Results: SearchWindow.Session.Results, Selected: SearchWindow.Session.Selected
+            , Offset: SearchWindow.Session.Offset, Mode: SearchWindow.Session.Mode, Hover: SearchWindow.HoverIndex}
+        savedCursor := SearchWindow.GetOwnPropDesc("_CursorPos")
+        cursor := {Pos: "100,100"}
+        SearchWindow.DefineProp("_CursorPos", {Call: (*) => cursor.Pos})
+        g := Gui()
+        SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200"), SearchWindow.List := g.AddListView("w200 r4", ["Title"])
+        hwnd := SearchWindow.List.Hwnd
+        at(row) {                                                           ; lParam of a point in the middle of a row (1-based)
+            rect := Buffer(16, 0)
+            SendMessage(0x100E, row - 1, rect.Ptr, hwnd)                    ; LVM_GETITEMRECT
+            x := (NumGet(rect, 0, "Int") + NumGet(rect, 8, "Int")) // 2, y := (NumGet(rect, 4, "Int") + NumGet(rect, 12, "Int")) // 2
+            return (y << 16) | x
+        }
+        move := (row, pos, buttons := 0) => (cursor.Pos := pos, SearchWindow._OnMouseMove(buttons, at(row), 0x200, hwnd), SearchWindow.HoverIndex)
+        try {
+            Loop 4
+                SearchWindow.List.Add("", "")
+            SearchWindow.Session.Mode := "results", SearchWindow.Session.Offset := 0
+            SearchWindow.Session.Results := [ResultItem("Notepad"), ResultItem("Notes"), ResultItem("Notion")], SearchWindow.Session.Selected := 1
+            SearchWindow.ResetHover()
+            eq("shown under the pointer: nothing lit until it moves", move(2, "100,100"), 0)
+            eq("moved: the row under it", move(2, "100,140") "|" SearchWindow.IsHovered(2) "|" SearchWindow.Session.Selected, "2|1|1")
+            eq("another row", move(3, "100,160"), 3)
+            eq("a button held (dragging): unchanged", move(1, "100,120", 0x1), 3)
+            eq("below the rows: none", move(4, "100,180"), 0)
+            move(2, "100,141")
+            SearchWindow.Session.Selected := 3
+            eq("the keyboard moved the selection: the lit row stays", SearchWindow.HoverIndex "|" SearchWindow.IsHovered(2), "2|1")
+            eq("the selection isn't the lit row", SearchWindow.IsHovered(3), false)
+            SearchWindow.Session.Offset := 1
+            eq("scrolled: not lit (another result is under the pointer now)", SearchWindow.IsHovered(2), false)
+            eq("moved again: the result under it", move(1, "100,142"), 2)
+            SearchWindow.Session.Offset := 0
+            SearchWindow._OnMouseLeave(0, 0, 0x2A3, hwnd)
+            eq("the pointer left the list", SearchWindow.HoverIndex, 0)
+            move(2, "100,150"), SearchWindow.ResetHover()
+            eq("new results / hidden: none, the pointer counts as not moved", SearchWindow.HoverIndex "|" move(3, "100,150"), "0|0")
+            eq("another window's message: ignored", (cursor.Pos := "1,1", SearchWindow._OnMouseMove(0, at(2), 0x200, SearchWindow.Input.Hwnd), SearchWindow.HoverIndex), 0)
+            eq("hover color: 40% toward the selection", Format("{:06X}|{:06X}", ResultRows.Blend(0xFFFFFF, 0x000000, 0.4), ResultRows.Blend(0x102030, 0x405060, 0.5)), "999999|283848")
+        } finally {
+            SearchWindow.DefineProp("_CursorPos", savedCursor), SearchWindow.HoverIndex := saved.Hover, SearchWindow._hoverTracking := false
+            SearchWindow.Input := saved.Input, SearchWindow.List := saved.List, SearchWindow.Gui := saved.Gui, SearchWindow.Session.Results := saved.Results
+            SearchWindow.Session.Selected := saved.Selected, SearchWindow.Session.Offset := saved.Offset, SearchWindow.Session.Mode := saved.Mode
+            g.Destroy()
+        }
+    }
+
     ; While ALTRun shows a system dialog, keys reach the search box through its window procedure (subclass),
     ; not OnMessage. A sent WM_KEYDOWN is not monitored either, so it stands in for the modal loop here
     static SystemDialogKeys() {

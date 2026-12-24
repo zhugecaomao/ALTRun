@@ -33,7 +33,8 @@
 ;   F2 / Ctrl+,                      Preferences
 ;   F4                               edit Data\ALTRun.json in Notepad
 ;   Esc                              close the actions panel / hide the window
-; Mouse: click selects, double-click runs, right-click shows the result's action menu (the same as the actions panel), Shift+right-click
+; Mouse: the row under the pointer is lit lightly once the mouse moves (hover, as in Explorer; the selection stays, #1007),
+;   click selects, double-click runs, right-click shows the result's action menu (the same as the actions panel), Shift+right-click
 ;   the Windows context menu of a file / folder (as Explorer's Shift+right-click, with the extended items);
 ;        dragging the blank area around the input box moves the window;
 ;        dragging a file / folder result (or one of the marked ones: all of them) out to another program copies it there (FileDrag; never moves it)
@@ -144,6 +145,8 @@ class SearchWindow {
         HotIf()
         OnMessage(0x6,   (p*) => SearchWindow._OnActivate(p*))              ; WM_ACTIVATE
         OnMessage(0x20A, (p*) => SearchWindow._OnMouseWheel(p*))            ; WM_MOUSEWHEEL
+        OnMessage(0x200, (p*) => SearchWindow._OnMouseMove(p*))             ; WM_MOUSEMOVE: the row under the pointer (hover)
+        OnMessage(0x2A3, (p*) => SearchWindow._OnMouseLeave(p*))            ; WM_MOUSELEAVE: the pointer left the list
         OnMessage(0x201, (p*) => SearchWindow._OnLButtonDown(p*))           ; WM_LBUTTONDOWN: drag the window
         OnMessage(0x232, (p*) => SearchWindow._OnMoved(p*))                 ; WM_EXITSIZEMOVE: dragging ended
         OnMessage(0x112, (p*) => SearchWindow._OnSysCommand(p*))           ; WM_SYSCOMMAND: no keyboard menu (Alt alone)
@@ -309,6 +312,7 @@ class SearchWindow {
 
     static _Show(text) {
         started := Logger.Ms()
+        SearchWindow.ResetHover()                                           ; a pointer already over the list lights nothing until it moves
         SearchWindow._blankLogged := false, SearchWindow._skipLogged := false
         wasVisible := SearchWindow.IsVisible()
         if Logger.Enabled                                                   ; pairs with "Perf: show" below: a stuck show is stuck in here
@@ -476,6 +480,7 @@ class SearchWindow {
             if AppSettings.Appearance["Fade"]
                 WindowFade.Out(SearchWindow.Gui.Hwnd)                       ; the window hides at once as usual, leaving a shadow that fades out
             SearchWindow.Gui.Hide()
+            SearchWindow.ResetHover()
             SearchKeys.Unhook()
             ProviderRegistry.WindowHidden()
             SearchWindow._PrepareLater()
@@ -657,6 +662,7 @@ class SearchWindow {
     ; the row counts of both would mix (a tall window with an empty list). Only the controls change here; painting happens afterwards as usual
     static SetResults(results) {
         Critical("On")
+        SearchWindow.ResetHover()                                           ; other rows under a pointer that didn't move: none lit until it does
         SearchWindow._NoteResults(results.Length)
         SearchWindow.Session.SetResults(results)
         SearchWindow._Layout()
@@ -1460,6 +1466,73 @@ class SearchWindow {
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
             SearchWindow._Execute()
+        }
+    }
+
+    ; Hover (#1007): the row under the pointer gets a light background (ResultRows.Gdi["Hover"]), as Explorer and ListView do; the
+    ; selection (what Enter runs) doesn't move, so a mouse bumped while using the keyboard changes nothing. Lit only when the pointer
+    ; really moves: Windows also sends WM_MOUSEMOVE when the window shows under it, when the rows change or scroll. HoverIndex is the
+    ; result's index (Session.Results), lit while the list still starts where it did (_hoverOffset): scrolling turns it off
+    static HoverIndex := 0, _hoverOffset := 0, _hoverCursor := "", _hoverTracking := false
+
+    static IsHovered(index) => index > 0 && index = SearchWindow.HoverIndex && SearchWindow.Session.Offset = SearchWindow._hoverOffset
+
+    ; Nothing lit; the pointer where it is now counts as not moved
+    static ResetHover() {
+        SearchWindow.HoverIndex := 0, SearchWindow._hoverCursor := SearchWindow._CursorPos()
+        SearchWindow._hoverTracking := false                                ; asked again when a row is lit (a hidden window may never get its WM_MOUSELEAVE)
+    }
+
+    static _CursorPos() {
+        point := Buffer(8, 0)
+        return DllCall("GetCursorPos", "Ptr", point) ? NumGet(point, 0, "Int") "," NumGet(point, 4, "Int") : ""
+    }
+
+    static _OnMouseMove(wParam, lParam, msg, hwnd) {
+        if !(IsObject(SearchWindow.List) && hwnd = SearchWindow.List.Hwnd)
+            return
+        pos := SearchWindow._CursorPos()
+        if (pos = SearchWindow._hoverCursor)                                ; sent without the mouse moving
+            return
+        SearchWindow._hoverCursor := pos
+        if (wParam & 0x13)                                                  ; MK_LBUTTON | MK_RBUTTON | MK_MBUTTON: a button held (dragging)
+            return
+        SearchWindow.SetHover(SearchWindow._RowAt(lParam))
+    }
+
+    static _OnMouseLeave(wParam, lParam, msg, hwnd) {
+        if !(IsObject(SearchWindow.List) && hwnd = SearchWindow.List.Hwnd)
+            return
+        SearchWindow._hoverTracking := false
+        SearchWindow.SetHover(0)
+    }
+
+    ; The result index of the row at a point of the list (client coordinates in lParam, as in WM_MOUSEMOVE), 0 below the rows
+    static _RowAt(lParam) {
+        info := Buffer(24, 0)                                               ; LVHITTESTINFO
+        NumPut("Int", (lParam & 0xFFFF) << 48 >> 48, "Int", (lParam >> 16 & 0xFFFF) << 48 >> 48, info)   ; signed x, y
+        row := SendMessage(0x1012, 0, info.Ptr, SearchWindow.List.Hwnd)     ; LVM_HITTEST: the 0-based row or -1
+        if (row < 0 || row > 0x7FFFFFFF)
+            return 0
+        index := SearchWindow.Session.Offset + row + 1
+        return (index <= SearchWindow.Session.Results.Length) ? index : 0
+    }
+
+    ; Lights result index (0: none): the old and the new row are painted again, nothing else
+    static SetHover(index) {
+        offset := SearchWindow.Session.Offset
+        if (index = SearchWindow.HoverIndex && offset = SearchWindow._hoverOffset)
+            return
+        old := SearchWindow.IsHovered(SearchWindow.HoverIndex) ? SearchWindow.HoverIndex : 0
+        SearchWindow.HoverIndex := index, SearchWindow._hoverOffset := offset
+        for each in [old, index]
+            if (each > 0)
+                SendMessage(0x1015, each - offset - 1, each - offset - 1, SearchWindow.List.Hwnd)   ; LVM_REDRAWITEMS
+        if (index > 0 && !SearchWindow._hoverTracking) {                   ; WM_MOUSELEAVE when the pointer leaves the list
+            size := A_PtrSize = 8 ? 24 : 16, track := Buffer(size, 0)       ; TRACKMOUSEEVENT
+            NumPut("UInt", size, "UInt", 0x2, track)                        ; TME_LEAVE
+            NumPut("Ptr", SearchWindow.List.Hwnd, track, 8)
+            SearchWindow._hoverTracking := DllCall("TrackMouseEvent", "Ptr", track) ? true : false
         }
     }
 
