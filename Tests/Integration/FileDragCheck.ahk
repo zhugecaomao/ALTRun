@@ -1,13 +1,16 @@
 ;===============================================================================
-; FileDragCheck.ahk - dragging files out of the search window with the real mouse on a Windows desktop (AutoHotkey v2)
+; FileDragCheck.ahk - dragging files out of the search window, and the mouse on its rows, with the real mouse on a Windows desktop (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Run by .github/workflows/file-drag.yml; also works on your own PC (it takes over the mouse and keyboard for about a minute and
-; starts its own copy of ALTRun from <appDir> with settings of its own: one pinned file, so the empty search box lists it):
+; starts its own copy of ALTRun from <appDir> with settings of its own: three pinned files, so the empty search box lists them):
 ;   drag-out    Alt+Space, drag the pinned file (row 1) onto an Explorer window of another folder: the file is copied there, the
 ;               original stays (never moved), and the search window hides
 ;   cancel      the same drag, Esc before letting go: nothing is copied, the search window is still shown
 ;   click       Alt+Space, click row 1: the result list keeps no selection of its own (no LVS_SHOWSELALWAYS, the row's list state
 ;               cleared), or a row painted without ALTRun's drawing showed up as a light gray bar (#744)
+;   hover       the row under the pointer gets a light background once the mouse moves, and only then (#1007): read from the
+;               screen's pixels, so it is what the user sees. The window shown under a pointer that doesn't move lights nothing;
+;               a move lights that row and leaves the selection (row 1) as it is; another row takes it over; leaving the list clears it
 ; Each is tried Rounds times. Prints one line per round (PASS / FAIL) and ALTRun's log on failure; the exit code is the number of
 ; failed rounds.
 ;
@@ -37,6 +40,8 @@ try {
         DragCancel(A_Index)
     Loop CancelOnly ? 0 : Rounds
         ClickRow(A_Index)
+    Loop CancelOnly ? 0 : Rounds
+        HoverRows(A_Index)
 } catch as setupError {
     Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
     Failures++
@@ -59,12 +64,17 @@ Setup() {
     try DirDelete(Work, true)
     DirCreate(SourceDir), DirCreate(TargetDir)
     FileAppend("drag me", DragFile, "UTF-8")
-    entry := Map("Title", "drag-me.txt", "Subtitle", DragFile, "Kind", "file", "Arg", DragFile, "Arguments", "", "Icon", DragFile
-        , "Uid", "file:" StrLower(DragFile))
+    pinned := []
+    for pinFile in [DragFile, Work "\Source\second.txt", Work "\Source\third.txt"] {     ; row 1 is dragged; three rows for the hover case
+        if (pinFile != DragFile)
+            FileAppend("row", pinFile, "UTF-8")
+        SplitPath(pinFile, &name)
+        pinned.Push(Map("Title", name, "Subtitle", pinFile, "Kind", "file", "Arg", pinFile, "Arguments", "", "Icon", pinFile, "Uid", "file:" StrLower(pinFile)))
+    }
     settings := Map("SchemaVersion", 7
         , "General", Map("Language", "en", "LaunchAtLogin", 0, "CheckForUpdates", 0, "SaveLog", 1, "SendToMenu", 0, "StartMenuShortcut", 0)
         , "Window", Map("ShowTips", 0, "ShowPinned", 1, "ShowRecent", 0)
-        , "Features", Map("Recent", Map("Pinned", [entry])))
+        , "Features", Map("Recent", Map("Pinned", pinned)))
     try DirDelete(AppDir "\Data", true)
     DirCreate(AppDir "\Data")
     FileAppend(JSON.Stringify(settings, 4), AppDir "\Data\ALTRun.json", "UTF-8")
@@ -197,6 +207,73 @@ ClickRow(n) {
         SendEvent("{Esc}"), WinWaitClose(win, , 3)
     Result("click", n, shown && !showSel && state = 0, !shown ? "the search window hid after the click"
         : "LVS_SHOWSELALWAYS " (showSel ? "on" : "off") ", list state of row 1 " state " after " waited " ms", offset)
+}
+
+; The pointer rests on row 2 while the window shows (put there while it was hidden: a window shown under it gets WM_MOUSEMOVE without
+; a move), then moves a few pixels, to row 3 and off the list. Each row's color is the one most of a line of pixels near its top has:
+; above the text, so a row's own words don't count. Row 1 is selected, row 3 is the background while nothing lights it
+HoverRows(n) {
+    offset := LogLength()
+    if !(win := ShowSearch())
+        return Result("hover", n, false, "Alt+Space didn't show the search window in 3 s", offset)
+    rows := RowPoints(win)
+    SendEvent("{Esc}"), WinWaitClose(win, , 3)
+    MouseMove(rows[2].X, rows[2].Y, 0), Sleep(300)
+    if !(win := ShowSearch())
+        return Result("hover", n, false, "Alt+Space didn't show the search window the second time", offset)
+    rows := RowPoints(win)
+    Sleep(300)
+    selected := RowColor(rows[1]), background := RowColor(rows[3]), still := RowColor(rows[2])
+    MouseMove(rows[2].X + 6, rows[2].Y + 2, 0)                              ; a real move inside row 2
+    lit := WaitColor(rows[2], (c) => c != background && c != selected)
+    keptSelection := RowColor(rows[1])
+    Glide(rows[3].X, rows[3].Y, 5)
+    third := WaitColor(rows[3], (c) => c = lit), secondBack := RowColor(rows[2])
+    drop := DropPoint(win)
+    Glide(drop.X, drop.Y, 8)                                                ; off the list, onto Explorer: WM_MOUSELEAVE
+    left := WaitColor(rows[3], (c) => c = background)
+    shown := WinExist(win) && DllCall("IsWindowVisible", "Ptr", win)
+    if shown
+        SendEvent("{Esc}"), WinWaitClose(win, , 3)
+    hex := (c) => Format("{:06X}", c)
+    detail := "selected " hex(selected) ", background " hex(background) ", row 2 when shown under the pointer " hex(still)
+        . ", after a move " hex(lit) ", row 1 then " hex(keptSelection) ", row 3 on it " hex(third) ", row 2 then " hex(secondBack) ", row 3 after leaving " hex(left)
+    ok := shown && selected != background && still = background && lit != background && lit != selected && keptSelection = selected
+        && third = lit && secondBack = background && left = background
+    Result("hover", n, ok, (shown ? "" : "the search window hid; ") detail, offset)
+}
+
+; For each of the three rows: a point in the middle of it (where the mouse goes) and the line of pixels sampled (Y of the line, X from / to)
+RowPoints(win) {
+    ControlGetPos(&cx, &cy, &cw, &ch, "SysListView321", win)
+    WinGetClientPos(&wx, &wy, , , win)
+    rowH := ch // 3, rows := []
+    Loop 3 {
+        top := wy + cy + (A_Index - 1) * rowH
+        rows.Push({X: wx + cx + cw // 2, Y: top + rowH // 2, LineY: top + 4, FromX: wx + cx + cw // 5, ToX: wx + cx + cw * 4 // 5})
+    }
+    return rows
+}
+
+; The color most of the sampled line has
+RowColor(row) {
+    counts := Map(), best := 0, color := -1
+    CoordMode("Pixel", "Screen")
+    Loop 21 {
+        c := PixelGetColor(row.FromX + (row.ToX - row.FromX) * (A_Index - 1) // 20, row.LineY) + 0
+        counts[c] := (counts.Has(c) ? counts[c] : 0) + 1
+        if (counts[c] > best)
+            best := counts[c], color := c
+    }
+    return color
+}
+
+; The row's color once ok(color) holds, or after 2 s the color it has then (painting follows the message at once, but a busy runner...)
+WaitColor(row, ok) {
+    start := A_TickCount
+    while (!ok(color := RowColor(row)) && A_TickCount - start < 2000)
+        Sleep(50)
+    return color
 }
 
 Result(name, n, ok, detail, offset := 0) {

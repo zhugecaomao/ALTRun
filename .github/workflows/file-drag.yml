@@ -1,11 +1,13 @@
 # Dragging a file / folder result out of the search window with the real mouse on a Windows desktop (Tests\Integration\FileDragCheck.ahk):
-# drag to an Explorer window copies (never moves) and hides the window, Esc cancels (also while script threads run). On pull requests that change these, on main, or run by hand
+# drag to an Explorer window copies (never moves) and hides the window, Esc cancels (also while script threads run); the row under the pointer lights
+# once the mouse moves (#1007). On pull requests that change these, on main, or run by hand
 name: File Drag
 
 on:
   pull_request:
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/ResultRows.ahk
       - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
       - Tests/Fixtures/FileDragBusy.ahk
@@ -16,6 +18,7 @@ on:
     branches: [main]
     paths:
       - Lib/FileDrag.ahk
+      - Src/UI/ResultRows.ahk
       - Src/UI/SearchKeys.ahk
       - Src/UI/SearchWindow.ahk
       - Tests/Fixtures/FileDragBusy.ahk
