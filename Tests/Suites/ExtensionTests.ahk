@@ -2306,6 +2306,69 @@ class ExtensionTests {
         }
     }
 
+    ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open),
+    ; each after a click into a box, as after searching (with the caret already in the list none was lost): with Win.KeepClicks each one
+    ; arrives. Without it, printed for comparison, about a quarter is lost. Only on Windows CI: it moves the mouse
+    static ListClicksReal() {
+        eq := (n, a, e) => TestRunner.Equal("ListClicksReal." n, a, e)
+        ; what doesn't need the mouse
+        g := Gui(, "ALTRun list clicks"), list := g.AddListView("w300 h200 -Multi", ["Name"]), hwnd := list.Hwnd
+        Win.KeepClicks(list)
+        try {
+            Win._ReleaseTaken(hwnd)
+            eq("a release without a press: nothing to do", Win._waiting, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(hwnd), SetTimer(Win._releaseTimer, 0)
+            DllCall("SetCapture", "Ptr", hwnd), Win._EndWait()
+            eq("taken from the list: its capture is released", DllCall("GetCapture", "Ptr") " " Win._waiting.Tries, "0 1")
+            DllCall("SetCapture", "Ptr", g.Hwnd), Win._EndWait()
+            eq("another window's capture is left alone", DllCall("GetCapture", "Ptr") = g.Hwnd, true)
+            DllCall("ReleaseCapture"), Win._listDown[hwnd] := 0, Win._EndWait()
+            eq("the click came: over", Win._waiting, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(hwnd), Win._waiting.Tries := Win.ReleaseTries, Win._EndWait()
+            eq("not for ever", Win._waiting, "")
+        } finally
+            SetTimer(Win._releaseTimer, 0), Win._waiting := "", g.Destroy()
+        if (EnvGet("GITHUB_ACTIONS") != "true")
+            return
+        script := A_Temp "\ALTRunTestListClicks.ahk", clicked := A_Temp "\ALTRunTestListClicks.txt"
+        CoordMode("Mouse", "Screen"), MouseGetPos(&mouseX, &mouseY)
+        try {
+            for keep in [0, 1] {
+                try FileDelete(script)
+                try FileDelete(clicked)
+                FileAppend('#NoTrayIcon`n#Warn All, Off`n#Include ' A_ScriptDir '\..\Lib\Logger.ahk`n#Include ' A_ScriptDir '\..\Lib\TextTools.ahk`n#Include ' A_ScriptDir '\..\Lib\Util.ahk`n'
+                    . 'g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), g.AddEdit("x0 y200 w300 h30")`n'
+                    . 'lv := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])`n'
+                    . 'Loop 8`n    lv.Add(, "Row " A_Index)`n'
+                    . (keep ? 'Win.KeepClicks(lv)`n' : '')
+                    . 'lv.OnEvent("Click", (ctrl, row) => FileAppend(row, "' clicked '"))`n'
+                    . 'SetTimer(Busy, 100), g.Show("x100 y100 w300 h260")`n'
+                    . 'Busy() {`n    start := A_TickCount`n    while (A_TickCount - start < 30)`n        x := A_Index`n}`n', script, "UTF-8")
+                Run('"' A_AhkPath '" /ErrorStdOut "' script '"', , , &pid)
+                window := WinWait("ALTRun list clicks ahk_pid " pid, , 10)
+                WinActivate("ahk_id " window), WinWaitActive("ahk_id " window, , 3), Sleep(300)
+                WinGetClientPos(&x, &y, , , "ahk_id " window)
+                wanted := "", lost := 0, before := 0, total := keep ? 50 : 20
+                Loop total {
+                    Click(x + 100, y + 215), Sleep(Random(120, 220))
+                    row := Mod(A_Index, 2) ? 1 : 5, wanted .= row
+                    MouseMove(x + 40, y + 8 + (row - 1) * 18, 0), Click("Down"), Sleep(Random(10, 80)), Click("Up"), Sleep(160)
+                    arrived := FileExist(clicked) ? FileGetSize(clicked) : 0
+                    lost += arrived = before, before := arrived
+                }
+                try ProcessClose(pid)
+                ProcessWaitClose(pid, 3)
+                FileAppend("INFO ListClicksReal " (keep ? "with" : "without") " KeepClicks: " lost " of " total " clicks not there 160 ms later`n", "*")
+                if keep
+                    eq("each click arrives", lost, 0), eq("once, on its row", FileExist(clicked) ? FileRead(clicked) : "", wanted)
+            }
+        } finally {
+            MouseMove(mouseX, mouseY, 0)
+            try FileDelete(script)
+            try FileDelete(clicked)
+        }
+    }
+
     ; A file chosen for a real dialog of another process (#1010): an Open dialog goes to its folder and gets its name, still open; OK then gives
     ; that file. In Documents, which the address bar shows by its name, the whole path. A Save As keeps its name, a folder picker gets
     ; none. Wine's dialogs differ, so only on Windows

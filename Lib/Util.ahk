@@ -267,6 +267,47 @@ class Win {
                     "Int*", rounded ? ROUND : SQUARE, "UInt", 4)
     }
 
+    ; A ListView whose clicks act at once: call it before its other events are set. While the button is down the list captures the mouse
+    ; and waits for the release in a loop of its own. A script thread that runs meanwhile (a timer) can take that message instead: the
+    ; list then waited on, and the click came only with the next one (Windows CI, 2026-12-26: 9 of 640 clicks in the dialog panel, 43
+    ; of 320 with a busy timer). Normally the script never sees the release before the click: when it does, the list's capture is
+    ; released, which ends its loop with the click (63 of 63). The release posted or sent to it again, or a real one, didn't
+    static ReleaseMs := 15, ReleaseTries := 20
+    static _listDown := Map()                                               ; list -> 1 from the press until the list tells of a click or a drag
+    static _waiting := "", _releaseTimer := ""                              ; the list whose release was taken: {Hwnd, Tries}
+    static KeepClicks(list) {
+        hwnd := list.Hwnd
+        for known in [Win._listDown*]
+            if !DllCall("IsWindow", "Ptr", known)
+                Win._listDown.Delete(known)
+        Win._listDown[hwnd] := 0
+        for code in [-2, -3, -109]                                          ; NM_CLICK, NM_DBLCLK, LVN_BEGINDRAG
+            list.OnNotify(code, (*) => (Win._listDown[hwnd] := 0, ""))
+        if IsObject(Win._releaseTimer)
+            return
+        Win._releaseTimer := () => Win._EndWait()
+        OnMessage(0x201, (wParam, lParam, msg, hwnd) => (Win._listDown.Has(hwnd) ? Win._listDown[hwnd] := 1 : 0, ""))   ; WM_LBUTTONDOWN
+        OnMessage(0x202, (wParam, lParam, msg, hwnd) => (Win._ReleaseTaken(hwnd), ""))                                  ; WM_LBUTTONUP
+    }
+
+    static _ReleaseTaken(hwnd) {
+        if !Win._listDown.Get(hwnd, 0)
+            return
+        Win._waiting := {Hwnd: hwnd, Tries: 0}
+        SetTimer(Win._releaseTimer, Win.ReleaseMs)
+    }
+
+    static _EndWait() {
+        waiting := Win._waiting
+        if (!IsObject(waiting) || !Win._listDown.Get(waiting.Hwnd, 0) || ++waiting.Tries > Win.ReleaseTries
+            || GetKeyState("LButton") || GetKeyState("RButton")) {          ; the click came, or a button is down again (either: they can be swapped)
+            Win._waiting := ""
+            return SetTimer(Win._releaseTimer, 0)
+        }
+        if (DllCall("GetCapture", "Ptr") = waiting.Hwnd)
+            DllCall("ReleaseCapture")
+    }
+
     ; Width of one line of text in a control (pixels, in the control's own font)
     ; The real height of one ListView row (pixels): measured by adding a row for a moment (LVM_GETITEMRECT); fallback if that fails
     static ListRowHeight(list, fallback) {
