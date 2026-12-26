@@ -333,24 +333,43 @@ class QuickSwitchPanel {
         return NumGet(rect, 8, "Int")
     }
 
+    ; Runs work on the panel's controls. Another thread can hide the panel meanwhile (see _PlacePanel): an error then is that and nothing
+    ; else, not passed on (#1010: hidden while the folders were listed again after a jump; what hid it there isn't known)
+    static _UntilHidden(work) {
+        gen := QuickSwitchPanel._panelGen
+        try work()
+        catch as e {
+            if (gen = QuickSwitchPanel._panelGen)                           ; still the same panel: a real error
+                throw e
+        }
+    }
+
     ; List: folder name | full path | source (TC / Explorer / recent / search)
-    static _ShowFolders(folders) {
-        list := QuickSwitchPanel._panelList
+    static _ShowFolders(folders) => QuickSwitchPanel._UntilHidden(() => QuickSwitchPanel._ListFolders(folders))
+
+    static _ListFolders(folders) {
+        list := QuickSwitchPanel._panelList, gen := QuickSwitchPanel._panelGen
         if !IsObject(list)
             return
         QuickSwitchPanel._panelFolders := folders
         list.Opt("-Redraw")
         list.Delete()
-        for entry in folders
-            if entry.HasOwnProp("Hint")
-                list.Add("Icon1", "", entry.Text, "")                      ; the hint row: its text in the wide column
-            else
-                list.Add("Icon" QuickSwitchPanel.RowIcon(entry), QuickSwitchPanel.FolderName(entry.Path), entry.Path, entry.Tag)
+        for entry in folders {
+            row := entry.HasOwnProp("Hint") ? ["Icon1", "", entry.Text, ""]  ; the hint row: its text in the wide column
+                : ["Icon" QuickSwitchPanel.RowIcon(entry), QuickSwitchPanel.FolderName(entry.Path), entry.Path, entry.Tag]
+            if (gen != QuickSwitchPanel._panelGen)                          ; the same list may already show another dialog's folders (_spare)
+                return
+            list.Add(row*)
+        }
         if folders.Length
             list.Modify(1, "Select Focus")
         list.Opt("+Redraw")
         layout := QuickSwitchPanel._Layout(QuickSwitchPanel._FrameRect(QuickSwitchPanel._panelFor))
+        if (gen != QuickSwitchPanel._panelGen)
+            return
         QuickSwitchPanel._SizeList(layout ? layout.Rows : QuickSwitchPanel.WantedRows(folders.Length))
+        if (gen != QuickSwitchPanel._panelGen)
+            return
         if DllCall("IsWindowVisible", "Ptr", QuickSwitchPanel._panel.Hwnd) {     ; The search results changed: adjust the size and position again
             QuickSwitchPanel._panelPos := ""
             QuickSwitchPanel._PlacePanel(QuickSwitchPanel._panelFor)
@@ -503,8 +522,11 @@ class QuickSwitchPanel {
         QuickSwitchPanel._ClearSearch()
     }
 
-    static _ClearSearch() {
-        if (IsObject(QuickSwitchPanel._panelSearch) && QuickSwitchPanel._panelSearch.Value != "") {   ; after jumping, clear the search so the list is back as it was
+    ; After jumping, the search is cleared so the list is back as it was
+    static _ClearSearch() => QuickSwitchPanel._UntilHidden(() => QuickSwitchPanel._EmptySearch())
+
+    static _EmptySearch() {
+        if (IsObject(QuickSwitchPanel._panelSearch) && QuickSwitchPanel._panelSearch.Value != "") {
             QuickSwitchPanel._panelSearch.Value := ""
             QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelBase)
         }

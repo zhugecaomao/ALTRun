@@ -2306,6 +2306,73 @@ class ExtensionTests {
         }
     }
 
+    ; Another thread can also hide the panel while a jump clears the search and lists the folders again (#1010: "String has no property
+    ; named Hwnd"). A file row chosen, the panel hidden at each step of that: no error. Also hidden and shown for another dialog
+    ; meanwhile (the same controls, _spare): that dialog's folders stay as they are. An error with the panel still there comes through
+    static QuickSwitchPanelHiddenAfterJump() {
+        eq := (n, a, e) => TestRunner.Equal("QuickSwitchPanelHiddenAfterJump." n, a, e)
+        dialog := Gui(, "QuickSwitch hidden after a jump dialog"), other := Gui(, "QuickSwitch hidden after a jump other dialog")
+        steps := ["_Layout", "_SizeList", "RowIcon"], saved := Map()
+        for step in steps
+            saved[step] := QuickSwitchPanel.GetOwnPropDesc(step)
+        savedOptions := QuickSwitch.Options, savedTimer := QuickSwitch._placeTimer, savedPick := FileDialogs.GetOwnPropDesc("PickFile")
+        savedFolders := QuickSwitchPanel.GetOwnPropDesc("_Folders")
+        folders := [{Path: "C:\First", Group: "open", Tag: "Explorer"}, {Path: "C:\Second", Group: "open", Tag: "Explorer"}]
+        otherFolders := [{Path: "C:\Other", Group: "open", Tag: "Explorer"}]
+        jumps := {Count: 0}
+        ; step called: the panel is hidden after it (or before, for the row icon: while the rows are added)
+        breakAt(step, action) {
+            original := saved[step].Call, done := false
+            QuickSwitchPanel.DefineProp(step, {Call: (this, args*) => (result := original(this, args*), done ? 0 : (done := true, action()), result)})
+        }
+        choose() {
+            err := ""
+            try QuickSwitchPanel._PanelJump(1)
+            catch as e
+                err := e.Message
+            for step in steps
+                QuickSwitchPanel.DefineProp(step, saved[step])
+            return err
+        }
+        prepare() {
+            QuickSwitchPanel._BuildPanel(dialog.Hwnd), QuickSwitchPanel._PlacePanel(dialog.Hwnd)
+            QuickSwitchPanel._panelSearch.Value := "sample"
+            QuickSwitchPanel._ShowFolders([{Path: "C:\First\sample.txt", Group: "search", IsFile: true, Tag: "file"}])
+        }
+        try {
+            QuickSwitch.Options := Map("RecentFolders", 0, "Favorites", [])
+            QuickSwitch._placeTimer := () => 0
+            FileDialogs.DefineProp("PickFile", {Call: (*) => jumps.Count++})
+            QuickSwitchPanel.DefineProp("_Folders", {Call: (this, hwnd) => hwnd = other.Hwnd ? otherFolders : folders})
+            dialog.Show("x150 y120 w500 h300"), other.Show("x200 y160 w500 h300 NA"), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            prepare()
+            err := choose()
+            eq("not hidden: the search empty, the folders back", err " | " QuickSwitchPanel._panelSearch.Value " | " QuickSwitchPanel._panelList.GetCount(), " |  | 2")
+            for step in steps {
+                prepare(), breakAt(step, () => QuickSwitchPanel.HidePanel())
+                err := choose()
+                eq("hidden in " step ": no error, the panel stays hidden", err " | " (IsObject(QuickSwitchPanel._panel) ? "shown" : "hidden"), " | hidden")
+            }
+            for step in steps {
+                prepare(), breakAt(step, () => QuickSwitchPanel._BuildPanel(other.Hwnd))
+                err := choose()
+                eq("another dialog's panel in " step ": its folders", err " | " (QuickSwitchPanel._panelFor = other.Hwnd) " " QuickSwitchPanel._panelList.GetCount() " "
+                    . QuickSwitchPanel._panelList.GetText(1, 2) " " QuickSwitchPanel._panelFolders.Length, " | 1 1 C:\Other 1")
+            }
+            prepare(), breakAt("_SizeList", () => QuickSwitchPanel._panel := "")   ; not by HidePanel: a real error
+            panel := QuickSwitchPanel._panel, err := choose(), QuickSwitchPanel._panel := panel
+            TestRunner.True("QuickSwitchPanelHiddenAfterJump.an error with the panel still there comes through", InStr(err, "Hwnd") > 0)
+            eq("each file row jumped", jumps.Count, 8)
+        } finally {
+            for step in steps
+                QuickSwitchPanel.DefineProp(step, saved[step])
+            FileDialogs.DefineProp("PickFile", savedPick), QuickSwitchPanel.DefineProp("_Folders", savedFolders)
+            QuickSwitchPanel.HidePanel()
+            QuickSwitch.Options := savedOptions, QuickSwitch._placeTimer := savedTimer
+            dialog.Destroy(), other.Destroy()
+        }
+    }
+
     ; Another thread can hide the panel while it is placed (the dialog closed or went to the back, from a timer or a window event): its
     ; controls are gone then. Placing used to go on with them: "String has no method Move" in _ResizePanel (CI 12-14). Hidden while the
     ; layout is read and while the panel is resized; an error of the placing itself, with the panel still there, still comes through
