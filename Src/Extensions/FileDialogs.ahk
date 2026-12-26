@@ -8,7 +8,7 @@
 ; Usage:
 ;   FileDialogs.IsFileDialog()                      the front window is a file dialog (also the hotkeys' condition)
 ;   FileDialogs.SetDialogPath(folder, dialog := 0)  jump a dialog to a folder
-;   FileDialogs.PickFile(path, dialog := 0)         jump a dialog to a file's folder
+;   FileDialogs.PickFile(path, dialog := 0)         jump a dialog to a file's folder; an Open dialog gets its name too
 ; The extract windows of WinRAR and 7-Zip (ExtractDialogs) count too, with a jump of their own: the folder only goes into the
 ; destination box (Enter or OK there would start extracting), and AutoSwitch / AutoSwitchOnOpen leave them alone (see QuickSwitch._Check)
 ;===============================================================================
@@ -203,11 +203,67 @@ class FileDialogs {
         return false
     }
 
-    ; Choosing a file in a dialog: for open and save dialogs alike, jump to its folder (without opening or saving for the user)
+    ; Choosing a file in a dialog: jump to its folder, and in an Open dialog put its name into the file name box (#1010). OK is left to
+    ; the user: it would open or send the file at once. Not in a Save As: its suggested name would be lost, and OK would overwrite the file
     static PickFile(filePath, dialog := 0) {
         SplitPath(filePath, , &dir)
-        if (dir != "")
-            FileDialogs.SetDialogPath(RTrim(dir, "\") "\", dialog)
+        if (dir = "" || !(dialog := dialog ? dialog : WinExist("A")))
+            return
+        jumps := FileDialogs._jumps
+        FileDialogs.SetDialogPath(RTrim(dir, "\") "\", dialog)
+        if (FileDialogs._jumps = jumps + 1 && FileDialogs.IsOpenDialog(dialog))   ; the jump was made, and no other one since
+            FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog)
+    }
+
+    static _jumps := 0                                                      ; counts the jumps begun: a later one ends the filling of an earlier one's name
+
+    ; A standard dialog for opening files, told by its file name box (control lists read on Windows CI, 12-26): a ComboBoxEx32 1148; a Save As has
+    ; an Edit 1001 instead, a folder picker an Edit 1152. The old style ("Look in" list, 1137) has the same box for both: not counted
+    static IsOpenDialog(dialog) {
+        if (QuickSwitch.ClassOf(dialog) != "#32770")
+            return false
+        box := DllCall("GetDlgItem", "Ptr", dialog, "Int", 1148, "Ptr")
+        return box && QuickSwitch.ClassOf(box) = "ComboBoxEx32" && !DllCall("GetDlgItem", "Ptr", dialog, "Int", 1137, "Ptr")
+    }
+
+    ; The dialog empties the box when it gets to the folder (30 ~ 60 ms after OK on Windows CI), so the name goes in after that, and again if
+    ; it is emptied all the same. The whole path when the dialog doesn't show the folder as a path ("Documents") or isn't there: it means
+    ; the same file wherever the dialog is.
+    ; Enter chose the file: while it is held its repeats would press the dialog's OK, so it must be up first
+    static FillWaitMs := 1000
+
+    static _FillFileName(filePath, dir, dialog) {
+        target := "ahk_id " dialog, jumps := FileDialogs._jumps
+        if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))             ; Windows blocks it there
+            return false
+        try {
+            box := ControlGetHwnd("Edit1", target), started := A_TickCount
+            while (A_TickCount - started < FileDialogs.FillWaitMs && (RTrim(ControlGetText(box), "\") = dir || App.IsKeyDown("Enter")))
+                Sleep(20)
+            if App.IsKeyDown("Enter")
+                return (Logger.Debug("QuickSwitch: Enter still held, the file name isn't filled in"), false)
+            Loop 10                                                         ; the address bar shows the folder about when the box is emptied
+                if (FileDialogs.DialogFolder(dialog) != dir)
+                    Sleep(20)
+            Loop 3 {
+                if (jumps != FileDialogs._jumps || !WinExist(target))       ; another folder chosen meanwhile, or closed
+                    return false
+                SplitPath(filePath, &name)
+                text := FileDialogs.DialogFolder(dialog) = dir ? name : filePath
+                if !FileDialogs._SetBoxText(box, text)
+                    return false
+                Loop 6 {
+                    Sleep(50)
+                    if (ControlGetText(box) = "")
+                        continue 2
+                }
+                if WinActive(target)
+                    ControlFocus(box), SendMessage(0xB1, StrLen(text), StrLen(text), box, , , , , 1000)   ; EM_SETSEL: the caret at the end
+                return true
+            }
+        } catch as e
+            Logger.Debug("QuickSwitch: the file name wasn't filled in - " e.Message)   ; the dialog closed meanwhile
+        return false
     }
 
     ; fill the old name back only when the file name box held a normal file name (not when empty, a path or a filter like *.txt)
@@ -231,6 +287,7 @@ class FileDialogs {
         if !(dialog && WinExist("ahk_id " dialog))
             return
         Usage.Count("QuickSwitch")
+        FileDialogs._jumps++
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))
             return AdminHelper.Jump(folder, dialog)
         return FileDialogs.Jump(folder, dialog)

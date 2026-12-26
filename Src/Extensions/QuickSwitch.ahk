@@ -7,7 +7,7 @@
 ; jumps too, once, to the folder of the file manager used last (the frontmost one), e.g. Ctrl+O in Word after working in Explorer.
 ; The folder panel (ShowPanel, on by default, like Listary's Quick Switch window): as soon as a dialog appears, a search box +
 ; folder list (favorite folders, both panels of every TC window, both panes of every Arke window, Opus, ZSDesk and Explorer windows, recently used folders) sits below it, as wide as the dialog; one click jumps there, no hotkey to remember;
-; the search box also searches folders (with PanelSearch = all, files too: choosing a file jumps to its folder). Hidden when the dialog isn't in front,
+; the search box also searches folders (with PanelSearch = all, files too: see FileDialogs.PickFile). Hidden when the dialog isn't in front,
 ; refreshed when back in the dialog (a folder change in TC shows right away). The colors follow ALTRun's theme.
 ; Hotkey (MenuHotkey, default Ctrl+Shift+G): the caret jumps to the panel's search box to choose with the keyboard; shows the panel for the moment when automatic showing is off.
 ; In a dialog of a program running as administrator ALTRun's keyboard hook gets no keys (UIPI): the helper with administrator rights catches both

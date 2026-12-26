@@ -13,7 +13,8 @@
 ; Then the dialog is maximized and restored (#693; no MOVESIZE events): within 2 s the panel must be only its search box over the
 ; middle of the title bar, then back where it was.
 ; Then a search in the folder panel (#1010; PanelSearch = all, the built-in index over the demo folder): a file, chosen with Enter or a
-; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder, the search box must be empty again in a
+; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder and stay open, with the file's name in its
+; file name box (nothing for a folder), the search box must be empty again in a
 ; panel that is shown, and ALTRun must log no error.
 ; Then Explorer with a second tab at "Folder B", shown (#521; Windows 11 22H2 and later; opened with Ctrl+T as a user does):
 ; switching to the dialog must jump to Folder B, not to Folder A of the first tab, and so must the jump hotkey (Ctrl+G, sent at
@@ -478,7 +479,10 @@ ExtractRound(program) {
         PostMessage(0x0111, 1, 0, , window)                                 ; WM_COMMAND IDOK: extract
         if !WinWaitClose(window, , 15)
             return Fail(hname, 1, "the extract window didn't close after OK", logSize)
-        inTarget := found(target), inPicked := found(picked)
+        start := A_TickCount                                                ; the window closes before the file is extracted (missed twice on Windows CI, 12-26)
+        while ((inTarget := found(target)) = "" && (inPicked := found(picked)) = "" && A_TickCount - start < 5000)
+            Sleep(50)
+        inPicked := found(picked)
         for extracted in [inTarget, inPicked]
             if (extracted != "") {
                 try FileDelete(extracted)
@@ -570,6 +574,10 @@ SearchRound(how, n, program := "") {
         return Fail(name, n, "ALTRun logged an error: " m[] "`n     jumped: " jumped, logSize)
     if !jumped
         return Fail(name, n, "the dialog didn't go to " target, logSize)
+    boxText := "?", expected := how = "folder" ? "" : wanted
+    try boxText := ControlGetText("Edit1", Dialog)
+    if (boxText != expected)
+        return Fail(name, n, "the dialog's file name box has [" boxText "], not [" expected "]", logSize)
     if (program != "" && InStr(logged, "by message") > 0)
         return Fail(name, n, "jumped with the OK command, not through the address bar", logSize)
     if (text != "")
@@ -916,6 +924,8 @@ TearDown() {
         lines := StrSplit(Trim(LogSince(0), "`r`n"), "`n", "`r")
         Loop Min(40, lines.Length)
             Say("     final log: " lines[lines.Length - Min(40, lines.Length) + A_Index])
+        if (shots := EnvGet("ALTRUN_QS_SHOTS"))                             ; all of it with the screenshots: a round can fail for something before it
+            try DirCreate(shots), FileCopy(LogFile, shots "\ALTRun.log", true)
     }
     try WinClose(Dialog)
     if DialogPid && ProcessWaitClose(DialogPid, 3)
