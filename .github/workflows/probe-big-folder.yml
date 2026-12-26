@@ -1,0 +1,22 @@
+# Temporary (removed before the pull request): how long one folder with many files holds ALTRun
+name: Probe big folder
+on:
+  push:
+    branches: [fix/menu-keep-open]
+    paths: [.github/workflows/probe-big-folder.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-ahk
+      - shell: pwsh
+        run: |
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\RunTests.ahk', 'BigFolder' -PassThru -NoNewWindow -RedirectStandardOutput probe.log -RedirectStandardError probe.err
+          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); "TIMED OUT" }
+          Get-Content -Encoding utf8 probe.log, probe.err

@@ -131,6 +131,7 @@
 #Include %A_ScriptDir%\Bench\FileIndexBench.ahk
 #Include %A_ScriptDir%\Integration\DelayedStartCheck.ahk
 #Include %A_ScriptDir%\Integration\AdminDialogCheck.ahk
+#Include %A_ScriptDir%\Bench\BigFolderProbe.ahk
 #Include %A_ScriptDir%\Suites\CoreTests.ahk
 #Include %A_ScriptDir%\Suites\EverythingTests.ahk
 #Include %A_ScriptDir%\Suites\ProviderTests.ahk
@@ -172,6 +173,8 @@ if (A_Args.Length && A_Args[1] = "DelayedStartCheck")                  ; RunTest
 if (A_Args.Length && A_Args[1] = "AdminDialogCheck")                   ; RunTests.ahk AdminDialogCheck: Quick Switch in an administrator dialog through the helper (see the file)
     ExitApp(AdminDialogCheck.Run(A_Args))
 DialogList.Script := RegExReplace(A_ScriptDir, "\\[^\\]+$") "\ALTRun.ahk"   ; not this script: it would run the tests again
+if (A_Args.Length && A_Args[1] = "BigFolder")
+    ExitApp(BigFolderProbe.Run())
 TestRunner.Run(A_Args.Length && A_Args[1] = "-Shard" ? (A_Args.Length >= 2 ? A_Args[2] : "?") : "")
 
 class TestRunner {
