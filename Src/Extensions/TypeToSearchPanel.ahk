@@ -409,6 +409,8 @@ class TypeToSearchPanel {
                 return
             if !source.HasOwnProp("View")                                   ; the tab shown, looked up once per panel
                 source.View := ExplorerTabs.CurrentItem(source.Window)
+            if !ExplorerTabs.Answers(source.Window)                         ; hung: not located, instead of waiting for it
+                return
             if IsObject(source.View) && IsObject(item := source.View.Document.Folder.ParseName(Path.Leaf(row.Item.Arg)))
                 source.View.Document.SelectItem(item, 1 | 4 | 8 | 16)
         } catch as e {

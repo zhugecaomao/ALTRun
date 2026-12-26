@@ -185,9 +185,7 @@ class MenuProvider {
         if (state & 0x3)                                                    ; MF_GRAYED | MF_DISABLED
             return (MenuProvider.NotifyFn.Call(I18n.T("MenuSearch.Grayed")), false)
         if !WinActive("ahk_id " hwnd) {
-            if (WinGetMinMax("ahk_id " hwnd) = -1)
-                WinRestore("ahk_id " hwnd)
-            WinActivate("ahk_id " hwnd)
+            Win.BringToFront(hwnd)
             try WinWaitActive("ahk_id " hwnd, , 1)
         }
         try PostMessage(0x111, id, 0, , "ahk_id " hwnd)                     ; WM_COMMAND from a menu

@@ -63,6 +63,8 @@ class ExplorerTabs {
             return ExplorerTabs._Fail("no tabs before Windows 11 22H2", true)
         if !(hwnd := ExplorerTabs.Target(preferred))
             return ExplorerTabs._Fail("no Explorer window open", true)
+        if !ExplorerTabs.AllAnswer(ExplorerTabs.OpenAnswerMs)                                        ; (its tabs couldn't be told from the new one)
+            return ExplorerTabs._Fail("an Explorer window doesn't answer", true)
         if !ExplorerTabs._WaitKeysUp()
             return ExplorerTabs._Fail("a modifier key is still held", true)
         if !ExplorerTabs.Reachable(folder)                                  ; before parsing it: that would wait for an offline server
@@ -99,6 +101,8 @@ class ExplorerTabs {
         ExplorerTabs.LastError := "", ExplorerTabs.LastErrorExpected := false, ExplorerTabs.SelectInfo := ""
         if !ExplorerTabs._Usable(hwnd)
             return ExplorerTabs._Fail("the Explorer window is gone", true)
+        if !ExplorerTabs.AllAnswer(ExplorerTabs.OpenAnswerMs)
+            return ExplorerTabs._Fail("an Explorer window doesn't answer", true)
         if !(tab := ExplorerTabs.CurrentTab(hwnd))
             return ExplorerTabs._Fail("the window has no tab view")
         if !ExplorerTabs._WaitKeysUp()
@@ -165,7 +169,7 @@ class ExplorerTabs {
             return ""
         view := ExplorerTabs.CurrentTab(hwnd), first := ""
         try {
-            for item in ComObject("Shell.Application").Windows {
+            for item in ExplorerTabs.Windows() {
                 try {
                     if (item.HWND != hwnd)
                         continue
@@ -185,10 +189,47 @@ class ExplorerTabs {
     ; the shown one to the top: after a new tab and after switching with Ctrl+1 / Ctrl+2 / Ctrl+4 it was the frontmost
     static CurrentTab(hwnd) => DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", 0, "Str", "ShellTabWindowClass", "Ptr", 0, "Ptr")
 
+    ; Shell.Application.Windows, none while an Explorer window hangs (a network drive that is gone...): each item's properties are asked
+    ; of its window's thread, one after the other and without a time limit, so a single hung window held ALTRun until it went on
+    ; (7.3 s in a test of 8 s, Windows CI 2026-12-26), whichever window was asked about
+    static Windows() => ExplorerTabs.AllAnswer() ? ComObject("Shell.Application").Windows : []
+
+    ; ms for a window to answer: one just opened or loading a folder is only slow. One that didn't is asked for a moment only until it answers
+    ; again, so a hang is waited for once
+    static AnswerMs := 1000, SilentMs := 50, OpenAnswerMs := 2000
+    static _silent := Map()
+
+    static AllAnswer(ms := ExplorerTabs.AnswerMs) {
+        next := (parent, after, className) => DllCall("FindWindowExW", "Ptr", parent, "Ptr", after, "Str", className, "Ptr", 0, "Ptr")
+        hwnd := 0                                                           ; not WinGetList: Windows can hide a hung window behind a copy ("Not Responding")
+        while (hwnd := next(0, hwnd, "CabinetWClass")) {
+            if !ExplorerTabs.Answers(hwnd, ms)
+                return false
+            view := 0                                                       ; the tabs, which can run in threads of their own
+            while (view := next(hwnd, view, "ShellTabWindowClass"))
+                if !ExplorerTabs.Answers(view, ms)
+                    return false
+        }
+        return true
+    }
+
+    static Answers(hwnd, ms := ExplorerTabs.AnswerMs) {
+        limit := ExplorerTabs._silent.Has(hwnd) ? ExplorerTabs.SilentMs : ms
+        if DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", 0, "Ptr", 0, "Ptr", 0, "UInt", 2, "UInt", limit, "Ptr*", 0) {   ; WM_NULL, SMTO_ABORTIFHUNG
+            if ExplorerTabs._silent.Has(hwnd)
+                ExplorerTabs._silent.Delete(hwnd)
+            return true
+        }
+        if ExplorerTabs._silent.Count > 50                                  ; windows long gone
+            ExplorerTabs._silent.Clear()
+        ExplorerTabs._silent[hwnd] := true
+        return false
+    }
+
     ; [{Tab: tab view handle, Item}] of the window's tabs (Shell.Application.Windows has an item for every tab)
     static _Tabs(hwnd) {
         tabs := []
-        for item in ComObject("Shell.Application").Windows {
+        for item in ExplorerTabs.Windows() {
             try {
                 if (item.HWND != hwnd)
                     continue
@@ -206,7 +247,7 @@ class ExplorerTabs {
     static WindowTabs() {
         found := Map()
         try {
-            for item in ComObject("Shell.Application").Windows {
+            for item in ExplorerTabs.Windows() {
                 try {
                     hwnd := item.HWND, name := item.LocationName, link := item.LocationURL
                 } catch

@@ -63,6 +63,8 @@ Windows 不让普通权限的程序控制以管理员身份运行的窗口, 所�
 
 网络文件夹 (`\\server\share`、映射的网络驱动器) 要在 0.5 秒内有响应, 否则不跳转: 服务器离线时不这样做 ALTRun 会卡住约 20 秒。打开调试日志时会记下是哪个文件夹没有响应。
 
+某个资源管理器窗口没有响应时, 面板先不列出资源管理器的文件夹, 也不跳转到它们, 其他文件管理器和最近的文件夹照常; 窗口恢复后就又有了 (2026.12.16.50 起)。
+
 ## 相关设置
 
 ![偏好设置 → 对话框跳转](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-quickswitch.png)

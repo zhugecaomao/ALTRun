@@ -182,10 +182,10 @@ class FileDialogs {
             return false
         editBox := DllCall("GetWindow", "Ptr", box, "UInt", 5, "Ptr")       ; GW_CHILD: the combo box's edit box
         try {
-            saved := ControlGetText(editBox)
+            saved := FileDialogs._Text(editBox, FileDialogs.JumpAnswerMs)
             SendMessage(0x14E, -1, 0, box, , , , , 2000)                    ; CB_SETCURSEL -1
             if !(ok := editBox && FileDialogs._SetBoxText(editBox, folder))
-                try ControlSetText(saved, editBox)
+                FileDialogs._SetText(editBox, saved)
         } catch
             ok := false
         if !ok
@@ -240,7 +240,7 @@ class FileDialogs {
         jumps := FileDialogs._jumps, started := A_TickCount, waited := false
         loop {
             try return FileDialogs._PutFileName(filePath, dir, dialog, jumps, waited)
-            catch FileDialogs.NoAnswer
+            catch Win.NoAnswer
                 waited := true
             catch as e {
                 Logger.Debug("QuickSwitch: the file name wasn't filled in - " e.Message)   ; the dialog closed meanwhile
@@ -331,23 +331,13 @@ class FileDialogs {
         return FileDialogs.Jump(folder, dialog)
     }
 
-    ; A dialog can hang for seconds (5 ~ 13 s seen on Windows CI, 12-26). ControlGetText and the like wait 5 s for each control then, a focus
-    ; change until it is over, and ALTRun hangs with it. So its controls are read and set with a time limit, and NoAnswer ends the work
+    ; A dialog can hang for seconds: its controls are read and set with a time limit (see Win.Answers), and Win.NoAnswer ends the work
     static AnswerMs := 500, JumpAnswerMs := 2000                            ; longer for the jump: a dialog still loading a folder is only slow
     static PatienceMs := 10000                                              ; waiting for it while ALTRun goes on (_WaitAnswer)
 
-    class NoAnswer extends Error {
-    }
-
-    static Answers(hwnd, ms := FileDialogs.AnswerMs) => FileDialogs._Send(hwnd, 0, 0, 0, ms)   ; WM_NULL
-
-    static _Send(hwnd, msg, wParam, lParam, ms) {
-        started := A_TickCount
-        answered := DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam, "UInt", 0, "UInt", ms, "Ptr*", 0) != 0
-        if (Logger.Enabled && A_TickCount - started > 200)
-            Logger.Debug(Format("Perf: slow dialog: message 0x{:X} {} after {} ms", msg, answered ? "answered" : "not answered", A_TickCount - started))
-        return answered
-    }
+    static Answers(hwnd, ms := FileDialogs.AnswerMs) => Win.Answers(hwnd, ms)
+    static _Text(control, ms := FileDialogs.AnswerMs) => Win.ReadText(control, ms)
+    static _SetText(control, text, ms := FileDialogs.AnswerMs) => Win.PutText(control, text, ms)
 
     ; Waits until the window answers, at most ms, while ALTRun goes on (Sleep): false when it didn't, or is gone
     static _WaitAnswer(hwnd, ms) {
@@ -362,19 +352,7 @@ class FileDialogs {
 
     static _MustAnswer(hwnd) {
         if !FileDialogs.Answers(hwnd)
-            throw FileDialogs.NoAnswer("the dialog doesn't answer")
-    }
-
-    static _Text(control, ms := FileDialogs.AnswerMs) {
-        text := Buffer(65536, 0)
-        if !FileDialogs._Send(control, 0xD, 32768, text, ms)                ; WM_GETTEXT
-            throw FileDialogs.NoAnswer("the dialog doesn't answer")
-        return StrGet(text, "UTF-16")
-    }
-
-    static _SetText(control, text, ms := FileDialogs.AnswerMs) {
-        if !FileDialogs._Send(control, 0xC, 0, StrPtr(text), ms)            ; WM_SETTEXT
-            throw FileDialogs.NoAnswer("the dialog doesn't answer")
+            throw Win.NoAnswer("the dialog doesn't answer")
     }
 
     ; The jump itself, with the method that suits the dialog (DialogJumpMethod); also run by the helper for administrator windows.
@@ -409,19 +387,23 @@ class FileDialogs {
         try className := WinGetClass("ahk_id " dialog)
         if (method = "edit") {
             try {
-                saved := ""
-                try saved := ControlGetText("Edit1", "ahk_id " dialog)         ; what the file name box held (e.g. a name Save As filled in)
-                ControlFocus("Edit1", "ahk_id " dialog)
-                ControlSetText(folder, "Edit1", "ahk_id " dialog)
-                if (ControlGetText("Edit1", "ahk_id " dialog) != folder)    ; Enter with anything else in the box would open / save that
+                box := ControlGetHwnd("Edit1", "ahk_id " dialog), limit := FileDialogs.JumpAnswerMs
+                saved := FileDialogs._Text(box, limit)                      ; what the file name box held (e.g. a name Save As filled in)
+                ControlFocus(box)
+                FileDialogs._SetText(box, folder, limit)
+                if (FileDialogs._Text(box, limit) != folder)                ; Enter with anything else in the box would open / save that
                     throw Error("the file name box didn't take the folder")
                 ControlSend("{Enter}", "Edit1", "ahk_id " dialog)
                 if FileDialogs.ShouldRestoreName(saved) {                   ; put it back after the jump, so the suggested name isn't lost
                     Sleep(150)
-                    try ControlSetText(saved, "Edit1", "ahk_id " dialog)
+                    FileDialogs._SetText(box, saved)
                 }
                 return
-            }
+            } catch Win.NoAnswer {
+                Logger.Warn("QuickSwitch: no jump, the dialog stopped answering")
+                return FileDialogs._gaveUp := true
+            } catch as e
+                Logger.Debug("QuickSwitch: the file name box refused - " e.Message)
             method := (className = "#32770") ? "address" : "type"           ; the box refused: as if there were none
         }
         if !WinActive("ahk_id " dialog) {                                   ; typing goes to the foreground window: only into the dialog
@@ -536,7 +518,7 @@ class FileDialogs {
                 Logger.Debug("QuickSwitch: the file name box didn't take the folder, or the dialog didn't take the change notice")
                 return false
             }
-        } catch FileDialogs.NoAnswer {
+        } catch Win.NoAnswer {
             Logger.Warn("QuickSwitch: no jump, the dialog stopped answering")   ; no second try with keys: they would come when it goes on
             FileDialogs._gaveUp := true
             return true
@@ -567,7 +549,7 @@ class FileDialogs {
     static DialogFolder(dialog) {
         text := ""
         if (box := FileDialogs.ExtractPathBox(dialog)) {                   ; an extract window: its destination, if it is a folder already
-            try text := RTrim(ControlGetText(box), "\")
+            try text := RTrim(FileDialogs._Text(box), "\")
             return (text != "" && DirExist(text)) ? text : ""
         }
         try for control in WinGetControlsHwnd("ahk_id " dialog)             ; the address bar's toolbar has it as its text

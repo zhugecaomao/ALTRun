@@ -2367,6 +2367,71 @@ class ExtensionTests {
         }
     }
 
+    ; A window of another program hangs for 5 s (its thread suspended): ALTRun goes on. Before, one hung Explorer window held it until the
+    ; end, whichever window was asked about, and so did restoring a hung minimized window; a hung rename box held it for 5 s
+    static HungWindows() {
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return
+        top := A_Temp "\ALTRun hung windows"
+        try DirDelete(top, true)
+        DirCreate(top "\Hung A"), DirCreate(top "\Hung B")
+        top := TestRunner.LongPath(top), holder := top "\hold.ahk", helper := top "\app.ahk"
+        FileAppend('#NoTrayIcon`nt := DllCall("OpenThread", "UInt", 2, "Int", 0, "UInt", A_Args[1], "Ptr")`nDllCall("SuspendThread", "Ptr", t)`nSleep(A_Args[2])`nDllCall("ResumeThread", "Ptr", t)`n', holder, "UTF-8")
+        FileAppend('#NoTrayIcon`ng := Gui(, "Hung app"), e := g.AddEdit("w300", "Report.txt"), g.Show("x300 y300"), e.Focus()`n', helper, "UTF-8")
+        threadOf := (hwnd) => DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
+        dateOptions := AutoDate.Options, switchOptions := QuickSwitch.Options, a := b := program := appPid := holding := started := took := result := 0
+        front := () => (WinActivate("ahk_id " program), WinWaitActive("ahk_id " program, , 2), Sleep(200))
+        try {
+            AutoDate.Options := AppSettings.Extension("AutoDate"), QuickSwitch.Options := AppSettings.Extension("QuickSwitch")
+            Run('explorer.exe "' top '\Hung A"'), a := WinWait("Hung A ahk_class CabinetWClass", , 30)
+            Run('explorer.exe "' top '\Hung B"'), b := WinWait("Hung B ahk_class CabinetWClass", , 30)
+            Run('"' A_AhkPath '" "' helper '"', , , &appPid), program := WinWait("Hung app ahk_pid " appPid, , 10)
+            TestRunner.True("HungWindows.folder read", TestUtil.WaitFor(() => FileManagers.ExplorerFolder(b) = top "\Hung B" && FileManagers.ExplorerFolder(a) = top "\Hung A", 15000))
+            FileAppend("INFO HungWindows threads: window " threadOf(a) ", tab " threadOf(ExplorerTabs.CurrentTab(a)) ", other window " threadOf(b) "`n", "*")
+            hang := (hwnd, ms) => (Run('"' A_AhkPath '" "' holder '" ' threadOf(hwnd) " " ms, , , &holding), Sleep(500)
+                , TestRunner.True("HungWindows.it does hang", !Win.Answers(hwnd, 100)))
+            goesOn := (hwnd) => (ProcessWaitClose(holding, 8), TestRunner.True("HungWindows.it goes on", TestUtil.WaitFor(() => Win.Answers(hwnd), 5000)))
+            step := (name, limit, expected, fn) => (started := A_TickCount, result := fn(), took := A_TickCount - started
+                , FileAppend("INFO HungWindows " name ": " took " ms`n", "*"), TestRunner.True("HungWindows." name ": " took " ms", took < limit)
+                , TestRunner.Equal("HungWindows." name ": result", result, expected))
+            hang(a, 6000)                                                   ; all of it during one hang
+            step("folder of the other window", 1500, "", () => FileManagers.ExplorerFolder(b))
+            step("folder of the hung window", 500, "", () => FileManagers.ExplorerFolder(a))
+            step("the panel's folders", 500, true, () => QuickSwitchFavorites.MenuFolders(false).Length >= 0)
+            step("the windows' tabs", 500, 0, () => ExplorerTabs.WindowTabs().Count)
+            step("the window list still has them", 500, true, () => (WindowProvider._listTime := -100000, HungWindowIn(WindowProvider.List(), a)))
+            step("a new tab isn't tried", 500, false, () => ExplorerTabs.Open(top, , b))
+            TestRunner.True("HungWindows.still hung after all of them", !Win.Answers(a, 50))
+            goesOn(a)
+            TestRunner.Equal("HungWindows.answering again: the folder", FileManagers.ExplorerFolder(a), top "\Hung A")
+            WinMinimize("ahk_id " program), Sleep(500), hang(program, 3000)
+            step("a minimized window", 1000, "", () => (WindowProvider.Activate(program), ""))
+            goesOn(program)
+            TestRunner.True("HungWindows.restored once it goes on", TestUtil.WaitFor(() => WinGetMinMax("ahk_id " program) = 0, 3000))
+            TestRunner.True("HungWindows.and in front", TestUtil.WaitFor(() => WinActive("ahk_id " program), 3000))
+            front(), hang(program, 3000)
+            step("a rename box", 1500, "", () => (AutoDate._OnRename(), ""))
+            goesOn(program)
+            TestRunner.Equal("HungWindows.the box is as it was", ControlGetText("Edit1", "ahk_id " program), "Report.txt")
+            front(), AutoDate._OnRename()
+            TestRunner.True("HungWindows.answering again: the date is added", TestUtil.WaitFor(() => InStr(ControlGetText("Edit1", "ahk_id " program), AutoDate.Today()) > 0, 2000))
+        } finally {
+            AutoDate.Options := dateOptions, QuickSwitch.Options := switchOptions, WindowProvider._listTime := -100000
+            try ProcessClose(appPid)
+            for hwnd in [a, b]
+                try WinClose("ahk_id " hwnd)
+            Sleep(500)
+            try DirDelete(top, true)
+        }
+
+        HungWindowIn(list, hwnd) {
+            for window in list
+                if (window.Hwnd = hwnd)
+                    return true
+            return false
+        }
+    }
+
     ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open),
     ; each after a click into a box, as after searching (with the caret already in the list none was lost): with Win.KeepClicks each one
     ; arrives. Without it, printed for comparison, about a quarter is lost. Only on Windows CI: it moves the mouse
