@@ -13,7 +13,8 @@
 ; Then the dialog is maximized and restored (#693; no MOVESIZE events): within 2 s the panel must be only its search box over the
 ; middle of the title bar, then back where it was.
 ; Then a search in the folder panel (#1010; PanelSearch = all, the built-in index over the demo folder): a file, chosen with Enter or a
-; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder, the search box must be empty again in a
+; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder and stay open, with the file's name in its
+; file name box (nothing for a folder), the search box must be empty again in a
 ; panel that is shown, and ALTRun must log no error.
 ; Then Explorer with a second tab at "Folder B", shown (#521; Windows 11 22H2 and later; opened with Ctrl+T as a user does):
 ; switching to the dialog must jump to Folder B, not to Folder A of the first tab, and so must the jump hotkey (Ctrl+G, sent at
@@ -566,6 +567,10 @@ SearchRound(how, n) {
         return Fail(name, n, "ALTRun logged an error: " m[] "`n     jumped: " jumped, logSize)
     if !jumped
         return Fail(name, n, "the dialog didn't go to " target, logSize)
+    boxText := "?", expected := how = "folder" ? "" : wanted
+    try boxText := ControlGetText("Edit1", Dialog)
+    if (boxText != expected)
+        return Fail(name, n, "the dialog's file name box has [" boxText "], not [" expected "]", logSize)
     if (text != "")
         return Fail(name, n, "no panel with an empty search box afterwards (" (text = "?" ? "no panel" : "[" text "]") ")", logSize)
     hidden := InStr(logged, "Perf: quick switch panel hidden") > 0 ? ", the panel hidden meanwhile" : ""

@@ -72,14 +72,6 @@ jobs:
         shell: pwsh
         run: Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name LaunchTo -Value 1 -Type DWord
 
-      - name: Probe dialogs
-        shell: pwsh
-        run: |
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ProbeDialogs.ahk' -PassThru -NoNewWindow -RedirectStandardOutput probe.log -RedirectStandardError probe.err
-          if (-not $proc.WaitForExit(120000)) { $proc.Kill(); "PROBE TIMED OUT" }
-          Get-Content probe.log, probe.err
-          throw "probe only"
-
       - name: Switch to a dialog
         shell: pwsh
         run: |

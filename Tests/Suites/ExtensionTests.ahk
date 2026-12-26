@@ -2306,6 +2306,72 @@ class ExtensionTests {
         }
     }
 
+    ; A file chosen for a real dialog of another process (#1010): an Open dialog goes to its folder and gets its name, still open; OK then gives
+    ; that file. In Documents, which the address bar shows by its name, the whole path. A Save As keeps its name, a folder picker gets
+    ; none. Wine's dialogs differ, so only on Windows
+    static DialogPickFile() {
+        eq := (n, a, e) => TestRunner.Equal("DialogPickFile." n, a, e)
+        eq("not a dialog", FileDialogs.IsOpenDialog(A_ScriptHwnd), false)
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return
+        folder := A_Temp "\ALTRun pick file test"
+        try DirDelete(folder, true)
+        DirCreate(folder)
+        folder := TestRunner.LongPath(folder)
+        sample := folder "\Pick sample 1.txt", inDocuments := A_MyDocuments "\ALTRun pick sample 2.txt"
+        helper := A_Temp "\ALTRunTestPickFile.ahk", result := A_Temp "\ALTRunTestPickFile.txt"
+        FileAppend("x", sample)
+        try FileDelete(inDocuments)
+        FileAppend("x", inDocuments)
+        try {
+            for case_ in [{Name: "open", Options: "", File: sample, Box: "Pick sample 1.txt", Chosen: sample}
+                , {Name: "open several", Options: "M", File: sample, Box: "Pick sample 1.txt", Chosen: sample}
+                , {Name: "open in Documents", Options: "", File: inDocuments, Box: "", Chosen: inDocuments}
+                , {Name: "save", Options: "S", File: sample, Box: "Report 2026", Chosen: ""}
+                , {Name: "folder", Options: "D", File: sample, Box: "", Chosen: ""}] {
+                try FileDelete(helper)
+                try FileDelete(result)
+                FileAppend('#NoTrayIcon`nr := FileSelect("' case_.Options '", A_WinDir' (case_.Options = "S" ? ' "\Report 2026.txt"' : "") ', "Pick probe")`n'
+                    . 'FileAppend(IsObject(r) ? (r.Length ? r[1] : "") : r, "' result '", "UTF-8")`n', helper, "UTF-8")
+                Run('"' A_AhkPath '" "' helper '"', , , &dialogPid)
+                dialog := WinWait("Pick probe ahk_class #32770 ahk_pid " dialogPid, , 10)
+                isOpen := "", box := "no dialog", shown := "", chosen := "still open", took := 0
+                if dialog {
+                    WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(300)
+                    isOpen := FileDialogs.IsOpenDialog(dialog), took := A_TickCount
+                    FileDialogs.PickFile(case_.File, dialog)
+                    took := A_TickCount - took
+                    Sleep(500)
+                    box := "the dialog closed"
+                    try box := ControlGetText("Edit1", "ahk_id " dialog)
+                    shown := FileDialogs.DialogFolder(dialog)
+                    if (case_.Chosen != "") {
+                        DllCall("SendMessageTimeoutW", "Ptr", dialog, "UInt", 0x111, "Ptr", 1, "Ptr", 0, "UInt", 0x2, "UInt", 3000, "Ptr", 0)   ; OK
+                        ProcessWaitClose(dialogPid, 5)
+                        try chosen := FileRead(result, "UTF-8")
+                    }
+                }
+                if ProcessExist(dialogPid)
+                    try ProcessClose(dialogPid)
+                FileAppend("INFO DialogPickFile " case_.Name ": " took " ms, box [" box "], shows [" shown "]`n", "*")
+                eq(case_.Name ": told as an Open dialog", isOpen, case_.Chosen != "")
+                if (case_.Name = "open in Documents")                       ; the name alone where the address bar shows the path
+                    TestRunner.True("DialogPickFile.open in Documents: the file in the box [" box "]", box = inDocuments || box = "ALTRun pick sample 2.txt")
+                else
+                    eq(case_.Name ": the file name box", RegExReplace(box, case_.Name = "save" ? "\.txt$" : "^$"), case_.Box)
+                if (case_.Chosen != "")
+                    eq(case_.Name ": OK chooses the file", chosen, case_.Chosen)
+                else
+                    eq(case_.Name ": in the file's folder", shown, folder)
+            }
+        } finally {
+            try FileDelete(inDocuments)
+            try DirDelete(folder, true)
+            try FileDelete(helper)
+            try FileDelete(result)
+        }
+    }
+
     ; Another thread can also hide the panel while a jump clears the search and lists the folders again (#1010: "String has no property
     ; named Hwnd"). A file row chosen, the panel hidden at each step of that: no error. Also hidden and shown for another dialog
     ; meanwhile (the same controls, _spare): that dialog's folders stay as they are. An error with the panel still there comes through
