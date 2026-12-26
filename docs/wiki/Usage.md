@@ -106,7 +106,7 @@ The characters in a result title that match your input are highlighted (consecut
 Custom commands are also matched on the folder / file name of their target: if the Target is `D:\Demo\Projects\P1001 - Riverside Park`, typing `riverside` finds it.
 
 ### Learned ranking
-ALTRun remembers "what you typed → which result you finally picked": if you typed `no` and picked Notepad, Notepad comes first the next time you type `no` or `not`; items you use often move up in general. Press `Ctrl+↑` / `Ctrl+↓` to recall the previous / next search. The learned ranking is saved in `Data\Knowledge.json` and can be reset in Preferences → Advanced.
+ALTRun remembers "what you typed → which result you finally picked": if you typed `no` and picked Notepad, Notepad comes first the next time you type `no` or `not`; items you use often move up in general. What you no longer use makes room over time: a choice counts half after 60 days, so a finished project you opened 100 times falls behind a new one after a few openings; use it again and it moves back up. Which item you picked for a text you type is remembered without that, so typing the same text still finds it. Press `Ctrl+↑` / `Ctrl+↓` to recall the previous / next search. The learned ranking is saved in `Data\Knowledge.json` and can be reset in Preferences → Advanced.
 
 ### Search history
 ALTRun keeps the searches you ran with `Enter` (the text in the box, as you typed it), newest first. There are two ways to get one back:

@@ -7,6 +7,33 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class CoreTests {
+    ; The count of a result counts half for every 60 days it wasn't chosen, so what was used a lot long ago makes room for what is used now
+    static KnowledgeAges() {
+        eq := (n, a, e) => TestRunner.Equal("KnowledgeAges." n, a, e)
+        saved := [Knowledge.Picks, Knowledge.QueryPicks, Knowledge.History, Knowledge.Runs, Knowledge._saveTimer]
+        used := (count, days) => Map("Count", count, "Last", DateAdd(A_Now, -Round(days * 86400), "Seconds"))
+        try {
+            Knowledge._saveTimer := () => 0, Knowledge.QueryPicks := Map(), Knowledge.History := [], Knowledge.Runs := Map()
+            eq("half after 60 days", Round(Knowledge.Aged(used(100, 60)), 1) "|" Round(Knowledge.Aged(used(100, 120)), 1) "|" Round(Knowledge.Aged(used(100, 0)), 1), "50.0|25.0|100.0")
+            Knowledge.Picks := Map("old", used(100, 180), "new", used(8, 0), "daily", used(300, 0))
+            eq("8 now before 100 half a year ago", Knowledge.Boost("x", "new") > Knowledge.Boost("x", "old"), true)
+            eq("used all the time: first", Knowledge.Boost("x", "daily") > Knowledge.Boost("x", "new"), true)
+            Knowledge.Record("", "old")
+            eq("chosen once again: not all of it back", Round(Knowledge.Picks["old"]["Count"], 1), "13.5")
+            again := Knowledge.ValidPicks(JSON.Parse(JSON.Stringify(Knowledge.Picks)))["old"]["Count"]
+            eq("saved and read: the same number", Type(again) "|" (Abs(again - Knowledge.Picks["old"]["Count"]) < 0.0001), "Float|1")
+            Knowledge.Picks["hours"] := used(10, 0)
+            Loop 60                                                         ; every 23 hours: whole days would never count
+                Knowledge.Picks["hours"]["Last"] := DateAdd(A_Now, -23, "Hours"), Knowledge.Record("", "hours")
+            eq("every 23 hours ages too", Knowledge.Picks["hours"]["Count"] < 60, true)
+            eq("clock set back", Knowledge.Aged(used(10, -30)), 10)
+            Knowledge.Picks := Map("none", Map("Count", 5), "bad", Map("Count", 5, "Last", "soon"), "empty", Map("Count", 5, "Last", ""))
+            for uid in ["none", "bad", "empty"]
+                eq("no time known: " uid, Round(Knowledge.Boost("x", uid), 1), Round(8 * Ln(6), 1))
+        } finally
+            Knowledge.Picks := saved[1], Knowledge.QueryPicks := saved[2], Knowledge.History := saved[3], Knowledge.Runs := saved[4], Knowledge._saveTimer := saved[5]
+    }
+
     ; What a check for updates says: the heading and the text of each result, in every language
     static UpdateMessages() {
         eq := (n, a, e) => TestRunner.Equal("UpdateMessages." n, a, e)
@@ -1253,7 +1280,7 @@ class CoreTests {
             Knowledge.Recent := [Map("Uid", "custom:file|notepad.exe|", "Kind", "file", "Arg", "notepad.exe")]
             Knowledge.ConvertUids(uidMap)
             eq("picks copied to each command", Knowledge.Picks["custom:cmdaaaa1"]["Count"] "|" Knowledge.Picks["custom:cmdbbbb2"]["Count"] "|" Knowledge.Picks.Has("custom:file|notepad.exe|"), "4|4|0")
-            eq("two script paths of one name add up, newest time", Knowledge.Picks["script:x.ahk"]["Count"] "|" Knowledge.Picks["script:x.ahk"]["Last"], "3|20261103120000")
+            eq("two script paths of one name add up, newest time", Round(Knowledge.Picks["script:x.ahk"]["Count"]) "|" Knowledge.Picks["script:x.ahk"]["Last"], "3|20261103120000")
             eq("query picks", Knowledge.QueryPicks["no"]["custom:cmdbbbb2"] "|" Knowledge.QueryPicks["no"]["app:c:\n.lnk"], "3|1")
             eq("recent: the first command", Knowledge.Recent[1]["Uid"], "custom:cmdaaaa1")
 
@@ -1319,7 +1346,8 @@ class CoreTests {
         SafeFile.readFn := (file, encoding) => busy.On ? CoreTests._ReadFails() : FileRead(file, encoding), SafeFile.ReadWaitMs := 0
         try {
             Knowledge.File := dir "\Knowledge.json"
-            original := '{"Version": 2, "Picks": {"app:a": {"Count": 5, "Last": "20261101000000"}, "app:b": {"Count": 2, "Last": "20261102000000"}}, "QueryPicks": {"aa": {"app:a": 4}}'
+            before := DateAdd(A_Now, -1, "Hours")
+            original := '{"Version": 2, "Picks": {"app:a": {"Count": 5, "Last": "' before '"}, "app:b": {"Count": 2, "Last": "' before '"}}, "QueryPicks": {"aa": {"app:a": 4}}'
                 . ', "History": ["old", "aa"], "HistoryRuns": {"old": {"Uid": "app:b", "How": ""}}, "Recent": [{"Uid": "app:b", "Count": 2}, {"Uid": "app:a", "Count": 5}], "EverythingExe": "D:\\E.exe"}'
             FileAppend(original, Knowledge.File, "UTF-8-RAW")
             Knowledge.Load()
@@ -1330,8 +1358,8 @@ class CoreTests {
             eq("knowledge: not written over while it can't be read", FileRead(Knowledge.File, "UTF-8") == original, true)
             busy.On := false
             Knowledge.Save(), Knowledge.Load()
-            eq("knowledge: counts add up", Knowledge.Picks["app:a"]["Count"] "|" Knowledge.Picks["app:b"]["Count"] "|" Knowledge.Picks["app:c"]["Count"] "|" Knowledge.QueryPicks["aa"]["app:a"], "6|2|1|5")
-            eq("knowledge: the later time", Knowledge.Picks["app:a"]["Last"] > "20261101000000", true)
+            eq("knowledge: counts add up", Round(Knowledge.Picks["app:a"]["Count"]) "|" Round(Knowledge.Picks["app:b"]["Count"]) "|" Round(Knowledge.Picks["app:c"]["Count"]) "|" Knowledge.QueryPicks["aa"]["app:a"], "6|2|1|5")
+            eq("knowledge: the later time", Knowledge.Picks["app:a"]["Last"] > before, true)
             eq("knowledge: this run's history first", TextTools.JoinList(Knowledge.History, ","), "new,aa,old")
             eq("knowledge: last runs", Knowledge.LastRun("aa")["How"] "|" Knowledge.LastRun("old")["Uid"], "ctrl|app:b")
             recent := ""

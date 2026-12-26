@@ -2,7 +2,7 @@
 ; Knowledge.ahk - learned ranking + search history (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Like Alfred's Knowledge, it remembers "what was typed -> which result was chosen in the end":
-;   - how often each result was chosen in total and when last (more used = higher)
+;   - how often each result was chosen in total and when last (more used = higher; a choice counts half after 60 days, see Aged)
 ;   - which result an input (and its prefixes) chose (after choosing Notepad for "no", it comes first next time
 ;     for "no" or "not")
 ;   - recent search text as typed (any case), recalled with Ctrl+↑ / Ctrl+↓ and searched with "hs" (SearchHistoryProvider),
@@ -27,7 +27,8 @@
 
 class Knowledge {
     static File        := AppSettings.DataDir "\Knowledge.json"
-    static Picks       := Map()      ; uid -> Map("Count", n, "Last", "yyyyMMddHHmmss")
+    static Picks       := Map()      ; uid -> Map("Count", n as of Last, "Last", "yyyyMMddHHmmss")
+    static HalfLifeDays := 60
     static QueryPicks  := Map()      ; lower-case input -> Map(uid -> count)
     static History     := []
     static Recent      := []         ; recently opened items (newest first) with how often each was opened (Count), see RecentProvider
@@ -120,9 +121,15 @@ class Knowledge {
         if !picks.Has(uid)
             return picks[uid] := entry.Clone()
         have := picks[uid]
-        have["Count"] := have["Count"] + entry["Count"]
-        if (Knowledge._Last(entry) > Knowledge._Last(have))
-            have["Last"] := entry["Last"]
+        last := (Knowledge._Last(entry) > Knowledge._Last(have)) ? entry["Last"] : have.Get("Last", "")
+        have["Count"] := Knowledge.Aged(have, last) + Knowledge.Aged(entry, last), have["Last"] := last
+    }
+
+    ; entry's count at a time: half for every HalfLifeDays since it was chosen last. Without that, what was used 100 times half a year ago
+    ; stayed before a new project until that was chosen 54 times. As it is when the time isn't known
+    static Aged(entry, at := A_Now) {
+        try return entry["Count"] * 0.5 ** (Max(0, DateDiff(at, entry["Last"], "Seconds")) / 86400 / Knowledge.HalfLifeDays)
+        return entry["Count"]
     }
 
     static _Read(text) {
@@ -346,7 +353,7 @@ class Knowledge {
             return Knowledge._SaveLater()
 
         entry := Knowledge.Picks.Has(uid) ? Knowledge.Picks[uid] : Map("Count", 0, "Last", "")
-        entry["Count"] := entry["Count"] + 1
+        entry["Count"] := Knowledge.Aged(entry) + 1                         ; aged first, or one choice would bring all of an old count back
         entry["Last"]  := A_Now
         Knowledge.Picks[uid] := entry
 
@@ -440,9 +447,9 @@ class Knowledge {
         if (uid = "" || !Knowledge.Picks.Has(uid))
             return 0
         entry := Knowledge.Picks[uid]
-        boost := 8 * Ln(1 + entry["Count"])
-        if (entry["Last"] != "" && DateDiff(A_Now, entry["Last"], "Days") <= 7)
-            boost += 5
+        boost := 8 * Ln(1 + Knowledge.Aged(entry))
+        if (entry.Get("Last", "") != "")
+            try boost += (DateDiff(A_Now, entry["Last"], "Days") <= 7) ? 5 : 0
 
         queryText := StrLower(Trim(queryText))
         len := Min(StrLen(queryText), Knowledge.MaxQueryLen)
