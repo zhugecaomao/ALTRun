@@ -21,7 +21,7 @@ Lib\                通用库, 与 ALTRun 无关, 可以直接拿到别的项目
                     Everything IPC, Arke IPC, HttpGet, ChildProcess, FolderWatcher, WinTimer, WindowsRecent, ShellContextMenu, ExplorerTabs, RemoteMemory, ClipboardData,
                     FileDrag, StartupApproved, TaskbarProgress, Sqlite: 通过 Windows 自带的 winsqlite3.dll 只读查询)
 Src\Core\           App (启动、单实例、退出), ErrorHandler (未捕获的错误), I18n (界面文字),
-                    AppSettings + SchemaMigration (设置和版本升级),
+                    AppSettings + SchemaMigration + SettingsMerge (设置, 版本升级, 合并两份改动),
                     SearchQuery / ResultItem (搜索模型), FuzzyMatcher (匹配打分),
                     Knowledge (学习排序), Usage (使用统计), ActionCatalog (执行结果: 打开、复制、粘贴...),
                     ProviderRegistry, FileIndex, BackgroundWork (后台任务什么时候可以运行)
@@ -85,7 +85,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 
 ## 核心模块与运行生命周期
 
-- `App` 负责启动、重新载入和退出; `AppSettings` 读取 / 保存设置, `SchemaMigration` 负责旧设置格式升级。
+- `App` 负责启动、重新载入和退出; `AppSettings` 读取 / 保存设置, `SchemaMigration` 负责旧设置格式升级. 偏好设置改的是一份副本, 保存时由 `SettingsMerge` 合并, 期间在别处保存的改动不会丢; 所以偏好设置以外的代码改设置时, 只要改 `AppSettings.Data` 再保存.
 - `SearchWindow` 接收输入; `SearchQuery` 解析关键字和前缀; `ProviderRegistry` 调用已启用的 Provider 并合并结果。
 - `ResultItem` 统一结果数据; `FuzzyMatcher` 计算匹配分数; `Knowledge` 调整学习排序; `ActionCatalog` 执行打开、复制、运行等操作。
 - `PreferencesWindow` 在设置副本上编辑, 保存后由程序重新载入, 避免控件直接修改运行中的设置对象。

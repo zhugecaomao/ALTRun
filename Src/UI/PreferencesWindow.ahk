@@ -8,6 +8,7 @@
 ;   Apply    writes and reloads, and Preferences reopens on the same page at the same position; grayed out without changes
 ;   Help     (F1) opens the Wiki page for the current page
 ; The box above the page list (Ctrl+F) searches the settings' labels and descriptions, see Search below.
+; Settings saved elsewhere while the window is open stay: OK / Apply put both together (SettingsMerge).
 ; Settings take effect after reloading (hotkeys, theme, indexes...), so the window flashes on "Apply".
 ;
 ; The pages are built in PrefsPages, PrefsSearchPages, PrefsListPages and PrefsToolPages (one BuildXxx per page, the first time it is shown) with the form helpers in
@@ -39,6 +40,7 @@ class PreferencesWindow {
     static _page := 0
     static _building := false                                               ; a page is being built (see SelectPage)
     static _dirty := false, _ready := false, ApplyButton := ""
+    static _opened := ""                                                    ; the settings as they were when Preferences opened (see Save)
     static MinWindowWidth := 450                                            ; the search window: room for the status bar's four parts
     static _positionReset := false
     static _tileOver := 0                                                  ; the most the page list's content was taller than the list while laying out its tiles (tests)
@@ -53,7 +55,7 @@ class PreferencesWindow {
             return
         }
         SearchWindow.Hide()
-        PreferencesWindow.Working := PreferencesWindow.DeepCopy(AppSettings.Data)
+        PreferencesWindow.Working := PreferencesWindow.DeepCopy(AppSettings.Data), PreferencesWindow._opened := PreferencesWindow.DeepCopy(AppSettings.Data)
         PreferencesWindow.ShowActualStartup(PreferencesWindow.Working)
         HotkeyBox.Sides := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.HotkeySides") ? true : false
         PreferencesWindow.Binds := [], PrefsForm.Wider := Map(), PrefsForm.Links := Map(), PreferencesWindow._lists := Map(), PreferencesWindow._helpButton := ""
@@ -826,29 +828,31 @@ class PreferencesWindow {
     static Save(reopen := true) {
         for bind in PreferencesWindow.Binds
             PreferencesWindow.SetPath(PreferencesWindow.Working, bind.Path, bind.Read.Call())
-        general := PreferencesWindow.Working["General"]
-        appearance := PreferencesWindow.Working["Appearance"]
-        AppSettings.ClampNumbers(PreferencesWindow.Working)                 ; e.g. an empty number box (0) or a width narrower than the status bar
-        AppSettings.EnsureShowHotkey(PreferencesWindow.Working)             ; empty only with the second hotkey or double-tap set
-        if IsObject(bad := PreferencesWindow.BadPattern(PreferencesWindow.Working)) {     ; nothing is saved: a bad pattern would only be ignored later
+        ; with what was saved elsewhere since Preferences opened. A copy: when nothing is saved in the end, Working stays what the pages show
+        settings := SettingsMerge.Merge(PreferencesWindow._opened, PreferencesWindow.DeepCopy(PreferencesWindow.Working), PreferencesWindow.DeepCopy(AppSettings.Data))
+        general := settings["General"]
+        appearance := settings["Appearance"]
+        AppSettings.ClampNumbers(settings)                                  ; e.g. an empty number box (0) or a width narrower than the status bar
+        AppSettings.EnsureShowHotkey(settings)                              ; empty only with the second hotkey or double-tap set
+        if IsObject(bad := PreferencesWindow.BadPattern(settings)) {                      ; nothing is saved: a bad pattern would only be ignored later
             PreferencesWindow._SelectRow(bad.Page)
             MsgBox(I18n.T("Prefs.BadPattern", bad.Label, I18n.T(PreferencesWindow.PageKeys[bad.Page]), bad.Error), I18n.T("Prefs.Title"), "Icon! Owner" PreferencesWindow.Gui.Hwnd)
             return
         }
-        clash := PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(PreferencesWindow.Working))
+        clash := PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(settings))
         if (IsObject(clash) && MsgBox(I18n.T("Prefs.HotkeyClash", HotkeyBox.Label(clash.Key), clash.First, clash.Second)
                 , I18n.T("Prefs.Title"), "YesNo Icon! Default2 Owner" PreferencesWindow.Gui.Hwnd) != "Yes")
             return
-        if !PreferencesWindow._positionReset                                ; the search window was dragged after Preferences opened: use the new position
-            appearance["Position"] := PreferencesWindow.DeepCopy(AppSettings.Appearance["Position"])
+        ; as a whole: the search window's place now (it may have been dragged since), or the default after "Reset"
+        appearance["Position"] := PreferencesWindow.DeepCopy((PreferencesWindow._positionReset ? PreferencesWindow.Working["Appearance"] : AppSettings.Appearance)["Position"])
 
-        if !PreferencesWindow._ApplyAdminHelper(PreferencesWindow.Working)
+        if !PreferencesWindow._ApplyAdminHelper(settings)
             return
-        stale := PreferencesWindow.StaleIndexes(AppSettings.Data, PreferencesWindow.Working)
+        stale := PreferencesWindow.StaleIndexes(AppSettings.Data, settings)
         persistBefore := AppSettings.Feature("Clipboard")["Persist"]
-        AppSettings.Data := PreferencesWindow.Working
+        before := AppSettings.Data, AppSettings.Data := settings
         if !AppSettings.Save()
-            return
+            return AppSettings.Data := before
         ; saving the clipboard history was turned off: the history saved so far stays on disk unless the user wants it gone (pinned entries too)
         if (persistBefore && !AppSettings.Feature("Clipboard")["Persist"] && (FileExist(ClipboardProvider.File) || DirExist(ClipboardProvider.Folder))
             && MsgBox(I18n.T("Prefs.ClipPersistDelete"), I18n.T("Prefs.Title"), "YesNo Icon? Default2 Owner" PreferencesWindow.Gui.Hwnd) = "Yes")

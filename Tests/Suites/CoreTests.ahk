@@ -7,6 +7,26 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class CoreTests {
+    ; Two copies of the settings changed since "opened": see SettingsMerge
+    static SettingsMerging() {
+        merge(opened, mine, theirs) => JSON.Stringify(SettingsMerge.Merge(JSON.Parse(opened), JSON.Parse(mine), JSON.Parse(theirs)))
+        same(name, opened, mine, theirs, expected) => TestRunner.Equal("SettingsMerging." name, merge(opened, mine, theirs), JSON.Stringify(JSON.Parse(expected)))
+        same("one side each", '{"A":1,"B":{"x":1,"y":1}}', '{"A":2,"B":{"x":1,"y":1}}', '{"A":1,"B":{"x":1,"y":5}}', '{"A":2,"B":{"x":1,"y":5}}')
+        same("the same setting: Preferences", '{"A":1}', '{"A":2}', '{"A":3}', '{"A":2}')
+        same("a box's text isn't a change", '{"A":1}', '{"A":"1"}', '{"A":3}', '{"A":3}')
+        same("setting added / removed elsewhere", '{"A":1,"B":1}', '{"A":2,"B":1}', '{"A":1,"C":1}', '{"A":2,"C":1}')
+        same("setting removed elsewhere, changed here", '{"A":1,"B":1}', '{"A":1,"B":2}', '{"A":1}', '{"A":1,"B":2}')
+        same("texts", '["a","b"]', '["b","a","c"]', '["a","d"]', '["a","c","d"]')
+        same("items", '[{"Id":"1","T":"x"},{"Id":"2","T":"x"},{"Id":"3","T":"x"}]', '[{"Id":"3","T":"x"},{"Id":"1","T":"mine"},{"Id":"2","T":"x"},{"T":"new"}]'
+            , '[{"Id":"1","T":"theirs"},{"Id":"3","T":"theirs"},{"Id":"4","T":"x"}]', '[{"Id":"3","T":"theirs"},{"Id":"1","T":"mine"},{"T":"new"},{"Id":"4","T":"x"}]')
+        same("deleted here, changed elsewhere", '[{"Name":"a","T":1},{"Name":"b","T":1}]', '[{"Name":"b","T":1}]', '[{"Name":"a","T":2},{"Name":"b","T":1}]', '[{"Name":"b","T":1}]')
+        same("changed here, deleted elsewhere", '[{"Name":"a","T":1},{"Name":"b","T":1}]', '[{"Name":"a","T":2},{"Name":"b","T":1}]', '[{"Name":"b","T":1}]', '[{"Name":"a","T":2},{"Name":"b","T":1}]')
+        same("two of one name: none lost", '[{"Name":"a","T":1},{"Name":"a","T":2}]', '[{"Name":"a","T":9},{"Name":"a","T":2}]', '[{"Name":"a","T":2},{"Name":"c","T":1}]'
+            , '[{"Name":"a","T":9},{"Name":"a","T":2},{"Name":"c","T":1}]')
+        same("a hotkey's key", '[{"Key":"^1","Action":"x"},{"Key":"^2","Action":"y"}]', '[{"Key":"^1","Action":"x"},{"Key":"^5","Action":"y"}]'
+            , '[{"Key":"^4","Action":"x"},{"Key":"^3","Action":"y"}]', '[{"Key":"^4","Action":"x"},{"Key":"^5","Action":"y"}]')
+    }
+
     ; WinTimer: Windows timers instead of SetTimer for timers that stay set while idle (AutoHotkey checks its own every 10 ms while any is set)
     static WinTimers() {
         eq := (n, a, e) => TestRunner.Equal("WinTimers." n, a, e)

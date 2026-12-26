@@ -21,7 +21,7 @@ Lib\                Shared libraries with nothing ALTRun-specific, usable in oth
                     Everything IPC, Arke IPC, HttpGet, ChildProcess, FolderWatcher, WinTimer, WindowsRecent, ShellContextMenu, ExplorerTabs, RemoteMemory, ClipboardData,
                     FileDrag, StartupApproved, TaskbarProgress, Sqlite: read-only queries through Windows' winsqlite3.dll)
 Src\Core\           App (startup, single instance, shutdown), ErrorHandler (uncaught errors), I18n (UI text),
-                    AppSettings + SchemaMigration (settings and version upgrades),
+                    AppSettings + SchemaMigration + SettingsMerge (settings, version upgrades, two changed copies),
                     SearchQuery / ResultItem (search model), FuzzyMatcher (match scoring),
                     Knowledge (learned ranking), Usage (usage statistics), ActionCatalog (running results: open, copy, paste...),
                     ProviderRegistry, FileIndex, BackgroundWork (when background work may run)
@@ -85,7 +85,7 @@ When it runs, ALTRun creates `Data\` in its folder (the settings file `ALTRun.js
 
 ## Core modules and runtime lifecycle
 
-- `App` owns startup, reload and shutdown. `AppSettings` reads and saves settings; `SchemaMigration` upgrades older settings formats.
+- `App` owns startup, reload and shutdown. `AppSettings` reads and saves settings; `SchemaMigration` upgrades older settings formats. Preferences edits a copy; saving it goes through `SettingsMerge`, which keeps what was saved elsewhere meanwhile, so code that changes settings outside Preferences only has to change `AppSettings.Data` and save.
 - `SearchWindow` receives input; `SearchQuery` parses keywords and prefixes; `ProviderRegistry` calls enabled providers and combines their results.
 - `ResultItem` defines the common result model; `FuzzyMatcher` scores matches; `Knowledge` adjusts learned ranking; `ActionCatalog` performs actions such as opening, copying and running.
 - `PreferencesWindow` edits a working copy of the settings. Saving reloads the application so controls don't mutate the live settings object directly.
