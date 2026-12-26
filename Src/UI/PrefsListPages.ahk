@@ -560,9 +560,9 @@ class PrefsListPages {
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    static _scriptList := "", _scriptDetail := "", _scriptTip := 0, _scriptFilter := "", _scriptRows := []   ; _scriptRows: the row's index in ScriptProvider.Scripts
+    static _scriptList := "", _scriptDetail := "", _scriptTip := 0, _scriptFilter := "", _scriptRows := []   ; _scriptRows: each row's script (ScriptProvider.Scripts can be read again while the list is shown)
 
-    static _ScriptAt(row) => (row && row <= PrefsListPages._scriptRows.Length) ? ScriptProvider.Scripts[PrefsListPages._scriptRows[row]] : ""
+    static _ScriptAt(row) => (row && row <= PrefsListPages._scriptRows.Length) ? PrefsListPages._scriptRows[row] : ""
 
     ; Below the list: what the selected script is (the script library's @altrun.description, in Chinese for a Chinese UI), what it
     ; needs and where it connects, its version and a newer one in the script library (ScriptUpdates), then its path; nothing selected: empty
@@ -639,7 +639,7 @@ class PrefsListPages {
         listView.Opt("-Redraw")
         listView.Delete()
         rows := PrefsListPages._scriptRows := [], inSubfolder := false
-        for index, script in ScriptProvider.Scripts {
+        for script in ScriptProvider.Scripts {
             problem := ScriptFilter.Problem(script)                         ; a filter script without a keyword, or of a type that can't give live results
             cells := [script.Title, script.Keyword, script.Argument, PrefsListPages.JoinNames(script.Selection)
                 , (problem = "NeedsKeyword") ? I18n.T("Script.Mode.NeedsKeyword") : (problem != "") ? I18n.T("Script.Mode.NotForType", script.Ext) : I18n.T(modes[script.Mode])
@@ -648,7 +648,7 @@ class PrefsListPages {
             if !PrefsForm.FilterMatch(filter, cells)
                 continue
             listView.Add(, cells*)
-            rows.Push(index)
+            rows.Push(script)
         }
         if !ScriptProvider.Scripts.Length
             listView.Add(, I18n.T("Prefs.NoScripts"))
