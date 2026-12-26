@@ -911,7 +911,7 @@ class AppSettings {
                     "AdminDialogs"     , 0,                                 ; also dialogs of programs running as administrator: the helper with administrator rights jumps them (AdminHelper)
                     "ExcludeWindows"   , ["ahk_class SysListView32", "ahk_exe Explorer.exe"],   ; (TC no longer, 12-17: its lister's Open dialog is a real one; its own dialogs aren't #32770)
                     "AutoSwitchExclude", [],                                ; no automatic jump in these dialogs (the hotkey still works)
-                    "AddressBarDialogs", ["ahk_exe WXWork.exe"]             ; standard dialogs that jump through the address bar: WeCom sends a folder put in the file name box (#600); not in Preferences
+                    "AddressBarDialogs", ["ahk_exe WXWork.exe"]             ; standard dialogs that jump through the address bar: WeCom sends a folder put in the file name box (#600); not in Preferences. More programs go into QuickSwitch.AddressBarPrograms
                 ),
                 "AutoDate", Map(
                     "Enabled"      , 1,

@@ -33,14 +33,14 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 ## WeCom and similar: jumping through the address bar
 
-In standard Open / Save dialogs, ALTRun puts the folder into the file name box and presses OK: a normal dialog that gets OK with a folder in that box goes to the folder. Some programs take that as "this folder is chosen" instead: the send-file dialog of WeCom (`WXWork.exe`) adds the folder to the chat rather than opening it (#600).
+In standard Open / Save dialogs, ALTRun puts the folder into the file name box and presses OK: a normal dialog that gets OK with a folder in that box goes to the folder. Some programs take that as "this folder is chosen" instead: the send-file dialog of WeCom (`WXWork.exe`) adds the folder to the chat rather than opening it (#600). The send-file dialog of QQ (`QQ.exe`) also needs this jump (#1010).
 
 Dialogs of such programs jump through the address bar: ALTRun presses `Alt+D` to go to the address bar, puts the whole folder path into it at once (it is typed only if that fails) and presses Enter. Enter in the address bar only goes to the folder, it never chooses it.
 
 One jump at a time: if you click another folder in the panel while a jump is still going on, the second jump waits until the first is done, so the two paths never get mixed up.
 
-- Only WeCom by default: the setting `AddressBarDialogs` is `["ahk_exe WXWork.exe"]`, nothing to set up.
-- It isn't in Preferences. If another program does the same (the dialog closes after a jump and the folder is taken as the chosen item), add a line to `Extensions.QuickSwitch.AddressBarDialogs` in ALTRun.json, for example `"AddressBarDialogs": ["ahk_exe WXWork.exe", "ahk_exe program.exe"]`, and restart ALTRun; please also tell me in [Issues](https://github.com/zhugecaomao/ALTRun/issues) so it can go into the default list.
+- WeCom and QQ do this by default, nothing to set up: WeCom is in the setting `AddressBarDialogs` (`["ahk_exe WXWork.exe"]`), QQ is built in, so it also works with settings saved by an older version.
+- It isn't in Preferences. If another program does the same (the dialog closes after a jump and the folder is taken as the chosen item), add a line to `Extensions.QuickSwitch.AddressBarDialogs` in ALTRun.json, for example `"AddressBarDialogs": ["ahk_exe WXWork.exe", "ahk_exe program.exe"]`, and restart ALTRun; please also tell me in [Issues](https://github.com/zhugecaomao/ALTRun/issues) so it can be built in.
 - Only for standard dialogs (`ahk_class #32770`); dialogs that programs draw themselves already get the folder typed and Enter.
 - The jump uses keys, so the dialog has to be in front: it is when you click the panel or press `Ctrl+G`. Automatic switching waits until keys and mouse buttons are released (for example Alt after Alt+Tab).
 
@@ -82,7 +82,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |
-| `AddressBarDialogs` | Standard dialogs that jump through the address bar (a list), default `["ahk_exe WXWork.exe"]` (WeCom); not in Preferences, see [WeCom and similar](#wecom-and-similar-jumping-through-the-address-bar) |
+| `AddressBarDialogs` | Standard dialogs that jump through the address bar (a list), default `["ahk_exe WXWork.exe"]` (WeCom); QQ is built in; not in Preferences, see [WeCom and similar](#wecom-and-similar-jumping-through-the-address-bar) |
 
 Window conditions are `ahk_exe program.exe`, `ahk_class ClassName` or part of the window title, one per list item, for example `"ExcludeWindows": ["ahk_exe KeePass.exe", "ahk_class SysListView32"]`.
 

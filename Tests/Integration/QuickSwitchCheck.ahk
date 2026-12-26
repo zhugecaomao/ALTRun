@@ -21,6 +21,8 @@
 ; send level 1 like a person's keys); the tab is closed again (Ctrl+W) after each round.
 ; Then AutoSwitchOnOpen: with a window of this check in front (not a file manager) and Explorer behind it at Folder A, a new Open
 ; dialog must jump to Folder A as it opens (a switch from Explorer isn't involved, so AutoSwitch alone wouldn't jump).
+; Then the same search in an Open dialog of a program named QQ.exe (a copy of AutoHotkey; #1010): it must jump through the address bar,
+; without the OK command that QQ takes as "this folder is chosen" (QQ itself isn't there).
 ; Then how long the folder panel takes to appear and go (measured, not checked; a panel that doesn't appear within 3 s fails):
 ; switching to the dialog from Explorer (AutoSwitch jumps first) and from another window, switching away, and a new dialog
 ; opening and closing. Each round prints the times and ALTRun's "Perf: ... quick switch" log lines; a summary follows.
@@ -70,6 +72,8 @@ try {
     for how in ["enter", "click", "folder"]
         Loop Rounds
             SearchRound(how, A_Index)
+    Loop Rounds
+        ProgramRound("QQ.exe", A_Index)
     Loop Rounds
         PanelTimingRound(A_Index)
     PanelTimingSummary()
@@ -529,9 +533,9 @@ MaximizeRound(n) {
 
 ; A search in the folder panel and its first row chosen (how: "enter" / "click" = a file, "folder" = a folder with Enter), see the top.
 ; (#1010's error didn't come here before its fix either, 15 rounds on Windows CI: the unit test QuickSwitchPanelHiddenAfterJump has it)
-SearchRound(how, n) {
-    name := "panel search " how, wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
-    if !BackToStart()
+SearchRound(how, n, program := "") {
+    name := "panel search " how (program = "" ? "" : " in " program), wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
+    if !BackToStart(program != "")
         return Fail(name, n, "couldn't send the dialog back to Start")
     if !IsObject(WaitPanel((p) => true, 3000))
         return Fail(name, n, "the folder panel isn't shown")
@@ -571,10 +575,51 @@ SearchRound(how, n) {
     try boxText := ControlGetText("Edit1", Dialog)
     if (boxText != expected)
         return Fail(name, n, "the dialog's file name box has [" boxText "], not [" expected "]", logSize)
+    if (program != "" && InStr(logged, "by message") > 0)
+        return Fail(name, n, "jumped with the OK command, not through the address bar", logSize)
     if (text != "")
         return Fail(name, n, "no panel with an empty search box afterwards (" (text = "?" ? "no panel" : "[" text "]") ")", logSize)
     hidden := InStr(logged, "Perf: quick switch panel hidden") > 0 ? ", the panel hidden meanwhile" : ""
     Say("PASS " name " " n ": jumped in " took " ms, the search box empty again" hidden)
+}
+
+; SearchRound in a new Open dialog of a program with this name
+ProgramRound(program, n) {
+    global Dialog
+    name := "dialog of " program, first := Dialog, pid := 0
+    try {
+        exe := A_Temp "\" program, helper := A_Temp "\QuickSwitchCheckProgram.ahk"
+        FileCopy(A_AhkPath, exe, true)
+        try FileDelete(helper)
+        FileAppend('#NoTrayIcon`nFileSelect(, "' Demo '\Start", "Open program")`n', helper, "UTF-8")
+        logSize := LogLength()
+        Run('"' exe '" "' helper '"', , , &pid)
+        if !(opened := WinWait("Open program ahk_class #32770 ahk_pid " pid, , 10))
+            return Fail(name, n, "the dialog didn't open")
+        Dialog := opened
+        start := A_TickCount                                                ; AutoSwitchOnOpen: its own jump first
+        while (A_TickCount - start < 5000 && !ShowsFolder("Folder A"))
+            Sleep(20)
+        if !ShowsFolder("Folder A") {
+            edits := ""
+            for ctl in WinGetControls(Dialog)
+                if (InStr(ctl, "Edit") = 1 || InStr(ctl, "ToolbarWindow32") = 1)
+                    edits .= " " ctl "[" ControlGetText(ctl, Dialog) "]"
+            focus := 0
+            try focus := ControlGetClassNN(ControlGetFocus(Dialog))
+            Fail(name, n, "the new dialog didn't jump to Folder A as it opened; focus " focus ", in front " Describe(DllCall("GetForegroundWindow", "Ptr")) ", controls" edits, logSize)
+            Screenshot("qq-open-" n)
+        }
+        if (InStr(LogSince(logSize), "by message") > 0)
+            return Fail(name, n, "jumped with the OK command as it opened", logSize)
+        SearchRound("enter", n, program)
+    } catch as e
+        Fail(name, n, e.Message " (line " e.Line ")")
+    finally {
+        Dialog := first
+        if pid
+            try ProcessClose(pid), ProcessWaitClose(pid, 3)
+    }
 }
 
 ; The shown folder panel's window {X, Y, W, H} once ok(it) is true, within ms; "" when it isn't
@@ -820,15 +865,21 @@ Fail(method, n, why, logSize := -1) {
             Say("     " line)
 }
 
-; Types the Start folder into the file name box and presses Enter: the dialog goes there
-BackToStart() {
+; Puts the Start folder into the file name box and presses Enter: the dialog goes there. notify: tells the dialog of the new text and sends
+; the OK command instead of Enter (as FileDialogs._JumpByMessage); after a jump through the address bar Enter alone left it there (5 of 5)
+BackToStart(notify := false) {
     WinActivate(Dialog)
     if !WinWaitActive(Dialog, , 3)
         return false
     try ControlSetText(Demo "\Start", "Edit1", Dialog)
     catch
         return false
-    ControlSend("{Enter}", "Edit1", Dialog)
+    if notify {
+        combo := DllCall("GetDlgItem", "Ptr", DllCall("GetDlgItem", "Ptr", Dialog, "Int", 1148, "Ptr"), "Int", 1148, "Ptr")
+        SendMessage(0x111, 5 << 16 | 1148, combo, DllCall("GetParent", "Ptr", combo, "Ptr"))   ; CBN_EDITCHANGE
+        PostMessage(0x111, 1, DllCall("GetDlgItem", "Ptr", Dialog, "Int", 1, "Ptr"), Dialog)   ; IDOK
+    } else
+        ControlSend("{Enter}", "Edit1", Dialog)
     start := A_TickCount
     while (A_TickCount - start < 3000 && !ShowsFolder("Start"))
         Sleep(20)

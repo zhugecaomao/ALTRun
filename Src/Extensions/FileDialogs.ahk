@@ -398,13 +398,15 @@ class FileDialogs {
         }
     }
 
-    ; The edit box of an Explorer-style address bar: an Edit in a ComboBox in a ComboBoxEx32 (not the file name box, whose ComboBox
-    ; sits in the dialog itself)
+    ; The edit box of an Explorer-style address bar: an Edit in a ComboBox in a ComboBoxEx32. An Open dialog's file name box is built the
+    ; same way, but its ComboBoxEx32 sits in the dialog itself, the address bar's deeper (in its band). Taken for the address bar while Alt+D
+    ; hadn't moved the focus yet, the file name box got the folder and the dialog stayed (12-26, Windows CI: 13 of 15 jumps in Open dialogs)
     static IsAddressBar(hwnd) {
         try {
             parent := DllCall("GetParent", "Ptr", hwnd, "Ptr"), grand := parent ? DllCall("GetParent", "Ptr", parent, "Ptr") : 0
             return QuickSwitch.ClassOf(hwnd) = "Edit" && parent && QuickSwitch.ClassOf(parent) = "ComboBox"
                 && grand && QuickSwitch.ClassOf(grand) = "ComboBoxEx32"
+                && QuickSwitch.ClassOf(DllCall("GetParent", "Ptr", grand, "Ptr")) != "#32770"
         }
         return false
     }
@@ -536,7 +538,7 @@ class FileDialogs {
     ;   message = a system dialog (#32770) with a file name box and an OK button (IDOK): the folder and OK as messages (see _JumpByMessage)
     ;   edit    = into its file name box (Edit1) + Enter: programs with real edit controls that aren't system dialogs
     ;   address = a system dialog (#32770) without that box: Alt+D (address bar), the folder put in (typed if that fails), Enter.
-    ;             Also the standard dialogs of the programs in AddressBarDialogs (DialogJumpMethod): they take a folder in the file
+    ;             Also the standard dialogs of QuickSwitch.AddressBarWindows (DialogJumpMethod): they take a folder in the file
     ;             name box + OK as the item chosen, not as a place to go (WeCom WXWork.exe sends that folder to the chat, #600);
     ;             Enter in the address bar only goes there
     ;   type    = a dialog a program draws itself (WPS / Qt, GTK, Java...): type into the focused file name box, Enter.
