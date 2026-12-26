@@ -82,7 +82,7 @@ class QuickSwitchPanel {
     static _BuildPanel(dialog) {
         QuickSwitchPanel.HidePanel()
         QuickSwitchPanel._panelFor := dialog
-        QuickSwitchPanel._panelBase := QuickSwitchPanel._Folders(dialog)
+        QuickSwitchPanel._panelBase := QuickSwitchPanel._Folders(dialog), QuickSwitchPanel._listedFor := ""
         rect := QuickSwitchPanel._FrameRect(dialog)
         width := IsObject(rect) ? QuickSwitchPanel._PanelWidthAt(rect) : QuickSwitchPanel.PanelWidthFor(600)
         key := QuickSwitchPanel.BuildKey()
@@ -122,7 +122,7 @@ class QuickSwitchPanel {
         star.Move(, Round(QuickSwitchPanel.TextMiddle(search) - QuickSwitchPanel.InkMiddle(star)))   ; the star's ink sits low in its icon
         Win.AddTooltip(star.Hwnd, I18n.T("QuickSwitch.FavoritesButton") "  (Alt+↓, F4)")
         QuickSwitchPanel._SetCue(search)
-        search.OnEvent("Change", (*) => SetTimer(QuickSwitchPanel._searchTimer, -150))
+        search.OnEvent("Change", (*) => SetTimer(QuickSwitchPanel._searchTimer, -QuickSwitchPanel.SearchDelay))
         QuickSwitchPanel._barHeight := searchY + searchH + searchY               ; the panel shown as only its search box (see PanelLayout), client height
         line := panel.AddText("x0 y+" Win.Scale(6) " w" width " h1 Background" colors.Separator)   ; separator between the search box and the list
         panel.SetFont("s9 c" colors.Text)
@@ -322,7 +322,7 @@ class QuickSwitchPanel {
         QuickSwitchPanel._panelLine.Move(, , width)
         QuickSwitchPanel._panelList.Move(, , width)
     }
-    static _searchTimer := () => QuickSwitchPanel._SearchPanel()
+    static _searchTimer := () => QuickSwitchPanel._CatchUp(), SearchDelay := 150
 
     static ColumnsWidth(list) {
         total := 0
@@ -424,13 +424,40 @@ class QuickSwitchPanel {
     static _SearchPanel() {
         if !IsObject(QuickSwitchPanel._panelSearch)
             return
-        term := Trim(QuickSwitchPanel._panelSearch.Value)
-        if (term = "")
+        text := QuickSwitchPanel._panelSearch.Value, term := Trim(text)
+        if (term = "") {
+            QuickSwitchPanel._listedFor := text
             return QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelBase)
+        }
         found := QuickSwitchPanel.FilterFolders(QuickSwitchPanel.SearchBase(QuickSwitchPanel._panelBase), term, QuickSwitchPanel._FindItems(term))
         if (!found.Length && !QuickSwitchPanel._EverythingInUse())
             found.Push(QuickSwitchPanel.IndexHint(AppSettings.Feature("FileSearch")["ScopeFolders"]))
+        if !(IsObject(QuickSwitchPanel._panelSearch) && QuickSwitchPanel._panelSearch.Value == text)
+            return                                                          ; typed on, or hidden, while Everything was asked
+        QuickSwitchPanel._listedFor := text
         QuickSwitchPanel._ShowFolders(found)
+    }
+
+    ; Searches for the text typed, unless the list is that text's already (a row chosen in it stays chosen): SearchDelay after the last key, and
+    ; before a key that uses the list (Enter, ↑ ↓), as Enter right after typing jumped to the first folder listed before. Returns whether the
+    ; list can be used: false when the text changed again or the panel was hidden meanwhile, or when the key came (a held Enter
+    ; repeats) while the one before is still searching
+    static _listedFor := "", _catchingUp := false
+    static _CatchUp() {
+        if (QuickSwitchPanel._catchingUp || !IsObject(QuickSwitchPanel._panelSearch))
+            return false
+        text := QuickSwitchPanel._panelSearch.Value
+        if (text == QuickSwitchPanel._listedFor)
+            return true
+        QuickSwitchPanel._catchingUp := true
+        try QuickSwitchPanel._SearchPanel()
+        finally QuickSwitchPanel._catchingUp := false
+        if !IsObject(QuickSwitchPanel._panelSearch)
+            return false
+        if (QuickSwitchPanel._panelSearch.Value == text)
+            return true
+        SetTimer(QuickSwitchPanel._searchTimer, -QuickSwitchPanel.SearchDelay)   ; typed on: its own timer may have come while this one searched
+        return false
     }
 
     static _EverythingInUse() => AppSettings.Feature("FileSearch")["UseEverything"] && Everything.IsRunning()
@@ -531,7 +558,7 @@ class QuickSwitchPanel {
 
     static _EmptySearch() {
         if (IsObject(QuickSwitchPanel._panelSearch) && QuickSwitchPanel._panelSearch.Value != "") {
-            QuickSwitchPanel._panelSearch.Value := ""
+            QuickSwitchPanel._panelSearch.Value := "", QuickSwitchPanel._listedFor := ""
             QuickSwitchPanel._ShowFolders(QuickSwitchPanel._panelBase)
         }
     }
@@ -548,7 +575,7 @@ class QuickSwitchPanel {
     ; Keys in the search box: ↑ ↓ choose, Enter jumps, Esc goes back to the dialog
     static PanelKey(key) {
         list := QuickSwitchPanel._panelList
-        if !IsObject(list)
+        if (!IsObject(list) || key != "Escape" && !QuickSwitchPanel._CatchUp())
             return
         count := list.GetCount(), row := list.GetNext()
         switch key {

@@ -1180,8 +1180,8 @@ class SearchWindowTests {
             SearchWindow.RerunWaits := () => waiting
             ScriptFilter._session := "Timer.ahk", ScriptFilter._last := Map("Timer.ahk", {Items: [], Error: "", Detail: ""})
             session := SearchWindow.Session := SearchSession(), SearchWindow.Input := {Value: ""}
-            start := (text) => (ran := [], waiting := true, visible := true, listed := old, session.Mode := "results", session.SetResults(old)
-                , SearchWindow.Input.Value := text, session.StartSearch(text))
+            start := (text) => (ran := [], waiting := true, visible := true, listed := old, session.Mode := "results"
+                , SearchWindow.Input.Value := text, session.StartSearch(text), session.SetResults(old))
             arrive := (rows) => (listed := rows, waiting := false, SearchWindow.LiveResultsArrived(), ran.Length ? ran[1] : "none")
             start("timer 10m Tea"), SearchWindow.Enter()
             eq("not the old row", ran.Length, 0)
@@ -1216,6 +1216,51 @@ class SearchWindowTests {
             if (SearchWindow._repaintLater != "")
                 SetTimer(SearchWindow._repaintLater, 0)
             ScriptFilter._session := savedState[4], ScriptFilter._last := savedState[5], SearchWindow._enter := ""
+        }
+    }
+
+    ; Enter while the file search still waits for its answer: it ran the first result of the text before. Now the first one of what is typed;
+    ; pressed again meanwhile (a held key repeats) it runs once; typed on or closed meanwhile: nothing
+    static EnterDuringSearch() {
+        eq := (n, a, e) => TestRunner.Equal("EnterDuringSearch." n, a, e)
+        names := ["_Execute", "IsVisible", "_Layout", "_Repaint", "_AfterResults", "ResetHover", "_NoteResults"], saved := Map()
+        for name in names
+            saved[name] := SearchWindow.GetOwnPropDesc(name)
+        savedSearch := ProviderRegistry.GetOwnPropDesc("Search"), savedReader := SearchReader.GetOwnPropDesc("Changed")
+        savedState := [SearchWindow.Session, SearchWindow.Input], ran := [], visible := true, slow := 0
+        search(this, text, skip := "") {
+            start := A_TickCount
+            while (A_TickCount - start < slow)                              ; as Everything's wait: messages and timers go on
+                Sleep(-1)
+            return [ResultItem("1 " text, "", {Kind: "text", Arg: text}), ResultItem("2 " text, "", {Kind: "text", Arg: text " 2"})]
+        }
+        try {
+            for name in names
+                SearchWindow.DefineProp(name, {Call: (*) => 0})
+            SearchReader.DefineProp("Changed", {Call: (*) => 0})
+            SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => (ran.Push(SearchWindow.SelectedItem().Arg), visible := false)})
+            SearchWindow.DefineProp("IsVisible", {Call: (*) => visible})
+            ProviderRegistry.DefineProp("Search", {Call: search})
+            session := SearchWindow.Session := SearchSession(), SearchWindow.Input := {Value: ""}
+            ; "bud" is listed, then "budget" is typed; its search takes 200 ms, and do(after 60 ms) comes in the middle of it
+            during(do) {
+                slow := 0, visible := true, ran := [], SearchWindow.Input.Value := "bud", SearchWindow._RunSearch()
+                slow := 200, SearchWindow.Input.Value := "budget", SetTimer(do, -60), SearchWindow._RunSearch(), Sleep(300)
+                return ran.Length "|" (ran.Length ? ran[1] : "")
+            }
+            eq("the first result of what is typed", during(() => SearchWindow.Enter()), "1|budget")
+            eq("pressed twice: once", during(() => (SetTimer(() => SearchWindow.Enter(), -40), SearchWindow.Enter())), "1|budget")
+            eq("typed on meanwhile: nothing", during(() => (SetTimer(() => SearchWindow.Input.Value := "budgets", -40), SearchWindow.Enter())), "0|")
+            eq("closed meanwhile: nothing", during(() => (SetTimer(() => visible := false, -40), SearchWindow.Enter())), "0|")
+            slow := 0, visible := true, ran := [], SearchWindow.Input.Value := "budget", SearchWindow._RunSearch(), SearchWindow.MoveSelection(1), SearchWindow.Enter()
+            eq("a row chosen", ran[1], "budget 2")
+        } finally {
+            for name in names
+                SearchWindow.DefineProp(name, saved[name])
+            ProviderRegistry.DefineProp("Search", savedSearch), SearchReader.DefineProp("Changed", savedReader)
+            SearchWindow.Session := savedState[1], SearchWindow.Input := savedState[2], SearchWindow._enter := ""
+            if (SearchWindow._repaintLater != "")
+                SetTimer(SearchWindow._repaintLater, 0)
         }
     }
 
@@ -1716,20 +1761,21 @@ class SearchWindowTests {
     static TypeAhead() {
         eq := (n, a, e) => TestRunner.Equal("TypeAhead." n, a, e)
         saved := Map()
-        for name in ["_RunSearch", "_Execute", "Hide"]
+        for name in ["_RunSearch", "_Execute", "Hide", "IsVisible"]
             saved[name] := SearchWindow.GetOwnPropDesc(name)
         savedInput := SearchWindow.Input, savedGui := SearchWindow.Gui
         options := AppSettings.Feature("FileSearch"), savedOptions := [options["SpacePrefix"], options["Enabled"]]
         calls := {Text: ""}
-        savedRequest := SearchWindow.Session.Request
-        SearchWindow.DefineProp("_RunSearch", {Call: (*) => (SearchWindow.Session.Request := {Text: SearchWindow.Input.Value}, calls.Text .= "search:" SearchWindow.Input.Value ";")})
+        savedText := SearchWindow.Session.ResultsText
+        SearchWindow.DefineProp("IsVisible", {Call: (*) => true})
+        SearchWindow.DefineProp("_RunSearch", {Call: (*) => (SearchWindow.Session.ResultsText := SearchWindow.Input.Value, calls.Text .= "search:" SearchWindow.Input.Value ";")})
         SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => calls.Text .= "run:" modifier ";"})
         SearchWindow.DefineProp("Hide", {Call: (*) => calls.Text .= "hide;"})
         g := Gui()
         SearchWindow.Gui := g, SearchWindow.Input := g.AddEdit("w200")
         hwnd := SearchWindow.Input.Hwnd
         apply := (text, key := "", modifier := "") => (calls.Text := "", SearchWindow._ApplyTypeAhead({Text: text, Key: key, Modifier: modifier}), calls.Text)
-        SearchWindow.Session.Mode := "results", SearchWindow.Session.FileMode := false
+        SearchWindow.Session.Mode := "results", SearchWindow.Session.FileMode := false, SearchWindow.Session.Chosen := false
         options["SpacePrefix"] := 1, options["Enabled"] := 1
         try {
             SearchWindow.Input.Value := ""
@@ -1757,7 +1803,7 @@ class SearchWindowTests {
             options["SpacePrefix"] := savedOptions[1], options["Enabled"] := savedOptions[2]
             for name, desc in saved
                 SearchWindow.DefineProp(name, desc)
-            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui, SearchWindow.Session.Request := savedRequest
+            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui, SearchWindow.Session.ResultsText := savedText
             g.Destroy()
         }
         ; a real InputHook: simulated typing is caught and kept, and no longer caught after stopping

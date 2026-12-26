@@ -13,7 +13,7 @@
 ; Then the dialog is maximized and restored (#693; no MOVESIZE events): within 2 s the panel must be only its search box over the
 ; middle of the title bar, then back where it was.
 ; Then a search in the folder panel (#1010; PanelSearch = auto, which finds files as it is an Open dialog; the built-in index over the demo folder): a file, chosen with Enter or a
-; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder and stay open, with the file's name in its
+; click, and a folder, chosen with Enter, also right after typing. The dialog must go to the file's folder / the folder and stay open, with the file's name in its
 ; file name box (nothing for a folder), the search box must be empty again in a
 ; panel that is shown, and ALTRun must log no error.
 ; Then Explorer with a second tab at "Folder B", shown (#521; Windows 11 22H2 and later; opened with Ctrl+T as a user does):
@@ -90,7 +90,7 @@ PanelRounds() {
         Timed("panel, menu " how, EachRound(MenuRound.Bind(how)))
     Timed("panel, edit favorites", EachRound(MenuEditRound))
     Timed("panel, maximize", EachRound(MaximizeRound))
-    for how in ["enter", "click", "folder"]
+    for how in ["enter", "click", "folder", "at once"]
         Timed("panel, search " how, EachRound(SearchRound.Bind(how)))
     Timed("panel, QQ.exe", EachRound(ProgramRound.Bind("QQ.exe")))
     Timed("panel, timing", EachRound(PanelTimingRound))
@@ -553,10 +553,12 @@ MaximizeRound(n) {
     Say("PASS " name " restore " n ": the panel back after " (A_TickCount - start) " ms")
 }
 
-; A search in the folder panel and its first row chosen (how: "enter" / "click" = a file, "folder" = a folder with Enter), see the top.
+; A search in the folder panel and its first row chosen (how: "enter" / "click" = a file, "folder" = a folder with Enter, "at once" = that,
+; with Enter right after the last letter: it jumped to the first folder listed before the search), see the top.
 ; (#1010's error didn't come here before its fix either, 15 rounds on Windows CI: the unit test QuickSwitchPanelHiddenAfterJump has it)
 SearchRound(how, n, program := "") {
-    name := "panel search " how (program = "" ? "" : " in " program), wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
+    name := "panel search " how (program = "" ? "" : " in " program), isFolder := how = "folder" || how = "at once"
+    wanted := isFolder ? "Sample folder" : "Panel sample.txt", target := isFolder ? wanted : "Folder A"
     if !BackToStart(program != "")
         return Fail(name, n, "couldn't send the dialog back to Start")
     if !IsObject(WaitPanel((p) => true, 3000))
@@ -571,9 +573,9 @@ SearchRound(how, n, program := "") {
         Sleep(200)
         SendText(wanted)
         start := A_TickCount, rows := ""
-        while (A_TickCount - start < 5000 && !(InStr(rows, wanted) = 1))    ; the first row, the one selected
+        while (how != "at once" && A_TickCount - start < 5000 && !(InStr(rows, wanted) = 1))    ; the first row, the one selected
             Sleep(50), rows := ListViewGetContent(, "SysListView321", panel)
-        if !(InStr(rows, wanted) = 1)
+        if (how != "at once" && !(InStr(rows, wanted) = 1))
             return Fail(name, n, "the search didn't list " wanted " first; rows: [" rows "]", logSize)
         if (how = "click") {
             ControlGetPos(&lx, &ly, , , "SysListView321", panel)
@@ -593,9 +595,9 @@ SearchRound(how, n, program := "") {
         return Fail(name, n, "ALTRun logged an error: " m[] "`n     jumped: " jumped, logSize)
     if !jumped
         return Fail(name, n, "the dialog didn't go to " target, logSize)
-    boxText := "?", expected := how = "folder" ? "" : wanted
+    boxText := "?", expected := isFolder ? "" : wanted
     try boxText := ControlGetText("Edit1", Dialog)
-    if (how != "folder" && !InStr(logged, "file in the dialog's list: selected in "))
+    if (!isFolder && !InStr(logged, "file in the dialog's list: selected in "))
         return Fail(name, n, "the file wasn't selected in the dialog's list", logSize)
     if (boxText != expected && boxText != RegExReplace(expected, "\.txt$"))   ; without the extension when Windows hides them
         return Fail(name, n, "the dialog's file name box has [" boxText "], not [" expected "]", logSize)

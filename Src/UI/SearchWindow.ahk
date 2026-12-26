@@ -642,6 +642,8 @@ class SearchWindow {
         SearchWindow._inputLen := StrLen(text)
         if (IsObject(SearchWindow._enter) && SearchWindow._enter.Text !== text)
             SearchWindow._enter := ""
+        if (SearchWindow.Session.ResultsText !== text)                      ; a row chosen among the results for the text before no longer counts
+            SearchWindow.Session.Chosen := false
         if TextTools.Match(text, "[`r`n`t]") {                                   ; multi-line text was pasted: join it into one line, the search box always has one line
             SearchWindow.Input.Value := TextTools.Replace(text, "\s*[`r`n`t]+\s*", " ")
             len := StrLen(SearchWindow.Input.Value)
@@ -828,17 +830,26 @@ class SearchWindow {
     ; until then: "timer 10m Tea" and Enter at once ran the row for "timer 10m", a reminder without its text, or cancelled the reminder
     ; listed for "timer " (#1016). So Enter waits for the results of what is typed and then runs the first one (_ContinueEnter), unless
     ; a row was chosen with the arrow keys. With nothing after the keyword it does nothing: no one has seen what the script lists yet
+    ; Likewise when the results are still those of the text before (the last character isn't searched yet, or Everything hasn't answered):
+    ; it searches first. Typed on or closed meanwhile: nothing; Enter again meanwhile (a held key repeats) is ignored
     static Enter(modifier := "") {
+        if SearchWindow._entering
+            return
         SearchWindow._enter := ""
         session := SearchWindow.Session
-        if (IsObject(session.Request) && session.Request.Text !== SearchWindow.Input.Value)   ; the last character isn't searched yet
-            SearchWindow._RunSearch()
+        if (!session.Chosen && session.ResultsText !== (text := SearchWindow.Input.Value)) {
+            SearchWindow._entering := true
+            try SearchWindow._RunSearch()
+            finally SearchWindow._entering := false
+            if (!SearchWindow.IsVisible() || SearchWindow.Input.Value !== text || session.ResultsText !== text)
+                return
+        }
         if (session.Mode != "results" || session.FileMode || session.Chosen || !SearchWindow.RerunWaits.Call())
             return SearchWindow._Execute(modifier)
         if (SearchQuery(SearchWindow.Input.Value).Rest != "")
             SearchWindow._enter := {Text: SearchWindow.Input.Value, Modifier: modifier, Until: A_TickCount + SearchWindow.RerunWaitMs}
     }
-    static _enter := ""
+    static _enter := "", _entering := false
 
     ; Live results arrived: runs the first one if Enter is waiting for them. Typing on, moving the selection or closing the window calls it
     ; off; when the script failed nothing runs (the row then shown opens the script in the editor)
