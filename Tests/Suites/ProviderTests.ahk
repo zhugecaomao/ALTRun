@@ -81,16 +81,6 @@ class ProviderTests {
         ClipboardData.SetFiles([A_ScriptDir])
         eq("clipboard: files", WebSearchProvider.ClipboardText(), "")
         A_Clipboard := saved
-        ; Built-in engines' old default URLs in existing settings files become {query|clipboard}; changed and user-added ones are left alone
-        data := Map("Features", Map("WebSearch", Map("Engines", [
-            Map("Id", "google", "Url", "https://www.google.com/search?q={query}"),
-            Map("Id", "bing", "Url", "https://www.bing.com/search?q={query}&setlang=en"),
-            Map("Id", "amz", "Url", "https://www.amazon.com/s?k={query}")])))
-        engines := data["Features"]["WebSearch"]["Engines"]
-        eq("upgrade engines", AppSettings._UpgradeEngines(data) "|" engines[1]["Url"] "|" engines[2]["Url"] "|" engines[3]["Url"]
-            , "1|https://www.google.com/search?q={query|clipboard}|https://www.bing.com/search?q={query}&setlang=en|https://www.amazon.com/s?k={query}")
-        eq("upgrade engines: only once", AppSettings._UpgradeEngines(data), false)
-        eq("upgrade engines: no web search", AppSettings._UpgradeEngines(Map("Features", Map())), false)
         for engine2 in AppSettings.Feature("WebSearch")["Engines"]
             eq("default engine uses clipboard: " engine2["Id"], WebSearchProvider.UsesClipboard(engine2["Url"]), true)
         ; Icon: the browser's icon when not given / the file doesn't exist; images as thumbnails; relative paths start from the Data folder

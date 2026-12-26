@@ -77,7 +77,7 @@ https://dictionary.cambridge.org/dictionary/english/{query}
 - The clipboard is read only after the keyword and a space (`g `); the completion hint for only the keyword (`g`) or the engine name (for example `google`) doesn't read it
 - Only text is used: whitespace is merged into one space, at most 200 characters. When text and an image are copied together (for example Excel cells), the text is searched; copied files are not searched
 - Content copied from password managers (KeePass, 1Password, Bitwarden...) is not read, just like in the clipboard history; the full address is shown under the title before you press `Enter`, so you can see what will be sent
-- When you upgrade, built-in engines whose URL is still the old default (`{query}`) switch to `{query|clipboard}`; engines whose URL you changed and engines you added are left alone. To get this for them, change `{query}` to `{query|clipboard}` in the URL
+- Engines with `{query}` in their URL (ones you added, or built-in ones you changed) don't do this. To get it, change `{query}` to `{query|clipboard}`; to turn it off, change `{query|clipboard}` to `{query}`
 - In the clipboard history, select a text item and press `→` to search it with each site
 
 ## Importing and exporting
