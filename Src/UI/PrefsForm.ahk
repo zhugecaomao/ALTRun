@@ -113,7 +113,8 @@ class PrefsForm {
 
     ; The small gray description below a setting ("<labelKey>.Desc" in I18n); nothing if there is none. x: aligned with the left of the control above;
     ; right: where it ends (0 = the right edge of the page)
-    static Desc(labelKey, x, text := "", controlType := "Text", right := 0) {
+    static Desc(labelKey, x, text := "", right := 0) {
+        controlType := "Text"
         if (text = "") {
             if !PrefsForm.HasDesc(labelKey)
                 return
@@ -152,11 +153,6 @@ class PrefsForm {
     ; A full-width gray description (below lists)
     static Note(textKey) {
         PrefsForm.Desc("", PrefsForm.ContentX, I18n.T(textKey))
-    }
-
-    ; The same with links (<a href="...">...</a>: the target is run when clicked, a web page or a program)
-    static LinkNote(text) {
-        PrefsForm.Desc("", PrefsForm.ContentX, text, "Link")
     }
 
     static Gap() {
@@ -217,7 +213,7 @@ class PrefsForm {
         PrefsForm.Bind(path, () => ctrl.Value)
         hasDesc := (desc != "" || PrefsForm.HasDesc(labelKey))
         PrefsForm.Below(hasDesc ? 0 : 6, ctrl)
-        PrefsForm.Desc(labelKey, x + PrefsForm.CheckIndent, desc, , width ? x + width : 0)   ; aligned with the check box's text, no wider than it
+        PrefsForm.Desc(labelKey, x + PrefsForm.CheckIndent, desc, width ? x + width : 0)   ; aligned with the check box's text, no wider than it
         return ctrl
     }
 

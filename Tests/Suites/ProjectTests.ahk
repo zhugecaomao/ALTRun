@@ -233,6 +233,31 @@ class ProjectTests {
         TestRunner.Equal("I18nUnused", unused, "")
     }
 
+    ; Every function and property of the program is used by the program or the tests: one whose last caller was removed stayed behind
+    ; unnoticed (four were found on 2026-12-26, two of them left since the delayed start page was removed). Compared by name only, in
+    ; strings too (HasMethod(x, "Warm")), so one with the name of another that is used isn't found. A name put together at run time goes into
+    ; built, with the code that does it
+    static UnusedFunctions() {
+        built := Map("canedititem", 'ResultActions._ProviderCan: "Can" method')
+        Loop 6
+            built["_from" (A_Index + 1)] := 'SchemaMigration.Upgrade: "_From" version'
+        root := RegExReplace(A_ScriptDir, "\\[^\\]+$"), counts := Map(), defined := Map(), found := ""
+        for folder in ["Src", "Lib", "Tests"]
+            Loop Files, root "\" folder "\*.ahk", "R" {
+                code := RegExReplace(FileRead(A_LoopFileFullPath, "UTF-8"), "m)(^|\s);.*$"), fileName := A_LoopFileName, pos := 1
+                while (folder != "Tests" && pos := RegExMatch(code, "m)^    static (\w+)[ \t]*(?:\(|=>|:=|\{|\[)", &m, pos))
+                    defined[StrLower(m[1])] := fileName " " m[1], pos += m.Len
+                Loop Parse, StrLower(RegExReplace(code, "\W+", " ")), " "
+                    counts[A_LoopField] := counts.Get(A_LoopField, 0) + 1
+            }
+        for name, where in defined
+            if (counts[name] = 1 && !built.Has(name))
+                found .= where ", "
+        TestRunner.Equal("UnusedFunctions", RTrim(found, ", "), "")
+        for name in built
+            TestRunner.True("UnusedFunctions." name " is still there", defined.Has(name))
+    }
+
     ; Wiki pages in English and Chinese (English Usage / Chinese Usage-zh): every page has a Chinese page, Wiki links in pages point to pages that exist,
     ; and the help pages the program opens (cheat sheet, F1 in Preferences) exist in both languages; no old en- pages any more
     static WikiPages() {
