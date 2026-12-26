@@ -554,6 +554,9 @@ class SearchWindowTests {
         ThemeManager.Load("Dark")
         eq("user overrides builtin", ThemeManager.Get("Title"), "FF0000")
         eq("user override keeps builtin", ThemeManager.Get("Background"), "1E1F22")
+        FileAppend('{"Background": "#101820", "Title": "#F0F0F0", "FontName": "#1 Font"}', ThemeManager.UserDir "\Hash.json", "UTF-8")   ; colors written as on the web
+        hash := ThemeManager.Resolve("Hash")
+        eq("colors with #", hash["Background"] "|" hash["Title"] "|" hash["FontName"], "101820|F0F0F0|#1 Font")
         DirDelete(ThemeManager.UserDir, true)
 
         ThemeManager.Load("System")

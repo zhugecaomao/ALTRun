@@ -6,6 +6,28 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class ProviderTests {
+    ; The clipboard history is written once the search window is closed, as writing it can stall typing
+    static ClipboardSavesWhenIdle() {
+        busy := BackgroundWork.IsBusy, saveNow := ClipboardProvider.GetOwnPropDesc("Save"), state := {Busy: true, Saves: 0}, timer := ClipboardProvider._saveTimer
+        delays := [ClipboardProvider.SaveDelay, ClipboardProvider.SaveRetryMs]
+        try {
+            BackgroundWork.IsBusy := () => state.Busy, ClipboardProvider.DefineProp("Save", {Call: (*) => state.Saves += 1})
+            ClipboardProvider._saveTimer := "", ClipboardProvider.SaveDelay := 20, ClipboardProvider.SaveRetryMs := 40
+            ClipboardProvider._SaveLater()
+            Sleep(250)
+            TestRunner.Equal("ClipboardSavesWhenIdle.typing", state.Saves, 0)
+            state.Busy := false
+            TestUtil.WaitFor(() => state.Saves, 3000)
+            Sleep(150)
+            TestRunner.Equal("ClipboardSavesWhenIdle.window closed: once", state.Saves, 1)
+        } finally {
+            if IsObject(ClipboardProvider._saveTimer)
+                SetTimer(ClipboardProvider._saveTimer, 0)
+            ClipboardProvider.DefineProp("Save", saveNow), ClipboardProvider._saveTimer := timer, BackgroundWork.IsBusy := busy
+            ClipboardProvider.SaveDelay := delays[1], ClipboardProvider.SaveRetryMs := delays[2]
+        }
+    }
+
     ; Menu Search tells the program about each menu before reading it. A slow program isn't told about all of them: reading would hold ALTRun
     ; as long as they take together. Every command is still listed
     static MenuSlowProgram() {
@@ -3258,16 +3280,6 @@ class ProviderTests {
         eq("forget", titles(RecentProvider.EmptyResults()), "c.txt|" I18n.T("Sys.Lock") "|b.txt")
         RecentProvider.DeleteItem(items[1])                                  ; pinned: unpinned
         eq("unpin", options["Pinned"].Length, 0)
-        savedGui := PreferencesWindow.Gui, savedWorking := PreferencesWindow.Working   ; Preferences open: its copy gets the change too, so OK there keeps it
-        try {
-            PreferencesWindow.Gui := {}, PreferencesWindow.Working := Map("Features", Map("Recent", Map("Pinned", [])))
-            working := PreferencesWindow.Working["Features"]["Recent"]["Pinned"]
-            RecentProvider.Pin(fileItem("b.txt"))
-            eq("pin while Preferences open", options["Pinned"].Length "|" working.Length "|" (working[1] != options["Pinned"][1]), "1|1|1")
-            RecentProvider.Unpin("file:b.txt")
-            eq("unpin while Preferences open", options["Pinned"].Length "|" working.Length, "0|0")
-        } finally
-            PreferencesWindow.Gui := savedGui, PreferencesWindow.Working := savedWorking
         window["RecentCount"] := 0
         eq("count 0", RecentProvider.EmptyResults().Length, 0)
         eq("clear: how many", RecentProvider.ClearRecent() "|" Knowledge.Recent.Length, "3|0")

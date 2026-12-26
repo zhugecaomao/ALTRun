@@ -268,12 +268,6 @@ class QuickSwitchPanel {
               , Dark: QuickSwitchPanel.IsDarkColor(background)}
     }
 
-    ; "RRGGBB" -> a Windows COLORREF (0x00BBGGRR)
-    static ColorRef(hex) {
-        value := Integer("0x" hex)
-        return ((value & 0xFF) << 16) | (value & 0xFF00) | ((value >> 16) & 0xFF)
-    }
-
     ; Each cell sets its own colors: the selected row in the theme's selection color, paths and sources in gray (NMLVCUSTOMDRAW)
     static _OnCustomDraw(lParam) {
         static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDDS_SUBITEMPREPAINT := 0x30001
@@ -293,8 +287,8 @@ class QuickSwitchPanel {
         stateOffset := x64 ? 64 : 40
         NumPut("UInt", NumGet(lParam, stateOffset, "UInt") & ~0x11, lParam, stateOffset)   ; remove CDIS_SELECTED / CDIS_FOCUS so the system's blue highlight isn't drawn
         text := selected ? (column ? colors.SelectedSubtitle : colors.SelectedText) : (column ? colors.Subtitle : colors.Text)
-        NumPut("UInt", QuickSwitchPanel.ColorRef(text), lParam, x64 ? 80 : 48)
-        NumPut("UInt", QuickSwitchPanel.ColorRef(selected ? colors.Selected : colors.Background), lParam, x64 ? 84 : 52)
+        NumPut("UInt", Win.ColorToBgr(text), lParam, x64 ? 80 : 48)
+        NumPut("UInt", Win.ColorToBgr(selected ? colors.Selected : colors.Background), lParam, x64 ? 84 : 52)
         return CDRF_NEWFONT
     }
 

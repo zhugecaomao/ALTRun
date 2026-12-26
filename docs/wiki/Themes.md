@@ -105,7 +105,7 @@ You can also write only the keys you want to change and use `Base` to say which 
 - If a theme file has a syntax error (a missing comma, say), ALTRun shows a notice at startup with the file name and line, and uses Light in its place (also when it is only the `Base` of the chosen theme)
 
 ## Available keys
-Colors are always `RRGGBB` (without `#`); font sizes are in pt; sizes are pixels at 96 DPI and scale with the display automatically.
+Colors are written as `RRGGBB` (`#RRGGBB` works too); font sizes are in pt; sizes are pixels at 96 DPI and scale with the display automatically.
 
 | Key | Light default | Description |
 |---|---|---|

@@ -850,9 +850,17 @@ class ClipboardProvider {
         return formats
     }
 
+    ; Not while the search window is open: writing the history (about 0.1 s) would stall typing
+    static SaveDelay := 2000, SaveRetryMs := 2000
     static _SaveLater() {
         if (ClipboardProvider._saveTimer = "")
-            ClipboardProvider._saveTimer := Logger.Watch("save clipboard", () => ClipboardProvider.Save())
-        SetTimer(ClipboardProvider._saveTimer, -2000)
+            ClipboardProvider._saveTimer := Logger.Watch("save clipboard", () => ClipboardProvider._SaveWhenIdle())
+        SetTimer(ClipboardProvider._saveTimer, -ClipboardProvider.SaveDelay)
+    }
+
+    static _SaveWhenIdle() {
+        if !BackgroundWork.CanRun()
+            return SetTimer(ClipboardProvider._saveTimer, -ClipboardProvider.SaveRetryMs)
+        ClipboardProvider.Save()
     }
 }

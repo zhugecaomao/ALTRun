@@ -226,7 +226,7 @@ class ThemeManager {
             theme := ThemeManager.Defaults()
         for key, value in data
             if (key != "Base")
-                theme[key] := value
+                theme[key] := TextTools.Match(IsObject(value) ? "" : value, "i)^#([0-9a-f]{6})$", &m) ? m[1] : value   ; "#1E1F22", as on the web, stopped the search window from being made
         return theme
     }
 
