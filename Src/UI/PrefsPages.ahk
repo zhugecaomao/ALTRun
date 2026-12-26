@@ -333,15 +333,16 @@ class PrefsPages {
         list.SetImageList(ThemePreview.ImageList(themes, thumbW, thumbH), 0)   ; 0 = large icons
         SendMessage(0x1035, 0, PrefsPages.GalleryColumnWidth(list, thumbW) | ((thumbH + Win.Scale(30)) << 16), list.Hwnd)          ; LVM_SETICONSPACING
         current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
-        selected := 1
+        selected := 0                                                       ; none: its file isn't there now (e.g. not synced yet), the setting stays
         for index, themeName in themes {
             list.Add("Icon" index, PrefsPages._ThemeLabel(themeName))
             if (themeName = current)
                 selected := index
         }
-        list.Modify(selected, "Select Focus Vis")
+        if selected
+            list.Modify(selected, "Select Focus Vis")
         list.OnNotify(-101, (ctrl, lParam) => PrefsPages._OnGalleryChange(lParam))          ; LVN_ITEMCHANGED (selection by the program counts too)
-        PrefsForm.Bind(path, () => themes[list.GetNext() || selected])
+        PrefsForm.Bind(path, () => (row := list.GetNext()) ? themes[row] : current)
         PrefsForm.Below(8, list)
         return list
     }

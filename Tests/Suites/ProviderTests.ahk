@@ -6,6 +6,31 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class ProviderTests {
+    ; Menu Search tells the program about each menu before reading it. A slow program isn't told about all of them: reading would hold ALTRun
+    ; as long as they take together. Every command is still listed
+    static MenuSlowProgram() {
+        bar := MenuBar(), told := {Count: 0, Ms: 0}, savedCache := MenuProvider._cache
+        Loop 25 {
+            sub := Menu(), sub.Add("Command " A_Index, (*) => 0)
+            bar.Add("Menu " A_Index, sub)
+        }
+        opening := (*) => (told.Count += 1, DllCall("Sleep", "UInt", told.Ms))
+        g := Gui(), g.MenuBar := bar, OnMessage(0x117, opening)             ; WM_INITMENUPOPUP
+        read(ms) {
+            told.Count := 0, told.Ms := ms, MenuProvider._cache := {Hwnd: 0, Time: 0, Commands: []}
+            return MenuProvider.Commands(g.Hwnd, DllCall("GetMenu", "Ptr", g.Hwnd, "Ptr")).Length
+        }
+        try {
+            TestRunner.Equal("MenuSlowProgram.quick: all told", read(0) "|" told.Count, "25|25")
+            commands := read(150)
+            TestRunner.True("MenuSlowProgram.slow: " told.Count " told, " commands " commands", commands = 25 && told.Count >= 3 && told.Count <= 5)
+        } finally {
+            OnMessage(0x117, opening, 0)
+            MenuProvider._cache := savedCache
+            g.Destroy()
+        }
+    }
+
     static WebSearch() {
         items := WebSearchProvider.Search(SearchQuery("g hello world"))
         TestRunner.Equal("WebSearch.count", items.Length, 1)
