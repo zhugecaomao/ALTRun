@@ -201,8 +201,6 @@ class AppSettings {
             changed := true
         if (data.Count && AppSettings._KeepPrevious(data))
             changed := true
-        if (data.Count && AppSettings._UpgradeEngines(data))
-            changed := true
         if AppSettings._MergeDefaults(data, AppSettings.Defaults())
             changed := true
         if AppSettings.FirstRun                                             ; a new installation asks first (App.AskLaunchAtLogin); off until it is answered,
@@ -419,27 +417,6 @@ class AppSettings {
         theme := appearance.Has("Theme") ? appearance["Theme"] : ""
         appearance["Density"] := TextTools.Match(theme, "i)^(Dark|Light|Midnight)Compact$") ? "Normal" : "Comfortable"
         return true
-    }
-
-    ; Since 2026.10.19.18 the built-in search engines use {query|clipboard}: built-in engines (by Id) whose URL in an existing settings file is still
-    ; the old default ({query}) get the new form; changed URLs are left alone. Returns whether anything changed
-    static _UpgradeEngines(data) {
-        if !(data.Has("Features") && data["Features"] is Map && data["Features"].Has("WebSearch") && data["Features"]["WebSearch"] is Map)
-            return false
-        webSearch := data["Features"]["WebSearch"]
-        if !(webSearch.Has("Engines") && webSearch["Engines"] is Array)
-            return false
-        upgrades := Map()
-        for engine in AppSettings._DefaultEngines()
-            upgrades[engine["Id"]] := [StrReplace(engine["Url"], "{query|clipboard}", "{query}"), engine["Url"]]
-        changed := false
-        for engine in webSearch["Engines"] {
-            if !(engine is Map && engine.Has("Id") && engine.Has("Url") && upgrades.Has(engine["Id"]))
-                continue
-            if (engine["Url"] == upgrades[engine["Id"]][1])
-                engine["Url"] := upgrades[engine["Id"]][2], changed := true
-        }
-        return changed
     }
 
     ; Settings that moved to the group of their Preferences page: [old section path, key, new section]. In version 7, and later
