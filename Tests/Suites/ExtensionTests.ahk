@@ -1960,7 +1960,8 @@ class ExtensionTests {
             eq("address bar jump: the folder is put in, not typed", typed, false)
             eq("address bar jump: into the address bar (waits for Alt+D)", RegExReplace(filled, "^Edit\d+"), " in ComboBox < ComboBoxEx32")
             eq("address bar jump: the file name box isn't the address bar", fileBoxIsBar, false)
-            eq("address bar jump: a second jump waits for the first", Trim(jumpOrder), "first-done second")
+            ; (a dialog slow to answer: the second one may go first, and the first one isn't made then, see SecondJumpWins)
+            eq("address bar jump: a second jump waits for the first", InStr("|first-done second|second first-done|", "|" Trim(jumpOrder) "|") > 0, true)
             eq("address bar jump: the first one isn't typed either", firstTyped, false)
             eq("address bar jump: the dialog ends in the second folder", last, second)
             eq("address bar jump: nothing chosen after Cancel", chosen, "[]")
@@ -2425,6 +2426,29 @@ class ExtensionTests {
             try DirDelete(top, true)
             try FileDelete(helper)
             try FileDelete(result)
+        }
+    }
+
+    ; A second folder chosen while the first jump still waits for the dialog's answer: the dialog ends in the second one, and the first
+    ; jump isn't made after it
+    static SecondJumpWins() {
+        g := Gui(, "ALTRun jump test"), g.Show("NoActivate w200 h50 x0 y0")
+        saved := Map("Answers", FileDialogs.GetOwnPropDesc("Answers"), "_Jump", FileDialogs.GetOwnPropDesc("_Jump")), made := [], first := A_Temp "\", second := A_WinDir "\"
+        between := ""
+        try {
+            FileDialogs.DefineProp("_Jump", {Call: (this, folder, dialog) => made.Push(folder)})
+            FileDialogs.DefineProp("Answers", {Call: (*) => ((next := between) != "" ? (between := "", FileDialogs.SetDialogPath(next, g.Hwnd)) : 0, true)})
+            FileDialogs.SetDialogPath(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.one jump", made.Length "|" made[1], "1|" first)
+            made := [], between := second
+            FileDialogs.SetDialogPath(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.another one meanwhile: only that one", made.Length "|" made[1], "1|" second)
+            made := [], FileDialogs.Jump(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.asked for by the administrator helper (no number)", made.Length, 1)
+        } finally {
+            for name, desc in saved
+                FileDialogs.DefineProp(name, desc)
+            g.Destroy()
         }
     }
 

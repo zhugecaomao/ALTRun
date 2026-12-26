@@ -330,7 +330,7 @@ class FileDialogs {
                 return FileDialogs._gaveUp := true
             }
         }
-        return FileDialogs.Jump(folder, dialog)
+        return FileDialogs.Jump(folder, dialog, jump)
     }
 
     ; A dialog can hang for seconds: its controls are read and set with a time limit (see Win.Answers), and Win.NoAnswer ends the work
@@ -363,10 +363,11 @@ class FileDialogs {
     ; One jump at a time (Critical): a jump that types takes a moment, longer when SendInput falls back to single key events (another
     ; program's keyboard hook), and a second click in the panel meanwhile started a second jump whose path was typed into the middle
     ; of the first (#600). Now it waits until this one is done, then runs
-    static Jump(folder, dialog) {
+    ; jump: its number (_jumps); a later one that already ran, while this one waited for the dialog's answer, counts: this one isn't made
+    static Jump(folder, dialog, jump := 0) {
         wasCritical := A_IsCritical
         Critical
-        try return FileDialogs._Jump(folder, dialog)
+        try return (jump && jump != FileDialogs._jumps) ? "" : FileDialogs._Jump(folder, dialog)
         finally Critical(wasCritical)
     }
 
