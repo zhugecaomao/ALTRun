@@ -346,6 +346,17 @@ class PreferencesTests {
             filter.Value := "nothing like it"
             PrefsListPages._FillScripts(false)
             eq("filtered out: no rows, no script", list.GetCount() "|" PrefsListPages._ScriptAt(1), "0|")
+            ; searching reads the folder again when it changed (ScriptProvider.Search), also while the page shows the list from before
+            filter.Value := ""
+            PrefsListPages._FillScripts(false)
+            FileDelete(root "\backup.ahk"), ScriptProvider.Load()
+            opens(row) {
+                try return PrefsListPages._ScriptAt(row).Name
+                catch as e
+                    return e.Message
+            }
+            eq("a script gone since: each row's own script", ScriptProvider.Scripts.Length "|" list.GetText(1, 1) "=" opens(1) "|" list.GetText(2, 1) "=" opens(2)
+                , "1|Backup=backup.ahk|OCR=Tools\ocr.ahk")
         } finally {
             PrefsListPages._scriptList := saved[1], PrefsListPages._scriptDetail := saved[2], PrefsListPages._scriptFilter := saved[3]
             ScriptProvider.Folder := saved[4], ScriptProvider.Scripts := saved[5], setting["Subfolders"] := saved[6]
