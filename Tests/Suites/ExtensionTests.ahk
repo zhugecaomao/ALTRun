@@ -2306,36 +2306,39 @@ class ExtensionTests {
         }
     }
 
-    ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open):
-    ; with Win.KeepClicks each one arrives before the next. Without it, printed for comparison, some are lost. Only on Windows CI: it
-    ; moves the mouse
+    ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open),
+    ; each after a click into a box, as after searching (with the caret already in the list none was lost): with Win.KeepClicks each one
+    ; arrives. Without it, printed for comparison, about a quarter is lost. Only on Windows CI: it moves the mouse
     static ListClicksReal() {
         eq := (n, a, e) => TestRunner.Equal("ListClicksReal." n, a, e)
         ; what doesn't need the mouse
         g := Gui(, "ALTRun list clicks"), list := g.AddListView("w300 h200 -Multi", ["Name"]), hwnd := list.Hwnd
         Win.KeepClicks(list)
         try {
-            Win._ReleaseTaken(0, 0, hwnd)
-            eq("a release without a press: nothing to do", Win._release, "")
-            Win._listDown[hwnd] := 1, Win._ReleaseTaken(0, 0, hwnd), SetTimer(Win._releaseTimer, 0)
-            first := Win._release, Win._PostRelease(), Win._ReleaseTaken(0, 0, hwnd)
-            eq("taken from the list: posted, counted once though taken again", (first = Win._release) " " first.Tries, "1 1")
-            Win._listDown[hwnd] := 0, Win._PostRelease()
-            eq("the list has it: over", Win._release, "")
-            Win._listDown[hwnd] := 1, Win._ReleaseTaken(0, 0, hwnd), Win._release.Tries := Win.ReleaseTries, Win._PostRelease()
-            eq("not for ever", Win._release, "")
+            Win._ReleaseTaken(hwnd)
+            eq("a release without a press: nothing to do", Win._waiting, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(hwnd), SetTimer(Win._releaseTimer, 0)
+            DllCall("SetCapture", "Ptr", hwnd), Win._EndWait()
+            eq("taken from the list: its capture is released", DllCall("GetCapture", "Ptr") " " Win._waiting.Tries, "0 1")
+            DllCall("SetCapture", "Ptr", g.Hwnd), Win._EndWait()
+            eq("another window's capture is left alone", DllCall("GetCapture", "Ptr") = g.Hwnd, true)
+            DllCall("ReleaseCapture"), Win._listDown[hwnd] := 0, Win._EndWait()
+            eq("the click came: over", Win._waiting, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(hwnd), Win._waiting.Tries := Win.ReleaseTries, Win._EndWait()
+            eq("not for ever", Win._waiting, "")
         } finally
-            SetTimer(Win._releaseTimer, 0), Win._release := "", g.Destroy()
+            SetTimer(Win._releaseTimer, 0), Win._waiting := "", g.Destroy()
         if (EnvGet("GITHUB_ACTIONS") != "true")
             return
-        script := A_Temp "\ALTRunTestListClicks.ahk", clicked := A_Temp "\ALTRunTestListClicks.txt", total := 60
+        script := A_Temp "\ALTRunTestListClicks.ahk", clicked := A_Temp "\ALTRunTestListClicks.txt"
         CoordMode("Mouse", "Screen"), MouseGetPos(&mouseX, &mouseY)
         try {
             for keep in [0, 1] {
                 try FileDelete(script)
                 try FileDelete(clicked)
                 FileAppend('#NoTrayIcon`n#Warn All, Off`n#Include ' A_ScriptDir '\..\Lib\Logger.ahk`n#Include ' A_ScriptDir '\..\Lib\TextTools.ahk`n#Include ' A_ScriptDir '\..\Lib\Util.ahk`n'
-                    . 'g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), lv := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])`n'
+                    . 'g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), g.AddEdit("x0 y200 w300 h30")`n'
+                    . 'lv := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])`n'
                     . 'Loop 8`n    lv.Add(, "Row " A_Index)`n'
                     . (keep ? 'Win.KeepClicks(lv)`n' : '')
                     . 'lv.OnEvent("Click", (ctrl, row) => FileAppend(row, "' clicked '"))`n'
@@ -2345,10 +2348,11 @@ class ExtensionTests {
                 window := WinWait("ALTRun list clicks ahk_pid " pid, , 10)
                 WinActivate("ahk_id " window), WinWaitActive("ahk_id " window, , 3), Sleep(300)
                 WinGetClientPos(&x, &y, , , "ahk_id " window)
-                wanted := "", lost := 0, before := 0
-                Loop total {                                                ; rows 1 and 5 in turn, far enough apart not to be double clicks
+                wanted := "", lost := 0, before := 0, total := keep ? 50 : 20
+                Loop total {
+                    Click(x + 100, y + 215), Sleep(Random(120, 220))
                     row := Mod(A_Index, 2) ? 1 : 5, wanted .= row
-                    MouseMove(x + 40, y + 8 + (row - 1) * 18, 0), Click("Down"), Sleep(Random(10, 60)), Click("Up"), Sleep(160)
+                    MouseMove(x + 40, y + 8 + (row - 1) * 18, 0), Click("Down"), Sleep(Random(10, 80)), Click("Up"), Sleep(160)
                     arrived := FileExist(clicked) ? FileGetSize(clicked) : 0
                     lost += arrived = before, before := arrived
                 }
