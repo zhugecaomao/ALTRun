@@ -175,15 +175,6 @@ class Path {
         return raw
     }
 
-    ; The reverse: common folders back to placeholders, so the settings file works on other machines
-    static Shorten(path) {
-        path := StrReplace(path, A_Temp, "%Temp%")
-        if (od := EnvGet("OneDrive"))
-            path := StrReplace(path, od, "%OneDrive%")
-        return path
-    }
-
-    ; Just the file name, for lists
     ; Opens a text file with the default program for its type (e.g. .log set to open with Notepad4), or Notepad if that fails.
     ; Only for types whose default action is viewing (.log .txt): scripts (.ahk .bat) run by default, .json often has no association.
     ; runner is passed only by tests (instead of Run)
@@ -546,13 +537,6 @@ class Win {
     ; than the area, its top-left (the title bar) stays on it
     static FitOnScreen(x, y, w, h, area) => {X: Max(area.Left, Min(x, area.Right - w)), Y: Max(area.Top, Min(y, area.Bottom - h))}
 
-    ; Dark title bar on Windows 10/11
-    static SetDarkTitleBar(hwnd, dark := true) {
-        static ATTR := 20
-        try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", ATTR,
-                    "Int*", dark ? 1 : 0, "UInt", 4)
-    }
-
     ; Switch to an English input language (US keyboard layout)
     static SwitchToEnglishIME() {
         try DllCall("ActivateKeyboardLayout", "UInt", 0x04090409, "UInt", 0)
@@ -834,20 +818,6 @@ class Win {
         if (IsObject(names) && names.Has(name))
             return names[name]
         return (StrLen(name) = 1) ? StrUpper(name) : name
-    }
-}
-
-
-;===============================================================================
-; Arr - small array helpers
-;===============================================================================
-class Arr {
-    ; Position of the first value in arr (1-based), 0 if not found.
-    static IndexOf(value, arr) {
-        for index, element in arr
-            if (element = value)
-                return index
-        return 0
     }
 }
 

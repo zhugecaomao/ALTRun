@@ -301,15 +301,7 @@ class FileIndex {
         }
         text := packed.Text, starts := packed.Starts, indexes := packed.Indexes, at := 1
         while (at := InStr(text, needle, true, at)) {
-            lo := 1, hi := indexes.Length                                   ; the last line starting before at
-            while (lo < hi) {
-                mid := (lo + hi + 1) >> 1
-                if (starts[mid] < at)
-                    lo := mid
-                else
-                    hi := mid - 1
-            }
-            index := indexes[lo]
+            lo := FileIndex._LineAt(starts, indexes.Length, at), index := indexes[lo]
             if (!scores.Has(index) && (score := FileIndex.PinyinScore(needle, SubStr(text, starts[lo] + 1, starts[lo + 1] - starts[lo] - 1))))
                 scores[index] := score, matches.Push(index)
             at := starts[lo + 1] + 1                                        ; on to the next line
@@ -359,18 +351,23 @@ class FileIndex {
         return true
     }
 
+    ; The line of a packed text that position at is in: the last of its count lines starting before at (starts: where each begins, ascending)
+    static _LineAt(starts, count, at) {
+        lo := 1, hi := count
+        while (lo < hi) {
+            mid := (lo + hi + 1) >> 1
+            if (starts[mid] < at)
+                lo := mid
+            else
+                hi := mid - 1
+        }
+        return lo
+    }
+
     static _FindSpelled(pattern, scores, matches) {
         packed := FileIndex._spelled, text := packed.Text, starts := packed.Starts, indexes := packed.Indexes, at := 1
         while (at := TextTools.MatchLong(&text, pattern, , at)) {
-            lo := 1, hi := indexes.Length                                   ; the last line starting before at
-            while (lo < hi) {
-                mid := (lo + hi + 1) >> 1
-                if (starts[mid] < at)
-                    lo := mid
-                else
-                    hi := mid - 1
-            }
-            index := indexes[lo]
+            lo := FileIndex._LineAt(starts, indexes.Length, at), index := indexes[lo]
             if !scores.Has(index) {
                 line := SubStr(text, starts[lo] + 1, starts[lo + 1] - starts[lo] - 1)
                 if (score := FuzzyMatcher.SpelledScore(Pinyin.MatchSpelled(pattern, line), StrLen(line) - StrLen(StrReplace(line, Chr(1)))))
