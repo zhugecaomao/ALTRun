@@ -203,6 +203,8 @@ class AppSettings {
             changed := true
         if (data.Count && AppSettings._UpgradeEngines(data))
             changed := true
+        if (data.Count && AppSettings._RenamePanelSearch(data))
+            changed := true
         if AppSettings._MergeDefaults(data, AppSettings.Defaults())
             changed := true
         if AppSettings.FirstRun                                             ; a new installation asks first (App.AskLaunchAtLogin); off until it is answered,
@@ -440,6 +442,19 @@ class AppSettings {
                 engine["Url"] := upgrades[engine["Id"]][2], changed := true
         }
         return changed
+    }
+
+    ; Extensions.QuickSwitch.PanelSearch (what the dialog panel's search box finds) became PanelFinds with the new default "auto" in
+    ; 2026.12.16.54: "all" is kept; "folders" was only the old default, which every file has, so it becomes "auto". "folders" chosen from now
+    ; on is in the new key and stays. With both (an older ALTRun read this file and filled the old one in), the new one counts. Returns whether anything changed
+    static _RenamePanelSearch(data) {
+        try options := data["Extensions"]["QuickSwitch"]
+        if !(IsSet(options) && options is Map && options.Has("PanelSearch"))
+            return false
+        if !options.Has("PanelFinds")
+            options["PanelFinds"] := (options["PanelSearch"] = "all") ? "all" : "auto"
+        options.Delete("PanelSearch")
+        return true
     }
 
     ; Settings that moved to the group of their Preferences page: [old section path, key, new section]. In version 7, and later
@@ -900,7 +915,7 @@ class AppSettings {
                     "Favorites"        , [],                                ; favorite folders, in the folder panel's star menu (right-click a row there to add / remove)
                     "FavoritesNoSubfolders", 0,                             ; 1: the star menu lists the favorites only, not their subfolders (#687)
                     "RecentFolders"    , 10,                                ; how many recent folders the menu lists, 0 = none
-                    "PanelSearch"      , "folders",                         ; panel search box: folders = folders only, all = folders and files
+                    "PanelFinds"       , "auto",                            ; panel search box: auto = files too in dialogs that open files, folders = folders only, all = folders and files
                     "ShowPanel"        , 1,                                 ; show the folder panel below a dialog as soon as it appears (as in Listary); one click jumps there
                     "AutoSwitch"       , 0,
                     "AutoSwitchOnOpen" , 0,                                 ; a dialog that has just opened jumps too, to the file manager used last (overrides the folder the program remembers)
