@@ -7,6 +7,65 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class CoreTests {
+    ; What a check for updates says: the heading and the text of each result, in every language
+    static UpdateMessages() {
+        eq := (n, a, e) => TestRunner.Equal("UpdateMessages." n, a, e)
+        saved := [UpdateChecker.sayFn, UpdateChecker.StateFile, UpdateChecker.Pending, I18n.Lang], said := []
+        UpdateChecker.sayFn := (heading, text, icon := "Info", yesNo := false) => (said.Push({Heading: heading, Text: text, Icon: icon, YesNo: yesNo}), "No")
+        UpdateChecker.StateFile := A_Temp "\altrun-update-messages\Update.json", DirCreate(A_Temp "\altrun-update-messages")
+        found := (version, mode, test := false) => UpdateChecker._Checked({Version: version, Mode: mode, Page: "https://x.test", Via: "test"}, false, test)
+        try {
+            for lang in ["en", "zh-CN", "zh-TW", "ja"] {
+                I18n.Init(lang), said.Length := 0
+                found("2000.01.01", "page"), found("2000.01.01", "page", true), UpdateChecker._CheckFailed("HTTP 500")
+                for mode in ["page", "source", "winget"]
+                    found("2999.01.01", mode)
+                found("2999.01.01", "source", true)
+                keys := ["LatestTitle", "NoTestBuildTitle", "Failed", "DialogTitle", "DialogTitle", "DialogTitle", "TestDialogTitle"], headings := expected := "", odd := 0
+                for each in said {
+                    headings .= each.Heading "|" each.Icon "|" each.YesNo "`n", expected .= I18n.T("Update." keys[A_Index]) "|" (A_Index = 3 ? "Warning" : "Info") "|" (A_Index > 3) "`n"
+                    odd += each.Text = "" || InStr(each.Text, "{") || InStr(each.Text, "Update.") || InStr(each.Text, each.Heading)
+                }
+                eq(lang " headings", headings, expected)
+                eq(lang " texts: filled in, not the heading again", odd, 0)
+            }
+        } finally {
+            I18n.Init(saved[4])
+            UpdateChecker.sayFn := saved[1], UpdateChecker.StateFile := saved[2], UpdateChecker.Pending := saved[3]
+            try DirDelete(A_Temp "\altrun-update-messages", true)
+        }
+    }
+
+    ; The real window: its answer, and ALTRun goes on while it is open (timers and hotkeys, as with a message box)
+    static HeadingDialogReal() {
+        state := {Hwnd: 0, Task: false, Hotkey: false, Press: 0}
+        look() {
+            if !(hwnd := WinExist("ALTRun heading test ahk_class #32770 ahk_pid " ProcessExist())) || !DllCall("IsWindowVisible", "Ptr", hwnd)
+                return
+            state.Hwnd := hwnd, state.Task := DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", 0, "Str", "DirectUIHWND", "Ptr", 0, "Ptr") != 0
+            if !state.Hotkey
+                return PostMessage(0x8055, 0, 0, , "ahk_id " A_ScriptHwnd)   ; a message to the main window, as a hotkey's
+            SetTimer(look, 0)
+            PostMessage(0x466, state.Press, 0, , "ahk_id " hwnd)            ; TDM_CLICK_BUTTON
+            SetTimer(() => WinExist("ahk_id " hwnd) ? PostMessage(0x111, state.Press, 0, , "ahk_id " hwnd) : 0, -500)   ; the plain message box
+        }
+        giveUp := () => (SetTimer(look, 0), state.Hwnd ? WinClose("ahk_id " state.Hwnd) : 0)
+        heard := (*) => state.Hotkey := true, saved := A_DetectHiddenWindows
+        OnMessage(0x8055, heard), DetectHiddenWindows(true)
+        try {
+            for each in [[1, "OK", false], [6, "Yes", true], [7, "No", true]] {
+                state.Hwnd := 0, state.Hotkey := false, state.Press := each[1]
+                SetTimer(look, 50), SetTimer(giveUp, -15000)
+                answer := HeadingDialog.Show("ALTRun heading test", "Heading", "Text", each[3] ? "Info" : "Warning", each[3])
+                SetTimer(giveUp, 0), SetTimer(look, 0)
+                TestRunner.Equal("HeadingDialogReal." each[2], answer "|" state.Hotkey, each[2] "|1")
+            }
+            FileAppend("INFO HeadingDialog: " (state.Task ? "the task dialog" : "a plain message box here") "`n", "*")
+        } finally {
+            OnMessage(0x8055, heard, 0), DetectHiddenWindows(saved)
+        }
+    }
+
     ; Two copies of the settings changed since "opened": see SettingsMerge
     static SettingsMerging() {
         merge(opened, mine, theirs) => JSON.Stringify(SettingsMerge.Merge(JSON.Parse(opened), JSON.Parse(mine), JSON.Parse(theirs)))

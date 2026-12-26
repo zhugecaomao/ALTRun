@@ -1,11 +1,12 @@
 ;===============================================================================
-; Dialogs.ahk - the system font / color dialogs (AutoHotkey v2)
+; Dialogs.ahk - the system font / color dialogs, and a message with a heading (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Calls the Win32 ChooseFont / ChooseColor common dialogs directly; doesn't depend on the settings or the UI.
 ;
 ; Usage:
 ;   fontObj := FontDialog.Choose(fontObj, hwnd)      ; fontObj: see the fields below
 ;   color   := ColorDialog.Choose(color, hwnd, &customColors, "full")
+;   if (HeadingDialog.Show(title, heading, text, "Info", true) = "Yes")
 ;
 ; Naming: AutoHotkey names are case-insensitive, so the parameters of these two classes deliberately avoid
 ; names like "font" / "color" / "FontDialog" / "ColorDialog" that would collide with class names or other identifiers.
@@ -159,5 +160,20 @@ class FontDialog {
             str .= " underline"
         spec["str"] := str
         return spec
+    }
+}
+
+;===============================================================================
+; HeadingDialog - a message box with a heading in larger letters (Windows' task dialog)
+;===============================================================================
+class HeadingDialog {
+    ; icon: "Info" / "Warning". Returns "OK", or with yesNo "Yes" / "No". A plain message box where Windows can't show it
+    static Show(title, heading, text, icon := "Info", yesNo := false) {
+        try {
+            if !DllCall("comctl32\TaskDialog", "Ptr", 0, "Ptr", 0, "WStr", title, "WStr", heading, "WStr", text, "Int", yesNo ? 0x6 : 0x1   ; TDCBF_YES | NO, TDCBF_OK
+                    , "Ptr", (icon = "Warning") ? 0xFFFF : 0xFFFD, "Int*", &pressed := 0, "Int")
+                return !yesNo ? "OK" : (pressed = 6) ? "Yes" : "No"
+        }
+        return MsgBox(heading "`n`n" text, title, (yesNo ? "YesNo " : "") (icon = "Warning" ? "Icon!" : "Iconi"))
     }
 }
