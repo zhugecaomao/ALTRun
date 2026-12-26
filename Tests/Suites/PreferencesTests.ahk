@@ -196,6 +196,7 @@ class PreferencesTests {
             AppSettings.Snippets[1]["Text"] := "edited"                     ; as F3 on it in the results (SnippetProvider.Edit)
             AppSettings.Snippets.RemoveAt(2)
             QuickSwitchFavorites.AddFavorite("C:\windows"), ApplicationProvider.Hide("C:\hidden.exe")
+            RecentProvider.Pin(ResultItem("pinned.txt", "", {Kind: "file", Uid: "file:pinned.txt", Arg: "C:\pinned.txt", Provider: "FileSearch"}))
             PreferencesWindow._lists["Snippets"].Append.Call(snippet("d", "from Preferences"))
             working := JSON.Stringify(PreferencesWindow.Working)
             AppSettings.DefineProp("Save", {Call: (*) => false})
@@ -207,6 +208,7 @@ class PreferencesTests {
             eq("snippets", texts(), "a=edited c=1 d=from Preferences")
             eq("favorite folder", AppSettings.Extension("QuickSwitch")["Favorites"].Length, savedData["Extensions"]["QuickSwitch"]["Favorites"].Length + 1)
             eq("hidden program", AppSettings.Feature("Applications")["Hidden"].Length, savedData["Features"]["Applications"]["Hidden"].Length + 1)
+            eq("pinned item: once", AppSettings.Feature("Recent")["Pinned"].Length, savedData["Features"]["Recent"]["Pinned"].Length + 1)
         } finally {
             App.DefineProp("Restart", restart), PreferencesWindow.DefineProp("_ApplyAdminHelper", helper), AppSettings.DefineProp("Save", save)
             PreferencesWindow.Close()

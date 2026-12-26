@@ -667,8 +667,7 @@ class PrefsListPages {
         row := NumGet(lParam, (A_PtrSize = 8) ? 56 : 36, "UPtr") + 1        ; NMCUSTOMDRAW.dwItemSpec: the 0-based row
         if (stage != CDDS_ITEMPREPAINT || !IsObject(script := PrefsListPages._ScriptAt(row)) || ScriptFilter.Problem(script) = "")
             return 0
-        rgb := Integer("0x" SubStr(HotkeyEditor.MissingColor, 2))
-        NumPut("UInt", ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF), lParam, (A_PtrSize = 8) ? 80 : 48)   ; NMLVCUSTOMDRAW.clrText
+        NumPut("UInt", Win.ColorToBgr(SubStr(HotkeyEditor.MissingColor, 2)), lParam, (A_PtrSize = 8) ? 80 : 48)   ; NMLVCUSTOMDRAW.clrText
         return CDRF_NEWFONT
     }
 
@@ -721,8 +720,7 @@ class PrefsListPages {
     static HotkeyRowColor(item) {
         if !HotkeyEditor.IsMissing(item, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands"))
             return ""
-        rgb := Integer("0x" SubStr(HotkeyEditor.MissingColor, 2))
-        return ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF)
+        return Win.ColorToBgr(SubStr(HotkeyEditor.MissingColor, 2))
     }
 
     static _WorkingHotkeys() => PreferencesWindow.GetPath(PreferencesWindow.Working, "Hotkeys")

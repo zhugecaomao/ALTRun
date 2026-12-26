@@ -119,8 +119,7 @@ class PrefsPages {
             same := same && entry == pinned[index]
         if same
             return
-        pinned.Length := 0                                                  ; the same array: a pin made meanwhile goes to it too (RecentProvider._PinnedLists)
-        pinned.Push(edited*)
+        PreferencesWindow.SetPath(PreferencesWindow.Working, "Features.Recent.Pinned", edited)
         PreferencesWindow.MarkDirty()
     }
 
