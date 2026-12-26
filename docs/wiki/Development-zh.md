@@ -127,6 +127,7 @@ AutoHotkey 同一时间只运行一个线程, 但热键、计时器、`OnMessage
 - **网络路径**: 服务器离线时, `FileExist`、`DirExist` 和解析路径 (`SHParseDisplayName`) 会在调用的线程里等网络超时 (CI 上 21 秒), ALTRun 卡住。不要在界面线程里不限时地访问网络路径 (`\\server\share`、映射的网络驱动器): 直接当作存在 (`Path.ExistsOrRemote`), 或者在单独的线程里限时检查 (`ExplorerTabs.FolderWithin`)
 - **按键状态**: 远程桌面软件注入所有按键, `GetKeyState(key, "P")` 永远看不到它们按下; 用 `App.IsKeyDown(key)` (逻辑或物理按下)
 - **列表里的单击**: 单击就执行的 ListView (`Click`) 要在设置其他事件之前调用 `Win.KeepClicks(list)`. 按下鼠标时, 列表在自己的循环里等松开; 这时运行的计时器可能先取走这个消息, 单击就要等到下一次点击才生效
+- **别的程序的窗口** 可能好几秒没有响应. 这时 `ControlGetText`、`WinGetText`、`ControlSetText` 对每个控件都等 5 秒, `ControlFocus` 会一直等到恢复, ALTRun 也跟着停住. 在文件对话框里用 `FileDialogs._Text` / `_SetText` (有时限, 超时抛出 `NoAnswer`); 要等它恢复时用 `_WaitAnswer`, 等的时候 ALTRun 照常工作
 
 ### 计时器和空闲 CPU
 ALTRun 空闲时应该不占 CPU。只要设置了**任何一个** `SetTimer` 计时器 (哪怕一小时后才触发), AutoHotkey 内部就一直开着一个 10 毫秒的计时器, 一个长周期的 `SetTimer` 每分钟大约要 3.3 亿个 CPU 周期 (#290 里任务管理器一直显示的 0.1%)。规则:
