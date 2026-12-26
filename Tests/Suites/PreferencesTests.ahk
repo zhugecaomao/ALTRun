@@ -149,6 +149,50 @@ class PreferencesTests {
         eq("last can't move down", PrefsForm.MoveIndex(items, 3, 1) "|" items[1] items[2] items[3], "0|bca")
     }
 
+    ; Settings saved elsewhere while Preferences is open (from the results, the dialog panel) stay when Preferences is saved, together with the
+    ; changes made there. A failed save keeps the settings in use
+    static PreferencesKeepsOtherChanges() {
+        eq := (n, a, e) => TestRunner.Equal("PreferencesKeepsOtherChanges." n, a, e)
+        savedData := AppSettings.Data, savedFile := AppSettings.File, savedOptions := QuickSwitch.Options, folder := A_Temp "\altrun-keep-changes"
+        restart := App.GetOwnPropDesc("Restart"), helper := PreferencesWindow.GetOwnPropDesc("_ApplyAdminHelper"), save := AppSettings.GetOwnPropDesc("Save")
+        snippet := (name, text) => Map("Name", name, "Keyword", "", "Text", text)
+        texts() {
+            text := ""
+            for each in AppSettings.Snippets
+                text .= each["Name"] "=" each["Text"] " "
+            return Trim(text)
+        }
+        try DirDelete(folder, true)
+        DirCreate(folder)
+        try {
+            App.DefineProp("Restart", {Call: (*) => 0}), PreferencesWindow.DefineProp("_ApplyAdminHelper", {Call: (*) => true})
+            AppSettings.File := folder "\ALTRun.json", AppSettings.Data := PreferencesWindow.DeepCopy(savedData)
+            AppSettings.General["LaunchAtLogin"] := 0
+            AppSettings.Data["Snippets"] := [snippet("a", "1"), snippet("b", "1"), snippet("c", "1")], AppSettings.EnsureIds(AppSettings.Data)
+            QuickSwitch.Options := AppSettings.Extension("QuickSwitch")
+            PreferencesWindow.Show("Prefs.Page.Snippets", -3000, -3000)
+            AppSettings.Snippets[1]["Text"] := "edited"                     ; as F3 on it in the results (SnippetProvider.Edit)
+            AppSettings.Snippets.RemoveAt(2)
+            QuickSwitchFavorites.AddFavorite("C:\windows"), ApplicationProvider.Hide("C:\hidden.exe")
+            PreferencesWindow._lists["Snippets"].Append.Call(snippet("d", "from Preferences"))
+            working := JSON.Stringify(PreferencesWindow.Working)
+            AppSettings.DefineProp("Save", {Call: (*) => false})
+            PreferencesWindow.Save(false)
+            eq("not saved: the settings in use", texts() "|" (JSON.Stringify(PreferencesWindow.Working) == working), "a=edited c=1|1")
+            AppSettings.DefineProp("Save", save)
+            PreferencesWindow.Save(false)
+            AppSettings.Data := JSON.Parse(FileRead(AppSettings.File, "UTF-8"))
+            eq("snippets", texts(), "a=edited c=1 d=from Preferences")
+            eq("favorite folder", AppSettings.Extension("QuickSwitch")["Favorites"].Length, savedData["Extensions"]["QuickSwitch"]["Favorites"].Length + 1)
+            eq("hidden program", AppSettings.Feature("Applications")["Hidden"].Length, savedData["Features"]["Applications"]["Hidden"].Length + 1)
+        } finally {
+            App.DefineProp("Restart", restart), PreferencesWindow.DefineProp("_ApplyAdminHelper", helper), AppSettings.DefineProp("Save", save)
+            PreferencesWindow.Close()
+            AppSettings.Data := savedData, AppSettings.File := savedFile, QuickSwitch.Options := savedOptions
+            try DirDelete(folder, true)
+        }
+    }
+
     ; Preferences → Custom Commands: Alt+↑ / Alt+↓ in the list move the selected command; the change can be applied (#653)
     static PreferencesListMove() {
         eq := (n, a, e) => TestRunner.Equal("PreferencesListMove." n, a, e)
