@@ -1014,6 +1014,23 @@ class CoreTests {
         eq("no Window group yet", AppSettings._KeepEmptyBox(data) "|" shown(data), "1|-|0|5")
     }
 
+    ; PanelSearch -> PanelFinds: "folders", the old default, becomes "auto" once; "all", and "folders" chosen later, stay
+    static PanelFindsSetting() {
+        eq := (n, a, e) => TestRunner.Equal("PanelFindsSetting." n, a, e)
+        saved := (options*) => Map("Extensions", Map("QuickSwitch", Map(options*)))
+        after(data) {
+            changed := AppSettings._RenamePanelSearch(data), options := data["Extensions"]["QuickSwitch"]
+            return changed "|" (options.Has("PanelFinds") ? options["PanelFinds"] : "-") "|" options.Has("PanelSearch")
+        }
+        eq("the old default", after(saved("PanelSearch", "folders")), "1|auto|0")
+        eq("folders and files", after(saved("PanelSearch", "all")), "1|all|0")
+        eq("folders only chosen since", after(data := saved("PanelFinds", "folders")), "0|folders|0")
+        eq("again an older ALTRun's default", after(saved("PanelFinds", "folders", "PanelSearch", "folders")), "1|folders|0")
+        eq("neither: the default comes later", after(saved("ShowPanel", 1)), "0|-|0")
+        eq("no such group", AppSettings._RenamePanelSearch(Map("Extensions", "x")) "|" AppSettings._RenamePanelSearch(Map()), "0|0")
+        eq("the default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PanelFinds"], "auto")
+    }
+
     ; "" when every moved key has a default in its new group and none in its old place; else the keys that don't
     static _MovedDefaults(defaults) {
         wrong := ""
