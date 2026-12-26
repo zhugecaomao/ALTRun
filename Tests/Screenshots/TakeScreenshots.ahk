@@ -469,7 +469,7 @@ class Shots {
             if search {
                 Sleep(300), Send("calc"), Sleep(1500)
                 Shots.Log("results listed: " SendMessage(0x1004, 0, 0, "SysListView321", search))
-                Send("{Esc}{Esc}"), Sleep(500)
+                Send("{Esc}"), Sleep(500)
             }
             Shots.Log("message still open: " (WinExist("ahk_id " hwnd) != 0))
             WinActivate("ahk_id " hwnd), Sleep(300)
