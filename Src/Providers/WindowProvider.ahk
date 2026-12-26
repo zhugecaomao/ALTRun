@@ -170,9 +170,7 @@ class WindowProvider {
             else if !ExplorerTabs.LastErrorExpected
                 Logger.Warn("Windows: the Explorer tab wasn't shown: " ExplorerTabs.LastError)
         }
-        if (WinGetMinMax("ahk_id " hwnd) = -1)
-            WinRestore("ahk_id " hwnd)
-        WinActivate("ahk_id " hwnd)
+        Win.BringToFront(hwnd)
     }
 
     ; Keyboard.SwitchToRunning: the window to switch to instead of running item, 0 to run it. Only a program started as it is: a file result

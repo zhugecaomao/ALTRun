@@ -98,12 +98,19 @@ class AutoDate {
             return
         }
         Usage.Count("AutoDate")
-        oldName := ControlGetText(focused, "A")
+        try oldName := Win.ReadText(box := ControlGetHwnd(focused, "A"), 1000)
+        catch as e {
+            Logger.Debug("AutoDate: nothing done - " e.Message)
+            return
+        }
         newName := AutoDate.AddDateToName(oldName)
         Logger.Debug("AutoDate: " focused " in " WinGetClass("A") ", " StrLen(oldName) " -> " StrLen(newName) " characters")
-        ControlFocus(focused, "A")
-        ControlSetText(newName, focused, "A")
-        SendInput("{Blind}{End}")
+        try {
+            ControlFocus(box)
+            Win.PutText(box, newName, 1000)
+            SendInput("{Blind}{End}")
+        } catch as e
+            Logger.Debug("AutoDate: the date wasn't filled in - " e.Message)
     }
 
     ; Whether Arke window hwnd has a rename box open (an Arke older than 0.15.0 never has: the key stays Arke's)

@@ -267,6 +267,46 @@ class Win {
                     "Int*", rounded ? ROUND : SQUARE, "UInt", 4)
     }
 
+    ; Another program's window can hang for seconds. AutoHotkey's ControlGetText, ControlSetText and WinGetText wait 5 s for each control
+    ; then, ControlFocus and WinRestore until it goes on, and ALTRun hangs with it. These have a time limit; NoAnswer when it was reached
+    class NoAnswer extends Error {
+    }
+
+    static Answers(hwnd, ms := 500) => Win.SendWithin(hwnd, 0, 0, 0, ms)    ; WM_NULL
+
+    ; SendMessage with a time limit in ms: true when the window handled it
+    static SendWithin(hwnd, msg, wParam, lParam, ms) {
+        started := A_TickCount
+        answered := DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam, "UInt", 0, "UInt", ms, "Ptr*", 0) != 0
+        if (Logger.Enabled && A_TickCount - started > 200)
+            Logger.Debug(Format("Perf: slow window: message 0x{:X} {} after {} ms", msg, answered ? "answered" : "not answered", A_TickCount - started))
+        return answered
+    }
+
+    static ReadText(control, ms := 500) {
+        text := Buffer(65536, 0)
+        if !Win.SendWithin(control, 0xD, 32768, text, ms)                   ; WM_GETTEXT
+            throw Win.NoAnswer("the window doesn't answer")
+        return StrGet(text, "UTF-16")
+    }
+
+    static PutText(control, text, ms := 500) {
+        if !Win.SendWithin(control, 0xC, 0, StrPtr(text), ms)               ; WM_SETTEXT
+            throw Win.NoAnswer("the window doesn't answer")
+    }
+
+    ; The window in front, restored when it is minimized. A hung one is only asked to restore itself, which it does once it goes on
+    static BringToFront(hwnd) {
+        if (WinGetMinMax("ahk_id " hwnd) = -1) {
+            if !Win.Answers(hwnd) {
+                DllCall("ShowWindowAsync", "Ptr", hwnd, "Int", 9)           ; SW_RESTORE
+                return DllCall("SetForegroundWindow", "Ptr", hwnd)          ; (WinActivate would restore it itself, and wait)
+            }
+            WinRestore("ahk_id " hwnd)
+        }
+        WinActivate("ahk_id " hwnd)
+    }
+
     ; A ListView whose clicks act at once: call it before its other events are set. While the button is down the list captures the mouse
     ; and waits for the release in a loop of its own. A script thread that runs meanwhile (a timer) can take that message instead: the
     ; list then waited on, and the click came only with the next one (Windows CI, 2026-12-26: 9 of 640 clicks in the dialog panel, 43

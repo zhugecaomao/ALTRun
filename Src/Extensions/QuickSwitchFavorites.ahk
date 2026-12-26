@@ -42,7 +42,7 @@ class QuickSwitchFavorites {
                     if (tab.State = state)
                         add(tab.Path, "open", I18n.T(state = 1 ? "QuickSwitch.TagOpus" : "QuickSwitch.TagOpusOther"))
         try {
-            for window in ComObject("Shell.Application").Windows
+            for window in ExplorerTabs.Windows()
                 try add(window.Document.Folder.Self.Path, "open", I18n.T("QuickSwitch.TagExplorer"))
         }
         count := QuickSwitch.Options.Has("RecentFolders") ? QuickSwitch.Options["RecentFolders"] : 10

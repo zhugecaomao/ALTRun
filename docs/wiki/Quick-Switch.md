@@ -63,6 +63,8 @@ What works with each file manager, and how to set one up: [File managers](File-M
 
 A network folder (`\\server\share`, a mapped drive) must answer within 0.5 s, or the dialog isn't jumped there: a server that is offline would otherwise keep ALTRun waiting about 20 s. With logging on, the log says which folder didn't answer.
 
+While a File Explorer window doesn't respond, the panel leaves out File Explorer's folders and dialogs don't jump to them; other file managers and the recent folders work as usual. They are back once the window responds (since 2026.12.16.50).
+
 ## Settings
 
 ![Preferences → Quick Switch](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-quickswitch.png)
