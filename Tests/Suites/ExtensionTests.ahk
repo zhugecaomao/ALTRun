@@ -2354,6 +2354,7 @@ class ExtensionTests {
                 try box := ControlGetText("Edit1", "ahk_id " dialog)
                 FileAppend("INFO DialogHangs " delay ": longest pause " gaps.Longest " ms of " took " ms, jump " (made ? "made" : "given up") ", box [" box "]`n", "*")
                 TestRunner.True("DialogHangs.hung " (delay ? delay " ms after the start" : "before the jump") ": ALTRun paused for " gaps.Longest " ms", gaps.Longest < 3500)
+                TestRunner.True("DialogHangs.hung " delay ": the jump is made once the dialog answers", made)
                 if made                                                     ; without the extension when Windows hides them
                     TestRunner.True("DialogHangs.hung " delay ": the name filled in afterwards [" box "]", box = "Hang sample.txt" || box = sample)
                 try ProcessClose(dialogPid)

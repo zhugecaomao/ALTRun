@@ -231,8 +231,8 @@ class FileDialogs {
     ; it is emptied all the same. The whole path when the dialog doesn't show the folder as a path ("Documents") or isn't there: it means
     ; the same file wherever the dialog is.
     ; Enter chose the file: while it is held its repeats would press the dialog's OK, so it must be up first
-    ; A dialog that doesn't answer meanwhile (a large folder, a slow drive) gets the name once it does, within FillPatienceMs
-    static FillWaitMs := 1000, FillPatienceMs := 10000
+    ; A dialog that doesn't answer meanwhile (a large folder, a slow drive) gets the name once it does, within PatienceMs
+    static FillWaitMs := 1000
 
     static _FillFileName(filePath, dir, dialog) {
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))             ; Windows blocks it there
@@ -246,7 +246,7 @@ class FileDialogs {
                 Logger.Debug("QuickSwitch: the file name wasn't filled in - " e.Message)   ; the dialog closed meanwhile
                 return false
             }
-            if !FileDialogs._WaitAnswer(dialog, FileDialogs.FillPatienceMs - (A_TickCount - started)) {
+            if !FileDialogs._WaitAnswer(dialog, FileDialogs.PatienceMs - (A_TickCount - started)) {
                 Logger.Debug("QuickSwitch: the file name isn't filled in, the dialog doesn't answer")
                 return false
             }
@@ -320,7 +320,7 @@ class FileDialogs {
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))
             return AdminHelper.Jump(folder, dialog)
         if !FileDialogs.Answers(dialog, 300) {                              ; without letting a second jump go first (see Jump)
-            answered := FileDialogs._WaitAnswer(dialog, FileDialogs.JumpAnswerMs)
+            answered := FileDialogs._WaitAnswer(dialog, FileDialogs.PatienceMs)
             if (jump != FileDialogs._jumps)                                 ; another one was asked for while waiting: that one counts
                 return
             if !answered {
@@ -334,13 +334,20 @@ class FileDialogs {
     ; A dialog can hang for seconds (5 ~ 13 s seen on Windows CI, 12-26). ControlGetText and the like wait 5 s for each control then, a focus
     ; change until it is over, and ALTRun hangs with it. So its controls are read and set with a time limit, and NoAnswer ends the work
     static AnswerMs := 500, JumpAnswerMs := 2000                            ; longer for the jump: a dialog still loading a folder is only slow
+    static PatienceMs := 10000                                              ; waiting for it while ALTRun goes on (_WaitAnswer)
 
     class NoAnswer extends Error {
     }
 
     static Answers(hwnd, ms := FileDialogs.AnswerMs) => FileDialogs._Send(hwnd, 0, 0, 0, ms)   ; WM_NULL
 
-    static _Send(hwnd, msg, wParam, lParam, ms) => DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam, "UInt", 0, "UInt", ms, "Ptr*", 0) != 0
+    static _Send(hwnd, msg, wParam, lParam, ms) {
+        started := A_TickCount
+        answered := DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam, "UInt", 0, "UInt", ms, "Ptr*", 0) != 0
+        if (Logger.Enabled && A_TickCount - started > 200)
+            Logger.Debug(Format("Perf: slow dialog: message 0x{:X} {} after {} ms", msg, answered ? "answered" : "not answered", A_TickCount - started))
+        return answered
+    }
 
     ; Waits until the window answers, at most ms, while ALTRun goes on (Sleep): false when it didn't, or is gone
     static _WaitAnswer(hwnd, ms) {
