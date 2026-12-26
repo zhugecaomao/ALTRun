@@ -2397,20 +2397,21 @@ class ExtensionTests {
                 , ["a new tab isn't tried", a, () => ExplorerTabs.Open(top, , b), false]
                 , ["a minimized window", program, () => (WindowProvider.Activate(program), ""), "", () => (WinMinimize("ahk_id " program), Sleep(500))]
                 , ["a rename box", program, () => (AutoDate._OnRename(), ""), "", front]] {
+                hung := each[2]                                             ; (a function in the loop can't read the loop's own variable)
                 if (each.Length > 4)
                     each[5].Call()
-                Run('"' A_AhkPath '" "' holder '" ' threadOf(each[2]) " " ((long := each[1] = "hung for a while") ? 9000 : 5000), , , &holding), Sleep(600)
+                Run('"' A_AhkPath '" "' holder '" ' threadOf(hung) " " ((long := each[1] = "hung for a while") ? 9000 : 5000), , , &holding), Sleep(600)
                 if long {                                                   ; from 5 s on Windows shows a "Not Responding" copy in its place
                     PostMessage(0x201, 1, 0x50005, , "ahk_id " a), Sleep(6000)
                     FileAppend("INFO HungWindows hung for 6 s: visible " DllCall("IsWindowVisible", "Ptr", a) ", copy " WinExist("ahk_class Ghost") "`n", "*")
                 }
-                TestRunner.True("HungWindows." each[1] ": it does hang", !Win.Answers(each[2], 100))
+                TestRunner.True("HungWindows." each[1] ": it does hang", !Win.Answers(hung, 100))
                 started := A_TickCount, result := each[3].Call(), took := A_TickCount - started
                 FileAppend("INFO HungWindows " each[1] ": " took " ms`n", "*")
                 TestRunner.True("HungWindows." each[1] ": " took " ms", took < 2000)
                 TestRunner.Equal("HungWindows." each[1] ": result", result, each[4])
                 ProcessWaitClose(holding, 10)
-                TestRunner.True("HungWindows." each[1] ": it goes on", TestUtil.WaitFor(() => Win.Answers(each[2]), 5000))
+                TestRunner.True("HungWindows." each[1] ": it goes on", TestUtil.WaitFor(() => Win.Answers(hung), 5000))
                 if (each[1] = "a minimized window") {
                     TestRunner.True("HungWindows.restored once it goes on", TestUtil.WaitFor(() => WinGetMinMax("ahk_id " program) = 0, 3000))
                     TestRunner.True("HungWindows.and in front", TestUtil.WaitFor(() => WinActive("ahk_id " program), 3000))
