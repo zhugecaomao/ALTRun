@@ -455,6 +455,7 @@ class Shots {
         FileCopy(Shots.RepoDir "\ALTRun.ahk", Shots.AppDir "\ALTRun.ahk", true)
         FileAppend("`nUpdateChecker.DefineProp('SetMode', {Call: (self, r) => r})`nSetTimer(() => " code ", -1500)`n", Shots.AppDir "\ALTRun.ahk", "UTF-8")
     }
+    static EscOnce := true
     static UpdateMessage(hotkey) {
         hwnd := WinWait("ALTRun ahk_pid " Shots.Pid, , 15)
         if !hwnd
@@ -472,6 +473,13 @@ class Shots {
             }
             Shots.Log("message still open: " (WinExist("ahk_id " hwnd) != 0))
             WinActivate("ahk_id " hwnd), Sleep(300)
+        }
+        if (Shots.EscOnce) {
+            Shots.EscOnce := false
+            WinActivate("ahk_id " hwnd), Sleep(300), Send("{Esc}"), Sleep(700)
+            Shots.Log("Esc: " (WinExist("ahk_id " hwnd) ? "STILL OPEN" : "closed"))
+            Shots.Close(), Shots.Launch(Shots.Theme, "-Startup", () => 0)
+            return Shots.UpdateMessage(false)
         }
         return hwnd
     }

@@ -55,12 +55,12 @@ class CoreTests {
         heard := (*) => state.Hotkey := true, saved := A_DetectHiddenWindows
         OnMessage(0x8055, heard), DetectHiddenWindows(true)
         try {
-            for each in [[1, "OK", false], [6, "Yes", true], [7, "No", true]] {
+            for each in [[1, "OK", false], [6, "Yes", true], [7, "No", true], [2, "No", true]] {   ; 2 = Esc or the close button
                 state.Hwnd := 0, state.Hotkey := false, state.Press := each[1]
                 SetTimer(look, 50), SetTimer(giveUp, -15000)
                 answer := HeadingDialog.Show("ALTRun heading test", "Heading", "Text", each[3] ? "Info" : "Warning", each[3])
                 SetTimer(giveUp, 0), SetTimer(look, 0)
-                TestRunner.Equal("HeadingDialogReal." each[2], answer "|" state.Hotkey, each[2] "|1")
+                TestRunner.Equal("HeadingDialogReal." each[1], answer "|" state.Hotkey, each[2] "|1")
             }
             FileAppend("INFO HeadingDialog: " (state.Task ? "the task dialog" : "a plain message box here") "`n", "*")
         } finally {

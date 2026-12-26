@@ -673,7 +673,7 @@ class UpdateChecker {
         choice := ""
         dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", App.Name)
         dlg.MarginX := 20, dlg.MarginY := 16
-        dlg.SetFont("s12 c003399")                                          ; as the heading of HeadingDialog
+        dlg.SetFont("s12 c003399", ThemeManager.FontName())                 ; as the heading of HeadingDialog
         dlg.AddText("w470", I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"))
         dlg.SetFont("s10 cDefault")
         dlg.AddText("w470 y+10", I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version))

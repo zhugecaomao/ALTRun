@@ -167,11 +167,14 @@ class FontDialog {
 ; HeadingDialog - a message box with a heading in larger letters (Windows' task dialog)
 ;===============================================================================
 class HeadingDialog {
-    ; icon: "Info" / "Warning". Returns "OK", or with yesNo "Yes" / "No". A plain message box where Windows can't show it
+    ; icon: "Info" / "Warning". Returns "OK", or with yesNo "Yes" / "No" (Esc and the close button too). A plain message box where Windows
+    ; can't show it
     static Show(title, heading, text, icon := "Info", yesNo := false) {
         try {
-            if !DllCall("comctl32\TaskDialog", "Ptr", 0, "Ptr", 0, "WStr", title, "WStr", heading, "WStr", text, "Int", yesNo ? 0x6 : 0x1   ; TDCBF_YES | NO, TDCBF_OK
-                    , "Ptr", (icon = "Warning") ? 0xFFFF : 0xFFFD, "Int*", &pressed := 0, "Int")
+            config := Buffer(A_PtrSize = 8 ? 160 : 96, 0)                   ; TASKDIALOGCONFIG, without gaps between its fields
+            NumPut("UInt", config.Size, "Ptr", 0, "Ptr", 0, "UInt", 0x8, "UInt", yesNo ? 0x6 : 0x1                  ; TDF_ALLOW_DIALOG_CANCELLATION; TDCBF_YES | NO, TDCBF_OK
+                , "Ptr", StrPtr(title), "Ptr", (icon = "Warning") ? 0xFFFF : 0xFFFD, "Ptr", StrPtr(heading), "Ptr", StrPtr(text), config)
+            if !DllCall("comctl32\TaskDialogIndirect", "Ptr", config, "Int*", &pressed := 0, "Ptr", 0, "Ptr", 0, "Int")
                 return !yesNo ? "OK" : (pressed = 6) ? "Yes" : "No"
         }
         return MsgBox(heading "`n`n" text, title, (yesNo ? "YesNo " : "") (icon = "Warning" ? "Icon!" : "Iconi"))
