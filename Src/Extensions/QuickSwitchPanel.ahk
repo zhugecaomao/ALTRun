@@ -334,7 +334,7 @@ class QuickSwitchPanel {
     }
 
     ; Runs work on the panel's controls. Another thread can hide the panel meanwhile (see _PlacePanel): an error then is that and nothing
-    ; else, not passed on (#1010: a jump holds the window check back, which hid the panel while its folders were listed again)
+    ; else, not passed on (#1010: hidden while the folders were listed again after a jump; what hid it there isn't known)
     static _UntilHidden(work) {
         gen := QuickSwitchPanel._panelGen
         try work()

@@ -527,7 +527,7 @@ MaximizeRound(n) {
 }
 
 ; A search in the folder panel and its first row chosen (how: "enter" / "click" = a file, "folder" = a folder with Enter), see the top.
-; #1010: the panel was hidden while it listed its folders again after the jump, and the error was shown to the user
+; (#1010's error didn't come here before its fix either, 15 rounds on Windows CI: the unit test QuickSwitchPanelHiddenAfterJump has it)
 SearchRound(how, n) {
     name := "panel search " how, wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
     if !BackToStart()
