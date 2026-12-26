@@ -3848,14 +3848,14 @@ class ProviderTests {
     }
 
     ; The Scripts folder's subfolders (#975): only with Features.Scripts.Subfolders, up to MaxDepth levels down, not Lib / node_modules /
-    ; venv / . and _ folders; a script in one is named by its path from the folder, the folder's own scripts first
+    ; venv / . and _ folders; files starting with . or _ are never read (#1035); a script in one is named by its path from the folder, the folder's own scripts first
     static ScriptSubfolders() {
         eq := (n, a, e) => TestRunner.Equal("ScriptSubfolders." n, a, e)
         root := A_Temp "\ALTRun-script-subfolders-test"
         try DirDelete(root, true)
         DirCreate(root)
         root := TestRunner.LongPath(root)
-        for each in ["a.ahk", "Tools\ocr.ahk", "Tools\Deep\x.ahk", "Tools\Deep\Deeper\d3.ahk", "Tools\Deep\Deeper\Deepest\too-deep.ahk", "Another\ocr.ahk"
+        for each in ["a.ahk", "_tray.ahk", ".hidden.ps1", "b_c.ahk", "Tools\_shared.ahk", "Tools\ocr.ahk", "Tools\Deep\x.ahk", "Tools\Deep\Deeper\d3.ahk", "Tools\Deep\Deeper\Deepest\too-deep.ahk", "Another\ocr.ahk"
                    , "Lib\lib.ahk", "lib2\ok.ahk", "_helpers\h.ahk", ".git\g.ahk", "node_modules\n.ahk", "venv\Scripts\activate.bat", "Tools\notes.txt"] {
             SplitPath(root "\" each, , &dir), DirCreate(dir)
             FileAppend("; @altrun.title " StrReplace(each, "\", " ") "`n", root "\" each, "UTF-8")
@@ -3871,12 +3871,12 @@ class ProviderTests {
         try {
             ScriptProvider.Folder := root, setting["Subfolders"] := 0
             ScriptProvider.Load()
-            eq("off: the folder's own", names(), "a.ahk|")
+            eq("off: the folder's own, not _ / . files", names(), "a.ahk|b_c.ahk|")
             eq("off by default", AppSettings.Defaults()["Features"]["Scripts"]["Subfolders"], 0)
             setting["Subfolders"] := 1
             ScriptProvider.Load()
             eq("on: by folder, three levels, not Lib / _ / . / node_modules / venv", names()
-                , "a.ahk|Another\ocr.ahk|lib2\ok.ahk|Tools\ocr.ahk|Tools\Deep\x.ahk|Tools\Deep\Deeper\d3.ahk|")
+                , "a.ahk|b_c.ahk|Another\ocr.ahk|lib2\ok.ahk|Tools\ocr.ahk|Tools\Deep\x.ahk|Tools\Deep\Deeper\d3.ahk|")
             ocr := ScriptProvider.FindByName("tools\OCR.ahk")
             eq("found by its path (any case)", IsObject(ocr) ? ocr.Path : "", root "\Tools\ocr.ahk")
             eq("subfolder, file name, uid", ocr.Subfolder "|" ocr.FileName "|" ScriptProvider.Uid(ocr), "Tools|ocr.ahk|script:tools\ocr.ahk")

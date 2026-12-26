@@ -22,7 +22,8 @@
 ;                     (several files: one argument each), with the panel's command-line checks (SelectionActions.SafeArgument)
 ;   @altrun.types     Text, PDF         another name for @altrun.selection (both can be written; their types add up)
 ; With Features.Scripts.Subfolders (default off, #975) the subfolders are read too, up to MaxDepth levels down, but not Lib (AutoHotkey's
-; library folder), node_modules, venv and folders whose name starts with . or _ (SkipFolder): helper files go there. A script in a
+; library folder), node_modules, venv and folders whose name starts with . or _ (SkipFolder): helper files go there. Script files
+; starting with . or _ are never read, in any folder: files other scripts include, or scripts run in another way (#1035). A script in a
 ; subfolder has its path from the Scripts folder as its name ("Tools\OCR.ahk"); one in the folder itself just its file name.
 ; Read again when the folder changes (modified time), without reloading ALTRun. F3 edits the script (EditScript).
 ; A custom hotkey with Action "script:<name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences).
@@ -448,7 +449,7 @@ class ScriptProvider {
 
     static _Files(dir, folder, depth, files) {
         Loop Files, dir "\*.*", "F"
-            if ScriptProvider.Extensions.Has(StrLower(A_LoopFileExt))
+            if (ScriptProvider.Extensions.Has(StrLower(A_LoopFileExt)) && !ScriptProvider.IsHelper(A_LoopFileName))
                 files.Push({Path: A_LoopFileFullPath, Name: (folder = "") ? A_LoopFileName : folder "\" A_LoopFileName, FileName: A_LoopFileName
                     , Subfolder: folder, Time: A_LoopFileTimeModified})
         if (depth <= 0)
@@ -458,7 +459,8 @@ class ScriptProvider {
                 ScriptProvider._Files(A_LoopFileFullPath, (folder = "") ? A_LoopFileName : folder "\" A_LoopFileName, depth - 1, files)
     }
 
-    static SkipFolder(name) => ScriptProvider.SkipFolders.Has(StrLower(name)) || SubStr(name, 1, 1) = "." || SubStr(name, 1, 1) = "_"
+    static SkipFolder(name) => ScriptProvider.SkipFolders.Has(StrLower(name)) || ScriptProvider.IsHelper(name)
+    static IsHelper(name) => InStr("._", SubStr(name, 1, 1)) > 0
 
     ; Script file -> {Path, Name, FileName, Subfolder, Ext, Title, Keyword, Argument, ArgumentOptional, Mode, Selection: [type names], FilterBy: script / altrun, Keys, Meta};
     ; reads @altrun.xxx in the first 30 lines.
