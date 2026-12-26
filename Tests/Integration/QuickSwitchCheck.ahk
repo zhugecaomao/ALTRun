@@ -595,8 +595,16 @@ ProgramRound(program, n) {
         start := A_TickCount                                                ; AutoSwitchOnOpen: its own jump first
         while (A_TickCount - start < 5000 && !ShowsFolder("Folder A"))
             Sleep(20)
-        if !ShowsFolder("Folder A")
-            return Fail(name, n, "the new dialog didn't jump to Folder A as it opened", logSize)
+        if !ShowsFolder("Folder A") {
+            edits := ""
+            for ctl in WinGetControls(Dialog)
+                if (InStr(ctl, "Edit") = 1 || InStr(ctl, "ToolbarWindow32") = 1)
+                    edits .= " " ctl "[" ControlGetText(ctl, Dialog) "]"
+            focus := 0
+            try focus := ControlGetClassNN(ControlGetFocus(Dialog))
+            Fail(name, n, "the new dialog didn't jump to Folder A as it opened; focus " focus ", in front " Describe(DllCall("GetForegroundWindow", "Ptr")) ", controls" edits, logSize)
+            Screenshot("qq-open-" n)
+        }
         if (InStr(LogSince(logSize), "by message") > 0)
             return Fail(name, n, "jumped with the OK command as it opened", logSize)
         SearchRound("enter", n, program)
