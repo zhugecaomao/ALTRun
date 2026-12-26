@@ -318,6 +318,7 @@ class FileDialogs {
             return
         Usage.Count("QuickSwitch")
         jump := ++FileDialogs._jumps, FileDialogs._gaveUp := false
+        DialogList.Stop()                                                   ; still selecting an earlier file
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))
             return AdminHelper.Jump(folder, dialog)
         if !FileDialogs.Answers(dialog, 300) {                              ; without letting a second jump go first (see Jump)
