@@ -10,6 +10,7 @@ on:
       - Src/UI/SearchWindow.ahk
       - Src/Providers/CustomCommandProvider.ahk
       - Src/Providers/ScriptProvider.ahk
+      - Src/Providers/ScriptFilter.ahk
       - Src/Extensions/ContentTypes.ahk
       - Src/Extensions/SelectionActions.ahk
       - Src/Extensions/SnippetExpander.ahk
@@ -24,6 +25,7 @@ on:
       - Src/UI/SearchWindow.ahk
       - Src/Providers/CustomCommandProvider.ahk
       - Src/Providers/ScriptProvider.ahk
+      - Src/Providers/ScriptFilter.ahk
       - Src/Extensions/ContentTypes.ahk
       - Src/Extensions/SelectionActions.ahk
       - Src/Extensions/SnippetExpander.ahk

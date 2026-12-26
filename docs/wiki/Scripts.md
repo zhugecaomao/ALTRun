@@ -179,6 +179,8 @@ Write UTF-8: in `.ahk` scripts `FileAppend(text, "*", "UTF-8-RAW")`; Python and 
 ### When it runs
 It runs as soon as you type the keyword and the space, then each time you stop typing for a moment (0.15 s). A run still going is stopped when a new one starts, when you leave the keyword or close the search window, together with any program it started. While it runs, the last results stay; "Running..." shows only when there is nothing yet after 0.3 s. A run can take up to 10 s. Results are kept until the search window closes, so `Backspace` back to a text you already searched shows them at once.
 
+When you press `Enter` before the results are there, ALTRun waits for the results of what you typed and then runs the first one (since 2026.12.16.52). Typing on, moving the selection or closing the window meanwhile calls it off, and nothing runs when the script fails or finds nothing. A row you moved to with the arrow keys runs at once. With only the keyword and a space typed, `Enter` does nothing until the results are there.
+
 ### Results that run the script
 For a result with `"type": "script"`, `Enter` closes the search window and runs the same script again in the background, with the result's `arg` as its first argument and in `ALTRUN_ARG` (in `.ps1` scripts `$env:ALTRUN_ARG`). `ALTRUN_ACTION` is then `run` (`filter` while it lists results); the text typed and the window variables are the same. So one script can be a command palette for the program in front: list the commands that fit `ALTRUN_PROCESS`, and run the one chosen on the window `ALTRUN_HWND`:
 ```autohotkey

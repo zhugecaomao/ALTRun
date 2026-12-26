@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.51"
+    static Version := "2026.12.16.52"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -668,9 +668,15 @@ class App {
         return TextTools.Match(setting, "i)^([LR](Ctrl|Shift)|LAlt)$") ? [setting] : []
     }
 
-    static _TapDown() {
-        if !App._tapHeld                                                    ; auto-repeat while held doesn't count
-            App._tapHeld := true, App._tapDownAt := A_TickCount
+    ; A press goes on while its auto-repeat comes (within 1 s, the longest delay Windows has). After longer it is a new one, though no release
+    ; was seen: with Alt+Space as the hotkey, ALTRun gets Alt's down but not its up, and the next double-tap missed its first tap
+    static RepeatMs := 1100
+    static _tapSeen := 0, _winSeen := 0
+
+    static _TapDown(now := A_TickCount) {
+        if (!App._tapHeld || now - App._tapSeen > App.RepeatMs)             ; auto-repeat while held doesn't count
+            App._tapHeld := true, App._tapDownAt := now
+        App._tapSeen := now
     }
 
     static _TapUp() {
@@ -721,8 +727,9 @@ class App {
 
     static _WinDown() {
         Send("{Blind}{vkE8}")                                               ; the mask key: an unassigned key, Win stays down
-        if !App._winHeld                                                    ; (the auto-repeat while held: the time of the first)
+        if (!App._winHeld || A_TickCount - App._winSeen > App.RepeatMs)     ; (the auto-repeat while held: the time of the first)
             App._winHeld := true, App._winDownAt := A_TickCount
+        App._winSeen := A_TickCount
     }
 
     static _WinUp() {

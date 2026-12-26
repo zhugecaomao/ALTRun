@@ -134,7 +134,7 @@ class SearchKeys {
             case 0x0D:                                                      ; Enter
                 if Logger.Enabled
                     SearchKeys.TraceEnter(lParam, msg)
-                SearchWindow._Execute(SearchKeys.EnterModifier(ctrl, shift, alt))
+                SearchWindow.Enter(SearchKeys.EnterModifier(ctrl, shift, alt))
                 return 0
             case 0x1B:                                                      ; Esc
                 if (actions && SearchWindow.Session.ActionsOnly)
@@ -166,7 +166,7 @@ class SearchKeys {
                 }
                 ; SpaceToRun (the 2.x option of the same name): with text typed, Space runs the selected result; Shift+Space types a space as usual
                 if (!shift && AppSettings.Keyboard["SpaceToRun"] && SearchWindow.Input.Value != "" && IsObject(SearchWindow.SelectedItem())) {
-                    SearchWindow._Execute()
+                    SearchWindow.Enter()
                     return 0
                 }
                 return

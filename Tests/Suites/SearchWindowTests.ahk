@@ -1158,6 +1158,67 @@ class SearchWindowTests {
         }
     }
 
+    ; Enter before a filter script's results for what is typed are there (#1016): it runs the first of them once they come, not the row
+    ; of the text before; called off by typing on, moving the selection, closing; nothing runs when the script failed
+    static EnterBeforeLiveResults() {
+        eq := (n, a, e) => TestRunner.Equal("EnterBeforeLiveResults." n, a, e)
+        names := ["_Execute", "IsVisible", "_Layout", "_Repaint", "_AfterResults", "ResetHover", "_NoteResults"], saved := Map()
+        for name in names
+            saved[name] := SearchWindow.GetOwnPropDesc(name)
+        savedSearch := ProviderRegistry.GetOwnPropDesc("Search"), savedReader := SearchReader.GetOwnPropDesc("Changed")
+        savedState := [SearchWindow.Session, SearchWindow.Input, SearchWindow.RerunWaits, ScriptFilter._session, ScriptFilter._last]
+        row := (title, arg) => ResultItem(title, "", {Kind: "script", Arg: arg})
+        old := [row("in 10 min", "set|10m"), row("other", "x")], fresh := [row("in 10 min: Tea", "set|10m Tea"), row("in 10 min", "set|10m")]
+        ran := [], waiting := true, visible := true, listed := old
+        try {
+            for name in names
+                SearchWindow.DefineProp(name, {Call: (*) => 0})
+            SearchReader.DefineProp("Changed", {Call: (*) => 0})
+            SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => ran.Push(SearchWindow.SelectedItem().Arg (modifier != "" ? " " modifier : ""))})
+            SearchWindow.DefineProp("IsVisible", {Call: (*) => visible})
+            ProviderRegistry.DefineProp("Search", {Call: (*) => listed})
+            SearchWindow.RerunWaits := () => waiting
+            ScriptFilter._session := "Timer.ahk", ScriptFilter._last := Map("Timer.ahk", {Items: [], Error: "", Detail: ""})
+            session := SearchWindow.Session := SearchSession(), SearchWindow.Input := {Value: ""}
+            start := (text) => (ran := [], waiting := true, visible := true, listed := old, session.Mode := "results", session.SetResults(old)
+                , SearchWindow.Input.Value := text, session.StartSearch(text))
+            arrive := (rows) => (listed := rows, waiting := false, SearchWindow.LiveResultsArrived(), ran.Length ? ran[1] : "none")
+            start("timer 10m Tea"), SearchWindow.Enter()
+            eq("not the old row", ran.Length, 0)
+            SearchWindow.LiveResultsArrived()                               ; (the script still runs)
+            eq("still going: waits", ran.Length "|" IsObject(SearchWindow._enter), "0|1")
+            eq("the first result of what is typed", arrive(fresh), "set|10m Tea")
+            eq("once", (SearchWindow.LiveResultsArrived(), ran.Length), 1)
+            start("timer 10m Tea"), SearchWindow.Enter("ctrl")
+            eq("with its modifier", arrive(fresh), "set|10m Tea ctrl")
+            start("timer 10m Tea"), waiting := false, SearchWindow.Enter()
+            eq("results there: at once", ran.Length ? ran[1] : "none", "set|10m")
+            start("timer 10m Tea"), SearchWindow.MoveSelection(1), SearchWindow.Enter()
+            eq("a row chosen with the arrow keys: that one, at once", ran.Length ? ran[1] : "none", "x")
+            start("timer 10m Tea"), SearchWindow.Enter(), SearchWindow.MoveSelection(1)
+            eq("moved while waiting: nothing", arrive(fresh), "none")
+            start("timer 10m Tea"), SearchWindow.Enter(), SearchWindow.Input.Value := "timer 10m Teapot"
+            eq("typed on: nothing", arrive(fresh), "none")
+            start("timer 10m Tea"), SearchWindow.Enter(), visible := false
+            eq("closed: nothing", arrive(fresh), "none")
+            start("timer "), SearchWindow.Enter()
+            eq("only the keyword: nothing", arrive(fresh), "none")
+            start("timer 10m Tea"), SearchWindow.Enter(), ScriptFilter._last["Timer.ahk"].Error := "failed"
+            eq("the script failed: nothing", arrive(fresh), "none")
+            ScriptFilter._last["Timer.ahk"].Error := ""
+            start("timer 10m Tea"), SearchWindow.Enter()
+            eq("no results: nothing", arrive([]), "none")
+        } finally {
+            for name in names
+                SearchWindow.DefineProp(name, saved[name])
+            ProviderRegistry.DefineProp("Search", savedSearch), SearchReader.DefineProp("Changed", savedReader)
+            SearchWindow.Session := savedState[1], SearchWindow.Input := savedState[2], SearchWindow.RerunWaits := savedState[3]
+            if (SearchWindow._repaintLater != "")
+                SetTimer(SearchWindow._repaintLater, 0)
+            ScriptFilter._session := savedState[4], ScriptFilter._last := savedState[5], SearchWindow._enter := ""
+        }
+    }
+
     ; Hiding to run something allows the started program to take the focus (AllowSetForegroundWindow) while the search window is still in the
     ; foreground; other reasons (Esc, the hotkey...) don't, and nothing happens when the window is already hidden
     static HideAllowsForeground() {
@@ -1660,7 +1721,8 @@ class SearchWindowTests {
         savedInput := SearchWindow.Input, savedGui := SearchWindow.Gui
         options := AppSettings.Feature("FileSearch"), savedOptions := [options["SpacePrefix"], options["Enabled"]]
         calls := {Text: ""}
-        SearchWindow.DefineProp("_RunSearch", {Call: (*) => calls.Text .= "search:" SearchWindow.Input.Value ";"})
+        savedRequest := SearchWindow.Session.Request
+        SearchWindow.DefineProp("_RunSearch", {Call: (*) => (SearchWindow.Session.Request := {Text: SearchWindow.Input.Value}, calls.Text .= "search:" SearchWindow.Input.Value ";")})
         SearchWindow.DefineProp("_Execute", {Call: (this, modifier := "") => calls.Text .= "run:" modifier ";"})
         SearchWindow.DefineProp("Hide", {Call: (*) => calls.Text .= "hide;"})
         g := Gui()
@@ -1678,6 +1740,8 @@ class SearchWindowTests {
             SendMessage(0xB1, 4, 4, hwnd)
             eq("appends at the caret", apply("s") "|" SearchWindow.Input.Value, "search:calcs;|calcs")
             eq("enter runs the first result", apply("", "Enter"), "run:;")
+            SearchWindow.Input.Value := "calcs2"
+            eq("enter before the last character is searched: searched first", apply("", "Enter"), "search:calcs2;run:;")
             SearchWindow.Input.Value := ""
             eq("text then ctrl+enter", apply("vsc", "NumpadEnter", "ctrl"), "search:vsc;run:ctrl;")
             eq("escape hides", apply("x", "Escape"), "hide;")
@@ -1693,7 +1757,7 @@ class SearchWindowTests {
             options["SpacePrefix"] := savedOptions[1], options["Enabled"] := savedOptions[2]
             for name, desc in saved
                 SearchWindow.DefineProp(name, desc)
-            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui
+            SearchWindow.Input := savedInput, SearchWindow.Gui := savedGui, SearchWindow.Session.Request := savedRequest
             g.Destroy()
         }
         ; a real InputHook: simulated typing is caught and kept, and no longer caught after stopping

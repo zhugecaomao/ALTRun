@@ -1357,6 +1357,12 @@ class CoreTests {
     ; Double-tap Ctrl / Shift: only two separate short presses count
     static DoubleTap() {
         eq := (n, a, e) => TestRunner.Equal("DoubleTap." n, a, e)
+        saved := [App._tapHeld, App._tapDownAt, App._tapSeen], App._tapHeld := false
+        App._TapDown(10000), App._TapDown(10500), App._TapDown(10530)
+        eq("held: since the first press", App._tapDownAt, 10000)
+        App._TapDown(30000)
+        eq("a press long after one whose release wasn't seen: a new one", App._tapDownAt, 30000)
+        App._tapHeld := saved[1], App._tapDownAt := saved[2], App._tapSeen := saved[3]
         eq("first tap", App.TapDecision("LControl", "LCtrl", 80, 99999), "first")
         eq("second tap", App.TapDecision("LControl", "LCtrl", 80, 250), "show")
         eq("right ctrl", App.TapDecision("RControl", "RCtrl", 80, 250), "show")
