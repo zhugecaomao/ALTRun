@@ -583,7 +583,9 @@ SearchRound(how, n, program := "") {
         return Fail(name, n, "the dialog didn't go to " target, logSize)
     boxText := "?", expected := how = "folder" ? "" : wanted
     try boxText := ControlGetText("Edit1", Dialog)
-    if (boxText != expected)
+    if (how != "folder" && !InStr(logged, "file in the dialog's list: selected in "))
+        return Fail(name, n, "the file wasn't selected in the dialog's list", logSize)
+    if (boxText != expected && boxText != RegExReplace(expected, "\.txt$"))   ; without the extension when Windows hides them
         return Fail(name, n, "the dialog's file name box has [" boxText "], not [" expected "]", logSize)
     if (program != "" && InStr(logged, "by message") > 0)
         return Fail(name, n, "jumped with the OK command, not through the address bar", logSize)

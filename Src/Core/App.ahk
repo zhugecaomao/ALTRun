@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.50"
+    static Version := "2026.12.16.51"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -39,6 +39,8 @@ class App {
     static Start() {
         if (A_Args.Length && AdminHelper.IsHelperArg(A_Args[1]))            ; the helper for administrator windows; it does only that
             return AdminHelper.Run(A_Args[1])
+        if (A_Args.Length && A_Args[1] = DialogList.Arg)                    ; started by ALTRun to select a file in a dialog; it does only that
+            return DialogList.Run(A_Args)
         if App.HandOff()
             ExitApp()
         if A_IsAdmin
