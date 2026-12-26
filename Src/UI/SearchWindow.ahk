@@ -265,7 +265,7 @@ class SearchWindow {
             SearchWindow._RunSearch()                                       ; search now: a following Enter runs the results for these characters
         }
         if (typed.Key != "")
-            SearchWindow._Execute(typed.Modifier)
+            SearchWindow.Enter(typed.Modifier)
     }
 
     ; For the log: shown again while still visible (see _BringToFront), and which program had the focus
@@ -467,6 +467,7 @@ class SearchWindow {
     ; reason: for the log ("run", "Esc", "hotkey", "deactivated by ..."); when the search box seems to empty itself
     ; (2026-10, appinn), the log shows whether the window was hidden and shown again in between
     static Hide(reason := "") {
+        SearchWindow._enter := ""
         if SearchWindow.IsVisible() {
             if Logger.Enabled
                 Logger.Debug("SearchWindow: hide" (reason != "" ? " (" reason ")" : ""))
@@ -561,6 +562,7 @@ class SearchWindow {
     static LiveResultsArrived() {
         SearchWindow._TakeLiveResults()
         SearchWindow._ContinueRerun()                                       ; a search history row waiting for them (RerunSearch)
+        SearchWindow._ContinueEnter()                                       ; Enter pressed before they were there
     }
     static _TakeLiveResults() {
         if (!SearchWindow.IsVisible() || SearchWindow.Session.Mode != "results" || SearchWindow.Session.FileMode)
@@ -569,13 +571,14 @@ class SearchWindow {
         results := request.Run()
         if (!SearchWindow.Session.IsCurrent(request) || SearchWindow.SameResults(results, SearchWindow.Session.Results))
             return
-        selected := SearchWindow.Session.SelectedItem()
+        selected := SearchWindow.Session.SelectedItem(), chosen := SearchWindow.Session.Chosen, enter := SearchWindow._enter
         SearchWindow.SetResults(results)
         if IsObject(selected)
             for index, item in results
                 if (item.Title == selected.Title && item.Arg == selected.Arg) {
                     if (index > 1)
                         SearchWindow.MoveSelection(index - 1)
+                    SearchWindow.Session.Chosen := chosen, SearchWindow._enter := enter   ; (moved here, not by the user)
                     break
                 }
     }
@@ -637,6 +640,8 @@ class SearchWindow {
         if (text = "" && Logger.Enabled)
             SearchWindow._LogEmptied(SearchWindow._inputLen, "by an edit")
         SearchWindow._inputLen := StrLen(text)
+        if (IsObject(SearchWindow._enter) && SearchWindow._enter.Text !== text)
+            SearchWindow._enter := ""
         if TextTools.Match(text, "[`r`n`t]") {                                   ; multi-line text was pasted: join it into one line, the search box always has one line
             SearchWindow.Input.Value := TextTools.Replace(text, "\s*[`r`n`t]+\s*", " ")
             len := StrLen(SearchWindow.Input.Value)
@@ -804,13 +809,55 @@ class SearchWindow {
 
     ; wrap: past the last result go back to the first (and the other way round), used by Tab cycling
     static MoveSelection(step, wrap := false) {
-        if SearchWindow.Session.MoveSelection(step, SearchWindow.VisibleRows, wrap)
-            SearchWindow._Repaint(), SearchReader.Changed()
+        before := SearchWindow.Session.Selected
+        if !SearchWindow.Session.MoveSelection(step, SearchWindow.VisibleRows, wrap)
+            return
+        if (SearchWindow.Session.Selected != before)
+            SearchWindow._RowChosen()
+        SearchWindow._Repaint(), SearchReader.Changed()
+    }
+
+    static _RowChosen() {                                                   ; by the user: Enter runs this row (see Enter)
+        SearchWindow.Session.Chosen := true, SearchWindow._enter := ""
     }
 
     ;---------------------------------------------------------------------------
     ; Execute
     ;---------------------------------------------------------------------------
+    ; Enter in the search box. A filter script's results come a moment after the typing (~0.3 s), and the list keeps those of the text before
+    ; until then: "timer 10m Tea" and Enter at once ran the row for "timer 10m", a reminder without its text, or cancelled the reminder
+    ; listed for "timer " (#1016). So Enter waits for the results of what is typed and then runs the first one (_ContinueEnter), unless
+    ; a row was chosen with the arrow keys. With nothing after the keyword it does nothing: no one has seen what the script lists yet
+    static Enter(modifier := "") {
+        SearchWindow._enter := ""
+        session := SearchWindow.Session
+        if (IsObject(session.Request) && session.Request.Text !== SearchWindow.Input.Value)   ; the last character isn't searched yet
+            SearchWindow._RunSearch()
+        if (session.Mode != "results" || session.FileMode || session.Chosen || !SearchWindow.RerunWaits.Call())
+            return SearchWindow._Execute(modifier)
+        if (SearchQuery(SearchWindow.Input.Value).Rest != "")
+            SearchWindow._enter := {Text: SearchWindow.Input.Value, Modifier: modifier, Until: A_TickCount + SearchWindow.RerunWaitMs}
+    }
+    static _enter := ""
+
+    ; Live results arrived: runs the first one if Enter is waiting for them. Typing on, moving the selection or closing the window calls it
+    ; off; when the script failed nothing runs (the row then shown opens the script in the editor)
+    static _ContinueEnter() {
+        enter := SearchWindow._enter
+        if !IsObject(enter)
+            return
+        session := SearchWindow.Session
+        if (!SearchWindow.IsVisible() || session.Mode != "results" || session.Chosen || SearchWindow.Input.Value !== enter.Text || A_TickCount > enter.Until)
+            return SearchWindow._enter := ""
+        if SearchWindow.RerunWaits.Call()
+            return
+        SearchWindow._enter := ""
+        if (!session.Results.Length || ScriptFilter.Failed)
+            return
+        session.Selected := 1, session.Offset := 0
+        SearchWindow._Execute(enter.Modifier)
+    }
+
     static _Execute(modifier := "") {
         item := SearchWindow.SelectedItem()
         if !IsObject(item)
@@ -950,7 +997,7 @@ class SearchWindow {
             actions := ResultActions.ListFor(item)
         if !actions.Length
             return false
-        SearchWindow.Session.OpenActions(item, actions, SearchWindow.Input.Value)
+        SearchWindow.Session.OpenActions(item, actions, SearchWindow.Input.Value), SearchWindow._enter := ""
         Win.SetCueBanner(SearchWindow.Input.Hwnd, I18n.T("Search.ActionsFor", item.Title))
         SearchWindow._SetInput("")
         return true
@@ -1408,7 +1455,7 @@ class SearchWindow {
         SearchWindow.ForgetListSelection("click " row)
         if (row >= 1 && SearchWindow.Session.Offset + row <= SearchWindow.Session.Results.Length) {
             SearchWindow.Session.Selected := SearchWindow.Session.Offset + row
-            SearchWindow._Repaint(), SearchReader.Changed()
+            SearchWindow._RowChosen(), SearchWindow._Repaint(), SearchReader.Changed()
             if (AppSettings.Window["SingleClick"] && A_TickCount - SearchWindow._dragTick > 500)
                 return SearchWindow._Execute()
         }

@@ -17,6 +17,8 @@
 ;   alt-space   Alt+Space (the main hotkey) shows it, a lone Alt tap right after doesn't toggle it again
 ;   alt-in-box  a lone Alt pressed on the keyboard (keybd_event) in the search window doesn't start the keyboard mode of its system
 ;               menu: typing still reaches the box (in that mode F2 / Enter / Esc did nothing and the first letter was lost)
+;   enter-live  a script with live results that takes 0.4 s (#1016): with the results for "lv 10m" listed, " Tea" typed and Enter pressed at
+;               once runs the row for "10m Tea"; Enter right after "lv " runs nothing
 ;   snippet-keys typing ;kk in the first box of a form expands the snippet "one{tab}two{enter}": one, Tab to the second box, two, and
 ;               Enter presses the form's default button (#591)
 ;   game        double-tap left Alt over a window that hides the pointer and keeps the mouse in it, as a game turning its view does
@@ -43,7 +45,7 @@
 global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
 global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 3
 global Work := "C:\HotkeyCheck\work", LogFile := A_Temp "\ALTRun.log"
-global PlainMarker := Work "\plain.txt", QueryMarker := Work "\query.txt", ScriptMarker := Work "\script.txt"
+global PlainMarker := Work "\plain.txt", QueryMarker := Work "\query.txt", ScriptMarker := Work "\script.txt", LiveMarker := Work "\live.txt"
 global ScriptsDir := AppDir "\Scripts"                                    ; a portable copy (its folder is writable): the Scripts folder is in it
 global Failures := 0, AppPid := 0, Source := "", SourceEdit := "", MenuPid := 0, MenuWin := 0
 global Form := "", FormA := "", FormB := "", FormSubmitted := 0
@@ -68,6 +70,8 @@ try {
         AltSpaceThenAlt(A_Index)
     Loop Rounds
         AltInBox(A_Index)
+    Loop Rounds
+        EnterLive(A_Index)
     Loop Rounds
         SnippetKeys(A_Index)
     Loop Rounds
@@ -125,6 +129,9 @@ Setup() {
     ; "script 2: marker not written", a #32770 of AutoHotkey64.exe in front, an AutoHotkey process left at the end)
     FileAppend("; @altrun.title Write script marker`n; @altrun.selection Text`n#SingleInstance Off`n"
         . 'FileAppend((A_Args.Length ? A_Args[1] : "") "``n", "' ScriptMarker '")`n', ScriptsDir "\marker.ahk", "UTF-8")
+    FileAppend('; @altrun.keyword lv`n; @altrun.mode filter`n#SingleInstance Off`n#NoTrayIcon`ntext := A_Args.Length ? A_Args[1] : ""`n'
+        . 'if (EnvGet("ALTRUN_ACTION") = "run")`n    FileAppend(text "``n", "' LiveMarker '")`nelse`n    Sleep(400), FileAppend("Row [" text "]``t``t" text "|``tscript``n", "*", "UTF-8-RAW")`n'
+        , ScriptsDir "\live.ahk", "UTF-8")
     try FileDelete(LogFile)
     StartApp()
 
@@ -429,6 +436,27 @@ AltInBox(n) {
     SendEvent("{Esc}")
     WinWaitClose(shown, , 3)
     Result("alt-in-box", n, !inMenu && typed == "xy", (inMenu ? "in menu mode after a lone Alt" : "not in menu mode") ", typed [" typed "]")
+    LeaveMenu()
+}
+
+EnterLive(n) {
+    try FileDelete(LiveMarker)
+    FrontMenu()
+    SendLevel(1), SendEvent("!{Space}"), SendLevel(0)
+    if !(shown := WinWaitActive(SearchTitle(), , 3)) {
+        Result("enter-live", n, false, "Alt+Space didn't show it in 3 s")
+        return LeaveMenu()
+    }
+    ControlSetText("", ControlGetHwnd("Edit1", shown)), Sleep(200)
+    SendEvent("lv {Enter}"), Sleep(2000)
+    early := FileExist(LiveMarker) ? Trim(FileRead(LiveMarker), "`r`n") : ""
+    SendEvent("10m"), Sleep(2000)
+    SendEvent(" Tea{Enter}")
+    text := Trim(WaitFor(LiveMarker), "`r`n")
+    closed := WinWaitClose(shown, , 2)
+    if !closed
+        SendEvent("{Esc}"), WinWaitClose(shown, , 3)
+    Result("enter-live", n, early == "" && text == "10m Tea|" && closed, "after the keyword alone: [" early "], ran [" text "]" (closed ? "" : ", the window stayed"))
     LeaveMenu()
 }
 

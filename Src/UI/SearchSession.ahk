@@ -21,6 +21,7 @@ class SearchSession {
     OriginFolder  := ""          ; ... and its folder (with "\" at the end): only while the box still starts with it (OriginFor)
     Results       := []          ; the ResultItems shown (all of them; the list shows VisibleRows from Offset)
     Selected      := 0           ; the selected result, 1-based in Results (0 = none)
+    Chosen        := false       ; the selection was moved since these results came (arrow keys...): Enter runs that row even while newer results are on their way
     Offset        := 0           ; the first result shown in the list is Results[Offset + 1]
     HighlightText := ""          ; characters in result titles matching it are highlighted (when browsing a folder only the filter part)
     SearchGen     := 0           ; counts the searches: a search finding a newer one started meanwhile drops its results
@@ -109,7 +110,7 @@ class SearchSession {
     ; Results and selection
     ;---------------------------------------------------------------------------
     SetResults(results) {
-        this.Results := results, this.Selected := results.Length ? 1 : 0, this.Offset := 0
+        this.Results := results, this.Selected := results.Length ? 1 : 0, this.Offset := 0, this.Chosen := false
     }
 
     SelectedItem() {

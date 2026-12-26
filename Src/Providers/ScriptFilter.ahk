@@ -105,6 +105,9 @@ class ScriptFilter {
         ScriptFilter._cache := Map(), ScriptFilter._order := [], ScriptFilter._last := Map()
     }
 
+    ; The script typed in the search box ended with an error the last time it ran
+    static Failed => ScriptFilter._last.Has(ScriptFilter._session) && ScriptFilter._last[ScriptFilter._session].Error != ""
+
     static Running => ScriptFilter._runningKey != ""
     static Busy => ScriptFilter.Running || IsObject(ScriptFilter._wanted)   ; running, or a run is about to start (debounce)
 
