@@ -211,10 +211,11 @@ class FileDialogs {
             return
         jumps := FileDialogs._jumps
         FileDialogs.SetDialogPath(RTrim(dir, "\") "\", dialog)
-        if (FileDialogs._jumps = jumps + 1 && FileDialogs.IsOpenDialog(dialog))   ; the jump was made, and no other one since
+        if (FileDialogs._jumps = jumps + 1 && !FileDialogs._gaveUp && FileDialogs.IsOpenDialog(dialog))   ; the jump was made, and no other one since
             FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog)
     }
 
+    static _gaveUp := false                                                 ; the last jump wasn't made, as the dialog didn't answer
     static _jumps := 0                                                      ; counts the jumps begun: a later one ends the filling of an earlier one's name
 
     ; A standard dialog for opening files, told by its file name box (control lists read on Windows CI, 12-26): a ComboBoxEx32 1148; a Save As has
@@ -230,39 +231,67 @@ class FileDialogs {
     ; it is emptied all the same. The whole path when the dialog doesn't show the folder as a path ("Documents") or isn't there: it means
     ; the same file wherever the dialog is.
     ; Enter chose the file: while it is held its repeats would press the dialog's OK, so it must be up first
-    static FillWaitMs := 1000
+    ; A dialog that doesn't answer meanwhile (a large folder, a slow drive) gets the name once it does, within FillPatienceMs
+    static FillWaitMs := 1000, FillPatienceMs := 10000
 
     static _FillFileName(filePath, dir, dialog) {
-        target := "ahk_id " dialog, jumps := FileDialogs._jumps
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))             ; Windows blocks it there
             return false
-        try {
-            box := ControlGetHwnd("Edit1", target), started := A_TickCount
-            while (A_TickCount - started < FileDialogs.FillWaitMs && (RTrim(ControlGetText(box), "\") = dir || App.IsKeyDown("Enter")))
-                Sleep(20)
-            if App.IsKeyDown("Enter")
-                return (Logger.Debug("QuickSwitch: Enter still held, the file name isn't filled in"), false)
-            Loop 10                                                         ; the address bar shows the folder about when the box is emptied
-                if (FileDialogs.DialogFolder(dialog) != dir)
-                    Sleep(20)
-            Loop 3 {
-                if (jumps != FileDialogs._jumps || !WinExist(target))       ; another folder chosen meanwhile, or closed
-                    return false
-                SplitPath(filePath, &name)
-                text := FileDialogs.DialogFolder(dialog) = dir ? name : filePath
-                if !FileDialogs._SetBoxText(box, text)
-                    return false
-                Loop 6 {
-                    Sleep(50)
-                    if (ControlGetText(box) = "")
-                        continue 2
-                }
-                if WinActive(target)
-                    ControlFocus(box), SendMessage(0xB1, StrLen(text), StrLen(text), box, , , , , 1000)   ; EM_SETSEL: the caret at the end
-                return true
+        jumps := FileDialogs._jumps, started := A_TickCount, waited := false
+        loop {
+            try return FileDialogs._PutFileName(filePath, dir, dialog, jumps, waited)
+            catch FileDialogs.NoAnswer
+                waited := true
+            catch as e {
+                Logger.Debug("QuickSwitch: the file name wasn't filled in - " e.Message)   ; the dialog closed meanwhile
+                return false
             }
-        } catch as e
-            Logger.Debug("QuickSwitch: the file name wasn't filled in - " e.Message)   ; the dialog closed meanwhile
+            if !FileDialogs._WaitAnswer(dialog, FileDialogs.FillPatienceMs - (A_TickCount - started)) {
+                Logger.Debug("QuickSwitch: the file name isn't filled in, the dialog doesn't answer")
+                return false
+            }
+        }
+    }
+
+    ; waited: the dialog didn't answer for a while; what the user typed since then stays
+    static _PutFileName(filePath, dir, dialog, jumps, waited) {
+        target := "ahk_id " dialog, box := ControlGetHwnd("Edit1", target), started := A_TickCount
+        while (A_TickCount - started < FileDialogs.FillWaitMs) {
+            if (RTrim(FileDialogs._Text(box), "\") != dir && !App.IsKeyDown("Enter"))
+                break
+            Sleep(20)
+        }
+        if App.IsKeyDown("Enter")
+            return (Logger.Debug("QuickSwitch: Enter still held, the file name isn't filled in"), false)
+        Loop 10 {                                                           ; the address bar shows the folder about when the box is emptied
+            if (FileDialogs.DialogFolder(dialog) = dir)
+                break
+            FileDialogs._MustAnswer(dialog)                                 ; (DialogFolder gives "" when it doesn't)
+            Sleep(20)
+        }
+        SplitPath(filePath, &name)
+        now := FileDialogs._Text(box)
+        if (waited && now != "" && now != name && now != filePath && RTrim(now, "\") != dir)
+            return (Logger.Debug("QuickSwitch: the file name isn't filled in, there is another one"), false)
+        Loop 3 {
+            if (jumps != FileDialogs._jumps || !WinExist(target))           ; another folder chosen meanwhile, or closed
+                return false
+            text := FileDialogs.DialogFolder(dialog) = dir ? name : filePath
+            if !FileDialogs._SetBoxText(box, text) {
+                FileDialogs._MustAnswer(dialog)
+                return false
+            }
+            Loop 6 {
+                Sleep(50)
+                if (FileDialogs._Text(box) = "")
+                    continue 2
+            }
+            if WinActive(target) {                                          ; posted, as setting the focus waits for the dialog without a limit
+                DllCall("PostMessageW", "Ptr", dialog, "UInt", 0x28, "Ptr", box, "Ptr", 1)                  ; WM_NEXTDLGCTL: the focus into the box
+                DllCall("PostMessageW", "Ptr", box, "UInt", 0xB1, "Ptr", StrLen(text), "Ptr", StrLen(text))   ; EM_SETSEL: the caret at the end
+            }
+            return true
+        }
         return false
     }
 
@@ -287,10 +316,53 @@ class FileDialogs {
         if !(dialog && WinExist("ahk_id " dialog))
             return
         Usage.Count("QuickSwitch")
-        FileDialogs._jumps++
+        FileDialogs._jumps++, FileDialogs._gaveUp := false
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))
             return AdminHelper.Jump(folder, dialog)
+        if !FileDialogs._WaitAnswer(dialog, FileDialogs.JumpAnswerMs) {
+            Logger.Warn("QuickSwitch: no jump, the dialog doesn't answer")
+            return FileDialogs._gaveUp := true
+        }
         return FileDialogs.Jump(folder, dialog)
+    }
+
+    ; A dialog can hang for seconds (5 ~ 13 s seen on Windows CI, 12-26). ControlGetText and the like wait 5 s for each control then, a focus
+    ; change until it is over, and ALTRun hangs with it. So its controls are read and set with a time limit, and NoAnswer ends the work
+    static AnswerMs := 500, JumpAnswerMs := 2000                            ; longer for the jump: a dialog still loading a folder is only slow
+
+    class NoAnswer extends Error {
+    }
+
+    static Answers(hwnd, ms := FileDialogs.AnswerMs) => FileDialogs._Send(hwnd, 0, 0, 0, ms)   ; WM_NULL
+
+    static _Send(hwnd, msg, wParam, lParam, ms) => DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam, "UInt", 0, "UInt", ms, "Ptr*", 0) != 0
+
+    ; Waits until the window answers, at most ms, while ALTRun goes on (Sleep): false when it didn't, or is gone
+    static _WaitAnswer(hwnd, ms) {
+        started := A_TickCount
+        while !FileDialogs.Answers(hwnd, 50) {
+            if (A_TickCount - started > ms || !WinExist("ahk_id " hwnd))
+                return false
+            Sleep(50)
+        }
+        return true
+    }
+
+    static _MustAnswer(hwnd) {
+        if !FileDialogs.Answers(hwnd)
+            throw FileDialogs.NoAnswer("the dialog doesn't answer")
+    }
+
+    static _Text(control, ms := FileDialogs.AnswerMs) {
+        text := Buffer(65536, 0)
+        if !FileDialogs._Send(control, 0xD, 32768, text, ms)                ; WM_GETTEXT
+            throw FileDialogs.NoAnswer("the dialog doesn't answer")
+        return StrGet(text, "UTF-16")
+    }
+
+    static _SetText(control, text, ms := FileDialogs.AnswerMs) {
+        if !FileDialogs._Send(control, 0xC, 0, StrPtr(text), ms)            ; WM_SETTEXT
+            throw FileDialogs.NoAnswer("the dialog doesn't answer")
     }
 
     ; The jump itself, with the method that suits the dialog (DialogJumpMethod); also run by the helper for administrator windows.
@@ -414,8 +486,8 @@ class FileDialogs {
     ; Puts the folder into the box with WM_SETTEXT; false if it doesn't hold exactly the folder afterwards (then the folder is typed)
     static _FillBox(folder, box) {
         try {
-            ControlSetText(folder, box)
-            return ControlGetText(box) = folder
+            FileDialogs._SetText(box, folder, FileDialogs.JumpAnswerMs)
+            return FileDialogs._Text(box, FileDialogs.JumpAnswerMs) = folder
         }
         return false
     }
@@ -446,11 +518,16 @@ class FileDialogs {
             Logger.Debug("QuickSwitch: jump to [" folder "] by message" FileDialogs._DialogState(dialog))
         try {
             box := ControlGetHwnd("Edit1", target)
-            try saved := ControlGetText(box)
-            if !FileDialogs._SetBoxText(box, folder) {
+            saved := FileDialogs._Text(box, FileDialogs.JumpAnswerMs)
+            if !FileDialogs._SetBoxText(box, folder, FileDialogs.JumpAnswerMs) {
+                FileDialogs._MustAnswer(dialog)                             ; the change notice may have waited in vain
                 Logger.Debug("QuickSwitch: the file name box didn't take the folder, or the dialog didn't take the change notice")
                 return false
             }
+        } catch FileDialogs.NoAnswer {
+            Logger.Warn("QuickSwitch: no jump, the dialog stopped answering")   ; no second try with keys: they would come when it goes on
+            FileDialogs._gaveUp := true
+            return true
         } catch as e {
             Logger.Debug("QuickSwitch: no file name box - " e.Message)
             return false
@@ -464,7 +541,7 @@ class FileDialogs {
             Loop 6 {                                                        ; the dialog may put it back itself after going there: leave that
                 Sleep(50)
                 text := ""
-                try text := ControlGetText(box)
+                try text := FileDialogs._Text(box)
                 if (text != folder && text != "")
                     return true
             }
@@ -481,7 +558,9 @@ class FileDialogs {
             try text := RTrim(ControlGetText(box), "\")
             return (text != "" && DirExist(text)) ? text : ""
         }
-        try text := WinGetText("ahk_id " dialog)
+        try for control in WinGetControlsHwnd("ahk_id " dialog)             ; the address bar's toolbar has it as its text
+            if (QuickSwitch.ClassOf(control) = "ToolbarWindow32")
+                text .= FileDialogs._Text(control) "`n"
         Loop Parse, text, "`n", "`r"
             if TextTools.Match(A_LoopField, "^[^:：\\]{1,40}[:：]\s*((?:[A-Za-z]:\\|\\\\)[^\r\n]*)$", &m)
                 return RTrim(m[1], "\")
@@ -491,7 +570,7 @@ class FileDialogs {
     ; For the debug log: the file name box, the focused control, the dialog thread's state (GUITHREADINFO flags) and whether it is in front
     static _DialogState(dialog) {
         box := "", focus := "", flags := -1
-        try box := ControlGetText("Edit1", "ahk_id " dialog)
+        try box := FileDialogs._Text(ControlGetHwnd("Edit1", "ahk_id " dialog))
         if (guiThread := Win.GuiThreadInfo(dialog)) {
             flags := guiThread.Flags
             if guiThread.Focus
@@ -502,9 +581,9 @@ class FileDialogs {
 
     ; Puts text into a dialog's file name box and tells its parent, as typing does (see _JumpByMessage, step 2); false if the box
     ; doesn't hold exactly that text afterwards or the dialog didn't take the notice
-    static _SetBoxText(box, text) {
-        ControlSetText(text, box)
-        if (ControlGetText(box) != text)
+    static _SetBoxText(box, text, ms := FileDialogs.AnswerMs) {
+        FileDialogs._SetText(box, text, ms)
+        if (FileDialogs._Text(box, ms) != text)
             return false
         parent := DllCall("GetParent", "Ptr", box, "Ptr")
         if (WinGetClass("ahk_id " parent) = "ComboBox")

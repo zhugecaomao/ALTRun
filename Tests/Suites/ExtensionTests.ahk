@@ -2306,6 +2306,52 @@ class ExtensionTests {
         }
     }
 
+    ; A real Open dialog whose thread hangs for 6 s, before the jump or during it: ALTRun goes on (a timer here: its longest pause), and
+    ; the file name is there once the dialog answers again, if the jump was made
+    static DialogHangs() {
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return
+        folder := A_Temp "\ALTRun hang test"
+        try DirDelete(folder, true)
+        DirCreate(folder)
+        folder := TestRunner.LongPath(folder), sample := folder "\Hang sample.txt", helper := A_Temp "\ALTRunTestHang.ahk"
+        FileAppend("x", sample)
+        FileAppend('#NoTrayIcon`nOnMessage(0x5555, (w, *) => DllCall("Sleep", "UInt", w))`nFileSelect("", A_WinDir, "Hang probe")`n', helper, "UTF-8")
+        hidden := A_DetectHiddenWindows
+        try {
+            for delay in [0, 60, 150, 250, 400] {                           ; ms after the jump began (0 = before it)
+                Run('"' A_AhkPath '" "' helper '"', , , &dialogPid)
+                dialog := WinWait("Hang probe ahk_class #32770 ahk_pid " dialogPid, , 10)
+                DetectHiddenWindows(true), main := WinExist("ahk_class AutoHotkey ahk_pid " dialogPid), DetectHiddenWindows(hidden)
+                WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(400)
+                hang := ((window) => DllCall("PostMessageW", "Ptr", window, "UInt", 0x5555, "Ptr", 6000, "Ptr", 0)).Bind(main)
+                if delay
+                    SetTimer(hang, -delay)
+                else
+                    hang(), Sleep(100)
+                gaps := {Last: A_TickCount, Longest: 0}
+                tick := ((p) => (p.Longest := Max(p.Longest, A_TickCount - p.Last), p.Last := A_TickCount)).Bind(gaps)
+                SetTimer(tick, 20), started := A_TickCount
+                FileDialogs.PickFile(sample, dialog)
+                took := A_TickCount - started
+                tick(), SetTimer(tick, 0), SetTimer(hang, 0)
+                FileDialogs._WaitAnswer(dialog, 8000), Sleep(300)
+                box := "?", made := !FileDialogs._gaveUp
+                try box := ControlGetText("Edit1", "ahk_id " dialog)
+                FileAppend("INFO DialogHangs " delay ": longest pause " gaps.Longest " ms of " took " ms, jump " (made ? "made" : "given up") ", box [" box "]`n", "*")
+                TestRunner.True("DialogHangs.hung " (delay ? delay " ms after the start" : "before the jump") ": ALTRun paused for " gaps.Longest " ms", gaps.Longest < 3500)
+                if made                                                     ; without the extension when Windows hides them
+                    TestRunner.True("DialogHangs.hung " delay ": the name filled in afterwards [" box "]", box = "Hang sample.txt" || box = sample)
+                try ProcessClose(dialogPid)
+                ProcessWaitClose(dialogPid, 3)
+            }
+        } finally {
+            DetectHiddenWindows(hidden)
+            try DirDelete(folder, true)
+            try FileDelete(helper)
+        }
+    }
+
     ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open),
     ; each after a click into a box, as after searching (with the caret already in the list none was lost): with Win.KeepClicks each one
     ; arrives. Without it, printed for comparison, about a quarter is lost. Only on Windows CI: it moves the mouse
