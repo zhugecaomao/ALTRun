@@ -2328,7 +2328,7 @@ class ExtensionTests {
                 , {Name: "open several", Options: "M", File: sample, Box: "Pick sample 1.txt", Chosen: sample}
                 , {Name: "open in Documents", Options: "", File: inDocuments, Box: "", Chosen: inDocuments}
                 , {Name: "save", Options: "S", File: sample, Box: "Report 2026", Chosen: ""}
-                , {Name: "folder", Options: "D", File: sample, Box: "", Chosen: ""}] {
+                , {Name: "folder", Options: "D", File: sample, Chosen: ""}] {
                 try FileDelete(helper)
                 try FileDelete(result)
                 FileAppend('#NoTrayIcon`nr := FileSelect("' case_.Options '", A_WinDir' (case_.Options = "S" ? ' "\Report 2026.txt"' : "") ', "Pick probe")`n'
@@ -2338,6 +2338,7 @@ class ExtensionTests {
                 isOpen := "", box := "no dialog", shown := "", chosen := "still open", took := 0
                 if dialog {
                     WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(300)
+                    try eq(case_.Name ": the file name box isn't the address bar", FileDialogs.IsAddressBar(ControlGetHwnd("Edit1", "ahk_id " dialog)), false)
                     isOpen := FileDialogs.IsOpenDialog(dialog), took := A_TickCount
                     FileDialogs.PickFile(case_.File, dialog)
                     took := A_TickCount - took
@@ -2357,6 +2358,8 @@ class ExtensionTests {
                 eq(case_.Name ": told as an Open dialog", isOpen, case_.Chosen != "")
                 if (case_.Name = "open in Documents")                       ; the name alone where the address bar shows the path
                     TestRunner.True("DialogPickFile.open in Documents: the file in the box [" box "]", box = inDocuments || box = "ALTRun pick sample 2.txt")
+                else if (case_.Options = "D")                               ; Windows puts the folder's own name there
+                    TestRunner.True("DialogPickFile.folder: not the file in the box [" box "]", !InStr(box, "Pick sample"))
                 else
                     eq(case_.Name ": the file name box", RegExReplace(box, case_.Name = "save" ? "\.txt$" : "^$"), case_.Box)
                 if (case_.Chosen != "")
