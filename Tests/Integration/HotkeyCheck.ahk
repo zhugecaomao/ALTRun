@@ -18,7 +18,8 @@
 ;   alt-in-box  a lone Alt pressed on the keyboard (keybd_event) in the search window doesn't start the keyboard mode of its system
 ;               menu: typing still reaches the box (in that mode F2 / Enter / Esc did nothing and the first letter was lost)
 ;   enter-live  a script with live results that takes 0.4 s (#1016): with the results for "lv 10m" listed, " Tea" typed and Enter pressed at
-;               once runs the row for "10m Tea"; Enter right after "lv " runs nothing
+;               once runs the row for "10m Tea"; Enter right after "lv " runs nothing. No lone Alt after its Alt+Space, so the first
+;               game round, a double-tap, also checks that this Alt+Space isn't taken for an Alt still held
 ;   snippet-keys typing ;kk in the first box of a form expands the snippet "one{tab}two{enter}": one, Tab to the second box, two, and
 ;               Enter presses the form's default button (#591)
 ;   game        double-tap left Alt over a window that hides the pointer and keeps the mouse in it, as a game turning its view does

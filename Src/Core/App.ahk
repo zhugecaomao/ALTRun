@@ -668,16 +668,20 @@ class App {
         return TextTools.Match(setting, "i)^([LR](Ctrl|Shift)|LAlt)$") ? [setting] : []
     }
 
-    static _TapDown() {
-        Logger.Debug("PROBE tap down " A_ThisHotkey " held before " App._tapHeld)
-        if !App._tapHeld                                                    ; auto-repeat while held doesn't count
-            App._tapHeld := true, App._tapDownAt := A_TickCount
+    ; A press goes on while its auto-repeat comes (within 1 s, the longest delay Windows has). After longer it is a new one, though no release
+    ; was seen: with Alt+Space as the hotkey, ALTRun gets Alt's down but not its up, and the next double-tap missed its first tap
+    static RepeatMs := 1100
+    static _tapSeen := 0, _winSeen := 0
+
+    static _TapDown(now := A_TickCount) {
+        if (!App._tapHeld || now - App._tapSeen > App.RepeatMs)             ; auto-repeat while held doesn't count
+            App._tapHeld := true, App._tapDownAt := now
+        App._tapSeen := now
     }
 
     static _TapUp() {
         App._tapHeld := false
         key := TextTools.Replace(A_ThisHotkey, "i)^~|\s+up$")                  ; "LCtrl" / "RShift"
-        Logger.Debug("PROBE tap up " A_ThisHotkey " prior " A_PriorKey " held " App._tapHeld " for " (A_TickCount - App._tapDownAt) " ms, since last " (A_TickCount - App._tapLast) " -> " App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey))
         switch App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey) {
             case "show":
                 App._tapLast := 0
@@ -723,8 +727,9 @@ class App {
 
     static _WinDown() {
         Send("{Blind}{vkE8}")                                               ; the mask key: an unassigned key, Win stays down
-        if !App._winHeld                                                    ; (the auto-repeat while held: the time of the first)
+        if (!App._winHeld || A_TickCount - App._winSeen > App.RepeatMs)     ; (the auto-repeat while held: the time of the first)
             App._winHeld := true, App._winDownAt := A_TickCount
+        App._winSeen := A_TickCount
     }
 
     static _WinUp() {
