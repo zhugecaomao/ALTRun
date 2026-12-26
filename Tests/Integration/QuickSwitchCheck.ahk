@@ -534,7 +534,7 @@ MaximizeRound(n) {
 ; (#1010's error didn't come here before its fix either, 15 rounds on Windows CI: the unit test QuickSwitchPanelHiddenAfterJump has it)
 SearchRound(how, n, program := "") {
     name := "panel search " how (program = "" ? "" : " in " program), wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
-    if !BackToStart()
+    if !BackToStart(program != "")
         return Fail(name, n, "couldn't send the dialog back to Start")
     if !IsObject(WaitPanel((p) => true, 3000))
         return Fail(name, n, "the folder panel isn't shown")
@@ -860,15 +860,21 @@ Fail(method, n, why, logSize := -1) {
             Say("     " line)
 }
 
-; Types the Start folder into the file name box and presses Enter: the dialog goes there
-BackToStart() {
+; Puts the Start folder into the file name box and presses Enter: the dialog goes there. notify: tells the dialog of the new text and sends
+; the OK command instead of Enter (as FileDialogs._JumpByMessage); after a jump through the address bar Enter alone left it there (5 of 5)
+BackToStart(notify := false) {
     WinActivate(Dialog)
     if !WinWaitActive(Dialog, , 3)
         return false
     try ControlSetText(Demo "\Start", "Edit1", Dialog)
     catch
         return false
-    ControlSend("{Enter}", "Edit1", Dialog)
+    if notify {
+        combo := DllCall("GetDlgItem", "Ptr", DllCall("GetDlgItem", "Ptr", Dialog, "Int", 1148, "Ptr"), "Int", 1148, "Ptr")
+        SendMessage(0x111, 5 << 16 | 1148, combo, DllCall("GetParent", "Ptr", combo, "Ptr"))   ; CBN_EDITCHANGE
+        PostMessage(0x111, 1, DllCall("GetDlgItem", "Ptr", Dialog, "Int", 1, "Ptr"), Dialog)   ; IDOK
+    } else
+        ControlSend("{Enter}", "Edit1", Dialog)
     start := A_TickCount
     while (A_TickCount - start < 3000 && !ShowsFolder("Start"))
         Sleep(20)
