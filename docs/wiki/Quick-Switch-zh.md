@@ -33,14 +33,14 @@ WinRAR 的 "解压路径和选项" 和 7-Zip 的 "解压" 窗口 (还有 7-Zip �
 
 ## 企业微信等: 用地址栏跳转
 
-标准的打开 / 保存对话框, ALTRun 是把文件夹填进文件名框再按 "确定" 跳转的: 一般的对话框收到 "确定" 时, 文件名框里是文件夹就进入这个文件夹。有的程序把这一步当成 "选中了这个文件夹": 企业微信 (`WXWork.exe`) 的发送文件对话框会把文件夹直接加到聊天窗口里, 而不是进入它 (#600)。
+标准的打开 / 保存对话框, ALTRun 是把文件夹填进文件名框再按 "确定" 跳转的: 一般的对话框收到 "确定" 时, 文件名框里是文件夹就进入这个文件夹。有的程序把这一步当成 "选中了这个文件夹": 企业微信 (`WXWork.exe`) 的发送文件对话框会把文件夹直接加到聊天窗口里, 而不是进入它 (#600). QQ (`QQ.exe`) 的发送文件对话框很可能也是这样 (#1010).
 
 这类程序的对话框改用地址栏跳转: ALTRun 按 `Alt+D` 进入地址栏, 把文件夹路径一次写进去 (不逐字输入; 写不进时才逐字输入), 再按回车。地址栏里的回车只会进入文件夹, 不会选中它。
 
 一次只跳转一个文件夹: 跳转还没完成时又点了面板里的另一个文件夹, 第二次跳转会等第一次完成后再进行, 两个路径不会混在一起。
 
-- 默认只有企业微信: 设置 `AddressBarDialogs` 是 `["ahk_exe WXWork.exe"]`, 不用设置。
-- 偏好设置里没有这一项。别的程序也有同样问题时 (跳转后对话框关掉, 文件夹被当成选中的项目), 在 ALTRun.json 的 `Extensions.QuickSwitch.AddressBarDialogs` 里加一行, 例如 `"AddressBarDialogs": ["ahk_exe WXWork.exe", "ahk_exe 程序.exe"]`, 然后重启 ALTRun; 也欢迎在 [Issues](https://github.com/zhugecaomao/ALTRun/issues) 告诉我, 加进默认列表。
+- 企业微信和 QQ 默认就这样跳转, 不用设置: 企业微信在设置 `AddressBarDialogs` 里 (`["ahk_exe WXWork.exe"]`), QQ 是程序内置的, 旧版本保存的设置也有效.
+- 偏好设置里没有这一项。别的程序也有同样问题时 (跳转后对话框关掉, 文件夹被当成选中的项目), 在 ALTRun.json 的 `Extensions.QuickSwitch.AddressBarDialogs` 里加一行, 例如 `"AddressBarDialogs": ["ahk_exe WXWork.exe", "ahk_exe 程序.exe"]`, 然后重启 ALTRun; 也欢迎在 [Issues](https://github.com/zhugecaomao/ALTRun/issues) 告诉我, 我把它内置进程序.
 - 只对标准对话框 (`ahk_class #32770`) 有用; 程序自己画的对话框本来就是输入路径再按回车。
 - 用按键跳转, 对话框要在最前面: 点面板、按 `Ctrl+G` 时就是这样。自动跳转会等按键和鼠标都松开 (例如 Alt+Tab 松开 Alt) 再跳。
 
@@ -82,7 +82,7 @@ Windows 不让普通权限的程序控制以管理员身份运行的窗口, 所�
 | `AdminDialogs` | `1` = 也在以管理员身份运行的程序的对话框里生效, 由一个管理员权限的小助手跳转 (见上文); 默认 `0` |
 | `ExcludeWindows` | 完全排除的窗口, [对话框文件夹面板](Quick-Switch-Panel-zh) 也不出现 (列表), 默认 `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`。测试版 2026.12.16.7 及以前还有 `ahk_exe TOTALCMD64.exe`, Total Commander 里的打开 / 保存对话框 (例如查看器 F3 里的 "打开") 没有面板; 这些版本保存的设置里还留着这一行, 要在 **不生效的窗口** 里删掉才能在那里用。TC 自己的复制、解压等窗口不是标准对话框, 不受影响 |
 | `AutoSwitchExclude` | 不自动跳转、但仍可手动操作的窗口 (列表), 默认 `[]` |
-| `AddressBarDialogs` | 用地址栏跳转的标准对话框 (列表), 默认 `["ahk_exe WXWork.exe"]` (企业微信); 偏好设置里没有, 见 [企业微信等: 用地址栏跳转](#企业微信等-用地址栏跳转) |
+| `AddressBarDialogs` | 用地址栏跳转的标准对话框 (列表), 默认 `["ahk_exe WXWork.exe"]` (企业微信); QQ 是内置的; 偏好设置里没有, 见 [企业微信等: 用地址栏跳转](#企业微信等-用地址栏跳转) |
 
 窗口条件写 `ahk_exe 程序.exe`、`ahk_class 窗口类名` 或者标题的一部分, 列表里每项一个, 例如 `"ExcludeWindows": ["ahk_exe KeePass.exe", "ahk_class SysListView32"]`。
 

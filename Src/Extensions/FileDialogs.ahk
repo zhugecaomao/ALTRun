@@ -479,7 +479,7 @@ class FileDialogs {
     ;   message = a system dialog (#32770) with a file name box and an OK button (IDOK): the folder and OK as messages (see _JumpByMessage)
     ;   edit    = into its file name box (Edit1) + Enter: programs with real edit controls that aren't system dialogs
     ;   address = a system dialog (#32770) without that box: Alt+D (address bar), the folder put in (typed if that fails), Enter.
-    ;             Also the standard dialogs of the programs in AddressBarDialogs (DialogJumpMethod): they take a folder in the file
+    ;             Also the standard dialogs of QuickSwitch.AddressBarWindows (DialogJumpMethod): they take a folder in the file
     ;             name box + OK as the item chosen, not as a place to go (WeCom WXWork.exe sends that folder to the chat, #600);
     ;             Enter in the address bar only goes there
     ;   type    = a dialog a program draws itself (WPS / Qt, GTK, Java...): type into the focused file name box, Enter.

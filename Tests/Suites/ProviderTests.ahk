@@ -2961,6 +2961,10 @@ class ProviderTests {
         eq("about command exists", ids.Has("About"), true)
         eq("auto switch exclude default", defaults["Extensions"]["QuickSwitch"]["AutoSwitchExclude"].Length, 0)
         eq("address bar dialogs default (WeCom, #600)", TextTools.JoinList(defaults["Extensions"]["QuickSwitch"]["AddressBarDialogs"], ","), "ahk_exe WXWork.exe")
+        saved := ["ahk_exe WXWork.exe", "ahk_exe sample.exe"]               ; as in an ALTRun.json saved earlier: QQ (#1010) comes with the program
+        eq("address bar dialogs: the saved list and QQ", TextTools.JoinList(QuickSwitch.AddressBarWindows(Map("AddressBarDialogs", saved)), ","), "ahk_exe WXWork.exe,ahk_exe sample.exe,ahk_exe QQ.exe")
+        eq("address bar dialogs: the saved list itself unchanged", saved.Length, 2)
+        eq("address bar dialogs: no list saved", TextTools.JoinList(QuickSwitch.AddressBarWindows(Map()), ","), "ahk_exe QQ.exe")
         eq("standard dialogs default", defaults["Extensions"]["QuickSwitch"]["StandardDialogs"] "|" defaults["Extensions"]["QuickSwitch"]["DialogWindows"].Length, "1|0")
     }
 

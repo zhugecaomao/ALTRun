@@ -70,9 +70,19 @@ class QuickSwitch {
         for window in options["AutoSwitchExclude"]
             GroupAdd("ALTRunAutoSwitchExclude", window)
         QuickSwitch._hasAddressBar := false
-        if options.Has("AddressBarDialogs")
-            for window in options["AddressBarDialogs"]
-                GroupAdd("ALTRunAddressBarDialogs", window), QuickSwitch._hasAddressBar := true
+        for window in QuickSwitch.AddressBarWindows(options)
+            GroupAdd("ALTRunAddressBarDialogs", window), QuickSwitch._hasAddressBar := true
+    }
+
+    ; Dialogs that jump through the address bar: the setting AddressBarDialogs, and the programs known since. Those are here, not in the
+    ; setting's default: that list is saved in every ALTRun.json, so a longer default would only reach new users.
+    ; QQ's Send File dialog (#1010) is taken to be like WeCom's; reported with QQNT 9.9.38, not tried here
+    static AddressBarPrograms := ["ahk_exe QQ.exe"]
+
+    static AddressBarWindows(options) {
+        windows := options.Has("AddressBarDialogs") ? options["AddressBarDialogs"].Clone() : []
+        windows.Push(QuickSwitch.AddressBarPrograms*)
+        return windows
     }
 
     ;---------------------------------------------------------------------------
