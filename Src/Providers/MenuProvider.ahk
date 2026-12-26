@@ -78,7 +78,7 @@ class MenuProvider {
         if (cache.Hwnd = hwnd && A_TickCount - cache.Time < MenuProvider.CacheMs)
             return cache.Commands
         commands := []
-        MenuProvider._initFailed := false
+        MenuProvider._initUntil := A_TickCount + MenuProvider.InitTotalMs
         MenuProvider.InitMenu(hwnd, 0x116, menu, 0)                         ; WM_INITMENU: the menu bar is about to be used
         MenuProvider.ReadMenu(menu, [], commands, hwnd)
         for command in commands {
@@ -126,14 +126,15 @@ class MenuProvider {
     static _Append(list, value) => (copy := list.Clone(), copy.Push(value), copy)
 
     ; WM_INITMENU (0x116) / WM_INITMENUPOPUP (0x117, lParam: the submenu's position in its menu) to hwnd, waiting at most 200 ms (not at
-    ; all for a program that doesn't respond). After one that fails (a hung or slow program, one running as administrator), none more
-    ; until the menu is read again: the states are then read as they are, as before
-    static _initFailed := false
+    ; all for a program that doesn't respond). After one that fails (a hung or slow program, one running as administrator), or when they took
+    ; InitTotalMs together (150 ms for each of 25 menus held ALTRun for almost 4 s), none more until the menu is read again: the states
+    ; are then read as they are, as before; Run asks again for the menu its command is in
+    static InitTotalMs := 500, _initUntil := 0
     static InitMenu(hwnd, msg, menu, pos) {
-        if (!hwnd || MenuProvider._initFailed)
+        if (!hwnd || A_TickCount >= MenuProvider._initUntil)
             return
         if !DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", msg, "Ptr", menu, "Ptr", pos & 0xFFFF, "UInt", 0x2, "UInt", 200, "Ptr*", &result := 0, "Ptr")   ; SMTO_ABORTIFHUNG
-            MenuProvider._initFailed := true
+            MenuProvider._initUntil := 0
     }
 
     ; MENUITEMINFOW of the item at pos -> {Type, State, Id, Sub}, or "" when it can't be read
@@ -175,7 +176,7 @@ class MenuProvider {
             return (MenuProvider.NotifyFn.Call(I18n.T("Win.Gone")), false)
         bar := DllCall("GetMenu", "Ptr", hwnd, "Ptr")
         if (bar && IsObject(owner)) {
-            MenuProvider._initFailed := false
+            MenuProvider._initUntil := A_TickCount + MenuProvider.InitTotalMs
             MenuProvider.InitMenu(hwnd, 0x116, bar, 0)
             MenuProvider.InitMenu(hwnd, 0x117, owner.Menu, owner.Pos)
         }

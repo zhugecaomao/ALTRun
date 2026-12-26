@@ -365,10 +365,17 @@ class PrefsForm {
     }
 
     ; A drop-down bound to path. The option matching the default value is marked "(default)",
-    ; and the box widens (up to the right edge of the page) when an option would be cut off
+    ; and the box widens (up to the right edge of the page) when an option would be cut off. Another value, written in ALTRun.json,
+    ; is one more option: shown as the first one it would become that when Preferences is saved
     static DropDown(x, path, values, labels, size) {
         static defaults := AppSettings.Defaults()
-        default := PreferencesWindow.GetPath(defaults, path)
+        default := PreferencesWindow.GetPath(defaults, path), current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        chosen := 0
+        for index, value in values
+            if (value = current)
+                chosen := index
+        if (!chosen && !IsObject(current) && current != "")
+            values := values.Clone(), labels := labels.Clone(), values.Push(current), labels.Push(current ""), chosen := values.Length
         marked := []
         for index, label in labels
             marked.Push(values[index] = default ? I18n.T("Prefs.DefaultChoice", label) : label)
@@ -376,11 +383,7 @@ class PrefsForm {
         width := Min(PrefsForm.ChoiceWidth(ctrl), PrefsForm.ContentX + PrefsForm.ContentW - x)
         if (width > PrefsForm.Width(size))
             ctrl.Move(, , width)
-        current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
-        ctrl.Value := 1
-        for index, value in values
-            if (value = current)
-                ctrl.Value := index
+        ctrl.Value := Max(chosen, 1)
         PrefsForm.Bind(path, () => values[ctrl.Value])
         return ctrl
     }

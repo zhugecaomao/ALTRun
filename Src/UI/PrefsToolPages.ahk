@@ -485,7 +485,7 @@ class PrefsToolPages {
             return
         try {
             if !useExisting {
-                AppSettings.Save(), Knowledge.Save(), Usage.Save(), ClipboardProvider.Save()
+                AppSettings.Save(), Knowledge.Save(), Usage.Save(), ClipboardProvider.Save(), FolderHistory.Save()
                 PrefsToolPages._CopyData(current, folder)
             }
             AppSettings.SetDataLocation(text)

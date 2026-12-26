@@ -149,6 +149,28 @@ class PreferencesTests {
         eq("last can't move down", PrefsForm.MoveIndex(items, 3, 1) "|" items[1] items[2] items[3], "0|bca")
     }
 
+    ; A value written in ALTRun.json that a drop-down doesn't offer, and a theme whose file isn't there now, stay when Preferences is saved
+    static PreferencesKeepsOtherValues() {
+        eq := (n, a, e) => TestRunner.Equal("PreferencesKeepsOtherValues." n, a, e)
+        options := AppSettings.Extension("AutoDate"), saved := [options["Separator"], AppSettings.Appearance["Theme"]]
+        try {
+            options["Separator"] := ".", AppSettings.Appearance["Theme"] := "NoSuchTheme"
+            PreferencesWindow.Show("Prefs.Page.DateStamp", -3000, -3000)
+            PreferencesWindow._BuildPage(PreferencesWindow._PageIndex("Prefs.Page.Appearance"))
+            eq("drop-down", PreferencesWindow.BoundValue("Extensions.AutoDate.Separator"), ".")
+            eq("theme", PreferencesWindow.BoundValue("Appearance.Theme"), "NoSuchTheme")
+            for page in PreferencesWindow.Pages
+                if (page.Key = "Prefs.Page.DateStamp")
+                    for ctrl in page.Controls
+                        if (ctrl.Type = "DDL")
+                            eq("shown as it is", ctrl.Text, "."), ctrl.Value := 2
+            eq("another one chosen", PreferencesWindow.BoundValue("Extensions.AutoDate.Separator"), "-")
+        } finally {
+            PreferencesWindow.Close()
+            options["Separator"] := saved[1], AppSettings.Appearance["Theme"] := saved[2]
+        }
+    }
+
     ; Settings saved elsewhere while Preferences is open (from the results, the dialog panel) stay when Preferences is saved, together with the
     ; changes made there. A failed save keeps the settings in use
     static PreferencesKeepsOtherChanges() {
