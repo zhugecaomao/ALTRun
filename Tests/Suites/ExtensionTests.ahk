@@ -2306,62 +2306,63 @@ class ExtensionTests {
         }
     }
 
-    ; Real mouse clicks (another process) on a list while a timer keeps the script busy 30 of every 100 ms: with Win.KeepClicks each one
-    ; arrives. Without it, for comparison only, some wait for the next click. Only on Windows CI: it moves the mouse
+    ; Real mouse clicks on a list in another process, whose timer keeps it busy 30 of every 100 ms (as ALTRun's while a dialog is open):
+    ; with Win.KeepClicks each one arrives before the next. Without it, printed for comparison, some are lost. Only on Windows CI: it
+    ; moves the mouse
     static ListClicksReal() {
         eq := (n, a, e) => TestRunner.Equal("ListClicksReal." n, a, e)
-        ; what doesn't need the mouse: a release without a press isn't sent again, one taken from the list is, five times at most
-        g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), list := g.AddListView("w300 h200 -Multi", ["Name"])
+        ; what doesn't need the mouse
+        g := Gui(, "ALTRun list clicks"), list := g.AddListView("w300 h200 -Multi", ["Name"]), hwnd := list.Hwnd
         Win.KeepClicks(list)
-        Win._ListRelease(0, 0, list.Hwnd)
-        eq("no press: nothing sent again", Win._listDown[list.Hwnd], 0)
-        Win._listDown[list.Hwnd] := 1, sent := ""
-        Loop 6
-            Win._ListRelease(0, 0, list.Hwnd), sent .= Win._listDown[list.Hwnd]
-        eq("a release taken from the list: sent again, not for ever", sent, "234500")
-        g.Destroy()
+        try {
+            Win._ReleaseTaken(0, 0, hwnd)
+            eq("a release without a press: nothing to do", Win._release, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(0, 0, hwnd), SetTimer(Win._releaseTimer, 0)
+            first := Win._release, Win._PostRelease(), Win._ReleaseTaken(0, 0, hwnd)
+            eq("taken from the list: posted, counted once though taken again", (first = Win._release) " " first.Tries, "1 1")
+            Win._listDown[hwnd] := 0, Win._PostRelease()
+            eq("the list has it: over", Win._release, "")
+            Win._listDown[hwnd] := 1, Win._ReleaseTaken(0, 0, hwnd), Win._release.Tries := Win.ReleaseTries, Win._PostRelease()
+            eq("not for ever", Win._release, "")
+        } finally
+            SetTimer(Win._releaseTimer, 0), Win._release := "", g.Destroy()
         if (EnvGet("GITHUB_ACTIONS") != "true")
             return
-        helper := A_Temp "\ALTRunTestClicks.ahk"
-        try FileDelete(helper)
-        FileAppend('#NoTrayIcon`nCoordMode("Mouse", "Screen"), SetMouseDelay(-1)`n'
-            . 'Loop A_Args[5]`n    MouseMove(A_Args[1], Mod(A_Index, 2) ? A_Args[2] : A_Args[3], 0), Click("Down"), Sleep(20), Click("Up"), Sleep(110)`n'
-            . 'MouseMove(A_Args[1], A_Args[4], 0), Click()`n', helper, "UTF-8")   ; at last a click beside the list: it ends a wait still going on
+        script := A_Temp "\ALTRunTestListClicks.ahk", clicked := A_Temp "\ALTRunTestListClicks.txt", total := 60
         CoordMode("Mouse", "Screen"), MouseGetPos(&mouseX, &mouseY)
-        busy := () => ExtensionTests._Busy(30)
         try {
-            for keep in [false, true] {
-                clicks := {Count: 0}
-                g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), list := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])
-                Loop 8
-                    list.Add(, "Row " A_Index)
+            for keep in [0, 1] {
+                try FileDelete(script)
+                try FileDelete(clicked)
+                FileAppend('#NoTrayIcon`n#Warn All, Off`n#Include ' A_ScriptDir '\..\Lib\Logger.ahk`n#Include ' A_ScriptDir '\..\Lib\TextTools.ahk`n#Include ' A_ScriptDir '\..\Lib\Util.ahk`n'
+                    . 'g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), lv := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])`n'
+                    . 'Loop 8`n    lv.Add(, "Row " A_Index)`n'
+                    . (keep ? 'Win.KeepClicks(lv)`n' : '')
+                    . 'lv.OnEvent("Click", (ctrl, row) => FileAppend(row, "' clicked '"))`n'
+                    . 'SetTimer(Busy, 100), g.Show("x100 y100 w300 h260")`n'
+                    . 'Busy() {`n    start := A_TickCount`n    while (A_TickCount - start < 30)`n        x := A_Index`n}`n', script, "UTF-8")
+                Run('"' A_AhkPath '" /ErrorStdOut "' script '"', , , &pid)
+                window := WinWait("ALTRun list clicks ahk_pid " pid, , 10)
+                WinActivate("ahk_id " window), WinWaitActive("ahk_id " window, , 3), Sleep(300)
+                WinGetClientPos(&x, &y, , , "ahk_id " window)
+                wanted := "", lost := 0, before := 0
+                Loop total {                                                ; rows 1 and 5 in turn, far enough apart not to be double clicks
+                    row := Mod(A_Index, 2) ? 1 : 5, wanted .= row
+                    MouseMove(x + 40, y + 8 + (row - 1) * 18, 0), Click("Down"), Sleep(Random(10, 60)), Click("Up"), Sleep(160)
+                    arrived := FileExist(clicked) ? FileGetSize(clicked) : 0
+                    lost += arrived = before, before := arrived
+                }
+                try ProcessClose(pid)
+                ProcessWaitClose(pid, 3)
+                FileAppend("INFO ListClicksReal " (keep ? "with" : "without") " KeepClicks: " lost " of " total " clicks not there 160 ms later`n", "*")
                 if keep
-                    Win.KeepClicks(list)
-                list.OnEvent("Click", (ctrl, row) => clicks.Count += row > 0)
-                g.Show("x100 y100 w300 h260"), WinWaitActive("ahk_id " g.Hwnd, , 3)
-                WinGetClientPos(&x, &y, , , "ahk_id " g.Hwnd)
-                rowH := Win.ListRowHeight(list, 18), total := 40
-                SetTimer(busy, 100)
-                Run(Format('"{}" "{}" {} {} {} {} {}', A_AhkPath, helper, x + 40, y + rowH // 2 + 2, y + rowH * 4 + rowH // 2 + 2, y + 230, total), , , &pid)
-                started := A_TickCount
-                while (ProcessExist(pid) && A_TickCount - started < 20000)
-                    Sleep(20)
-                Sleep(200), SetTimer(busy, 0)
-                FileAppend("INFO ListClicksReal " (keep ? "with" : "without") " KeepClicks: " clicks.Count " of " total " clicks`n", "*")
-                if keep
-                    eq("each click arrives", clicks.Count, total)
-                g.Destroy()
+                    eq("each click arrives", lost, 0), eq("once, on its row", FileExist(clicked) ? FileRead(clicked) : "", wanted)
             }
         } finally {
-            SetTimer(busy, 0), MouseMove(mouseX, mouseY, 0)
-            try FileDelete(helper)
+            MouseMove(mouseX, mouseY, 0)
+            try FileDelete(script)
+            try FileDelete(clicked)
         }
-    }
-
-    static _Busy(ms) {
-        start := A_TickCount
-        while (A_TickCount - start < ms)
-            continue
     }
 
     ; A file chosen for a real dialog of another process (#1010): an Open dialog goes to its folder and gets its name, still open; OK then gives

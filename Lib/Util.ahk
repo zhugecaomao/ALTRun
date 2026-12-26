@@ -270,30 +270,41 @@ class Win {
     ; A ListView whose clicks act at once: call it before its other events are set. While the button is down the list waits for its release
     ; in a loop of its own. A script thread that runs meanwhile (a timer) can take that message instead: the list then waited on, and the
     ; click came only with the next one (Windows CI, 2026-12-26: 1 ~ 6% of the clicks in the dialog panel, 10 ~ 16% with a busy timer).
-    ; Normally the script never sees the release before the click: when it does, it is sent to the list once more
-    static _listDown := Map()                                               ; list -> 0, or 1 + the times its release was sent again
+    ; Normally the script never sees the release before the click: when it does, the release is posted to the list again, every
+    ; ReleaseMs until the list has it. Not at once: the thread that took it takes the new one too (5 of 5 times, Windows CI)
+    static ReleaseMs := 15, ReleaseTries := 100
+    static _listDown := Map()                                               ; list -> 1 from the press until the list tells of a click or a drag
+    static _release := "", _releaseTimer := ""                              ; the release taken from a list: {Hwnd, Keys, Point, Tries}
     static KeepClicks(list) {
-        static hooked := false
         hwnd := list.Hwnd
         for known in [Win._listDown*]
             if !DllCall("IsWindow", "Ptr", known)
                 Win._listDown.Delete(known)
         Win._listDown[hwnd] := 0
-        for code in [-2, -3, -109]                                          ; NM_CLICK, NM_DBLCLK, LVN_BEGINDRAG: the list has got it
+        for code in [-2, -3, -109]                                          ; NM_CLICK, NM_DBLCLK, LVN_BEGINDRAG
             list.OnNotify(code, (*) => (Win._listDown[hwnd] := 0, ""))
-        if hooked
+        if IsObject(Win._releaseTimer)
             return
-        hooked := true
+        Win._releaseTimer := () => Win._PostRelease()
         OnMessage(0x201, (wParam, lParam, msg, hwnd) => (Win._listDown.Has(hwnd) ? Win._listDown[hwnd] := 1 : 0, ""))   ; WM_LBUTTONDOWN
-        OnMessage(0x202, (wParam, lParam, msg, hwnd) => (Win._ListRelease(wParam, lParam, hwnd), ""))                   ; WM_LBUTTONUP
+        OnMessage(0x202, (wParam, lParam, msg, hwnd) => (Win._ReleaseTaken(wParam, lParam, hwnd), ""))                  ; WM_LBUTTONUP
     }
 
-    static _ListRelease(wParam, lParam, hwnd) {
-        if !(times := Win._listDown.Get(hwnd, 0))
+    static _ReleaseTaken(wParam, lParam, hwnd) {
+        if (!Win._listDown.Get(hwnd, 0) || IsObject(Win._release))          ; none of a list's, or posted by _PostRelease and taken again
             return
-        Win._listDown[hwnd] := times < 5 ? times + 1 : 0                    ; it can be taken again; not for ever
-        if (times < 5)
-            DllCall("PostMessageW", "Ptr", hwnd, "UInt", 0x202, "Ptr", wParam, "Ptr", lParam)
+        Win._release := {Hwnd: hwnd, Keys: wParam, Point: lParam, Tries: 0}
+        SetTimer(Win._releaseTimer, Win.ReleaseMs)
+    }
+
+    static _PostRelease() {
+        release := Win._release
+        if (!IsObject(release) || !Win._listDown.Get(release.Hwnd, 0) || ++release.Tries > Win.ReleaseTries
+            || GetKeyState("LButton") || GetKeyState("RButton")) {          ; the list has it, or the button is down again (either: they can be swapped)
+            Win._release := ""
+            return SetTimer(Win._releaseTimer, 0)
+        }
+        DllCall("PostMessageW", "Ptr", release.Hwnd, "UInt", 0x202, "Ptr", release.Keys, "Ptr", release.Point)
     }
 
     ; Width of one line of text in a control (pixels, in the control's own font)
