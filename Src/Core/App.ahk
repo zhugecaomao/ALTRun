@@ -39,6 +39,8 @@ class App {
     static Start() {
         if (A_Args.Length && AdminHelper.IsHelperArg(A_Args[1]))            ; the helper for administrator windows; it does only that
             return AdminHelper.Run(A_Args[1])
+        if (A_Args.Length && A_Args[1] = DialogList.Arg)                    ; started by ALTRun to select a file in a dialog; it does only that
+            return DialogList.Run(A_Args)
         if App.HandOff()
             ExitApp()
         if A_IsAdmin

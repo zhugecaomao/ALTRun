@@ -212,7 +212,8 @@ class FileDialogs {
         jumps := FileDialogs._jumps
         FileDialogs.SetDialogPath(RTrim(dir, "\") "\", dialog)
         if (FileDialogs._jumps = jumps + 1 && !FileDialogs._gaveUp && FileDialogs.IsOpenDialog(dialog))   ; the jump was made, and no other one since
-            FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog)
+            if (FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog) && FileDialogs.DialogFolder(dialog) = RTrim(dir, "\"))
+                DialogList.Select(filePath, dialog)
     }
 
     static _gaveUp := false                                                 ; the last jump wasn't made, as the dialog didn't answer
