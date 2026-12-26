@@ -560,15 +560,15 @@ SearchRound(how, n) {
         Sleep(20)
     jumped := ShowsFolder(target), took := A_TickCount - start
     Sleep(1500)                                                             ; the list back as it was, or the error
-    log := LogSince(logSize), text := "?"
+    logged := LogSince(logSize), text := "?"
     try text := ControlGetText("Edit1", "ALTRun Quick Switch ahk_pid " AppPid)
-    if RegExMatch(log, "Uncaught error[^\r\n]*", &m)
+    if RegExMatch(logged, "Uncaught error[^\r\n]*", &m)
         return Fail(name, n, "ALTRun logged an error: " m[] "`n     jumped: " jumped, logSize)
     if !jumped
         return Fail(name, n, "the dialog didn't go to " target, logSize)
     if (text != "")
         return Fail(name, n, "no panel with an empty search box afterwards (" (text = "?" ? "no panel" : "[" text "]") ")", logSize)
-    hidden := InStr(log, "Perf: quick switch panel hidden") ? ", the panel hidden meanwhile" : ""
+    hidden := InStr(logged, "Perf: quick switch panel hidden") > 0 ? ", the panel hidden meanwhile" : ""
     Say("PASS " name " " n ": jumped in " took " ms, the search box empty again" hidden)
 }
 
