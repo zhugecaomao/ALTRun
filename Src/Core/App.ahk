@@ -669,6 +669,7 @@ class App {
     }
 
     static _TapDown() {
+        Logger.Debug("PROBE tap down " A_ThisHotkey " held before " App._tapHeld)
         if !App._tapHeld                                                    ; auto-repeat while held doesn't count
             App._tapHeld := true, App._tapDownAt := A_TickCount
     }
@@ -676,6 +677,7 @@ class App {
     static _TapUp() {
         App._tapHeld := false
         key := TextTools.Replace(A_ThisHotkey, "i)^~|\s+up$")                  ; "LCtrl" / "RShift"
+        Logger.Debug("PROBE tap up " A_ThisHotkey " prior " A_PriorKey " held " App._tapHeld " for " (A_TickCount - App._tapDownAt) " ms, since last " (A_TickCount - App._tapLast) " -> " App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey))
         switch App.TapDecision(A_PriorKey, key, A_TickCount - App._tapDownAt, A_TickCount - App._tapLast, App._tapKey) {
             case "show":
                 App._tapLast := 0
