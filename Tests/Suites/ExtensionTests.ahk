@@ -2453,6 +2453,79 @@ class ExtensionTests {
         }
     }
 
+    ; Enter right after typing, before the list below was searched again: the first result for what is typed, not the row listed before
+    ; (the panel jumped to the first recent folder). Pressed again while the search waits for Everything: only one jump
+    static PanelEnterAtOnce() {
+        eq := (n, a, e) => TestRunner.Equal("PanelEnterAtOnce." n, a, e)
+        g := Gui(, "ALTRun panel test"), g.Show("NoActivate w700 h200 x50 y50"), went := [], slow := false
+        saved := Map("_Folders", "", "_FindItems", "", "_BackToDialog", "", "_EverythingInUse", ""), savedJump := FileDialogs.GetOwnPropDesc("SetDialogPath"), savedOptions := QuickSwitch.Options
+        for name in saved
+            saved[name] := QuickSwitchPanel.GetOwnPropDesc(name)
+        entry := (folder) => {Path: folder, Group: "open", Tag: ""}
+        find(this, term) {
+            start := A_TickCount
+            while (slow && A_TickCount - start < 200)                       ; as Everything's wait: messages and timers go on
+                Sleep(-1)
+            return InStr("Budget", term) ? [{Path: "C:\Work\Budget", IsFolder: true}] : []
+        }
+        type(text) => (went.Length := 0, ControlSetText(text, QuickSwitchPanel._panelSearch.Hwnd))
+        try {
+            QuickSwitch.Options := AppSettings.Defaults()["Extensions"]["QuickSwitch"]
+            FileDialogs.DefineProp("SetDialogPath", {Call: (this, folder, dialog := 0) => went.Push(folder)})
+            QuickSwitchPanel.DefineProp("_Folders", {Call: (*) => [entry("C:\Work\Alpha"), entry("C:\Work\Zeta")]})
+            QuickSwitchPanel.DefineProp("_FindItems", {Call: find}), QuickSwitchPanel.DefineProp("_BackToDialog", {Call: (*) => 0})
+            QuickSwitchPanel.DefineProp("_EverythingInUse", {Call: (*) => true})   ; no hint row, which opens Preferences
+            QuickSwitchPanel.HidePanel(), QuickSwitchPanel._BuildPanel(g.Hwnd), Sleep(200)
+            QuickSwitchPanel.PanelKey("Down"), QuickSwitchPanel.PanelKey("Enter")
+            eq("nothing typed: the row chosen", went.Length "|" went[1], "1|C:\Work\Zeta\")
+            type("budget"), QuickSwitchPanel.PanelKey("Enter")
+            eq("typed, Enter at once", went.Length "|" went[1], "1|C:\Work\Budget\")
+            type("zzz"), QuickSwitchPanel.PanelKey("Enter")
+            eq("nothing found: no jump to an old row", went.Length, 0)
+            type("budget"), Sleep(400), QuickSwitchPanel.PanelKey("Enter")
+            eq("listed already", went.Length "|" went[1], "1|C:\Work\Budget\")
+            slow := true, type("budget"), SetTimer(() => QuickSwitchPanel.PanelKey("Enter"), -60), QuickSwitchPanel.PanelKey("Enter"), Sleep(500)
+            eq("Enter twice while it searches: one jump", went.Length "|" went[1], "1|C:\Work\Budget\")
+            type("budget"), SetTimer(() => ControlSetText("zeta", QuickSwitchPanel._panelSearch.Hwnd), -60), QuickSwitchPanel.PanelKey("Enter"), Sleep(700)
+            eq("typed on while it searches: no jump", went.Length, 0)
+            eq("and the list is the new text's", QuickSwitchPanel._panelFolders.Length "|" QuickSwitchPanel._panelFolders[1].Path, "1|C:\Work\Zeta")
+        } finally {
+            QuickSwitchPanel.HidePanel(), QuickSwitchPanel._DestroySpare(), SetTimer(QuickSwitchPanel._searchTimer, 0)
+            for name, desc in saved
+                QuickSwitchPanel.DefineProp(name, desc)
+            FileDialogs.DefineProp("SetDialogPath", savedJump), QuickSwitch.Options := savedOptions
+            g.Destroy()
+        }
+    }
+
+    ; The same in Type to Search: it opened the first file of the folder
+    static TypePanelEnterAtOnce() {
+        eq := (n, a, e) => TestRunner.Equal("TypePanelEnterAtOnce." n, a, e)
+        root := A_Temp "\ALTRun type panel test"
+        try DirDelete(root, true)
+        DirCreate(root), root := TestRunner.LongPath(root)
+        for name in ["Alpha.txt", "Budget.txt", "Zeta.txt"]
+            FileAppend("x", root "\" name)
+        g := Gui(, "ALTRun type panel test"), g.Show("NoActivate w700 h400 x50 y50"), ran := []
+        savedRun := ActionCatalog.GetOwnPropDesc("RunDefault")
+        press := (key) => TypeToSearchPanel._OnKeyDown(key, 0, 0x100, TypeToSearchPanel._boxHwnd)
+        typed := (text) => (ran.Length := 0, TypeToSearchPanel.OpenFolder(root, g.Hwnd, g.Hwnd, ""), Sleep(100), ControlSetText(text, TypeToSearchPanel._boxHwnd))
+        try {
+            ActionCatalog.DefineProp("RunDefault", {Call: (this, item) => ran.Push(item.Arg)})
+            typed("budget"), press(0x0D)
+            eq("typed, Enter at once", ran.Length "|" ran[1], "1|" root "\Budget.txt")
+            typed("zzz"), press(0x0D)
+            eq("nothing found: nothing runs", ran.Length, 0)
+            typed(".txt"), press(0x28), rows := TypeToSearchPanel._rows, press(0x0D)
+            eq("typed, down, Enter at once: the second match", rows.Length "|" ran.Length "|" ran[1], "3|1|" rows[2].Item.Arg)
+            typed(".txt"), press(0x28), Sleep(200), rows := TypeToSearchPanel._rows, press(0x0D)
+            eq("typed, down, Enter later: still the second", ran.Length "|" ran[1], "1|" rows[2].Item.Arg)
+        } finally {
+            TypeToSearchPanel.Close(), ActionCatalog.DefineProp("RunDefault", savedRun), g.Destroy()
+            try DirDelete(root, true)
+        }
+    }
+
     ; A second folder chosen while the first jump still waits for the dialog's answer: the dialog ends in the second one, and the first
     ; jump isn't made after it
     static SecondJumpWins() {

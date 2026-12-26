@@ -108,7 +108,7 @@ class TypeToSearchPanel {
         TypeToSearchPanel._guiHwnd := g.Hwnd, TypeToSearchPanel._boxHwnd := box.Hwnd, TypeToSearchPanel._listHwnd := list.Hwnd
         if !TypeToSearchPanel._hooked {
             TypeToSearchPanel._hooked := true
-            TypeToSearchPanel._searchTimer := () => TypeToSearchPanel._Refresh()
+            TypeToSearchPanel._searchTimer := () => TypeToSearchPanel._CatchUp()
             TypeToSearchPanel._repaintTimer := () => (TypeToSearchPanel._iconRetries++, TypeToSearchPanel._Repaint())
             TypeToSearchPanel._closeTimer := () => TypeToSearchPanel._CloseIfInactive()
             TypeToSearchPanel._locateTimer := () => TypeToSearchPanel._Locate()
@@ -160,6 +160,9 @@ class TypeToSearchPanel {
             return
         source := TypeToSearchPanel._source, text := TypeToSearchPanel._box.Value
         rows := TypeToSearchPanel.FolderRows(source.Folder, text, TypeToSearchPanel._entries)
+        if !(TypeToSearchPanel.IsOpen() && TypeToSearchPanel._box.Value == text)
+            return                                                          ; typed on, or closed, while Everything was asked
+        TypeToSearchPanel._listedFor := text
         TypeToSearchPanel._rows := rows, TypeToSearchPanel._sel := TypeToSearchPanel.NextItem(rows, 0, 1), TypeToSearchPanel._iconRetries := 0
         list := TypeToSearchPanel._list
         list.Opt("-Redraw")
@@ -172,6 +175,26 @@ class TypeToSearchPanel {
             SendMessage(0x1013, 0, false, list)                             ; LVM_ENSUREVISIBLE: back to the top
         TypeToSearchPanel._ShowHint()
         TypeToSearchPanel._LocateSoon()
+    }
+
+    ; Searches for the text typed, unless the rows are that text's already: SearchDelay after the last key, and before a key that uses the rows,
+    ; as Enter right after typing opened the first file listed before. false: they can't be used (see QuickSwitchPanel._CatchUp)
+    static _listedFor := "", _catchingUp := false
+    static _CatchUp() {
+        if (TypeToSearchPanel._catchingUp || !TypeToSearchPanel.IsOpen())
+            return false
+        text := TypeToSearchPanel._box.Value
+        if (text == TypeToSearchPanel._listedFor)
+            return true
+        TypeToSearchPanel._catchingUp := true
+        try TypeToSearchPanel._Refresh()
+        finally TypeToSearchPanel._catchingUp := false
+        if !TypeToSearchPanel.IsOpen()
+            return false
+        if (TypeToSearchPanel._box.Value == text)
+            return true
+        SetTimer(TypeToSearchPanel._searchTimer, -TypeToSearchPanel.SearchDelay)
+        return false
     }
 
     ; The folder's own items, read once when the panel opens and kept until it closes: each key refreshes the rows on the UI
@@ -303,6 +326,8 @@ class TypeToSearchPanel {
         if !(hwnd && (hwnd = TypeToSearchPanel._boxHwnd || hwnd = TypeToSearchPanel._listHwnd))
             return
         page := TypeToSearchPanel.VisibleRows - 1
+        if (wParam = 0x26 || wParam = 0x28 || wParam = 0x21 || wParam = 0x22 || wParam = 0x0D) && !TypeToSearchPanel._CatchUp()
+            return 0
         switch wParam {
             case 0x26: TypeToSearchPanel._Move(-1)                          ; ↑
             case 0x28: TypeToSearchPanel._Move(1)                           ; ↓
