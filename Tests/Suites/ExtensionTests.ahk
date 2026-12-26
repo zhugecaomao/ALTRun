@@ -2465,7 +2465,14 @@ class ExtensionTests {
         FileAppend('#NoTrayIcon`ng := Gui(, "Hung app"), e := g.AddEdit("w300", "Report.txt"), g.Show("x300 y300"), e.Focus()`n', helper, "UTF-8")
         threadOf := (hwnd) => DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
         dateOptions := AutoDate.Options, switchOptions := QuickSwitch.Options, a := b := program := appPid := holding := started := took := result := 0
-        front := () => (WinActivate("ahk_id " program), WinWaitActive("ahk_id " program, , 2), Sleep(200))
+        ; in front with the caret in its box: a window that has just gone on again doesn't always have it there, and the date hotkey does nothing then
+        front() {
+            WinActivate("ahk_id " program), WinWaitActive("ahk_id " program, , 2)
+            try ControlFocus("Edit1", "ahk_id " program)
+            ready := TestUtil.WaitFor(() => WinActive("ahk_id " program) && AutoDate.IsEditControl(AutoDate.FocusedControl()), 3000)
+            TestRunner.Equal("HungWindows.the box has the caret", ready ? "yes" : "in front " QuickSwitch.ClassOf(WinExist("A")) ", focus [" AutoDate.FocusedControl() "]", "yes")
+            Sleep(200)
+        }
         try {
             AutoDate.Options := AppSettings.Extension("AutoDate"), QuickSwitch.Options := AppSettings.Extension("QuickSwitch")
             Run('explorer.exe "' top '\Hung A"'), a := WinWait("Hung A ahk_class CabinetWClass", , 30)
