@@ -50,14 +50,16 @@ With **Folders and files**, choosing a file (click, or `↓` and `Enter`) does t
 
 | Dialog | What happens |
 |---|---|
-| Open, also one for choosing files to send or attach | Goes to the file's folder and puts its name into the file name box, with the caret there. Press `Enter` or click Open to take it |
+| Open, also one for choosing files to send or attach | Goes to the file's folder and puts its name into the file name box, with the caret there, and selects it in the list. Press `Enter` or click Open to take it |
 | Save As | Only goes to the folder. The suggested name stays, so you don't overwrite the chosen file by mistake |
 | Select Folder | Only goes to the folder |
 | Old-style dialogs (a "Look in" list at the top), dialogs a program draws itself, and programs running as administrator | Only goes to the folder |
 
 - ALTRun never presses Open for you: in a program that sends files, that would send it at once.
 - For example: in an Open dialog, type `budget` in the panel, press `↓` to `Budget 2026.xlsx`, `Enter`: the dialog shows the folder with `Budget 2026.xlsx` in the file name box; `Enter` again opens it.
-- In folders the dialog shows by name instead of by path (Documents, Desktop...) the box may get the whole path. It means the same file.
+- The file is selected in the list a moment after the name is filled in (about 0.3 s), and scrolled into view (since 2026.12.16.51). ALTRun starts itself once more for that and ends it right after.
+- When it can't be told which row is the file, none is selected, and the name in the box works as usual. For example, `Report.docx` and `Report.pdf` with Windows hiding file name extensions, in a view that doesn't show the type (icons, List); use Details to have it selected. The same goes for folders with tens of thousands of files and for files the dialog's file type filter hides.
+- In folders the dialog shows by name instead of by path (Documents, Desktop...) the box gets the whole path until the file is selected. It means the same file.
 - Release `Enter` after choosing: while it is held (for more than about a second) the name isn't filled in, as the repeated key would confirm the dialog.
 
 Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. With [Folders left in Total Commander](File-Search#folders-left-in-the-file-manager) ticked, the folders you left in Total Commander are listed too, merged with Windows' items newest first and tagged "Left in Total Commander": the list isn't empty when Windows' recent items are turned off. The default is 10 recent folders; set it to 0 to hide them.

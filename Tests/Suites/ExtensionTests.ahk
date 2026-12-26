@@ -2356,7 +2356,7 @@ class ExtensionTests {
                 TestRunner.True("DialogHangs.hung " (delay ? delay " ms after the start" : "before the jump") ": ALTRun paused for " gaps.Longest " ms", gaps.Longest < 3500)
                 TestRunner.True("DialogHangs.hung " delay ": the jump is made once the dialog answers", made)
                 if made                                                     ; without the extension when Windows hides them
-                    TestRunner.True("DialogHangs.hung " delay ": the name filled in afterwards [" box "]", box = "Hang sample.txt" || box = sample)
+                    TestRunner.True("DialogHangs.hung " delay ": the name filled in afterwards [" box "]", RegExReplace(box, "\.txt$") = "Hang sample" || box = sample)
                 try ProcessClose(dialogPid)
                 ProcessWaitClose(dialogPid, 3)
             }
@@ -2364,6 +2364,67 @@ class ExtensionTests {
             DetectHiddenWindows(hidden)
             try DirDelete(folder, true)
             try FileDelete(helper)
+        }
+    }
+
+    ; The file chosen is selected in the dialog's list as well, and OK opens that very file: with extensions shown and hidden, with other files
+    ; and folders of the same name; where it can't be told apart nothing is selected and the name in the box does it
+    static DialogSelectFile() {
+        eq := (n, a, e) => TestRunner.Equal("DialogSelectFile." n, a, e)
+        top := A_Temp "\ALTRun select file test"
+        try DirDelete(top, true)
+        DirCreate(top "\Sample"), DirCreate(top "\Downloads")
+        top := TestRunner.LongPath(top)
+        for name in ["Sample.txt", "Sample.docx", "Other.txt", "Down.txt", "Downloads\Down.txt"]
+            FileAppend("x", top "\" name)
+        wasHidden := "", key := "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+        helper := A_Temp "\ALTRunTestSelect.ahk", result := A_Temp "\ALTRunTestSelect.txt"
+        shown := DialogList.FileInfo(top "\Other.txt")
+        eq("on disk: one of that name", DialogList.LikeIt(top "\Other.txt", shown).Names, 1)
+        eq("on disk: one of that type", DialogList.LikeIt(top "\Other.txt", shown).Types, 1)
+        eq("not a dialog", DialogList._SelectNow(A_ScriptHwnd, top "\Other.txt"), "not selected: not an Open dialog")
+        eq("no path", DialogList._SelectNow(0, ""), "not selected: not an Open dialog")
+        if DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "ntdll", "Ptr"), "AStr", "wine_get_version", "Ptr")
+            return DirDelete(top, true)
+        try {
+            wasHidden := RegRead(key, "HideFileExt", 1)
+            FileAppend('#NoTrayIcon`nFileAppend(FileSelect("", A_Args[1], "Select probe"), "' result '", "UTF-8")`n', helper, "UTF-8")
+            for case_ in [{Name: "hidden extensions, a unique name", Hide: 1, File: "Other.txt", Selected: true}
+                , {Name: "hidden extensions, the same name", Hide: 1, File: "Sample.txt", Selected: true}
+                , {Name: "large icons, the same name", Hide: 1, File: "Sample.txt", View: 0x7029, Selected: false}   ; no types there
+                , {Name: "another name typed meanwhile", Hide: 1, File: "Other.txt", View: 0x702C, Typed: "Sample.docx", Selected: false}
+                , {Name: "shown extensions, the same name", Hide: 0, File: "Sample.docx", Selected: true}
+                , {Name: "large icons, shown extensions", Hide: 0, File: "Sample.docx", View: 0x7029, Selected: true}
+                , {Name: "a folder called Downloads", Hide: 0, File: "Downloads\Down.txt", Selected: true}] {
+                chosenFile := top "\" case_.File, typed := case_.HasOwnProp("Typed") ? case_.Typed : "", view := case_.HasOwnProp("View") ? case_.View : 0
+                RegWrite(case_.Hide, "REG_DWORD", key, "HideFileExt"), DllCall("shell32\SHChangeNotify", "Int", 0x8000000, "UInt", 0, "Ptr", 0, "Ptr", 0)
+                try FileDelete(result)
+                Run('"' A_AhkPath '" "' helper '" "' (view ? top : A_WinDir) '"', , , &dialogPid)
+                dialog := WinWait("Select probe ahk_class #32770 ahk_pid " dialogPid, , 10)
+                WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(500), box := ControlGetHwnd("Edit1", "ahk_id " dialog)
+                if view {                                                   ; the view is chosen first, so the name goes in here
+                    DllCall("SendMessageTimeoutW", "Ptr", ControlGetHwnd("SHELLDLL_DefView1", "ahk_id " dialog), "UInt", 0x111, "Ptr", view, "Ptr", 0, "UInt", 2, "UInt", 3000, "Ptr", 0), Sleep(300)
+                    FileDialogs._SetBoxText(box, typed != "" ? typed : case_.File), DialogList.Select(chosenFile, dialog)
+                } else
+                    FileDialogs.PickFile(chosenFile, dialog)
+                TestUtil.WaitFor(() => !IsObject(DialogList._child), 8000)
+                FileAppend("INFO DialogSelectFile " case_.Name ": " DialogList.LastResult ", box [" ControlGetText(box) "]`n", "*")
+                eq(case_.Name ": selected", InStr(DialogList.LastResult, "selected in ") = 1, case_.Selected)
+                eq(case_.Name ": the caret stays in the box", ControlGetFocus("ahk_id " dialog), box)
+                eq(case_.Name ": the dialog stays in front", WinActive("ahk_id " dialog), dialog)
+                DllCall("SendMessageTimeoutW", "Ptr", dialog, "UInt", 0x111, "Ptr", 1, "Ptr", 0, "UInt", 0x2, "UInt", 3000, "Ptr", 0)   ; OK
+                ProcessWaitClose(dialogPid, 5), chosen := "still open"
+                try chosen := FileRead(result, "UTF-8")
+                eq(case_.Name ": OK opens it", chosen, typed != "" ? top "\" typed : chosenFile)
+                try ProcessClose(dialogPid)
+                ProcessWaitClose(dialogPid, 3)
+            }
+        } finally {
+            if (wasHidden != "")
+                RegWrite(wasHidden, "REG_DWORD", key, "HideFileExt"), DllCall("shell32\SHChangeNotify", "Int", 0x8000000, "UInt", 0, "Ptr", 0, "Ptr", 0)
+            try DirDelete(top, true)
+            try FileDelete(helper)
+            try FileDelete(result)
         }
     }
 
@@ -2513,8 +2574,8 @@ class ExtensionTests {
         try FileDelete(inDocuments)
         FileAppend("x", inDocuments)
         try {
-            for case_ in [{Name: "open", Options: "", File: sample, Box: "Pick sample 1.txt", Chosen: sample}
-                , {Name: "open several", Options: "M", File: sample, Box: "Pick sample 1.txt", Chosen: sample}
+            for case_ in [{Name: "open", Options: "", File: sample, Box: "Pick sample 1", Chosen: sample}
+                , {Name: "open several", Options: "M", File: sample, Box: "Pick sample 1", Chosen: sample}
                 , {Name: "open in Documents", Options: "", File: inDocuments, Box: "", Chosen: inDocuments}
                 , {Name: "save", Options: "S", File: sample, Box: "Report 2026", Chosen: ""}
                 , {Name: "folder", Options: "D", File: sample, Chosen: ""}] {
@@ -2531,7 +2592,8 @@ class ExtensionTests {
                     isOpen := FileDialogs.IsOpenDialog(dialog), took := A_TickCount
                     FileDialogs.PickFile(case_.File, dialog)
                     took := A_TickCount - took
-                    Sleep(500)
+                    TestUtil.WaitFor(() => !IsObject(DialogList._child), 8000)   ; the file selected in the list
+                    Sleep(200)
                     box := "the dialog closed"
                     try box := ControlGetText("Edit1", "ahk_id " dialog)
                     shown := FileDialogs.DialogFolder(dialog)
@@ -2546,11 +2608,11 @@ class ExtensionTests {
                 FileAppend("INFO DialogPickFile " case_.Name ": " took " ms, box [" box "], shows [" shown "]`n", "*")
                 eq(case_.Name ": told as an Open dialog", isOpen, case_.Chosen != "")
                 if (case_.Name = "open in Documents")                       ; the name alone where the address bar shows the path
-                    TestRunner.True("DialogPickFile.open in Documents: the file in the box [" box "]", box = inDocuments || box = "ALTRun pick sample 2.txt")
+                    TestRunner.True("DialogPickFile.open in Documents: the file in the box [" box "]", box = inDocuments || RegExReplace(box, "\.txt$") = "ALTRun pick sample 2")
                 else if (case_.Options = "D")                               ; Windows puts the folder's own name there
                     TestRunner.True("DialogPickFile.folder: not the file in the box [" box "]", !InStr(box, "Pick sample"))
                 else
-                    eq(case_.Name ": the file name box", RegExReplace(box, case_.Name = "save" ? "\.txt$" : "^$"), case_.Box)
+                    eq(case_.Name ": the file name box", RegExReplace(box, "\.txt$"), case_.Box)   ; without the extension when Windows hides them
                 if (case_.Chosen != "")
                     eq(case_.Name ": OK chooses the file", chosen, case_.Chosen)
                 else

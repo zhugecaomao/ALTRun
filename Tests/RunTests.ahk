@@ -131,7 +131,6 @@
 #Include %A_ScriptDir%\Bench\FileIndexBench.ahk
 #Include %A_ScriptDir%\Integration\DelayedStartCheck.ahk
 #Include %A_ScriptDir%\Integration\AdminDialogCheck.ahk
-#Include %A_ScriptDir%\Integration\SelectProbe.ahk
 #Include %A_ScriptDir%\Suites\CoreTests.ahk
 #Include %A_ScriptDir%\Suites\EverythingTests.ahk
 #Include %A_ScriptDir%\Suites\ProviderTests.ahk
@@ -173,8 +172,6 @@ if (A_Args.Length && A_Args[1] = "DelayedStartCheck")                  ; RunTest
 if (A_Args.Length && A_Args[1] = "AdminDialogCheck")                   ; RunTests.ahk AdminDialogCheck: Quick Switch in an administrator dialog through the helper (see the file)
     ExitApp(AdminDialogCheck.Run(A_Args))
 DialogList.Script := RegExReplace(A_ScriptDir, "\\[^\\]+$") "\ALTRun.ahk"   ; not this script: it would run the tests again
-if (A_Args.Length && A_Args[1] = "SelectProbe")
-    ExitApp(SelectProbe.Run())
 TestRunner.Run(A_Args.Length && A_Args[1] = "-Shard" ? (A_Args.Length >= 2 ? A_Args[2] : "?") : "")
 
 class TestRunner {
@@ -198,7 +195,7 @@ class TestRunner {
     ; which alone took 44 s as one group, and of PreferencesTests (PreferencesFit, 5.6 s).
     ; PreferencesFastSwitch, PreferencesSpacing and ThemeGallery are short on Windows but took 18 of the 48 s of group 2 in Wine (10.8 / 3.6 / 4.0 s)
     static MovedTests := Map("ExtensionTests.SyncWindowReal", 5, "ExtensionTests.QuickSwitchFavorites", 5,
-                             "ExtensionTests.ListClicksReal", 2, "ExtensionTests.DialogHangs", 5, "ExtensionTests.HungWindows", 4, "ExtensionTests.DialogPickFile", 3, "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5, "PreferencesTests.PreferencesFit", 4,
+                             "ExtensionTests.ListClicksReal", 2, "ExtensionTests.DialogHangs", 5, "ExtensionTests.HungWindows", 4, "ExtensionTests.DialogSelectFile", 3, "ExtensionTests.DialogPickFile", 3, "ExtensionTests.SelectionPowerShell", 5, "ExtensionTests.SyncJobs", 5, "PreferencesTests.PreferencesFit", 4,
                              "PreferencesTests.PreferencesFastSwitch", 1, "PreferencesTests.PreferencesSpacing", 5, "PreferencesTests.ThemeGallery", 5)
     static SlowMs := 2000
 
