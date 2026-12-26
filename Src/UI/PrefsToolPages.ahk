@@ -38,7 +38,7 @@ class PrefsToolPages {
         PrefsForm.BeginPage("Prefs.Page.QSPanel", 140, true)
         PrefsForm.Section("Prefs.QSPanelSection")
         PrefsForm.Check(base "ShowPanel", "Prefs.QSPanel")
-        PrefsForm.Choice(base "PanelFinds", "Prefs.QSPanelSearch", ["auto", "folders", "all"]
+        PrefsForm.Choice(base "PanelSearch", "Prefs.QSPanelSearch", ["auto", "folders", "all"]
             , [I18n.T("Prefs.QSPanelSearch.Auto"), I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")], "K")
         PrefsForm.Field(base "RecentFolders", "Prefs.QSRecent", "S", "number")
         PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites")      ; long paths: the box reaches the right edge
