@@ -51,9 +51,16 @@ concurrency:                                                            # a new 
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Three jobs side by side, each on a machine of its own: in one job this took 210 s, twice as long as any other check (2026-12-26).
+  # The same rounds as before; what each kind takes is in the log ("INFO switch, activate: 12 s")
   check:
+    name: check (${{ matrix.part }})
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [switch, panel, extract]
     env:
       GH_TOKEN: ${{ github.token }}
       ALTRUN_QS_SHOTS: C:\QuickSwitchCheck\shots                         # screenshots of failed tries (QuickSwitchCheck.ahk Screenshot)
@@ -67,7 +74,7 @@ jobs:
         shell: pwsh
         run: Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name LaunchTo -Value 1 -Type DWord
 
-      - name: Switch to a dialog
+      - name: Rounds
         shell: pwsh
         run: |
           # A copy of its own: the check writes the copy's Data\ALTRun.json
@@ -76,7 +83,9 @@ jobs:
           Copy-Item ALTRun.ahk, Lib, Src, Resources -Destination $app -Recurse
           $rounds = "${{ inputs.rounds }}"
           if (-not $rounds) { $rounds = 5 }
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"$app`"", $rounds, dialogs `
+          $part = "${{ matrix.part }}"
+          if ($part -eq "extract") { $part = "7-Zip" }                       # it comes with the runner; WinRAR is installed below
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"$app`"", $rounds, $part `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           if (-not $proc.WaitForExit(600000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 10 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
@@ -85,6 +94,7 @@ jobs:
       # Only now: for minutes after the installation single reads and writes on the runner's disk took up to 5.5 s, also those of a program
       # that has nothing to do with ALTRun (2026-12-26). ALTRun and the dialogs stopped with them, and rounds failed in some runs (24 runs without WinRAR: none)
       - name: Install WinRAR                                               # for the extract window round (#609); the round is skipped without it
+        if: ${{ matrix.part == 'extract' }}
         continue-on-error: true
         shell: pwsh
         run: |
@@ -99,9 +109,10 @@ jobs:
           "Disk quiet after $([int]((Get-Date) - $start).TotalSeconds) s"
 
       - name: Extract window of WinRAR
+        if: ${{ matrix.part == 'extract' }}
         shell: pwsh
         run: |
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"C:\QuickSwitchCheck\app`"", 1, winrar `
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"C:\QuickSwitchCheck\app`"", 1, WinRAR `
                   -PassThru -NoNewWindow -RedirectStandardOutput winrar.log -RedirectStandardError winrar.err
           if (-not $proc.WaitForExit(180000)) { $proc.Kill(); Get-Content winrar.log, winrar.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 3 minutes" }
           Get-Content winrar.log, winrar.err -ErrorAction SilentlyContinue
@@ -111,7 +122,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
         with:
-          name: quickswitch-screenshots
+          name: quickswitch-screenshots-${{ matrix.part }}
           path: C:\QuickSwitchCheck\shots
           if-no-files-found: ignore
 
