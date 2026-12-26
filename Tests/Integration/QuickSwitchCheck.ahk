@@ -33,7 +33,8 @@
 ; Each way is tried Rounds times; the dialog is sent back to "Start" in between. Prints one line per round (PASS / FAIL) and
 ; ALTRun's QuickSwitch log lines on failure; the exit code is the number of failed rounds.
 ;
-;   AutoHotkey64.exe QuickSwitchCheck.ahk <appDir> [rounds]       appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources)
+;   AutoHotkey64.exe QuickSwitchCheck.ahk <appDir> [rounds] [only]
+;     appDir: a copy of the repository (ALTRun.ahk, Lib, Src, Resources); only: "dialogs" = all but WinRAR, "winrar" = its round alone
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Off
@@ -44,6 +45,7 @@
 
 global AppDir := A_Args.Length ? A_Args[1] : A_ScriptDir "\..\.."
 global Rounds := A_Args.Length > 1 ? Integer(A_Args[2]) : 5
+global Only := A_Args.Length > 2 ? A_Args[3] : ""
 global Demo := "C:\QuickSwitchCheck\demo", LogFile := A_Temp "\ALTRun.log"
 global Failures := 0, AppPid := 0, AppWindow := 0, DialogPid := 0, Explorer := 0, Dialog := 0
 global PanelTimes := Map()                                              ; see PanelTimingRound
@@ -52,6 +54,19 @@ SetKeyDelay(30, 30)
 
 try {
     Setup()
+    if (Only != "winrar")
+        DialogRounds()
+    for program in Only = "winrar" ? ["WinRAR"] : Only = "dialogs" ? ["7-Zip"] : ["7-Zip", "WinRAR"]
+        ExtractRound(program)
+} catch as setupError {
+    Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
+    Failures++
+}
+TearDown()
+Say(Failures ? Failures " round(s) failed" : "all rounds passed")
+ExitApp(Failures)
+
+DialogRounds() {
     for method in ["activate", "alt+tab", "title click"]
         Loop Rounds
             Round_(method, A_Index)
@@ -77,15 +92,7 @@ try {
     Loop Rounds
         PanelTimingRound(A_Index)
     PanelTimingSummary()
-    for program in ["7-Zip", "WinRAR"]
-        ExtractRound(program)
-} catch as setupError {
-    Say("FAIL setup: " setupError.Message " (line " setupError.Line ")")
-    Failures++
 }
-TearDown()
-Say(Failures ? Failures " round(s) failed" : "all rounds passed")
-ExitApp(Failures)
 
 Say(text) => FileAppend(text "`n", "*")
 
