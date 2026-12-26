@@ -7,7 +7,7 @@
 ; jumps too, once, to the folder of the file manager used last (the frontmost one), e.g. Ctrl+O in Word after working in Explorer.
 ; The folder panel (ShowPanel, on by default, like Listary's Quick Switch window): as soon as a dialog appears, a search box +
 ; folder list (favorite folders, both panels of every TC window, both panes of every Arke window, Opus, ZSDesk and Explorer windows, recently used folders) sits below it, as wide as the dialog; one click jumps there, no hotkey to remember;
-; the search box also searches folders (files too in Open dialogs, or everywhere with PanelFinds = all: see _SearchesFiles, FileDialogs.PickFile). Hidden when the dialog isn't in front,
+; the search box also searches folders (files too in Open dialogs, or everywhere with PanelSearch = all: see _SearchesFiles, FileDialogs.PickFile). Hidden when the dialog isn't in front,
 ; refreshed when back in the dialog (a folder change in TC shows right away). The colors follow ALTRun's theme.
 ; Hotkey (MenuHotkey, default Ctrl+Shift+G): the caret jumps to the panel's search box to choose with the keyboard; shows the panel for the moment when automatic showing is off.
 ; In a dialog of a program running as administrator ALTRun's keyboard hook gets no keys (UIPI): the helper with administrator rights catches both
@@ -16,7 +16,7 @@
 ; the search box finds them too. Right-click a row to add it, or add the dialog's current folder (also Ctrl+D in the panel).
 ;
 ; Settings (ALTRun.json -> Extensions.QuickSwitch):
-;   Enabled / Hotkey (the jump hotkey, for all three) / MenuHotkey / Favorites (folder paths, environment variables allowed) / RecentFolders / ShowPanel / PanelFinds / AutoSwitch / AutoSwitchOnOpen /
+;   Enabled / Hotkey (the jump hotkey, for all three) / MenuHotkey / Favorites (folder paths, environment variables allowed) / RecentFolders / ShowPanel / PanelSearch / AutoSwitch / AutoSwitchOnOpen /
 ;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / DialogWindows / ExcludeWindows / AutoSwitchExclude /
 ;   AddressBarDialogs (standard dialogs that jump through the address bar, see FileDialogs.DialogJumpMethod; not in Preferences)
 ;   The window lists are arrays of window conditions (ahk_class / ahk_exe / part of the title)
@@ -449,10 +449,10 @@ class QuickSwitch {
         return A_TickCount - QuickSwitch._settledSince >= QuickSwitch.InputSettleMs
     }
 
-    ; Whether the panel's search box finds files too below this dialog. PanelFinds = auto: only where choosing one fills in its name and
+    ; Whether the panel's search box finds files too below this dialog. PanelSearch = auto: only where choosing one fills in its name and
     ; selects it (FileDialogs.PickFile), an Open dialog; anywhere else a file only leads to its folder, so just folders are found
     static _SearchesFiles(dialog) {
-        switch (QuickSwitch.Options.Has("PanelFinds") ? QuickSwitch.Options["PanelFinds"] : "") {
+        switch (QuickSwitch.Options.Has("PanelSearch") ? QuickSwitch.Options["PanelSearch"] : "") {
             case "all":  return true
             case "auto": return FileDialogs.IsOpenDialog(dialog) && (A_IsAdmin || !FileDialogs.IsElevatedDialog(dialog))
         }

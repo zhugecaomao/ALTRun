@@ -41,7 +41,7 @@ To have no subfolders at all, turn on Preferences → Dialog Panel → **Favorit
 
 Preferences → Dialog Panel → **Search box finds** controls the scope:
 
-- **Automatic** (default, since 2026.12.16.54): depends on the dialog. In a dialog that opens files it finds folders and files, as a file you choose there can be opened right away; in any other dialog only folders. The gray text in the search box says what it finds. The old default, "Folders only", becomes "Automatic" when you update; choose it again if you want it, and it stays.
+- **Automatic** (default, since 2026.12.16.54): depends on the dialog. In a dialog that opens files it finds folders and files, as a file you choose there can be opened right away; in any other dialog only folders. The gray text in the search box says what it finds. Updating doesn't change the settings you have: the old default was "Folders only", so choose "Automatic" yourself after updating from an older version.
 - **Folders only**: only matching folders are shown.
 - **Folders and files**: search both in every dialog; folders remain grouped first so files with the same name do not push them out.
 
@@ -81,7 +81,7 @@ Change these in Preferences → Dialog Panel. They are stored under `Extensions.
 | Setting | Default / values | Purpose |
 |---|---|---|
 | `ShowPanel` | `1` | Automatically show the folder panel |
-| `PanelFinds` | `auto` / `folders` / `all` | `auto`: folders and files in dialogs that open files, only folders in the others; `folders`: folders only; `all`: folders and files everywhere |
+| `PanelSearch` | `auto` / `folders` / `all` | `auto`: folders and files in dialogs that open files, only folders in the others; `folders`: folders only; `all`: folders and files everywhere |
 | `Favorites` | `[]` | Favorite folders, in the star menu (see [Favorite folders](#favorite-folders)) |
 | `FavoritesNoSubfolders` | `0` | `1`: the star menu lists the favorites only, without their subfolders |
 | `RecentFolders` | `10` | Number of recent folders; `0` = none |
