@@ -92,8 +92,10 @@ class UpdateChecker {
 
     static _CheckFailed(message) {
         Logger.Error("UpdateChecker: " message)
-        MsgBox(I18n.T("Update.Failed", UpdateChecker.FailureText(message)), App.Name, 48)
+        UpdateChecker.sayFn.Call(I18n.T("Update.Failed"), UpdateChecker.FailureText(message), "Warning")
     }
+
+    static sayFn := (heading, text, icon := "Info", yesNo := false) => HeadingDialog.Show(App.Name, heading, text, icon, yesNo)   ; replaced in the tests
 
     ; What went wrong, in words people understand, with the raw error as the last line (for bug reports):
     ;   HTTP 403 / 429 = GitHub's hourly limit for requests without an account, counted per IP address, so on a shared
@@ -125,35 +127,31 @@ class UpdateChecker {
         }
         if (UpdateChecker.Compare(release.Version, App.Version) <= 0) {
             if test
-                return MsgBox(I18n.T("Update.NoTestBuild", release.Version, App.Version), App.Name, 64)
+                return UpdateChecker.sayFn.Call(I18n.T("Update.NoTestBuildTitle"), I18n.T("Update.NoTestBuild", release.Version, App.Version))
             UpdateChecker.Pending := ""
-            MsgBox(I18n.T("Update.Latest", App.Version), App.Name, 64)
+            UpdateChecker.sayFn.Call(I18n.T("Update.LatestTitle"), I18n.T("Update.Latest", App.Version))
             return
         }
         if test
             UpdateChecker.SetMode(release)
         else
             UpdateChecker.SetPending(release)                               ; with "Later" the result stays in the search window
-        switch (test && release.Mode != "install") ? "test" : release.Mode {
-            case "install":
-                choice := install ? "Install" : UpdateChecker._Ask(release, test)
-                if (choice = "Install")
-                    UpdateChecker.Install(release)
-                else if (choice = "Notes")
-                    ActionCatalog.OpenUrl(release.Page)
-            case "source":
-                if (MsgBox(I18n.T("Update.AvailableSource", release.Version), App.Name, "YesNo Iconi") = "Yes")
-                    ActionCatalog.OpenUrl(release.Page)
-            case "page":
-                if (MsgBox(I18n.T("Update.Available", release.Version), App.Name, "YesNo Iconi") = "Yes")
-                    ActionCatalog.OpenUrl(release.Page)
-            case "test":                                                    ; Scoop / winget, the source, a folder it can't write to
-                if (MsgBox(I18n.T("Update.TestAvailable", release.Version, App.Version), App.Name, "YesNo Iconi") = "Yes")
-                    ActionCatalog.OpenUrl(release.Page)
-            default:
-                if (MsgBox(I18n.T("Update.AvailableVia", release.Version, UpdateChecker.UpgradeCommands[release.Mode]), App.Name, "YesNo Iconi") = "Yes")
-                    ActionCatalog.OpenUrl(release.Page)
+        if (release.Mode = "install") {
+            choice := install ? "Install" : UpdateChecker._Ask(release, test)
+            if (choice = "Install")
+                UpdateChecker.Install(release)
+            else if (choice = "Notes")
+                ActionCatalog.OpenUrl(release.Page)
+            return
         }
+        switch test ? "test" : release.Mode {
+            case "test":   text := I18n.T("Update.TestAvailable", release.Version, App.Version)   ; Scoop / winget, the source, a folder it can't write to
+            case "source": text := I18n.T("Update.AvailableSource", release.Version)
+            case "page":   text := I18n.T("Update.Available", release.Version)
+            default:       text := I18n.T("Update.AvailableVia", release.Version, UpdateChecker.UpgradeCommands[release.Mode])
+        }
+        if (UpdateChecker.sayFn.Call(I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"), text, "Info", true) = "Yes")
+            ActionCatalog.OpenUrl(release.Page)
     }
 
     ;---------------------------------------------------------------------------
@@ -673,10 +671,12 @@ class UpdateChecker {
     ; The new version dialog -> "Install" / "Notes" / "" (later)
     static _Ask(release, test := false) {
         choice := ""
-        dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"))
-        dlg.SetFont("s10")
+        dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", App.Name)
         dlg.MarginX := 20, dlg.MarginY := 16
-        dlg.AddText("w470", I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version))
+        dlg.SetFont("s12 c003399", ThemeManager.FontName())                 ; as the heading of HeadingDialog
+        dlg.AddText("w470", I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"))
+        dlg.SetFont("s10 cDefault")
+        dlg.AddText("w470 y+10", I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version))
         close := (value) => (choice := value, dlg.Destroy())
         dlg.AddButton("xm y+18 w150 Default", I18n.T("Update.InstallNow")).OnEvent("Click", (*) => close("Install"))
         dlg.AddButton("x+10 w150", I18n.T("Update.ReleaseNotes")).OnEvent("Click", (*) => close("Notes"))
