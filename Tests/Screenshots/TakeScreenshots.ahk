@@ -53,17 +53,6 @@ class Shots {
     ; scene name -> [theme, start arguments, function, function preparing data before start-up (optional)]
     static Scenes() {
         return [
-            ["zz-update-latest", Shots.Theme, "-Startup", () => Shots.UpdateMessage(true), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2026.12.16", Mode: "page", Page: "https://x.test", Via: "test"}, false)')],
-            ["zz-update-testnone", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2026.12.16.1", Mode: "page", Page: "https://x.test", Via: "test"}, false, true)')],
-            ["zz-update-failed", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._CheckFailed("HTTP 403")')],
-            ["zz-update-page", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01", Mode: "page", Page: "https://x.test", Via: "test"}, false)')],
-            ["zz-update-source", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01", Mode: "source", Page: "https://x.test", Via: "test"}, false)')],
-            ["zz-update-via", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01", Mode: "winget", Page: "https://x.test", Via: "test"}, false)')],
-            ["zz-update-test", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01.5", Mode: "source", Page: "https://x.test", Via: "test"}, false, true)')],
-            ["zz-update-ask", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01", Mode: "install", Page: "https://x.test", Via: "test"}, false)')],
-            ["zz-update-asktest", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('UpdateChecker._Checked({Version: "2027.01.01.5", Mode: "install", Page: "https://x.test", Via: "test"}, false, true)')],
-            ["zz-update-latest-zh", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('(I18n.Init("zh-CN"), UpdateChecker._Checked({Version: "2026.12.16", Mode: "page", Page: "https://x.test", Via: "test"}, false))')],
-            ["zz-update-ask-zh", Shots.Theme, "-Startup", () => Shots.UpdateMessage(false), () => Shots.SayUpdate('(I18n.Init("zh-CN"), UpdateChecker._Checked({Version: "2027.01.01", Mode: "install", Page: "https://x.test", Via: "test"}, false))')],
             ["search",      Shots.Theme, "", () => Shots.Search("re")],
             ["pinyin",      Shots.Theme, "", () => Shots.Search("jsb")],
             ["actions",     Shots.Theme, "", () => Shots.Actions("website")],
@@ -451,39 +440,6 @@ class Shots {
     ;---------------------------------------------------------------------------
     ; Start / close
     ;---------------------------------------------------------------------------
-    static SayUpdate(code) {
-        FileCopy(Shots.RepoDir "\ALTRun.ahk", Shots.AppDir "\ALTRun.ahk", true)
-        FileAppend("`nUpdateChecker.DefineProp('SetMode', {Call: (self, r) => r})`nSetTimer(() => " code ", -1500)`n", Shots.AppDir "\ALTRun.ahk", "UTF-8")
-    }
-    static EscOnce := true
-    static UpdateMessage(hotkey) {
-        hwnd := WinWait("ALTRun ahk_pid " Shots.Pid, , 15)
-        if !hwnd
-            throw Error("no message")
-        Sleep(700)
-        Shots.Log("message: class " WinGetClass(hwnd) ", task dialog " (DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", 0, "Str", "DirectUIHWND", "Ptr", 0, "Ptr") != 0))
-        if hotkey {
-            Send("!{Space}")
-            search := WinWait("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 5)
-            Shots.Log("Alt+Space while it is open: search window " (search ? "opens" : "DOESN'T OPEN"))
-            if search {
-                Sleep(300), Send("calc"), Sleep(1500)
-                Shots.Log("results listed: " SendMessage(0x1004, 0, 0, "SysListView321", search))
-                Send("{Esc}"), Sleep(500)
-            }
-            Shots.Log("message still open: " (WinExist("ahk_id " hwnd) != 0))
-            WinActivate("ahk_id " hwnd), Sleep(300)
-        }
-        if (Shots.EscOnce) {
-            Shots.EscOnce := false
-            WinActivate("ahk_id " hwnd), Sleep(300), Send("{Esc}"), Sleep(700)
-            Shots.Log("Esc: " (WinExist("ahk_id " hwnd) ? "STILL OPEN" : "closed"))
-            Shots.Close(), Shots.Launch(Shots.Theme, "-Startup", () => 0)
-            return Shots.UpdateMessage(false)
-        }
-        return hwnd
-    }
-
     static Launch(theme, args := "", prepare := "") {
         Shots.WriteSettings(theme)
         if IsObject(prepare)
