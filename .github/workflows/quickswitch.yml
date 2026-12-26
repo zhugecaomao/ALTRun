@@ -63,11 +63,6 @@ jobs:
       - name: Download AutoHotkey v2                                      # pinned, the same as the release build (.github/actions/setup-ahk)
         uses: ./.github/actions/setup-ahk
 
-      - name: Install WinRAR                                               # for the extract window round (#609); the round is skipped without it
-        continue-on-error: true
-        shell: pwsh
-        run: choco install winrar -y --no-progress | Select-Object -Last 2
-
       - name: New Explorer windows and tabs open This PC                   # not Home: a cold Home page, still loading, keeps the focus and Ctrl+L doesn't reach the address bar ("tab shown" round)
         shell: pwsh
         run: Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name LaunchTo -Value 1 -Type DWord
@@ -81,10 +76,35 @@ jobs:
           Copy-Item ALTRun.ahk, Lib, Src, Resources -Destination $app -Recurse
           $rounds = "${{ inputs.rounds }}"
           if (-not $rounds) { $rounds = 5 }
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"$app`"", $rounds `
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"$app`"", $rounds, dialogs `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           if (-not $proc.WaitForExit(600000)) { $proc.Kill(); Get-Content check.log, check.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 10 minutes" }
           Get-Content check.log, check.err -ErrorAction SilentlyContinue
+          if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }
+
+      # Only now: for minutes after the installation single reads and writes on the runner's disk took up to 5.5 s, also those of a program
+      # that has nothing to do with ALTRun (2026-12-26). ALTRun and the dialogs stopped with them, and rounds failed in some runs (24 runs without WinRAR: none)
+      - name: Install WinRAR                                               # for the extract window round (#609); the round is skipped without it
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install winrar -y --no-progress | Select-Object -Last 2
+          # Until the disk is quiet: 20 small writes in a row under 100 ms each, at most 3 minutes
+          $file = "$env:RUNNER_TEMP\disk.bin"; $quiet = 0; $start = Get-Date
+          while ($quiet -lt 20 -and ((Get-Date) - $start).TotalSeconds -lt 180) {
+            $took = Measure-Command { $f = [IO.File]::Create($file); $f.WriteByte(1); $f.Flush($true); $f.Close() }
+            $quiet = $took.TotalMilliseconds -lt 100 ? $quiet + 1 : 0
+            Start-Sleep -Milliseconds 250
+          }
+          "Disk quiet after $([int]((Get-Date) - $start).TotalSeconds) s"
+
+      - name: Extract window of WinRAR
+        shell: pwsh
+        run: |
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\QuickSwitchCheck.ahk', "`"C:\QuickSwitchCheck\app`"", 1, winrar `
+                  -PassThru -NoNewWindow -RedirectStandardOutput winrar.log -RedirectStandardError winrar.err
+          if (-not $proc.WaitForExit(180000)) { $proc.Kill(); Get-Content winrar.log, winrar.err -ErrorAction SilentlyContinue; throw "The check didn't finish in 3 minutes" }
+          Get-Content winrar.log, winrar.err -ErrorAction SilentlyContinue
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) round(s) failed" }
 
       - name: Screenshots of failed tries
