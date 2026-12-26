@@ -12,6 +12,9 @@
 ; and after Esc. Its last item, "Edit favorites", must open Preferences in front.
 ; Then the dialog is maximized and restored (#693; no MOVESIZE events): within 2 s the panel must be only its search box over the
 ; middle of the title bar, then back where it was.
+; Then a search in the folder panel (#1010; PanelSearch = all, the built-in index over the demo folder): a file, chosen with Enter or a
+; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder, the search box must be empty again in a
+; panel that is shown, and ALTRun must log no error.
 ; Then Explorer with a second tab at "Folder B", shown (#521; Windows 11 22H2 and later; opened with Ctrl+T as a user does):
 ; switching to the dialog must jump to Folder B, not to Folder A of the first tab, and so must the jump hotkey (Ctrl+G, sent at
 ; send level 1 like a person's keys); the tab is closed again (Ctrl+W) after each round.
@@ -63,6 +66,9 @@ try {
         MenuEditRound(A_Index)
     Loop Rounds
         MaximizeRound(A_Index)
+    for how in ["enter", "click", "folder"]
+        Loop Rounds
+            SearchRound(how, A_Index)
     Loop Rounds
         PanelTimingRound(A_Index)
     PanelTimingSummary()
@@ -81,10 +87,12 @@ Say(text) => FileAppend(text "`n", "*")
 Setup() {
     global AppPid, AppWindow, DialogPid, Explorer, Dialog
     try DirDelete(Demo, true)
-    DirCreate(Demo "\Folder A"), DirCreate(Demo "\Folder B"), DirCreate(Demo "\Start")
+    DirCreate(Demo "\Folder A"), DirCreate(Demo "\Folder B"), DirCreate(Demo "\Start"), DirCreate(Demo "\Folder A\Sample folder")
+    FileAppend("sample", Demo "\Folder A\Panel sample.txt")
     settings := Map("SchemaVersion", 6
         , "General", Map("Language", "en", "LaunchAtLogin", 0, "CheckForUpdates", 0, "ShowTips", 0, "SaveLog", 1, "SendToMenu", 0, "StartMenuShortcut", 0)
-        , "Extensions", Map("QuickSwitch", Map("AutoSwitch", 1, "AutoSwitchOnOpen", 1)))
+        , "Extensions", Map("QuickSwitch", Map("AutoSwitch", 1, "AutoSwitchOnOpen", 1, "PanelSearch", "all"))
+        , "Features", Map("FileSearch", Map("ScopeFolders", [Demo])))
     try DirDelete(AppDir "\Data", true)
     DirCreate(AppDir "\Data")
     FileAppend(JSON.Stringify(settings, 4), AppDir "\Data\ALTRun.json", "UTF-8")
@@ -516,6 +524,52 @@ MaximizeRound(n) {
     if !IsObject(back)
         return Fail(name, n, "restored, the panel isn't back at " PanelText(before) ": " PanelText(WaitPanel((p) => true, 0)), logSize)
     Say("PASS " name " restore " n ": the panel back after " (A_TickCount - start) " ms")
+}
+
+; A search in the folder panel and its first row chosen (how: "enter" / "click" = a file, "folder" = a folder with Enter), see the top.
+; #1010: the panel was hidden while it listed its folders again after the jump, and the error was shown to the user
+SearchRound(how, n) {
+    name := "panel search " how, wanted := how = "folder" ? "Sample folder" : "Panel sample.txt", target := how = "folder" ? wanted : "Folder A"
+    if !BackToStart()
+        return Fail(name, n, "couldn't send the dialog back to Start")
+    if !IsObject(WaitPanel((p) => true, 3000))
+        return Fail(name, n, "the folder panel isn't shown")
+    panel := WinExist("ALTRun Quick Switch ahk_pid " AppPid)
+    logSize := LogLength()
+    try {
+        CoordMode("Mouse", "Screen")
+        WinGetClientPos(&px, &py, , , panel)
+        ControlGetPos(&ex, &ey, &ew, &eh, "Edit1", panel)
+        Click(px + ex + ew // 2, py + ey + eh // 2)
+        Sleep(200)
+        SendText(wanted)
+        start := A_TickCount, rows := ""
+        while (A_TickCount - start < 5000 && !(InStr(rows, wanted) = 1))    ; the first row, the one selected
+            Sleep(50), rows := ListViewGetContent(, "SysListView321", panel)
+        if !(InStr(rows, wanted) = 1)
+            return Fail(name, n, "the search didn't list " wanted " first; rows: [" rows "]", logSize)
+        if (how = "click") {
+            ControlGetPos(&lx, &ly, , , "SysListView321", panel)
+            Click(px + lx + 60, py + ly + 10)
+        } else
+            Send("{Enter}")
+    } catch as e
+        return Fail(name, n, e.Message " (line " e.Line ")", logSize)
+    start := A_TickCount
+    while (A_TickCount - start < 5000 && !ShowsFolder(target))
+        Sleep(20)
+    jumped := ShowsFolder(target), took := A_TickCount - start
+    Sleep(1500)                                                             ; the list back as it was, or the error
+    log := LogSince(logSize), text := "?"
+    try text := ControlGetText("Edit1", "ALTRun Quick Switch ahk_pid " AppPid)
+    if RegExMatch(log, "Uncaught error[^\r\n]*", &m)
+        return Fail(name, n, "ALTRun logged an error: " m[] "`n     jumped: " jumped, logSize)
+    if !jumped
+        return Fail(name, n, "the dialog didn't go to " target, logSize)
+    if (text != "")
+        return Fail(name, n, "no panel with an empty search box afterwards (" (text = "?" ? "no panel" : "[" text "]") ")", logSize)
+    hidden := InStr(log, "Perf: quick switch panel hidden") ? ", the panel hidden meanwhile" : ""
+    Say("PASS " name " " n ": jumped in " took " ms, the search box empty again" hidden)
 }
 
 ; The shown folder panel's window {X, Y, W, H} once ok(it) is true, within ms; "" when it isn't
