@@ -41,12 +41,20 @@ To have no subfolders at all, turn on Preferences → Dialog Panel → **Favorit
 
 Preferences → Dialog Panel → **Search box finds** controls the scope:
 
-- **Folders only** (default): only matching folders are shown.
-- **Folders and files**: search both; folders remain grouped first so files with the same name do not push them out.
+- **Automatic** (default, since 2026.12.16.54): depends on the dialog. In a dialog that opens files it finds folders and files, as a file you choose there can be opened right away; in any other dialog only folders. The gray text in the search box says what it finds.
+- **Folders only**: only matching folders are shown.
+- **Folders and files**: search both in every dialog; folders remain grouped first so files with the same name do not push them out.
+
+| Dialog | **Automatic** finds |
+|---|---|
+| Open, also one for choosing files to send or attach | Folders and files |
+| Save As, Select Folder | Folders only |
+| The extract windows of 7-Zip / WinRAR | Folders only |
+| Old-style dialogs, dialogs a program draws itself, and programs running as administrator | Folders only |
 
 ### Choosing a file
 
-With **Folders and files**, choosing a file (click, or `↓` and `Enter`) does this:
+When the results have files, choosing one (click, or `↓` and `Enter`) does this:
 
 | Dialog | What happens |
 |---|---|
@@ -73,7 +81,7 @@ Change these in Preferences → Dialog Panel. They are stored under `Extensions.
 | Setting | Default / values | Purpose |
 |---|---|---|
 | `ShowPanel` | `1` | Automatically show the folder panel |
-| `PanelSearch` | `folders` / `all` | Search folders only, or both folders and files |
+| `PanelSearch` | `auto` / `folders` / `all` | `auto`: folders and files in dialogs that open files, only folders in the others; `folders`: folders only; `all`: folders and files everywhere |
 | `Favorites` | `[]` | Favorite folders, in the star menu (see [Favorite folders](#favorite-folders)) |
 | `FavoritesNoSubfolders` | `0` | `1`: the star menu lists the favorites only, without their subfolders |
 | `RecentFolders` | `10` | Number of recent folders; `0` = none |

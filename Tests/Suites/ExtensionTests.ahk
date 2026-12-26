@@ -2053,7 +2053,8 @@ class ExtensionTests {
         ThemeManager.Current := Map()
         eq("no theme", QuickSwitchPanel.PanelColors().Background, "FFFFFF")
         ThemeManager.Current := savedTheme
-        eq("panel search default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PanelSearch"], "folders")
+        eq("panel search default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PanelSearch"], "auto")
+        ExtensionTests._PanelSearchScope()
         try DirDelete(root, true)
     }
 
@@ -2426,6 +2427,29 @@ class ExtensionTests {
             try DirDelete(top, true)
             try FileDelete(helper)
             try FileDelete(result)
+        }
+    }
+
+    ; What the panel's search finds below a dialog, and what its gray text says: PanelSearch = auto goes by the dialog
+    static _PanelSearchScope() {
+        saved := Map("IsOpenDialog", FileDialogs.GetOwnPropDesc("IsOpenDialog"), "IsElevatedDialog", FileDialogs.GetOwnPropDesc("IsElevatedDialog"))
+        savedOptions := QuickSwitch.Options, savedFor := QuickSwitchPanel._panelFor, elevated := false
+        try {
+            FileDialogs.DefineProp("IsOpenDialog", {Call: (this, dialog) => dialog = 1})
+            FileDialogs.DefineProp("IsElevatedDialog", {Call: (*) => elevated})
+            for mode, expected in Map("auto", "1|0", "folders", "0|0", "all", "1|1") {
+                QuickSwitch.Options := Map("PanelSearch", mode), cues := ""
+                TestRunner.Equal("PanelSearchScope." mode ": an Open dialog, another one", QuickSwitch._SearchesFiles(1) "|" QuickSwitch._SearchesFiles(2), expected)
+                for dialog in [1, 2]
+                    QuickSwitchPanel._panelFor := dialog, cues .= (cues = "" ? "" : "|") (Trim(QuickSwitchPanel._CueText()) = I18n.T("QuickSwitch.SearchCue"))
+                TestRunner.Equal("PanelSearchScope." mode ": the gray text", cues, expected)
+            }
+            QuickSwitch.Options := Map("PanelSearch", "auto"), elevated := true
+            TestRunner.Equal("PanelSearchScope.auto: a program running as administrator", QuickSwitch._SearchesFiles(1), A_IsAdmin ? true : false)
+        } finally {
+            for name, desc in saved
+                FileDialogs.DefineProp(name, desc)
+            QuickSwitch.Options := savedOptions, QuickSwitchPanel._panelFor := savedFor
         }
     }
 

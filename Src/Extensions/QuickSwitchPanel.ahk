@@ -60,10 +60,10 @@ class QuickSwitchPanel {
         QuickSwitchPanel._spare := ""
     }
 
-    ; What the panel's window was built with: a kept one is used again only while this is the same (theme, fonts, language, search cue, DPI)
+    ; What the panel's window was built with: a kept one is used again only while this is the same (theme, fonts, language, DPI)
     static _panelKey := ""
     static BuildKey() {
-        key := A_ScreenDPI "|" QuickSwitchPanel._FontName() "|" NavIcons.FontName() "|" QuickSwitchPanel._CueText() "|" I18n.T("QuickSwitch.FavoritesButton")
+        key := A_ScreenDPI "|" QuickSwitchPanel._FontName() "|" NavIcons.FontName() "|" I18n.T("QuickSwitch.FavoritesButton")
         for name, value in QuickSwitchPanel.PanelColors().OwnProps()
             key .= "|" name "=" value
         return key
@@ -72,8 +72,10 @@ class QuickSwitchPanel {
     ; The search box's gray cue text: what it searches, and the hotkey that puts the caret there
     static _CueText() {
         hint := (QuickSwitch.Options.Has("MenuHotkey") && QuickSwitch.Options["MenuHotkey"] != "") ? "  (" Win.HotkeyLabel(QuickSwitch.Options["MenuHotkey"]) ")" : ""
-        return " " I18n.T(QuickSwitch._SearchesFiles() ? "QuickSwitch.SearchCue" : "QuickSwitch.SearchCueFolders") hint
+        return " " I18n.T(QuickSwitch._SearchesFiles(QuickSwitchPanel._panelFor) ? "QuickSwitch.SearchCue" : "QuickSwitch.SearchCueFolders") hint
     }
+
+    static _SetCue(search) => DllCall("SendMessage", "Ptr", search.Hwnd, "UInt", 0x1501, "Ptr", 1, "WStr", QuickSwitchPanel._CueText())   ; EM_SETCUEBANNER
 
     static PanelRows := 8
 
@@ -93,6 +95,7 @@ class QuickSwitchPanel {
             QuickSwitchPanel._searchHwnd := spare.Search.Hwnd, QuickSwitchPanel._listHwnd := spare.List.Hwnd
             if (spare.Search.Value != "")                                   ; typed for the last dialog: an empty box for this one
                 spare.Search.Value := ""
+            QuickSwitchPanel._SetCue(spare.Search)
             QuickSwitchPanel._SizeControls(width)
             QuickSwitchPanel._FinishPanel()
             return
@@ -118,7 +121,7 @@ class QuickSwitchPanel {
         star.OnEvent("Click", (*) => QuickSwitchFavorites.ShowFavoritesMenu())       ; the favorite folders (like the favorites button of Listary's Quick Switch window)
         star.Move(, Round(QuickSwitchPanel.TextMiddle(search) - QuickSwitchPanel.InkMiddle(star)))   ; the star's ink sits low in its icon
         Win.AddTooltip(star.Hwnd, I18n.T("QuickSwitch.FavoritesButton") "  (Alt+↓, F4)")
-        DllCall("SendMessage", "Ptr", search.Hwnd, "UInt", 0x1501, "Ptr", 1, "WStr", QuickSwitchPanel._CueText())   ; EM_SETCUEBANNER: gray cue text
+        QuickSwitchPanel._SetCue(search)
         search.OnEvent("Change", (*) => SetTimer(QuickSwitchPanel._searchTimer, -150))
         QuickSwitchPanel._barHeight := searchY + searchH + searchY               ; the panel shown as only its search box (see PanelLayout), client height
         line := panel.AddText("x0 y+" Win.Scale(6) " w" width " h1 Background" colors.Separator)   ; separator between the search box and the list
@@ -459,13 +462,13 @@ class QuickSwitchPanel {
     }
 
     ; [{Path, IsFolder}], folders first. Folders are searched separately (searched together with files, a folder with exactly the name might not make it in for not being recently modified);
-    ; PanelSearch = "folders" searches folders only
+    ; files only where QuickSwitch._SearchesFiles says so
     static _FindItems(term) {
         found := [], seen := Map()
         try {
             for item in FileSearchProvider.Query(term, 15, false, true)
                 found.Push({Path: item.Path, IsFolder: true}), seen[StrLower(item.Path)] := true
-            if !QuickSwitch._SearchesFiles()
+            if !QuickSwitch._SearchesFiles(QuickSwitchPanel._panelFor)
                 return found
             for item in FileSearchProvider.Query(term, 30, false)
                 if (!item.IsFolder && !seen.Has(StrLower(item.Path)))

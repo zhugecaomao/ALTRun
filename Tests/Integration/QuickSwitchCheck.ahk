@@ -12,7 +12,7 @@
 ; and after Esc. Its last item, "Edit favorites", must open Preferences in front.
 ; Then the dialog is maximized and restored (#693; no MOVESIZE events): within 2 s the panel must be only its search box over the
 ; middle of the title bar, then back where it was.
-; Then a search in the folder panel (#1010; PanelSearch = all, the built-in index over the demo folder): a file, chosen with Enter or a
+; Then a search in the folder panel (#1010; PanelSearch = auto, which finds files as it is an Open dialog; the built-in index over the demo folder): a file, chosen with Enter or a
 ; click, and a folder, chosen with Enter. The dialog must go to the file's folder / the folder and stay open, with the file's name in its
 ; file name box (nothing for a folder), the search box must be empty again in a
 ; panel that is shown, and ALTRun must log no error.
@@ -103,7 +103,7 @@ Setup() {
     FileAppend("sample", Demo "\Folder A\Panel sample.txt")
     settings := Map("SchemaVersion", 6
         , "General", Map("Language", "en", "LaunchAtLogin", 0, "CheckForUpdates", 0, "ShowTips", 0, "SaveLog", 1, "SendToMenu", 0, "StartMenuShortcut", 0)
-        , "Extensions", Map("QuickSwitch", Map("AutoSwitch", 1, "AutoSwitchOnOpen", 1, "PanelSearch", "all"))
+        , "Extensions", Map("QuickSwitch", Map("AutoSwitch", 1, "AutoSwitchOnOpen", 1, "PanelSearch", "auto"))
         , "Features", Map("FileSearch", Map("ScopeFolders", [Demo])))
     try DirDelete(AppDir "\Data", true)
     DirCreate(AppDir "\Data")
