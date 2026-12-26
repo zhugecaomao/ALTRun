@@ -60,7 +60,7 @@ class SearchWindow {
     static _shownRows := -1                                                 ; how many result rows the window is currently sized for
     static _tip := ""                                                       ; the usage tip for this showing (HelpProvider.NextTip)
     static LastArea := "", HiddenAt := 0                                    ; work area of the screen at the last hide, and its time (for Hud)
-    static _keepOpen := false                                               ; don't hide on focus loss during a context menu / delete confirmation
+    static _keepOpen := false                                               ; don't hide on focus loss during a context menu / delete confirmation (see _KeepOpenFor)
 
     ;---------------------------------------------------------------------------
     ; Create
@@ -1131,11 +1131,16 @@ class SearchWindow {
         for entry in SearchWindow.MenuItems()
             IsObject(entry) ? mainMenu.Add(entry[1], entry[2]) : mainMenu.Add()
         (IsObject(SearchWindow.MenuIcon) ? SearchWindow.MenuIcon : SearchWindow.Input).GetPos(&x, &y, , &h)   ; without the icon (#747): below the box
-        SearchWindow._keepOpen := true
         CoordMode("Menu", "Client")
-        mainMenu.Show(x, y + h + Win.Scale(4))
-        SearchWindow._keepOpen := false
+        SearchWindow._KeepOpenFor(() => mainMenu.Show(x, y + h + Win.Scale(4)))
         SearchWindow.AfterMenu()
+    }
+
+    ; fn (a menu, a question) with the window kept open while it takes the focus; also when fn fails, the window hides on focus loss again after
+    static _KeepOpenFor(fn) {
+        SearchWindow._keepOpen := true
+        try return fn()
+        finally SearchWindow._keepOpen := false
     }
 
     static Placeholder() {
@@ -1201,9 +1206,7 @@ class SearchWindow {
     static DeleteItem(item) {
         query := SearchWindow._CurrentQuery()
         wasVisible := SearchWindow.IsVisible()
-        SearchWindow._keepOpen := true
-        answer := MsgBox(ResultActions.DeletePrompt(item), App.Name, "YesNo Icon! Default2" (wasVisible ? " Owner" SearchWindow.Gui.Hwnd : ""))
-        SearchWindow._keepOpen := false
+        answer := SearchWindow._KeepOpenFor(() => MsgBox(ResultActions.DeletePrompt(item), App.Name, "YesNo Icon! Default2" (wasVisible ? " Owner" SearchWindow.Gui.Hwnd : "")))
         if (answer = "Yes")
             SearchWindow._SafeRun(() => ResultActions.DeleteItem(item))
         selected := SearchWindow.Session.Selected
@@ -1247,9 +1250,7 @@ class SearchWindow {
                 contextMenu.Default := label
         }
         SearchWindow._PaintForMenu()
-        SearchWindow._keepOpen := true
-        contextMenu.Show(x, y)
-        SearchWindow._keepOpen := false
+        SearchWindow._KeepOpenFor(() => contextMenu.Show(x, y))
         SearchWindow.AfterMenu()
     }
 
@@ -1315,15 +1316,12 @@ class SearchWindow {
         query := SearchWindow._CurrentQuery()
         SearchWindow._SelectedRowPoint(&x, &y)
         SearchWindow._PaintForMenu()                                        ; also lets the menu messages (submenus) through while the menu shows
-        SearchWindow._keepOpen := true
-        try id := shellMenu.Track(SearchWindow.Gui.Hwnd, x, y, GetKeyState("Shift"))
+        try id := SearchWindow._KeepOpenFor(() => shellMenu.Track(SearchWindow.Gui.Hwnd, x, y, GetKeyState("Shift")))
         catch as e {                                                        ; QueryContextMenu failed or gave an empty menu
-            SearchWindow._keepOpen := false
             Logger.Warn("SearchWindow: context menu for " paths[1] " - " e.Message)
             SearchWindow.AfterMenu()
             return App.Notify(I18n.T("Action.ShellMenu.None"))
         }
-        SearchWindow._keepOpen := false
         if !id
             return SearchWindow.AfterMenu()
         Knowledge.Record(query, source.Uid, "", source.Title)

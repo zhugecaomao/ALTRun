@@ -1264,6 +1264,19 @@ class SearchWindowTests {
         }
     }
 
+    ; Kept open while a menu shows, and no longer after it, also when showing it failed (the window then never hid on focus loss again)
+    static KeepOpenFor() {
+        eq := (n, a, e) => TestRunner.Equal("KeepOpenFor." n, a, e)
+        eq("meanwhile, and the result", SearchWindow._KeepOpenFor(() => "open " SearchWindow._keepOpen), "open 1")
+        eq("after it", SearchWindow._keepOpen, false)
+        failed := ""
+        try SearchWindow._KeepOpenFor(() => Error.Prototype.NoSuchMethod())
+        catch as e
+            failed := Type(e)
+        eq("the error comes through", failed != "", true)
+        eq("after an error", SearchWindow._keepOpen, false)
+    }
+
     ; Hiding to run something allows the started program to take the focus (AllowSetForegroundWindow) while the search window is still in the
     ; foreground; other reasons (Esc, the hotkey...) don't, and nothing happens when the window is already hidden
     static HideAllowsForeground() {
