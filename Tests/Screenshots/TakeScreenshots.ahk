@@ -453,7 +453,7 @@ class Shots {
     ;---------------------------------------------------------------------------
     static SayUpdate(code) {
         FileCopy(Shots.RepoDir "\ALTRun.ahk", Shots.AppDir "\ALTRun.ahk", true)
-        FileAppend("`nSetTimer(() => " code ", -1500)`n", Shots.AppDir "\ALTRun.ahk", "UTF-8")
+        FileAppend("`nUpdateChecker.DefineProp('SetMode', {Call: (self, r) => r})`nSetTimer(() => " code ", -1500)`n", Shots.AppDir "\ALTRun.ahk", "UTF-8")
     }
     static UpdateMessage(hotkey) {
         hwnd := WinWait("ALTRun ahk_pid " Shots.Pid, , 15)

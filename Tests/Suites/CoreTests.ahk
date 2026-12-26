@@ -10,7 +10,8 @@ class CoreTests {
     ; What a check for updates says: the heading and the text of each result, in every language
     static UpdateMessages() {
         eq := (n, a, e) => TestRunner.Equal("UpdateMessages." n, a, e)
-        saved := [UpdateChecker.sayFn, UpdateChecker.StateFile, UpdateChecker.Pending, I18n.Lang], said := []
+        saved := [UpdateChecker.sayFn, UpdateChecker.StateFile, UpdateChecker.Pending, I18n.Lang], said := [], setMode := UpdateChecker.GetOwnPropDesc("SetMode")
+        UpdateChecker.DefineProp("SetMode", {Call: (self, release) => release})   ; as given here, not as these tests are installed (the source)
         UpdateChecker.sayFn := (heading, text, icon := "Info", yesNo := false) => (said.Push({Heading: heading, Text: text, Icon: icon, YesNo: yesNo}), "No")
         UpdateChecker.StateFile := A_Temp "\altrun-update-messages\Update.json", DirCreate(A_Temp "\altrun-update-messages")
         found := (version, mode, test := false) => UpdateChecker._Checked({Version: version, Mode: mode, Page: "https://x.test", Via: "test"}, false, test)
@@ -21,16 +22,17 @@ class CoreTests {
                 for mode in ["page", "source", "winget"]
                     found("2999.01.01", mode)
                 found("2999.01.01", "source", true)
-                keys := ["LatestTitle", "NoTestBuildTitle", "Failed", "DialogTitle", "DialogTitle", "DialogTitle", "TestDialogTitle"], headings := expected := "", odd := 0
+                keys := ["LatestTitle", "NoTestBuildTitle", "Failed", "DialogTitle", "DialogTitle", "DialogTitle", "TestDialogTitle"], headings := expected := "", odd := 0, texts := Map()
                 for each in said {
-                    headings .= each.Heading "|" each.Icon "|" each.YesNo "`n", expected .= I18n.T("Update." keys[A_Index]) "|" (A_Index = 3 ? "Warning" : "Info") "|" (A_Index > 3) "`n"
+                    headings .= each.Heading "|" each.Icon "|" each.YesNo "`n", texts[each.Text] := true, expected .= I18n.T("Update." keys[A_Index]) "|" (A_Index = 3 ? "Warning" : "Info") "|" (A_Index > 3) "`n"
                     odd += each.Text = "" || InStr(each.Text, "{") || InStr(each.Text, "Update.") || InStr(each.Text, each.Heading)
                 }
                 eq(lang " headings", headings, expected)
                 eq(lang " texts: filled in, not the heading again", odd, 0)
+                eq(lang " texts: one for each result", texts.Count, 7)
             }
         } finally {
-            I18n.Init(saved[4])
+            I18n.Init(saved[4]), UpdateChecker.DefineProp("SetMode", setMode)
             UpdateChecker.sayFn := saved[1], UpdateChecker.StateFile := saved[2], UpdateChecker.Pending := saved[3]
             try DirDelete(A_Temp "\altrun-update-messages", true)
         }
