@@ -921,6 +921,8 @@ TearDown() {
         lines := StrSplit(Trim(LogSince(0), "`r`n"), "`n", "`r")
         Loop Min(40, lines.Length)
             Say("     final log: " lines[lines.Length - Min(40, lines.Length) + A_Index])
+        if (shots := EnvGet("ALTRUN_QS_SHOTS"))                             ; all of it with the screenshots: a round can fail for something before it
+            try DirCreate(shots), FileCopy(LogFile, shots "\ALTRun.log", true)
     }
     try WinClose(Dialog)
     if DialogPid && ProcessWaitClose(DialogPid, 3)
