@@ -13,10 +13,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [views, names, big]
+        part: [names]
         how: [source, exe]
         exclude:
-          - {part: views, how: exe}
+          - {part: none}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:

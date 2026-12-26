@@ -212,7 +212,7 @@ class FileDialogs {
         jumps := FileDialogs._jumps
         FileDialogs.SetDialogPath(RTrim(dir, "\") "\", dialog)
         if (FileDialogs._jumps = jumps + 1 && !FileDialogs._gaveUp && FileDialogs.IsOpenDialog(dialog))   ; the jump was made, and no other one since
-            if (FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog) && FileDialogs.DialogFolder(dialog) = RTrim(dir, "\"))
+            if (FileDialogs._FillFileName(filePath, RTrim(dir, "\"), dialog) && FileDialogs.Shows(dialog, RTrim(dir, "\")))
                 DialogList.Select(filePath, dialog)
     }
 
@@ -554,13 +554,40 @@ class FileDialogs {
             try text := RTrim(FileDialogs._Text(box), "\")
             return (text != "" && DirExist(text)) ? text : ""
         }
-        try for control in WinGetControlsHwnd("ahk_id " dialog)             ; the address bar's toolbar has it as its text
-            if (QuickSwitch.ClassOf(control) = "ToolbarWindow32")
-                text .= FileDialogs._Text(control) "`n"
-        Loop Parse, text, "`n", "`r"
+        Loop Parse, FileDialogs._AddressText(dialog), "`n", "`r"
             if TextTools.Match(A_LoopField, "^[^:：\\]{1,40}[:：]\s*((?:[A-Za-z]:\\|\\\\)[^\r\n]*)$", &m)
                 return RTrim(m[1], "\")
         return ""
+    }
+
+    static _AddressText(dialog) {                                           ; the address bar's toolbar has it as its text
+        text := ""
+        try for control in WinGetControlsHwnd("ahk_id " dialog)
+            if (QuickSwitch.ClassOf(control) = "ToolbarWindow32")
+                text .= FileDialogs._Text(control) "`n"
+        return text
+    }
+
+    ; Whether the dialog is at dir. The address bar shows Documents, Downloads and the like by name, without a path: taken for dir only when
+    ; dir is that very folder (another folder called Downloads is shown with its path)
+    static Shows(dialog, dir) {
+        if (FileDialogs.DialogFolder(dialog) = dir)
+            return true
+        static known := ["{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "{FDD39AD0-238F-46AF-ADB4-6C85480369C7}", "{374DE290-123F-4565-9164-39C4925E467B}"   ; Desktop, Documents, Downloads
+            , "{33E28130-4E1E-4676-835A-98395C3BC3BB}", "{4BD8D571-6D19-48D3-BE97-422220080E43}", "{18989B1D-99B5-455B-841C-AB7C74E4DDFC}"]   ; Pictures, Music, Videos
+        for id in known {
+            folder := 0
+            DllCall("shell32\SHGetKnownFolderPath", "Ptr", ExplorerTabs._Guid(id), "UInt", 0, "Ptr", 0, "Ptr*", &folder)
+            same := folder && StrGet(folder, "UTF-16") = dir
+            DllCall("ole32\CoTaskMemFree", "Ptr", folder)
+            if same {
+                name := DialogList.FileInfo(dir).Name
+                Loop Parse, FileDialogs._AddressText(dialog), "`n", "`r"
+                    if TextTools.Match(A_LoopField, "^[^:：\\]{1,40}[:：]\s*(.+)$", &m) && RTrim(m[1]) = name
+                        return true
+            }
+        }
+        return false
     }
 
     ; For the debug log: the file name box, the focused control, the dialog thread's state (GUITHREADINFO flags) and whether it is in front

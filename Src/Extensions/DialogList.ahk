@@ -68,13 +68,14 @@ class DialogList {
         if !(name != "" && dir != "" && FileDialogs.IsOpenDialog(dialog))
             return "not selected: not an Open dialog"
         SetWinDelay(-1), SetControlDelay(-1)
+        hasName := () => (now := FileDialogs._Text(box)) = name || now = filePath   ; (the path in Documents and the like)
         started := A_TickCount, box := ControlGetHwnd("Edit1", "ahk_id " dialog)
         shown := DialogList.FileInfo(filePath), like := DialogList.LikeIt(filePath, shown)
         if (like.Types > 1)
             return "not selected: " like.Types " files with this name and type"
         ui := DialogList._Automation(), row := ""
         while !IsObject(row) {
-            if (FileDialogs._Text(box) != name)
+            if !hasName()
                 return "not selected: the file name box has changed"
             searched := A_TickCount
             if (list := DialogList._ListOf(ui, dialog)) {
@@ -98,7 +99,7 @@ class DialogList {
         DialogList._Realize(row.Item)
         if !(choose := DialogList._Pattern(row.Item, 10010, "{A8EFA66A-0FDA-421A-9194-38021F3578EA}"))   ; SelectionItem
             return "not selected: the row can't be selected"
-        if (FileDialogs._Text(box) != name || FileDialogs.DialogFolder(dialog) != RTrim(dir, "\"))
+        if !(hasName() && FileDialogs.Shows(dialog, RTrim(dir, "\")))
             return "not selected: the dialog has changed"
         ComCall(3, choose)                                                  ; Select
         try {
@@ -109,7 +110,7 @@ class DialogList {
         now := FileDialogs._Text(box)
         if (now = "") {                                                     ; the dialog doesn't take it as a file: as before
             ComCall(5, choose), Sleep(50)                                   ; RemoveFromSelection
-            FileDialogs._SetText(box, name)
+            FileDialogs._SetText(box, filePath)
             return "not selected: the dialog didn't take the row"
         }
         ComCall(6, choose, "Int*", &selected := 0)                          ; CurrentIsSelected

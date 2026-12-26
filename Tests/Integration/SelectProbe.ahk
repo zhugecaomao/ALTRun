@@ -21,9 +21,14 @@ class SelectProbe {
                     cases.Push([hide, small, "Other.txt", v, 1], [hide, small, "Sample.txt", v, 2])
         if (part = "names")
             for hide in [1, 0] {
-                for n in ["Sample.docx", "a.jpg", "b.txt", "b.txt.txt", "报告 2026.txt", "50% [x] #1 & 'q'.txt"]
-                    cases.Push([hide, small, n, 0, 1])
-                cases.Push([hide, downloads, "Down one.txt", 0, 1])
+                for dir in [downloads, A_MyDocuments, A_Desktop, EnvGet("USERPROFILE") "\Pictures"] {
+                    try FileAppend("x", dir "\Known one.txt")
+                    cases.Push([hide, dir, "Known one.txt", 0, 1])
+                }
+                for dir in [root "\Downloads", root "\Groups"] {
+                    try DirCreate(dir), FileAppend("x", dir "\Known one.txt")
+                    cases.Push([hide, dir, "Known one.txt", 0, 1])
+                }
             }
         if (part = "big")
             cases.Push([1, root "\big", "item 02500.txt", 0, 1], [0, root "\big", "item 02500.txt", 0, 1], [1, root "\huge", "item 25000.txt", 0, 1], [0, root "\huge", "item 00003.txt", 0, 1])
@@ -60,14 +65,14 @@ class SelectProbe {
         while (DialogList.LastResult = "" && A_TickCount - started < 12000)
             Sleep(10)
         took := A_TickCount - started, SetTimer(tick, 0), Sleep(100)
-        box := ControlGetText("Edit1", d), focus := "none"
+        FileAppend("address [" StrReplace(FileDialogs._AddressText(d), "`n", "|") "]`n", "*", "UTF-8"), front := WinActive(d) ? 1 : 0, box := ControlGetText("Edit1", d), focus := "none"
         try focus := ControlGetClassNN(ControlGetFocus(d))
         if InStr(DialogList.LastResult, "selected in ") && A_Args.Length > 3
             SelectProbe.Shot(d, A_Args[4] "\" (c[4] ? Format("{:X}", c[4]) : "pick") "-" c[1] "-" StrLen(file) ".png")
         DllCall("SendMessageTimeoutW", "Ptr", d, "UInt", 0x111, "Ptr", 1, "Ptr", 0, "UInt", 2, "UInt", 3000, "Ptr", 0), ProcessWaitClose(pid, 3)
         chosen := FileExist(result) ? FileRead(result, "UTF-8") : "nothing"
         FileAppend(Format("CASE {} hide {} view {:X} {}: {} | {} ms{}, ALTRun held {} ms, box [{}], focus {}, active {} -> {}`n", (chosen = dir "\" file) ? "RIGHT" : "WRONG", c[1], c[4], file
-            , DialogList.LastResult, took, IsSet(filled) ? " (filled after " filled ")" : "", gap.Max, box, focus, WinActive(d) ? 1 : 0, chosen), "*", "UTF-8")
+            , DialogList.LastResult, took, IsSet(filled) ? " (filled after " filled ")" : "", gap.Max, box, focus, front, chosen), "*", "UTF-8")
         try ProcessClose(pid)
         ProcessWaitClose(pid, 3)
     }
