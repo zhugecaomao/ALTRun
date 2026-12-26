@@ -1960,7 +1960,8 @@ class ExtensionTests {
             eq("address bar jump: the folder is put in, not typed", typed, false)
             eq("address bar jump: into the address bar (waits for Alt+D)", RegExReplace(filled, "^Edit\d+"), " in ComboBox < ComboBoxEx32")
             eq("address bar jump: the file name box isn't the address bar", fileBoxIsBar, false)
-            eq("address bar jump: a second jump waits for the first", Trim(jumpOrder), "first-done second")
+            ; (a dialog slow to answer: the second one may go first, and the first one isn't made then, see SecondJumpWins)
+            eq("address bar jump: a second jump waits for the first", InStr("|first-done second|second first-done|", "|" Trim(jumpOrder) "|") > 0, true)
             eq("address bar jump: the first one isn't typed either", firstTyped, false)
             eq("address bar jump: the dialog ends in the second folder", last, second)
             eq("address bar jump: nothing chosen after Cancel", chosen, "[]")
@@ -2428,6 +2429,29 @@ class ExtensionTests {
         }
     }
 
+    ; A second folder chosen while the first jump still waits for the dialog's answer: the dialog ends in the second one, and the first
+    ; jump isn't made after it
+    static SecondJumpWins() {
+        g := Gui(, "ALTRun jump test"), g.Show("NoActivate w200 h50 x0 y0")
+        saved := Map("Answers", FileDialogs.GetOwnPropDesc("Answers"), "_Jump", FileDialogs.GetOwnPropDesc("_Jump")), made := [], first := A_Temp "\", second := A_WinDir "\"
+        between := ""
+        try {
+            FileDialogs.DefineProp("_Jump", {Call: (this, folder, dialog) => made.Push(folder)})
+            FileDialogs.DefineProp("Answers", {Call: (*) => ((next := between) != "" ? (between := "", FileDialogs.SetDialogPath(next, g.Hwnd)) : 0, true)})
+            FileDialogs.SetDialogPath(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.one jump", made.Length "|" made[1], "1|" first)
+            made := [], between := second
+            FileDialogs.SetDialogPath(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.another one meanwhile: only that one", made.Length "|" made[1], "1|" second)
+            made := [], FileDialogs.Jump(first, g.Hwnd)
+            TestRunner.Equal("SecondJumpWins.asked for by the administrator helper (no number)", made.Length, 1)
+        } finally {
+            for name, desc in saved
+                FileDialogs.DefineProp(name, desc)
+            g.Destroy()
+        }
+    }
+
     ; A window of another program hangs for 5 s (its thread suspended): ALTRun goes on. Before, one hung Explorer window held it until the
     ; end, whichever window was asked about, and so did restoring a hung minimized window; a hung rename box held it for 5 s
     static HungWindows() {
@@ -2441,7 +2465,14 @@ class ExtensionTests {
         FileAppend('#NoTrayIcon`ng := Gui(, "Hung app"), e := g.AddEdit("w300", "Report.txt"), g.Show("x300 y300"), e.Focus()`n', helper, "UTF-8")
         threadOf := (hwnd) => DllCall("GetWindowThreadProcessId", "Ptr", hwnd, "Ptr", 0, "UInt")
         dateOptions := AutoDate.Options, switchOptions := QuickSwitch.Options, a := b := program := appPid := holding := started := took := result := 0
-        front := () => (WinActivate("ahk_id " program), WinWaitActive("ahk_id " program, , 2), Sleep(200))
+        ; in front with the caret in its box: a window that has just gone on again doesn't always have it there, and the date hotkey does nothing then
+        front() {
+            WinActivate("ahk_id " program), WinWaitActive("ahk_id " program, , 2)
+            try ControlFocus("Edit1", "ahk_id " program)
+            ready := TestUtil.WaitFor(() => WinActive("ahk_id " program) && AutoDate.IsEditControl(AutoDate.FocusedControl()), 3000)
+            TestRunner.Equal("HungWindows.the box has the caret", ready ? "yes" : "in front " QuickSwitch.ClassOf(WinExist("A")) ", focus [" AutoDate.FocusedControl() "]", "yes")
+            Sleep(200)
+        }
         try {
             AutoDate.Options := AppSettings.Extension("AutoDate"), QuickSwitch.Options := AppSettings.Extension("QuickSwitch")
             Run('explorer.exe "' top '\Hung A"'), a := WinWait("Hung A ahk_class CabinetWClass", , 30)
