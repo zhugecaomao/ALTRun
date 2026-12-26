@@ -479,7 +479,10 @@ ExtractRound(program) {
         PostMessage(0x0111, 1, 0, , window)                                 ; WM_COMMAND IDOK: extract
         if !WinWaitClose(window, , 15)
             return Fail(hname, 1, "the extract window didn't close after OK", logSize)
-        inTarget := found(target), inPicked := found(picked)
+        start := A_TickCount                                                ; the window closes before the file is extracted (missed twice on Windows CI, 12-26)
+        while ((inTarget := found(target)) = "" && (inPicked := found(picked)) = "" && A_TickCount - start < 5000)
+            Sleep(50)
+        inPicked := found(picked)
         for extracted in [inTarget, inPicked]
             if (extracted != "") {
                 try FileDelete(extracted)
