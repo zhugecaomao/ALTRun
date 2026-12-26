@@ -267,6 +267,35 @@ class Win {
                     "Int*", rounded ? ROUND : SQUARE, "UInt", 4)
     }
 
+    ; A ListView whose clicks act at once: call it before its other events are set. While the button is down the list waits for its release
+    ; in a loop of its own. A script thread that runs meanwhile (a timer) can take that message instead: the list then waited on, and the
+    ; click came only with the next one (Windows CI, 2026-12-26: 1 ~ 6% of the clicks in the dialog panel, 10 ~ 16% with a busy timer).
+    ; Normally the script never sees the release before the click: when it does, it is sent to the list once more
+    static _listDown := Map()                                               ; list -> 0, or 1 + the times its release was sent again
+    static KeepClicks(list) {
+        static hooked := false
+        hwnd := list.Hwnd
+        for known in [Win._listDown*]
+            if !DllCall("IsWindow", "Ptr", known)
+                Win._listDown.Delete(known)
+        Win._listDown[hwnd] := 0
+        for code in [-2, -3, -109]                                          ; NM_CLICK, NM_DBLCLK, LVN_BEGINDRAG: the list has got it
+            list.OnNotify(code, (*) => (Win._listDown[hwnd] := 0, ""))
+        if hooked
+            return
+        hooked := true
+        OnMessage(0x201, (wParam, lParam, msg, hwnd) => (Win._listDown.Has(hwnd) ? Win._listDown[hwnd] := 1 : 0, ""))   ; WM_LBUTTONDOWN
+        OnMessage(0x202, (wParam, lParam, msg, hwnd) => (Win._ListRelease(wParam, lParam, hwnd), ""))                   ; WM_LBUTTONUP
+    }
+
+    static _ListRelease(wParam, lParam, hwnd) {
+        if !(times := Win._listDown.Get(hwnd, 0))
+            return
+        Win._listDown[hwnd] := times < 5 ? times + 1 : 0                    ; it can be taken again; not for ever
+        if (times < 5)
+            DllCall("PostMessageW", "Ptr", hwnd, "UInt", 0x202, "Ptr", wParam, "Ptr", lParam)
+    }
+
     ; Width of one line of text in a control (pixels, in the control's own font)
     ; The real height of one ListView row (pixels): measured by adding a row for a moment (LVM_GETITEMRECT); fallback if that fails
     static ListRowHeight(list, fallback) {

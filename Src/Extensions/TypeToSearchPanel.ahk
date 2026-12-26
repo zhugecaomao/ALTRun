@@ -96,6 +96,7 @@ class TypeToSearchPanel {
         rowImages := DllCall("comctl32\ImageList_Create", "Int", 1, "Int", Win.Scale(26), "UInt", 0x21, "Int", 1, "Int", 1, "Ptr")
         list.SetImageList(rowImages, 1)                                     ; an empty small image list only to set the row height
         list.OnNotify(-12, (ctrl, lParam) => TypeToSearchPanel._OnCustomDraw(lParam))   ; NM_CUSTOMDRAW
+        Win.KeepClicks(list)
         list.OnEvent("Click", (ctrl, row) => TypeToSearchPanel._OnClick(row))
         if ThemeManager.IsDarkColor(background)
             try DllCall("uxtheme\SetWindowTheme", "Ptr", list.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)   ; dark scroll bar

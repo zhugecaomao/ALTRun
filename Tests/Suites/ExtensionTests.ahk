@@ -2306,6 +2306,64 @@ class ExtensionTests {
         }
     }
 
+    ; Real mouse clicks (another process) on a list while a timer keeps the script busy 30 of every 100 ms: with Win.KeepClicks each one
+    ; arrives. Without it, for comparison only, some wait for the next click. Only on Windows CI: it moves the mouse
+    static ListClicksReal() {
+        eq := (n, a, e) => TestRunner.Equal("ListClicksReal." n, a, e)
+        ; what doesn't need the mouse: a release without a press isn't sent again, one taken from the list is, five times at most
+        g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), list := g.AddListView("w300 h200 -Multi", ["Name"])
+        Win.KeepClicks(list)
+        Win._ListRelease(0, 0, list.Hwnd)
+        eq("no press: nothing sent again", Win._listDown[list.Hwnd], 0)
+        Win._listDown[list.Hwnd] := 1, sent := ""
+        Loop 6
+            Win._ListRelease(0, 0, list.Hwnd), sent .= Win._listDown[list.Hwnd]
+        eq("a release taken from the list: sent again, not for ever", sent, "234500")
+        g.Destroy()
+        if (EnvGet("GITHUB_ACTIONS") != "true")
+            return
+        helper := A_Temp "\ALTRunTestClicks.ahk"
+        try FileDelete(helper)
+        FileAppend('#NoTrayIcon`nCoordMode("Mouse", "Screen"), SetMouseDelay(-1)`n'
+            . 'Loop A_Args[5]`n    MouseMove(A_Args[1], Mod(A_Index, 2) ? A_Args[2] : A_Args[3], 0), Click("Down"), Sleep(20), Click("Up"), Sleep(110)`n'
+            . 'MouseMove(A_Args[1], A_Args[4], 0), Click()`n', helper, "UTF-8")   ; at last a click beside the list: it ends a wait still going on
+        CoordMode("Mouse", "Screen"), MouseGetPos(&mouseX, &mouseY)
+        busy := () => ExtensionTests._Busy(30)
+        try {
+            for keep in [false, true] {
+                clicks := {Count: 0}
+                g := Gui("+AlwaysOnTop -DPIScale", "ALTRun list clicks"), list := g.AddListView("x0 y0 w300 h200 -Hdr -Multi", ["Name"])
+                Loop 8
+                    list.Add(, "Row " A_Index)
+                if keep
+                    Win.KeepClicks(list)
+                list.OnEvent("Click", (ctrl, row) => clicks.Count += row > 0)
+                g.Show("x100 y100 w300 h260"), WinWaitActive("ahk_id " g.Hwnd, , 3)
+                WinGetClientPos(&x, &y, , , "ahk_id " g.Hwnd)
+                rowH := Win.ListRowHeight(list, 18), total := 40
+                SetTimer(busy, 100)
+                Run(Format('"{}" "{}" {} {} {} {} {}', A_AhkPath, helper, x + 40, y + rowH // 2 + 2, y + rowH * 4 + rowH // 2 + 2, y + 230, total), , , &pid)
+                started := A_TickCount
+                while (ProcessExist(pid) && A_TickCount - started < 20000)
+                    Sleep(20)
+                Sleep(200), SetTimer(busy, 0)
+                FileAppend("INFO ListClicksReal " (keep ? "with" : "without") " KeepClicks: " clicks.Count " of " total " clicks`n", "*")
+                if keep
+                    eq("each click arrives", clicks.Count, total)
+                g.Destroy()
+            }
+        } finally {
+            SetTimer(busy, 0), MouseMove(mouseX, mouseY, 0)
+            try FileDelete(helper)
+        }
+    }
+
+    static _Busy(ms) {
+        start := A_TickCount
+        while (A_TickCount - start < ms)
+            continue
+    }
+
     ; A file chosen for a real dialog of another process (#1010): an Open dialog goes to its folder and gets its name, still open; OK then gives
     ; that file. In Documents, which the address bar shows by its name, the whole path. A Save As keeps its name, a folder picker gets
     ; none. Wine's dialogs differ, so only on Windows

@@ -129,6 +129,7 @@ class QuickSwitchPanel {
         IL_Add(icons, "shell32.dll", 1)                                     ; 2 = file
         IL_Add(icons, "shell32.dll", 44)                                    ; 3 = favorite folder (the star)
         list.SetImageList(icons)
+        Win.KeepClicks(list)
         list.OnEvent("Click", (ctrl, row) => QuickSwitchPanel._PanelJump(row))
         list.OnEvent("ContextMenu", (ctrl, row, *) => QuickSwitchFavorites._ShowRowMenu(row))
         list.OnNotify(-12, (ctrl, lParam) => QuickSwitchPanel._OnCustomDraw(lParam))   ; NM_CUSTOMDRAW: the selected row and gray text in the theme's colors
