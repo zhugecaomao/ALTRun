@@ -2386,12 +2386,18 @@ class CoreTests {
         ; A real request (Msxml2.XMLHTTP.6.0, only on Windows in GitHub Actions): the program keeps running while waiting, and the content is right.
         ; no network / a timeout isn't a failure (it has nothing to do with the program); it only prints a note
         if (EnvGet("GITHUB_ACTIONS") = "true") {
-            got := [], ticks := 0
-            HttpGet.Start("https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/LICENSE", (t) => got.Push("done " SubStr(Trim(t, " `t`r`n"), 1, 26)), (m) => got.Push("fail " m))
-            start := A_TickCount
-            while (!got.Length && A_TickCount - start < 35000)
-                Sleep(10), ticks++
-            result := got.Length ? got[1] : "fail no answer"
+            Loop 4 {                                                        ; again when GitHub's server is overloaded ("HTTP 503 Backend.max_conn reached", twice on 12-26)
+                got := [], ticks := 0
+                HttpGet.Start("https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/LICENSE", (t) => got.Push("done " SubStr(Trim(t, " `t`r`n"), 1, 26)), (m) => got.Push("fail " m))
+                start := A_TickCount
+                while (!got.Length && A_TickCount - start < 35000)
+                    Sleep(10), ticks++
+                result := got.Length ? got[1] : "fail no answer"
+                if !(result ~= "^fail HTTP 5\d\d")
+                    break
+                FileAppend("NOTE HttpGet.real request: " result ", try " A_Index "`n", "*")
+                Sleep(3000)
+            }
             if RegExMatch(result, "^fail (Network error|Timed out|no answer)")
                 FileAppend("NOTE HttpGet.real request skipped: " result "`n", "*")
             else {
