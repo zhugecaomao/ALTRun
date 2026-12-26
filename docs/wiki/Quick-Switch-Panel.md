@@ -10,7 +10,7 @@ The folder panel is the visual way to use Quick Switch. It is enabled by default
 
 - Lists the current and opposite panels of each Total Commander window, the current tab (and the other side) of each Directory Opus window, the active pane (and, in split view, the other pane) of each [Arke](File-Managers#arke) window, the tab shown of each [ZSDesk](File-Managers#zsdesk) window, open File Explorer windows and recently used folders. Your [favorite folders](#favorite-folders) are in the star menu at the top right.
 - The search box filters the list first, then searches matching folder and file names with Everything (or ALTRun's built-in file index); folders are listed before files.
-- Selecting a file jumps to its containing folder; it does not open or save the file.
+- Selecting a file jumps to its containing folder; it does not open or save the file. In an Open dialog the file's name is filled in too, see [Choosing a file](#choosing-a-file).
 - Without Everything, the built-in index covers only the folders listed in Preferences → File Search (by default the Desktop, Documents and Downloads). When nothing is found, the panel shows a row naming them; press `Enter` (or click it) to open that page and add the folders you search.
 - Use `↑` / `↓` to select, `Enter` to jump and `Esc` to return to the original dialog. With a Chinese input method, the first `Enter` may commit the composition; press it again to jump.
 - The panel hides when the dialog is not in the foreground and uses the current ALTRun theme. It is as wide as the dialog (at least 420 pixels at 100% scaling, at most the width of the screen), and follows when the dialog is resized.
@@ -43,6 +43,22 @@ Preferences → Dialog Panel → **Search box finds** controls the scope:
 
 - **Folders only** (default): only matching folders are shown.
 - **Folders and files**: search both; folders remain grouped first so files with the same name do not push them out.
+
+### Choosing a file
+
+With **Folders and files**, choosing a file (click, or `↓` and `Enter`) does this:
+
+| Dialog | What happens |
+|---|---|
+| Open, also one for choosing files to send or attach | Goes to the file's folder and puts its name into the file name box, with the caret there. Press `Enter` or click Open to take it |
+| Save As | Only goes to the folder. The suggested name stays, so you don't overwrite the chosen file by mistake |
+| Select Folder | Only goes to the folder |
+| Old-style dialogs (a "Look in" list at the top), dialogs a program draws itself, and programs running as administrator | Only goes to the folder |
+
+- ALTRun never presses Open for you: in a program that sends files, that would send it at once.
+- For example: in an Open dialog, type `budget` in the panel, press `↓` to `Budget 2026.xlsx`, `Enter`: the dialog shows the folder with `Budget 2026.xlsx` in the file name box; `Enter` again opens it.
+- In folders the dialog shows by name instead of by path (Documents, Desktop...) the box may get the whole path. It means the same file.
+- Release `Enter` after choosing: while it is held (for more than about a second) the name isn't filled in, as the repeated key would confirm the dialog.
 
 Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. With [Folders left in Total Commander](File-Search#folders-left-in-the-file-manager) ticked, the folders you left in Total Commander are listed too, merged with Windows' items newest first and tagged "Left in Total Commander": the list isn't empty when Windows' recent items are turned off. The default is 10 recent folders; set it to 0 to hide them.
 
