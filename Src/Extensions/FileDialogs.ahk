@@ -341,13 +341,15 @@ class FileDialogs {
         }
     }
 
-    ; The edit box of an Explorer-style address bar: an Edit in a ComboBox in a ComboBoxEx32 (not the file name box, whose ComboBox
-    ; sits in the dialog itself)
+    ; The edit box of an Explorer-style address bar: an Edit in a ComboBox in a ComboBoxEx32. An Open dialog's file name box is built the
+    ; same way, but its ComboBoxEx32 sits in the dialog itself, the address bar's deeper (in its band). Taken for the address bar while Alt+D
+    ; hadn't moved the focus yet, the file name box got the folder and the dialog stayed (12-26, Windows CI: 13 of 15 jumps in Open dialogs)
     static IsAddressBar(hwnd) {
         try {
             parent := DllCall("GetParent", "Ptr", hwnd, "Ptr"), grand := parent ? DllCall("GetParent", "Ptr", parent, "Ptr") : 0
             return QuickSwitch.ClassOf(hwnd) = "Edit" && parent && QuickSwitch.ClassOf(parent) = "ComboBox"
                 && grand && QuickSwitch.ClassOf(grand) = "ComboBoxEx32"
+                && QuickSwitch.ClassOf(DllCall("GetParent", "Ptr", grand, "Ptr")) != "#32770"
         }
         return false
     }

@@ -76,7 +76,7 @@ class QuickSwitch {
 
     ; Dialogs that jump through the address bar: the setting AddressBarDialogs, and the programs known since. Those are here, not in the
     ; setting's default: that list is saved in every ALTRun.json, so a longer default would only reach new users.
-    ; QQ's Send File dialog (#1010) is taken to be like WeCom's; reported with QQNT 9.9.38, not tried here
+    ; QQ's Send File dialog (#1010): with this jump it stays open and goes to the folder (the reporter, QQNT 9.9.38)
     static AddressBarPrograms := ["ahk_exe QQ.exe"]
 
     static AddressBarWindows(options) {
