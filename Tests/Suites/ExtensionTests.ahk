@@ -2315,16 +2315,30 @@ class ExtensionTests {
         try DirDelete(folder, true)
         DirCreate(folder)
         folder := TestRunner.LongPath(folder), sample := folder "\Hang sample.txt", helper := A_Temp "\ALTRunTestHang.ahk"
+        later := folder "\Later\Later sample.txt"
+        DirCreate(folder "\Later"), FileAppend("x", later)
         FileAppend("x", sample)
         FileAppend('#NoTrayIcon`nOnMessage(0x5555, (w, *) => DllCall("Sleep", "UInt", w))`nFileSelect("", A_WinDir, "Hang probe")`n', helper, "UTF-8")
         hidden := A_DetectHiddenWindows
         try {
-            for delay in [0, 60, 150, 250, 400] {                           ; ms after the jump began (0 = before it)
+            for delay in [0, 60, 150, 250, 400, "two"] {                    ; ms after the jump began (0 = before it)
                 Run('"' A_AhkPath '" "' helper '"', , , &dialogPid)
                 dialog := WinWait("Hang probe ahk_class #32770 ahk_pid " dialogPid, , 10)
                 DetectHiddenWindows(true), main := WinExist("ahk_class AutoHotkey ahk_pid " dialogPid), DetectHiddenWindows(hidden)
                 WinActivate("ahk_id " dialog), WinWaitActive("ahk_id " dialog, , 3), Sleep(400)
                 hang := ((window) => DllCall("PostMessageW", "Ptr", window, "UInt", 0x5555, "Ptr", 6000, "Ptr", 0)).Bind(main)
+                if (delay = "two") {                                        ; a second file chosen while the first jump waits: the second counts
+                    DllCall("PostMessageW", "Ptr", main, "UInt", 0x5555, "Ptr", 1500, "Ptr", 0), Sleep(100)
+                    SetTimer(() => FileDialogs.PickFile(later, dialog), -600)
+                    FileDialogs.PickFile(sample, dialog)
+                    FileDialogs._WaitAnswer(dialog, 5000), Sleep(1500)
+                    box := "?", shown := FileDialogs.DialogFolder(dialog)
+                    try box := ControlGetText("Edit1", "ahk_id " dialog)
+                    TestRunner.Equal("DialogHangs.two files chosen meanwhile: the second one", shown " | " RegExReplace(box, "\.txt$"), folder "\Later | Later sample")
+                    try ProcessClose(dialogPid)
+                    ProcessWaitClose(dialogPid, 3)
+                    continue
+                }
                 if delay
                     SetTimer(hang, -delay)
                 else

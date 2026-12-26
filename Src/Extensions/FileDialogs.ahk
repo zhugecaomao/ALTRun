@@ -316,12 +316,17 @@ class FileDialogs {
         if !(dialog && WinExist("ahk_id " dialog))
             return
         Usage.Count("QuickSwitch")
-        FileDialogs._jumps++, FileDialogs._gaveUp := false
+        jump := ++FileDialogs._jumps, FileDialogs._gaveUp := false
         if (!A_IsAdmin && FileDialogs.IsElevatedDialog(dialog))
             return AdminHelper.Jump(folder, dialog)
-        if !FileDialogs._WaitAnswer(dialog, FileDialogs.JumpAnswerMs) {
-            Logger.Warn("QuickSwitch: no jump, the dialog doesn't answer")
-            return FileDialogs._gaveUp := true
+        if !FileDialogs.Answers(dialog, 300) {                              ; without letting a second jump go first (see Jump)
+            answered := FileDialogs._WaitAnswer(dialog, FileDialogs.JumpAnswerMs)
+            if (jump != FileDialogs._jumps)                                 ; another one was asked for while waiting: that one counts
+                return
+            if !answered {
+                Logger.Warn("QuickSwitch: no jump, the dialog doesn't answer")
+                return FileDialogs._gaveUp := true
+            }
         }
         return FileDialogs.Jump(folder, dialog)
     }
