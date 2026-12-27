@@ -64,6 +64,14 @@ jobs:
           [Win32.Spi]::SystemParametersInfo(0x9F, (${{ inputs.scale }} - 100) / 25, [IntPtr]::Zero, 1)   # what Settings > Display > Scale does
           Start-Sleep 3
 
+      - name: Probe
+        if: ${{ inputs.build && matrix.part == 'outline' }}
+        shell: pwsh
+        run: |
+          Copy-Item C:\Package\ALTRun C:\ProbeApp -Recurse
+          $p = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Probe\modes.ahk', 'C:\ProbeApp' -PassThru -NoNewWindow -RedirectStandardOutput p.log -RedirectStandardError p.err
+          $null = $p.WaitForExit(150000); Get-Content p.log, p.err
+
       - name: Check
         shell: pwsh
         run: |
