@@ -444,12 +444,15 @@ class Screenshot {
         return 1
     }
 
+    ; Where the mouse was when a message was sent: when this program is busy (just started, a slow PC) it is somewhere else by now
+    static MouseThen(lParam, &x, &y) => (x := Screenshot.X + (lParam << 48 >> 48), y := Screenshot.Y + (lParam << 32 >> 48))
+
     static OnDown(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
         if Screenshot.Waiting
             return 0
-        MouseGetPos(&x, &y), px := x - Screenshot.X, py := y - Screenshot.Y
+        Screenshot.MouseThen(lParam, &x, &y), px := x - Screenshot.X, py := y - Screenshot.Y
         if Screenshot.EndText()                                             ; a click beside the text being typed only ends it
             return 0
         DllCall("SetCapture", "Ptr", hwnd), part := Screenshot.PartAt(x, y)
@@ -472,14 +475,14 @@ class Screenshot {
         if (part != "")
             Screenshot.Grab := {Part: part, X: x, Y: y, Area: Screenshot.Area.Clone()}
         else
-            Screenshot.Start := {X: x, Y: y}, Screenshot.Lasso := (Screenshot.Free && !Screenshot.Adjusting) ? [[px, py]] : Screenshot.Lasso
+            Screenshot.Hover := Screenshot.TargetAt(x, y), Screenshot.Start := {X: x, Y: y}, Screenshot.Lasso := (Screenshot.Free && !Screenshot.Adjusting) ? [[px, py]] : Screenshot.Lasso
         return 0
     }
 
     static OnMove(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        MouseGetPos(&x, &y)
+        Screenshot.MouseThen(lParam, &x, &y)
         if (x = Screenshot.Mouse.X && y = Screenshot.Mouse.Y)
             return
         dx := x - Screenshot.Mouse.X, dy := y - Screenshot.Mouse.Y, Screenshot.Mouse := {X: x, Y: y}
@@ -515,7 +518,7 @@ class Screenshot {
     static OnUp(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        DllCall("ReleaseCapture")
+        Screenshot.OnMove(wParam, lParam, 0x200, hwnd), DllCall("ReleaseCapture")   ; the last move may not have come (a redraw was still running)
         if IsObject(mark := Marks.Current) {
             Marks.Current := ""
             if Marks.IsThere(mark)
@@ -536,7 +539,7 @@ class Screenshot {
     static OnDouble(wParam, lParam, msg, hwnd) {                            ; the second press of a double-click
         if !Screenshot.IsOverlay(hwnd)
             return
-        MouseGetPos(&x, &y), index := Marks.At(x - Screenshot.X, y - Screenshot.Y)
+        Screenshot.MouseThen(lParam, &x, &y), index := Marks.At(x - Screenshot.X, y - Screenshot.Y)
         if (Marks.Tool = "" && Screenshot.PartAt(x, y) = "Move") {
             if (index && Marks.List[index].Type = "Text")                   ; a text: typed on
                 SetTimer(() => Screenshot.TypeText(Marks.List[index].Clone(), index), -1)

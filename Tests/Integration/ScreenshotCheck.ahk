@@ -163,6 +163,13 @@ OutlinePart() {
     Loop Parse, FileRead(logged), "`n"
         if RegExMatch(A_LoopField, "chosen (.*)$", &m)
             (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
+    ; a drag while the program is busy (held up here), as right after it has started on a slow PC
+    Mode("copy"), WinGetPos(, , &gw, &gh, g.Hwnd), A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
+    MouseMove(5, A_ScreenHeight - 5, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), MouseMove(L + 40, T + 40, 0), Sleep(30), Click(), Sleep(30), MouseMove(5, A_ScreenHeight - 5, 0)
+    DllCall("ntdll\NtResumeProcess", "Ptr", process), DllCall("CloseHandle", "Ptr", process), Sleep(900), r := Clip(), Check("a click while it is busy: that window", Abs(r.W - gw) < 20 && Abs(r.H - gh) < 20, Got() ", window " gw " x " gh), ProcessClose(pid)
+    A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
+    MouseMove(L, T, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), Click("Down"), Sleep(30), MouseMove(L + 60, T + 30, 0), Sleep(30), MouseMove(L + 199, T + 99, 0), Sleep(30), Click("Up"), Sleep(30), MouseMove(L + 230, T + 130, 0)
+    DllCall("ntdll\NtResumeProcess", "Ptr", process), DllCall("CloseHandle", "Ptr", process), Sleep(900), Check("a drag while it is busy: exact", Clipped(200, 100), Got()), ProcessClose(pid)
     Check("many drags: each exact", exact = count && !wrong, exact " of " count (sizes != "" ? ", others: " sizes : ""))
 }
 
