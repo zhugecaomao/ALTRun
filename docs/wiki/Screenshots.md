@@ -5,7 +5,7 @@
 Capture an area, a window or the whole screen, draw on it, then copy, save or pin it. Long screenshots, screen recording (MP4 / GIF) and reading the text in a picture are built in too. Everything stays on this PC: nothing is uploaded.
 
 ## Starting
-- **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). If Windows' own screenshot opens instead, turn off "Use the Print screen key to open screen capture" in Windows Settings → Accessibility → Keyboard
+- **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). It works also while "Use the Print screen key to open screen capture" is on in Windows Settings → Accessibility → Keyboard. In front of a program running as administrator Windows' own screenshot opens, unless ALTRun runs as administrator too
 - **Keyword**: `cap ` lists every screenshot command
 - Each command below can have a hotkey of its own: Preferences → Hotkeys → **Add...** and choose it as the action
 

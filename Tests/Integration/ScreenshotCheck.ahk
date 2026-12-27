@@ -155,7 +155,7 @@ MarksPart() {
     Press("Pen"), Line(200, 180, 300, 200), Press("Marker"), Line(320, 190, 420, 190), Press("Number"), MouseMove(L + 220, T + 230, 2), Click(), Sleep(100), MouseMove(L + 260, T + 230, 2), Click(), Sleep(150)
     Press("Mosaic"), Line(70, 105, 180, 135), Press("Blur"), Line(70, 20, 130, 60), Press("Text"), MouseMove(L + 320, T + 215, 2), Click(), Sleep(400), SendText("Hi 26"), Sleep(200), Shot("m1-typing")
     MouseMove(L + 440, T + 245, 2), Click(), Sleep(250), Shot("m2-marks"), Press("Done"), r := Clip()
-    Check("copied with the marks", r.W = W && r.H = H && !ProcessExist(pid), Got())
+    Check("copied with the marks", r.W = W && r.H = H && !ProcessWaitClose(pid, 3), Got())
     Check("rectangle", P(200, 50) = "E81123", P(200, 50)), Check("ellipse", P(320, 50) = "E81123", P(320, 50)), Check("line", P(250, 130) = "E81123", P(250, 130)), Check("arrow's head", P(415, 112) = "E81123", P(415, 112))
     Check("pen", P(250, 190) = "E81123", P(250, 190)), Check("highlighter: see-through", !(P(370, 190) ~= "E81123|3366CC"), P(370, 190)), Check("numbers", P(210, 230) = "E81123" && P(250, 230) = "E81123", P(210, 230) " " P(250, 230))
     Check("nothing beside them", P(250, 50) = "3366CC", P(250, 50))

@@ -3857,6 +3857,7 @@ class ProviderTests {
                 list .= item.Uid " "
             return RTrim(list)
         }
+        eq("PrintScreen before Windows' own", App.HotkeyName("PrintScreen") " " App.HotkeyName("^PrintScreen") " " App.HotkeyName("$PrintScreen") " " App.HotkeyName("^!c"), "$PrintScreen $^PrintScreen $PrintScreen ^!c")
         try {
             settings["Enabled"] := 1, settings["Keyword"] := "cap"
             eq("cap: the hint", ScreenshotProvider.Search(SearchQuery("cap")).Length, 1)

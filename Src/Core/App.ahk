@@ -646,7 +646,7 @@ class App {
     ; Registers a hotkey and logs a failure; notify: also show a message (without the show hotkey the program is barely usable)
     static _TryHotkey(key, fn, notify := false) {
         try {
-            Hotkey(key, fn)
+            Hotkey(App.HotkeyName(key), fn)
             return true
         } catch as e {
             Logger.Error("App: cannot register hotkey " key " - " e.Message)
@@ -655,6 +655,10 @@ class App {
             return false
         }
     }
+
+    ; Pure function: PrintScreen with the keyboard hook ("$"). Windows 11 opens its own screenshot with that key (Settings > Accessibility >
+    ; Keyboard, on by default) and gets it before a registered hotkey does; the hook is earlier (ScreenshotCheck, altrun)
+    static HotkeyName(key) => (InStr(key, "PrintScreen") && !InStr(key, "$")) ? "$" key : key
 
     ; a separate method makes the closure, so each hotkey keeps its own Action
     ; Double-tap Ctrl / Shift / left Alt: two separate short presses of the same key (no other key in between, e.g. Ctrl+C), at most DoubleTapMs apart.
