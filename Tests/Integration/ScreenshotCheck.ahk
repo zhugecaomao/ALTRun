@@ -164,7 +164,10 @@ OutlinePart() {
                 Loop 12
                     MouseMove(L + 187 + A_Index, T + 87 + A_Index, 0)
         }
-        Click("Up"), Sleep(120), Click("Right"), Sleep(60)
+        Click("Up"), began := A_TickCount, turn := A_Index
+        while (A_TickCount - began < 3000 && !(FileExist(logged) && (StrReplace(FileRead(logged), "chosen ", , , &chosen), chosen >= turn)))   ; chosen: before it a right click would end the program
+            Sleep(20)
+        Click("Right"), Sleep(60)
     }
     Send("{Esc}"), Sleep(100), Send("{Esc}"), ProcessWaitClose(pid, 3), EnvSet("ALTRUN_SHOT_LOG"), exact := wrong := 0
     Loop Parse, FileRead(logged), "`n"
@@ -255,7 +258,7 @@ PinsPart() {
         r := Clip(), Check("a long picture " A_Index ": every row", Abs(r.H - 120 * rowH) <= rowH, r.W " x " r.H ", rows " rowH " x 120 = " 120 * rowH ", " (A_TickCount - began) " ms"), Shot("s" A_Index "-long"), ProcessClose(pid)
     }
     if (package = "")                                                       ; how it joins them when something goes wrong
-        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\ScrollCheck.ahk"')
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\ScrollCheck.ahk" "' out '\joined.txt"'), Say(RTrim(FileRead(out "\joined.txt"), "`n"))
 }
 
 OptionsPart() {

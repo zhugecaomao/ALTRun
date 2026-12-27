@@ -3,16 +3,19 @@
 ;-------------------------------------------------------------------------------
 ; The screen and the wheel are replaced: a page of 900 rows seen through 200, with pictures that are wrong and wheels that aren't answered at
 ; chosen moments. Whatever happens, every row of the page is in the result once. Run by ScreenshotCheck (part "pins"); also on its own.
-; The exit code is the number that failed.
+; Argument: the file for the results, else they are printed (a script started by another one has nothing to print to). The exit code is the
+; number that failed.
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #Include ..\..\Src\Extensions\Screenshot\Screenshot.ahk
 
-EnvSet("ALTRUN_SHOT", "ScrollMax=20000"), failed := 0
+EnvSet("ALTRUN_SHOT", "ScrollMax=20000"), failed := 0, results := A_Args.Length ? A_Args[1] : "*"
+if FileExist(results)
+    FileDelete(results)
 for name, plan in Map("nothing wrong", {}, "the first picture is wrong", {Wrong: [1, 2]}, "the first one, and the start of the scrolling", {Wrong: [1, 2, 3, 4]}
     , "one in the middle", {Wrong: [14, 15]}, "a program slow to answer at first", {Deaf: [1, 2]}, "... and later", {Deaf: [4, 5]})
     Try_(name, plan)
-FileAppend(failed " failed`n", "*"), ExitApp(failed)
+FileAppend("INFO joining: " failed " failed`n", results), ExitApp(failed)
 
 Try_(name, plan) {
     global failed, page := {Top: 0, Rows: 900, H: 200, Takes: 0, Wheels: 0, Wrong: plan.HasOwnProp("Wrong") ? plan.Wrong : [], Deaf: plan.HasOwnProp("Deaf") ? plan.Deaf : []}
@@ -22,7 +25,7 @@ Try_(name, plan) {
     Loop Min(long.H, page.Rows)
         wrong += long.Pixel(5, A_Index - 1) != RowColor(A_Index)
     ok := long.H = page.Rows && !wrong, failed += !ok
-    FileAppend((ok ? "PASS " : "FAIL ") "joined: " name "  (" long.H " rows of " page.Rows ", wrong " wrong ", " page.Wheels " wheels)`n", "*")
+    FileAppend((ok ? "PASS " : "FAIL ") "joined: " name "  (" long.H " rows of " page.Rows ", wrong " wrong ", " page.Wheels " wheels)`n", results)
 }
 RowColor(row) => row * 7919 & 0xFFFFFF
 Has(list, value) {
