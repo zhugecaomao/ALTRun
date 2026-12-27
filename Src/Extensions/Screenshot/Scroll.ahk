@@ -64,19 +64,39 @@ class Scroll {
         return last
     }
 
+    ; The area when it has been the same twice in a row, at most 1.5 s: the overlay may still be going from the screen
+    static Still() {
+        try DllCall("dwmapi\DwmFlush")
+        last := Scroll.Take(), start := A_TickCount
+        while (A_TickCount - start < 1500) {
+            Sleep(60), now := Scroll.Take()
+            if Scroll.Same(last, now)
+                return now
+            last := now
+        }
+        return last
+    }
+    static StartWith(shot) => (Scroll.Strips := [{Shot: shot, Y: 0, H: shot.H}], Scroll.Height := shot.H)
+
     static Run() {
-        area := Scroll.Area, last := Scroll.Take(), Scroll.Strips := [{Shot: last, Y: 0, H: last.H}], Scroll.Height := last.H, notches := 1, still := 0
+        area := Scroll.Area, last := Scroll.Still(), Scroll.StartWith(last), notches := 1, still := lost := 0
         MouseGetPos(&mouseX, &mouseY)
         while (!Scroll.Stopped && Scroll.Height < Settings.Get("ScrollMax")) {
             MouseMove(area.X + area.W // 2, area.Y + area.H // 2, 0), Click("WheelDown " notches), now := Scroll.Settled(last)
-            if !IsObject(move := Scroll.Moved(last.Rows, now.Rows)) {       ; it can't tell: less at a time, then give up
-                if (Scroll.Same(last, now) ? ++still >= 2 : notches = 1)
+            if Scroll.Same(last, now) {                                     ; the end, or a program that is slow to answer
+                if (++still >= 3)
                     break
-                if !Scroll.Same(last, now)
-                    Click("WheelUp " notches), Scroll.Settled(now), notches := 1
                 continue
             }
-            still := 0, Scroll.Append(now, move), last := now
+            if !IsObject(move := Scroll.Moved(last.Rows, now.Rows)) {       ; it can't tell how far: back, and less at a time; a few times, then what there is
+                if (++lost >= 4)
+                    break
+                Click("WheelUp " notches), back := Scroll.Settled(now), notches := 1
+                if (Scroll.Strips.Length = 1)                               ; the first picture may be the one that is wrong
+                    last := back, Scroll.StartWith(last)
+                continue
+            }
+            still := lost := 0, Scroll.Append(now, move), last := now
             Scroll.Bar.Label := Words.Get("Scrolling", Scroll.Height), Scroll.Place()
             notches := Min(Max(Floor(area.H * 0.55 / (move.By / notches)), 1), 10)
         }

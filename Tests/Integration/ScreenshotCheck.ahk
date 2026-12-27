@@ -247,11 +247,15 @@ PinsPart() {
         rows.Push("Row " A_Index " - " Format("{:X}", A_Index * 7919))
     box := list.AddListBox("x10 y10 w300 h300", rows), list.Show("x700 y150"), WinWaitActive(list.Hwnd, , 3), Sleep(400)
     box.GetPos(, , &bw, &bh), WinGetPos(&bx, &by, , , box.Hwnd), rowH := SendMessage(0x1A1, 0, 0, box)
-    A_Clipboard := "", Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400), Drag(bx + 2, by + 2, bx + bw - 3, by + bh - 3), Click("Up")
-    began := A_TickCount
-    while (A_TickCount - began < 45000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
-        Sleep(200)
-    r := Clip(), Check("a long picture: every row", Abs(r.H - 120 * rowH) <= rowH, r.W " x " r.H ", rows " rowH " x 120 = " 120 * rowH ", " (A_TickCount - began) " ms"), Shot("s1-long"), ProcessClose(pid)
+    Loop 3 {
+        SendMessage(0x197, 0, 0, box), A_Clipboard := "", Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400), Drag(bx + 2, by + 2, bx + bw - 3, by + bh - 3), Click("Up")   ; LB_SETTOPINDEX
+        if (A_Index = 3)                                                    ; something in front while it starts, as the overlay on a slow PC: the first picture is wrong
+            cover := Gui("-Caption +AlwaysOnTop -DPIScale +E0x08000020"), cover.BackColor := "808080", cover.Show("NoActivate x" bx " y" by " w" bw " h60"), Sleep(700), cover.Destroy()
+        began := A_TickCount
+        while (A_TickCount - began < 45000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(100)
+        r := Clip(), Check("a long picture " A_Index ": every row", Abs(r.H - 120 * rowH) <= rowH, r.W " x " r.H ", rows " rowH " x 120 = " 120 * rowH ", " (A_TickCount - began) " ms"), Shot("s" A_Index "-long"), ProcessClose(pid)
+    }
 }
 
 OptionsPart() {
