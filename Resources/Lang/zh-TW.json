@@ -748,7 +748,7 @@
   "Prefs.Shot.Cursor": "截圖包含滑鼠指標",
   "Prefs.Section.ShotSave": "儲存",
   "Prefs.Shot.Folder": "資料夾",
-  "Prefs.Shot.Folder.Desc": "留空: \"圖片\" 裡的 Screenshots 資料夾",
+  "Prefs.Shot.FolderDefault": "圖片\\Screenshots",
   "Prefs.Shot.Prefix": "檔名開頭",
   "Prefs.Shot.Format": "格式",
   "Prefs.Shot.Quality": "JPG 品質",

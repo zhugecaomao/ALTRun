@@ -1405,7 +1405,7 @@ class I18n {
         s["Prefs.Shot.Cursor"] := "Include the mouse pointer"
         s["Prefs.Section.ShotSave"] := "Saving"
         s["Prefs.Shot.Folder"] := "Folder"
-        s["Prefs.Shot.Folder.Desc"] := "Empty: Screenshots in the Pictures folder."
+        s["Prefs.Shot.FolderDefault"] := "Pictures\Screenshots"
         s["Prefs.Shot.Prefix"] := "File name"
         s["Prefs.Shot.Format"] := "Format"
         s["Prefs.Shot.Quality"] := "JPG quality"

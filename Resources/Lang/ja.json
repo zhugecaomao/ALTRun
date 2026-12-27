@@ -747,7 +747,7 @@
   "Prefs.Shot.Cursor": "マウスポインターを含める",
   "Prefs.Section.ShotSave": "保存",
   "Prefs.Shot.Folder": "フォルダー",
-  "Prefs.Shot.Folder.Desc": "空欄: 「ピクチャ」の Screenshots フォルダー",
+  "Prefs.Shot.FolderDefault": "ピクチャ\\Screenshots",
   "Prefs.Shot.Prefix": "ファイル名の先頭",
   "Prefs.Shot.Format": "形式",
   "Prefs.Shot.Quality": "JPG の品質",
