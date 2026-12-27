@@ -61,21 +61,21 @@ class ScreenshotProvider {
 
     ; The settings as Screenshot.ahk reads them (Settings.Defaults there has the same names)
     ;--- where the files go (Features.Screenshot.Folder) ----------------------
-    static OneDrive := "%OneDrive%\Screenshots"
-    static LocalFolder() {                                                   ; the Pictures folder, wherever Windows has it
+    ; The default as Windows writes it, e.g. "%USERPROFILE%\Pictures\Screenshots"; inside OneDrive when that backs up the Pictures folder
+    static DefaultFolder() {
         dir := "%USERPROFILE%\Pictures"
         try dir := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "My Pictures")
-        return Path.Full(dir) "\Screenshots"
+        return RTrim(dir, "\") "\Screenshots"
     }
-    static FolderOf(setting) => (setting = "" || InStr(full := Path.Full(setting), "%")) ? ScreenshotProvider.LocalFolder() : full   ; a variable this PC doesn't have: as on this PC
+    static FolderOf(setting) => Path.Full((setting = "" || Path.MissingEnv(setting) != "") ? ScreenshotProvider.DefaultFolder() : setting)   ; a variable this PC doesn't have: the default
 
-    ; The choices in Preferences: [setting, name, folder on this PC]. OneDrive only where there is one (or it is set). With the Pictures folder
-    ; backed up by OneDrive the default isn't "this PC": named after the folder then
+    ; The choices in Preferences, the default first: only what this PC has
     static Places() {
-        local_ := ScreenshotProvider.LocalFolder(), drive := EnvGet("OneDrive"), synced := drive != "" && InStr(local_, drive "\") = 1
-        places := [["", I18n.T(synced ? "Prefs.Shot.Where.Pictures" : "Prefs.Shot.Where.Local"), local_]]
-        if (drive != "" || AppSettings.Feature("Screenshot")["Folder"] = ScreenshotProvider.OneDrive)
-            places.Push([ScreenshotProvider.OneDrive, "OneDrive", Path.Full(ScreenshotProvider.OneDrive)])
+        places := [ScreenshotProvider.DefaultFolder()], oneDrive := EnvGet("OneDrive"), business := EnvGet("OneDriveCommercial")
+        if (oneDrive != "")
+            places.Push("%OneDrive%\Screenshots", "%OneDrive%\Screenshots-%COMPUTERNAME%")
+        if (business != "" && business != oneDrive)                         ; with only a work or school account, %OneDrive% is that one too
+            places.Push("%OneDriveCommercial%\Screenshots")
         return places
     }
 

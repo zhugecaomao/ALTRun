@@ -81,15 +81,17 @@
 长截图只复制, 不会自动粘贴或贴图.
 
 ## 保存位置
-在 偏好设置 → 截图 → **保存位置** 选, 右边显示这台电脑上实际的文件夹:
+在 偏好设置 → 截图 → **保存位置** 选, 也可以直接输入, 或点 `...` 选文件夹. 鼠标停在框上, 显示这台电脑上实际的文件夹:
 
-| 选项 | 存在哪里 |
+| 写法 | 存在哪里 |
 |---|---|
-| 本机 (默认) | `图片\Screenshots`. 如果 OneDrive 在备份 "图片" 文件夹, 它本来就在 OneDrive 里, 这一项会显示成 **图片文件夹** |
-| OneDrive | `%OneDrive%\Screenshots`, 会同步到其他电脑; 这台电脑没有 OneDrive 时不显示 |
-| 其他文件夹 | 自己输入, 或点 `...` 选择; 可以用环境变量, 例如 `%USERPROFILE%\Shots` |
+| `%USERPROFILE%\Pictures\Screenshots` (默认) | Windows 的 "图片" 文件夹. 如果 OneDrive 在备份它, 这里显示的就是 OneDrive 里的位置 |
+| `%OneDrive%\Screenshots` | OneDrive, 几台电脑的截图放在一起 |
+| `%OneDrive%\Screenshots-%COMPUTERNAME%` | OneDrive, 每台电脑一个文件夹 |
+| `%OneDriveCommercial%\Screenshots` | 工作或学校的 OneDrive; 和个人的不同时才列出 |
+| `D:\截图` | 任意文件夹 |
 
-文件夹不存在时会自动新建. 那个盘不在 (例如 U 盘没插) 时, 改存到 `图片\Screenshots`. 换位置不会移动已有的截图. 录屏也存在这里.
+用环境变量的写法换台电脑也能用. 这台电脑没有那个变量 (例如没装 OneDrive) 时文字变红, 存到默认位置. 文件夹不存在时会自动新建; 那个盘不在 (例如 U 盘没插) 时, 存到默认位置. 换位置不会移动已有的截图. 录屏也存在这里.
 
 ## 文件名
 **文件名** 里, 大括号中的内容会换成:

@@ -66,7 +66,7 @@ class PrefsToolPages {
         PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"], [base "Cursor", "Prefs.Shot.Cursor"])
         PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.Keys"))
         PrefsForm.Section("Prefs.Section.ShotSave")
-        PrefsForm.PlaceCells(base "Folder", "Prefs.Shot.Where", ScreenshotProvider.Places(), "Prefs.Shot.Where.Other")
+        PrefsForm.PlaceRow(base "Folder", "Prefs.Shot.Where", ScreenshotProvider.Places())
         PrefsForm.Cells([1, 2, base "FileName", "Prefs.Shot.FileName"], [3, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]]), PrefsForm._y -= 5
         PrefsForm.Desc("Prefs.Shot.FileName", PrefsForm.LabelX())
         PrefsForm.Cells([1, base "JpegQuality", "Prefs.Shot.Quality", "number"], [2, base "BarSeconds", "Prefs.Shot.Bar", "number"])

@@ -3848,37 +3848,35 @@ class ProviderTests {
     }
 
     ; Screenshots: the commands, the line that starts the program and what it is given
-    ; Where screenshots go: this PC, OneDrive or another folder, in the settings, for the program and on the page
+    ; Where screenshots go: the default, OneDrive or another folder, in the settings, for the program and on the page
     static ScreenshotFolder() {
-        eq := (n, a, e) => TestRunner.Equal("ScreenshotFolder." n, a, e), settings := AppSettings.Feature("Screenshot")
-        savedDrive := EnvGet("OneDrive"), savedFolder := settings["Folder"], local_ := ScreenshotProvider.LocalFolder(), setting := "Features.Screenshot.Folder"
-        names(places) {
+        eq := (n, a, e) => TestRunner.Equal("ScreenshotFolder." n, a, e), settings := AppSettings.Feature("Screenshot"), setting := "Features.Screenshot.Folder"
+        savedDrive := EnvGet("OneDrive"), savedWork := EnvGet("OneDriveCommercial"), savedFolder := settings["Folder"], usual := ScreenshotProvider.DefaultFolder()
+        sent() => TextTools.Match(ScreenshotProvider.SettingLines(), "`nFolder=([^`n]*)`n", &m) ? m[1] : ""
+        joined() {
             text := ""
-            for place in places
-                text .= place[1] "=" place[2] "=" place[3] "|"
+            for place in ScreenshotProvider.Places()
+                text .= (A_Index = 1 ? "" : "|") place
             return text
         }
-        sent() => TextTools.Match(ScreenshotProvider.SettingLines(), "`nFolder=([^`n]*)`n", &m) ? m[1] : ""
         try {
-            settings["Folder"] := "", EnvSet("OneDrive", "C:\Cloud")
-            eq("the default", sent(), local_)
-            eq("choices", names(ScreenshotProvider.Places()), "=" I18n.T("Prefs.Shot.Where.Local") "=" local_ "|%OneDrive%\Screenshots=OneDrive=C:\Cloud\Screenshots|")
-            settings["Folder"] := "%OneDrive%\Screenshots", eq("OneDrive", sent(), "C:\Cloud\Screenshots")
-            EnvSet("OneDrive"), eq("OneDrive on a PC without it", sent(), local_), eq("... still offered, as it is set", ScreenshotProvider.Places().Length, 2)
-            settings["Folder"] := "D:\Shots", eq("another folder", sent(), "D:\Shots"), eq("no OneDrive: not offered", ScreenshotProvider.Places().Length, 1)
-            EnvSet("OneDrive", SubStr(local_, 1, InStr(local_, "\", , , -2) - 1)), eq("Pictures in OneDrive: not called this PC", ScreenshotProvider.Places()[1][2], I18n.T("Prefs.Shot.Where.Pictures"))
-            ; the page: choosing a place shows its folder and saves its setting
+            settings["Folder"] := "", EnvSet("OneDrive", "C:\Cloud"), EnvSet("OneDriveCommercial", "C:\Cloud"), drives := "|%OneDrive%\Screenshots|%OneDrive%\Screenshots-%COMPUTERNAME%"
+            eq("the default", sent(), Path.Full(usual)), eq("choices", joined(), usual drives)
+            EnvSet("OneDriveCommercial", "C:\Work"), eq("choices: a work account too", joined(), usual drives "|%OneDriveCommercial%\Screenshots")
+            settings["Folder"] := "%OneDrive%\Screenshots-%COMPUTERNAME%", eq("OneDrive, a folder for each PC", sent(), "C:\Cloud\Screenshots-" A_ComputerName)
+            EnvSet("OneDrive"), EnvSet("OneDriveCommercial"), eq("a PC without OneDrive: the default", sent(), Path.Full(usual)), eq("... and not offered", ScreenshotProvider.Places().Length, 1)
+            settings["Folder"] := "D:\Shots", eq("another folder", sent(), "D:\Shots")
+            ; the page: what it shows and what it saves
             EnvSet("OneDrive", "C:\Cloud"), settings["Folder"] := ""
             PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000)
             for ctrl in PrefsForm._current.Controls
-                if (ctrl.Type = "DDL" && InStr(TextTools.Join(ControlGetItems(ctrl)), "OneDrive"))
-                    list := ctrl, box := PrefsForm._current.Controls[A_Index + 1]
-            read := () => PreferencesWindow.BoundValue(setting)
-            choose(index) => (ControlChooseIndex(index, list), Sleep(50), box.Value "|" read() "|" ((ControlGetStyle(box) & 0x800) ? "read only" : "typed"))
-            eq("page: this PC", box.Value "|" read(), local_ "|"), eq("page: OneDrive", choose(2), "C:\Cloud\Screenshots|%OneDrive%\Screenshots|read only")
-            choose(3), box.Value := " D:\Shots ", eq("page: another folder", read(), "D:\Shots"), eq("page: back", choose(1), local_ "||read only")
+                if (ctrl.Type = "ComboBox")
+                    box := ctrl
+            saves(text) => (box.Text := text, PreferencesWindow.BoundValue(setting))
+            eq("page: the default is shown", box.Text "|" PreferencesWindow.BoundValue(setting), usual "|"), eq("page: OneDrive from the list", (box.Choose(2), PreferencesWindow.BoundValue(setting)), "%OneDrive%\Screenshots")
+            eq("page: typed", saves(" D:\Shots "), "D:\Shots"), eq("page: emptied", saves(""), ""), eq("page: the default written out", saves(Path.Full(usual)), "")
         } finally {
-            PreferencesWindow.Close(), EnvSet("OneDrive", savedDrive), settings["Folder"] := savedFolder
+            PreferencesWindow.Close(), EnvSet("OneDrive", savedDrive), EnvSet("OneDriveCommercial", savedWork), settings["Folder"] := savedFolder
         }
     }
 

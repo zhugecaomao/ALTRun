@@ -81,15 +81,17 @@ Three more steps can follow by themselves, all off by default, in Preferences �
 A long screenshot is only copied, not pasted or pinned.
 
 ## Where they are saved
-Preferences → Screenshots → **Save in**; the folder on this PC is shown beside it:
+Preferences → Screenshots → **Save in**: choose a place, type one, or pick a folder with `...`. With the mouse on the box you see the folder on this PC:
 
-| Choice | Folder |
+| Written as | Folder |
 |---|---|
-| This PC (default) | `Pictures\Screenshots`. If OneDrive backs up the Pictures folder, that is in OneDrive already, and the choice is called **Pictures** |
-| OneDrive | `%OneDrive%\Screenshots`, synced to your other PCs; not listed on a PC without OneDrive |
-| Other folder | Type it or choose it with `...`; environment variables work, for example `%USERPROFILE%\Shots` |
+| `%USERPROFILE%\Pictures\Screenshots` (default) | Windows' Pictures folder. If OneDrive backs it up, the place in OneDrive is shown here |
+| `%OneDrive%\Screenshots` | OneDrive, the screenshots of all your PCs together |
+| `%OneDrive%\Screenshots-%COMPUTERNAME%` | OneDrive, a folder for each PC |
+| `%OneDriveCommercial%\Screenshots` | The OneDrive of work or school; listed when it isn't the same one |
+| `D:\Shots` | Any folder |
 
-A folder that isn't there yet is made. If its drive is missing (a USB drive that isn't plugged in), files go to `Pictures\Screenshots`. Screenshots already taken aren't moved when you change it. Recordings go there too.
+Written with environment variables, one setting works on every PC. If this PC doesn't have the variable (no OneDrive, for example), the text turns red and the default is used. A folder that isn't there yet is made; if its drive is missing (a USB drive that isn't plugged in), files go to the default folder. Screenshots already taken aren't moved when you change it. Recordings go there too.
 
 ## File names
 In **File name**, these are replaced:

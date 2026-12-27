@@ -683,31 +683,31 @@ class PrefsForm {
         PrefsForm.Check(right[1], right[2], second), PrefsForm._y := Max(below, PrefsForm._y)
     }
 
-    ; Where files go: a drop-down of places in the first column, the folder it means beside it (another one can be typed or chosen with
-    ; the button). places: [setting, label, the folder on this PC] each, the first one the default; any other setting is "another folder"
-    static PlaceCells(path, labelKey, places, otherKey) {
-        row := PrefsForm._columns, y := PrefsForm._y, setting := PreferencesWindow.GetPath(PreferencesWindow.Working, path), chosen := places.Length + 1, names := []
-        for place in places {
-            names.Push(A_Index = 1 ? I18n.T("Prefs.DefaultChoice", place[2]) : place[2])
-            if (place[1] = setting)
-                chosen := A_Index
-        }
-        names.Push(I18n.T(otherKey)), PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" row[1].Label, I18n.T(labelKey)), PrefsForm._y -= 3
-        list := PrefsForm.Add("DropDownList", "x" row[1].Box " w" row[1].W, names), list.Move(, , w := Max(row[1].W, PrefsForm.ChoiceWidth(list))), list.Value := chosen
-        x := Max(row[2].Label, row[1].Box + w + 10), right := PrefsForm.ContentX + PrefsForm.ContentW
-        box := PrefsForm.Add("Edit", "x" x " w" (right - 34 - x) " r1 -Multi", chosen > places.Length ? setting : places[chosen][3])
+    ; Where files go, on a page in Columns: an editable list of typical places, written with environment variables so one setting works on
+    ; every PC (as the data folder dialog, PrefsToolPages.DataFolderPresets), and a button to choose a folder. On hover the folder on this PC;
+    ; red when this PC doesn't have the variable. places: the first one is the default, saved as ""
+    static PlaceRow(setting, labelKey, places) {
+        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), at := PrefsForm._columns[1], right := PrefsForm.ContentX + PrefsForm.ContentW
+        PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" at.Label, I18n.T(labelKey)), PrefsForm._y -= 3
+        box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 34 - at.Box), places), box.Text := (current = "") ? places[1] : current
         button := PrefsForm.Add("Button", "x" (right - 30) " yp-1 w30", I18n.T("Prefs.Browse"))
-        show := (*) => (list.Value <= places.Length ? box.Value := places[list.Value][3] : 0, box.Opt(list.Value <= places.Length ? "+ReadOnly" : "-ReadOnly"))
-        list.OnEvent("Change", show), show()
-        button.OnEvent("Click", (*) => PrefsForm._OtherPlace(list, box, places.Length + 1, show))
-        PrefsForm.Bind(path, () => list.Value <= places.Length ? places[list.Value][1] : Trim(box.Value))
-        PrefsForm.Below(8, label, list, box, button)
+        inner := DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr"), tip := Win.AddTooltip(inner, "")   ; GW_CHILD: the box the mouse is over
+        read := () => (box.Text = "" || PrefsForm.SamePlace(box.Text, places[1])) ? "" : Trim(box.Text)
+        show() {
+            if !DllCall("IsWindow", "Ptr", inner)                           ; the timer can come after Preferences was closed
+                return
+            missing := Path.MissingEnv(box.Text), box.SetFont(missing != "" ? "cC42B1C" : "cDefault")
+            Win.SetTooltipText(tip, inner, missing != "" ? I18n.T("Prefs.DataFolderMissing", "%" missing "%") : I18n.T("Prefs.DataFolderHere", Path.Full(read() = "" ? places[1] : read())))
+        }
+        choose(*) {
+            PreferencesWindow.Gui.Opt("+OwnDialogs"), start := (Path.MissingEnv(box.Text) = "") ? Path.Full(box.Text = "" ? places[1] : box.Text) : ""
+            if ((folder := DirSelect("*" start, 3)) != "")
+                box.Text := folder, show(), PreferencesWindow.MarkDirty()
+        }
+        box.OnEvent("Change", (*) => SetTimer(show, -1)), button.OnEvent("Click", choose), show()   ; (picked from the list: its text changes after the event)
+        PrefsForm.Bind(setting, read), PrefsForm.Below(8, label, box, button)
     }
-    static _OtherPlace(list, box, other, show) {
-        PreferencesWindow.Gui.Opt("+OwnDialogs")
-        if ((folder := DirSelect("*" Path.Resolve(box.Value), 3)) != "")
-            list.Value := other, show(), box.Value := folder, PreferencesWindow.MarkDirty()
-    }
+    static SamePlace(a, b) => Trim(a) = b || Path.MissingEnv(a) = "" && Path.Full(a) = Path.Full(b)
 
     ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:
     ; move the right label and box of the other rows to the rightmost one
