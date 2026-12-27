@@ -134,7 +134,7 @@ OutlinePart() {
     A_Clipboard := "", pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !DllCall("IsClipboardFormatAvailable", "UInt", 8), Windows(pid)), Shot("a1-adjust")
     Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), Sleep(200), Check("the bar is back", WinExist(Bar) != 0)
-    Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessExist(pid), Got())
+    Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 100, T + 50, L + 120, T + 70), Click("Up"), Sleep(150), Send("{Enter}"), Sleep(700)
     Check("moved: same size, other place", Clipped(200, 100, "FF8800"), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L, T + 50, L + 20, T + 60), Click("Up"), Sleep(100), Hold(L + 100, T, L + 100, T + 20), Click("Up"), Sleep(150), Send("^c"), Sleep(700)
@@ -143,9 +143,9 @@ OutlinePart() {
     Check("keys: moved 11, 1; size -1, +10", Clipped(199, 110, "3366CC") && Clip(9, 19).Color = "FF8800" && Clip(8, 19).Color = "3366CC", Got(9, 19))
     pid := Start(), Pick(L, T, L + 199, T + 99), Pick(L + 230, T + 30, L + 289, T + 69), Press("Done"), Check("drawn anew outside", Clipped(60, 40), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, L - 50, T - 10), Click("Up"), Sleep(100), Press("Done"), Check("corner pulled past the other", Clipped(50, 10), Got())
-    pid := Start(), Pick(L, T, L + 199, T + 99), MouseMove(L + 100, T + 50, 2), Click(2), Sleep(700), Check("double-click copies", Clipped(200, 100) && !ProcessExist(pid), Got())
-    pid := Start(), Pick(L, T, L + 199, T + 99), Click("Right"), Sleep(250), Check("right click: choosing again", ProcessExist(pid) && !WinExist(Bar)), Click("Right"), Sleep(300), Check("again: cancelled", !ProcessExist(pid))
-    pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Esc}"), Sleep(300), Check("Esc: cancelled", !ProcessExist(pid))
+    pid := Start(), Pick(L, T, L + 199, T + 99), MouseMove(L + 100, T + 50, 2), Click(2), Sleep(700), Check("double-click copies", Clipped(200, 100) && !ProcessWaitClose(pid, 3), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Click("Right"), Sleep(250), Check("right click: choosing again", ProcessExist(pid) && !WinExist(Bar)), Click("Right"), Sleep(300), Check("again: cancelled", !ProcessWaitClose(pid, 3))
+    pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Esc}"), Sleep(300), Check("Esc: cancelled", !ProcessWaitClose(pid, 3))
     pid := Start(), MouseMove(cx + 300, cy + 200, 2), Sleep(150), Click(), Sleep(400), Check("a window clicked: can be changed", WinExist(Bar) != 0), Shot("a3-window"), Send("{Enter}"), Sleep(700)
     WinGetPos(, , &gw, &gh, g.Hwnd), r := Clip(), Check("the window copied", r.W >= gw - 20 && r.W <= gw && r.H >= gh - 20 && r.H <= gh, r.W " x " r.H)
     pid := Start(), Drag(L, T, L + 199, T + 99), Send("{Ctrl down}"), Sleep(60), Click("Up"), Sleep(500), Send("{Ctrl up}"), Check("Ctrl: copied at once", Clipped(200, 100) && !WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0, Got())
@@ -164,9 +164,13 @@ OutlinePart() {
                 Loop 12
                     MouseMove(L + 187 + A_Index, T + 87 + A_Index, 0)
         }
-        Click("Up"), began := A_TickCount, turn := A_Index
-        while (A_TickCount - began < 3000 && !(FileExist(logged) && (StrReplace(FileRead(logged), "chosen ", , , &chosen), chosen >= turn)))   ; chosen: before it a right click would end the program
-            Sleep(20)
+        Click("Up"), turn := A_Index
+        Loop 100 {                                                          ; until it is chosen: before that a right click would end the program
+            Sleep(30), chosen := 0
+            try StrReplace(FileRead(logged), "chosen ", , , &chosen)        ; (it may be writing just now)
+            if (chosen >= turn)
+                break
+        }
         Click("Right"), Sleep(60)
     }
     Send("{Esc}"), Sleep(100), Send("{Esc}"), ProcessWaitClose(pid, 3), EnvSet("ALTRUN_SHOT_LOG"), exact := wrong := 0
@@ -205,7 +209,7 @@ MarksPart() {
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), Hold(L + 200, T + 50, L + 230, T + 90), Click("Up"), Sleep(150), Shot("m3-moved"), Send("{Enter}"), Sleep(700)
     color := P(230, 90), Check("moved by its line", color != "3366CC" && P(200, 50) = "FF8800", color " " P(200, 50))
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), MouseMove(L + 200, T + 50, 2), Click(), Sleep(150), Send("{Delete}"), Sleep(150), Send("{Enter}"), Sleep(700), Check("deleted", P(200, 50) = "FF8800", P(200, 50))
-    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Sleep(300), Check("Esc again: ends", !ProcessExist(pid))
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Sleep(300), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
     ; remembered: the last area and color
     color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Sleep(1500), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
@@ -214,7 +218,7 @@ MarksPart() {
     EnvSet("ALTRUN_SHOT", StrReplace(base, "Detect=window", "Detect=controls") "copy"), pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(200), Shot("m4-control"), Click(), Sleep(600), Check("a control clicked", Clipped(120, 60, "FF8800"), Got()), ProcessClose(pid)
     pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click("WheelUp"), Sleep(200), Click(), Sleep(600), r := Clip(), Check("wheel: the window around it", r.W > 480 && r.H > 300, Got()), ProcessClose(pid)
     pid := Start(), Send("^a"), Sleep(900), Check("every monitor", Clipped(SysGet(78), SysGet(79)), Got()), ProcessClose(pid)
-    Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Sleep(200), Check("Esc ends", !ProcessExist(pid))
+    Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Sleep(200), Check("Esc ends", !ProcessWaitClose(pid, 3))
     ; round corners, filled; an area of any shape
     pid := Begin(), Press("Round"), Line(200, 20, 300, 80), Press(0, 2), Line(320, 20, 420, 80), Sleep(100), Shot("m6-round"), Press("Done"), color := P(250, 20)
     Check("round corners", color != "3366CC" && color != "FF8800" && P(200, 20) = "FF8800" && P(250, 50) = "3366CC", color " " P(200, 20) " " P(250, 50)), Check("filled", P(370, 50) = color && P(320, 20) = "3366CC", P(370, 50) " " P(320, 20))
@@ -457,7 +461,7 @@ AltrunPart() {
     Sleep(500), WinActivate(g.Hwnd)
     ToAltrun("!{Space}"), Sleep(900), SendText("old capture"), Sleep(1200), Shot("q4-custom"), Send("^{Del}"), asked := WinWait("ahk_class #32770 ahk_pid " appPid, , 5), Sleep(300), Shot("q5-delete")
     if asked
-        WinActivate(asked), Sleep(200), ControlClick("Button1", asked)
+        PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), Check("the preferences page in English", prefs != 0)
