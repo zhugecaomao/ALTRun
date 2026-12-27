@@ -148,7 +148,9 @@ class PreferencesWindow {
             OnMessage(0x100, (wParam, lParam, msg, hwnd) => PreferencesWindow._OnSearchKey(wParam, hwnd))   ; Enter ↓ ↑ Esc in the search box
         }
 
-        buttonY := " y" PrefsForm.ButtonY
+        height := PrefsForm.ButtonY + 41, place := PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height))
+        lift := (place != "") ? 6 : 0                                       ; as far as the pages leave room (PreferencesFit): the whole button is above the taskbar
+        buttonY := " y" (PrefsForm.ButtonY - lift)
         help := g.AddButton("x12" buttonY " w85", I18n.T("Prefs.Help"))
         help.OnEvent("Click", (*) => PreferencesWindow.Help())
         PreferencesWindow._helpButton := help
@@ -163,10 +165,24 @@ class PreferencesWindow {
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
-        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : "") "w765 h" (PrefsForm.ButtonY + 41))
+        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : place) "w765 h" (height - lift))
         pageList.Focus()                                                    ; focus in the page list: ↑ ↓ switch pages, so the first page's settings can't be changed by accident
         ; values the program fills in when opening don't count as changes; start recording once the controls' notifications are handled
         SetTimer(() => (PreferencesWindow._ready := true), -300)
+    }
+
+    ; On a low screen (1920 x 1080 at 150 %) the window is a little higher than the work area; centered, as Windows places it, its title bar
+    ; would be cut off. It starts at the top then: only the empty strip below the buttons, a little higher, goes behind the taskbar. "" = centered
+    static LowScreenPlace(height, work := "") {
+        if !IsObject(work)
+            MonitorGetWorkArea(, , &top, , &bottom), work := {Top: top, Bottom: bottom}
+        return (height > work.Bottom - work.Top) ? "xCenter y" work.Top " " : ""
+    }
+    ; The height in pixels, with title bar and frame, of a window whose content is this high (in the units of Gui.Show)
+    static OuterHeight(hwnd, height) {
+        rect := Buffer(16, 0), NumPut("Int", Round(height * A_ScreenDPI / 96), rect, 12)
+        DllCall("AdjustWindowRectEx", "Ptr", rect, "UInt", WinGetStyle(hwnd), "Int", 0, "UInt", WinGetExStyle(hwnd))
+        return NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
     }
 
     static _SelectRow(index) {
@@ -852,6 +868,9 @@ class PreferencesWindow {
         before := AppSettings.Data, AppSettings.Data := settings
         if !AppSettings.Save()
             return AppSettings.Data := before
+        for page in PreferencesWindow.Pages                                 ; a page whose change is for something running now
+            if (page.HasOwnProp("OnSaved") && IsObject(page.OnSaved))
+                page.OnSaved.Call()
         ; saving the clipboard history was turned off: the history saved so far stays on disk unless the user wants it gone (pinned entries too)
         if (persistBefore && !AppSettings.Feature("Clipboard")["Persist"] && (FileExist(ClipboardProvider.File) || DirExist(ClipboardProvider.Folder))
             && MsgBox(I18n.T("Prefs.ClipPersistDelete"), I18n.T("Prefs.Title"), "YesNo Icon? Default2 Owner" PreferencesWindow.Gui.Hwnd) = "Yes")

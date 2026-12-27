@@ -763,6 +763,8 @@
   "Prefs.Shot.Fps": "毎秒の枚数",
   "Prefs.Shot.HidePrivate": "メール・電話番号を隠す",
   "Prefs.Shot.PinBorder": "固定した画像に枠",
+  "Prefs.Shot.PinThrough": "固定した画像はクリックを通す",
+  "Prefs.Shot.Border": "画像に枠を付ける",
   "Prefs.Shot.Off": "なし",
   "Prefs.Shot.Detect": "自動検出",
   "Prefs.Shot.Detect.Window": "ウィンドウ",

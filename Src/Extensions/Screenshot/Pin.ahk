@@ -16,6 +16,8 @@ class Pin {
         Pin.Alpha := Min(Max(Round(Settings.Get("PinOpacity") * 2.55), 50), 255), WinSetTransparent(Pin.Alpha, g)
         edge := Pin.Edge
         DllCall("SetWindowPos", "Ptr", g.Hwnd, "Ptr", -1, "Int", x - edge, "Int", y - edge, "Int", shot.W + 2 * edge, "Int", shot.H + 2 * edge, "UInt", 0x50)   ; where it was taken
+        if Settings.Get("PinThrough")
+            Pin.LetThrough(true)
     }
     static Edge => Settings.Get("PinBorder") ? 1 : 0
 
@@ -68,13 +70,13 @@ class Pin {
     static OnTold(wParam, lParam, msg, hwnd) {
         if !Pin.Is(hwnd)
             return
-        SetTimer((wParam = 1) ? () => ExitApp() : () => Pin.LetThrough(false), -1)
+        SetTimer((wParam = 1) ? () => ExitApp() : () => Pin.LetThrough(wParam = 3, false), -1)   ; 1 close, 2 to be clicked, 3 clicks go through (ScreenshotProvider.SetPins)
         return 0
     }
 
-    static LetThrough(on) {
+    static LetThrough(on, hint := true) {
         Pin.Through := on, WinSetExStyle((on ? "+" : "-") "0x20", Pin.Gui)
-        if on
+        if (on && hint)
             ToolTip(Words.Get("ThroughHint")), SetTimer(() => ToolTip(), -3500)
     }
 

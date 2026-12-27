@@ -688,12 +688,13 @@ class PrefsForm {
 
     ; Check boxes on a row, one at the start of each column; each [path, labelKey]
     static CellChecks(checks*) {
-        top := PrefsForm._y, below := top, row := PrefsForm._columns
+        top := PrefsForm._y, below := top, row := PrefsForm._columns, boxes := []
         for check in checks {
             x := row[A_Index].Label, end := (A_Index < row.Length) ? row[A_Index + 1].Label - 8 : PrefsForm.ContentX + PrefsForm.ContentW
-            PrefsForm._y := top, PrefsForm.Check(check[1], check[2], x, , , end - x), below := Max(below, PrefsForm._y)
+            PrefsForm._y := top, boxes.Push(PrefsForm.Check(check[1], check[2], x, , , end - x)), below := Max(below, PrefsForm._y)
         }
         PrefsForm._y := below
+        return boxes
     }
 
     ; Where files go, on a page in Columns: an editable list of typical places, written with environment variables so one setting works on

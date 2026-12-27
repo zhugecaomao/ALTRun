@@ -315,6 +315,13 @@ OptionsPart() {
         Check("pasted after copying (" how ")", pasted = 1 && Clipped(200, 100), pasted " " Got()), ProcessClose(pid)
     }
     WinActivate(writing.Hwnd), pasted := 0, With(""), Pick(L, T, L + 199, T + 99), Sleep(600), Check("not pasted by default", pasted = 0), ProcessClose(pid), writing.Destroy()
+    ; a border: around what is copied and saved, not over it, and not around a pin or a shape drawn by hand; its size in the name
+    With("Border=1`nOutlineColor=0xE81123`nOutlineWidth=3`nAutoSave=1`nFileName=border {size}", "adjust"), Pick(L, T, L + 199, T + 99), Send("{Enter}")
+    Check("a border around the copy", Clipped(206, 106, "E81123") && Clipped(206, 106, "E81123", 205, 105) && Clipped(206, 106, "E81123", 2, 50) && Clipped(206, 106, "3366CC", 3, 50) && Clipped(206, 106, "FF8800", 23, 23), Got() " " Got(3, 50)), ProcessWaitClose(pid, 3)
+    Check("... and the file", FileExist(out "\border 206x106.png") != ""), With("Border=1`nPinAfter=1"), Pick(L, T, L + 199, T + 99), Sleep(400), WinGetPos(&px, &py, &pw, , pin := PinOf(pid))
+    Check("... not the pin", pin && pw = 202 && px = L - 1 && Clipped(204, 104), px " " pw " " Got()), ProcessClose(pid)
+    With("PinThrough=1`nPinAfter=1"), Pick(L, T, L + 199, T + 99), Sleep(500), pin := PinOf(pid), Check("clicks go through a new pin", pin && (WinGetExStyle(pin) & 0x20), pin), ProcessClose(pid)
+    With("PinAfter=1"), Pick(L, T, L + 199, T + 99), Sleep(500), pin := PinOf(pid), Check("... not by default", pin && !(WinGetExStyle(pin) & 0x20), pin), ProcessClose(pid)
     ; another program holds the clipboard: waited for; held for longer: asked, and Retry copies it; ALTRun is told (this script takes its place)
     told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
     With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), Sleep(1500), DllCall("CloseClipboard"), Sleep(300)
@@ -456,10 +463,10 @@ AltrunPart() {
     there := Written()
     A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A") " " WinGetTitle("A")), Sleep(500)   ; not Windows' own
     Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), fresh := Written(there), Send("{Enter}"), Sleep(800), fresh .= Written(there), Check("no file written for it", fresh = "", fresh), Check("copied", Clipped(200, 100, "3366CC"), Got())
-    for typed in ["cap ", "jt", "jietu", "screenshot"]
-        ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
-    ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
-    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
+    for typed in ["screenshot ", "jt", "jietu", "screenshot"]
+        ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" (typed = "screenshot " ? "keyword" : typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
+    ToAltrun("!{Space}"), Sleep(900), SendText("screenshot "), Sleep(900), Send("{Enter}"), Check("the first command of the keyword", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), WinGetPos(, &top, , , prefs), Check("the preferences page, its title bar on the screen", prefs != 0 && top >= 0, top)
     ProcessClose(appPid), ProcessWaitClose(appPid, 3)
     ; in English, with a custom command on PrintScreen: that one has the key; when it is deleted, the screenshot has it back at once
     FileDelete(app "\Data\ALTRun.json"), FileAppend('{"SchemaVersion": 8, "General": {"Language": "en", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}, "CustomCommands": [{"Id": "old00001", "Title": "Old capture", "Type": "File", "Target": "winver.exe"}], "Hotkeys": [{"Key": "PrintScreen", "Action": "custom:old00001"}]}', app "\Data\ALTRun.json", "UTF-8-RAW")
@@ -479,6 +486,15 @@ AltrunPart() {
         PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
-    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), Check("the preferences page in English", prefs != 0)
-    ProcessClose(appPid)
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
+    ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
+    WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
+    PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))
+    WinClose(prefs), WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), box := ControlGetHwnd("Clicks go through pins", prefs)
+    Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Sleep(200), Check("unticked", !ControlGetChecked(box)), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
+    WinWaitClose(prefs, , 10), Sleep(1500), Check("OK: the pin can be clicked again", WinExist(pin) && !(WinGetExStyle(pin) & 0x20)), WinClose(pin)
+    DetectHiddenWindows(true), SetTitleMatchMode(1)
+    for hwnd in WinGetList(app "\ALTRun ahk_class AutoHotkey")              ; OK restarted ALTRun: another process
+        try ProcessClose(WinGetPID(hwnd))
+    DetectHiddenWindows(false), SetTitleMatchMode(3)
 }

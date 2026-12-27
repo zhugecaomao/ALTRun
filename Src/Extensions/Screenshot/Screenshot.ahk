@@ -38,7 +38,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "AltRun", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "AltRun", 0)
     static _values := ""
 
     static Get(name) {
@@ -969,9 +969,9 @@ class Screenshot {
     ; The picture taken
     ;---------------------------------------------------------------------------
     ; action: Done (copied), Save, Pin, Ocr, Scroll, Record; "": copied, then the bar
-    static Taken := ""
+    static Taken := "", Out := ""                                           ; Out: Shot as it is copied and saved, with its border
     static Take(area, action := "") {
-        Screenshot.Taken := area, Settings.Remember("LastArea", area.X "," area.Y "," area.W "," area.H)
+        plain := Screenshot.Lasso.Length > 2, Screenshot.Taken := area, Settings.Remember("LastArea", area.X "," area.Y "," area.W "," area.H)
         shot := Screenshot.Shot := Picture(area.W, area.H), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
         if (Screenshot.Lasso.Length > 2)                                    ; white around a shape drawn by hand
             DllCall("PatBlt", "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", area.W, "Int", area.H, "UInt", 0xFF0062)
@@ -982,14 +982,26 @@ class Screenshot {
             Screenshot.CloseOverlay()
         else
             WinSetTitle("ALTRunScreenshot", A_ScriptHwnd)
+        Screenshot.Out := plain ? shot : Screenshot.Bordered(shot)
         Marks.Source := Marks.Layer := Screenshot.Screen := Screenshot.Dim := "", Marks.Tool := "", Marks.List := []   ; the pictures of the whole screen aren't needed any more
         if (action != "Scroll" && action != "Record" && Settings.Get("AutoSave"))
-            Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
+            Screenshot.Out.Save(Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
         if (action != "")
             return Screenshot.Act(action)
-        copied := Screenshot.Copy(Screenshot.Shot)
+        copied := Screenshot.Copy(Screenshot.Out)
         if !Screenshot.AfterCopy(copied)
             Screenshot.Finished(copied)
+    }
+
+    ; The picture with a border around it (Settings.Border), as the outline while choosing: its color and width. Outside, so nothing is covered.
+    ; Not for a shape drawn by hand, a pin (it has its own) and a text to be read
+    static Bordered(shot) {
+        if !(Settings.Get("Border") && (edge := Settings.Get("OutlineWidth")) > 0)
+            return shot
+        framed := Picture(shot.W + 2 * edge, shot.H + 2 * edge)
+        Screenshot.Frame(framed.Dc, {X: edge, Y: edge, W: shot.W, H: shot.H}, Screenshot.Bgr(Settings.Get("OutlineColor")), edge)
+        DllCall("BitBlt", "Ptr", framed.Dc, "Int", edge, "Int", edge, "Int", shot.W, "Int", shot.H, "Ptr", shot.Dc, "Int", 0, "Int", 0, "UInt", 0xCC0020)
+        return framed
     }
 
     ; Onto the clipboard. While another program keeps that open, asks in front of the other windows: the picture isn't lost
@@ -1028,7 +1040,7 @@ class Screenshot {
 
     ; The bar after the picture was copied (also a long one): goes by itself
     static Finished(copied) {
-        shot := Screenshot.Shot, Screenshot.Note("copied " shot.W " x " shot.H), Screenshot.Adjusting := false
+        shot := Screenshot.Out, Screenshot.Note("copied " shot.W " x " shot.H), Screenshot.Adjusting := false
         Screenshot.Bar := Toolbar(["|", "Save", "Pin", "Ocr", "|", "Cancel"], 0, (id) => Screenshot.Act(id), Words.Get(copied ? "Copied" : "ClipboardBusy", shot.W " × " shot.H))
         Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000
         if copied
@@ -1050,10 +1062,10 @@ class Screenshot {
         Screenshot.CloseBar(), shot := Screenshot.Shot, area := Screenshot.Taken
         switch action {
             case "Done":
-                copied := Screenshot.Copy(shot), Screenshot.Note("copied " shot.W " x " shot.H)
+                shot := Screenshot.Out, copied := Screenshot.Copy(shot), Screenshot.Note("copied " shot.W " x " shot.H)
                 if !Screenshot.AfterCopy(copied)
                     (copied ? (Sleep(Screenshot.KeepMs), Screenshot.Keep(shot)) : 0), ExitApp()
-            case "Save":   Screenshot.Save(shot), ExitApp()
+            case "Save":   Screenshot.Save(Screenshot.Out), ExitApp()
             case "Pin":    Pin.Show(shot, area.X, area.Y)
             case "Ocr":    Reader.Read(shot, area)
             case "Scroll": Scroll.Begin(area)

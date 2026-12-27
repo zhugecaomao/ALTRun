@@ -3889,6 +3889,12 @@ class ProviderTests {
                 list .= item.Uid " "
             return RTrim(list)
         }
+        HasHint(results) {
+            for item in results
+                if (item.AutoComplete = "screenshot ")
+                    return true
+            return false
+        }
         eq("PrintScreen before Windows' own", App.HotkeyName("PrintScreen") " " App.HotkeyName("^PrintScreen") " " App.HotkeyName("$PrintScreen") " " App.HotkeyName("^!c"), "$PrintScreen $^PrintScreen $PrintScreen ^!c")
         try {
             settings["Enabled"] := 1, settings["Keyword"] := "cap"
@@ -3897,6 +3903,11 @@ class ProviderTests {
             eq("cap and a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("the plain one first", all[1].Uid, "system:Screenshot"), ok("nothing else beside them", all[1].Exclusive)
             eq("cap record", titles(ScreenshotProvider.Search(SearchQuery("cap record"))), "system:ScreenshotRecord")
             eq("another word", ScreenshotProvider.Search(SearchQuery("captain")).Length, 0)
+            settings["Keyword"] := AppSettings.Defaults()["Features"]["Screenshot"]["Keyword"]   ; "screenshot": also the name of the first command
+            eq("the default keyword", settings["Keyword"], "screenshot")
+            found := SystemProvider.Search(SearchQuery("screenshot")), found.Push(ScreenshotProvider.Search(SearchQuery("screenshot"))*), found := ProviderRegistry.SortByScore(found), eq("typed without a space: Enter takes one, the hint comes after", found[1].Uid, "system:Screenshot")
+            ok("... the hint is there", HasHint(found)), all := ScreenshotProvider.Search(SearchQuery("screenshot "))
+            eq("with a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("screenshot record", titles(ScreenshotProvider.Search(SearchQuery("screenshot record"))), "system:ScreenshotRecord")
             ok("found without the keyword", InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "system:ScreenshotLong"))
             settings["Enabled"] := 0
             ok("off: not offered", !InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "Screenshot"))

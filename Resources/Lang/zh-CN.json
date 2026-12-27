@@ -763,6 +763,8 @@
   "Prefs.Shot.Fps": "每秒帧数",
   "Prefs.Shot.HidePrivate": "自动遮住邮箱和电话",
   "Prefs.Shot.PinBorder": "贴图显示边框",
+  "Prefs.Shot.PinThrough": "贴图默认鼠标穿透",
+  "Prefs.Shot.Border": "图片加边框",
   "Prefs.Shot.Off": "关",
   "Prefs.Shot.Detect": "自动识别",
   "Prefs.Shot.Detect.Window": "窗口",
