@@ -17,7 +17,14 @@ class ScreenshotProvider {
     static Modes := Map("Screenshot", "", "ScreenshotMonitor", "screen", "ScreenshotLast", "last", "ScreenshotDelay", "delay", "ScreenshotLong", "scroll", "ScreenshotRecord", "record"
         , "ScreenshotText", "ocr", "ScreenshotPin", "pin", "PinClipboard", "clip", "UnlockPins", "unlock", "ClosePins", "unpin", "ScreenshotFolder", "folder")
     static Order := ["Screenshot", "ScreenshotMonitor", "ScreenshotLast", "ScreenshotDelay", "ScreenshotLong", "ScreenshotRecord", "ScreenshotText", "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins", "ScreenshotFolder"]
-    static Icon(id := "") => (id = "ScreenshotFolder") ? "res:imageres.dll,-5323" : (id = "ScreenshotRecord") ? "res:imageres.dll,-1008" : "res:imageres.dll,-109"
+    static Icon(id := "") {                                                 ; Resources\Icons
+        switch id {
+            case "ScreenshotRecord": return IconCache.Own("Record", "res:shell32.dll,-16740")
+            case "ScreenshotFolder": return "folder:"
+            case "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins": return IconCache.Own("Pinned", "res:imageres.dll,-5303")
+        }
+        return IconCache.Own("Screenshot", A_ScriptDir "\Resources\ALTRun.ico")
+    }
 
     static Init() {
     }
