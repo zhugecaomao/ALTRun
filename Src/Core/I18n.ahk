@@ -1431,7 +1431,7 @@ class I18n {
         s["Prefs.Shot.FileName.Desc"] := "E.g. Plan_{yyyy-MM-dd}_{HHmm} → Plan_2027-01-15_1630. Also {window} (its title) and {size}."
         s["Prefs.Shot.PasteAfter"] := "Paste after copying"
         s["Prefs.Shot.PinAfter"] := "Also pin after copying"
-        s["Prefs.Shot.CopyFile"] := "Copy the file after saving"
+        s["Prefs.Shot.CopyFile"] := "Copy the saved file"
         s["Prefs.Shot.Middle"] := "Middle click"
         s["Prefs.Shot.Middle.Pin"] := "Pin"
         s["Prefs.Shot.Middle.Save"] := "Save"

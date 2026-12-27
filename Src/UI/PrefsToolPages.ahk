@@ -55,7 +55,7 @@ class PrefsToolPages {
         PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
         PrefsForm.Section("Prefs.Section.Shot")
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
-        PrefsForm.Columns(keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
+        PrefsForm.Columns([100, 85, 85], keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
         PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
         PrefsForm.Section("Prefs.Section.ShotChoose")
         PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]

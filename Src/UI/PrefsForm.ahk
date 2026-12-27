@@ -635,21 +635,18 @@ class PrefsForm {
         return {First: first, Label2: label2, Second: second}
     }
 
-    ; A page with many short settings, in three columns: every box as wide as the others, the labels of a column as wide as its longest one
-    ; in this language, the last column ends at the right edge of the page. keys: for each column, all the labels in it
+    ; A page with many short settings, in columns: boxes = the width of each column's boxes; keys: for each column, all the labels in it. The
+    ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; the last column ends at
+    ; the right edge of the page
     static _columns := ""
-    static Columns(keys*) {
-        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, right := PrefsForm.ContentX + PrefsForm.ContentW, widths := [], left := right - PrefsForm.LabelX()
-        for column in keys {
-            width := 0
-            for key in column
+    static Columns(boxes, keys*) {
+        hwnd := PrefsForm._current.Controls[1].Hwnd, x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
+        Loop keys.Length {                                                  ; from the right
+            column := keys.Length + 1 - A_Index, width := 0, x -= boxes[column]
+            for key in keys[column]
                 width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
-            widths.Push(width), left -= width
+            PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - width, Box: x, W: boxes[column]}), x -= width + 14
         }
-        box := (left - gap * (keys.Length - 1)) // keys.Length, x := right, PrefsForm._columns := []
-        Loop keys.Length                                                    ; from the right, so the last boxes end exactly there
-            x -= box, PrefsForm._columns.InsertAt(1, {Label: x - widths[keys.Length + 1 - A_Index], Box: x, W: box}), x -= widths[keys.Length + 1 - A_Index] + gap
-        PrefsForm._columns[1].Label := PrefsForm.LabelX()
     }
 
     ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input), or [column, to, path...]: up to the

@@ -76,7 +76,7 @@ Three more steps can follow by themselves, all off by default, in Preferences â†
 |---|---|
 | Paste after copying | Goes back to the window you came from and presses `Ctrl+V` once; not on the desktop or the taskbar |
 | Also pin after copying | Copies it and keeps one in front of the other windows, see [Pinned pictures](#pinned-pictures) |
-| Copy the file after saving it | The saved file can be pasted as an attachment or into a folder |
+| Copy the saved file | The saved file can be pasted as an attachment or into a folder |
 
 A long screenshot is only copied, not pasted or pinned.
 
