@@ -52,32 +52,30 @@ class PrefsToolPages {
     ; Screenshots: how to start / choosing the area / saving / pinned pictures, long screenshots and recordings. Two short boxes a row, 120 wide
     static BuildScreenshot() {
         base := "Features.Screenshot.", t := (names*) => PrefsToolPages._Texts("Prefs.Shot.", names)
-        PrefsForm.BeginPage("Prefs.Page.Screenshot", 140, true), page := PrefsForm._current, grayOut := ""
-        beside(path1, key1, path2, key2) {                                  ; two check boxes in one row: the page is full
-            half := (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) // 2, y := PrefsForm._y
-            PrefsForm.Check(path1, key1, PrefsForm.LabelX(), , , half - 8), below := PrefsForm._y, PrefsForm._y := y
-            PrefsForm.Check(path2, key2, PrefsForm.LabelX() + half, , , half), PrefsForm._y := Max(below, PrefsForm._y)
-        }
+        PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
         PrefsForm.Section("Prefs.Section.Shot")
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
-        rows := [PrefsForm.Pair([base "Hotkey", "Prefs.Shot.Hotkey", "K", "hotkey"], [base "Keyword", "Prefs.Shot.Keyword", 120])]
+        PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
         PrefsForm.Section("Prefs.Section.ShotChoose")
-        PrefsForm.Choice(base "AfterChoosing", "Prefs.Shot.After", ["adjust", "copy"], t("After.Adjust", "After.Copy"), "L")
-        rows.Push(PrefsForm.Pair([base "OutlineColor", "Prefs.Shot.Color", "K", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
-            , [base "OutlineWidth", "Prefs.Shot.Width", 120, "number"]))
-        rows.Push(PrefsForm.Pair([base "Dim", "Prefs.Shot.Dim", "K", "number"], [base "Delay", "Prefs.Shot.Delay", 120, "number"]))
-        beside(base "Controls", "Prefs.Shot.Controls", base "HidePrivate", "Prefs.Shot.HidePrivate"), beside(base "Magnifier", "Prefs.Shot.Magnifier", base "Cursor", "Prefs.Shot.Cursor")
+        PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]
+            , [2.5, base "AfterChoosing", "Prefs.Shot.After", "choice", ["adjust", "copy"], t("After.Adjust", "After.Copy")])
+        PrefsForm.Cells([1, base "OutlineColor", "Prefs.Shot.Color", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
+            , [2, base "OutlineWidth", "Prefs.Shot.Width", "number"], [3, base "Dim", "Prefs.Shot.Dim", "number"])
+        PrefsForm.CellChecks([base "Snap", "Prefs.Shot.Snap"], [base "Magnifier", "Prefs.Shot.Magnifier"])
+        PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"], [base "Cursor", "Prefs.Shot.Cursor"])
+        PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.Keys"))
         PrefsForm.Section("Prefs.Section.ShotSave")
         folder := PrefsForm.Field(base "Folder", "Prefs.Shot.Folder", "L", "folder")
         Win.SetCueBanner(folder.Hwnd, I18n.T("Prefs.Shot.FolderDefault"))   ; empty = this folder
-        rows.Push(PrefsForm.Pair([base "Prefix", "Prefs.Shot.Prefix", "K"], [base "BarSeconds", "Prefs.Shot.Bar", 120, "number"]))
-        rows.Push(PrefsForm.Pair([base "Format", "Prefs.Shot.Format", "K", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]], [base "JpegQuality", "Prefs.Shot.Quality", 120, "number"]))
-        PrefsForm.Check(base "AutoSave", "Prefs.Shot.AutoSave")
+        PrefsForm.Field(base "FileName", "Prefs.Shot.FileName", "L")
+        PrefsForm.Cells([1, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]], [2, base "JpegQuality", "Prefs.Shot.Quality", "number"], [3, base "BarSeconds", "Prefs.Shot.Bar", "number"])
+        PrefsForm.CellChecks([base "AutoSave", "Prefs.Shot.AutoSave"], [base "PasteAfter", "Prefs.Shot.PasteAfter"])
+        PrefsForm.CellChecks([base "CopyFile", "Prefs.Shot.CopyFile"], [base "PinAfter", "Prefs.Shot.PinAfter"])
         PrefsForm.Section("Prefs.Section.ShotMore")
-        rows.Push(PrefsForm.Pair([base "RecordFormat", "Prefs.Shot.Record", "K", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [base "RecordFps", "Prefs.Shot.Fps", 120, "number"]))
-        rows.Push(PrefsForm.Pair([base "PinOpacity", "Prefs.Shot.PinOpacity", "K", "number"], [base "ScrollMax", "Prefs.Shot.ScrollMax", 120, "number"]))
-        beside(base "RecordCursor", "Prefs.Shot.RecordCursor", base "PinBorder", "Prefs.Shot.PinBorder")
-        PrefsForm.AlignPairRows(rows*)
+        PrefsForm.Cells([1, base "Middle", "Prefs.Shot.Middle", "choice", ["pin", "save", "ocr", "off"], t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off")]
+            , [2, base "PinOpacity", "Prefs.Shot.PinOpacity", "number"], [3, base "ScrollMax", "Prefs.Shot.ScrollMax", "number"])
+        PrefsForm.Cells([1, base "RecordFormat", "Prefs.Shot.Record", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [2, base "RecordFps", "Prefs.Shot.Fps", "number"])
+        PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
     static _Texts(prefix, names) {

@@ -3883,7 +3883,7 @@ class ProviderTests {
         dir := A_ScriptDir "\..\Resources\Screenshot\", code := ""
         Loop Files, dir "*.ahk"
             code .= FileRead(A_LoopFileFullPath, "UTF-8") "`n"
-        known := SubStr(code, InStr(code, "static Defaults := Map("), 900), unknown := "", missing := ""
+        known := SubStr(code, InStr(code, "static Defaults := Map("), 1200), unknown := "", missing := ""
         Loop Parse, ScreenshotProvider.SettingLines(), "`n"
             if !InStr(known, '"' StrSplit(A_LoopField, "=")[1] '"')
                 unknown .= A_LoopField " "
@@ -3891,7 +3891,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Redact", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

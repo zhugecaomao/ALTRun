@@ -28,8 +28,9 @@ The screen stops as it is, open menus too.
 
 | Do this | To choose |
 |---|---|
-| Drag | An area; the magnifier shows the exact pixel |
-| Click | The outlined control or window; the mouse wheel goes to the window around it or the control inside it |
+| Drag | An area; the magnifier shows the exact pixel. Near the edge of a window (8 pixels) the outline goes to it; not while `Alt` is held |
+| Click | The outlined window; the mouse wheel goes to the whole monitor |
+| Middle button | Pins the outlined window on the screen at once |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
 | `F` | Draw any shape by hand, and back to rectangles |
@@ -37,7 +38,17 @@ The screen stops as it is, open menus too.
 | `C` | Copy the color under the mouse (`#3366CC`) |
 | `Esc` or right click | Cancel |
 
-Hold `Ctrl` while letting go of the mouse to copy at once, without the next step (with **After choosing** set to "Copy at once" it is the other way round).
+Hold `Ctrl` while letting go of the mouse to copy at once, without the next step (with **Then** set to "Copy at once" it is the other way round).
+
+**Detect** is what a click takes:
+
+| Choice | What is outlined |
+|---|---|
+| Windows (default) | The whole window |
+| Also controls | Buttons, lists and other controls in a window; the wheel goes to what is around it (a larger control, the window, the monitor) and back in. The outline goes to the edges of controls too |
+| Nothing | Nothing: a click takes no picture, only dragging does |
+
+Some programs (browsers, Office...) draw their buttons themselves, where Windows can't see them; only larger areas are found there.
 
 ## Adjusting and drawing
 The outline stays and a bar appears below it.
@@ -45,7 +56,7 @@ The outline stays and a bar appears below it.
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
-- **Hide private data** (off by default: Preferences → Screenshots → **Button to hide e-mails and phones**): a button after Blur looks for e-mail addresses and phone numbers and puts a mosaic over them (it reads the text offline, about 2 seconds). It can miss some, so look before you send the picture
+- **Hide e-mails and phone numbers** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and puts a mosaic over each (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving or pinning before that waits for it, and another area is looked at again. To show one after all, click its mosaic and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -53,11 +64,39 @@ The outline stays and a bar appears below it.
 |---|---|
 | `Enter`, double-click, `Ctrl+C` or ✓ | Copy |
 | `Ctrl+S` or the disk | Save as PNG, JPG or BMP |
-| Pin | Keep it in front of the other windows |
+| The pin or the middle button | Keep it in front of the other windows (**Middle button** can also save, read the text or do nothing) |
 | OCR | Copy its text |
 | The up-down arrows / the camera | Long screenshot / record this area |
 
 A copied screenshot is in the [clipboard history](Clipboard) too.
+
+Three more steps can follow by themselves, all off by default, in Preferences → Screenshots:
+
+| Setting | |
+|---|---|
+| Paste into the last window after copying | Goes back to the window you came from and presses `Ctrl+V` once; not on the desktop or the taskbar |
+| Also pin on the screen after copying | Copies it and keeps one in front of the other windows |
+| Copy the file after saving it | The saved file can be pasted as an attachment or into a folder |
+
+A long screenshot is only copied, not pasted or pinned.
+
+## File names
+In **File name**, these are replaced:
+
+| Write | To get |
+|---|---|
+| `{yyyy}` `{MM}` `{dd}` `{HH}` `{mm}` `{ss}` | Year, month, day, hour, minute, second; also together: `{yyyy-MM-dd}`, `{HHmmss}` |
+| `{date}` / `{time}` | `2027-01-15` / `16-30-05` |
+| `{window}` | The title of the window in the picture (at most 60 characters) |
+| `{size}` | The size, for example `800x600` |
+
+| Example | File |
+|---|---|
+| `screenshot_{yyyyMMdd}_{HHmmss}` (default) | `screenshot_20270115_163005.png` |
+| `Plan_{yyyy-MM-dd}_{HHmm}` | `Plan_2027-01-15_1630.png` |
+| `{window} {size}` | `Price list 800x600.png` |
+
+Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is a file of that name already, `_2`, `_3`... is added; nothing is overwritten. Recordings are named the same way.
 
 ## Pinned pictures
 | Do this | |
@@ -72,7 +111,7 @@ A copied screenshot is in the [clipboard history](Clipboard) too.
 **Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back.
 
 ## Long screenshots
-Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest**, 20000 pixels), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.
+Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest (px)**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.
 
 ## Recording
 The red frame and the bar aren't in the recording. The stop button ends it: the file is saved in the screenshots folder and copied, so it can be pasted into a chat or a folder. There is no sound. MP4 is smaller and smoother; GIF (at most 10 pictures a second) plays everywhere. Windows N editions need the Media Feature Pack for MP4.
@@ -90,14 +129,17 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `OutlineColor`, `OutlineWidth` | `0078D7`, 2 | Any color as `RRGGBB` |
 | `Dim` | 45 | How much the screen is darkened, in % |
 | `Delay` | 3 | Seconds |
-| `Controls` | 1 | 0: a click takes only whole windows |
+| `Detect` | `window` | `controls`: also the controls in a window; `off`: nothing |
+| `Snap` | 1 | The outline goes to the edges of windows while dragging |
+| `Middle` | `pin` | The middle button: `pin`, `save`, `ocr` or `off` |
 | `Magnifier`, `Cursor` | 1, 0 | The mouse pointer in the picture |
-| `Folder`, `Prefix` | empty, `screenshot` | Empty: Pictures\Screenshots. Files are named `screenshot_20270101_093000.png` |
+| `Folder`, `FileName` | empty, `screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. See [File names](#file-names) |
 | `Format`, `JpegQuality` | `png`, 90 | `png`, `jpg` or `bmp` |
-| `AutoSave` | 0 | Save every screenshot without asking |
+| `AutoSave`, `CopyFile` | 0, 0 | Save every screenshot without asking; copy the file after saving it |
+| `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |
 | `BarSeconds` | 5 | How long the bar stays beside a copied screenshot |
 | `RecordFormat`, `RecordFps`, `RecordCursor` | `mp4`, 15, 1 | |
-| `HidePrivate` | 0 | 1: the button that hides e-mail addresses and phone numbers |
+| `HidePrivate` | 0 | Hide e-mail addresses and phone numbers by itself |
 | `PinOpacity`, `PinBorder` | 100, 1 | |
 | `ScrollMax` | 20000 | The longest long screenshot, in pixels |
 

@@ -34,8 +34,8 @@ if (A_LineFile = A_ScriptFullPath)
     Screenshot.Main(A_Args.Length ? A_Args[1] : "")
 
 class Settings {
-    static Defaults := Map("AfterChoosing", "adjust", "Controls", 1, "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
-        , "BarSeconds", 5, "HidePrivate", 0, "AutoSave", 0, "Folder", "", "Prefix", "screenshot", "Format", "png", "JpegQuality", 90
+    static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
+        , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
         , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI")
     static _values := ""
 
@@ -74,13 +74,26 @@ class Settings {
         return DirExist(dir) ? dir : A_MyDocuments
     }
 
-    ; A name of the date and time that isn't taken yet
-    static NewFile(ext := "", dir := "") {
-        ext := (ext = "") ? Settings.Get("Format") : ext, dir := (dir = "") ? Settings.Folder() : dir
-        start := dir "\" Settings.Get("Prefix") "_" FormatTime(, "yyyyMMdd_HHmmss"), file := start "." ext
+    ; A name (Settings.FileName) that isn't taken yet; window: the title of the window that was taken
+    static Window := ""
+    static NewFile(ext := "", shot := "") {
+        ext := (ext = "") ? Settings.Get("Format") : ext, shot := IsObject(shot) ? shot : Screenshot.Shot
+        start := Settings.Folder() "\" Settings.NameOf(Settings.Get("FileName"), Settings.Window, IsObject(shot) ? shot.W "x" shot.H : ""), file := start "." ext
         while FileExist(file)
             file := start "_" (A_Index + 1) "." ext
         return file
+    }
+
+    ; Pure function: {window}, {size}, {date}, {time}, and dates and times as in {yyyy-MM-dd}; anything else in braces stays as it is. What a file name
+    ; can't have becomes "-"; time: YYYYMMDDHH24MISS, "" = now
+    static NameOf(pattern, window := "", size := "", time := "") {
+        name := "", pos := 1
+        while RegExMatch(pattern, "\{([^{}]*)\}", &m, pos) {
+            name .= SubStr(pattern, pos, m.Pos - pos), pos := m.Pos + m.Len
+            name .= (m[1] = "window") ? SubStr(window, 1, 60) : (m[1] = "size") ? size : (m[1] = "date") ? FormatTime(time, "yyyy-MM-dd") : (m[1] = "time") ? FormatTime(time, "HH-mm-ss") : RegExMatch(m[1], "^[yMdHhmst\W_]*[yMdHhmst][yMdHhmst\W_]*$") ? FormatTime(time, m[1]) : m[0]
+        }
+        name := Trim(RegExReplace(name SubStr(pattern, pos), '[\\/:*?"<>|\x00-\x1f]+', "-"), " .-_")
+        return (name = "") ? "screenshot" : RTrim(SubStr(name, 1, 150), " .")
     }
 }
 
@@ -129,7 +142,7 @@ class Screenshot {
         Screenshot.Free := mode = "free"
         if (mode = "screen") {
             MouseGetPos(&x, &y)
-            return Screenshot.Take(Screenshot.MonitorAt(x, y))
+            return Screenshot.TakeHidden(Screenshot.MonitorAt(x, y))
         }
         Screenshot.Windows := Screenshot.ListWindows()
         Screenshot.ShowOverlay(), Screenshot.Note("overlay shown")
@@ -238,24 +251,28 @@ class Screenshot {
         return {X: left, Y: top, W: NumGet(info, at + 8, "Int") - left, H: NumGet(info, at + 12, "Int") - top, Scale: dpi / 96}
     }
 
-    ; The window or control at a point: from the outside in the monitor, the window, its controls there from large to small. Level 0 is
-    ; the innermost (Settings.Controls) or the window, the wheel goes from there
+    ; The window or control at a point (Settings.Detect): from the outside in the monitor, the window, with "controls" its controls there
+    ; from large to small. Level 0 is the innermost, the wheel goes from there. With "off" nothing: an empty area
     static TargetAt(x, y) {
+        if (Settings.Get("Detect") = "off")
+            return {X: x, Y: y, W: 0, H: 0}
         there := (a) => x >= a.X && x < a.X + a.W && y >= a.Y && y < a.Y + a.H
         for area in Screenshot.Windows
             if there(area) {
-                if !Screenshot.Inner.Has(area.Hwnd)
-                    Screenshot.Inner[area.Hwnd] := Screenshot.ControlsOf(area)
                 chain := [Screenshot.MonitorAt(x, y), area]
-                for control in Screenshot.Inner[area.Hwnd]
+                for control in Screenshot.InnerOf(area)
                     if (there(control) && control.W * control.H < chain[chain.Length].W * chain[chain.Length].H)
                         chain.Push(control)
-                first := Settings.Get("Controls") ? chain.Length : 2
-                Screenshot.Level := Min(Max(Screenshot.Level, 1 - first), chain.Length - first)
-                return chain[first + Screenshot.Level]
+                Screenshot.Level := Min(Max(Screenshot.Level, 1 - chain.Length), 0)
+                return chain[chain.Length + Screenshot.Level]
             }
         Screenshot.Level := 0
         return Screenshot.MonitorAt(x, y)
+    }
+    static InnerOf(window) {                                                ; its controls, found once; none without "controls"
+        if !Screenshot.Inner.Has(window.Hwnd)
+            Screenshot.Inner[window.Hwnd] := (Settings.Get("Detect") = "controls") ? Screenshot.ControlsOf(window) : []
+        return Screenshot.Inner[window.Hwnd]
     }
     static ControlsOf(window) {                                             ; the larger ones first
         controls := [], order := ""
@@ -267,6 +284,65 @@ class Screenshot {
             if (A_LoopField != "")
                 sorted.Push(controls[StrSplit(A_LoopField, "|")[2]])
         return sorted
+    }
+
+    ;--- edges the outline goes to by itself while it is dragged (Settings.Snap; not with Alt held) ---
+    ; The edge of a window, a control ("controls") or a monitor near a line of the outline, else the line as it is. at: where it is, before
+    ; this pixel; other: where the mouse is along it; across: an x (a vertical line), else a y. An edge hidden by another window doesn't count
+    static SnapTo(at, other, across) {
+        near := Round(8 * Screenshot.MonitorAt(across ? at : other, across ? other : at).Scale), best := at, gap := near + 1
+        top := (from) => Screenshot.WindowAt(across ? from : other, across ? other : from)
+        try_(area, seen) {
+            low := across ? area.X : area.Y, high := low + (across ? area.W : area.H), start := across ? area.Y : area.X, end := start + (across ? area.H : area.W)
+            if (other < start - near || other >= end + near)
+                return
+            for edge in [low, high]
+                if (Abs(edge - at) < gap && (!seen || Screenshot.IsSeen(area, edge = low ? low : high - 1, Min(Max(other, start), end - 1), across)))
+                    gap := Abs(edge - at), best := edge
+        }
+        for area in Screenshot.Windows
+            try_(area, true)
+        for window in [top(at), top(at - 1)]
+            if IsObject(window)
+                for control in Screenshot.InnerOf(window)
+                    try_(control, false)
+        try_(Screenshot.MonitorAt(across ? at : other, across ? other : at), false)
+        return best
+    }
+    static WindowAt(x, y) {
+        for area in Screenshot.Windows
+            if (x >= area.X && x < area.X + area.W && y >= area.Y && y < area.Y + area.H)
+                return area
+        return ""
+    }
+    static IsSeen(window, at, other, across) => IsObject(front := Screenshot.WindowAt(across ? at : other, across ? other : at)) && front.Hwnd = window.Hwnd
+    static Snaps => Settings.Get("Snap") && !GetKeyState("Alt")
+
+    ; The area from where the mouse went down to where it is, both pixels in it
+    static Drawn(start, x, y) {
+        left := Min(start.X, x), right := Max(start.X, x) + 1, top := Min(start.Y, y), bottom := Max(start.Y, y) + 1
+        if Screenshot.Snaps {
+            fromLeft := start.X <= x, fromTop := start.Y <= y
+            l := Screenshot.SnapTo(left, fromLeft ? start.Y : y, true), r := Screenshot.SnapTo(right, fromLeft ? y : start.Y, true)
+            t := Screenshot.SnapTo(top, fromTop ? start.X : x, false), b := Screenshot.SnapTo(bottom, fromTop ? x : start.X, false)
+            if (r > l)
+                left := l, right := r
+            if (b > t)
+                top := t, bottom := b
+        }
+        return {X: left, Y: top, W: right - left, H: bottom - top}
+    }
+
+    ; The area whose edge or corner is dragged: the edges that move
+    static Snapped(area, part, x, y) {
+        if (part = "Move" || !Screenshot.Snaps)
+            return area
+        left := area.X, right := area.X + area.W, top := area.Y, bottom := area.Y + area.H
+        if (part ~= "[WE]")
+            (Abs(left - x) < Abs(right - x)) ? left := Screenshot.SnapTo(left, y, true) : right := Screenshot.SnapTo(right, y, true)
+        if (part ~= "[NS]")
+            (Abs(top - y) < Abs(bottom - y)) ? top := Screenshot.SnapTo(top, x, false) : bottom := Screenshot.SnapTo(bottom, x, false)
+        return (right > left && bottom > top) ? {X: left, Y: top, W: right - left, H: bottom - top} : area
     }
 
     static LastArea() {
@@ -284,7 +360,7 @@ class Screenshot {
         DllCall("msimg32\AlphaBlend", "Ptr", Screenshot.Dim.Dc, "Int", 0, "Int", 0, "Int", Screenshot.W, "Int", Screenshot.H
             , "Ptr", Screenshot.Screen.Dc, "Int", 0, "Int", 0, "Int", Screenshot.W, "Int", Screenshot.H, "UInt", Round((100 - Settings.Get("Dim")) * 2.55) << 16)
         g := Screenshot.Overlay := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale", "ALTRun Screenshot")
-        for message, name in Map(0xF, "OnPaint", 0x14, "OnErase", 0x20, "OnCursor", 0x200, "OnMove", 0x201, "OnDown", 0x202, "OnUp", 0x203, "OnDouble", 0x205, "OnCancel", 0x100, "OnKeyDown", 0x20A, "OnWheel")
+        for message, name in Map(0xF, "OnPaint", 0x14, "OnErase", 0x20, "OnCursor", 0x200, "OnMove", 0x201, "OnDown", 0x202, "OnUp", 0x203, "OnDouble", 0x205, "OnCancel", 0x208, "OnMiddle", 0x100, "OnKeyDown", 0x20A, "OnWheel", 0x112, "OnCommand")
             OnMessage(message, ObjBindMethod(Screenshot, name))
         Screenshot.KeysOn(true)
         MouseGetPos(&x, &y), Screenshot.Mouse := {X: x, Y: y}, Screenshot.Hover := Screenshot.TargetAt(x, y), Marks.Scale := Screenshot.MonitorAt(x, y).Scale
@@ -309,7 +385,7 @@ class Screenshot {
 
     static OnKey(key, *) {
         name := LTrim(key, "+^"), shift := InStr(key, "+") > 0, ctrl := InStr(key, "^") > 0
-        if !IsObject(Screenshot.Overlay)
+        if (!IsObject(Screenshot.Overlay) || Screenshot.Waiting && key != "Esc")
             return
         if Screenshot.Adjusting {
             switch key {
@@ -352,6 +428,7 @@ class Screenshot {
             }
     }
 
+    static OnCommand(wParam, lParam, msg, hwnd) => (Screenshot.IsOverlay(hwnd) && (wParam & 0xFFF0) = 0xF100) ? 0 : ""   ; Alt (no snapping) doesn't open a menu
     static OnErase(wParam, lParam, msg, hwnd) => Screenshot.IsOverlay(hwnd) ? 1 : ""
     static OnCursor(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
@@ -367,6 +444,8 @@ class Screenshot {
     static OnDown(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
+        if Screenshot.Waiting
+            return 0
         MouseGetPos(&x, &y), px := x - Screenshot.X, py := y - Screenshot.Y
         if Screenshot.EndText()                                             ; a click beside the text being typed only ends it
             return 0
@@ -413,7 +492,7 @@ class Screenshot {
                 return
             }
             Screenshot.ShowBarNow(false)
-            Screenshot.Area := Screenshot.Changed(grab.Area, grab.Part, x - grab.X, y - grab.Y)
+            Screenshot.Area := Screenshot.Snapped(Screenshot.Changed(grab.Area, grab.Part, x - grab.X, y - grab.Y), grab.Part, x, y)
         } else if IsObject(start := Screenshot.Start) {
             if (IsObject(Screenshot.Area) && !Screenshot.Adjusting || Abs(x - start.X) >= Screenshot.DragPx || Abs(y - start.Y) >= Screenshot.DragPx) {
                 Screenshot.Leave()
@@ -421,7 +500,7 @@ class Screenshot {
                     Screenshot.Lasso.Push([x - Screenshot.X, y - Screenshot.Y]), a := IsObject(Screenshot.Area) ? Screenshot.Area : {X: start.X, Y: start.Y, W: 1, H: 1}
                     left := Min(a.X, x), top := Min(a.Y, y), Screenshot.Area := {X: left, Y: top, W: Max(a.X + a.W, x + 1) - left, H: Max(a.Y + a.H, y + 1) - top}
                 } else
-                    Screenshot.Area := {X: Min(x, start.X), Y: Min(y, start.Y), W: Abs(x - start.X) + 1, H: Abs(y - start.Y) + 1}
+                    Screenshot.Area := Screenshot.Drawn(start, x, y)
             }
         } else if Screenshot.Adjusting
             return
@@ -440,7 +519,7 @@ class Screenshot {
                 Marks.Add(mark)
             Screenshot.RedrawAll(), Screenshot.RefreshBar()
         } else if IsObject(Screenshot.Grab)
-            Screenshot.Grab := "", Screenshot.Redraw(), Screenshot.ShowBarNow(true), Screenshot.RefreshBar()
+            Screenshot.Grab := "", Screenshot.Redraw(), Screenshot.ShowBarNow(true), Screenshot.RefreshBar(), Screenshot.HideSoon()
         else if IsObject(Screenshot.Start) {
             Screenshot.Start := ""
             if !Screenshot.Adjusting {                                      ; (adjusting: a click outside the outline does nothing)
@@ -463,6 +542,20 @@ class Screenshot {
             return 0
         }
         return Screenshot.OnDown(wParam, lParam, msg, hwnd)
+    }
+
+    ; The middle button (Settings.Middle): pins, saves or reads the area, or the window under the mouse
+    static OnMiddle(wParam, lParam, msg, hwnd) {
+        if !Screenshot.IsOverlay(hwnd)
+            return
+        id := Map("pin", "Pin", "save", "Save", "ocr", "Ocr").Get(Settings.Get("Middle"), ""), area := Screenshot.Hover
+        if (id = "" || Screenshot.Waiting || IsObject(Marks.Current) || IsObject(Screenshot.Grab) || IsObject(Screenshot.Start))
+            return 0
+        if Screenshot.Adjusting
+            SetTimer(() => Screenshot.Do(id), -1)
+        else if area.W
+            SetTimer(() => (Screenshot.Then := id, Screenshot.Chosen(area)), -1)
+        return 0
     }
 
     static OnCancel(wParam, lParam, msg, hwnd) {
@@ -507,23 +600,21 @@ class Screenshot {
         if (!IsObject(Screenshot.Overlay) || !IsObject(area := Screenshot.Inside(area.X, area.Y, area.X + area.W, area.Y + area.H)))
             return
         if (Screenshot.Then != "")
-            return Screenshot.Take(area, Screenshot.Then)
+            return Screenshot.TakeHidden(area, Screenshot.Then)
         if ((Settings.Get("AfterChoosing") = "adjust") = ctrl)       ; Ctrl: the other way (not that of Ctrl+A)
-            return Screenshot.Take(area)
+            return Screenshot.TakeHidden(area)
         Marks.Fill := Settings.Recall("Fill", 0) = 1, Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll()
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
-        if Settings.Get("HidePrivate")
-            Screenshot.Bar.Ids.Push("Redact")
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
-        Screenshot.PlaceBar()
+        Screenshot.PlaceBar(), Screenshot.HideSoon()
     }
 
     ; Back to choosing: a new area is drawn, or a right click
     static Leave() {
         if Screenshot.Adjusting
-            Screenshot.Adjusting := false, Screenshot.CloseBar(), Screenshot.Level := 0, Screenshot.Area := "", Screenshot.Lasso := Screenshot.Free ? [[Screenshot.Start ? Screenshot.Start.X - Screenshot.X : 0, Screenshot.Start ? Screenshot.Start.Y - Screenshot.Y : 0]] : []
+            Screenshot.Adjusting := false, Screenshot.Wanted := "", Screenshot.CloseBar(), Screenshot.Level := 0, Screenshot.Area := "", Screenshot.Lasso := Screenshot.Free ? [[Screenshot.Start ? Screenshot.Start.X - Screenshot.X : 0, Screenshot.Start ? Screenshot.Start.Y - Screenshot.Y : 0]] : []
     }
 
     ; What the mouse is over while the outline can be changed: an edge or corner ("NW", "N"...), "Move" inside, "" outside.
@@ -558,7 +649,7 @@ class Screenshot {
         if Marks.Selected
             Marks.Remember(), Marks.Move(Marks.List[Marks.Selected], dx, dy), Marks.Rebuild(), Screenshot.RedrawAll()
         else if (!resize || area.W + dx >= 1 && area.H + dy >= 1)
-            Screenshot.Area := Screenshot.Changed(area, resize ? "SE" : "Move", dx, dy), Screenshot.Redraw(), Screenshot.PlaceBar()
+            Screenshot.Area := Screenshot.Changed(area, resize ? "SE" : "Move", dx, dy), Screenshot.Redraw(), Screenshot.PlaceBar(), Screenshot.HideSoon()
     }
 
     ;---------------------------------------------------------------------------
@@ -589,13 +680,14 @@ class Screenshot {
             }
         switch id {
             case "Fill":   Marks.Fill := !Marks.Fill, Settings.Remember("Fill", Marks.Fill ? 1 : 0), Screenshot.Restyle(), Screenshot.RefreshBar()
-            case "Redact": Screenshot.Redact()
             case "More":   Screenshot.PickColor()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Cancel": ExitApp()
             default:
                 Screenshot.EndText()
+                if Screenshot.MustWait(id)
+                    return
                 if IsObject(Screenshot.Overlay)
                     Screenshot.Take(Screenshot.Area, id)
                 else
@@ -611,25 +703,77 @@ class Screenshot {
             Marks.Remember(), Marks.List[Marks.Selected].Fill := Marks.Fill && Marks.CanFill(Marks.List[Marks.Selected].Type), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.Width, Marks.Rebuild(), Screenshot.RedrawAll()
     }
 
-    ; A mosaic over every e-mail address and phone number in the area
-    static Redact() {
-        static busy := false
-        if busy
+    ;---------------------------------------------------------------------------
+    ; E-mail addresses and phone numbers covered by themselves (Settings.HidePrivate). Looking takes about two seconds: it is done while the
+    ; outline can be changed, and again for another area; a copy, a file or a pin asked for meanwhile waits for it
+    ;---------------------------------------------------------------------------
+    static Looking := false, Waiting := false, Wanted := "", Looked := "", Covered := []
+    static AreaKey => Screenshot.Area.X "," Screenshot.Area.Y "," Screenshot.Area.W "," Screenshot.Area.H
+    static Hides(id := "") => Settings.Get("HidePrivate") && id != "Scroll" && id != "Record"   ; those take the screen as it is then
+
+    static HideSoon() {
+        static look := () => Screenshot.HideNow()
+        if Screenshot.Hides()
+            SetTimer(look, -300)
+    }
+    static HideNow() {
+        if (Screenshot.Looking || !Screenshot.Adjusting || !IsObject(Screenshot.Overlay) || Screenshot.Looked = Screenshot.AreaKey)
             return
-        busy := true, Screenshot.EndText(), a := Screenshot.Area, x := a.X - Screenshot.X, y := a.Y - Screenshot.Y
-        ToolTip(Words.Get("Looking"), a.X + a.W // 2, a.Y + a.H // 2)
-        places := Reader.Private(Picture(a.W, a.H).Copy(Marks.Picture.Dc, x, y)), busy := false
-        if !IsObject(Screenshot.Overlay)
+        if IsObject(Screenshot.Grab)                                        ; still being dragged
+            return Screenshot.HideSoon()
+        area := Screenshot.Area, key := Screenshot.AreaKey, found := Screenshot.CoverIn(area)
+        if (!Screenshot.Adjusting || !IsObject(Screenshot.Overlay))
             return
-        count := IsObject(places) ? places.Length : 0
-        if count {
+        if (key != Screenshot.AreaKey)                                      ; changed meanwhile
+            return Screenshot.HideSoon()
+        id := Screenshot.Wanted, Screenshot.Wanted := ""
+        if (found || id != "" && Screenshot.AskUnhidden())
+            Screenshot.Looked := key, (id != "") ? SetTimer(() => Screenshot.Do(id), -1) : 0
+    }
+    static MustWait(id) {
+        if (!Screenshot.Hides(id) || !Screenshot.Adjusting || Screenshot.Looked = Screenshot.AreaKey)
+            return false
+        Screenshot.Wanted := id, Screenshot.ShowLooking(Screenshot.Area), SetTimer(() => Screenshot.HideNow(), -1)
+        return true
+    }
+
+    ; Takes the area at once, as it is chosen: looks first
+    static TakeHidden(area, action := "") {
+        if Screenshot.Hides(action) {
+            Screenshot.Waiting := true, Screenshot.Area := area
+            if IsObject(Screenshot.Overlay)
+                Screenshot.RedrawAll()
+            found := Screenshot.CoverIn(area), Screenshot.Waiting := false
+            if (!found && !Screenshot.AskUnhidden())
+                ExitApp()
+        }
+        Screenshot.Take(area, action)
+    }
+
+    ; Looks and puts mosaics over what is there, except where one was before (the user may have deleted it); false: could not look
+    static CoverIn(area) {
+        Screenshot.Looking := true, Screenshot.ShowLooking(area), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
+        places := Reader.Private(Picture(area.W, area.H).Copy(Marks.Source.Dc, x, y)), Screenshot.Looking := false, ToolTip()
+        if !IsObject(places)
+            return false
+        fresh := []
+        for place in places {
+            box := {X: x + place.X - 3, Y: y + place.Y - 3, W: place.W + 6, H: place.H + 6}, known := false
+            for old in Screenshot.Covered
+                known := known || box.X >= old.X - 4 && box.Y >= old.Y - 4 && box.X + box.W <= old.X + old.W + 4 && box.Y + box.H <= old.Y + old.H + 4
+            if !known
+                fresh.Push(box), Screenshot.Covered.Push(box)
+        }
+        if fresh.Length {
             Marks.Remember()
-            for place in places
-                Marks.List.Push({Type: "Mosaic", X1: x + place.X - 3, Y1: y + place.Y - 3, X2: x + place.X + place.W + 3, Y2: y + place.Y + place.H + 3, Color: 0, Width: Max(Marks.Width, 4), Fill: false})
+            for box in fresh
+                Marks.List.Push({Type: "Mosaic", X1: box.X, Y1: box.Y, X2: box.X + box.W, Y2: box.Y + box.H, Color: 0, Width: Max(Marks.Width, 4), Fill: false})
             Marks.Rebuild(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
         }
-        ToolTip(IsObject(places) ? Words.Get("Redacted", count) : Words.Get("ReadFailed", ""), a.X + a.W // 2, a.Y + a.H // 2), SetTimer(() => ToolTip(), -2000)
+        return true
     }
+    static ShowLooking(area) => ToolTip(Words.Get("Looking"), area.X + area.W // 2, area.Y + area.H // 2)
+    static AskUnhidden() => MsgBox(Words.Get("NotHidden"), "ALTRun", 0x131 (IsObject(Screenshot.Overlay) ? " Owner" Screenshot.Overlay.Hwnd : "")) = "OK"   ; Cancel is chosen first
 
     static PickColor() {
         static custom := Buffer(64, 0xFF)
@@ -681,10 +825,11 @@ class Screenshot {
     ; In the overlay's coordinates: the area, its size label, then the mark being drawn, the mark selected, the magnifier
     static Parts() {
         area := IsObject(Screenshot.Area) ? Screenshot.Area : Screenshot.Hover, mouse := Screenshot.Mouse, grab := Screenshot.Grab
-        monitor := Screenshot.MonitorAt(mouse.X, mouse.Y), s := monitor.Scale
+        monitor := Screenshot.MonitorAt(mouse.X, mouse.Y), s := monitor.Scale, parts := []
         box := {X: area.X - Screenshot.X, Y: area.Y - Screenshot.Y, W: area.W, H: area.H, Edge: Round(8 * s), Is: "Area"}
         labelW := Round(100 * s), labelH := Round(22 * s)
-        parts := [box, {X: box.X, Y: (area.Y - labelH - 6 >= monitor.Y) ? box.Y - labelH - 6 : box.Y + 6, W: labelW, H: labelH, Is: "Size", Caption: area.W " × " area.H, Scale: s}]
+        if area.W                                                           ; (nothing under the mouse is taken: Settings.Detect = "off")
+            parts := [box, {X: box.X, Y: (area.Y - labelH - 6 >= monitor.Y) ? box.Y - labelH - 6 : box.Y + 6, W: labelW, H: labelH, Is: "Size", Caption: area.W " × " area.H, Scale: s}]
         if IsObject(Marks.Current)
             part := Marks.Bounds(Marks.Current), part.Is := "Mark", parts.Push(part)
         if (Marks.Selected && Marks.Selected <= Marks.List.Length)
@@ -821,6 +966,8 @@ class Screenshot {
         if (Screenshot.Lasso.Length > 2)                                    ; white around a shape drawn by hand
             DllCall("PatBlt", "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", area.W, "Int", area.H, "UInt", 0xFF0062)
         Screenshot.InLasso(shot.Dc, -x, -y, () => shot.Copy(Marks.Picture.Dc, x, y)), Screenshot.Lasso := []
+        window := Screenshot.WindowAt(area.X + area.W // 2, area.Y + area.H // 2)
+        try Settings.Window := WinGetTitle(IsObject(window) ? window.Hwnd : Screenshot.Before)
         if IsObject(Screenshot.Overlay)
             Screenshot.CloseOverlay()
         else
@@ -830,7 +977,27 @@ class Screenshot {
             Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
         if (action != "")
             return Screenshot.Act(action)
-        Screenshot.Finished(Screenshot.Shot.ToClipboard())
+        copied := Screenshot.Shot.ToClipboard()
+        if !Screenshot.AfterCopy(copied)
+            Screenshot.Finished(copied)
+    }
+
+    ; What else a copied picture does (Settings.PasteAfter, PinAfter); true: it is pinned, this program goes on as the pin
+    static AfterCopy(copied) {
+        if (copied && Settings.Get("PasteAfter"))
+            Screenshot.Paste()
+        if Settings.Get("PinAfter")
+            Pin.Show(Screenshot.Shot, Screenshot.Taken.X, Screenshot.Taken.Y)
+        return Settings.Get("PinAfter")
+    }
+    static Paste() {                                                        ; into the window the user came from; not the desktop or the taskbar
+        try {
+            if (WinGetClass(Screenshot.Before) ~= "^(Progman|WorkerW|Shell_\w*TrayWnd)$")
+                return
+            WinActivate(Screenshot.Before)
+            if WinWaitActive(Screenshot.Before, , 1)
+                KeyWait("Ctrl", "T1"), KeyWait("Shift", "T1"), KeyWait("Alt", "T1"), Send("^v"), Sleep(200)
+        }
     }
 
     ; The bar after the picture was copied (also a long one): goes by itself
@@ -855,9 +1022,11 @@ class Screenshot {
         Screenshot.CloseBar(), shot := Screenshot.Shot, area := Screenshot.Taken
         switch action {
             case "Done":
-                if !shot.ToClipboard()
+                if !(copied := shot.ToClipboard())
                     MsgBox(Words.Get("ClipboardBusy", ""), "ALTRun", 48)
-                Screenshot.Note("copied " shot.W " x " shot.H), ExitApp()
+                Screenshot.Note("copied " shot.W " x " shot.H)
+                if !Screenshot.AfterCopy(copied)
+                    ExitApp()
             case "Save":   Screenshot.Save(shot), ExitApp()
             case "Pin":    Pin.Show(shot, area.X, area.Y)
             case "Ocr":    Reader.Read(shot, area)
@@ -871,7 +1040,7 @@ class Screenshot {
     static Save(shot, owner := 0) {
         if owner
             owner.Opt("+OwnDialogs")
-        ext := Settings.Get("Format"), file := FileSelect("S", Settings.NewFile(ext), Words.Get("SaveTitle"), "PNG / JPG / BMP (*.png; *.jpg; *.bmp)")
+        ext := Settings.Get("Format"), file := FileSelect("S", Settings.NewFile(ext, shot), Words.Get("SaveTitle"), "PNG / JPG / BMP (*.png; *.jpg; *.bmp)")
         if (file = "")
             return false
         if !(file ~= "i)\.(png|jpe?g|bmp)$")
@@ -880,6 +1049,8 @@ class Screenshot {
             return false
         if !shot.Save(file, Settings.Get("JpegQuality"))
             MsgBox(Words.Get("CantWrite", file), Words.Get("SaveTitle"), 48)
+        else if Settings.Get("CopyFile")
+            Record.ToClipboard(file)
         return true
     }
 }

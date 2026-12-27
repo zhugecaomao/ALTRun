@@ -7,7 +7,7 @@
 class Reader {
     static Read(shot, area) {
         base := A_Temp "\altrun-shot-" DllCall("GetCurrentProcessId"), image := base ".png", answer := base ".txt"
-        OnExit((*) => Reader.Delete(image, answer))
+        Reader.DeleteAtEnd(image, answer)
         shot.Save(image), x := area.X + area.W // 2, y := area.Y + area.H // 2, ToolTip(Words.Get("Reading"), x, y)
         found := Reader.UsesScript() ? Reader._Script(image, answer) : Reader._Windows(image, answer)
         if (SubStr(found, 1, 7) = "ERROR: ")
@@ -28,15 +28,24 @@ class Reader {
     }
 
     static _Windows(image, answer, places := false) {
-        script := ""
+        static pid := 0
+        script := "", Reader._pidOf := () => pid
         for name, value in Map("Image", image, "Out", answer, "Lang", EnvGet("ALTRUN_OCR_LANG"))
             script .= "$" name " = '" StrReplace(value, "'", "''") "'`n"
-        try RunWait("powershell.exe -NoProfile -NonInteractive -EncodedCommand " Reader._Base64(script Reader._Engine(places)), , "Hide")
+        try RunWait("powershell.exe -NoProfile -NonInteractive -EncodedCommand " Reader._Base64(script Reader._Engine(places)), , "Hide", &pid)
+        pid := 0
         found := ""
         try found := FileRead(answer, "UTF-8")
         return (SubStr(found, 1, 3) = "OK:") ? SubStr(found, 4) : (found = "") ? "ERROR: PowerShell" : found
     }
 
+    ; The picture and what was read don't stay behind when this program ends while Windows is still reading them
+    static _pidOf := () => 0
+    static DeleteAtEnd(files*) {
+        static done := false
+        if !done
+            done := true, OnExit((*) => ((reading := Reader._pidOf.Call()) ? (ProcessClose(reading), ProcessWaitClose(reading, 1)) : 0, Reader.Delete(files*)))
+    }
     static Delete(files*) {
         for path in files
             try FileDelete(path)
@@ -114,7 +123,7 @@ try {
     ;--- what shouldn't be seen ---------------------------------------------
     ; The places of e-mail addresses and phone numbers in a picture -> [{X, Y, W, H}...]; "" when it could not be read
     static Private(shot) {
-        base := A_Temp "\altrun-shot-" DllCall("GetCurrentProcessId"), image := base ".png", answer := base ".txt", shot.Save(image)
+        base := A_Temp "\altrun-shot-" DllCall("GetCurrentProcessId"), image := base ".png", answer := base ".txt", Reader.DeleteAtEnd(image, answer), shot.Save(image)
         found := Reader._Windows(image, answer, true), Reader.Delete(image, answer)
         return (SubStr(found, 1, 7) = "ERROR: ") ? "" : Reader.PrivateIn(found)
     }

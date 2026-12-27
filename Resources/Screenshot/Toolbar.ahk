@@ -178,9 +178,6 @@ class Toolbar {
                     if Mod(A_Index, 2)
                         Gdip.FillRect(g, Gdip.Brush(color), x - r + Mod(A_Index - 1, 3) * r * 0.67, y - r + ((A_Index - 1) // 3) * r * 0.67, r * 0.67, r * 0.67)
                 return Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r)
-            case "Redact":                                                  ; a line with a part of it covered
-                Gdip.Line(g, pen, x - r, y - r * 0.7, x + r, y - r * 0.7), Gdip.Line(g, pen, x - r, y + r * 0.8, x + r * 0.2, y + r * 0.8)
-                return Gdip.FillRect(g, Gdip.Brush(color), x - r, y - r * 0.3, 2 * r, r * 0.65)
             case "Blur":
                 Loop 4
                     Gdip.FillEllipse(g, Gdip.Brush(color, 40 + A_Index * 20), x - r * (1.25 - A_Index * 0.22), y - r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22))

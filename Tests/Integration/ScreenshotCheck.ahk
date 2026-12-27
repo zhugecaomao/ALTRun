@@ -8,6 +8,7 @@
 ;   marks     the drawing tools, undo, moving and deleting, the control under the mouse, the delay
 ;   pins      from the clipboard, turning, closing them all; saving by itself; a long picture of a list, every row once
 ;   altrun    started from ALTRun with its default settings (a copy of it in a temporary folder): PrintScreen, the keyword, a search
+;   options   what is found under the mouse, going to window edges, file names, the middle button, what follows a copy or a saved file
 ;   record    MP4 and GIF, reading a text, a long picture of a web page with a heading that stays (Edge)
 ;
 ;   AutoHotkey64.exe ScreenshotCheck.ahk [part] [folder for pictures] [program: "...\ALTRun.exe" /script]
@@ -17,7 +18,7 @@
 #NoTrayIcon
 CoordMode("Mouse", "Screen"), CoordMode("Pixel", "Screen"), SetTitleMatchMode(3), SendMode("Event"), SetMouseDelay(15)
 part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", program := (A_Args.Length > 2) ? A_Args[3] : '"' A_AhkPath '"'
-script := A_ScriptDir "\..\..\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "record", RecordPart, "altrun", AltrunPart)
+script := A_ScriptDir "\..\..\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
 try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 Say(t) => FileAppend(t "`n", "*")
 Check(name, ok, info := "") {
@@ -73,7 +74,7 @@ Shot(name) {
     DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
     DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
 }
-EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Controls=0`nStateFile=" out "\state.ini`nFolder=" out "`nAfterChoosing="
+EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.ini`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
 Texts() {
     lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
@@ -172,7 +173,7 @@ MarksPart() {
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Sleep(1500), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
     A_Clipboard := "", Run(program ' "' script '" screen', , , &pid), Sleep(1500), r := Clip(), Check("the monitor at once", r.W = A_ScreenWidth, r.W " x " r.H), ProcessClose(pid)
     ; the control under the mouse, the window around it with the wheel, every monitor, a mark's color changed
-    EnvSet("ALTRUN_SHOT", StrReplace(base, "Controls=0", "Controls=1") "copy"), pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(200), Shot("m4-control"), Click(), Sleep(600), Check("a control clicked", Clipped(120, 60, "FF8800"), Got()), ProcessClose(pid)
+    EnvSet("ALTRUN_SHOT", StrReplace(base, "Detect=window", "Detect=controls") "copy"), pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(200), Shot("m4-control"), Click(), Sleep(600), Check("a control clicked", Clipped(120, 60, "FF8800"), Got()), ProcessClose(pid)
     pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click("WheelUp"), Sleep(200), Click(), Sleep(600), r := Clip(), Check("wheel: the window around it", r.W > 480 && r.H > 300, Got()), ProcessClose(pid)
     pid := Start(), Send("^a"), Sleep(900), Check("every monitor", Clipped(SysGet(78), SysGet(79)), Got()), ProcessClose(pid)
     Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Sleep(200), Check("Esc ends", !ProcessExist(pid))
@@ -218,8 +219,63 @@ PinsPart() {
     r := Clip(), Check("a long picture: every row", Abs(r.H - 120 * rowH) <= rowH, r.W " x " r.H ", rows " rowH " x 120 = " 120 * rowH ", " (A_TickCount - began) " ms"), Shot("s1-long"), ProcessClose(pid)
 }
 
+OptionsPart() {
+    global
+    ; the window as it is seen, without its invisible borders
+    rect := Buffer(16), DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", g.Hwnd, "UInt", 9, "Ptr", rect, "UInt", 16) && DllCall("GetWindowRect", "Ptr", g.Hwnd, "Ptr", rect)
+    fx := NumGet(rect, 0, "Int"), fy := NumGet(rect, 4, "Int"), fw := NumGet(rect, 8, "Int") - fx, fh := NumGet(rect, 12, "Int") - fy
+    PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
+    With(more, how := "copy") => (Mode(how, more), A_Clipboard := "", pid := Start())
+    ; under the mouse: the window, not the control in it; nothing
+    With(""), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click(), Sleep(600), Check("the window, not the control", Clipped(fw, fh), Got()), ProcessClose(pid)
+    With("Detect=off"), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Shot("s1-off"), Click(), Sleep(400), Check("nothing found: a click takes nothing", ProcessExist(pid) && Clipped(0, 0), Got())
+    Pick(L, T, L + 199, T + 99), Sleep(300), Check("... but an area is taken", Clipped(200, 100), Got()), ProcessClose(pid)
+    ; the outline goes to the edges near it; not with Alt, not when turned off, not to an edge behind another window
+    With(""), Pick(fx + 5, fy - 4, fx + fw + 4, fy + fh - 6), Sleep(300), Check("snaps to the window", Clipped(fw, fh), Got() ", window " fw " x " fh), ProcessClose(pid)
+    With(""), Drag(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Send("{Alt down}"), MouseMove(fx + fw - 5, fy + fh - 5, 2), Sleep(100), Click("Up"), Sleep(100), Send("{Alt up}"), Sleep(500), Check("not with Alt", Clipped(fw - 9, fh - 9), Got()), ProcessClose(pid)
+    With("Snap=0"), Pick(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Sleep(300), Check("not when turned off", Clipped(fw - 10, fh - 10), Got()), ProcessClose(pid)
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, fx + fw - 5, fy + fh + 5), Shot("s2-snap"), Click("Up"), Sleep(150), Press("Done"), Check("a corner dragged snaps", Clipped(fx + fw - L, fy + fh - T), Got())
+    cover := Gui("-DPIScale +AlwaysOnTop -Caption", "Cover"), cover.BackColor := "EEEEEE", cover.Show("NoActivate x" (fx + fw - 100) " y" (fy + 60) " w200 h150"), Sleep(300)
+    With(""), Pick(L, T, fx + fw - 100 + 40, T + 99), Sleep(300), r := Clip(), Check("no edge near", r.W = fx + fw - 100 + 41 - L, Got()), ProcessClose(pid)
+    With(""), Pick(L, fy + 100, fx + fw - 5, fy + 180), Sleep(300), r := Clip(), Check("an edge behind another window doesn't count", r.W = fx + fw - 4 - L, Got()), ProcessClose(pid), cover.Destroy(), Sleep(200)
+    ; the name of the file: date, title, size; what a name can't have; the second one of the same name
+    Loop Files, out "\Plan*.png"
+        FileDelete(A_LoopFileFullPath)
+    g.Title := "A/B: plan?", name := out "\Plan_" FormatTime(, "yyyy-MM") " A-B- plan-_200x100"
+    Loop 2
+        With("AutoSave=1`nFileName=Plan_{yyyy-MM} {window}_{size}"), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
+    Check("the file's name", FileExist(name ".png") && FileExist(name "_2.png"), name), g.Title := "Known window"
+    ; the middle button pins the area, or the window under the mouse; a copy that is pinned too
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Sleep(600), Check("the middle button pins", PinOf(pid) != 0, Windows(pid)), ProcessClose(pid)
+    With("", "adjust"), MouseMove(cx + 80, cy + 60, 2), Sleep(100), Click("Middle"), Sleep(600), pin := PinOf(pid), WinGetPos(, , &pw, , pin), Check("... the window at once", pin && Abs(pw - fw) <= 2, pin ? pw : ""), ProcessClose(pid)
+    With("Middle=off", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Sleep(400), Check("... not when turned off", !PinOf(pid) && WinExist("ALTRun Screenshot ahk_pid " pid)), Send("{Esc}")
+    With("PinAfter=1"), Pick(L, T, L + 199, T + 99), Sleep(400), Check("copied and pinned", PinOf(pid) && Clipped(200, 100), Got()), ProcessClose(pid)
+    ; pasted into the window it was started from: its box gets a Ctrl+V
+    writing := Gui("-DPIScale", "Writing"), box := writing.AddEdit("w200 h60 Multi"), writing.Show("x900 y500"), WinWaitActive(writing.Hwnd, , 3), box.Focus(), pasted := 0
+    OnMessage(0x102, (wParam, lParam, msg, hwnd) => (hwnd = box.Hwnd && wParam = 0x16) ? (pasted += 1, 0) : "")
+    for how in ["copy", "adjust"] {
+        WinActivate(writing.Hwnd), WinWaitActive(writing.Hwnd, , 3), pasted := 0, With("PasteAfter=1", how), Pick(L, T, L + 199, T + 99), (how = "adjust") ? Press("Done") : 0, Sleep(900)
+        Check("pasted after copying (" how ")", pasted = 1 && Clipped(200, 100), pasted " " Got()), ProcessClose(pid)
+    }
+    WinActivate(writing.Hwnd), pasted := 0, With(""), Pick(L, T, L + 199, T + 99), Sleep(600), Check("not pasted by default", pasted = 0), ProcessClose(pid), writing.Destroy()
+    ; saved with the dialog: the file is on the clipboard
+    With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 8), Sleep(700), Send("{Enter}"), WinWaitClose(dialog, , 5), Sleep(700)
+    Check("saved, and the file copied", FileExist(out "\Plan dialog.png") && DllCall("IsClipboardFormatAvailable", "UInt", 15), Windows(pid)), ProcessClose(pid)
+}
+
 RecordPart() {
     global
+    ClipWaitPicture(seconds) {
+        began := A_TickCount
+        while (A_TickCount - began < seconds * 1000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(100)
+    }
+    RunRead() {                                                             ; the text of the picture on the clipboard takes its place
+        Run(program ' "' script '" readclip', , , &reader), Sleep(500), began := A_TickCount
+        while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(200)
+        Sleep(300), ProcessClose(reader)
+    }
     ; recordings, the text, a web page with a heading that stays
     Wait(ms) => (Sleep(ms), 0)
     for kind in ["mp4", "gif"] {
@@ -241,12 +297,16 @@ RecordPart() {
     ; what shouldn't be seen: found by its text, and gone when the picture is read again
     note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
     note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
-    Mode("adjust", "HidePrivate=1"), Ids.InsertAt(12, "Redact"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125), Press("Redact"), Sleep(6000), Shot("o-private"), Press("Done"), Sleep(300)
-    Ids.RemoveAt(12)
-    Run(program ' "' script '" readclip', , , &pid), Sleep(500), began := A_TickCount
-    while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
-        Sleep(200)
-    Sleep(300), Check("e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard), ProcessClose(pid), note.Destroy()
+    ; by themselves, once as the picture is copied before they are found (it waits), once copied as soon as it is chosen
+    for how in ["adjust", "copy"] {
+        Mode(how, "HidePrivate=1"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125)
+        if (how = "adjust")
+            Press("Done"), Check("waits until it has looked", ProcessExist(pid) && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+        ClipWaitPicture(25), Sleep(300), Shot("o-private-" how), ProcessClose(pid)
+        RunRead()
+        Check(how ": e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard)
+    }
+    note.Destroy()
     ; the page: 100 rows of 40 pixels, each with a bar whose color tells its number; the heading (50 pixels) stays
     page := out "\page.html"
     try FileDelete(page)

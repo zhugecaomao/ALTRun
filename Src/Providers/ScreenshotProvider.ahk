@@ -62,7 +62,7 @@ class ScreenshotProvider {
     ; The settings as Screenshot.ahk reads them (Settings.Defaults there has the same names)
     static SettingLines() {
         settings := AppSettings.Feature("Screenshot"), lines := ""
-        for name in ["AfterChoosing", "Controls", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "AutoSave", "Prefix", "Format", "JpegQuality"
+        for name in ["AfterChoosing", "Detect", "Snap", "Middle", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "PasteAfter", "PinAfter", "AutoSave", "CopyFile", "FileName", "Format", "JpegQuality"
                    , "PinOpacity", "PinBorder", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor"]
             lines .= name "=" settings[name] "`n"
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"

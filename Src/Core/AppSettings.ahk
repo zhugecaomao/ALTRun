@@ -849,7 +849,9 @@ class AppSettings {
                     "Hotkey"       , "PrintScreen",                         ; choose an area; the other commands get hotkeys on the Hotkeys page
                     "Keyword"      , "cap",                                 ; "cap " lists the screenshot commands
                     "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
-                    "Controls"     , 1,                                     ; a click takes the control under the mouse, not only the window
+                    "Detect"       , "window",                              ; what a click takes: "window", "controls" (also buttons and panes, the wheel goes in and out) or "off"
+                    "Snap"         , 1,                                     ; the outline goes to the edges of windows while it is dragged; not with Alt
+                    "Middle"       , "pin",                                 ; the middle button: "pin" / "save" / "ocr" / "off"
                     "Magnifier"    , 1,
                     "Dim"          , 45,                                    ; % the screen is darkened while choosing
                     "OutlineColor" , "0078D7",
@@ -858,10 +860,13 @@ class AppSettings {
                     "Delay"        , 3,                                     ; seconds, for the command "After a Delay"
                     "BarSeconds"   , 5,                                     ; how long the bar stays beside a copied picture
                     "Folder"       , "",                                    ; "" = Pictures\Screenshots
-                    "Prefix"       , "screenshot",                          ; the date and time follow in the file name
+                    "FileName"     , "screenshot_{yyyyMMdd}_{HHmmss}",      ; dates and times, {window}, {size}
                     "Format"       , "png",                                 ; png / jpg / bmp
                     "JpegQuality"  , 90,
-                    "HidePrivate"  , 0,                                     ; a button that covers e-mail addresses and phone numbers
+                    "HidePrivate"  , 0,                                     ; e-mail addresses and phone numbers are covered by themselves
+                    "PasteAfter"   , 0,                                     ; a copied picture is pasted into the window the user came from
+                    "PinAfter"     , 0,                                     ; ... and pinned
+                    "CopyFile"     , 0,                                     ; a saved file is copied, to paste it as an attachment
                     "AutoSave"     , 0,
                     "PinOpacity"   , 100,
                     "PinBorder"    , 1,

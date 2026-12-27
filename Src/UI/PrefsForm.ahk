@@ -635,6 +635,39 @@ class PrefsForm {
         return {First: first, Label2: label2, Second: second}
     }
 
+    ; A page with many short settings, in three columns with the same edges in every row: the first one as wide as a drop-down needs, two
+    ; narrow ones for numbers; the last one ends at the right edge of the page, as the long boxes do.
+    ; column 1 / 2 / 3, 2.5: from the second to the right edge -> where its label and its box start, and the box's width
+    static CellAt(column) {
+        right := PrefsForm.ContentX + PrefsForm.ContentW, box := 52, label := 84, gap := 12
+        third := right - box - label, second := third - gap - box - label
+        if (column = 1)
+            return {Label: PrefsForm.LabelX(), Box: PrefsForm.InputX(), W: second - gap - PrefsForm.InputX()}
+        return (column = 3) ? {Label: third, Box: third + label, W: box} : {Label: second, Box: second + label, W: (column = 2) ? box : right - second - label}
+    }
+
+    ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input)
+    static Cells(cells*) {
+        controls := []
+        for cell in cells {
+            at := PrefsForm.CellAt(cell[1]), PrefsForm._y += 3
+            controls.Push(label := PrefsForm.Add("Text", "x" at.Label, I18n.T(cell[3])))
+            PrefsForm._y -= 3
+            if (cell[1] = 1)
+                PrefsForm.FitLabel(label, I18n.T(cell[3]))
+            rest := cell.Clone(), rest.RemoveAt(1, 3)
+            controls.Push(PrefsForm.Input(at.Box, cell[2], cell[3], at.W, rest*))
+        }
+        PrefsForm.Below(8, controls*)
+    }
+
+    ; Two check boxes on a row, at the first and the second column; each [path, labelKey]
+    static CellChecks(left, right) {
+        y := PrefsForm._y, second := PrefsForm.CellAt(2).Label
+        PrefsForm.Check(left[1], left[2], PrefsForm.LabelX(), , , second - 8 - PrefsForm.LabelX()), below := PrefsForm._y, PrefsForm._y := y
+        PrefsForm.Check(right[1], right[2], second), PrefsForm._y := Max(below, PrefsForm._y)
+    }
+
     ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:
     ; move the right label and box of the other rows to the rightmost one
     static AlignPairRows(rows*) {
