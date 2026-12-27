@@ -315,6 +315,17 @@ OptionsPart() {
         Check("pasted after copying (" how ")", pasted = 1 && Clipped(200, 100), pasted " " Got()), ProcessClose(pid)
     }
     WinActivate(writing.Hwnd), pasted := 0, With(""), Pick(L, T, L + 199, T + 99), Sleep(600), Check("not pasted by default", pasted = 0), ProcessClose(pid), writing.Destroy()
+    ; another program holds the clipboard: waited for; held for longer: asked, and Retry copies it; ALTRun is told (this script takes its place)
+    told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
+    With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), Sleep(1500), DllCall("CloseClipboard"), Sleep(300)
+    Check("clipboard held for 1.5 s: copied, no question", Clipped(200, 100) && !WinExist("ALTRun ahk_class #32770 ahk_pid " pid), Got()), Sleep(600), Check("told ALTRun who held it", InStr(told, "-ScreenshotNote`nwaited ") && InStr(told, "AutoHotkey"), told)
+    told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), question := WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 8)
+    Check("held for longer: asks, in front", question && (WinGetExStyle(question) & 8), Windows(pid)), Shot("o9-held"), DllCall("CloseClipboard"), PostMessage(0x111, 4, 0, , question), WinWaitClose(question, , 3)   ; WM_COMMAND, IDRETRY
+    Check("Retry copies it", Clipped(150, 100) && !ProcessWaitClose(pid, 3), Got())
+    ; an older picture put back right after the copy, as Windows' Snipping Tool can: this one stays
+    With("", "adjust"), Pick(L, T, L + 119, T + 79), Send("{Enter}"), WaitPicture(), Sleep(300), older := ClipboardAll(), ProcessWaitClose(pid, 3)
+    told := "", With("AltRun=" A_ScriptHwnd, "adjust"), A_Clipboard := "", Pick(L, T, L + 199, T + 99), Send("{Enter}"), WaitPicture(), A_Clipboard := older, was := Got(), Sleep(1200)
+    Check("an older picture put back: replaced", InStr(was, "120 x 80") && Clipped(200, 100), was " then " Got() " " told), ProcessClose(pid), OnMessage(0x4A, tell, 0)
     ; saved with the dialog: the file is on the clipboard
     With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 8), Sleep(700), Send("{Enter}"), WinWaitClose(dialog, , 5), Sleep(700)
     Check("saved, and the file copied", FileExist(out "\Plan dialog.png") && DllCall("IsClipboardFormatAvailable", "UInt", 15), Windows(pid)), ProcessClose(pid)

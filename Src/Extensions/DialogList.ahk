@@ -17,7 +17,6 @@
 class DialogList {
     static Arg   := "-SelectInDialog"
     static Title := "ALTRun Select in Dialog"                               ; of its main window, so it isn't taken for "an ALTRun already running"
-    static Script := A_ScriptFullPath                                       ; replaced in the tests
     static TimeoutMs := 10000                                               ; it is ended then
     static ListWaitMs := 2000                                               ; for the row: the list may still be loading
     static _child := "", LastResult := ""
@@ -30,9 +29,7 @@ class DialogList {
         DialogList._child := ChildProcess.Start(DialogList.LineFor(filePath, dialog), (result) => DialogList._Done(result), {TimeoutMs: DialogList.TimeoutMs, MaxStdout: 4096})
     }
 
-    static LineFor(filePath, dialog) {
-        return (A_IsCompiled ? "" : '"' A_AhkPath '" /ErrorStdOut ') '"' DialogList.Script '" ' DialogList.Arg " " dialog " " Win.QuoteArg(filePath)
-    }
+    static LineFor(filePath, dialog) => App.OwnLine(DialogList.Arg, dialog, filePath)
 
     ; Another folder or file was chosen
     static Stop() {

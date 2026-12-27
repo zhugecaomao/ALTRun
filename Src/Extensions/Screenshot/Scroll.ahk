@@ -19,7 +19,7 @@ class Scroll {
         Screenshot.Shot := Scroll.Joined(), Scroll.Strips := []
         if Settings.Get("AutoSave")
             Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
-        Screenshot.Finished(Screenshot.Shot.ToClipboard())
+        Screenshot.Finished(Screenshot.Copy(Screenshot.Shot))
     }
     static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
 

@@ -391,7 +391,7 @@ class UpdateChecker {
             return
         }
         progress := UpdateChecker._Progress(I18n.T("Update.Downloading", release.Version), () => UpdateChecker.CancelInstall())
-        job := {Release: release, Progress: progress, Request: "", Sources: UpdateChecker.DownloadSources(release), Source: 0, Started: A_TickCount, Via: ""}
+        job := {Release: release, Progress: progress, Request: "", Child: "", Sources: UpdateChecker.DownloadSources(release), Source: 0, Started: A_TickCount, Via: ""}
         UpdateChecker._installing := job
         try {
             dir := UpdateChecker.TempDir
@@ -445,19 +445,45 @@ class UpdateChecker {
         if TextTools.Match(message, "^HTTP 4\d\d")
             return UpdateChecker._InstallFailed(job, message)
         Logger.Warn("UpdateChecker: background download failed (" message "), trying again with AutoHotkey's Download")
-        try job.Progress["Cancel"].Enabled := false
         UpdateChecker._SayFallback(job.Progress)
         job.Via := "AutoHotkey Download, " UpdateChecker.Host(job.Release.ZipUrl)
-        try {
-            UpdateChecker.downloadFn.Call(job.Release.ZipUrl, zip)
-        } catch as e
-            return UpdateChecker._InstallFailed(job, e.Message)
-        UpdateChecker._Downloaded(job, zip)
+        job.Request := "", job.Child := UpdateChecker.downloadFn.Call(job.Release.ZipUrl, zip
+            , (error) => (error = "") ? UpdateChecker._Downloaded(job, zip) : UpdateChecker._InstallFailed(job, error))
     }
-    static downloadFn := (url, file) => Download(url, file)                   ; replaced in the tests
+    static downloadFn := (url, file, done) => UpdateChecker._DownloadApart(url, file, done)   ; replaced in the tests
 
-    ; AutoHotkey's Download holds ALTRun until it ends, with no time limit: the progress window says so (one more line for the text)
-    ; and is painted now, since nothing repaints it while that download runs
+    ; AutoHotkey's Download holds the program until it ends and has no time limit. So ALTRun starts itself once more for it
+    ; (-DownloadUpdate <url> <file>), which can be stopped: by Cancel and after DownloadTimeoutMs. done(error): "" = downloaded
+    static DownloadArg := "-DownloadUpdate"
+    static _DownloadApart(url, file, done) {
+        limit := UpdateChecker.DownloadTimeoutMs
+        return ChildProcess.Start(App.OwnLine(UpdateChecker.DownloadArg, url, file), (result) => done.Call(result.Error != "" ? result.Error
+            : result.TimedOut ? "Timed out after " Round(limit / 1000) " s"
+            : result.ExitCode ? Trim(result.Stdout " " result.Stderr, " `r`n") || "exit code " result.ExitCode : ""), {TimeoutMs: limit, MaxStdout: 4096})
+    }
+
+    ; The started process. Only ALTRun's own releases: this isn't a way to download anything else
+    static RunDownload(args) {
+        A_IconHidden := true, Logger.Enabled := false, problem := ""
+        DllCall("SetWindowTextW", "Ptr", A_ScriptHwnd, "Str", "ALTRun Update Download")   ; not taken for "an ALTRun already running"
+        if !(args.Length >= 3 && UpdateChecker.IsReleaseUrl(args[2]))
+            problem := "not a download of an ALTRun release"
+        else
+            try Download(args[2], args[3])
+            catch as e
+                problem := e.Message
+        if (problem != "")
+            try FileAppend(problem "`n", "*", "UTF-8-RAW")
+        ExitApp(problem = "" ? 0 : 1)
+    }
+    static IsReleaseUrl(url) {
+        for start in [App.RepoUrl "/releases/download/", UpdateChecker.MirrorUrl]
+            if (SubStr(url, 1, StrLen(start)) = start)
+                return true
+        return false
+    }
+
+    ; The progress window says so (one more line for the text)
     static _SayFallback(dlg) {
         try {
             text := dlg["Text"]
@@ -468,7 +494,6 @@ class UpdateChecker {
                 dlg[name].Move(, y + h)
             }
             dlg.Show("AutoSize NoActivate")
-            DllCall("UpdateWindow", "Ptr", dlg.Hwnd)
         }
     }
 
@@ -517,6 +542,8 @@ class UpdateChecker {
             return false
         if IsObject(job.Request)
             HttpGet.Cancel(job.Request)
+        if IsObject(job.Child)
+            ChildProcess.Kill(job.Child)
         UpdateChecker._EndInstall(job)
         try DirDelete(UpdateChecker.TempDir, true)
         Logger.Debug("UpdateChecker: download of " job.Release.Version " cancelled")

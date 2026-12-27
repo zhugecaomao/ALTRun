@@ -47,7 +47,7 @@ class Record {
     static ToClipboard(path) {                                              ; the file, as Explorer copies it (CF_HDROP)
         size := 20 + (StrLen(path) + 2) * 2, memory := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", size, "Ptr"), p := DllCall("GlobalLock", "Ptr", memory, "Ptr")
         NumPut("UInt", 20, p), NumPut("UInt", 1, p, 16), StrPut(path, p + 20, "UTF-16"), DllCall("GlobalUnlock", "Ptr", memory)
-        if DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+        if Clip.Open()
             DllCall("EmptyClipboard"), DllCall("SetClipboardData", "UInt", 15, "Ptr", memory), DllCall("CloseClipboard")
     }
 }

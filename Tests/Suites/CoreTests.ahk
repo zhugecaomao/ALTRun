@@ -635,7 +635,8 @@ class CoreTests {
         eq := (n, a, e) => TestRunner.Equal("Chinese." n, a, e)
         eq("to simplified", Kanji.ToSimplified("請於週五前發送報價單給臺灣客戶, 以後複核後續傳真"), "请于周五前发送报价单给台湾客户, 以后复核后续传真")
         eq("several to one", Kanji.ToSimplified("發頭髮 裏面麵條 乾淨幹部 復複 歷曆 盡儘 係繫 製 鬆 穀 隻 鍾鐘 什麼"), "发头发 里面面条 干净干部 复复 历历 尽尽 系系 制 松 谷 只 钟钟 什么")
-        eq("words that stay", Kanji.ToSimplified("乾隆年間, 乾坤, 瞭望, 瞭解, 著名"), "乾隆年间, 乾坤, 瞭望, 了解, 著名")
+        eq("words that stay", Kanji.ToSimplified("乾隆年間, 乾坤, 瞭望, 瞭解"), "乾隆年间, 乾坤, 瞭望, 了解")
+        eq("著 or 着", Kanji.ToSimplified("看著, 隨著, 接著說, 意味著, 著急, 著手; 著名, 著作, 著者, 名著, 顯著, 土著, 著書立說, 金庸 著"), "看着, 随着, 接着说, 意味着, 着急, 着手; 著名, 著作, 著者, 名著, 显著, 土著, 著书立说, 金庸 著")
         eq("simplified stays", Kanji.ToSimplified("皇后以后, 系统 A1"), "皇后以后, 系统 A1")
         eq("to traditional", Kanji.ToTraditional("传送报价单, 树木上涨"), "傳送報價單, 樹木上漲")
         eq("one-way words aren't used to traditional", Kanji.ToTraditional("皇后, 制度, 系列, 山峰"), "皇后, 制度, 系列, 山峰")
@@ -2051,6 +2052,8 @@ class CoreTests {
         savedCheck := UpdateChecker.GetOwnPropDesc("Check")
         UpdateChecker.DefineProp("Check", {Call: (self, install := false, test := false) => checks.Push(install test)})
         try {
+            App._HandleCommandLine(["-ScreenshotNote", "the clipboard is kept open by X.exe"], true)
+            eq("a note of a screenshot goes to the log", Logger.Recent.Length && InStr(Logger.Recent[-1], "Screenshot: the clipboard is kept open by X.exe") > 0, true)
             App._HandleCommandLine(["-Update"])
             App._HandleCommandLine(["-Update"], true)
             eq("-Update: at start-up / handed over", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "10|00")
@@ -2440,13 +2443,15 @@ class CoreTests {
                 eq("cancel: nothing to cancel now", UpdateChecker.CancelInstall(), false)
 
                 ; a network error: one more try with Download() (fake here); an HTTP error isn't tried again
-                downloads := [], savedDownload := UpdateChecker.downloadFn, asked.Length := 0
+                downloads := [], savedDownload := UpdateChecker.downloadFn, asked.Length := 0, problem := ""
                 shown := {Text: "", BarBelow: 0}                                   ; what the progress window says while Download() holds ALTRun
-                FakeDownload(url, target) {
-                    downloads.Push(url), FileAppend("x", target)
+                FakeDownload(url, target, done) {
+                    downloads.Push(url), FileAppend("x", target), cancelOn := UpdateChecker._installing.Progress["Cancel"].Enabled
                     dlg := UpdateChecker._installing.Progress
                     dlg["Text"].GetPos(, &textY, , &textH), dlg["Bar"].GetPos(, &barY)
-                    shown.Text := dlg["Text"].Value, shown.BarBelow := (barY >= textY + textH)
+                    shown.Text := dlg["Text"].Value, shown.BarBelow := (barY >= textY + textH) "|" cancelOn
+                    SetTimer(() => done.Call(problem), -20)
+                    return ""
                 }
                 UpdateChecker.downloadFn := FakeDownload
                 try {
@@ -2454,9 +2459,14 @@ class CoreTests {
                     fakes[n].status := 12029, fakes[n].readyState := 4             ; ERROR_INTERNET_CANNOT_CONNECT
                     TestUtil.WaitFor(() => asked.Length)
                     eq("network error: tried again with Download()", downloads.Length "|" (downloads.Length ? downloads[1] : ""), "1|" release.ZipUrl)
-                    eq("network error: the window says so first, the bar below the longer text", shown.Text "|" shown.BarBelow, I18n.T("Update.Fallback") "|1")
+                    eq("network error: the window says so, the bar below the longer text, it can be cancelled", shown.Text "|" shown.BarBelow, I18n.T("Update.Fallback") "|1|1")
                     eq("network error: then verified (wrong checksum here)", asked.Length && InStr(asked[1], I18n.T("Update.Corrupt")) > 0, true)
-                    asked.Length := 0, downloads.Length := 0
+                    asked.Length := 0, downloads.Length := 0, problem := "Timed out after 300 s"
+                    UpdateChecker.Install(release), n := fakes.Length
+                    fakes[n].status := 12029, fakes[n].readyState := 4
+                    TestUtil.WaitFor(() => asked.Length)
+                    eq("Download() fails too: says why, window closed", (asked.Length && InStr(asked[1], problem) > 0) "|" UpdateChecker._installing, "1|")
+                    asked.Length := 0, downloads.Length := 0, problem := ""
                     UpdateChecker.Install(release), n := fakes.Length
                     fakes[n].status := 404, fakes[n].statusText := "Not Found", fakes[n].readyState := 4
                     TestUtil.WaitFor(() => asked.Length)
@@ -2506,6 +2516,21 @@ class CoreTests {
                     eq("mirror wrong checksum: GitHub's zip verified (wrong here too)", asked.Length && InStr(asked[1], I18n.T("Update.Corrupt")) > 0, true)
                 } finally
                     UpdateChecker.downloadFn := savedDownload
+                ; the real one is a process of its own: refuses other addresses, ends at the time limit, and Cancel ends it
+                ended := [], limit := UpdateChecker.DownloadTimeoutMs
+                try {
+                    UpdateChecker._DownloadApart("https://example.test/x.zip", root "\x.zip", (error) => ended.Push(error))
+                    TestUtil.WaitFor(() => ended.Length, 15000)
+                    eq("apart: only ALTRun's releases", ended.Length ? ended[1] : "", "not a download of an ALTRun release")
+                    UpdateChecker.DownloadTimeoutMs := 1, ended.Length := 0
+                    UpdateChecker._DownloadApart("https://example.test/x.zip", root "\x.zip", (error) => ended.Push(error))
+                    TestUtil.WaitFor(() => ended.Length)
+                    eq("apart: time limit", ended.Length && InStr(ended[1], "Timed out after") = 1, true)
+                } finally
+                    UpdateChecker.DownloadTimeoutMs := limit
+                for address, own in Map("https://github.com/zhugecaomao/ALTRun/releases/download/1/a.zip", true, UpdateChecker.MirrorUrl "1/a.zip", true, "https://github.com/other/ALTRun/releases/download/1/a.zip", false
+                                  , "http://github.com/zhugecaomao/ALTRun/releases/download/1/a.zip", false)
+                    eq("release address " address, UpdateChecker.IsReleaseUrl(address), own)
                 Hud.Hide()
             } finally {
                 UpdateChecker.askFn := savedAsk
@@ -2572,6 +2597,15 @@ class CoreTests {
                 eq("real zip from the API: SHA256", FileExist(savedFile) ? UpdateChecker.Sha256File(savedFile) : "", "ec0bb1848f799a92ed9a8bbf501bc1488907eaee78dfa1534cc193f6aa9c68b8")
                 FileAppend("NOTE HttpGet.real zip from the API: " (A_TickCount - start) " ms`n", "*")
             }
+            try FileDelete(savedFile)
+            ; the same zip with AutoHotkey's Download in a process of its own, as the last try of an update
+            got := []
+            UpdateChecker._DownloadApart("https://github.com/zhugecaomao/ALTRun/releases/download/2026.11.03/ALTRun_v2026.11.03.zip", savedFile, (error) => got.Push(error))
+            TestUtil.WaitFor(() => got.Length, 65000)
+            if (got.Length && got[1] != "")
+                FileAppend("NOTE UpdateChecker.apart skipped: " got[1] "`n", "*")
+            else
+                eq("real zip, downloaded apart: SHA256", FileExist(savedFile) ? UpdateChecker.Sha256File(savedFile) : "", "ec0bb1848f799a92ed9a8bbf501bc1488907eaee78dfa1534cc193f6aa9c68b8")
             try FileDelete(savedFile)
         }
     }

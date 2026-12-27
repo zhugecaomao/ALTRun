@@ -88,7 +88,7 @@ class ScreenshotProvider {
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
         lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"
         ocr := ScriptProvider.Dir "\OCR.ahk"
-        return lines "StateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
+        return lines "AltRun=" A_ScriptHwnd "`nStateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
     }
 
     static TextLines() {                                                    ; every text "Shot.Xxx" -> "Xxx=..."
