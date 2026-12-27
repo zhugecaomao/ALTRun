@@ -53,8 +53,8 @@ jobs:
           if ($crashes) { $crashes[0].Message; throw "$($crashes.Count) crash(es)" }
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
 
-      - name: Pictures (of a failed check, and always of ALTRun with its preferences page)
-        if: ${{ failure() || matrix.part == 'altrun' }}
+      - name: Pictures (of a failed check, and always of ALTRun and the long page)
+        if: ${{ failure() || matrix.part == 'altrun' || matrix.part == 'record' }}
         uses: actions/upload-artifact@v7
         with:
           name: screenshots-${{ matrix.part }}

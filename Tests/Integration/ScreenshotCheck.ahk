@@ -201,7 +201,7 @@ PinsPart() {
     WinGetPos(&x, &y, , , pin), MouseMove(x + 100, y + 50, 2), Send("{Shift down}"), Click(2), Send("{Shift up}"), Sleep(300), WinGetPos(, , &w1, &h1, pin), Check("Shift+double-click: small", w1 < 110, w1 " x " h1)
     Run2("unpin"), Sleep(500), Check("every pin closed", !ProcessExist(p1) && !ProcessExist(p2) && !ProcessExist(p3))
     ; auto save, jpg, the color under the mouse
-    EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFormat=jpg`nPrefix=auto"), pid := Start(), Drag(L, T, L + 199, T + 99), Click("Up"), Sleep(900), ProcessClose(pid), files := 0
+    EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFormat=jpg`nFileName=auto_{HHmmss}"), pid := Start(), Drag(L, T, L + 199, T + 99), Click("Up"), Sleep(900), ProcessClose(pid), files := 0
     Loop Files, out "\auto_*.jpg"
         files += FileGetSize(A_LoopFileFullPath) > 500, FileDelete(A_LoopFileFullPath)
     Check("saved by itself as JPG", files = 1, files)
@@ -279,7 +279,7 @@ RecordPart() {
     ; recordings, the text, a web page with a heading that stays
     Wait(ms) => (Sleep(ms), 0)
     for kind in ["mp4", "gif"] {
-        EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nPrefix=rec"), A_Clipboard := ""
+        EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=rec_{HHmmss}"), A_Clipboard := ""
         Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up")
         if !WinWait(Bar " ahk_pid " pid, , 10)
             Say("INFO no bar: " Windows(pid))
@@ -329,6 +329,7 @@ RecordPart() {
             while (PixelGetColor(left, top + 70) != "0x0164C8" && left < wx + 60)
                 left++
             Say("INFO page at " left "," top), Shot("w-before"), A_Clipboard := "", began := A_TickCount
+            EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFileName=long page")
             Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), WinGetPos(, &webY, , &webH, web), Drag(left, top, left + 690, webY + webH - 12), Click("Up"), Sleep(2500), Shot("w-during")
             while (A_TickCount - began < 70000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
                 Sleep(200)

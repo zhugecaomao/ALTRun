@@ -6,10 +6,10 @@
 ; stays) are left out at the top and kept once at the bottom. Ends when nothing moves any more, at Settings.ScrollMax rows, or with Stop / Esc.
 ;===============================================================================
 class Scroll {
-    static Area := "", Strips := [], Height := 0, Stopped := false, Edge := 24   ; Edge: the right columns not compared (a scroll bar moves otherwise)
+    static Area := "", Strips := [], Height := 0, Stopped := false, Edge := 24, Side := 8   ; columns not compared: at the right (a scroll bar moves otherwise) and at the left (a window's round corner)
 
     static Begin(area) {
-        Scroll.Area := area, Scroll.Border := Border(area), quit := (id) => (Scroll.Stopped := (id = "Cancel") ? "Cancel" : "Stop")
+        Scroll.Area := area := Scroll.WithoutFrame(area), Scroll.Border := Border(area), quit := (id) => (Scroll.Stopped := (id = "Cancel") ? "Cancel" : "Stop")
         Hotkey("Esc", (*) => Scroll.Stopped := "Stop", "On")
         Scroll.Bar := Toolbar(["|", "Stop", "Cancel"], 0, quit, Words.Get("Scrolling", 0, "")), Border.NotSeen(Scroll.Bar.Hwnd)
         Scroll.Place(), Sleep(150), Scroll.Run()
@@ -23,13 +23,24 @@ class Scroll {
     }
     static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
 
+    ; An area that goes to the edge of its window, less the window's frame: that thin line lets what is behind it through and doesn't scroll
+    static WithoutFrame(area) {
+        window := Screenshot.WindowAt(area.X + area.W // 2, area.Y + area.H // 2), n := Ceil(Screenshot.MonitorAt(area.X, area.Y).Scale)
+        if (!IsObject(window) || area.W < 50 || area.H < 50)
+            return area
+        left := area.X + (area.X = window.X ? n : 0), right := area.X + area.W, right -= (right = window.X + window.W) ? n : 0
+        bottom := area.Y + area.H, bottom -= (bottom = window.Y + window.H) ? n : 0
+        return {X: left, Y: area.Y, W: right - left, H: bottom - area.Y}
+    }
+
     static Take() {
         area := Scroll.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), p := Picture(area.W, area.H).Copy(dc, area.X, area.Y)
         DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), DllCall("GdiFlush"), p.Rows := Scroll.Sums(p)
         return p
     }
     static Sums(p) {
-        rows := [], rows.Length := p.H, length := Max(p.W - Round(Scroll.Edge * Marks.Scale), p.W // 2) * 4, bits := p.Bits, line := p.W * 4
+        skip := Min(Round(Scroll.Side * Marks.Scale), p.W // 8), rows := [], rows.Length := p.H
+        length := (Max(p.W - Round(Scroll.Edge * Marks.Scale), p.W // 2) - skip) * 4, bits := p.Bits + skip * 4, line := p.W * 4
         Loop p.H
             rows[A_Index] := DllCall("ntdll\RtlComputeCrc32", "UInt", 0, "Ptr", bits + (A_Index - 1) * line, "UInt", length, "UInt")
         return rows
