@@ -60,13 +60,32 @@ class ScreenshotProvider {
     }
 
     ; The settings as Screenshot.ahk reads them (Settings.Defaults there has the same names)
+    ;--- where the files go (Features.Screenshot.Folder) ----------------------
+    static OneDrive := "%OneDrive%\Screenshots"
+    static LocalFolder() {                                                   ; the Pictures folder, wherever Windows has it
+        dir := "%USERPROFILE%\Pictures"
+        try dir := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "My Pictures")
+        return Path.Full(dir) "\Screenshots"
+    }
+    static FolderOf(setting) => (setting = "" || InStr(full := Path.Full(setting), "%")) ? ScreenshotProvider.LocalFolder() : full   ; a variable this PC doesn't have: as on this PC
+
+    ; The choices in Preferences: [setting, name, folder on this PC]. OneDrive only where there is one (or it is set). With the Pictures folder
+    ; backed up by OneDrive the default isn't "this PC": named after the folder then
+    static Places() {
+        local_ := ScreenshotProvider.LocalFolder(), drive := EnvGet("OneDrive"), synced := drive != "" && InStr(local_, drive "\") = 1
+        places := [["", I18n.T(synced ? "Prefs.Shot.Where.Pictures" : "Prefs.Shot.Where.Local"), local_]]
+        if (drive != "" || AppSettings.Feature("Screenshot")["Folder"] = ScreenshotProvider.OneDrive)
+            places.Push([ScreenshotProvider.OneDrive, "OneDrive", Path.Full(ScreenshotProvider.OneDrive)])
+        return places
+    }
+
     static SettingLines() {
         settings := AppSettings.Feature("Screenshot"), lines := ""
         for name in ["AfterChoosing", "Detect", "Snap", "Middle", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "PasteAfter", "PinAfter", "AutoSave", "CopyFile", "FileName", "Format", "JpegQuality"
                    , "PinOpacity", "PinBorder", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor"]
             lines .= name "=" settings[name] "`n"
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
-        lines .= "Folder=" (settings["Folder"] = "" ? "" : Path.Full(settings["Folder"])) "`n"
+        lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"
         ocr := ScriptProvider.Dir "\OCR.ahk"
         return lines "StateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
     }

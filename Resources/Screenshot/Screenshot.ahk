@@ -63,9 +63,12 @@ class Settings {
     }
 
     static Folder() {
-        dir := Settings.Get("Folder")
-        if (dir != "" && DirExist(dir))
-            return RTrim(dir, "\")
+        dir := RTrim(Settings.Get("Folder"), "\")
+        if (dir ~= "^([A-Za-z]:|\\\\)") {                                      ; made when it is first needed; a drive that isn't there: the Pictures folder
+            try DirCreate(dir)
+            if DirExist(dir)
+                return dir
+        }
         dir := A_MyDocuments
         try dir := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "My Pictures")
         size := DllCall("ExpandEnvironmentStringsW", "Str", dir, "Ptr", 0, "UInt", 0), full := Buffer(size * 2)

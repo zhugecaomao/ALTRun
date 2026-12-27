@@ -635,37 +635,78 @@ class PrefsForm {
         return {First: first, Label2: label2, Second: second}
     }
 
-    ; A page with many short settings, in three columns with the same edges in every row: the first one as wide as a drop-down needs, two
-    ; narrow ones for numbers; the last one ends at the right edge of the page, as the long boxes do.
-    ; column 1 / 2 / 3, 2.5: from the second to the right edge -> where its label and its box start, and the box's width
-    static CellAt(column) {
-        right := PrefsForm.ContentX + PrefsForm.ContentW, box := 52, label := 84, gap := 12
-        third := right - box - label, second := third - gap - box - label
-        if (column = 1)
-            return {Label: PrefsForm.LabelX(), Box: PrefsForm.InputX(), W: second - gap - PrefsForm.InputX()}
-        return (column = 3) ? {Label: third, Box: third + label, W: box} : {Label: second, Box: second + label, W: (column = 2) ? box : right - second - label}
+    ; A page with many short settings, in three columns: every box as wide as the others, the labels of a column as wide as its longest one
+    ; in this language, the last column ends at the right edge of the page. keys: for each column, all the labels in it
+    static _columns := ""
+    static Columns(keys*) {
+        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, right := PrefsForm.ContentX + PrefsForm.ContentW, widths := [], left := right - PrefsForm.LabelX()
+        for column in keys {
+            width := 0
+            for key in column
+                width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
+            widths.Push(width), left -= width
+        }
+        box := (left - gap * (keys.Length - 1)) // keys.Length, x := right, PrefsForm._columns := []
+        Loop keys.Length                                                    ; from the right, so the last boxes end exactly there
+            x -= box, PrefsForm._columns.InsertAt(1, {Label: x - widths[keys.Length + 1 - A_Index], Box: x, W: box}), x -= widths[keys.Length + 1 - A_Index] + gap
+        PrefsForm._columns[1].Label := PrefsForm.LabelX()
     }
 
-    ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input)
+    ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input), or [column, to, path...]: up to the
+    ; end of column to. A drop-down that needs more room (another language) takes it from the cell after it, the last one from the cell before it. Returns the boxes
     static Cells(cells*) {
-        controls := []
+        controls := [], boxes := [], end := 0
         for cell in cells {
-            at := PrefsForm.CellAt(cell[1]), PrefsForm._y += 3
-            controls.Push(label := PrefsForm.Add("Text", "x" at.Label, I18n.T(cell[3])))
+            cell := cell.Clone(), from := PrefsForm._columns[cell.RemoveAt(1)], to := IsInteger(cell[1]) ? PrefsForm._columns[cell.RemoveAt(1)] : from
+            push := Max(end + 10 - from.Label, 0), PrefsForm._y += 3
+            controls.Push(PrefsForm.Add("Text", "x" (from.Label + push), I18n.T(cell[2])))
             PrefsForm._y -= 3
-            if (cell[1] = 1)
-                PrefsForm.FitLabel(label, I18n.T(cell[3]))
-            rest := cell.Clone(), rest.RemoveAt(1, 3)
-            controls.Push(PrefsForm.Input(at.Box, cell[2], cell[3], at.W, rest*))
+            boxes.Push(box := PrefsForm.Input(from.Box + push, cell[1], cell[2], to.Box + to.W - from.Box - push, SubArray(cell, 3)*)), controls.Push(box)
+            box.GetPos(&x, , &w), end := x + w
+            if (box.Type = "DDL" && boxes.Length > 1 && (short := PrefsForm.ChoiceWidth(box) - w) > 0)
+                box.Move(x - short, , w + short), controls[controls.Length - 1].Move(from.Label + push - short), boxes[boxes.Length - 1].GetPos(, , &before), boxes[boxes.Length - 1].Move(, , before - short)
         }
         PrefsForm.Below(8, controls*)
+        return boxes
+        SubArray(list, start) {
+            rest := []
+            Loop Max(list.Length - start + 1, 0)
+                rest.Push(list[start + A_Index - 1])
+            return rest
+        }
     }
 
     ; Two check boxes on a row, at the first and the second column; each [path, labelKey]
     static CellChecks(left, right) {
-        y := PrefsForm._y, second := PrefsForm.CellAt(2).Label
+        y := PrefsForm._y, second := PrefsForm._columns[2].Label
         PrefsForm.Check(left[1], left[2], PrefsForm.LabelX(), , , second - 8 - PrefsForm.LabelX()), below := PrefsForm._y, PrefsForm._y := y
         PrefsForm.Check(right[1], right[2], second), PrefsForm._y := Max(below, PrefsForm._y)
+    }
+
+    ; Where files go: a drop-down of places in the first column, the folder it means beside it (another one can be typed or chosen with
+    ; the button). places: [setting, label, the folder on this PC] each, the first one the default; any other setting is "another folder"
+    static PlaceCells(path, labelKey, places, otherKey) {
+        row := PrefsForm._columns, y := PrefsForm._y, setting := PreferencesWindow.GetPath(PreferencesWindow.Working, path), chosen := places.Length + 1, names := []
+        for place in places {
+            names.Push(A_Index = 1 ? I18n.T("Prefs.DefaultChoice", place[2]) : place[2])
+            if (place[1] = setting)
+                chosen := A_Index
+        }
+        names.Push(I18n.T(otherKey)), PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" row[1].Label, I18n.T(labelKey)), PrefsForm._y -= 3
+        list := PrefsForm.Add("DropDownList", "x" row[1].Box " w" row[1].W, names), list.Move(, , w := Max(row[1].W, PrefsForm.ChoiceWidth(list))), list.Value := chosen
+        x := Max(row[2].Label, row[1].Box + w + 10), right := PrefsForm.ContentX + PrefsForm.ContentW
+        box := PrefsForm.Add("Edit", "x" x " w" (right - 34 - x) " r1 -Multi", chosen > places.Length ? setting : places[chosen][3])
+        button := PrefsForm.Add("Button", "x" (right - 30) " yp-1 w30", I18n.T("Prefs.Browse"))
+        show := (*) => (list.Value <= places.Length ? box.Value := places[list.Value][3] : 0, box.Opt(list.Value <= places.Length ? "+ReadOnly" : "-ReadOnly"))
+        list.OnEvent("Change", show), show()
+        button.OnEvent("Click", (*) => PrefsForm._OtherPlace(list, box, places.Length + 1, show))
+        PrefsForm.Bind(path, () => list.Value <= places.Length ? places[list.Value][1] : Trim(box.Value))
+        PrefsForm.Below(8, label, list, box, button)
+    }
+    static _OtherPlace(list, box, other, show) {
+        PreferencesWindow.Gui.Opt("+OwnDialogs")
+        if ((folder := DirSelect("*" Path.Resolve(box.Value), 3)) != "")
+            list.Value := other, show(), box.Value := folder, PreferencesWindow.MarkDirty()
     }
 
     ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:

@@ -80,6 +80,17 @@ Three more steps can follow by themselves, all off by default, in Preferences �
 
 A long screenshot is only copied, not pasted or pinned.
 
+## Where they are saved
+Preferences → Screenshots → **Save in**; the folder on this PC is shown beside it:
+
+| Choice | Folder |
+|---|---|
+| This PC (default) | `Pictures\Screenshots`. If OneDrive backs up the Pictures folder, that is in OneDrive already, and the choice is called **Pictures** |
+| OneDrive | `%OneDrive%\Screenshots`, synced to your other PCs; not listed on a PC without OneDrive |
+| Other folder | Type it or choose it with `...`; environment variables work, for example `%USERPROFILE%\Shots` |
+
+A folder that isn't there yet is made. If its drive is missing (a USB drive that isn't plugged in), files go to `Pictures\Screenshots`. Screenshots already taken aren't moved when you change it. Recordings go there too.
+
 ## File names
 In **File name**, these are replaced:
 
@@ -133,7 +144,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `Snap` | 1 | The outline goes to the edges of windows while dragging |
 | `Middle` | `pin` | The middle button: `pin`, `save`, `ocr` or `off` |
 | `Magnifier`, `Cursor` | 1, 0 | The mouse pointer in the picture |
-| `Folder`, `FileName` | empty, `screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. See [File names](#file-names) |
+| `Folder`, `FileName` | empty, `screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. `%OneDrive%\Screenshots` = OneDrive. See [Where they are saved](#where-they-are-saved) and [File names](#file-names) |
 | `Format`, `JpegQuality` | `png`, 90 | `png`, `jpg` or `bmp` |
 | `AutoSave`, `CopyFile` | 0, 0 | Save every screenshot without asking; copy the file after saving it |
 | `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |

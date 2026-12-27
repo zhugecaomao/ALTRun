@@ -245,6 +245,13 @@ OptionsPart() {
     Loop 2
         With("AutoSave=1`nFileName=Plan_{yyyy-MM} {window}_{size}"), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
     Check("the file's name", FileExist(name ".png") && FileExist(name "_2.png"), name), g.Title := "Known window"
+    ; a folder that isn't there yet is made; one that can't be made: the Pictures folder, nothing is lost
+    DirExist(out "\new") && DirDelete(out "\new", true), EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\new\folder") "copy`nAutoSave=1`nFileName=made"), pid := Start(), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
+    Check("a new folder", FileExist(out "\new\folder\made.png") != ""), name := "check " A_TickCount
+    EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=Q:\gone\folder") "copy`nAutoSave=1`nFileName=" name), pid := Start(), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid), found := 0
+    Loop Files, EnvGet("USERPROFILE") "\" name ".png", "FR"
+        found += 1, FileDelete(A_LoopFileFullPath)
+    Check("a drive that isn't there: in the Pictures folder", found = 1, found)
     ; the middle button pins the area, or the window under the mouse; a copy that is pinned too
     With("", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Sleep(600), Check("the middle button pins", PinOf(pid) != 0, Windows(pid)), ProcessClose(pid)
     With("", "adjust"), MouseMove(cx + 80, cy + 60, 2), Sleep(100), Click("Middle"), Sleep(600), pin := PinOf(pid), WinGetPos(, , &pw, , pin), Check("... the window at once", pin && Abs(pw - fw) <= 2, pin ? pw : ""), ProcessClose(pid)
