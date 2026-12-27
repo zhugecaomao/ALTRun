@@ -1424,6 +1424,7 @@ class I18n {
         s["Prefs.Shot.ScrollMax"] := "Longest (px)"
         s["Prefs.Shot.Record"] := "Record as"
         s["Prefs.Shot.Fps"] := "Per second"
+        s["Prefs.Shot.HidePrivate"] := "Button to hide e-mails and phones"
         s["Prefs.Shot.PinBorder"] := "Outline around pinned pictures"
         s["Prefs.Shot.RecordCursor"] := "Record the mouse pointer"
 

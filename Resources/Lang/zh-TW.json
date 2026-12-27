@@ -767,6 +767,7 @@
   "Prefs.Shot.ScrollMax": "最長 (像素)",
   "Prefs.Shot.Record": "錄影格式",
   "Prefs.Shot.Fps": "每秒影格數",
+  "Prefs.Shot.HidePrivate": "工具列顯示 \"遮住信箱和電話\"",
   "Prefs.Shot.PinBorder": "釘圖顯示邊框",
   "Prefs.Shot.RecordCursor": "錄影包含滑鼠指標",
   "Sync.Keyword": "資料夾同步任務",

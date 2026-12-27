@@ -66,7 +66,7 @@ class PrefsToolPages {
         rows.Push(PrefsForm.Pair([base "OutlineColor", "Prefs.Shot.Color", "K", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
             , [base "OutlineWidth", "Prefs.Shot.Width", 120, "number"]))
         rows.Push(PrefsForm.Pair([base "Dim", "Prefs.Shot.Dim", "K", "number"], [base "Delay", "Prefs.Shot.Delay", 120, "number"]))
-        PrefsForm.Check(base "Controls", "Prefs.Shot.Controls"), beside(base "Magnifier", "Prefs.Shot.Magnifier", base "Cursor", "Prefs.Shot.Cursor")
+        beside(base "Controls", "Prefs.Shot.Controls", base "HidePrivate", "Prefs.Shot.HidePrivate"), beside(base "Magnifier", "Prefs.Shot.Magnifier", base "Cursor", "Prefs.Shot.Cursor")
         PrefsForm.Section("Prefs.Section.ShotSave")
         folder := PrefsForm.Field(base "Folder", "Prefs.Shot.Folder", "L", "folder")
         Win.SetCueBanner(folder.Hwnd, I18n.T("Prefs.Shot.FolderDefault"))   ; empty = this folder

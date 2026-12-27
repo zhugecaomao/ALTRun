@@ -95,7 +95,7 @@ WinGetClientPos(&cx, &cy, , , g.Hwnd)
 Bar := "ALTRun Screenshot Bar"
 Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), Click("Up"), Sleep(350))
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
-Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Redact", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
+Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1) {                                                        ; a real click on a button of the bar
     if !(hwnd := WinExist(Bar))
         return Say("INFO no bar for " id)
@@ -241,7 +241,8 @@ RecordPart() {
     ; what shouldn't be seen: found by its text, and gone when the picture is read again
     note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
     note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
-    Mode("adjust"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125), Press("Redact"), Sleep(6000), Shot("o-private"), Press("Done"), Sleep(300)
+    Mode("adjust", "HidePrivate=1"), Ids.InsertAt(12, "Redact"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125), Press("Redact"), Sleep(6000), Shot("o-private"), Press("Done"), Sleep(300)
+    Ids.RemoveAt(12)
     Run(program ' "' script '" readclip', , , &pid), Sleep(500), began := A_TickCount
     while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
         Sleep(200)
@@ -305,5 +306,6 @@ AltrunPart() {
     for typed in ["cap ", "jt", "jietu", "screenshot"]
         ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
     ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
+    Run('"' A_AhkPath '" "' app '\ALTRun.ahk" -Preferences Screenshot', app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
     ProcessClose(appPid)
 }

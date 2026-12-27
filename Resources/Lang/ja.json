@@ -766,6 +766,7 @@
   "Prefs.Shot.ScrollMax": "最大の長さ (px)",
   "Prefs.Shot.Record": "録画の形式",
   "Prefs.Shot.Fps": "フレーム / 秒",
+  "Prefs.Shot.HidePrivate": "メール・電話番号を隠すボタン",
   "Prefs.Shot.PinBorder": "固定した画像に枠を付ける",
   "Prefs.Shot.RecordCursor": "録画にマウスポインターを含める",
   "Sync.Keyword": "フォルダー同期タスク",

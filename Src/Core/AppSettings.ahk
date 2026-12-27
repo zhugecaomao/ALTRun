@@ -861,6 +861,7 @@ class AppSettings {
                     "Prefix"       , "screenshot",                          ; the date and time follow in the file name
                     "Format"       , "png",                                 ; png / jpg / bmp
                     "JpegQuality"  , 90,
+                    "HidePrivate"  , 0,                                     ; a button that covers e-mail addresses and phone numbers
                     "AutoSave"     , 0,
                     "PinOpacity"   , 100,
                     "PinBorder"    , 1,

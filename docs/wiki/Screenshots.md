@@ -45,7 +45,7 @@ The outline stays and a bar appears below it.
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
-- **Hide private data**: the button after Blur looks for e-mail addresses and phone numbers and puts a mosaic over them (it reads the text offline, about 2 seconds). It can miss some, so look before you send the picture
+- **Hide private data** (off by default: Preferences → Screenshots → **Button to hide e-mails and phones**): a button after Blur looks for e-mail addresses and phone numbers and puts a mosaic over them (it reads the text offline, about 2 seconds). It can miss some, so look before you send the picture
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -97,6 +97,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `AutoSave` | 0 | Save every screenshot without asking |
 | `BarSeconds` | 5 | How long the bar stays beside a copied screenshot |
 | `RecordFormat`, `RecordFps`, `RecordCursor` | `mp4`, 15, 1 | |
+| `HidePrivate` | 0 | 1: the button that hides e-mail addresses and phone numbers |
 | `PinOpacity`, `PinBorder` | 100, 1 | |
 | `ScrollMax` | 20000 | The longest long screenshot, in pixels |
 

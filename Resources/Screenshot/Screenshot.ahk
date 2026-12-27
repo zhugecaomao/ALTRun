@@ -35,7 +35,7 @@ if (A_LineFile = A_ScriptFullPath)
 
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Controls", 1, "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
-        , "BarSeconds", 5, "AutoSave", 0, "Folder", "", "Prefix", "screenshot", "Format", "png", "JpegQuality", 90
+        , "BarSeconds", 5, "HidePrivate", 0, "AutoSave", 0, "Folder", "", "Prefix", "screenshot", "Format", "png", "JpegQuality", 90
         , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI")
     static _values := ""
 
@@ -514,7 +514,9 @@ class Screenshot {
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll()
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
-        Screenshot.Bar.Ids.Push("Redact", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
+        if Settings.Get("HidePrivate")
+            Screenshot.Bar.Ids.Push("Redact")
+        Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
         Screenshot.PlaceBar()
     }
 
