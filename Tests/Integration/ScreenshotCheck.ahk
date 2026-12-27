@@ -343,13 +343,13 @@ RecordPart() {
             while (A_TickCount - began < 70000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
                 Sleep(200)
             long := Clip(), before := 0, wrong := "", seen := 0
-            Loop (long.H - 50) // 40 {
-                n := Integer("0x" SubStr(Clip(5, 50 + (A_Index - 1) * 40 + 20).Color, 1, 2)), seen++
+            Loop Round((long.H / Scale - 50) / 40) {                          ; (rows of 40 and a heading of 50 pixels at 100%)
+                n := Integer("0x" SubStr(Clip(5, Round((50 + (A_Index - 1) * 40 + 20) * Scale)).Color, 1, 2)), seen++
                 if (n != before + 1)
                     wrong .= before "->" n " "
                 before := n
             }
-            Check("the whole page, each row once", Abs(long.H - 4050) < 12 && wrong = "" && before >= 99, long.W " x " long.H ", rows " seen ", last " before ", jumps: " wrong ", " (A_TickCount - began) " ms"), Shot("w-end"), ProcessClose(pid)
+            Check("the whole page, each row once", Abs(long.H - 4050 * Scale) < 12 * Scale && wrong = "" && before >= 99, long.W " x " long.H ", rows " seen ", last " before ", jumps: " wrong ", " (A_TickCount - began) " ms"), Shot("w-end"), ProcessClose(pid)
             try WinClose(web)
         } else
             Say("INFO Edge didn't open")
