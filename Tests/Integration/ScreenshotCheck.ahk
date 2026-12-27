@@ -114,7 +114,14 @@ Press(id, row := 1) {                                                        ; a
         MouseMove(bx + Round((4 + id * 24 + 12) * Scale), by + Round((38 + 12) * Scale), 2)
     Sleep(60), Click(), Sleep(350)
 }
-Clipped(w, h, color := "", x := 0, y := 0) => (r := Clip(x, y), r.W = w && r.H = h && (color = "" || r.Color = color))
+Clipped(w, h, color := "", x := 0, y := 0) {                                ; a picture is waited for: the first one on a PC takes longer, with the heap checks too
+    began := A_TickCount
+    while (w && A_TickCount - began < 5000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+        Sleep(50)
+    if (A_TickCount - began > 100)
+        Say("INFO waited " (A_TickCount - began) " ms more for the picture")
+    return (r := Clip(x, y), r.W = w && r.H = h && (color = "" || r.Color = color))
+}
 Got(x := 0, y := 0) => (r := Clip(x, y), r.W " x " r.H " " r.Color)
 L := cx + 20, T := cy + 20                                                 ; the area chosen: 200 x 100; the orange block is 20, 20 further, 120 x 60
 for name, run_ in Parts
