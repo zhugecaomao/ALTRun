@@ -353,7 +353,8 @@ RecordPart() {
     if FileExist(edge) {
         Run('"' edge '" --no-first-run --user-data-dir="' A_Temp '\edge-shot" --window-size=760,640 --window-position=100,60 --app="file:///' StrReplace(page, "\", "/") '"')
         if (web := WinWait("Long page", , 30)) {
-            Sleep(4000), WinActivate(web), Sleep(500), WinGetPos(&wx, &wy, , , web), top := 0
+            Sleep(4000), WinActivate(web), WinGetPos(&wx, &wy, , &wh, web), MonitorGetWorkArea(, , , , &workBottom), WinMove(, , , Min(wh, workBottom - 20 - wy), web)   ; not behind the taskbar
+            Sleep(800), top := 0
             ; where the page starts: the heading's dark color down the column at 200 from the left
             Loop 160
                 if (PixelGetColor(wx + 300, wy + A_Index) = "0x222222") {
