@@ -33,7 +33,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `TextSortAsc` `TextSortDesc` | Sort lines |
 | `TextTrimLines` `TextRemoveBlank` `TextDedupe` | Trim each line / remove blank lines / remove duplicate lines |
 | `TextReverse` | Reverse text |
-| `TextToTraditional` `TextToSimplified` | Simplified → Traditional / Traditional → Simplified Chinese |
+| `TextToTraditional` `TextToSimplified` | Simplified → Traditional / Traditional → Simplified Chinese, character by character. Traditional → Simplified covers the common characters (`請於週五前發送` → `请于周五前发送`). Simplified → Traditional leaves characters with several Traditional forms, such as 后 (後 / 后) and 制 (製 / 制), as they are or uses the usual one: check the result |
 | `TextUrlEncode` | URL encode |
 | **Windows tools** | |
 | | Task Manager, Control Panel, Windows Settings, Device Manager, Services, Registry Editor, Event Viewer, Disk Management, Computer Management, Task Scheduler, Programs and Features, System Properties, Network Connections, Windows Defender Firewall, Resource Monitor, Disk Cleanup, System Configuration, Group Policy Editor, Command Prompt, PowerShell, File Explorer, Recycle Bin, This PC, Devices and Printers, Notepad, Calculator, Paint, About Windows |

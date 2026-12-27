@@ -630,6 +630,26 @@ class CoreTests {
         }
     }
 
+    ; Simplified <-> Traditional (Lib\Kanji.ahk with Resources\Kanji.txt)
+    static Chinese() {
+        eq := (n, a, e) => TestRunner.Equal("Chinese." n, a, e)
+        eq("to simplified", Kanji.ToSimplified("請於週五前發送報價單給臺灣客戶, 以後複核後續傳真"), "请于周五前发送报价单给台湾客户, 以后复核后续传真")
+        eq("several to one", Kanji.ToSimplified("發頭髮 裏面麵條 乾淨幹部 復複 歷曆 盡儘 係繫 製 鬆 穀 隻 鍾鐘 什麼"), "发头发 里面面条 干净干部 复复 历历 尽尽 系系 制 松 谷 只 钟钟 什么")
+        eq("words that stay", Kanji.ToSimplified("乾隆年間, 乾坤, 瞭望, 瞭解, 著名"), "乾隆年间, 乾坤, 瞭望, 了解, 著名")
+        eq("simplified stays", Kanji.ToSimplified("皇后以后, 系统 A1"), "皇后以后, 系统 A1")
+        eq("to traditional", Kanji.ToTraditional("传送报价单, 树木上涨"), "傳送報價單, 樹木上漲")
+        eq("one-way words aren't used to traditional", Kanji.ToTraditional("皇后, 制度, 系列, 山峰"), "皇后, 制度, 系列, 山峰")
+        eq("empty", Kanji.ToSimplified("") Kanji.ToTraditional(""), "")
+        bad := "", seen := Map(), seen.CaseSense := true
+        for word in StrSplit(FileRead(Kanji.DataFile, "UTF-8"), " ") {      ; each Traditional character once, no other kind of word
+            if !(StrLen(word) = 2 || (StrLen(word) = 3 && SubStr(word, 2, 1) = "<")) || seen.Has(SubStr(word, -1))
+                bad .= word " "
+            seen[SubStr(word, -1)] := true
+        }
+        eq("the table's words", bad, "")
+        TestRunner.True("Chinese.table read (" seen.Count ")", seen.Count > 2400)
+    }
+
     static TextTools() {
         eq := (n, a, e) => TestRunner.Equal("TextTools." n, a, e)
         eq("sort", TextTools.SortLines("b`r`na`r`nc"), "a`r`nb`r`nc")

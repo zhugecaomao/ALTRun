@@ -166,6 +166,7 @@ SyncPreview.storePlacementFn := (saved) => 0                              ; clos
 IconCache.DiskDir := ""                                                     ; icons don't use the disk cache (switched on for the IconDiskCache test only)
 Pinyin.DataFile := A_ScriptDir "\..\Resources\Pinyin.txt"                   ; the scripts run from Tests\
 Pinyin.ReadingsFile := A_ScriptDir "\..\Resources\PinyinReadings.txt"
+Kanji.DataFile := A_ScriptDir "\..\Resources\Kanji.txt"
 
 if (A_Args.Length && A_Args[1] = "FileIndexBench")                      ; RunTests.ahk FileIndexBench: time the built-in file index (see the file)
     FileIndexBench.Run(), ExitApp(0)

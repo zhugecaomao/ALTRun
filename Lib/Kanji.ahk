@@ -5,9 +5,11 @@
 ; https://autohotkey.com/boards/viewtopic.php?t=9133 - looked up in a local text file,
 ; no external API or network requests.
 ;
-; Resources/Kanji.txt: one line of space-separated "Simplified + Traditional" pairs, e.g. "锕錒 皑皚 嗳噯"
-; - the first character of each pair is Simplified, the second the matching Traditional one (a character table, not a dictionary:
-; one Simplified character maps to one Traditional character; the few one-to-many cases aren't in the table, which is enough for daily use).
+; Resources/Kanji.txt: one line of words separated by spaces (one line, so no line endings can be converted on a checkout):
+; - "锕錒"   both ways: the first character is Simplified, the second the matching Traditional one
+; - "后<後"  only Traditional to Simplified: 后 is written the same in 皇后, so which one is meant takes a dictionary of words
+; The second kind and 15 pairs of the first come from OpenCC (Apache License 2.0, https://github.com/BYVoid/OpenCC). Windows' own
+; conversion (LCMapStringEx) knows as many characters but leaves 後 於 麼 as they are and turns 著 into 着 (compared on Windows CI).
 ;
 ; Usage: Kanji.ToSimplified(text) / Kanji.ToTraditional(text)
 ;===============================================================================
@@ -15,6 +17,8 @@
 Class Kanji {
     static _s2t := ""    ; Simplified character -> Traditional character
     static _t2s := ""    ; Traditional character -> Simplified character
+    static DataFile := A_ScriptDir "\Resources\Kanji.txt"
+    static Kept := ["乾隆", "乾坤", "瞭望"]                                 ; words written the same in both, though 乾 and 瞭 are 干 and 了 elsewhere
 
     static _Load() {
         if (Kanji._s2t != "")
@@ -22,16 +26,16 @@ Class Kanji {
         Kanji._s2t := Map()
         Kanji._t2s := Map()
 
-        dataFile := A_ScriptDir "\Resources\Kanji.txt"
-        if !FileExist(dataFile) {
-            Logger.Debug("Kanji: Resources\Kanji.txt not found, simplified/traditional conversion disabled")
+        if !FileExist(Kanji.DataFile) {
+            Logger.Debug("Kanji: " Kanji.DataFile " not found, simplified/traditional conversion disabled")
             return
         }
-        for _, token in StrSplit(FileRead(dataFile, "UTF-8"), " ", "`r`n") {
-            if (StrLen(token) != 2)
+        for word in StrSplit(FileRead(Kanji.DataFile, "UTF-8"), " ", "`r`n") {
+            if (StrLen(word) = 2)
+                Kanji._s2t[SubStr(word, 1, 1)] := SubStr(word, 2, 1)
+            else if !(StrLen(word) = 3 && SubStr(word, 2, 1) = "<")
                 continue
-            Kanji._s2t[SubStr(token, 1, 1)] := SubStr(token, 2, 1)
-            Kanji._t2s[SubStr(token, 2, 1)] := SubStr(token, 1, 1)
+            Kanji._t2s[SubStr(word, -1)] := SubStr(word, 1, 1)
         }
     }
 
@@ -42,7 +46,12 @@ Class Kanji {
 
     static ToSimplified(text) {
         Kanji._Load()
-        return Kanji._Convert(text, Kanji._t2s)
+        for word in Kanji.Kept
+            text := StrReplace(text, word, Chr(0xFDD0 + A_Index))           ; characters Unicode never assigns
+        text := Kanji._Convert(text, Kanji._t2s)
+        for word in Kanji.Kept
+            text := StrReplace(text, Chr(0xFDD0 + A_Index), word)
+        return text
     }
 
     static _Convert(text, map) {
