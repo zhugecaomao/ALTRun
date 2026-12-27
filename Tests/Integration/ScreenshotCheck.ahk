@@ -486,6 +486,6 @@ AltrunPart() {
         PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
-    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), Check("the preferences page in English", prefs != 0)
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
     ProcessClose(appPid)
 }

@@ -148,7 +148,9 @@ class PreferencesWindow {
             OnMessage(0x100, (wParam, lParam, msg, hwnd) => PreferencesWindow._OnSearchKey(wParam, hwnd))   ; Enter ↓ ↑ Esc in the search box
         }
 
-        buttonY := " y" PrefsForm.ButtonY
+        height := PrefsForm.ButtonY + 41, place := PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height))
+        lift := (place != "") ? 6 : 0                                       ; as far as the pages leave room (PreferencesFit): the whole button is above the taskbar
+        buttonY := " y" (PrefsForm.ButtonY - lift)
         help := g.AddButton("x12" buttonY " w85", I18n.T("Prefs.Help"))
         help.OnEvent("Click", (*) => PreferencesWindow.Help())
         PreferencesWindow._helpButton := help
@@ -163,15 +165,14 @@ class PreferencesWindow {
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
-        height := PrefsForm.ButtonY + 41
-        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height))) "w765 h" height)
+        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : place) "w765 h" (height - lift))
         pageList.Focus()                                                    ; focus in the page list: ↑ ↓ switch pages, so the first page's settings can't be changed by accident
         ; values the program fills in when opening don't count as changes; start recording once the controls' notifications are handled
         SetTimer(() => (PreferencesWindow._ready := true), -300)
     }
 
     ; On a low screen (1920 x 1080 at 150 %) the window is a little higher than the work area; centered, as Windows places it, its title bar
-    ; would be cut off. It starts at the top then: only the empty strip below the buttons goes behind the taskbar. "" = centered
+    ; would be cut off. It starts at the top then: only the empty strip below the buttons, a little higher, goes behind the taskbar. "" = centered
     static LowScreenPlace(height, work := "") {
         if !IsObject(work)
             MonitorGetWorkArea(, , &top, , &bottom), work := {Top: top, Bottom: bottom}
