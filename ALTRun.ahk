@@ -1,5 +1,5 @@
 ﻿;===============================================================================
-; ALTRun - An effective launcher for Windows, in the spirit of Alfred for macOS
+; ALTRun - An effective launcher for Windows., in the spirit of Alfred for macOS
 ; https://github.com/zhugecaomao/ALTRun
 ;-------------------------------------------------------------------------------
 ; This file only lists the modules and starts the app - see Src\Core\App.ahk
@@ -19,13 +19,13 @@
 ;===============================================================================
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
-;@Ahk2Exe-Set Comments, An effective launcher for Windows
+;@Ahk2Exe-Set Comments, An effective launcher for Windows.
 ;@Ahk2Exe-SetVersion 2026.12.16.69
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2026 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
 ; Screenshots: a second script in the exe, run in a process of its own (ScreenshotProvider); made by packaging\Join-Includes.ps1 before compiling
-;Ahk2Exe-AddResource *10 build\Screenshot.ahk, SCREENSHOT
+;@Ahk2Exe-AddResource *10 build\Screenshot.ahk, SCREENSHOT
 ; (compiling: see .github/workflows/release.yml; SetVersion must match App.Version, which a test checks)
 
 #Requires AutoHotkey v2.0
