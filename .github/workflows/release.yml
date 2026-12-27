@@ -148,8 +148,9 @@ jobs:
           foreach ($lang in "zh-CN", "zh-TW", "ja") {
             if (-not (Test-Path "build/ALTRun/Resources/Lang/$lang.json")) { throw "Resources\Lang\$lang.json is missing" }
           }
-          Copy-Item LICENSE, README.md, README.zh-CN.md, CHANGELOG.md build/ALTRun/
-          foreach ($file in @("LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md") + (git ls-files Resources)) {   # byte for byte identical to the repository (line endings not converted)
+          Copy-Item LICENSE, README.md, README.zh-CN.md build/ALTRun/
+          & packaging/Shorten-Changelog.ps1 -Path CHANGELOG.md -Out build/ALTRun/CHANGELOG.md   # the last two releases: so not in the comparison below
+          foreach ($file in @("LICENSE", "README.md", "README.zh-CN.md") + (git ls-files Resources)) {   # byte for byte identical to the repository (line endings not converted)
             if ((git hash-object --no-filters "build/ALTRun/$file") -ne (git rev-parse "HEAD:$file")) { throw "$file in the package differs from the repository" }
           }
           (Get-Item build/ALTRun/ALTRun.exe).VersionInfo | Format-List FileVersion, ProductName, FileDescription
