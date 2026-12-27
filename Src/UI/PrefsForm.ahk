@@ -423,6 +423,14 @@ class PrefsForm {
         return text
     }
 
+    ; The same for drop-downs not made yet: the widest any of these options needs, marked "(default)" or not; hwnd: a control of the page
+    static OptionsWidth(hwnd, options) {
+        width := 0
+        for text in options
+            width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T("Prefs.DefaultChoice", text)) * 96 / A_ScreenDPI) + 32)
+        return width
+    }
+
     ; Width a drop-down needs to show its longest option in full
     static ChoiceWidth(ctrl) {
         width := 0
@@ -636,16 +644,21 @@ class PrefsForm {
     }
 
     ; A page with many short settings, in columns: boxes = the width of each column's boxes; keys: for each column, all the labels in it. The
-    ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; the last column ends at
-    ; the right edge of the page
+    ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; when that is too little,
+    ; the boxes after the first column become narrower. The last column ends at the right edge of the page
     static _columns := ""
     static Columns(boxes, keys*) {
-        hwnd := PrefsForm._current.Controls[1].Hwnd, x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
-        Loop keys.Length {                                                  ; from the right
-            column := keys.Length + 1 - A_Index, width := 0, x -= boxes[column]
-            for key in keys[column]
+        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
+        for column in keys {
+            width := 0
+            for key in column
                 width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
-            PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - width, Box: x, W: boxes[column]}), x -= width + 14
+            labels.Push(width), left -= width + boxes[A_Index]
+        }
+        boxes := boxes.Clone(), narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
+        Loop keys.Length {                                                  ; from the right
+            column := keys.Length + 1 - A_Index, boxes[column] -= (column > 1) ? narrower : 0, x -= boxes[column]
+            PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - labels[column], Box: x, W: boxes[column]}), x -= labels[column] + gap
         }
     }
 

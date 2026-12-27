@@ -31,12 +31,11 @@ class PreferencesWindow {
     static PageKeys := ["Prefs.Page.General", "Prefs.Page.Window", "Prefs.Page.Keyboard", "Prefs.Page.Appearance", "Prefs.Page.Features"
         , "Prefs.Page.Applications", "Prefs.Page.FileSearch", "Prefs.Page.FileIndex", "Prefs.Page.WebSearch", "Prefs.Page.Calculator", "Prefs.Page.Clipboard", "Prefs.Page.Snippets"
         , "Prefs.Page.Commands", "Prefs.Page.Scripts", "Prefs.Page.Selection", "Prefs.Page.Hotkeys", "Prefs.Page.Variables"
-        , "Prefs.Page.QuickSwitch", "Prefs.Page.QSPanel", "Prefs.Page.DateStamp", "Prefs.Page.Screenshot"
-        , "Prefs.Page.Sync"
+        , "Prefs.Page.QuickSwitch", "Prefs.Page.QSPanel", "Prefs.Page.DateStamp", "Prefs.Page.Screenshot", "Prefs.Page.Sync"
         , "Prefs.Page.Usage", "Prefs.Page.Advanced"]
-    ; the first page of each group after the first (basics / search / commands and triggers / window tools / automation / usage and advanced):
+    ; the first page of each group after the first (basics / search / commands and triggers / tools / usage and advanced):
     ; the page list has a gap with a line above each of them
-    static GroupStarts := ["Prefs.Page.Applications", "Prefs.Page.Commands", "Prefs.Page.QuickSwitch", "Prefs.Page.Sync", "Prefs.Page.Usage"]
+    static GroupStarts := ["Prefs.Page.Applications", "Prefs.Page.Commands", "Prefs.Page.QuickSwitch", "Prefs.Page.Usage"]
     static _page := 0
     static _building := false                                               ; a page is being built (see SelectPage)
     static _dirty := false, _ready := false, ApplyButton := ""

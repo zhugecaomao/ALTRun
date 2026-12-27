@@ -1406,6 +1406,7 @@ class I18n {
         s["Prefs.Shot.Width"] := "Width"
         s["Prefs.Shot.Dim"] := "Darken %"
         s["Prefs.Shot.Delay"] := "Delay (s)"
+        s["Prefs.Shot.DelayNote"] := "Delay: only for the command `"{1}`", time to open a menu before it is taken."
         s["Prefs.Shot.Magnifier"] := "Magnifier by the mouse"
         s["Prefs.Shot.Cursor"] := "Include the pointer"
         s["Prefs.Section.ShotSave"] := "Copying and saving"

@@ -748,6 +748,7 @@
   "Prefs.Shot.Width": "边框粗细",
   "Prefs.Shot.Dim": "变暗 (%)",
   "Prefs.Shot.Delay": "延时 (秒)",
+  "Prefs.Shot.DelayNote": "延时: 只用于 \"{1}\" 命令, 先等几秒再截图, 方便你打开菜单这类一点就消失的内容.",
   "Prefs.Shot.Magnifier": "鼠标旁显示放大镜",
   "Prefs.Shot.Cursor": "截图包含鼠标指针",
   "Prefs.Section.ShotSave": "复制和保存",

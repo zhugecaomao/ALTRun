@@ -554,20 +554,8 @@ class App {
         }
         AdminHelper.Start()                                                 ; Caps Lock and Quick Switch in administrator windows, when those options are on
 
-        if (AppSettings.General["SelectionHotkey"] != "")                  ; actions for the selection
-            App._TryHotkey(AppSettings.General["SelectionHotkey"], (*) => SelectionActions.Run())
-        if (AppSettings.General["SelectionOpenHotkey"] != "")              ; open the selected file with its content type's command
-            App._TryHotkey(AppSettings.General["SelectionOpenHotkey"], (*) => SelectionActions.Open())
-
-        clipboard := AppSettings.Feature("Clipboard")
-        if (clipboard["Enabled"] && clipboard["Hotkey"] != "")
-            App._TryHotkey(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
-        shots := AppSettings.Feature("Screenshot")
-        if (shots["Enabled"] && shots["Hotkey"] != "")
-            App._TryHotkey(shots["Hotkey"], (*) => ScreenshotProvider.Start("Screenshot"))
-        snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
-        if (snippets["Enabled"] && snippets["Hotkey"] != "" && Trim(snippets["Keyword"]) != "")
-            App._TryHotkey(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))
+        for own in App.FeatureHotkeys()
+            App._TryHotkey(own.Key, own.Fn)
 
         ; custom hotkeys: Key -> Action (a system command, Search typing its SearchText, "custom:<Id>" = a custom command, "script:<file name>"
         ; = a script); with a WinTitle only in that window
@@ -588,6 +576,23 @@ class App {
         }
     }
 
+    ; The hotkeys of features that are on -> [{Key, Fn}...]
+    static FeatureHotkeys() {
+        list := [], add := (key, fn) => (key != "") ? list.Push({Key: key, Fn: fn}) : 0
+        add(AppSettings.General["SelectionHotkey"], (*) => SelectionActions.Run())          ; actions for the selection
+        add(AppSettings.General["SelectionOpenHotkey"], (*) => SelectionActions.Open())     ; open the selected file with its content type's command
+        clipboard := AppSettings.Feature("Clipboard")
+        if clipboard["Enabled"]
+            add(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
+        shots := AppSettings.Feature("Screenshot")
+        if shots["Enabled"]
+            add(shots["Hotkey"], (*) => ScreenshotProvider.Start("Screenshot"))
+        snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
+        if (snippets["Enabled"] && Trim(snippets["Keyword"]) != "")
+            add(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))
+        return list
+    }
+
     static _inSearchWindow := (*) => SearchWindow.IsActive()               ; one function object: UnregisterHotkey turns off a hotkey of this context by it
 
     ; Turns off a custom hotkey registered by _RegisterHotkeys (its command was deleted), in the same context (WinTitle); one that
@@ -605,6 +610,10 @@ class App {
         } catch as e
             Logger.Warn("App: cannot turn off hotkey " entry["Key"] " - " e.Message)
         HotIf()
+        if (winTitle = "")                                                  ; it had taken the key from a feature's own hotkey (PrintScreen...): that one works again
+            for own in App.FeatureHotkeys()
+                if (App.HotkeyName(own.Key) = App.HotkeyName(entry["Key"]))
+                    App._TryHotkey(own.Key, own.Fn)
     }
 
     ; Reinstalls the keyboard hook after waking from sleep, unlocking, plugging in / unplugging a monitor or a background task that ran a second
@@ -646,7 +655,7 @@ class App {
     ; Registers a hotkey and logs a failure; notify: also show a message (without the show hotkey the program is barely usable)
     static _TryHotkey(key, fn, notify := false) {
         try {
-            Hotkey(App.HotkeyName(key), fn)
+            Hotkey(App.HotkeyName(key), fn, "On")                           ; On: it may have been turned off (UnregisterHotkey)
             return true
         } catch as e {
             Logger.Error("App: cannot register hotkey " key " - " e.Message)

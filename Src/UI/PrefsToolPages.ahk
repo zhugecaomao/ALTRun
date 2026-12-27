@@ -55,8 +55,10 @@ class PrefsToolPages {
         PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
         PrefsForm.Section("Prefs.Section.Shot")
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
-        PrefsForm.Columns([100, 85, 85], keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
+        wide := PrefsForm.OptionsWidth(toggle.Hwnd, ["PNG", "MP4", t("Detect.Window", "Blue", "Middle.Pin")*])   ; the defaults; the first column fits them in every language
+        PrefsForm.Columns([Max(wide, 100), 85, 85], keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
         PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
+        PrefsForm._y -= 5, PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.DelayNote", I18n.T("Sys.ShotDelay")))
         PrefsForm.Section("Prefs.Section.ShotChoose")
         PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]
             , [2, 3, base "AfterChoosing", "Prefs.Shot.After", "choice", ["adjust", "copy"], t("After.Adjust", "After.Copy")])

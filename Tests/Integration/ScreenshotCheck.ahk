@@ -409,5 +409,25 @@ AltrunPart() {
         ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
     ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
+    ProcessClose(appPid), ProcessWaitClose(appPid, 3)
+    ; in English, with a custom command on PrintScreen: that one has the key; when it is deleted, the screenshot has it back at once
+    FileDelete(app "\Data\ALTRun.json"), FileAppend('{"SchemaVersion": 8, "General": {"Language": "en", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}, "CustomCommands": [{"Id": "old00001", "Title": "Old capture", "Type": "File", "Target": "winver.exe"}], "Hotkeys": [{"Key": "PrintScreen", "Action": "custom:old00001"}]}', app "\Data\ALTRun.json", "UTF-8-RAW")
+    WinMinimize(g.Hwnd), Run(launch, app, , &appPid)
+    Loop 25 {
+        Sleep(1500), ToAltrun("!{Space}")
+        if (ready := WinWait("ahk_class AutoHotkeyGUI ahk_pid " appPid, , 1))
+            break
+    }
+    Send("{Esc}"), Sleep(300), g.Restore(), WinActivate(g.Hwnd), Sleep(500), ToAltrun("{PrintScreen}"), other := WinWait("ahk_exe winver.exe", , 8)
+    Check("a custom command on PrintScreen comes first", other && !WinExist("ALTRun Screenshot"))
+    if other
+        WinClose(other)
+    Sleep(500), WinActivate(g.Hwnd)
+    ToAltrun("!{Space}"), Sleep(900), SendText("old capture"), Sleep(1200), Shot("q4-custom"), Send("^{Del}"), asked := WinWait("ahk_class #32770 ahk_pid " appPid, , 5), Sleep(300), Shot("q5-delete")
+    if asked
+        WinActivate(asked), Sleep(200), ControlClick("Button1", asked)
+    Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
+    ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), Check("the preferences page in English", prefs != 0)
     ProcessClose(appPid)
 }
