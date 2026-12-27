@@ -2778,8 +2778,8 @@ class ProviderTests {
         keys := ""
         for each in list
             keys .= each.Key "/" each.WinTitle "|"
-        eq("all hotkeys", keys, "!Space/|!r/|^!\/|^!c/|^!n/|^!t/ahk_exe code.exe|")
-        eq("custom one named as in the list", list[5].Label, "Hotkeys (Run: Notepad)")
+        eq("all hotkeys", keys, "!Space/|!r/|^!\/|^!c/|PrintScreen/|^!n/|^!t/ahk_exe code.exe|")
+        eq("custom one named as in the list", list[6].Label, "Hotkeys (Run: Notepad)")
         others := HotkeyEditor._Others(list, own)
         eq("the one being edited left out", others.Length, list.Length - 1)
         eq("not a clash with itself", label(HotkeyEditor.Clash(own, others)), "")
@@ -2789,7 +2789,7 @@ class ProviderTests {
         keys := ""
         for each in PreferencesWindow._GlobalHotkeys(data)
             keys .= each.Key "|"
-        eq("global ones; clipboard history off", keys, "!Space|!r|^!\|^!n|")
+        eq("global ones; clipboard history off", keys, "!Space|!r|^!\|PrintScreen|^!n|")
 
         ; the hotkeys set on other pages (the Hotkeys page's "Other hotkeys"): only those in effect, with the page they are set on
         list := ""
@@ -2800,19 +2800,19 @@ class ProviderTests {
         data["Features"]["Snippets"]["Hotkey"] := "^!s"                     ; lists all snippets (#889)
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
-        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[8].Purpose, "Clipboard history|All snippets|Add the date")
+        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|PrintScreen/Screenshot/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
+        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[9].Purpose, "Clipboard history|All snippets|Add the date")
         data["Features"]["Clipboard"]["Enabled"] := false, data["Extensions"]["QuickSwitch"]["Enabled"] := false, data["Extensions"]["AutoDate"]["Enabled"] := false
         data["Features"]["Snippets"]["Enabled"] := false
         data["General"]["SecondaryHotkey"] := ""
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys: features off and an empty box not listed", list, "!Space/General/all|^!\/Selection/all|")
+        eq("other hotkeys: features off and an empty box not listed", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|")
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data, (path) => (path = "Extensions.AutoDate.Enabled") ? true : PreferencesWindow.GetPath(data, path))
             list .= row(each)
-        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|^!\/Selection/all|^d/DateStamp/some|")
+        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|^d/DateStamp/some|")
         I18n.Init(savedLang)
     }
 
@@ -3890,7 +3890,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Redact", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

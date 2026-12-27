@@ -94,7 +94,7 @@ WinGetClientPos(&cx, &cy, , , g.Hwnd)
 Bar := "ALTRun Screenshot Bar"
 Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), Click("Up"), Sleep(350))
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
-Ids := ["Rect", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
+Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Redact", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1) {                                                        ; a real click on a button of the bar
     if !(hwnd := WinExist(Bar))
         return Say("INFO no bar for " id)
@@ -159,7 +159,7 @@ MarksPart() {
     Check("pen", P(250, 190) = "E81123", P(250, 190)), Check("highlighter: see-through", !(P(370, 190) ~= "E81123|3366CC"), P(370, 190)), Check("numbers", P(210, 230) = "E81123" && P(250, 230) = "E81123", P(210, 230) " " P(250, 230))
     Check("nothing beside them", P(250, 50) = "3366CC", P(250, 50))
     ; undo, redo, another color and width, a mark moved and deleted
-    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press(3 + 5, 2) ; widths 3, then a line (5 pixels), colors: the fifth is blue
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press(1 + 3 + 5, 2) ; Fill, widths 3, then a line (5 pixels), colors: the fifth is blue
     Sleep(100), Line(200, 110, 300, 170), Press("Undo"), Press("Undo"), Press("Redo"), Press("Done")
     Check("undo twice, redo once", P(200, 50) = "E81123" && P(200, 140) = "3366CC", P(200, 50) " " P(200, 140))
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), Hold(L + 200, T + 50, L + 230, T + 90), Click("Up"), Sleep(150), Shot("m3-moved"), Send("{Enter}"), Sleep(700)
@@ -175,6 +175,12 @@ MarksPart() {
     pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click("WheelUp"), Sleep(200), Click(), Sleep(600), r := Clip(), Check("wheel: the window around it", r.W > 480 && r.H > 300, Got()), ProcessClose(pid)
     pid := Start(), Send("^a"), Sleep(900), Check("every monitor", Clipped(SysGet(78), SysGet(79)), Got()), ProcessClose(pid)
     Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Sleep(200), Check("Esc ends", !ProcessExist(pid))
+    ; round corners, filled; an area of any shape
+    pid := Begin(), Press("Round"), Line(200, 20, 300, 80), Press(0, 2), Line(320, 20, 420, 80), Sleep(100), Shot("m6-round"), Press("Done"), color := P(250, 20)
+    Check("round corners", color != "3366CC" && color != "FF8800" && P(200, 20) = "FF8800" && P(250, 50) = "3366CC", color " " P(200, 20) " " P(250, 50)), Check("filled", P(370, 50) = color && P(320, 20) = "3366CC", P(370, 50) " " P(320, 20))
+    EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" free', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400)
+    MouseMove(cx + 300, cy + 20, 2), Click("Down"), MouseMove(cx + 400, cy + 120, 6), MouseMove(cx + 300, cy + 220, 6), MouseMove(cx + 200, cy + 120, 6), MouseMove(cx + 295, cy + 25, 6), Sleep(100), Shot("m7-free"), Click("Up"), Sleep(700)
+    r := Clip(100, 100), Check("any shape: what is inside", Abs(r.W - 201) < 5 && Abs(r.H - 201) < 5 && r.Color = "3366CC", r.W " x " r.H " " r.Color), Check("white around it", P(5, 5) = "FFFFFF" && P(195, 195) = "FFFFFF", P(5, 5) " " P(195, 195)), ProcessClose(pid)
     ; after a delay
     EnvSet("ALTRUN_SHOT", base "copy`nDelay=1"), Run(program ' "' script '" delay', , , &pid), Sleep(500), early := WinExist("ALTRun Screenshot ahk_pid " pid), Check("delay: not yet, then choosing", !early && WinWait("ALTRun Screenshot ahk_pid " pid, , 4)), Send("{Esc}")
 }
@@ -231,6 +237,14 @@ RecordPart() {
     Mode("copy"), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
     Run(program ' "' script '" ocr', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(cx + 20, cy + 110, cx + 450, cy + 190), Click("Up"), ok := ClipWait(25), Sleep(300)
     Check("text read", InStr(A_Clipboard, "Hello ALTRun 2026") != 0, A_Clipboard), Shot("o-text"), ProcessClose(pid)
+    ; what shouldn't be seen: found by its text, and gone when the picture is read again
+    note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
+    note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
+    Mode("adjust"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125), Press("Redact"), Sleep(6000), Shot("o-private"), Press("Done"), Sleep(300)
+    Run(program ' "' script '" readclip', , , &pid), Sleep(500), began := A_TickCount
+    while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
+        Sleep(200)
+    Sleep(300), Check("e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard), ProcessClose(pid), note.Destroy()
     ; the page: 100 rows of 40 pixels, each with a bar whose color tells its number; the heading (50 pixels) stays
     page := out "\page.html"
     try FileDelete(page)

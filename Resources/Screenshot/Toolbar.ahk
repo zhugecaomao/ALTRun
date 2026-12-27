@@ -46,6 +46,8 @@ class Toolbar {
         this.W := x + pad, this.H := size + 2 * pad
         if (Marks.Tool != "" && this.HasTools()) {
             x := pad, y := this.H, small := Round(24 * s)
+            if Marks.CanFill(Marks.Tool)
+                items.Push({Id: "Fill", X: x, Y: y, W: small, H: small}), x += small
             for width in Marks.Widths
                 items.Push({Id: "Width" width, X: x, Y: y, W: small, H: small}), x += small
             items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1
@@ -143,7 +145,7 @@ class Toolbar {
                 Gdip.Line(g, Gdip.Pen(0xD0D0D0, 1), item.X, item.Y + 5 * s, item.X, item.Y + item.H - 5 * s)
                 continue
             }
-            on := id = Marks.Tool || id = "Width" Marks.Width || id = "Color" Marks.Color
+            on := id = Marks.Tool || id = "Fill" && Marks.Fill || id = "Width" Marks.Width || id = "Color" Marks.Color
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
@@ -163,6 +165,8 @@ class Toolbar {
         }
         switch id {
             case "Rect":    return Gdip.Rect(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
+            case "Round":   return Gdip.Round(g, pen, 0, x - r, y - r * 0.8, 2 * r, r * 1.6, 4 * s)
+            case "Fill":    return (Gdip.FillRect(g, Gdip.Brush(color), x - r + 2 * s, y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r))
             case "Ellipse": return Gdip.Ellipse(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
             case "Line":    return Gdip.Line(g, pen, x - r, y + r, x + r, y - r)
             case "Arrow":   return (Gdip.Line(g, pen, x - r, y + r, x + r, y - r), Gdip.Lines(g, pen, [[x - r * 0.1, y - r], [x + r, y - r], [x + r, y + r * 0.1]]))
@@ -174,6 +178,9 @@ class Toolbar {
                     if Mod(A_Index, 2)
                         Gdip.FillRect(g, Gdip.Brush(color), x - r + Mod(A_Index - 1, 3) * r * 0.67, y - r + ((A_Index - 1) // 3) * r * 0.67, r * 0.67, r * 0.67)
                 return Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r)
+            case "Redact":                                                  ; a line with a part of it covered
+                Gdip.Line(g, pen, x - r, y - r * 0.7, x + r, y - r * 0.7), Gdip.Line(g, pen, x - r, y + r * 0.8, x + r * 0.2, y + r * 0.8)
+                return Gdip.FillRect(g, Gdip.Brush(color), x - r, y - r * 0.3, 2 * r, r * 0.65)
             case "Blur":
                 Loop 4
                     Gdip.FillEllipse(g, Gdip.Brush(color, 40 + A_Index * 20), x - r * (1.25 - A_Index * 0.22), y - r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22))

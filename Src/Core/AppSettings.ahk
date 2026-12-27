@@ -846,7 +846,7 @@ class AppSettings {
                 ),
                 "Screenshot", Map(                                          ; ScreenshotProvider and Resources\Screenshot
                     "Enabled"      , 1,
-                    "Hotkey"       , "",                                    ; choose an area; the other commands get hotkeys on the Hotkeys page
+                    "Hotkey"       , "PrintScreen",                         ; choose an area; the other commands get hotkeys on the Hotkeys page
                     "Keyword"      , "cap",                                 ; "cap " lists the screenshot commands
                     "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
                     "Controls"     , 1,                                     ; a click takes the control under the mouse, not only the window

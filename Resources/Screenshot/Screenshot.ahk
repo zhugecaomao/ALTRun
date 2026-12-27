@@ -8,13 +8,13 @@
 ;
 ; Modes: (none)   choose an area
 ;        screen   the monitor the mouse is on        last      the area taken last           delay    after Settings.Delay seconds
-;        scroll record ocr pin save                  choose, then that at once
+;        free     an area of any shape, drawn by hand        scroll record ocr pin save        choose, then that at once
 ;        clip     pins the picture or text on the clipboard            unpin / unlock        close every pin / let them be clicked again
 ;
 ; Settings: the environment variable ALTRUN_SHOT, a "Name=value" a line (defaults: Settings.Defaults); texts: ALTRUN_SHOT_TEXT, the same.
 ;
 ; Choosing: drag an area; click the outlined window or control (wheel: the one around it / inside it); Enter the monitor, Ctrl+A every
-; monitor, R the last area; arrow keys move the mouse 1 pixel (Shift 10); C copies the color; Esc / right click cancels.
+; monitor, R the last area; F draws any shape by hand; arrow keys move the mouse 1 pixel (Shift 10); C copies the color; Esc / right click cancels.
 ; Then the outline can be changed and drawn on (AfterChoosing = adjust), or it is copied at once (copy); Ctrl while letting go: the other.
 ;===============================================================================
 #Requires AutoHotkey v2.0
@@ -106,7 +106,7 @@ class Screenshot {
     static CapturingTitle := "ALTRunScreenshot.Capturing", Log := EnvGet("ALTRUN_SHOT_LOG"), DragPx := 4
     static X := 0, Y := 0, W := 0, H := 0, Screen := "", Dim := ""         ; all monitors: their place, the picture, the same darkened
     static Overlay := "", Windows := [], Inner := Map(), Level := 0, Hover := "", Mouse := {X: 0, Y: 0}, Painted := [], Before := 0
-    static Start := "", Area := "", Adjusting := false, Grab := "", Then := "", Bar := "", Shot := "", Editor := ""
+    static Free := false, Lasso := [], Start := "", Area := "", Adjusting := false, Grab := "", Then := "", Bar := "", Shot := "", Editor := ""
 
     static Main(mode) {
         Words.Font := Settings.Get("Font")
@@ -126,6 +126,7 @@ class Screenshot {
             Screenshot.Wait(Settings.Get("Delay"))
         Screenshot.Before := DllCall("GetForegroundWindow", "Ptr")
         Screenshot.Capture(), Screenshot.Then := Map("scroll", "Scroll", "record", "Record", "ocr", "Ocr", "pin", "Pin", "save", "Save").Get(mode, "")
+        Screenshot.Free := mode = "free"
         if (mode = "screen") {
             MouseGetPos(&x, &y)
             return Screenshot.Take(Screenshot.MonitorAt(x, y))
@@ -277,7 +278,7 @@ class Screenshot {
     ; The overlay
     ;---------------------------------------------------------------------------
     static Keys := ["Esc", "Enter", "Left", "Right", "Up", "Down", "+Left", "+Right", "+Up", "+Down", "^Left", "^Right", "^Up", "^Down", "^+Left", "^+Right", "^+Up", "^+Down"
-        , "^c", "^s", "^z", "^y", "^+z", "^a", "Del", "c", "r"]
+        , "^c", "^s", "^z", "^y", "^+z", "^a", "Del", "c", "r", "f"]
     static ShowOverlay() {
         Screenshot.Dim := Picture(Screenshot.W, Screenshot.H)               ; new: black
         DllCall("msimg32\AlphaBlend", "Ptr", Screenshot.Dim.Dc, "Int", 0, "Int", 0, "Int", Screenshot.W, "Int", Screenshot.H
@@ -318,7 +319,7 @@ class Screenshot {
                 case "^z":    return Screenshot.Do("Undo")
                 case "^y", "^+z": return Screenshot.Do("Redo")
                 case "Del":   return Marks.Selected ? (Marks.Remove(Marks.Selected), Screenshot.RedrawAll()) : 0
-                case "c", "r", "^a": return
+                case "c", "r", "f", "^a": return
             }
             return Screenshot.KeyAdjust(name, shift, ctrl ? 10 : 1)
         }
@@ -328,6 +329,7 @@ class Screenshot {
             case "Enter": Screenshot.Chosen(Screenshot.MonitorAt(x, y))
             case "^a":    Screenshot.Chosen({X: Screenshot.X, Y: Screenshot.Y, W: Screenshot.W, H: Screenshot.H}, false)
             case "r":     IsObject(area := Screenshot.LastArea()) ? Screenshot.Chosen(area) : 0
+            case "f":     Screenshot.Free := !Screenshot.Free, ToolTip(Words.Get(Screenshot.Free ? "FreeOn" : "FreeOff")), SetTimer(() => ToolTip(), -1500), Screenshot.RedrawAll()
             case "c":
                 A_Clipboard := "#" Format("{:06X}", Screenshot.Screen.Pixel(x - Screenshot.X, y - Screenshot.Y))
                 ToolTip(Words.Get("ColorCopied", A_Clipboard)), SetTimer(() => ToolTip(), -1200)
@@ -339,7 +341,7 @@ class Screenshot {
 
     ; The keys once more, for when their hotkeys don't come (Enter and the arrows need a keyboard hook, which another program can hold up)
     static OnKeyDown(wParam, lParam, msg, hwnd) {
-        static names := Map(27, "Esc", 13, "Enter", 37, "Left", 38, "Up", 39, "Right", 40, "Down", 46, "Del", 65, "a", 67, "c", 82, "r", 83, "s", 89, "y", 90, "z")
+        static names := Map(27, "Esc", 13, "Enter", 37, "Left", 38, "Up", 39, "Right", 40, "Down", 46, "Del", 65, "a", 67, "c", 70, "f", 82, "r", 83, "s", 89, "y", 90, "z")
         if (!Screenshot.IsOverlay(hwnd) || !names.Has(wParam))
             return
         key := (GetKeyState("Ctrl") ? "^" : "") (GetKeyState("Shift") ? "+" : "") names[wParam]
@@ -371,7 +373,7 @@ class Screenshot {
         DllCall("SetCapture", "Ptr", hwnd), part := Screenshot.PartAt(x, y)
         if (part = "Move" && Marks.Tool != "") {
             if (Marks.Tool = "Text") {
-                DllCall("ReleaseCapture"), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Text: ""}), -1)
+                DllCall("ReleaseCapture"), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Fill: false, Text: ""}), -1)
                 return 0
             }
             Marks.Current := Marks.New(px, py), Screenshot.Redraw()
@@ -388,7 +390,7 @@ class Screenshot {
         if (part != "")
             Screenshot.Grab := {Part: part, X: x, Y: y, Area: Screenshot.Area.Clone()}
         else
-            Screenshot.Start := {X: x, Y: y}
+            Screenshot.Start := {X: x, Y: y}, Screenshot.Lasso := (Screenshot.Free && !Screenshot.Adjusting) ? [[px, py]] : Screenshot.Lasso
         return 0
     }
 
@@ -415,7 +417,11 @@ class Screenshot {
         } else if IsObject(start := Screenshot.Start) {
             if (IsObject(Screenshot.Area) && !Screenshot.Adjusting || Abs(x - start.X) >= Screenshot.DragPx || Abs(y - start.Y) >= Screenshot.DragPx) {
                 Screenshot.Leave()
-                Screenshot.Area := {X: Min(x, start.X), Y: Min(y, start.Y), W: Abs(x - start.X) + 1, H: Abs(y - start.Y) + 1}
+                if Screenshot.Free {                                        ; the area is what the line goes around
+                    Screenshot.Lasso.Push([x - Screenshot.X, y - Screenshot.Y]), a := IsObject(Screenshot.Area) ? Screenshot.Area : {X: start.X, Y: start.Y, W: 1, H: 1}
+                    left := Min(a.X, x), top := Min(a.Y, y), Screenshot.Area := {X: left, Y: top, W: Max(a.X + a.W, x + 1) - left, H: Max(a.Y + a.H, y + 1) - top}
+                } else
+                    Screenshot.Area := {X: Min(x, start.X), Y: Min(y, start.Y), W: Abs(x - start.X) + 1, H: Abs(y - start.Y) + 1}
             }
         } else if Screenshot.Adjusting
             return
@@ -473,7 +479,7 @@ class Screenshot {
         else {
             DllCall("ReleaseCapture"), Screenshot.Grab := "", Screenshot.Leave()
             MouseGetPos(&x, &y), Screenshot.Mouse := {X: x, Y: y}
-            Screenshot.Start := "", Screenshot.Area := "", Screenshot.Hover := Screenshot.TargetAt(x, y)
+            Screenshot.Start := "", Screenshot.Area := "", Screenshot.Lasso := [], Screenshot.Hover := Screenshot.TargetAt(x, y)
         }
         Screenshot.RedrawAll()
         return 0
@@ -504,18 +510,18 @@ class Screenshot {
             return Screenshot.Take(area, Screenshot.Then)
         if ((Settings.Get("AfterChoosing") = "adjust") = ctrl)       ; Ctrl: the other way (not that of Ctrl+A)
             return Screenshot.Take(area)
-        Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
+        Marks.Fill := Settings.Recall("Fill", 0) = 1, Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll()
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
-        Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
+        Screenshot.Bar.Ids.Push("Redact", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
         Screenshot.PlaceBar()
     }
 
     ; Back to choosing: a new area is drawn, or a right click
     static Leave() {
         if Screenshot.Adjusting
-            Screenshot.Adjusting := false, Screenshot.CloseBar(), Screenshot.Level := 0
+            Screenshot.Adjusting := false, Screenshot.CloseBar(), Screenshot.Level := 0, Screenshot.Area := "", Screenshot.Lasso := Screenshot.Free ? [[Screenshot.Start ? Screenshot.Start.X - Screenshot.X : 0, Screenshot.Start ? Screenshot.Start.Y - Screenshot.Y : 0]] : []
     }
 
     ; What the mouse is over while the outline can be changed: an edge or corner ("NW", "N"...), "Move" inside, "" outside.
@@ -580,6 +586,8 @@ class Screenshot {
                 return (Screenshot.RedrawAll(), Screenshot.RefreshBar())
             }
         switch id {
+            case "Fill":   Marks.Fill := !Marks.Fill, Settings.Remember("Fill", Marks.Fill ? 1 : 0), Screenshot.Restyle(), Screenshot.RefreshBar()
+            case "Redact": Screenshot.Redact()
             case "More":   Screenshot.PickColor()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
@@ -598,7 +606,27 @@ class Screenshot {
         if IsObject(Screenshot.Editor)
             Screenshot.Editor.Restyle()
         if Marks.Selected
-            Marks.Remember(), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.Width, Marks.Rebuild(), Screenshot.RedrawAll()
+            Marks.Remember(), Marks.List[Marks.Selected].Fill := Marks.Fill && Marks.CanFill(Marks.List[Marks.Selected].Type), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.Width, Marks.Rebuild(), Screenshot.RedrawAll()
+    }
+
+    ; A mosaic over every e-mail address and phone number in the area
+    static Redact() {
+        static busy := false
+        if busy
+            return
+        busy := true, Screenshot.EndText(), a := Screenshot.Area, x := a.X - Screenshot.X, y := a.Y - Screenshot.Y
+        ToolTip(Words.Get("Looking"), a.X + a.W // 2, a.Y + a.H // 2)
+        places := Reader.Private(Picture(a.W, a.H).Copy(Marks.Picture.Dc, x, y)), busy := false
+        if !IsObject(Screenshot.Overlay)
+            return
+        count := IsObject(places) ? places.Length : 0
+        if count {
+            Marks.Remember()
+            for place in places
+                Marks.List.Push({Type: "Mosaic", X1: x + place.X - 3, Y1: y + place.Y - 3, X2: x + place.X + place.W + 3, Y2: y + place.Y + place.H + 3, Color: 0, Width: Max(Marks.Width, 4), Fill: false})
+            Marks.Rebuild(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
+        }
+        ToolTip(IsObject(places) ? Words.Get("Redacted", count) : Words.Get("ReadFailed", ""), a.X + a.W // 2, a.Y + a.H // 2), SetTimer(() => ToolTip(), -2000)
     }
 
     static PickColor() {
@@ -682,7 +710,8 @@ class Screenshot {
             for part in Screenshot.Painted := Screenshot.Parts()
                 switch part.Is {
                     case "Area":
-                        copy(Marks.Picture.Dc, part.X, part.Y, part.W, part.H)
+                        area := part                                        ; (a function made in a for loop doesn't see the loop's variable)
+                        Screenshot.InLasso(memory, 0, 0, () => copy(Marks.Picture.Dc, area.X, area.Y, area.W, area.H), left, top)
                         if IsObject(mark := Marks.Current)
                             Screenshot.PaintMark(memory, mark, part, left, top)
                         Screenshot.Frame(memory, part, accent, Settings.Get("OutlineWidth"))
@@ -699,6 +728,19 @@ class Screenshot {
         return 0
     }
     static Bgr(rgb) => (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16
+
+    ; fn() drawing only inside the shape drawn by hand (all of it without one); the shape is moved by dx, dy. Clip regions are in the
+    ; DC's own pixels: left, top as its viewport is moved
+    static InLasso(dc, dx, dy, fn, left := 0, top := 0) {
+        points := Screenshot.Lasso
+        if (points.Length < 3)
+            return fn()
+        data := Buffer(points.Length * 8)
+        for point in points
+            NumPut("Int", point[1] + dx - left, "Int", point[2] + dy - top, data, (A_Index - 1) * 8)
+        region := DllCall("CreatePolygonRgn", "Ptr", data, "Int", points.Length, "Int", 2, "Ptr")
+        DllCall("SelectClipRgn", "Ptr", dc, "Ptr", region), fn(), DllCall("SelectClipRgn", "Ptr", dc, "Ptr", 0), DllCall("DeleteObject", "Ptr", region)
+    }
 
     ; The mark being drawn, only inside the area
     static PaintMark(dc, mark, area, left, top) {
@@ -773,7 +815,10 @@ class Screenshot {
     static Taken := ""
     static Take(area, action := "") {
         Screenshot.Taken := area, Settings.Remember("LastArea", area.X "," area.Y "," area.W "," area.H)
-        Screenshot.Shot := Picture(area.W, area.H).Copy(Marks.Picture.Dc, area.X - Screenshot.X, area.Y - Screenshot.Y)
+        shot := Screenshot.Shot := Picture(area.W, area.H), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
+        if (Screenshot.Lasso.Length > 2)                                    ; white around a shape drawn by hand
+            DllCall("PatBlt", "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", area.W, "Int", area.H, "UInt", 0xFF0062)
+        Screenshot.InLasso(shot.Dc, -x, -y, () => shot.Copy(Marks.Picture.Dc, x, y)), Screenshot.Lasso := []
         if IsObject(Screenshot.Overlay)
             Screenshot.CloseOverlay()
         else

@@ -5,7 +5,7 @@
 Capture an area, a window or the whole screen, draw on it, then copy, save or pin it. Long screenshots, screen recording (MP4 / GIF) and reading the text in a picture are built in too. Everything stays on this PC: nothing is uploaded.
 
 ## Starting
-- **Hotkey**: Preferences → Screenshots → **Hotkey** (empty at first), for example `PrintScreen`. If Windows' own screenshot opens instead, turn off "Use the Print screen key to open screen capture" in Windows Settings → Accessibility → Keyboard
+- **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). If Windows' own screenshot opens instead, turn off "Use the Print screen key to open screen capture" in Windows Settings → Accessibility → Keyboard
 - **Keyword**: `cap ` lists every screenshot command
 - Each command below can have a hotkey of its own: Preferences → Hotkeys → **Add...** and choose it as the action
 
@@ -14,6 +14,7 @@ Capture an area, a window or the whole screen, draw on it, then copy, save or pi
 | Screenshot | Choose an area, a window or a control |
 | Screenshot: Whole Monitor | The monitor the mouse is on, at once |
 | Screenshot: Last Area Again | The same area as last time |
+| Screenshot: Any Shape | Draw around what you want; the rest is white |
 | Screenshot: After a Delay | After 3 seconds (**Delay**), for menus and tooltips that close when you press a key |
 | Long Screenshot | Choose an area; it scrolls down by itself and joins the pictures |
 | Record the Screen | Choose an area; recorded as MP4 or GIF |
@@ -31,6 +32,7 @@ The screen stops as it is, open menus too.
 | Click | The outlined control or window; the mouse wheel goes to the window around it or the control inside it |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
+| `F` | Draw any shape by hand, and back to rectangles |
 | Arrow keys, with `Shift` | Move the mouse 1 pixel, 10 pixels |
 | `C` | Copy the color under the mouse (`#3366CC`) |
 | `Esc` or right click | Cancel |
@@ -41,8 +43,9 @@ Hold `Ctrl` while letting go of the mouse to copy at once, without the next step
 The outline stays and a bar appears below it.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
-- **Tools**: rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
+- **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
+- **Hide private data**: the button after Blur looks for e-mail addresses and phone numbers and puts a mosaic over them (it reads the text offline, about 2 seconds). It can miss some, so look before you send the picture
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -82,7 +85,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 
 | Setting | Default | |
 |---|---|---|
-| `Enabled`, `Hotkey`, `Keyword` | 1, empty, `cap` | |
+| `Enabled`, `Hotkey`, `Keyword` | 1, `PrintScreen`, `cap` | |
 | `AfterChoosing` | `adjust` | `copy`: copied at once |
 | `OutlineColor`, `OutlineWidth` | `0078D7`, 2 | Any color as `RRGGBB` |
 | `Dim` | 45 | How much the screen is darkened, in % |

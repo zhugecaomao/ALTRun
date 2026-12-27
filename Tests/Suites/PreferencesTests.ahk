@@ -3085,7 +3085,7 @@ class PreferencesTests {
         keys := ""
         for entry in PreferencesWindow._GlobalHotkeys(data)
             keys .= entry.Key "|"
-        eq("global hotkeys (window-limited left out)", keys, "!Space|!r|^!\|^!c|^!c|")
+        eq("global hotkeys (window-limited left out)", keys, "!Space|!r|^!\|^!c|PrintScreen|^!c|")
         ok("default clipboard hotkey clashes with a global ^!c", IsObject(PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(data))))
         ok("defaults have no clash", !IsObject(PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(AppSettings.Defaults()))))
 

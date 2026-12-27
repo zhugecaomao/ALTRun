@@ -27,11 +27,11 @@ class Reader {
         return A_Clipboard
     }
 
-    static _Windows(image, answer) {
+    static _Windows(image, answer, places := false) {
         script := ""
         for name, value in Map("Image", image, "Out", answer, "Lang", EnvGet("ALTRUN_OCR_LANG"))
             script .= "$" name " = '" StrReplace(value, "'", "''") "'`n"
-        try RunWait("powershell.exe -NoProfile -NonInteractive -EncodedCommand " Reader._Base64(script Reader._Engine()), , "Hide")
+        try RunWait("powershell.exe -NoProfile -NonInteractive -EncodedCommand " Reader._Base64(script Reader._Engine(places)), , "Hide")
         found := ""
         try found := FileRead(answer, "UTF-8")
         return (SubStr(found, 1, 3) = "OK:") ? SubStr(found, 4) : (found = "") ? "ERROR: PowerShell" : found
@@ -54,8 +54,8 @@ class Reader {
         return StrGet(out, "UTF-16")
     }
 
-    static _Engine() {
-        return "
+    static _Engine(places := false) {
+        engine := "
 (
 $ErrorActionPreference = 'Stop'
 # .NET error messages follow the OS UI culture (Chinese here). Force English so
@@ -107,5 +107,64 @@ try {
   exit 1
 }
 )"
+        ; a line for each word instead of the text: line number, x, y, w, h, the word, with tabs between
+        return !places ? engine : RegExReplace(engine, "s)\$text = \(.*?(?=\s*\[System\.IO\.File\]::WriteAllText\(\$Out, 'OK:')", "$$n = 0; $$tab = [char]9; $$text = (@(foreach ($$line in $$result.Lines) { $$n++; foreach ($$w in $$line.Words) { $$r = $$w.BoundingRect; @($$n, [int]$$r.X, [int]$$r.Y, [int]$$r.Width, [int]$$r.Height, $$w.Text) -join $$tab } }) -join [Environment]::NewLine)")
+    }
+
+    ;--- what shouldn't be seen ---------------------------------------------
+    ; The places of e-mail addresses and phone numbers in a picture -> [{X, Y, W, H}...]; "" when it could not be read
+    static Private(shot) {
+        base := A_Temp "\altrun-shot-" DllCall("GetCurrentProcessId"), image := base ".png", answer := base ".txt", shot.Save(image)
+        found := Reader._Windows(image, answer, true), Reader.Delete(image, answer)
+        return (SubStr(found, 1, 7) = "ERROR: ") ? "" : Reader.PrivateIn(found)
+    }
+
+    ; Pure function: the words of a picture (a line each: line number, x, y, w, h, the word) -> the places
+    static PrivateIn(rows) {
+        lines := Map(), places := []
+        Loop Parse, rows, "`n", "`r" {
+            f := StrSplit(A_LoopField, "`t")
+            if (f.Length >= 6)
+                lines.Has(n := Integer(f[1])) ? lines[n].Push(f) : lines[n] := [f]
+        }
+        for , words_ in lines {
+            text := "", at := []                                            ; the line, and which word each character is from
+            for word in words_ {
+                index := A_Index
+                Loop StrLen(word[6]) + 1
+                    at.Push(index)
+                text .= word[6] " "
+            }
+            for pattern in ["i)[\w.+-]+ ?@ ?[\w-]+(?: ?\. ?[\w-]+)+", "(?<![\d.])\+?\(?\d[\d ()-]{6,}\d(?![\d.])"] {
+                pos := 1
+                while (pos := RegExMatch(text, pattern, &m, pos)) {
+                    if (A_Index > 200)
+                        break
+                    if (InStr(m[0], "@") || Reader.IsPhone(m[0])) {
+                        left := top := 1 << 30, right := bottom := 0
+                        Loop at[pos + StrLen(RTrim(m[0])) - 1] - at[pos] + 1
+                            w := words_[at[pos] + A_Index - 1], left := Min(left, w[2]), top := Min(top, w[3]), right := Max(right, w[2] + w[4]), bottom := Max(bottom, w[3] + w[5])
+                        places.Push({X: left, Y: top, W: right - left, H: bottom - top})
+                    }
+                    pos += Max(m.Len, 1)
+                }
+            }
+            for word in words_ {                                            ; numbers beside each other: each on its own
+                x := word[2], y := word[3], known := !Reader.IsPhone(word[6])
+                for place in places
+                    known := known || x >= place.X && x < place.X + place.W && y >= place.Y - 2 && y < place.Y + place.H
+                if !known
+                    places.Push({X: Integer(x), Y: Integer(y), W: Integer(word[4]), H: Integer(word[5])})
+            }
+        }
+        return places
+    }
+
+    ; A phone number as they are written: +65 9123 4567, 9123 4567, 138 0000 0000, (555) 123-4567, 010-1234 5678; not other numbers side by
+    ; side (300 600 900 on a drawing) and not a date (2027-01-15)
+    static IsPhone(text) {
+        text := Trim(text), digits := StrLen(RegExReplace(text, "\D"))
+        return (digits >= 8 && digits <= 15) && (SubStr(text, 1, 1) = "+"
+            || text ~= "^([3689]\d{3}[ -]?\d{4}|1[3-9]\d[ -]?\d{4}[ -]?\d{4}|\(?[2-9]\d\d\)?[ -]\d{3}-\d{4}|\(?0\d{1,3}\)?[ -]?\d{3,4}[ -]?\d{4})$")
     }
 }

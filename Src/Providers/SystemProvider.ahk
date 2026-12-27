@@ -260,6 +260,7 @@ class SystemProvider {
         shot("Screenshot"       , "Sys.Shot")
         shot("ScreenshotMonitor", "Sys.ShotMonitor")
         shot("ScreenshotLast"   , "Sys.ShotLast")
+        shot("ScreenshotFree"   , "Sys.ShotFree")
         shot("ScreenshotDelay"  , "Sys.ShotDelay")
         shot("ScreenshotLong"   , "Sys.ShotLong")
         shot("ScreenshotRecord" , "Sys.ShotRecord")

@@ -14,9 +14,9 @@ class ScreenshotProvider {
     static StateFile => AppSettings.DataDir "\Screenshot.ini"               ; the tool color and width and the area used last
     static StartFn := (line) => Run(line, A_ScriptDir)                      ; (replaced by tests)
     ; system command -> [mode of Screenshot.ahk, icon]
-    static Modes := Map("Screenshot", "", "ScreenshotMonitor", "screen", "ScreenshotLast", "last", "ScreenshotDelay", "delay", "ScreenshotLong", "scroll", "ScreenshotRecord", "record"
+    static Modes := Map("Screenshot", "", "ScreenshotMonitor", "screen", "ScreenshotLast", "last", "ScreenshotFree", "free", "ScreenshotDelay", "delay", "ScreenshotLong", "scroll", "ScreenshotRecord", "record"
         , "ScreenshotText", "ocr", "ScreenshotPin", "pin", "PinClipboard", "clip", "UnlockPins", "unlock", "ClosePins", "unpin", "ScreenshotFolder", "folder")
-    static Order := ["Screenshot", "ScreenshotMonitor", "ScreenshotLast", "ScreenshotDelay", "ScreenshotLong", "ScreenshotRecord", "ScreenshotText", "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins", "ScreenshotFolder"]
+    static Order := ["Screenshot", "ScreenshotMonitor", "ScreenshotLast", "ScreenshotFree", "ScreenshotDelay", "ScreenshotLong", "ScreenshotRecord", "ScreenshotText", "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins", "ScreenshotFolder"]
     static Icon(id := "") {                                                 ; Resources\Icons
         switch id {
             case "ScreenshotRecord": return IconCache.Own("Record", A_ScriptDir "\Resources\ALTRun.ico")

@@ -3,15 +3,16 @@
 ;-------------------------------------------------------------------------------
 ; A mark: {Type, X1, Y1, X2, Y2, Color, Width} and for a pen / marker Points, a text Text, a number N. In the coordinates of the
 ; picture of the whole screen, so the outline can still be moved under them.
-;   Rect Ellipse Line Arrow   from X1, Y1 to X2, Y2        Pen Marker   Points [[x, y]...]
+;   Rect Round Ellipse Line Arrow   from X1, Y1 to X2, Y2        Pen Marker   Points [[x, y]...]        Fill: the first three are filled
 ;   Text                      its top left corner          Number       its middle
 ;   Mosaic Blur               the rectangle made unreadable
 ; The marks are kept as a list and drawn over the untouched picture into Marks.Layer, so any of them can be changed later.
 ;===============================================================================
 class Marks {
     static List := [], Past := [], Future := [], Layer := "", Source := "", Current := "", Selected := 0
-    static Tool := "", Color := 0xE81123, Width := 3, Scale := 1.0, Font := "Microsoft YaHei UI"
-    static Tools := ["Rect", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Scale := 1.0, Font := "Microsoft YaHei UI"
+    static Tools := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+    static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse"
     static Colors := [0xE81123, 0xFF8C00, 0xFFD400, 0x16A34A, 0x0078D7, 0x8E44AD, 0x000000, 0xFFFFFF]
     static Widths := [2, 4, 8], MaxWidth := 40
 
@@ -70,7 +71,7 @@ class Marks {
 
     ;--- one mark -----------------------------------------------------------
     static New(x, y) {
-        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.Width}
+        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.Width, Fill: Marks.Fill && Marks.CanFill(Marks.Tool)}
         if (mark.Type = "Pen" || mark.Type = "Marker")
             mark.Points := [[x, y]]
         if (mark.Type = "Number")
@@ -150,9 +151,9 @@ class Marks {
                 continue
             near := Marks.Stroke(mark) / 2 + 5 * Marks.Scale
             switch mark.Type {
-                case "Rect", "Ellipse":
+                case "Rect", "Round", "Ellipse":
                     box := Marks.Box(mark)
-                    if (x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
+                    if (!mark.Fill && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
                         continue
                 case "Line", "Arrow":
                     if (Marks._Distance(x, y, mark.X1, mark.Y1, mark.X2, mark.Y2) > near)
@@ -192,8 +193,13 @@ class Marks {
     static Paint(g, mark) {
         stroke := Marks.Stroke(mark), box := Marks.Box(mark)
         switch mark.Type {
-            case "Rect":    Gdip.Rect(g, Gdip.Pen(mark.Color, stroke), box.X, box.Y, box.W, box.H)
-            case "Ellipse": Gdip.Ellipse(g, Gdip.Pen(mark.Color, stroke), box.X, box.Y, box.W, box.H)
+            case "Rect", "Round", "Ellipse":
+                pen := Gdip.Pen(mark.Color, stroke), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
+                if (mark.Type = "Round")
+                    return Gdip.Round(g, pen, brush, box.X, box.Y, box.W, box.H, (8 + mark.Width * 2) * Marks.Scale)
+                if brush
+                    (mark.Type = "Rect") ? Gdip.FillRect(g, brush, box.X, box.Y, box.W, box.H) : Gdip.FillEllipse(g, brush, box.X, box.Y, box.W, box.H)
+                (mark.Type = "Rect") ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Ellipse(g, pen, box.X, box.Y, box.W, box.H)
             case "Line":    Gdip.Line(g, Gdip.Pen(mark.Color, stroke), mark.X1, mark.Y1, mark.X2, mark.Y2)
             case "Pen":
                 if (mark.Points.Length > 1)
