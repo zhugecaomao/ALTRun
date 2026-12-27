@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.69"
+    static Version := "2026.12.16.67"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -67,7 +67,7 @@ class App {
         Logger.Time("startup: learning, usage, theme", phase)
 
         for provider in [ClipboardProvider, ApplicationProvider, CustomCommandProvider, SnippetProvider, SystemProvider
-                        , CalculatorProvider, WebSearchProvider, BookmarkProvider, BrowserHistoryProvider, SearchHistoryProvider, WindowProvider, MenuProvider, ScriptProvider, FileSearchProvider, TerminalProvider, HelpProvider, RecentProvider, SyncProvider, ScreenshotProvider]
+                        , CalculatorProvider, WebSearchProvider, BookmarkProvider, BrowserHistoryProvider, SearchHistoryProvider, WindowProvider, MenuProvider, ScriptProvider, FileSearchProvider, TerminalProvider, HelpProvider, RecentProvider, SyncProvider]
             ProviderRegistry.Register(provider)
         ProviderRegistry.InitAll()
 
@@ -554,8 +554,17 @@ class App {
         }
         AdminHelper.Start()                                                 ; Caps Lock and Quick Switch in administrator windows, when those options are on
 
-        for own in App.FeatureHotkeys()
-            App._TryHotkey(own.Key, own.Fn)
+        if (AppSettings.General["SelectionHotkey"] != "")                  ; actions for the selection
+            App._TryHotkey(AppSettings.General["SelectionHotkey"], (*) => SelectionActions.Run())
+        if (AppSettings.General["SelectionOpenHotkey"] != "")              ; open the selected file with its content type's command
+            App._TryHotkey(AppSettings.General["SelectionOpenHotkey"], (*) => SelectionActions.Open())
+
+        clipboard := AppSettings.Feature("Clipboard")
+        if (clipboard["Enabled"] && clipboard["Hotkey"] != "")
+            App._TryHotkey(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
+        snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
+        if (snippets["Enabled"] && snippets["Hotkey"] != "" && Trim(snippets["Keyword"]) != "")
+            App._TryHotkey(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))
 
         ; custom hotkeys: Key -> Action (a system command, Search typing its SearchText, "custom:<Id>" = a custom command, "script:<file name>"
         ; = a script); with a WinTitle only in that window
@@ -576,23 +585,6 @@ class App {
         }
     }
 
-    ; The hotkeys of features that are on -> [{Key, Fn}...]
-    static FeatureHotkeys() {
-        list := [], add := (key, fn) => (key != "") ? list.Push({Key: key, Fn: fn}) : 0
-        add(AppSettings.General["SelectionHotkey"], (*) => SelectionActions.Run())          ; actions for the selection
-        add(AppSettings.General["SelectionOpenHotkey"], (*) => SelectionActions.Open())     ; open the selected file with its content type's command
-        clipboard := AppSettings.Feature("Clipboard")
-        if clipboard["Enabled"]
-            add(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
-        shots := AppSettings.Feature("Screenshot")
-        if shots["Enabled"]
-            add(shots["Hotkey"], (*) => ScreenshotProvider.Start("Screenshot"))
-        snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
-        if (snippets["Enabled"] && Trim(snippets["Keyword"]) != "")
-            add(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))
-        return list
-    }
-
     static _inSearchWindow := (*) => SearchWindow.IsActive()               ; one function object: UnregisterHotkey turns off a hotkey of this context by it
 
     ; Turns off a custom hotkey registered by _RegisterHotkeys (its command was deleted), in the same context (WinTitle); one that
@@ -610,10 +602,6 @@ class App {
         } catch as e
             Logger.Warn("App: cannot turn off hotkey " entry["Key"] " - " e.Message)
         HotIf()
-        if (winTitle = "")                                                  ; it had taken the key from a feature's own hotkey (PrintScreen...): that one works again
-            for own in App.FeatureHotkeys()
-                if (App.HotkeyName(own.Key) = App.HotkeyName(entry["Key"]))
-                    App._TryHotkey(own.Key, own.Fn)
     }
 
     ; Reinstalls the keyboard hook after waking from sleep, unlocking, plugging in / unplugging a monitor or a background task that ran a second
@@ -655,7 +643,7 @@ class App {
     ; Registers a hotkey and logs a failure; notify: also show a message (without the show hotkey the program is barely usable)
     static _TryHotkey(key, fn, notify := false) {
         try {
-            Hotkey(App.HotkeyName(key), fn, "On")                           ; On: it may have been turned off (UnregisterHotkey)
+            Hotkey(key, fn)
             return true
         } catch as e {
             Logger.Error("App: cannot register hotkey " key " - " e.Message)
@@ -664,10 +652,6 @@ class App {
             return false
         }
     }
-
-    ; Pure function: PrintScreen with the keyboard hook ("$"). Windows 11 opens its own screenshot with that key (Settings > Accessibility >
-    ; Keyboard, on by default) and gets it before a registered hotkey does; the hook is earlier (ScreenshotCheck, altrun)
-    static HotkeyName(key) => (InStr(key, "PrintScreen") && !InStr(key, "$")) ? "$" key : key
 
     ; a separate method makes the closure, so each hotkey keeps its own Action
     ; Double-tap Ctrl / Shift / left Alt: two separate short presses of the same key (no other key in between, e.g. Ctrl+C), at most DoubleTapMs apart.

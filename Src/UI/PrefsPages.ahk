@@ -452,7 +452,7 @@ class PrefsPages {
         PrefsForm.BeginPage("Prefs.Page.Features", 130, true), page := PrefsForm._current   ; in sections: no group labels; 130: room for "Browser bookmarks"
         PrefsForm.Section("Prefs.EnabledFeatures")
         checks := Map(), update := ""                                       ; feature -> its check box; update: below, grays out the options of features turned off
-        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu", "FileSearch", "Scripts", "Terminal", "System", "Screenshot", "Help"]
+        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu", "FileSearch", "Scripts", "Terminal", "System", "Help"]
         columns := 3                                                        ; three columns across the page (maintainer 12-18: the page was full with two)
         x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // columns
         startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW

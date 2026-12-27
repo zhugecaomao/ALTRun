@@ -69,9 +69,9 @@ class SystemProvider {
         hidden := SystemProvider._HiddenIds()
         options := AppSettings.Feature("System")
         settingsPages := !options.Has("SettingsPages") || options["SettingsPages"]
-        shots := ScreenshotProvider.IsOn, checkScore := 0
+        checkScore := 0
         for command in SystemProvider.Commands() {
-            if (hidden.Has(command["Id"]) || !settingsPages && command.Has("IsSetting") || !shots && command.Has("IsShot"))
+            if (hidden.Has(command["Id"]) || !settingsPages && command.Has("IsSetting"))
                 continue
             score := FuzzyMatcher.BestKey(needle, command["Keys"])
             if (score <= 0)
@@ -80,7 +80,12 @@ class SystemProvider {
                 checkScore := score
             else if (command["Id"] = "UpdateTest" && checkScore > 0)         ; "update" is for the usual check: the test build only after it
                 score := Min(score, checkScore - 0.5)
-            results.Push(SystemProvider.ItemFor(command, score))
+            results.Push(ResultItem(command["Title"], command["Subtitle"], {
+                Icon: command["Icon"], Uid: "system:" command["Id"], Score: score, Source: command,
+                OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload"),
+                RunAsAdmin: command.Has("RunAsAdmin") ? SystemProvider._AdminRunner(command["Id"]) : "",
+                OnReveal: command.Has("Reveal") ? command["Reveal"] : ""
+            }))
             if (command["Id"] = "CheckUpdate" && IsObject(update := UpdateChecker.PendingItem())) {
                 update.Score := score + 1                                   ; with a new version available, searching "update" puts "Update" before "Check for updates"
                 results.Push(update)
@@ -91,18 +96,6 @@ class SystemProvider {
             }
         }
         return results
-    }
-
-    static ItemFor(command, score) => ResultItem(command["Title"], command["Subtitle"], {
-        Icon: command["Icon"], Uid: "system:" command["Id"], Score: score, Source: command,
-        OnRun: SystemProvider._Runner(command["Id"]), WaitKeysUp: (command["Id"] = "Quit" || command["Id"] = "Reload"),
-        RunAsAdmin: command.Has("RunAsAdmin") ? SystemProvider._AdminRunner(command["Id"]) : "",
-        OnReveal: command.Has("Reveal") ? command["Reveal"] : ""
-    })
-    static Find(id) {
-        for command in SystemProvider.Commands()
-            if (command["Id"] = id)
-                return command
     }
 
     ;---------------------------------------------------------------------------
@@ -251,25 +244,6 @@ class SystemProvider {
         list[list.Length]["Reveal"] := (*) => App.RevealLog()              ; Ctrl+Enter: the folder of the log, with it selected
         add("ReportProblem", "Sys.ReportProblem", appIcon               , () => ProblemReport.Show())
         add("Quit"        , "Sys.Quit"        , "res:imageres.dll,-98"  , () => App.Quit())
-
-        ; --- Screenshots (ScreenshotProvider) ---
-        shot(id, titleKey) {
-            add(id, titleKey, ScreenshotProvider.Icon(id), () => ScreenshotProvider.Start(id))
-            list[list.Length]["IsShot"] := true
-        }
-        shot("Screenshot"       , "Sys.Shot")
-        shot("ScreenshotMonitor", "Sys.ShotMonitor")
-        shot("ScreenshotLast"   , "Sys.ShotLast")
-        shot("ScreenshotFree"   , "Sys.ShotFree")
-        shot("ScreenshotDelay"  , "Sys.ShotDelay")
-        shot("ScreenshotLong"   , "Sys.ShotLong")
-        shot("ScreenshotRecord" , "Sys.ShotRecord")
-        shot("ScreenshotText"   , "Sys.ShotText")
-        shot("ScreenshotPin"    , "Sys.ShotPin")
-        shot("PinClipboard"     , "Sys.PinClipboard")
-        shot("UnlockPins"       , "Sys.UnlockPins")
-        shot("ClosePins"        , "Sys.ClosePins")
-        shot("ScreenshotFolder" , "Sys.ShotFolder")
 
         ; --- System ---
         add("Lock"        , "Sys.Lock"        , "res:imageres.dll,-59"  , () => DllCall("LockWorkStation"))
