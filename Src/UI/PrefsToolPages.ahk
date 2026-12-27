@@ -55,28 +55,27 @@ class PrefsToolPages {
         PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
         PrefsForm.Section("Prefs.Section.Shot")
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
-        PrefsForm.Columns(keys("Hotkey", "Detect", "Color", "Where", "FileName", "Quality", "Middle", "Record"), keys("Keyword", "After", "Width", "Bar", "PinOpacity", "Fps"), keys("Delay", "Dim", "Format", "ScrollMax"))
+        PrefsForm.Columns(keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
         PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
         PrefsForm.Section("Prefs.Section.ShotChoose")
         PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]
             , [2, 3, base "AfterChoosing", "Prefs.Shot.After", "choice", ["adjust", "copy"], t("After.Adjust", "After.Copy")])
         PrefsForm.Cells([1, base "OutlineColor", "Prefs.Shot.Color", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
             , [2, base "OutlineWidth", "Prefs.Shot.Width", "number"], [3, base "Dim", "Prefs.Shot.Dim", "number"])
-        PrefsForm.CellChecks([base "Snap", "Prefs.Shot.Snap"], [base "Magnifier", "Prefs.Shot.Magnifier"])
-        PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"], [base "Cursor", "Prefs.Shot.Cursor"])
+        PrefsForm.CellChecks([base "Snap", "Prefs.Shot.Snap"], [base "Magnifier", "Prefs.Shot.Magnifier"], [base "Cursor", "Prefs.Shot.Cursor"])
+        PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"])
         PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.Keys"))
         PrefsForm.Section("Prefs.Section.ShotSave")
         PrefsForm.PlaceRow(base "Folder", "Prefs.Shot.Where", ScreenshotProvider.Places())
-        PrefsForm.Cells([1, 2, base "FileName", "Prefs.Shot.FileName"], [3, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]]), PrefsForm._y -= 5
+        PrefsForm.Cells([1, 3, base "FileName", "Prefs.Shot.FileName"]), PrefsForm._y -= 5
         PrefsForm.Desc("Prefs.Shot.FileName", PrefsForm.LabelX())
-        PrefsForm.Cells([1, base "JpegQuality", "Prefs.Shot.Quality", "number"], [2, base "BarSeconds", "Prefs.Shot.Bar", "number"])
-        PrefsForm.CellChecks([base "AutoSave", "Prefs.Shot.AutoSave"], [base "PasteAfter", "Prefs.Shot.PasteAfter"])
-        PrefsForm.CellChecks([base "CopyFile", "Prefs.Shot.CopyFile"], [base "PinAfter", "Prefs.Shot.PinAfter"])
+        PrefsForm.Cells([1, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]], [2, base "JpegQuality", "Prefs.Shot.Quality", "number"], [3, base "BarSeconds", "Prefs.Shot.Bar", "number"])
+        PrefsForm.CellChecks([base "AutoSave", "Prefs.Shot.AutoSave"], [base "CopyFile", "Prefs.Shot.CopyFile"], [base "PasteAfter", "Prefs.Shot.PasteAfter"])
         PrefsForm.Section("Prefs.Section.ShotMore")
         PrefsForm.Cells([1, base "Middle", "Prefs.Shot.Middle", "choice", ["pin", "save", "ocr", "off"], t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off")]
             , [2, base "PinOpacity", "Prefs.Shot.PinOpacity", "number"], [3, base "ScrollMax", "Prefs.Shot.ScrollMax", "number"])
         PrefsForm.Cells([1, base "RecordFormat", "Prefs.Shot.Record", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [2, base "RecordFps", "Prefs.Shot.Fps", "number"])
-        PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
+        PrefsForm.CellChecks([base "PinAfter", "Prefs.Shot.PinAfter"], [base "PinBorder", "Prefs.Shot.PinBorder"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 

@@ -1423,6 +1423,12 @@ class PreferencesTests {
                     else
                         TestRunner.True("PreferencesFit." lang " " page.Key " list button at least 80 (" buttonW ")", buttonW >= 80)
                 }
+                if (page.Key = "Prefs.Page.Screenshot") {                   ; three check boxes a row: each on one line
+                    line := 0
+                    for ctrl in page.Controls
+                        if (ctrl.Type = "CheckBox")
+                            ctrl.GetPos(, , , &h), line := line ? line : h, TestRunner.Equal("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h, line)
+                }
                 bottom := 0, right := 0
                 for ctrl in page.Controls {
                     ctrl.GetPos(&x, &y, &w, &h)

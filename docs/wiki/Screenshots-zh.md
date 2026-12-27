@@ -75,7 +75,7 @@
 | 设置 | 作用 |
 |---|---|
 | 复制后粘贴到原来的窗口 | 回到截图前的窗口, 按一次 `Ctrl+V`. 原来在桌面或任务栏时不粘贴 |
-| 复制后同时贴在屏幕上 | 复制, 同时留一张在屏幕最前面 |
+| 复制后同时贴图 | 复制, 同时留一张在屏幕最前面, 见 [贴图](#贴图) |
 | 保存后复制文件 | 复制保存好的文件, 可以粘贴成附件或粘贴到文件夹 |
 
 长截图只复制, 不会自动粘贴或贴图.
@@ -149,7 +149,7 @@
 | `Folder`, `FileName` | 空, `screenshot_{yyyyMMdd}_{HHmmss}` | 空 = 图片\Screenshots. `%OneDrive%\Screenshots` = OneDrive. 见 [保存位置](#保存位置) 和 [文件名](#文件名) |
 | `Format`, `JpegQuality` | `png`, 90 | `png`、`jpg` 或 `bmp` |
 | `AutoSave`, `CopyFile` | 0, 0 | 每次截图都自动保存; 保存后复制文件 |
-| `PasteAfter`, `PinAfter` | 0, 0 | 复制后粘贴到原来的窗口; 复制后同时贴在屏幕上 |
+| `PasteAfter`, `PinAfter` | 0, 0 | 复制后粘贴到原来的窗口; 复制后同时贴图 |
 | `BarSeconds` | 5 | 复制后工具条停留多久 |
 | `RecordFormat`, `RecordFps`, `RecordCursor` | `mp4`, 15, 1 | |
 | `HidePrivate` | 0 | 自动遮住邮箱和电话 |

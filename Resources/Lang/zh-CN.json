@@ -772,7 +772,7 @@
   "Prefs.Shot.FileName": "文件名",
   "Prefs.Shot.FileName.Desc": "例: 图纸_{yyyy-MM-dd}_{HHmm} → 图纸_2027-01-15_1630. 还有 {window} 窗口标题, {size} 尺寸.",
   "Prefs.Shot.PasteAfter": "复制后粘贴到原来的窗口",
-  "Prefs.Shot.PinAfter": "复制后同时贴在屏幕上",
+  "Prefs.Shot.PinAfter": "复制后同时贴图",
   "Prefs.Shot.CopyFile": "保存后复制文件",
   "Prefs.Shot.Middle": "鼠标中键",
   "Prefs.Shot.Middle.Pin": "贴图",

@@ -773,7 +773,7 @@
   "Prefs.Shot.FileName": "檔名",
   "Prefs.Shot.FileName.Desc": "例: 圖紙_{yyyy-MM-dd}_{HHmm} → 圖紙_2027-01-15_1630. 還有 {window} 視窗標題, {size} 尺寸.",
   "Prefs.Shot.PasteAfter": "複製後貼到原來的視窗",
-  "Prefs.Shot.PinAfter": "複製後同時釘在螢幕上",
+  "Prefs.Shot.PinAfter": "複製後同時釘圖",
   "Prefs.Shot.CopyFile": "儲存後複製檔案",
   "Prefs.Shot.Middle": "滑鼠中鍵",
   "Prefs.Shot.Middle.Pin": "釘圖",
