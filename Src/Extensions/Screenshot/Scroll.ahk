@@ -76,13 +76,14 @@ class Scroll {
         }
         return last
     }
+    static Wheel(notches) => (MouseMove(Scroll.Area.X + Scroll.Area.W // 2, Scroll.Area.Y + Scroll.Area.H // 2, 0), Click((notches > 0 ? "WheelDown " : "WheelUp ") Abs(notches)))
     static StartWith(shot) => (Scroll.Strips := [{Shot: shot, Y: 0, H: shot.H}], Scroll.Height := shot.H)
 
     static Run() {
         area := Scroll.Area, last := Scroll.Still(), Scroll.StartWith(last), notches := 1, still := lost := 0
         MouseGetPos(&mouseX, &mouseY)
         while (!Scroll.Stopped && Scroll.Height < Settings.Get("ScrollMax")) {
-            MouseMove(area.X + area.W // 2, area.Y + area.H // 2, 0), Click("WheelDown " notches), now := Scroll.Settled(last)
+            Scroll.Wheel(notches), now := Scroll.Settled(last)
             if Scroll.Same(last, now) {                                     ; the end, or a program that is slow to answer
                 if (++still >= 3)
                     break
@@ -91,7 +92,7 @@ class Scroll {
             if !IsObject(move := Scroll.Moved(last.Rows, now.Rows)) {       ; it can't tell how far: back, and less at a time; a few times, then what there is
                 if (++lost >= 4)
                     break
-                Click("WheelUp " notches), back := Scroll.Settled(now), notches := 1
+                Scroll.Wheel(-notches), back := Scroll.Settled(now), notches := 1
                 if (Scroll.Strips.Length = 1)                               ; the first picture may be the one that is wrong
                     last := back, Scroll.StartWith(last)
                 continue
