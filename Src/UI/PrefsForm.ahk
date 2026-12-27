@@ -647,12 +647,17 @@ class PrefsForm {
     ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; when that is too little,
     ; the boxes after the first column become narrower. The last column ends at the right edge of the page
     static _columns := ""
+    ; The first title takes at most FirstTitleMax and the 8 before its box, for more room in the other columns; a longer one
+    ; ("Middle click", 64) ends 4 before its box
+    static FirstTitleMax := 60
     static Columns(boxes, keys*) {
-        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
+        hwnd := PrefsForm._current.Controls[PrefsForm._current.Controls.Length].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
         for column in keys {
             width := 0
             for key in column
                 width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
+            if (A_Index = 1)
+                width := Max(Min(width, PrefsForm.FirstTitleMax + 8), width - 4)
             labels.Push(width), left -= width + boxes[A_Index]
         }
         boxes := boxes.Clone(), wider := Max(left, 0) // (keys.Length - 1)  ; room left over: for the boxes after the first column

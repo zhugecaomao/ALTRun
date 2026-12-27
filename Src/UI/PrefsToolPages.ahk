@@ -56,7 +56,7 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Section.Shot")
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
         wide := PrefsForm.OptionsWidth(toggle.Hwnd, ["PNG", "MP4", t("Detect.Window", "Blue", "Middle.Pin")*])   ; the defaults; the first column fits them in every language
-        PrefsForm.Columns([Max(wide, 100), 85, 85], keys("Hotkey", "Detect", "Color", "Format", "Quality", "Middle", "Record"), keys("Keyword", "After", "Width", "Where", "FileName", "PinOpacity", "Fps"), keys("Delay", "Dim", "ScrollMax", "Bar"))
+        PrefsForm.Columns([Max(Ceil(wide / 5) * 5, 100), 85, 85], keys("Hotkey", "Detect", "Color", "Format", "Quality", "Middle", "Record"), keys("Keyword", "After", "Width", "Where", "FileName", "PinOpacity", "Fps"), keys("Delay", "Dim", "ScrollMax", "Bar"))
         PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
         PrefsForm._y -= 5, PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.DelayNote", I18n.T("Sys.ShotDelay")))
         PrefsForm.Section("Prefs.Section.ShotChoose")
