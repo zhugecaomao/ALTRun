@@ -25,7 +25,7 @@
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
 ; Screenshots: a second script in the exe, run in a process of its own (ScreenshotProvider); made by packaging\Join-Includes.ps1 before compiling
-;@Ahk2Exe-AddResource *10 build\Screenshot.ahk, SCREENSHOT
+;Ahk2Exe-AddResource *10 build\Screenshot.ahk, SCREENSHOT
 ; (compiling: see .github/workflows/release.yml; SetVersion must match App.Version, which a test checks)
 
 #Requires AutoHotkey v2.0
