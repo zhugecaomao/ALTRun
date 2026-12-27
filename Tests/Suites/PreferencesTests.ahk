@@ -1246,6 +1246,19 @@ class PreferencesTests {
         eq("cancel", names(OpenEditor([1, I18n.T("Action.Unpin"), I18n.T("Prefs.Cancel")])), "(cancelled)")
     }
 
+    ; A screen lower than the window: at the top of the work area, so the title bar can be seen; else centered (as Windows places it)
+    static LowScreen() {
+        eq := (n, a, e) => TestRunner.Equal("LowScreen." n, a, e)
+        eq("1080 at 150 %", PreferencesWindow.LowScreenPlace(1037, {Top: 0, Bottom: 1008}), "xCenter y0 ")
+        eq("the taskbar at the top", PreferencesWindow.LowScreenPlace(1037, {Top: 72, Bottom: 1080}), "xCenter y72 ")
+        eq("high enough", PreferencesWindow.LowScreenPlace(691, {Top: 0, Bottom: 728}), "")
+        PreferencesWindow.Show(1)
+        WinGetPos(, &y, , &h, PreferencesWindow.Gui.Hwnd), MonitorGetWorkArea(, , &top)
+        eq("the height foreseen", PreferencesWindow.OuterHeight(PreferencesWindow.Gui.Hwnd, PrefsForm.ButtonY + 41), h)
+        TestRunner.True("LowScreen.title bar on the screen (" y ")", y >= top)
+        PreferencesWindow.Cancel()
+    }
+
     static PreferencesFit() {
         savedLang := I18n.Lang
         for language in I18n.Languages() {                                   ; sorted by code, ja before zh-TW (Wine lacks both fonts, and Japanese measured too narrow after JhengHei was used first)

@@ -6,7 +6,7 @@ Capture an area, a window or the whole screen, draw on it, then copy, save or pi
 
 ## Starting
 - **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). It works also while "Use the Print screen key to open screen capture" is on in Windows Settings → Accessibility → Keyboard. In front of a program running as administrator Windows' own screenshot opens, unless ALTRun runs as administrator too. If a **custom command** or a script has this key as well, that one runs; delete it or give it another key, and the key takes screenshots again
-- **Keyword**: `cap ` lists every screenshot command
+- **Keyword**: `screenshot ` lists every screenshot command (a shorter one, such as `cap`, can be set in Preferences)
 - Each command below can have a hotkey of its own: Preferences → Hotkeys → **Add...** and choose it as the action
 
 | Command | Does |
@@ -121,7 +121,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 | Double-click or `Esc` | Close |
 | Right click | All of these, read the text, let clicks through |
 
-**Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back.
+**Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back. With **Clicks go through pins** in Preferences → Screenshots every new pinned picture starts that way.
 
 ## Long screenshots
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest (px)**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.
@@ -137,7 +137,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 
 | Setting | Default | |
 |---|---|---|
-| `Enabled`, `Hotkey`, `Keyword` | 1, `PrintScreen`, `cap` | |
+| `Enabled`, `Hotkey`, `Keyword` | 1, `PrintScreen`, `screenshot` | |
 | `AfterChoosing` | `adjust` | `copy`: copied at once |
 | `OutlineColor`, `OutlineWidth` | `0078D7`, 2 | Any color as `RRGGBB` |
 | `Dim` | 45 | How much the screen is darkened, in % |
@@ -152,8 +152,10 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |
 | `BarSeconds` | 5 | How long the bar stays beside a copied screenshot |
 | `RecordFormat`, `RecordFps`, `RecordCursor` | `mp4`, 15, 1 | |
+| `Border` | 0 | A border around the picture that is copied or saved, in the color and width of the outline (`OutlineColor`, `OutlineWidth`). It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have `PinBorder`) and text recognition |
 | `HidePrivate` | 0 | Hide e-mail addresses and phone numbers by itself |
 | `PinOpacity`, `PinBorder` | 100, 1 | |
+| `PinThrough` | 0 | Clicks go through every new pinned picture, see [Pinned pictures](#pinned-pictures) |
 | `ScrollMax` | 20000 | The longest long screenshot, in pixels |
 
 ## When something goes wrong

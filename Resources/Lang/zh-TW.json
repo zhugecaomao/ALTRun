@@ -764,6 +764,8 @@
   "Prefs.Shot.Fps": "每秒格數",
   "Prefs.Shot.HidePrivate": "自動遮住信箱和電話",
   "Prefs.Shot.PinBorder": "釘圖顯示邊框",
+  "Prefs.Shot.PinThrough": "釘圖預設滑鼠穿透",
+  "Prefs.Shot.Border": "圖片加邊框",
   "Prefs.Shot.Off": "關",
   "Prefs.Shot.Detect": "自動識別",
   "Prefs.Shot.Detect.Window": "視窗",

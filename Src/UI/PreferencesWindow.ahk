@@ -163,10 +163,25 @@ class PreferencesWindow {
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
-        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : "") "w765 h" (PrefsForm.ButtonY + 41))
+        height := PrefsForm.ButtonY + 41
+        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height))) "w765 h" height)
         pageList.Focus()                                                    ; focus in the page list: ↑ ↓ switch pages, so the first page's settings can't be changed by accident
         ; values the program fills in when opening don't count as changes; start recording once the controls' notifications are handled
         SetTimer(() => (PreferencesWindow._ready := true), -300)
+    }
+
+    ; On a low screen (1920 x 1080 at 150 %) the window is a little higher than the work area; centered, as Windows places it, its title bar
+    ; would be cut off. It starts at the top then: only the empty strip below the buttons goes behind the taskbar. "" = centered
+    static LowScreenPlace(height, work := "") {
+        if !IsObject(work)
+            MonitorGetWorkArea(, , &top, , &bottom), work := {Top: top, Bottom: bottom}
+        return (height > work.Bottom - work.Top) ? "xCenter y" work.Top " " : ""
+    }
+    ; The height in pixels, with title bar and frame, of a window whose content is this high (in the units of Gui.Show)
+    static OuterHeight(hwnd, height) {
+        rect := Buffer(16, 0), NumPut("Int", Round(height * A_ScreenDPI / 96), rect, 12)
+        DllCall("AdjustWindowRectEx", "Ptr", rect, "UInt", WinGetStyle(hwnd), "Int", 0, "UInt", WinGetExStyle(hwnd))
+        return NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
     }
 
     static _SelectRow(index) {

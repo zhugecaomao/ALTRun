@@ -16,10 +16,10 @@ class Scroll {
         Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close()
         if (Scroll.Stopped = "Cancel")
             ExitApp()
-        Screenshot.Shot := Scroll.Joined(), Scroll.Strips := []
+        Screenshot.Shot := Scroll.Joined(), Scroll.Strips := [], Screenshot.Out := Screenshot.Bordered(Screenshot.Shot)
         if Settings.Get("AutoSave")
-            Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
-        Screenshot.Finished(Screenshot.Copy(Screenshot.Shot))
+            Screenshot.Out.Save(Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
+        Screenshot.Finished(Screenshot.Copy(Screenshot.Out))
     }
     static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
 

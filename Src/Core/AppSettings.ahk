@@ -847,7 +847,7 @@ class AppSettings {
                 "Screenshot", Map(                                          ; ScreenshotProvider and Src\Extensions\Screenshot
                     "Enabled"      , 1,
                     "Hotkey"       , "PrintScreen",                         ; choose an area; the other commands get hotkeys on the Hotkeys page
-                    "Keyword"      , "cap",                                 ; "cap " lists the screenshot commands
+                    "Keyword"      , "screenshot",                          ; "screenshot " lists the screenshot commands
                     "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
                     "Detect"       , "window",                              ; what a click takes: "window", "controls" (also buttons and panes, the wheel goes in and out) or "off"
                     "Snap"         , 1,                                     ; the outline goes to the edges of windows while it is dragged; not with Alt
@@ -870,6 +870,8 @@ class AppSettings {
                     "AutoSave"     , 0,
                     "PinOpacity"   , 100,
                     "PinBorder"    , 1,
+                    "PinThrough"   , 0,                                     ; clicks go to what is under a pinned picture (until "Let Pinned Pictures Be Clicked Again")
+                    "Border"       , 0,                                     ; a border in the picture, as the outline: OutlineColor, OutlineWidth
                     "ScrollMax"    , 20000,                                 ; the longest long screenshot, in pixels
                     "RecordFormat" , "mp4",                                 ; mp4 / gif (at most 10 pictures a second)
                     "RecordFps"    , 15,

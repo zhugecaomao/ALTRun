@@ -6,7 +6,7 @@
 ; hotkey, without loading all of ALTRun, and nothing that hangs there holds up ALTRun. No file is written for it. From source it is run as a
 ; file. Start gives it the settings and the texts in ALTRun's language through two environment variables, as lines "Name=value".
 ; The commands (Screenshot, long screenshot, record, pin the clipboard...) are system commands (SystemProvider.Commands), so each can get a
-; hotkey of its own; the keyword (Features.Screenshot.Keyword, "cap") lists them. With the feature off none of them is offered.
+; hotkey of its own; the keyword (Features.Screenshot.Keyword, "screenshot") lists them. With the feature off none of them is offered.
 ;===============================================================================
 
 class ScreenshotProvider {
@@ -30,7 +30,7 @@ class ScreenshotProvider {
     static Init() {
     }
 
-    ; "cap": a hint (Enter completes "cap "); "cap rec": only the screenshot commands. Without the keyword SystemProvider finds them
+    ; "screenshot": a hint; "screenshot rec": only the screenshot commands. Without the keyword SystemProvider finds them
     static Search(query) {
         keyword := AppSettings.Feature("Screenshot")["Keyword"], results := []
         if (keyword = "" || !query.MatchKeyword([keyword], &term))
@@ -83,7 +83,7 @@ class ScreenshotProvider {
     static SettingLines() {
         settings := AppSettings.Feature("Screenshot"), lines := ""
         for name in ["AfterChoosing", "Detect", "Snap", "Middle", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "PasteAfter", "PinAfter", "AutoSave", "CopyFile", "FileName", "Format", "JpegQuality"
-                   , "PinOpacity", "PinBorder", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor"]
+                   , "PinOpacity", "PinBorder", "PinThrough", "Border", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor"]
             lines .= name "=" settings[name] "`n"
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
         lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"

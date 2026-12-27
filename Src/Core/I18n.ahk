@@ -1421,6 +1421,8 @@ class I18n {
         s["Prefs.Shot.Fps"] := "Per second"
         s["Prefs.Shot.HidePrivate"] := "Hide e-mails and phones"
         s["Prefs.Shot.PinBorder"] := "Outline around pins"
+        s["Prefs.Shot.PinThrough"] := "Clicks go through pins"
+        s["Prefs.Shot.Border"] := "Border (as the outline)"
         s["Prefs.Shot.Off"] := "Nothing"
         s["Prefs.Shot.Detect"] := "Detect"
         s["Prefs.Shot.Detect.Window"] := "Windows"
