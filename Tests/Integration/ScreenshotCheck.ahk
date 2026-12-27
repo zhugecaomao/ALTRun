@@ -416,7 +416,7 @@ AltrunPart() {
         files := Map(), fresh := ""
         for dir in [A_Temp, app]
             Loop Files, dir "\*", "R"
-                if ((dir = app || A_LoopFileName ~= "i)altrun|\.ahk$|screenshot") && !InStr(A_LoopFileFullPath, app "\Data\"))
+                if ((dir = app || A_LoopFileName ~= "i)altrun|\.ahk$|screenshot") && !InStr(A_LoopFileFullPath, "\ScreenshotCheckApp\Data\"))
                     files[A_LoopFileFullPath] := true, fresh .= (IsObject(before) && !before.Has(A_LoopFileFullPath)) ? A_LoopFileFullPath " " : ""
         return IsObject(before) ? fresh : files
     }
