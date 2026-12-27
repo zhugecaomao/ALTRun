@@ -105,7 +105,7 @@ In **File name**, these are replaced:
 
 | Example | File |
 |---|---|
-| `screenshot_{yyyyMMdd}_{HHmmss}` (default) | `screenshot_20270115_163005.png` |
+| `Screenshot_{yyyyMMdd}_{HHmmss}` (default) | `Screenshot_20270115_163005.png` |
 | `Plan_{yyyy-MM-dd}_{HHmm}` | `Plan_2027-01-15_1630.png` |
 | `{window} {size}` | `Price list 800x600.png` |
 
@@ -146,7 +146,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `Snap` | 1 | The outline goes to the edges of windows while dragging |
 | `Middle` | `pin` | The middle button: `pin`, `save`, `ocr` or `off` |
 | `Magnifier`, `Cursor` | 1, 0 | The mouse pointer in the picture |
-| `Folder`, `FileName` | empty, `screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. `%OneDrive%\Screenshots` = OneDrive. See [Where they are saved](#where-they-are-saved) and [File names](#file-names) |
+| `Folder`, `FileName` | empty, `Screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. `%OneDrive%\Screenshots` = OneDrive. See [Where they are saved](#where-they-are-saved) and [File names](#file-names) |
 | `Format`, `JpegQuality` | `png`, 90 | `png`, `jpg` or `bmp` |
 | `AutoSave`, `CopyFile` | 0, 0 | Save every screenshot without asking; copy the file after saving it |
 | `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |

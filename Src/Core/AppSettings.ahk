@@ -860,7 +860,7 @@ class AppSettings {
                     "Delay"        , 3,                                     ; seconds, for the command "After a Delay"
                     "BarSeconds"   , 5,                                     ; how long the bar stays beside a copied picture
                     "Folder"       , "",                                    ; "" = Pictures\Screenshots; "%OneDrive%\Screenshots", or any folder
-                    "FileName"     , "screenshot_{yyyyMMdd}_{HHmmss}",      ; dates and times, {window}, {size}
+                    "FileName"     , "Screenshot_{yyyyMMdd}_{HHmmss}",      ; dates and times, {window}, {size}
                     "Format"       , "png",                                 ; png / jpg / bmp
                     "JpegQuality"  , 90,
                     "HidePrivate"  , 0,                                     ; e-mail addresses and phone numbers are covered by themselves

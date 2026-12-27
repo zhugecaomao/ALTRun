@@ -35,7 +35,7 @@ if (A_LineFile = A_ScriptFullPath)
 
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
-        , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
+        , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
         , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI")
     static _values := ""
 
@@ -96,7 +96,7 @@ class Settings {
             name .= (m[1] = "window") ? SubStr(window, 1, 60) : (m[1] = "size") ? size : (m[1] = "date") ? FormatTime(time, "yyyy-MM-dd") : (m[1] = "time") ? FormatTime(time, "HH-mm-ss") : RegExMatch(m[1], "^[yMdHhmst\W_]*[yMdHhmst][yMdHhmst\W_]*$") ? FormatTime(time, m[1]) : m[0]
         }
         name := Trim(RegExReplace(name SubStr(pattern, pos), '[\\/:*?"<>|\x00-\x1f]+', "-"), " .-_")
-        return (name = "") ? "screenshot" : RTrim(SubStr(name, 1, 150), " .")
+        return (name = "") ? "Screenshot" : RTrim(SubStr(name, 1, 150), " .")
     }
 }
 

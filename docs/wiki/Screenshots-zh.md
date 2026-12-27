@@ -105,7 +105,7 @@
 
 | 例子 | 文件名 |
 |---|---|
-| `screenshot_{yyyyMMdd}_{HHmmss}` (默认) | `screenshot_20270115_163005.png` |
+| `Screenshot_{yyyyMMdd}_{HHmmss}` (默认) | `Screenshot_20270115_163005.png` |
 | `图纸_{yyyy-MM-dd}_{HHmm}` | `图纸_2027-01-15_1630.png` |
 | `{window} {size}` | `报价单 800x600.png` |
 
@@ -146,7 +146,7 @@
 | `Snap` | 1 | 拖动时吸附到窗口边缘 |
 | `Middle` | `pin` | 鼠标中键: `pin`、`save`、`ocr` 或 `off` |
 | `Magnifier`, `Cursor` | 1, 0 | 放大镜; 截图包含鼠标指针 |
-| `Folder`, `FileName` | 空, `screenshot_{yyyyMMdd}_{HHmmss}` | 空 = 图片\Screenshots. `%OneDrive%\Screenshots` = OneDrive. 见 [保存位置](#保存位置) 和 [文件名](#文件名) |
+| `Folder`, `FileName` | 空, `Screenshot_{yyyyMMdd}_{HHmmss}` | 空 = 图片\Screenshots. `%OneDrive%\Screenshots` = OneDrive. 见 [保存位置](#保存位置) 和 [文件名](#文件名) |
 | `Format`, `JpegQuality` | `png`, 90 | `png`、`jpg` 或 `bmp` |
 | `AutoSave`, `CopyFile` | 0, 0 | 每次截图都自动保存; 保存后复制文件 |
 | `PasteAfter`, `PinAfter` | 0, 0 | 复制后粘贴到原来的窗口; 复制后同时贴图 |
