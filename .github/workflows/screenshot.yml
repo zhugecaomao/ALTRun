@@ -43,7 +43,8 @@ jobs:
         shell: pwsh
         run: |
           $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AutoHotkey64.exe"
-          New-Item $key -Force | Out-Null; Set-ItemProperty $key GlobalFlag 0x02000000 -Type DWord; Set-ItemProperty $key PageHeapFlags 3 -Type DWord
+          if ("${{ matrix.part }}" -ne "altrun") { New-Item $key -Force | Out-Null; Set-ItemProperty $key GlobalFlag 0x02000000 -Type DWord; Set-ItemProperty $key PageHeapFlags 3 -Type DWord }   # ALTRun itself would start too slowly
+          Set-ItemProperty "HKCU:\Control Panel\Keyboard" PrintScreenKeyForSnippingEnabled 1 -Type DWord   # as on a new Windows 11: PrintScreen opens its own
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ScreenshotCheck.ahk', '${{ matrix.part }}', 'C:\ScreenshotCheck' `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
           if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err; throw "The check didn't finish in 5 minutes" }

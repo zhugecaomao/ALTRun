@@ -292,9 +292,15 @@ AltrunPart() {
     for folder in ["Lib", "Src", "Resources"]
         DirCopy(A_ScriptDir "\..\..\" folder, app "\" folder)
     FileAppend('{"SchemaVersion": 8, "General": {"Language": "zh-CN", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}}', app "\Data\ALTRun.json", "UTF-8-RAW")
-    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), Run('"' A_AhkPath '" "' app '\ALTRun.ahk"', app, , &appPid), Sleep(10000), WinActivate(g.Hwnd), Sleep(300)
+    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), WinMinimize(g.Hwnd), Run('"' A_AhkPath '" "' app '\ALTRun.ahk"', app, , &appPid)
     ToAltrun(keys) => (SendLevel(1), Send(keys), SendLevel(0))              ; a hotkey of another script needs a level above 0
-    A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(500)
+    Loop 25 {                                                               ; started when its window opens (minimized: Alt+Space would open our own window's menu)
+        Sleep(1500), ToAltrun("!{Space}")
+        if (ready := WinWait("ahk_class AutoHotkeyGUI ahk_pid " appPid, , 1))
+            break
+    }
+    Check("ALTRun started", ready != 0), Send("{Esc}"), Sleep(300), g.Restore(), WinActivate(g.Hwnd), Sleep(500)
+    A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A") " " WinGetTitle("A")), Sleep(500)   ; not Windows' own
     Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), Send("{Enter}"), Sleep(800), Check("copied", Clipped(200, 100, "3366CC"), Got())
     for typed in ["cap ", "jt", "jietu", "screenshot"]
         ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
