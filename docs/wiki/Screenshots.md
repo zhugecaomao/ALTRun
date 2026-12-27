@@ -38,7 +38,7 @@ The screen stops as it is, open menus too.
 | `C` | Copy the color under the mouse (`#3366CC`) |
 | `Esc` or right click | Cancel |
 
-Hold `Ctrl` while letting go of the mouse to copy at once, without the next step (with **Then** set to "Copy at once" it is the other way round).
+Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (with **Next step** set to "Copy at once" it is the other way round).
 
 **Detect** is what a click takes:
 
@@ -79,6 +79,18 @@ Three more steps can follow by themselves, all off by default, in Preferences �
 | Copy the saved file | The saved file can be pasted as an attachment or into a folder |
 
 A long screenshot is only copied, not pasted or pinned.
+
+## The bar after a screenshot
+When a picture was copied without the step **Adjust and draw**, a small bar comes up beside it for a few seconds: it says that the picture was copied and its size, and has buttons to save it, pin it, read its text, or close the bar.
+
+| | The bar |
+|---|---|
+| **Next step** is **Copy at once** (or `Ctrl` held while letting go), "Screenshot: Whole Monitor" | Save, pin, read text, close |
+| A long screenshot | The same |
+| A recording | Open its folder, close |
+| Copied from **Adjust and draw** with `Enter` or ✓ | None: the buttons were there before |
+
+It goes away after 5 seconds (Preferences → Screenshots → **Bar stays (s)**, 1 to 60), and stays while the mouse is on it.
 
 ## Where they are saved
 Preferences → Screenshots → **Save in**: choose a place, type one, or pick a folder with `...`. With the mouse on the box you see the folder on this PC:
@@ -138,7 +150,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | Setting | Default | |
 |---|---|---|
 | `Enabled`, `Hotkey`, `Keyword` | 1, `PrintScreen`, `screenshot` | |
-| `AfterChoosing` | `adjust` | `copy`: copied at once |
+| `AfterChoosing` (**Next step**) | `adjust` | `copy`: copied at once |
 | `OutlineColor`, `OutlineWidth` | `0078D7`, 2 | Any color as `RRGGBB` |
 | `Dim` | 45 | How much the screen is darkened, in % |
 | `Delay` | 3 | Seconds |
@@ -150,13 +162,13 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
 | `Format`, `JpegQuality` | `png`, 90 | `png`, `jpg` or `bmp` |
 | `AutoSave`, `CopyFile` | 0, 0 | Save every screenshot without asking; copy the file after saving it |
 | `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |
-| `BarSeconds` | 5 | How long the bar stays beside a copied screenshot |
-| `RecordFormat`, `RecordFps`, `RecordCursor` | `mp4`, 15, 1 | |
+| `BarSeconds` (**Bar stays (s)**) | 5 | Seconds, see [The bar after a screenshot](#the-bar-after-a-screenshot) |
+| `RecordFormat`, `RecordFps` (**Frames/s**), `RecordCursor` | `mp4`, 15, 1 | |
 | `Border` | 0 | A border around the picture that is copied or saved, in the color and width of the outline (`OutlineColor`, `OutlineWidth`). It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have `PinBorder`) and text recognition |
 | `HidePrivate` | 0 | Hide e-mail addresses and phone numbers by itself |
 | `PinOpacity`, `PinBorder` | 100, 1 | |
 | `PinThrough` | 0 | Clicks go through every new pinned picture, see [Pinned pictures](#pinned-pictures) |
-| `ScrollMax` | 20000 | The longest long screenshot, in pixels |
+| `ScrollMax` (**Longest (px)**) | 20000 | The longest long screenshot, in pixels |
 
 ## When something goes wrong
 - **It doesn't react**: press the hotkey again; a screenshot that hangs is ended and a new one starts. ALTRun itself isn't affected

@@ -1480,6 +1480,9 @@ class PreferencesTests {
                         }
                     TestRunner.Equal("PreferencesFit." lang " boxes in three columns", starts.Count, 3)
                     for ctrl in page.Controls
+                        if (ctrl.Type = "ComboBox")                         ; Save in: the default place in full (27: the arrow button, border and margins)
+                            ctrl.GetPos(, , &w), textW := Ceil(Win.TextExtent(ctrl.Hwnd, "%USERPROFILE%\Pictures\Screenshots") * 96 / A_ScreenDPI), TestRunner.True("PreferencesFit." lang " Save in shows the default (" textW " + 27 <= " w ")", textW + 27 <= w)
+                    for ctrl in page.Controls
                         if (ctrl.Type = "CheckBox")
                             ctrl.GetPos(, , , &h), line := line ? line : h, TestRunner.Equal("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h, line)
                 }
