@@ -423,6 +423,14 @@ class PrefsForm {
         return text
     }
 
+    ; The same for drop-downs not made yet: the widest any of these options needs, marked "(default)" or not; hwnd: a control of the page
+    static OptionsWidth(hwnd, options) {
+        width := 0
+        for text in options
+            width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T("Prefs.DefaultChoice", text)) * 96 / A_ScreenDPI) + 32)
+        return width
+    }
+
     ; Width a drop-down needs to show its longest option in full
     static ChoiceWidth(ctrl) {
         width := 0
@@ -634,6 +642,85 @@ class PrefsForm {
         PrefsForm.BelowInput(left[2], label, first, label2, second)
         return {First: first, Label2: label2, Second: second}
     }
+
+    ; A page with many short settings, in columns: boxes = the width of each column's boxes; keys: for each column, all the labels in it. The
+    ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; when that is too little,
+    ; the boxes after the first column become narrower. The last column ends at the right edge of the page
+    static _columns := ""
+    static Columns(boxes, keys*) {
+        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
+        for column in keys {
+            width := 0
+            for key in column
+                width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
+            labels.Push(width), left -= width + boxes[A_Index]
+        }
+        boxes := boxes.Clone(), narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
+        Loop keys.Length {                                                  ; from the right
+            column := keys.Length + 1 - A_Index, boxes[column] -= (column > 1) ? narrower : 0, x -= boxes[column]
+            PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - labels[column], Box: x, W: boxes[column]}), x -= labels[column] + gap
+        }
+    }
+
+    ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input), or [column, to, path...]: up to the
+    ; end of column to. A drop-down that needs more room (another language) takes it from the cell after it, the last one from the cell before it. Returns the boxes
+    static Cells(cells*) {
+        controls := [], boxes := [], end := 0
+        for cell in cells {
+            cell := cell.Clone(), from := PrefsForm._columns[cell.RemoveAt(1)], to := IsInteger(cell[1]) ? PrefsForm._columns[cell.RemoveAt(1)] : from
+            push := Max(end + 10 - from.Label, 0), PrefsForm._y += 3
+            controls.Push(PrefsForm.Add("Text", "x" (from.Label + push), I18n.T(cell[2])))
+            PrefsForm._y -= 3
+            boxes.Push(box := PrefsForm.Input(from.Box + push, cell[1], cell[2], to.Box + to.W - from.Box - push, SubArray(cell, 3)*)), controls.Push(box)
+            box.GetPos(&x, , &w), end := x + w
+            if (box.Type = "DDL" && boxes.Length > 1 && (short := PrefsForm.ChoiceWidth(box) - w) > 0)
+                box.Move(x - short, , w + short), controls[controls.Length - 1].Move(from.Label + push - short), boxes[boxes.Length - 1].GetPos(, , &before), boxes[boxes.Length - 1].Move(, , before - short)
+        }
+        PrefsForm.Below(8, controls*)
+        return boxes
+        SubArray(list, start) {
+            rest := []
+            Loop Max(list.Length - start + 1, 0)
+                rest.Push(list[start + A_Index - 1])
+            return rest
+        }
+    }
+
+    ; Check boxes on a row, one at the start of each column; each [path, labelKey]
+    static CellChecks(checks*) {
+        top := PrefsForm._y, below := top, row := PrefsForm._columns
+        for check in checks {
+            x := row[A_Index].Label, end := (A_Index < row.Length) ? row[A_Index + 1].Label - 8 : PrefsForm.ContentX + PrefsForm.ContentW
+            PrefsForm._y := top, PrefsForm.Check(check[1], check[2], x, , , end - x), below := Max(below, PrefsForm._y)
+        }
+        PrefsForm._y := below
+    }
+
+    ; Where files go, on a page in Columns: an editable list of typical places, written with environment variables so one setting works on
+    ; every PC (as the data folder dialog, PrefsToolPages.DataFolderPresets), and a button to choose a folder. On hover the folder on this PC;
+    ; red when this PC doesn't have the variable. places: the first one is the default, saved as ""
+    static PlaceRow(setting, labelKey, places) {
+        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), at := PrefsForm._columns[1], right := PrefsForm.ContentX + PrefsForm.ContentW
+        PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" at.Label, I18n.T(labelKey)), PrefsForm._y -= 3
+        box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 34 - at.Box), places), box.Text := (current = "") ? places[1] : current
+        button := PrefsForm.Add("Button", "x" (right - 30) " yp-1 w30", I18n.T("Prefs.Browse"))
+        inner := DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr"), tip := Win.AddTooltip(inner, "")   ; GW_CHILD: the box the mouse is over
+        read := () => (box.Text = "" || PrefsForm.SamePlace(box.Text, places[1])) ? "" : Trim(box.Text)
+        show() {
+            if !DllCall("IsWindow", "Ptr", inner)                           ; the timer can come after Preferences was closed
+                return
+            missing := Path.MissingEnv(box.Text), box.SetFont(missing != "" ? "cC42B1C" : "cDefault")
+            Win.SetTooltipText(tip, inner, missing != "" ? I18n.T("Prefs.DataFolderMissing", "%" missing "%") : I18n.T("Prefs.DataFolderHere", Path.Full(read() = "" ? places[1] : read())))
+        }
+        choose(*) {
+            PreferencesWindow.Gui.Opt("+OwnDialogs"), start := (Path.MissingEnv(box.Text) = "") ? Path.Full(box.Text = "" ? places[1] : box.Text) : ""
+            if ((folder := DirSelect("*" start, 3)) != "")
+                box.Text := folder, show(), PreferencesWindow.MarkDirty()
+        }
+        box.OnEvent("Change", (*) => SetTimer(show, -1)), button.OnEvent("Click", choose), show()   ; (picked from the list: its text changes after the event)
+        PrefsForm.Bind(setting, read), PrefsForm.Below(8, label, box, button)
+    }
+    static SamePlace(a, b) => Trim(a) = b || Path.MissingEnv(a) = "" && Path.Full(a) = Path.Full(b)
 
     ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:
     ; move the right label and box of the other rows to the rightmost one

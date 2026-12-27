@@ -47,6 +47,7 @@
 | 对话框跳转 | [对话框快速跳转](Quick-Switch-zh) |
 | 对话框面板 | [对话框文件夹面板](Quick-Switch-Panel-zh) |
 | 一键加日期 | [一键加日期](Date-Stamp-zh) |
+| 截图 | [截图](Screenshots-zh) |
 
 ## 列表的右键菜单
 

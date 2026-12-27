@@ -1,0 +1,242 @@
+;===============================================================================
+; Picture.ahk - pictures in memory: drawing on them, the clipboard, files (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+;   p := Picture(w, h)                32-bit picture with a memory DC (p.Dc) and its pixels, top row first (p.Bits); p.Free()
+;   p.Copy(from, x, y)                filled from a DC
+;   p.Graphics(fn)                    fn(graphics) with a smooth GDI+ graphics
+;   p.ToClipboard()                   CF_DIB (24 bits: some programs take the fourth byte of 32 for see-through) and PNG; false when busy
+;   p.Save(file, quality)             .png, .jpg or .bmp by the file name
+;   Picture.FromClipboard() / FromFile(file)    -> a Picture or ""
+;   Gdip.Pen / Brush                  objects that are freed with their variable
+;===============================================================================
+class Picture {
+    __New(w, h) {
+        this.W := w, this.H := h, this.Dc := Picture._NewDc(w, h, 32, &bits), this.Bits := bits
+    }
+    __Delete() => this.Free()
+
+    Free() {
+        if this.Dc
+            Picture._FreeDc(this.Dc), this.Dc := 0
+    }
+
+    ; depth 24: as the clipboard wants it, the bottom row first
+    static _NewDc(w, h, depth, &bits) {
+        info := Buffer(40, 0), NumPut("UInt", 40, "Int", w, "Int", depth = 24 ? h : -h, "UShort", 1, "UShort", depth, info)
+        dc := DllCall("CreateCompatibleDC", "Ptr", 0, "Ptr"), bits := 0
+        if !(bitmap := DllCall("CreateDIBSection", "Ptr", 0, "Ptr", info, "UInt", 0, "Ptr*", &bits, "Ptr", 0, "UInt", 0, "Ptr"))
+            throw MemoryError("no picture of " w " x " h)
+        DllCall("SelectObject", "Ptr", dc, "Ptr", bitmap, "Ptr")
+        return dc
+    }
+    static _FreeDc(dc) {
+        bitmap := DllCall("GetCurrentObject", "Ptr", dc, "UInt", 7, "Ptr")
+        DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bitmap)
+    }
+
+    Copy(from, x := 0, y := 0, toX := 0, toY := 0, w := 0, h := 0) {
+        if !DllCall("BitBlt", "Ptr", this.Dc, "Int", toX, "Int", toY, "Int", w ? w : this.W, "Int", h ? h : this.H, "Ptr", from, "Int", x, "Int", y, "UInt", 0x40CC0020)   ; CAPTUREBLT | SRCCOPY
+            throw OSError(A_LastError)
+        return this
+    }
+
+    Pixel(x, y) => (x >= 0 && y >= 0 && x < this.W && y < this.H) ? NumGet(this.Bits, (y * this.W + x) * 4, "UInt") & 0xFFFFFF : 0
+
+    Graphics(fn) {
+        Gdip.Start(), g := 0
+        DllCall("gdiplus\GdipCreateFromHDC", "Ptr", this.Dc, "Ptr*", &g)
+        DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4), DllCall("gdiplus\GdipSetTextRenderingHint", "Ptr", g, "Int", 4)
+        try fn(g)
+        finally
+            DllCall("gdiplus\GdipDeleteGraphics", "Ptr", g)
+    }
+
+    ; fn(image): the picture as a GDI+ image without transparency
+    _Image(fn) {
+        Gdip.Start(), image := 0, DllCall("GdiFlush")
+        DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", this.W, "Int", this.H, "Int", this.W * 4, "Int", 0x22009, "Ptr", this.Bits, "Ptr*", &image)
+        try return fn(image)
+        finally
+            DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
+    }
+
+    ToClipboard() {
+        png := this._Image((image) => Picture._PngMemory(image))
+        Loop 20 {                                                           ; another program may hold the clipboard for a moment
+            if (opened := DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+                break
+            Sleep(25)
+        }
+        if !opened
+            return false
+        DllCall("EmptyClipboard")
+        size := ((this.W * 3 + 3) & ~3) * this.H
+        memory := DllCall("GlobalAlloc", "UInt", 2, "UPtr", 40 + size, "Ptr"), p := DllCall("GlobalLock", "Ptr", memory, "Ptr")
+        NumPut("UInt", 40, "Int", this.W, "Int", this.H, "UShort", 1, "UShort", 24, "UInt", 0, "UInt", size, "Int", 0, "Int", 0, "UInt", 0, "UInt", 0, p)
+        dc := Picture._NewDc(this.W, this.H, 24, &bits)
+        DllCall("BitBlt", "Ptr", dc, "Int", 0, "Int", 0, "Int", this.W, "Int", this.H, "Ptr", this.Dc, "Int", 0, "Int", 0, "UInt", 0xCC0020), DllCall("GdiFlush")
+        DllCall("RtlMoveMemory", "Ptr", p + 40, "Ptr", bits, "UPtr", size), Picture._FreeDc(dc)
+        DllCall("GlobalUnlock", "Ptr", memory)
+        done := DllCall("SetClipboardData", "UInt", 8, "Ptr", memory, "Ptr") != 0
+        if png
+            DllCall("SetClipboardData", "UInt", DllCall("RegisterClipboardFormatW", "Str", "PNG", "UInt"), "Ptr", png, "Ptr")
+        DllCall("CloseClipboard")
+        return done
+    }
+
+    static _PngMemory(image) {
+        stream := 0, memory := 0
+        DllCall("ole32\CreateStreamOnHGlobal", "Ptr", 0, "Int", 0, "Ptr*", &stream)
+        if !DllCall("gdiplus\GdipSaveImageToStream", "Ptr", image, "Ptr", stream, "Ptr", Gdip.Encoder("png"), "Ptr", 0)
+            DllCall("ole32\GetHGlobalFromStream", "Ptr", stream, "Ptr*", &memory)
+        ObjRelease(stream)
+        return memory
+    }
+
+    Save(file, quality := 90) {
+        SplitPath(file, , , &ext), ext := StrLower(ext), params := 0
+        if (ext = "jpg" || ext = "jpeg") {
+            value := Buffer(4), NumPut("UInt", quality, value), params := Buffer(40, 0)   ; EncoderParameters: one, EncoderQuality, a long
+            NumPut("UInt", 1, params), DllCall("ole32\CLSIDFromString", "Str", "{1D5BE4B5-FA4A-452D-9CDD-5DB35105E7EB}", "Ptr", params.Ptr + 8)
+            NumPut("UInt", 1, "UInt", 4, "Ptr", value.Ptr, params, 24)
+        }
+        return this._Image((image) => DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", file, "Ptr", Gdip.Encoder(ext), "Ptr", params) = 0)
+    }
+
+    ; An image on the clipboard or in a file, on white where it is see-through; "" when there is none
+    static FromClipboard() {
+        if !DllCall("IsClipboardFormatAvailable", "UInt", 2) || !DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+            return ""
+        Gdip.Start(), image := 0
+        if (bitmap := DllCall("GetClipboardData", "UInt", 2, "Ptr"))        ; CF_BITMAP: Windows makes it from the other formats
+            DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", bitmap, "Ptr", 0, "Ptr*", &image)
+        DllCall("CloseClipboard")
+        return Picture._FromImage(image)
+    }
+    static FromFile(file) {
+        Gdip.Start(), image := 0
+        DllCall("gdiplus\GdipCreateBitmapFromFile", "WStr", file, "Ptr*", &image)
+        return Picture._FromImage(image)
+    }
+    static _FromImage(image) {
+        if !image
+            return ""
+        DllCall("gdiplus\GdipGetImageWidth", "Ptr", image, "UInt*", &w := 0), DllCall("gdiplus\GdipGetImageHeight", "Ptr", image, "UInt*", &h := 0)
+        p := Picture(w, h), DllCall("PatBlt", "Ptr", p.Dc, "Int", 0, "Int", 0, "Int", w, "Int", h, "UInt", 0xFF0062)   ; WHITENESS
+        p.Graphics((g) => DllCall("gdiplus\GdipDrawImageRectI", "Ptr", g, "Ptr", image, "Int", 0, "Int", 0, "Int", w, "Int", h))
+        DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
+        return p
+    }
+
+    ; Turned by quarter turns to the right (1-3), then mirrored left-right (flip) -> a new Picture
+    Turned(quarters, flip := false) {
+        image := 0, Gdip.Start(), DllCall("GdiFlush")
+        DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", this.W, "Int", this.H, "Int", this.W * 4, "Int", 0x22009, "Ptr", this.Bits, "Ptr*", &image)
+        DllCall("gdiplus\GdipImageRotateFlip", "Ptr", image, "Int", Mod(quarters, 4) + (flip ? 4 : 0))
+        return Picture._FromImage(image)
+    }
+}
+
+class Gdip {
+    static _token := 0
+    static Start() {
+        if Gdip._token
+            return
+        DllCall("LoadLibraryW", "Str", "gdiplus", "Ptr"), input := Buffer(24, 0), NumPut("UInt", 1, input)
+        DllCall("gdiplus\GdiplusStartup", "Ptr*", &token := 0, "Ptr", input, "Ptr", 0), Gdip._token := token
+    }
+
+    static Encoder(ext) {
+        id := Buffer(16)
+        DllCall("ole32\CLSIDFromString", "Str", "{557CF40" ((ext = "jpg" || ext = "jpeg") ? 1 : (ext = "bmp") ? 0 : 6) "-1A04-11D3-9A73-0000F81EF32E}", "Ptr", id)
+        return id
+    }
+
+    static Argb(rgb, alpha := 255) => alpha << 24 | rgb
+
+    class Pen {                                                             ; round ends and corners
+        __New(rgb, width, alpha := 255, dash := 0) {
+            Gdip.Start(), pen := 0
+            DllCall("gdiplus\GdipCreatePen1", "UInt", Gdip.Argb(rgb, alpha), "Float", width, "Int", 2, "Ptr*", &pen), this.Ptr := pen
+            DllCall("gdiplus\GdipSetPenLineCap197819", "Ptr", pen, "Int", 2, "Int", 2, "Int", 2), DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", pen, "Int", 2)
+            if dash
+                DllCall("gdiplus\GdipSetPenDashStyle", "Ptr", pen, "Int", dash)
+        }
+        __Delete() => DllCall("gdiplus\GdipDeletePen", "Ptr", this)
+    }
+    class Brush {
+        __New(rgb, alpha := 255) {
+            Gdip.Start(), brush := 0
+            DllCall("gdiplus\GdipCreateSolidFill", "UInt", Gdip.Argb(rgb, alpha), "Ptr*", &brush), this.Ptr := brush
+        }
+        __Delete() => DllCall("gdiplus\GdipDeleteBrush", "Ptr", this)
+    }
+
+    static Line(g, pen, x1, y1, x2, y2) => DllCall("gdiplus\GdipDrawLine", "Ptr", g, "Ptr", pen, "Float", x1, "Float", y1, "Float", x2, "Float", y2)
+    static Rect(g, pen, x, y, w, h) => DllCall("gdiplus\GdipDrawRectangle", "Ptr", g, "Ptr", pen, "Float", x, "Float", y, "Float", w, "Float", h)
+    static Ellipse(g, pen, x, y, w, h) => DllCall("gdiplus\GdipDrawEllipse", "Ptr", g, "Ptr", pen, "Float", x, "Float", y, "Float", w, "Float", h)
+    static FillRect(g, brush, x, y, w, h) => DllCall("gdiplus\GdipFillRectangle", "Ptr", g, "Ptr", brush, "Float", x, "Float", y, "Float", w, "Float", h)
+    static FillEllipse(g, brush, x, y, w, h) => DllCall("gdiplus\GdipFillEllipse", "Ptr", g, "Ptr", brush, "Float", x, "Float", y, "Float", w, "Float", h)
+
+    static Round(g, pen, brush, x, y, w, h, radius) {                       ; a rectangle with round corners; brush 0: not filled
+        d := 2 * Min(radius, w / 2, h / 2), path := 0
+        if (d < 1)
+            return Gdip.Rect(g, pen, x, y, w, h)
+        DllCall("gdiplus\GdipCreatePath", "Int", 0, "Ptr*", &path)
+        for corner in [[x, y, 180], [x + w - d, y, 270], [x + w - d, y + h - d, 0], [x, y + h - d, 90]]
+            DllCall("gdiplus\GdipAddPathArc", "Ptr", path, "Float", corner[1], "Float", corner[2], "Float", d, "Float", d, "Float", corner[3], "Float", 90)
+        DllCall("gdiplus\GdipClosePathFigure", "Ptr", path)
+        if brush
+            DllCall("gdiplus\GdipFillPath", "Ptr", g, "Ptr", brush, "Ptr", path)
+        DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", pen, "Ptr", path), DllCall("gdiplus\GdipDeletePath", "Ptr", path)
+    }
+
+    static Points(list) {                                                   ; [[x, y]...] -> PointF array
+        data := Buffer(8 * list.Length)
+        for point in list
+            NumPut("Float", point[1], "Float", point[2], data, (A_Index - 1) * 8)
+        return data
+    }
+    static Lines(g, pen, list) => DllCall("gdiplus\GdipDrawLines", "Ptr", g, "Ptr", pen, "Ptr", Gdip.Points(list), "Int", list.Length)
+    static FillPolygon(g, brush, list) => DllCall("gdiplus\GdipFillPolygon", "Ptr", g, "Ptr", brush, "Ptr", Gdip.Points(list), "Int", list.Length, "Int", 0)
+
+    static Measure(text, font, size) {                                      ; {W, H} of a text
+        area := ""
+        static canvas := Picture(1, 1)
+        canvas.Graphics((g) => area := Gdip.Text(g, text, font, size, 0, 0, 0))
+        return area
+    }
+
+    ; Text at x, y (align 0), or centered around x, y (align 1); size in pixels. Returns {W, H}
+    static Text(g, text, font, size, brush, x, y, align := 0, bold := false) {
+        family := 0, face := 0, format := 0
+        if DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", font, "Ptr", 0, "Ptr*", &family)
+            DllCall("gdiplus\GdipGetGenericFontFamilySansSerif", "Ptr*", &family)
+        DllCall("gdiplus\GdipCreateFont", "Ptr", family, "Float", size, "Int", bold ? 1 : 0, "Int", 2, "Ptr*", &face)
+        DllCall("gdiplus\GdipStringFormatGetGenericTypographic", "Ptr*", &generic := 0), DllCall("gdiplus\GdipCloneStringFormat", "Ptr", generic, "Ptr*", &format)
+        DllCall("gdiplus\GdipSetStringFormatFlags", "Ptr", format, "Int", 0x4000 | 0x800 | 0x1000)   ; no clip, trailing spaces count, no wrap
+        layout := Buffer(16, 0), bounds := Buffer(16, 0)
+        DllCall("gdiplus\GdipMeasureString", "Ptr", g, "WStr", text, "Int", -1, "Ptr", face, "Ptr", layout, "Ptr", format, "Ptr", bounds, "Ptr", 0, "Ptr", 0)
+        w := NumGet(bounds, 8, "Float"), h := NumGet(bounds, 12, "Float")
+        if brush {
+            NumPut("Float", align ? x - w / 2 : x, "Float", align ? y - h / 2 : y, layout)
+            DllCall("gdiplus\GdipDrawString", "Ptr", g, "WStr", text, "Int", -1, "Ptr", face, "Ptr", layout, "Ptr", format, "Ptr", brush)
+        }
+        DllCall("gdiplus\GdipDeleteStringFormat", "Ptr", format), DllCall("gdiplus\GdipDeleteFont", "Ptr", face), DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family)
+        return {W: w, H: h}
+    }
+}
+
+; Text on the clipboard. A_Clipboard throws when another program keeps the clipboard open for longer than #ClipboardTimeout (a second)
+class Clip {
+    static Write(text) {
+        try A_Clipboard := text
+        catch
+            return false
+        return true
+    }
+    static Read() {
+        try return A_Clipboard
+        return ""
+    }
+}

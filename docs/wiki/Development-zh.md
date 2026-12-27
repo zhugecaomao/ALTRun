@@ -33,7 +33,9 @@ Src\Providers\      搜索功能, 每个功能一个类
 Src\Extensions\     搜索窗口以外的功能: SnippetExpander, QuickSwitch (文件对话框; + QuickSwitchPanel、QuickSwitchFavorites、
                     FileDialogs、FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), DialogList (在打开对话框的列表里选中文件, 用单独的进程), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (脚本库脚本的新版本),
-                    RoboSync + SyncJobs + SyncProgress (用 robocopy 同步文件夹)
+                    RoboSync + SyncJobs + SyncProgress (folder sync with robocopy)
+                    Screenshot\ (截图、长截图、录屏、贴图、识别文字: 独立的脚本。编译后是 ALTRun.exe 里的第二个脚本 (资源 SCREENSHOT),
+                    由 ScreenshotProvider 用单独的进程运行; 不在 ALTRun.ahk 里 #Include, 两边不共用类)
 Resources\          随程序发布的数据 (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
 Tests\RunTests.ahk  单元测试的入口: 载入程序代码 (设置只在内存里), 运行所有测试类
 Tests\Suites\       单元测试, 每个方面一个类 (Core, Provider, SearchWindow, Preferences, Extension, PTTools, DelayedStart, Project)
@@ -268,6 +270,8 @@ AutoHotkey64.exe Tests\Screenshots\TakeScreenshots.ahk [输出文件夹] [场景
    - 这一节里不要用 `##` 标题 (Release workflow 取到下一个 `##` 为止); 删掉测试版各节和它们的比较链接; 文件末尾 `[YYYY.MM.DD]: .../releases/tag/YYYY.MM.DD`, `[未发布]: .../compare/YYYY.MM.DD...HEAD`
 3. 合并到 main 后会自动跑一次检查构建 (`publish = false`); 再在 main 上运行 **Release**, `publish = true`
 4. 这次运行成功后, **Release notice** 工作流 (`.github/workflows/release-notice.yml`, `packaging/Release-Notice.sh`) 在 Release 说明里用 `(#N)` 引用的每个 issue 下评论 (`(#N, #M)`、`(#N, 其他文字)` 也算: 括号里编号在前): 只发给开着的 issue (不想通知就先关掉), 不发给 PR; 仓库所有者开的 issue (从论坛转录的) 也发; issue 标题或正文有汉字就用中文, 否则用英文; 每个 issue 每个版本只发一次 (评论里有隐藏标记); 不关 issue. 只有这个 job 能写 issue, 在 Release 之后单独运行, 失败不影响发布; 运行摘要列出每个 issue 的结果. 发布后 Release 运行失败、或有 issue 评论失败时, 手动运行 (Actions → Release notice, `dry_run` 默认开着, 只列出要发的评论). 测试版不评论
+
+自己编译 ALTRun 时, 先运行 `packaging\Join-Includes.ps1 Src\Extensions\Screenshot\Screenshot.ahk build\Screenshot.ahk`: Ahk2Exe 把这个文件作为第二个脚本放进 exe (`ALTRun.ahk` 里的 `;@Ahk2Exe-AddResource`)。
 
 Release workflow 在 Windows 上依次: 读版本号 → 下载 AutoHotkey 和 Ahk2Exe (固定版本, 核对 SHA256) → 单元测试 (只在发布正式版时; 测试版的同一个提交由 Tests workflow 测试) → 编译 `ALTRun.exe` → 配置了 SignPath 时签名 → 检查程序图标 → 用 2.x 的 `ALTRun.ini` 做升级测试 → 编译后的程序做单实例测试 → 打包 `ALTRun_v<版本>.zip`。`publish = true` 时再: 从 CHANGELOG 取这一节作为 Release 说明 → 用 VirusTotal 扫描 `ALTRun.exe` (`packaging/Scan-VirusTotal.ps1`, secret `VT_API_KEY`; 扫的就是要发布的那个文件: 有引擎报恶意、或 15 分钟没出结果就停在这里, 什么都不发布; 看过运行摘要里的报告确认是误报后, 勾 `allow_detections` 重新运行; `virustotal` 可以在测试版上也扫; 结果和报告链接在运行摘要里; 没有引擎报毒时, `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 也随清单的提交写进 CHANGELOG 的这一节, `packaging/Add-VirusTotalLine.ps1`) → 创建 GitHub Release (一键更新核对的 SHA256 由 GitHub 给出) → 配置了 secret `CNB_TOKEN` 时把同一个标签和 zip 放到 CNB 镜像 (`packaging/Update-CnbRelease.ps1`, 测试版的 `test-latest` 也放; 一键更新先从那里下载; 失败时 Release 照常, 每晚的 **Sync to CNB** 工作流 `.github/workflows/cnb.yml` 会把最新正式版和 `test-latest` 补上) → 更新 `packaging/` 里的 Scoop 和 winget 清单并提交到 main → 配置了 `WINGET_TOKEN` 时向 winget-pkgs 提交新版本 (`packaging/Submit-Winget.ps1`: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR; 失败时用 **Submit to winget** 工作流重新提交已发布的版本)。
 

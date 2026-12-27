@@ -1,0 +1,473 @@
+;===============================================================================
+; ScreenshotCheck.ahk - screenshots (Src\Extensions\Screenshot) on a real Windows desktop (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; Run by .github/workflows/screenshot.yml; also works on your own PC (it takes over the mouse and the keyboard for about a
+; minute a part). Opens a window with known colors, takes screenshots of it with the mouse and the keys as a user does, and compares sizes
+; and pixels on the clipboard. Prints a line per check (PASS / FAIL); the exit code is the number that failed.
+;   outline   choosing, changing the outline, copying, pinning, saving
+;   marks     the drawing tools, undo, moving and deleting, the control under the mouse, the delay
+;   pins      from the clipboard, turning, closing them all; saving by itself; a long picture of a list, every row once
+;   altrun    started from ALTRun with its default settings (a copy of it in a temporary folder): PrintScreen, the keyword, a search
+;   options   what is found under the mouse, going to window edges, file names, the middle button, what follows a copy or a saved file
+;   record    MP4 and GIF, reading a text, a long picture of a web page with a heading that stays (Edge)
+;
+;   AutoHotkey64.exe ScreenshotCheck.ahk [part] [folder for pictures] [folder of an ALTRun.exe: tests that one instead of the source]
+;===============================================================================
+#Requires AutoHotkey v2.0
+#SingleInstance Off
+#NoTrayIcon
+CoordMode("Mouse", "Screen"), CoordMode("Pixel", "Screen"), SetTitleMatchMode(3), SendMode("Event"), SetMouseDelay(15)
+part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", package := (A_Args.Length > 2) ? A_Args[3] : "", program := (package != "") ? '"' package '\ALTRun.exe" /script' : '"' A_AhkPath '"'
+script := (package != "") ? "*SCREENSHOT" : A_ScriptDir "\..\..\Src\Extensions\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
+try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
+Say(t) => FileAppend(t "`n", "*")
+Check(name, ok, info := "") {
+    global failed
+    failed += !ok, Say((ok ? "PASS " : "FAIL ") name (info != "" ? "  (" info ")" : ""))
+}
+Start() {
+    Run(program ' "' script '"', , , &pid)
+    if !WinWait("ALTRun Screenshot ahk_pid " pid, , 10)
+        Say("INFO no overlay; windows of the process: " Windows(pid))
+    Sleep(300), pids.Push(pid)
+    return pid
+}
+Windows(pid) {
+    text := ""
+    for w in WinGetList("ahk_pid " pid)
+        text .= "[" WinGetTitle(w) "] " StrReplace(WinGetText(w), "`r`n", " / ") "; "
+    return text
+}
+Drag(x1, y1, x2, y2) {
+    MouseMove(x1, y1, 2), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 3), MouseMove(x2, y2, 3), Sleep(120)
+}
+; size and the color of a pixel of the clipboard's CF_DIB (top row = 0)
+Clip(px := -1, py := 0) {
+    r := {W: 0, H: 0, Color: "", Png: 0}
+    Loop 20
+        if (ok := DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+            break
+        else Sleep(50)
+    if !ok
+        return r
+    if (h := DllCall("GetClipboardData", "UInt", 8, "Ptr")) {
+        p := DllCall("GlobalLock", "Ptr", h, "Ptr"), r.W := NumGet(p, 4, "Int"), r.H := NumGet(p, 8, "Int"), bits := NumGet(p, 14, "UShort")
+        r.Bits := bits
+        if (px >= 0) {
+            at := p + 40 + (r.H - 1 - py) * ((r.W * 3 + 3) & ~3) + px * 3
+            r.Color := Format("{:06X}", NumGet(at, 0, "UChar") | NumGet(at, 1, "UChar") << 8 | NumGet(at, 2, "UChar") << 16)
+        }
+        DllCall("GlobalUnlock", "Ptr", h)
+    }
+    r.Png := DllCall("IsClipboardFormatAvailable", "UInt", DllCall("RegisterClipboardFormatW", "Str", "PNG", "UInt"))
+    DllCall("CloseClipboard")
+    return r
+}
+Shot(name) {
+    screen := DllCall("GetDC", "Ptr", 0, "Ptr"), dc := DllCall("CreateCompatibleDC", "Ptr", screen, "Ptr"), w := A_ScreenWidth, h := A_ScreenHeight
+    bm := DllCall("CreateCompatibleBitmap", "Ptr", screen, "Int", w, "Int", h, "Ptr"), DllCall("SelectObject", "Ptr", dc, "Ptr", bm)
+    DllCall("BitBlt", "Ptr", dc, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", screen, "Int", 0, "Int", 0, "UInt", 0x40CC0020)
+    static token := 0
+    if !token
+        DllCall("LoadLibraryW", "Str", "gdiplus"), i := Buffer(24, 0), NumPut("UInt", 1, i), DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", i, "Ptr", 0)
+    DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", bm, "Ptr", 0, "Ptr*", &image := 0), enc := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", enc)
+    DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
+    DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
+}
+EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.ini`nFolder=" out "`nAfterChoosing="
+; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
+Texts() {
+    lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
+    while (pos := RegExMatch(source, 's\["Shot\.([\w.]+)"\] := "(.*)"', &m, pos))
+        lines .= m[1] "=" StrReplace(StrReplace(m[2], "``n", "\n"), '``"', '"') "`n", pos += m.Len
+    return lines
+}
+Mode(settings, more := "") => EnvSet("ALTRUN_SHOT", base settings "`n" more)
+try FileDelete(out "\state.ini")
+Mode("adjust")
+OnError((e, *) => (Say("FAIL driver: " e.Message " line " e.Line), ExitApp(9)))
+DirCreate(out)
+; a window with known colors
+g := Gui("-DPIScale", "Known window"), g.BackColor := "3366CC", g.AddText("x40 y40 w120 h60 BackgroundFF8800"), g.SetFont("s16"), g.AddText("x40 y130 w360 cWhite", "Hello ALTRun 2026")
+g.Show("x200 y150 w500 h300"), WinWaitActive(g.Hwnd, , 3), Sleep(500)
+WinGetClientPos(&cx, &cy, , , g.Hwnd)
+
+
+Bar := "ALTRun Screenshot Bar"
+Scale := 1, DllCall("shcore\GetDpiForMonitor", "Ptr", DllCall("MonitorFromWindow", "Ptr", g.Hwnd, "UInt", 2, "Ptr"), "Int", 0, "UInt*", &dpi := 96, "UInt*", &dpiY := 0) || Scale := dpi / 96
+Say("INFO scale " Scale ", screen " A_ScreenWidth " x " A_ScreenHeight ", " program)
+Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), Click("Up"), Sleep(350))
+Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
+Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
+Press(id, row := 1) {                                                        ; a real click on a button of the bar
+    if !(hwnd := WinExist(Bar))
+        return Say("INFO no bar for " id)
+    WinGetPos(&bx, &by, , , hwnd), x := 4
+    if (row = 1) {
+        for each in Ids {
+            if (each = id)
+                break
+            x += (each = "|") ? 5 : 30
+        }
+        MouseMove(bx + Round((x + 15) * Scale), by + Round(19 * Scale), 2)
+    } else
+        MouseMove(bx + Round((4 + id * 24 + 12) * Scale), by + Round((38 + 12) * Scale), 2)
+    Sleep(60), Click(), Sleep(350)
+}
+WaitPicture() {                                                             ; the first one on a PC takes longer, and with the heap checks
+    began := A_TickCount
+    while (A_TickCount - began < 5000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+        Sleep(50)
+    if (A_TickCount - began > 100)
+        Say("INFO waited " (A_TickCount - began) " ms more for the picture")
+}
+Clipped(w, h, color := "", x := 0, y := 0) {
+    if w
+        WaitPicture()
+    return (r := Clip(x, y), r.W = w && r.H = h && (color = "" || r.Color = color))
+}
+Got(x := 0, y := 0) => (r := Clip(x, y), r.W " x " r.H " " r.Color)
+L := cx + 20, T := cy + 20                                                 ; the area chosen: 200 x 100; the orange block is 20, 20 further, 120 x 60
+for name, run_ in Parts
+    if (part = "" || part = name)
+        run_()
+Say(failed " failed"), ExitApp(failed)
+
+OutlinePart() {
+    global
+    A_Clipboard := "", pid := Start(), Pick(L, T, L + 199, T + 99)
+    Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !DllCall("IsClipboardFormatAvailable", "UInt", 8), Windows(pid)), Shot("a1-adjust")
+    Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), Sleep(200), Check("the bar is back", WinExist(Bar) != 0)
+    Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 100, T + 50, L + 120, T + 70), Click("Up"), Sleep(150), Send("{Enter}"), Sleep(700)
+    Check("moved: same size, other place", Clipped(200, 100, "FF8800"), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L, T + 50, L + 20, T + 60), Click("Up"), Sleep(100), Hold(L + 100, T, L + 100, T + 20), Click("Up"), Sleep(150), Send("^c"), Sleep(700)
+    Check("left and top edge", Clipped(180, 80, "FF8800"), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Right}{Down}"), Sleep(60), Send("^{Right}"), Sleep(60), Send("+{Left}"), Sleep(60), Send("^+{Down}"), Sleep(100), Send("{Enter}"), Sleep(700)
+    Check("keys: moved 11, 1; size -1, +10", Clipped(199, 110, "3366CC") && Clip(9, 19).Color = "FF8800" && Clip(8, 19).Color = "3366CC", Got(9, 19))
+    pid := Start(), Pick(L, T, L + 199, T + 99), Pick(L + 230, T + 30, L + 289, T + 69), Press("Done"), Check("drawn anew outside", Clipped(60, 40), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, L - 50, T - 10), Click("Up"), Sleep(100), Press("Done"), Check("corner pulled past the other", Clipped(50, 10), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), MouseMove(L + 100, T + 50, 2), Click(2), Sleep(700), Check("double-click copies", Clipped(200, 100) && !ProcessWaitClose(pid, 3), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Click("Right"), Sleep(250), Check("right click: choosing again", ProcessExist(pid) && !WinExist(Bar)), Click("Right"), Sleep(300), Check("again: cancelled", !ProcessWaitClose(pid, 3))
+    pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Esc}"), Sleep(300), Check("Esc: cancelled", !ProcessWaitClose(pid, 3))
+    pid := Start(), MouseMove(cx + 300, cy + 200, 2), Sleep(150), Click(), Sleep(400), Check("a window clicked: can be changed", WinExist(Bar) != 0), Shot("a3-window"), Send("{Enter}"), Sleep(700)
+    WinGetPos(, , &gw, &gh, g.Hwnd), WaitPicture(), r := Clip(), Check("the window copied", r.W >= gw - 20 && r.W <= gw && r.H >= gh - 20 && r.H <= gh, r.W " x " r.H)
+    pid := Start(), Drag(L, T, L + 199, T + 99), Send("{Ctrl down}"), Sleep(60), Click("Up"), Sleep(500), Send("{Ctrl up}"), Check("Ctrl: copied at once", Clipped(200, 100) && !WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0, Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), pins := WinGetList("ahk_pid " pid), Check("pinned from the bar", pins.Length = 1 && WinGetTitle(pins[1]) = "ALTRun Pinned Picture", Windows(pid)), ProcessClose(pid)
+    pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 8), Check("save dialog", dialog != 0), ProcessClose(pid)
+    pid := Start(), Send("{Enter}"), Sleep(400), Shot("a4-monitor"), Press("Done"), Check("the monitor, bar inside", Clipped(A_ScreenWidth, A_ScreenHeight), Got())
+    ; many drags one after the other, slow, quick and in small steps: exactly from where the button went down to where it came up. (A redraw
+    ; still running when the mouse moves its last pixel must not lose it)
+    logged := out "\drags.txt", FileExist(logged) && FileDelete(logged), EnvSet("ALTRUN_SHOT_LOG", logged), Mode("adjust"), pid := Start(), sizes := "", count := 60
+    Loop count {
+        MouseMove(L, T, 0), Sleep(20), Click("Down")
+        switch Mod(A_Index, 3) {
+            case 0: MouseMove(L + 199, T + 99, 0)
+            case 1: MouseMove(L + 199, T + 99, 2), Sleep(60)
+            case 2:
+                Loop 12
+                    MouseMove(L + 187 + A_Index, T + 87 + A_Index, 0)
+        }
+        Click("Up"), turn := A_Index
+        Loop 100 {                                                          ; until it is chosen: before that a right click would end the program
+            Sleep(30), chosen := 0
+            try StrReplace(FileRead(logged), "chosen ", , , &chosen)        ; (it may be writing just now)
+            if (chosen >= turn)
+                break
+        }
+        Click("Right"), Sleep(60)
+    }
+    Send("{Esc}"), Sleep(100), Send("{Esc}"), ProcessWaitClose(pid, 3), EnvSet("ALTRUN_SHOT_LOG"), exact := wrong := 0
+    Loop Parse, FileRead(logged), "`n"
+        if RegExMatch(A_LoopField, "chosen (.*)$", &m)
+            (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
+    ; a drag while the program is busy (held up here), as right after it has started on a slow PC
+    Mode("copy"), WinGetPos(, , &gw, &gh, g.Hwnd), A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
+    MouseMove(5, A_ScreenHeight - 5, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), MouseMove(L + 40, T + 40, 0), Sleep(30), Click(), Sleep(30), MouseMove(5, A_ScreenHeight - 5, 0)
+    DllCall("ntdll\NtResumeProcess", "Ptr", process), DllCall("CloseHandle", "Ptr", process), Sleep(900), WaitPicture(), r := Clip(), Check("a click while it is busy: that window", Abs(r.W - gw) < 20 && Abs(r.H - gh) < 20, Got() ", window " gw " x " gh), ProcessClose(pid)
+    A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
+    MouseMove(L, T, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), Click("Down"), Sleep(30), MouseMove(L + 60, T + 30, 0), Sleep(30), MouseMove(L + 199, T + 99, 0), Sleep(30), Click("Up"), Sleep(30), MouseMove(L + 230, T + 130, 0)
+    DllCall("ntdll\NtResumeProcess", "Ptr", process), DllCall("CloseHandle", "Ptr", process), Sleep(900), Check("a drag while it is busy: exact", Clipped(200, 100), Got()), ProcessClose(pid)
+    Check("many drags: each exact", exact = count && !wrong, exact " of " count (sizes != "" ? ", others: " sizes : ""))
+}
+
+MarksPart() {
+    global
+    L := cx - 60, T := cy + 20, W := 460, H := 260                              ; a larger area, left of the window too
+    Begin() => (A_Clipboard := "", pid := Start(), Pick(L, T, L + W - 1, T + H - 1), pid)
+    P(x, y) => (WaitPicture(), Clip(x, y).Color)
+    Line(x1, y1, x2, y2) => (Hold(L + x1, T + y1, L + x2, T + y2), Click("Up"), Sleep(120))
+    pid := Begin()
+    Press("Rect"), Line(200, 20, 300, 80), Press("Ellipse"), Line(320, 20, 420, 80), Press("Line"), Line(200, 110, 300, 150), Press("Arrow"), Line(320, 150, 420, 110)
+    Press("Pen"), Line(200, 180, 300, 200), Press("Marker"), Line(320, 190, 420, 190), Press("Number"), MouseMove(L + 220, T + 230, 2), Click(), Sleep(100), MouseMove(L + 260, T + 230, 2), Click(), Sleep(150)
+    Press("Mosaic"), Line(70, 105, 180, 135), Press("Blur"), Line(70, 20, 130, 60), Press("Text"), MouseMove(L + 320, T + 215, 2), Click(), Sleep(400), SendText("Hi 26"), Sleep(200), Shot("m1-typing")
+    MouseMove(L + 440, T + 245, 2), Click(), Sleep(250), Shot("m2-marks"), Press("Done"), r := Clip()
+    Check("copied with the marks", r.W = W && r.H = H && !ProcessWaitClose(pid, 3), Got())
+    Check("rectangle", P(200, 50) = "E81123", P(200, 50)), Check("ellipse", P(320, 50) = "E81123", P(320, 50)), Check("line", P(250, 130) = "E81123", P(250, 130)), Check("arrow's head", P(415, 112) = "E81123", P(415, 112))
+    Check("pen", P(250, 190) = "E81123", P(250, 190)), Check("highlighter: see-through", !(P(370, 190) ~= "E81123|3366CC"), P(370, 190)), Check("numbers", P(210, 230) = "E81123" && P(250, 230) = "E81123", P(210, 230) " " P(250, 230))
+    Check("nothing beside them", P(250, 50) = "3366CC", P(250, 50))
+    ; undo, redo, another color and width, a mark moved and deleted
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press(1 + 3 + 5, 2) ; Fill, widths 3, then a line (5 pixels), colors: the fifth is blue
+    Sleep(100), Line(200, 110, 300, 170), Press("Undo"), Press("Undo"), Press("Redo"), Press("Done")
+    Check("undo twice, redo once", P(200, 50) = "E81123" && P(200, 140) = "3366CC", P(200, 50) " " P(200, 140))
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), Hold(L + 200, T + 50, L + 230, T + 90), Click("Up"), Sleep(150), Shot("m3-moved"), Send("{Enter}"), Sleep(700)
+    color := P(230, 90), Check("moved by its line", color != "3366CC" && P(200, 50) = "FF8800", color " " P(200, 50))
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), MouseMove(L + 200, T + 50, 2), Click(), Sleep(150), Send("{Delete}"), Sleep(150), Send("{Enter}"), Sleep(700), Check("deleted", P(200, 50) = "FF8800", P(200, 50))
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Sleep(300), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
+    ; remembered: the last area and color
+    color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
+    EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Sleep(1500), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
+    A_Clipboard := "", Run(program ' "' script '" screen', , , &pid), Sleep(1500), WaitPicture(), r := Clip(), Check("the monitor at once", r.W = A_ScreenWidth, r.W " x " r.H), ProcessClose(pid)
+    ; the control under the mouse, the window around it with the wheel, every monitor, a mark's color changed
+    EnvSet("ALTRUN_SHOT", StrReplace(base, "Detect=window", "Detect=controls") "copy"), pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(200), Shot("m4-control"), Click(), Sleep(600), Check("a control clicked", Clipped(120, 60, "FF8800"), Got()), ProcessClose(pid)
+    pid := Start(), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click("WheelUp"), Sleep(200), Click(), Sleep(600), WaitPicture(), r := Clip(), Check("wheel: the window around it", r.W > 480 && r.H > 300, Got()), ProcessClose(pid)
+    pid := Start(), Send("^a"), Sleep(900), Check("every monitor", Clipped(SysGet(78), SysGet(79)), Got()), ProcessClose(pid)
+    Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Sleep(200), Check("Esc ends", !ProcessWaitClose(pid, 3))
+    ; round corners, filled; an area of any shape
+    pid := Begin(), Press("Round"), Line(200, 20, 300, 80), Press(0, 2), Line(320, 20, 420, 80), Sleep(100), Shot("m6-round"), Press("Done"), color := P(250, 20)
+    Check("round corners", color != "3366CC" && color != "FF8800" && P(200, 20) = "FF8800" && P(250, 50) = "3366CC", color " " P(200, 20) " " P(250, 50)), Check("filled", P(370, 50) = color && P(320, 20) = "3366CC", P(370, 50) " " P(320, 20))
+    EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" free', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400)
+    MouseMove(cx + 300, cy + 20, 2), Click("Down"), MouseMove(cx + 400, cy + 120, 6), MouseMove(cx + 300, cy + 220, 6), MouseMove(cx + 200, cy + 120, 6), MouseMove(cx + 295, cy + 25, 6), Sleep(100), Shot("m7-free"), Click("Up"), Sleep(700)
+    r := Clip(100, 100), Check("any shape: what is inside", Abs(r.W - 201) < 5 && Abs(r.H - 201) < 5 && r.Color = "3366CC", r.W " x " r.H " " r.Color), Check("white around it", P(5, 5) = "FFFFFF" && P(195, 195) = "FFFFFF", P(5, 5) " " P(195, 195)), ProcessClose(pid)
+    ; after a delay
+    EnvSet("ALTRUN_SHOT", base "copy`nDelay=1"), Run(program ' "' script '" delay', , , &pid), Sleep(500), early := WinExist("ALTRun Screenshot ahk_pid " pid), Check("delay: not yet, then choosing", !early && WinWait("ALTRun Screenshot ahk_pid " pid, , 4)), Send("{Esc}")
+}
+
+PinsPart() {
+    global
+    ; pins: from the clipboard (text, color, image), turned, told
+    Run2(mode) => (Run(program ' "' script '" ' mode, , , &pid), Sleep(1100), pid)
+    PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
+    Mode("copy"), MouseMove(500, 300, 2)
+    A_Clipboard := "Hello pin`nsecond line", p1 := Run2("clip"), Check("a text pinned", PinOf(p1) != 0, Windows(p1)), Shot("p1-text")
+    A_Clipboard := "#FF8800", p2 := Run2("clip"), Check("a color pinned", PinOf(p2) != 0, Windows(p2)), Shot("p2-color")
+    pid := Start(), Drag(L, T, L + 199, T + 99), Click("Up"), Sleep(600), Send("{Esc}"), Check("copied", Clipped(200, 100)), p3 := Run2("clip"), pin := PinOf(p3), Check("a picture pinned", pin != 0)
+    WinGetPos(&x, &y, &w0, &h0, pin), Check("its size", w0 = 202 && h0 = 102, w0 " x " h0), WinActivate(pin), Sleep(200), Send("2"), Sleep(300), WinGetPos(, , &w1, &h1, pin), Check("2 turns it", w1 = 102 && h1 = 202, w1 " x " h1), Shot("p3-turned")
+    Send("1"), Sleep(300), WinGetPos(, , &w1, &h1, pin), Check("1 turns it back", w1 = 202 && h1 = 102, w1 " x " h1)
+    WinGetPos(&x, &y, , , pin), MouseMove(x + 100, y + 50, 2), Send("{Shift down}"), Click(2), Send("{Shift up}"), Sleep(300), WinGetPos(, , &w1, &h1, pin), Check("Shift+double-click: small", w1 < 110, w1 " x " h1)
+    Run2("unpin"), Sleep(500), Check("every pin closed", !ProcessExist(p1) && !ProcessExist(p2) && !ProcessExist(p3))
+    ; auto save, jpg, the color under the mouse
+    EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFormat=jpg`nFileName=auto_{HHmmss}"), pid := Start(), Drag(L, T, L + 199, T + 99), Click("Up"), Sleep(900), ProcessClose(pid), files := 0
+    Loop Files, out "\auto_*.jpg"
+        files += FileGetSize(A_LoopFileFullPath) > 500, FileDelete(A_LoopFileFullPath)
+    Check("saved by itself as JPG", files = 1, files)
+    Mode("adjust"), pid := Start(), MouseMove(L + 40, T + 40, 2), Sleep(150), Send("c"), Sleep(300), Check("C copies the color", A_Clipboard = "#FF8800", A_Clipboard), Send("{Esc}"), Sleep(200)
+    ; a long picture of a list
+    list := Gui("-DPIScale", "Long list"), list.SetFont("s10"), rows := []
+    Loop 120
+        rows.Push("Row " A_Index " - " Format("{:X}", A_Index * 7919))
+    box := list.AddListBox("x10 y10 w300 h300", rows), list.Show("x700 y150"), WinWaitActive(list.Hwnd, , 3), Sleep(400)
+    box.GetPos(, , &bw, &bh), WinGetPos(&bx, &by, , , box.Hwnd), rowH := SendMessage(0x1A1, 0, 0, box)
+    Loop 2 {
+        SendMessage(0x197, 0, 0, box), A_Clipboard := "", Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400), Drag(bx + 2, by + 2, bx + bw - 3, by + bh - 3), Click("Up")   ; LB_SETTOPINDEX
+        began := A_TickCount
+        while (A_TickCount - began < 45000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(100)
+        WaitPicture(), r := Clip(), Check("a long picture " A_Index ": every row", Abs(r.H - 120 * rowH) <= rowH, r.W " x " r.H ", rows " rowH " x 120 = " 120 * rowH ", " (A_TickCount - began) " ms"), Shot("s" A_Index "-long"), ProcessClose(pid)
+    }
+    if (package = "")                                                       ; how it joins them when something goes wrong
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\ScrollCheck.ahk" "' out '\joined.txt"'), Say(RTrim(FileRead(out "\joined.txt"), "`n"))
+}
+
+OptionsPart() {
+    global
+    ; the window as it is seen, without its invisible borders
+    rect := Buffer(16), DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", g.Hwnd, "UInt", 9, "Ptr", rect, "UInt", 16) && DllCall("GetWindowRect", "Ptr", g.Hwnd, "Ptr", rect)
+    fx := NumGet(rect, 0, "Int"), fy := NumGet(rect, 4, "Int"), fw := NumGet(rect, 8, "Int") - fx, fh := NumGet(rect, 12, "Int") - fy
+    PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
+    With(more, how := "copy") => (Mode(how, more), A_Clipboard := "", pid := Start())
+    ; under the mouse: the window, not the control in it; nothing
+    With(""), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click(), Sleep(600), Check("the window, not the control", Clipped(fw, fh), Got()), ProcessClose(pid)
+    With("Detect=off"), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Shot("s1-off"), Click(), Sleep(400), Check("nothing found: a click takes nothing", ProcessExist(pid) && Clipped(0, 0), Got())
+    Pick(L, T, L + 199, T + 99), Sleep(300), Check("... but an area is taken", Clipped(200, 100), Got()), ProcessClose(pid)
+    ; the outline goes to the edges near it; not with Alt, not when turned off, not to an edge behind another window
+    With(""), Pick(fx + 5, fy - 4, fx + fw + 4, fy + fh - 6), Sleep(300), Check("snaps to the window", Clipped(fw, fh), Got() ", window " fw " x " fh), ProcessClose(pid)
+    With(""), Drag(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Send("{Alt down}"), MouseMove(fx + fw - 5, fy + fh - 5, 2), Sleep(100), Click("Up"), Sleep(100), Send("{Alt up}"), Sleep(500), Check("not with Alt", Clipped(fw - 9, fh - 9), Got()), ProcessClose(pid)
+    With("Snap=0"), Pick(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Sleep(300), Check("not when turned off", Clipped(fw - 10, fh - 10), Got()), ProcessClose(pid)
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, fx + fw - 5, fy + fh + 5), Shot("s2-snap"), Click("Up"), Sleep(150), Press("Done"), Check("a corner dragged snaps", Clipped(fx + fw - L, fy + fh - T), Got())
+    cover := Gui("-DPIScale +AlwaysOnTop -Caption", "Cover"), cover.BackColor := "EEEEEE", cover.Show("NoActivate x" (fx + fw - 100) " y" (fy + 60) " w200 h150"), Sleep(300)
+    With(""), Pick(L, T, fx + fw - 100 + 40, T + 99), Sleep(300), WaitPicture(), r := Clip(), Check("no edge near", r.W = fx + fw - 100 + 41 - L, Got()), ProcessClose(pid)
+    With(""), Pick(L, fy + 100, fx + fw - 5, fy + 180), Sleep(300), WaitPicture(), r := Clip(), Check("an edge behind another window doesn't count", r.W = fx + fw - 4 - L, Got()), ProcessClose(pid), cover.Destroy(), Sleep(200)
+    ; the name of the file: date, title, size; what a name can't have; the second one of the same name
+    Loop Files, out "\Plan*.png"
+        FileDelete(A_LoopFileFullPath)
+    g.Title := "（A/B: plan?", name := out "\Plan_" FormatTime(, "yyyy-MM") " （A-B- plan-_200x100"
+    Loop 2
+        With("AutoSave=1`nFileName=Plan_{yyyy-MM} {window}_{size}"), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
+    Check("the file's name", FileExist(name ".png") && FileExist(name "_2.png"), name), g.Title := "Known window"
+    ; a folder that isn't there yet is made; one that can't be made: the Pictures folder, nothing is lost
+    DirExist(out "\new") && DirDelete(out "\new", true), EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\new\folder") "copy`nAutoSave=1`nFileName=made"), pid := Start(), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
+    Check("a new folder", FileExist(out "\new\folder\made.png") != ""), name := "check " A_TickCount
+    EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=Q:\gone\folder") "copy`nAutoSave=1`nFileName=" name), pid := Start(), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid), found := 0
+    Loop Files, EnvGet("USERPROFILE") "\" name ".png", "FR"
+        found += 1, FileDelete(A_LoopFileFullPath)
+    Check("a drive that isn't there: in the Pictures folder", found = 1, found)
+    ; the middle button pins the area, or the window under the mouse; a copy that is pinned too
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Sleep(600), Check("the middle button pins", PinOf(pid) != 0, Windows(pid)), ProcessClose(pid)
+    With("", "adjust"), MouseMove(cx + 80, cy + 60, 2), Sleep(100), Click("Middle"), Sleep(600), pin := PinOf(pid), WinGetPos(, , &pw, , pin), Check("... the window at once", pin && Abs(pw - fw) <= 2, pin ? pw : ""), ProcessClose(pid)
+    With("Middle=off", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Sleep(400), Check("... not when turned off", !PinOf(pid) && WinExist("ALTRun Screenshot ahk_pid " pid)), Send("{Esc}")
+    With("PinAfter=1"), Pick(L, T, L + 199, T + 99), Sleep(400), Check("copied and pinned", PinOf(pid) && Clipped(200, 100), Got()), ProcessClose(pid)
+    ; pasted into the window it was started from: its box gets a Ctrl+V
+    writing := Gui("-DPIScale", "Writing"), box := writing.AddEdit("w200 h60 Multi"), writing.Show("x900 y500"), WinWaitActive(writing.Hwnd, , 3), box.Focus(), pasted := 0
+    OnMessage(0x102, (wParam, lParam, msg, hwnd) => (hwnd = box.Hwnd && wParam = 0x16) ? (pasted += 1, 0) : "")
+    for how in ["copy", "adjust"] {
+        WinActivate(writing.Hwnd), WinWaitActive(writing.Hwnd, , 3), pasted := 0, With("PasteAfter=1", how), Pick(L, T, L + 199, T + 99), (how = "adjust") ? Press("Done") : 0, Sleep(900)
+        Check("pasted after copying (" how ")", pasted = 1 && Clipped(200, 100), pasted " " Got()), ProcessClose(pid)
+    }
+    WinActivate(writing.Hwnd), pasted := 0, With(""), Pick(L, T, L + 199, T + 99), Sleep(600), Check("not pasted by default", pasted = 0), ProcessClose(pid), writing.Destroy()
+    ; saved with the dialog: the file is on the clipboard
+    With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 8), Sleep(700), Send("{Enter}"), WinWaitClose(dialog, , 5), Sleep(700)
+    Check("saved, and the file copied", FileExist(out "\Plan dialog.png") && DllCall("IsClipboardFormatAvailable", "UInt", 15), Windows(pid)), ProcessClose(pid)
+}
+
+RecordPart() {
+    global
+    ClipWaitPicture(seconds) {
+        began := A_TickCount
+        while (A_TickCount - began < seconds * 1000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(100)
+    }
+    RunRead() {                                                             ; the text of the picture on the clipboard takes its place
+        Run(program ' "' script '" readclip', , , &reader), Sleep(500), began := A_TickCount
+        while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Sleep(200)
+        Sleep(300), ProcessClose(reader)
+    }
+    ; recordings, the text, a web page with a heading that stays
+    Wait(ms) => (Sleep(ms), 0)
+    for kind in ["mp4", "gif"] {
+        EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=rec_{HHmmss}"), A_Clipboard := ""
+        Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up")
+        if !WinWait(Bar " ahk_pid " pid, , 10)
+            Say("INFO no bar: " Windows(pid))
+        Shot("r-" kind)
+        Loop 30
+            g.Move(200 + A_Index * 3), Sleep(100)
+        WinGetPos(&bx, &by, &bw, , Bar " ahk_pid " pid), MouseMove(bx + bw - Round(50 * Scale), by + Round(19 * Scale), 2), Sleep(100), Click(), Sleep(1500), found := ""
+        Loop Files, out "\rec_*." kind
+            found := A_LoopFileFullPath, size := A_LoopFileSize
+        Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
+    }
+    Mode("copy"), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
+    Run(program ' "' script '" ocr', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(cx + 20, cy + 110, cx + 450, cy + 190), Click("Up"), ok := ClipWait(25), Sleep(300)
+    Check("text read", InStr(A_Clipboard, "Hello ALTRun 2026") != 0, A_Clipboard), Check("no file left or needed for it", !FileExist(A_Temp "\altrun-shot-*")), Shot("o-text"), ProcessClose(pid)
+    ; what shouldn't be seen: found by its text, and gone when the picture is read again
+    note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
+    note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
+    ; by themselves, once as the picture is copied before they are found (it waits), once copied as soon as it is chosen
+    for how in ["adjust", "copy"] {
+        Mode(how, "HidePrivate=1"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125)
+        if (how = "adjust")
+            Press("Done"), Say("INFO copied " (DllCall("IsClipboardFormatAvailable", "UInt", 8) ? "at once: it had looked already" : "later: it is still looking"))   ; how fast Windows reads; what is copied is checked below
+        ClipWaitPicture(25), Sleep(300), Shot("o-private-" how), ProcessClose(pid)
+        RunRead()
+        Check(how ": e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard)
+    }
+    note.Destroy()
+    ; the page: 100 rows of 40 pixels, each with a bar whose color tells its number; the heading (50 pixels) stays
+    page := out "\page.html"
+    try FileDelete(page)
+    html := "<!doctype html><title>Long page</title><style>body{margin:0;font:16px Segoe UI}h1{position:sticky;top:0;height:50px;margin:0;background:#222;color:#fff;font-size:20px}div{height:40px;border-bottom:0;padding-left:40px;line-height:40px}</style><h1>Heading</h1>"
+    Loop 100
+        html .= '<div style="background:linear-gradient(90deg,rgb(' A_Index ',100,200) 20px,#fff 20px)">Row ' A_Index " of the page, " Format("{:X}", A_Index * 7919) "</div>"
+    FileAppend(html, page, "UTF-8")
+    edge := "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    if FileExist(edge) {
+        Run('"' edge '" --no-first-run --user-data-dir="' A_Temp '\edge-shot" --window-size=760,640 --window-position=100,60 --app="file:///' StrReplace(page, "\", "/") '"')
+        if (web := WinWait("Long page", , 30)) {
+            Sleep(4000), WinActivate(web), WinGetPos(&wx, &wy, , &wh, web), MonitorGetWorkArea(, , , , &workBottom), WinMove(, , , Min(wh, workBottom - 20 - wy), web)   ; not behind the taskbar
+            Sleep(800), top := 0
+            ; where the page starts: the heading's dark color down the column at 200 from the left
+            Loop 160
+                if (PixelGetColor(wx + 300, wy + A_Index) = "0x222222") {
+                    top := wy + A_Index
+                    break
+                }
+            left := wx
+            while (PixelGetColor(left, top + Round(70 * Scale)) != "0x0164C8" && left < wx + 60)
+                left++
+            Say("INFO page at " left "," top), Shot("w-before"), A_Clipboard := "", began := A_TickCount
+            EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFileName=long page")
+            Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), WinGetPos(, &webY, , &webH, web), Drag(left, top, left + 690, webY + webH - 12), Click("Up"), Sleep(2500), Shot("w-during")
+            while (A_TickCount - began < 70000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+                Sleep(200)
+            long := Clip(), before := 0, wrong := "", seen := 0
+            Loop Round((long.H / Scale - 50) / 40) {                          ; (rows of 40 and a heading of 50 pixels at 100%)
+                n := Integer("0x" SubStr(Clip(5, Round((50 + (A_Index - 1) * 40 + 20) * Scale)).Color, 1, 2)), seen++
+                if (n != before + 1)
+                    wrong .= before "->" n " "
+                before := n
+            }
+            Check("the whole page, each row once", Abs(long.H - 4050 * Scale) < 12 * Scale && wrong = "" && before >= 99, long.W " x " long.H ", rows " seen ", last " before ", jumps: " wrong ", " (A_TickCount - began) " ms"), Shot("w-end"), ProcessClose(pid)
+            ; its text, read in pieces: every row
+            began := A_TickCount, RunRead(), missing := ""
+            Loop 100
+                missing .= RegExMatch(A_Clipboard, "Row " A_Index " of") ? "" : A_Index " "
+            Check("the long picture's text", StrSplit(Trim(missing), " ").Length <= 3, "rows not read: " missing "; " (A_TickCount - began) " ms")   ; (a row or two may be read wrong)
+            try WinClose(web)
+        } else
+            Say("INFO Edge didn't open")
+    }
+}
+
+AltrunPart() {
+    global
+    app := A_Temp "\ScreenshotCheckApp", DirExist(app) && DirDelete(app, true), DirCreate(app "\Data")
+    launch := '"' app '\ALTRun.exe"', loose := ""
+    if (package != "")
+        Loop Files, package "\*.ahk", "R"
+            loose .= A_LoopFileName " "
+    Check("no scripts beside ALTRun.exe", loose = "", loose)
+    if (package != "")
+        DirCopy(package "\Resources", app "\Resources"), FileCopy(package "\ALTRun.exe", app)
+    else {
+        FileCopy(A_ScriptDir "\..\..\ALTRun.ahk", app), launch := '"' A_AhkPath '" "' app '\ALTRun.ahk"'
+        for folder in ["Lib", "Src", "Resources"]
+            DirCopy(A_ScriptDir "\..\..\" folder, app "\" folder)
+    }
+    FileAppend('{"SchemaVersion": 8, "General": {"Language": "zh-CN", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}}', app "\Data\ALTRun.json", "UTF-8-RAW")
+    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), WinMinimize(g.Hwnd), Run(launch, app, , &appPid)
+    ToAltrun(keys) => (SendLevel(1), Send(keys), SendLevel(0))              ; a hotkey of another script needs a level above 0
+    Loop 25 {                                                               ; started when its window opens (minimized: Alt+Space would open our own window's menu)
+        Sleep(1500), ToAltrun("!{Space}")
+        if (ready := WinWait("ahk_class AutoHotkeyGUI ahk_pid " appPid, , 1))
+            break
+    }
+    Check("ALTRun started", ready != 0), Send("{Esc}"), Sleep(300), g.Restore(), WinActivate(g.Hwnd), Sleep(500)
+    Written(before := "") {                                                 ; files of ours in TEMP and beside the program, but for Data (the area and the tools used last)
+        files := Map(), fresh := ""
+        for dir in [A_Temp, app]
+            Loop Files, dir "\*", "R"
+                if ((dir = app || A_LoopFileName ~= "i)altrun|\.ahk$|screenshot") && !InStr(A_LoopFileFullPath, "\ScreenshotCheckApp\Data\"))
+                    files[A_LoopFileFullPath] := true, fresh .= (IsObject(before) && !before.Has(A_LoopFileFullPath)) ? A_LoopFileFullPath " " : ""
+        return IsObject(before) ? fresh : files
+    }
+    there := Written()
+    A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A") " " WinGetTitle("A")), Sleep(500)   ; not Windows' own
+    Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), fresh := Written(there), Send("{Enter}"), Sleep(800), fresh .= Written(there), Check("no file written for it", fresh = "", fresh), Check("copied", Clipped(200, 100, "3366CC"), Got())
+    for typed in ["cap ", "jt", "jietu", "screenshot"]
+        ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
+    ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
+    ProcessClose(appPid), ProcessWaitClose(appPid, 3)
+    ; in English, with a custom command on PrintScreen: that one has the key; when it is deleted, the screenshot has it back at once
+    FileDelete(app "\Data\ALTRun.json"), FileAppend('{"SchemaVersion": 8, "General": {"Language": "en", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}, "CustomCommands": [{"Id": "old00001", "Title": "Old capture", "Type": "File", "Target": "winver.exe"}], "Hotkeys": [{"Key": "PrintScreen", "Action": "custom:old00001"}]}', app "\Data\ALTRun.json", "UTF-8-RAW")
+    WinMinimize(g.Hwnd), Run(launch, app, , &appPid)
+    Loop 25 {
+        Sleep(1500), ToAltrun("!{Space}")
+        if (ready := WinWait("ahk_class AutoHotkeyGUI ahk_pid " appPid, , 1))
+            break
+    }
+    Send("{Esc}"), Sleep(300), g.Restore(), WinActivate(g.Hwnd), Sleep(500), ToAltrun("{PrintScreen}"), other := WinWait("ahk_exe winver.exe", , 8)
+    Check("a custom command on PrintScreen comes first", other && !WinExist("ALTRun Screenshot"))
+    if other
+        WinClose(other)
+    Sleep(500), WinActivate(g.Hwnd)
+    ToAltrun("!{Space}"), Sleep(900), SendText("old capture"), Sleep(1200), Shot("q4-custom"), Send("^{Del}"), asked := WinWait("ahk_class #32770 ahk_pid " appPid, , 5), Sleep(300), Shot("q5-delete")
+    if asked
+        PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
+    Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
+    ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), Check("the preferences page in English", prefs != 0)
+    ProcessClose(appPid)
+}

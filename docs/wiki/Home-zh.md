@@ -53,6 +53,7 @@ ALTRun 是一个参照 macOS 上的 [Alfred](https://www.alfredapp.com/) 设计�
 | [对话框文件夹面板](Quick-Switch-Panel-zh) | 在打开 / 保存对话框附近搜索并选择文件夹 |
 | [文件管理器](File-Managers-zh) | 用 Total Commander、Directory Opus、Arke 或 ZSDesk 打开文件夹; 各自支持什么 |
 | [一键加日期](Date-Stamp-zh) | 重命名文件或在文本末尾添加日期 |
+| [截图](Screenshots-zh) | 截图、标注、贴图、保存; 长截图、录屏、识别文字 |
 
 ### 脚本和自动化
 | 页面 | 内容 |

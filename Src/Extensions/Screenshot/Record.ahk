@@ -1,0 +1,154 @@
+;===============================================================================
+; Record.ahk - an area as a video (MP4, H.264) or a GIF, without sound (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; MP4: Media Foundation's sink writer (part of Windows, not of its N editions). GIF: Windows Imaging Component; at most 10 pictures a
+; second, a picture like the one before only makes that one longer. The file is written while it records, under a name of its own.
+;===============================================================================
+class Record {
+    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", _tickTimer := ""
+
+    static Begin(area) {
+        gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
+        area := {X: area.X, Y: area.Y, W: Max(area.W & ~1, 16), H: Max(area.H & ~1, 16)}   ; H.264 wants even sizes
+        Record.Area := area, Record.File := Settings.NewFile(gif ? "gif" : "mp4"), Record.Shot := Picture(area.W, area.H)
+        try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Mp4Writer(Record.File, area.W, area.H, fps)
+        catch as e
+            return (MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
+        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00")), Border.NotSeen(Record.Bar.Hwnd)
+        Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true))
+        Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
+    }
+
+    static Tick() {
+        static shown := ""
+        if !IsObject(Record.Writer)
+            return
+        area := Record.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), Record.Shot.Copy(dc, area.X, area.Y), DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
+        if Settings.Get("RecordCursor")
+            Screenshot.DrawCursor(Record.Shot.Dc, area.X, area.Y)
+        DllCall("GdiFlush"), at := A_TickCount - Record.Started, Record.Writer.Add(Record.Shot, at), Record.Frames++
+        if ((time := Format("{}:{:02}", at // 60000, Mod(at // 1000, 60))) != shown)
+            shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.Bar.Refresh()
+    }
+
+    static End(keep) {
+        SetTimer(Record._tickTimer, 0), writer := Record.Writer, Record.Writer := "", Record.Bar.Close(), Record.Border.Close()
+        writer.Close(A_TickCount - Record.Started)
+        if !keep
+            return (Record._Delete(), ExitApp())
+        Record.ToClipboard(Record.File), SplitPath(Record.File, &name), Screenshot.Taken := Record.Area
+        Screenshot.Bar := Toolbar(["|", "Folder", "Cancel"], 0, (id) => ((id = "Folder") ? Run('explorer.exe /select,"' Record.File '"') : 0, ExitApp()), Words.Get("Recorded", name))
+        Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000, SetTimer(Screenshot._watchTimer := () => Screenshot.WatchBar(), 200)
+    }
+    static _Delete() {
+        try FileDelete(Record.File)
+    }
+
+    static ToClipboard(path) {                                              ; the file, as Explorer copies it (CF_HDROP)
+        size := 20 + (StrLen(path) + 2) * 2, memory := DllCall("GlobalAlloc", "UInt", 0x42, "UPtr", size, "Ptr"), p := DllCall("GlobalLock", "Ptr", memory, "Ptr")
+        NumPut("UInt", 20, p), NumPut("UInt", 1, p, 16), StrPut(path, p + 20, "UTF-16"), DllCall("GlobalUnlock", "Ptr", memory)
+        if DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+            DllCall("EmptyClipboard"), DllCall("SetClipboardData", "UInt", 15, "Ptr", memory), DllCall("CloseClipboard")
+    }
+}
+
+Guid(text) {
+    id := Buffer(16)
+    if DllCall("ole32\CLSIDFromString", "Str", text, "Ptr", id)
+        throw ValueError("not a GUID", , text)
+    return id
+}
+
+class Mp4Writer {
+    __New(file, w, h, fps) {
+        if !DllCall("LoadLibraryW", "Str", "mfreadwrite", "Ptr") || !DllCall("LoadLibraryW", "Str", "mfplat", "Ptr")
+            throw Error("Media Foundation")
+        this.Scale := Min(1, 4096 / w, 2304 / h), this.InW := w, this.InH := h, w := Round(w * this.Scale) & ~1, h := Round(h * this.Scale) & ~1   ; the encoder's limits
+        this.W := w, this.H := h, this.Small := (this.Scale < 1) ? Picture(w, h) : "", this.Step := 10000000 // fps
+        DllCall("mfplat\MFStartup", "UInt", 0x20070, "UInt", 1, "HRESULT")
+        DllCall("mfreadwrite\MFCreateSinkWriterFromURL", "WStr", file, "Ptr", 0, "Ptr", 0, "Ptr*", &writer := 0, "HRESULT"), this.Writer := writer
+        out := this._Type(w, h, fps, "{34363248-0000-0010-8000-00AA00389B71}"), from := this._Type(w, h, fps, "{00000016-0000-0010-8000-00AA00389B71}")   ; H.264 from RGB32
+        ComCall(21, out, "Ptr", Guid("{20332624-FB0D-4D9E-BD0D-CBF6786C102E}"), "UInt", Min(Max(w * h * fps // 8, 800000), 12000000))   ; MF_MT_AVG_BITRATE
+        ComCall(21, from, "Ptr", Guid("{644B4E48-1E02-4516-B0EB-C01CA9D49AC6}"), "UInt", w * 4)   ; MF_MT_DEFAULT_STRIDE: the top row first
+        ComCall(3, writer, "Ptr", out, "UInt*", &stream := 0), ComCall(4, writer, "UInt", stream, "Ptr", from, "Ptr", 0), ComCall(5, writer), this.Stream := stream
+        ObjRelease(out), ObjRelease(from), this.Last := -1
+    }
+    _Type(w, h, fps, kind) {
+        DllCall("mfplat\MFCreateMediaType", "Ptr*", &type := 0, "HRESULT")
+        ComCall(24, type, "Ptr", Guid("{48EBA18E-F8C9-4687-BF11-0A74C9F96A8F}"), "Ptr", Guid("{73646976-0000-0010-8000-00AA00389B71}"))   ; major type: video
+        ComCall(24, type, "Ptr", Guid("{F7E34C9A-42E8-4714-B74B-CB29D72C35E5}"), "Ptr", Guid(kind))
+        ComCall(21, type, "Ptr", Guid("{E2724BB8-E676-4806-B4B2-A8D6EFB44CCD}"), "UInt", 2)   ; progressive
+        for id, value in Map("{1652C33D-D6B2-4012-B834-72030849A37D}", w << 32 | h, "{C459A2E8-3D2C-4E44-B132-FEE5156C7BB0}", fps << 32 | 1, "{C6376A1E-8D0A-4027-BE45-6D9A0AD39BB6}", 1 << 32 | 1)
+            ComCall(22, type, "Ptr", Guid(id), "Int64", value)              ; size, pictures a second, square pixels
+        return type
+    }
+    Add(shot, ms) {
+        if IsObject(this.Small)
+            DllCall("SetStretchBltMode", "Ptr", this.Small.Dc, "Int", 4), DllCall("StretchBlt", "Ptr", this.Small.Dc, "Int", 0, "Int", 0, "Int", this.W, "Int", this.H, "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", shot.W, "Int", shot.H, "UInt", 0xCC0020), DllCall("GdiFlush"), shot := this.Small
+        size := this.W * this.H * 4, at := Max(ms * 10000, this.Last + 1)
+        DllCall("mfplat\MFCreateMemoryBuffer", "UInt", size, "Ptr*", &memory := 0, "HRESULT")
+        ComCall(3, memory, "Ptr*", &p := 0, "Ptr", 0, "Ptr", 0), DllCall("RtlMoveMemory", "Ptr", p, "Ptr", shot.Bits, "UPtr", size), ComCall(4, memory), ComCall(6, memory, "UInt", size)
+        DllCall("mfplat\MFCreateSample", "Ptr*", &sample := 0, "HRESULT")
+        ComCall(42, sample, "Ptr", memory), ComCall(36, sample, "Int64", at), ComCall(38, sample, "Int64", this.Step), ComCall(6, this.Writer, "UInt", this.Stream, "Ptr", sample)
+        ObjRelease(sample), ObjRelease(memory), this.Last := at
+    }
+    Close(ms) {
+        if (this.Last >= 0)
+            ComCall(11, this.Writer)
+        ObjRelease(this.Writer), DllCall("mfplat\MFShutdown")
+    }
+}
+
+class GifWriter {
+    __New(file, w, h) {
+        this.W := w, this.H := h, this.Factory := ComObject("{CACAF262-9370-4615-A13B-9F5539DA4C0A}", "{EC5EC8A9-C395-4314-9C77-54D7A935FF70}")
+        ComCall(14, this.Factory, "Ptr*", &stream := 0), ComCall(15, stream, "WStr", file, "UInt", 0x40000000), this.Stream := stream   ; for writing
+        ComCall(8, this.Factory, "Ptr", Guid("{1F8A5601-7D4D-4CBD-9C82-1BC8D4EEB9A5}"), "Ptr", 0, "Ptr*", &encoder := 0), this.Encoder := encoder
+        ComCall(3, encoder, "Ptr", stream, "Int", 2)
+        ComCall(12, encoder, "Ptr*", &meta := 0)
+        this._Set(meta, "/appext/application", "NETSCAPE2.0"), this._Set(meta, "/appext/data", Chr(3) Chr(1) Chr(0) Chr(0) Chr(0), 5), ObjRelease(meta)   ; again and again
+        this.Held := "", this.HeldAt := 0, this.Sum := ""
+    }
+    _Set(meta, name, bytes, count := 0) {                                   ; a list of bytes (VT_UI1 | VT_VECTOR), or a number (VT_UI2)
+        value := Buffer(24, 0)
+        if IsInteger(bytes) && !count
+            NumPut("UShort", 18, value), NumPut("UShort", bytes, value, 8)
+        else {
+            count := count ? count : StrLen(bytes), data := Buffer(count, 0)
+            if (count = 5)
+                NumPut("UChar", 3, "UChar", 1, data)
+            else
+                StrPut(bytes, data, count, "CP0")
+            NumPut("UShort", 0x1011, value), NumPut("UInt", count, value, 8), NumPut("Ptr", data.Ptr, value, 16)
+        }
+        ComCall(7, meta, "WStr", name, "Ptr", value)
+    }
+
+    ; A picture is written once the next different one comes: only then is it known how long it was there
+    Add(shot, ms) {
+        sum := DllCall("ntdll\RtlComputeCrc32", "UInt", 0, "Ptr", shot.Bits, "UInt", shot.W * shot.H * 4, "UInt")
+        if (sum = this.Sum)
+            return
+        if IsObject(this.Held)
+            this._Write(this.Held, ms - this.HeldAt)
+        else
+            this.Held := Picture(this.W, this.H)
+        this.Held.Copy(shot.Dc), DllCall("GdiFlush"), this.HeldAt := ms, this.Sum := sum
+    }
+    _Write(shot, ms) {
+        ComCall(10, this.Encoder, "Ptr*", &frame := 0, "Ptr*", &options := 0), ComCall(3, frame, "Ptr", options), ComCall(4, frame, "UInt", this.W, "UInt", this.H)
+        indexed := Guid("{6FDDC324-4E03-4BFE-B185-3D77768DC904}"), ComCall(6, frame, "Ptr", indexed)
+        ComCall(20, this.Factory, "UInt", this.W, "UInt", this.H, "Ptr", Guid("{6FDDC324-4E03-4BFE-B185-3D77768DC90E}"), "UInt", this.W * 4, "UInt", this.W * this.H * 4, "Ptr", shot.Bits, "Ptr*", &source := 0)
+        ComCall(9, this.Factory, "Ptr*", &palette := 0), ComCall(5, palette, "Ptr", source, "UInt", 256, "Int", 0)
+        ComCall(10, this.Factory, "Ptr*", &converter := 0), ComCall(8, converter, "Ptr", source, "Ptr", Guid("{6FDDC324-4E03-4BFE-B185-3D77768DC904}"), "Int", 0, "Ptr", palette, "Double", 0, "Int", 0)
+        ComCall(8, frame, "Ptr", palette), ComCall(13, frame, "Ptr*", &meta := 0), this._Set(meta, "/grctlext/Delay", Min(Max(Round(ms / 10), 2), 65000))
+        ComCall(11, frame, "Ptr", converter, "Ptr", 0), ComCall(12, frame)
+        for object in [meta, converter, palette, source, options, frame]
+            object ? ObjRelease(object) : 0
+    }
+    Close(ms) {
+        if IsObject(this.Held)
+            this._Write(this.Held, Max(ms - this.HeldAt, 100)), ComCall(11, this.Encoder)
+        ObjRelease(this.Encoder), ObjRelease(this.Stream)
+    }
+}

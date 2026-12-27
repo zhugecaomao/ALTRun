@@ -9,6 +9,25 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.69]
+
+测试版。
+
+Test build.
+
+### 新增
+- 截图 (偏好设置 → 截图, 热键 `PrintScreen`, 关键字 `cap`): 框选区域, 任意形状, 单击截取窗口 (可以设成也识别里面的控件, 滚轮切换), 拖动时吸附到窗口边缘, 整个屏幕, 上次的区域, 延时截图. 选好后可以调整边框并标注: 方框、圆角矩形、椭圆 (可以填充)、直线、箭头、画笔、荧光笔、文字、序号、马赛克、模糊, 能撤销、移动和删除. 然后复制、保存 (PNG / JPG / BMP) 或贴在屏幕最前面 (鼠标中键)
+- 截图可选 (默认关): 自动遮住邮箱和电话, 复制后粘贴到原来的窗口, 复制后同时贴图, 保存后复制文件. 保存位置可以选图片文件夹 (默认)、OneDrive (可以每台电脑一个文件夹) 或其他文件夹, 文件名可以自己定, 例如 `{yyyy-MM-dd} {window}`
+- 贴图: 截图或剪贴板里的图片、文字、颜色一直显示在其他窗口前面, 可以缩放、调透明度、旋转、翻转、鼠标穿透
+- 长截图 (自动滚动拼接), 录屏 (MP4 / GIF, 没有声音), 识别屏幕上的文字. 每个命令都能在自定义热键里单独设热键. 不联网, 不上传
+- 更新后 `PrintScreen` 会打开 ALTRun 的截图; 想继续用原来的截图工具, 在 偏好设置 → 截图 清空热键
+
+### 改进
+- 偏好设置左边的列表: 截图、文件夹同步和对话框跳转放在同一组
+
+### 修复
+- 在搜索结果里用 `Ctrl+Del` 删除自定义命令时, 如果它的热键和 ALTRun 自己的热键相同 (例如剪贴板历史), 自己的热键也会失效, 要重启才恢复. 现在马上恢复
+
 ## [2026.12.16.67]
 
 测试版。
@@ -2734,7 +2753,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.67...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.69...HEAD
+[2026.12.16.69]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.67...2026.12.16.69
 [2026.12.16.67]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.66...2026.12.16.67
 [2026.12.16.66]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.65...2026.12.16.66
 [2026.12.16.65]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.64...2026.12.16.65

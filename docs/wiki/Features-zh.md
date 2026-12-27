@@ -151,6 +151,9 @@ Chrome、Edge、Brave、Vivaldi 的书签出现在结果里 (`bm` 只搜书签);
 
 ![打字即搜: 资源管理器文件列表上的面板](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
 
+### 截图
+截取区域、窗口或控件, 加上箭头、方框、文字、序号和马赛克, 然后复制、保存或贴在屏幕最前面. 还有自动滚动的长截图、录屏 (MP4 / GIF) 和识别图片里的文字; 不联网, 不上传. [详情](Screenshots-zh)
+
 ### 一键加日期
 重命名时按 `Ctrl+D` 在扩展名前加上或更新日期: `Report.docx` → `Report - 23.09.2026.docx`。[详情](Date-Stamp-zh)
 

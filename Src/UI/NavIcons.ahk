@@ -34,6 +34,7 @@ class NavIcons {
         "Prefs.Page.QuickSwitch",  0xE8AB,    ; Switch
         "Prefs.Page.QSPanel",      0xE8A0,    ; OpenPane
         "Prefs.Page.DateStamp",    0xE787,    ; Calendar
+        "Prefs.Page.Screenshot",   0xE722,    ; Camera
         "Prefs.Page.Sync",         0xE895,    ; Sync
         "Prefs.Page.Usage",        0xE9D2,    ; AreaChart
         "Prefs.Page.Advanced",     0xE90F)    ; Repair

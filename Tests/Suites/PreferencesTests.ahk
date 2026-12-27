@@ -1423,6 +1423,18 @@ class PreferencesTests {
                     else
                         TestRunner.True("PreferencesFit." lang " " page.Key " list button at least 80 (" buttonW ")", buttonW >= 80)
                 }
+                if (page.Key = "Prefs.Page.Screenshot") {                   ; three columns: no label under the box after it, the boxes of a column in line, check boxes on one line
+                    line := 0, starts := Map()
+                    for ctrl in page.Controls
+                        if (ctrl.Type = "Text" && A_Index < page.Controls.Length && TextTools.Match((after := page.Controls[A_Index + 1]).Type, "^(Edit|DDL|ComboBox|Hotkey)$")) {
+                            ctrl.GetPos(&x), after.GetPos(&boxX), textW := Ceil(Win.TextExtent(ctrl.Hwnd, ctrl.Text) * 96 / A_ScreenDPI), starts[boxX] := true
+                            TestRunner.True("PreferencesFit." lang " label not covered (" ctrl.Text ": " x " + " textW " <= " boxX ")", x + textW <= boxX)
+                        }
+                    TestRunner.Equal("PreferencesFit." lang " boxes in three columns", starts.Count, 3)
+                    for ctrl in page.Controls
+                        if (ctrl.Type = "CheckBox")
+                            ctrl.GetPos(, , , &h), line := line ? line : h, TestRunner.Equal("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h, line)
+                }
                 bottom := 0, right := 0
                 for ctrl in page.Controls {
                     ctrl.GetPos(&x, &y, &w, &h)
@@ -3085,7 +3097,7 @@ class PreferencesTests {
         keys := ""
         for entry in PreferencesWindow._GlobalHotkeys(data)
             keys .= entry.Key "|"
-        eq("global hotkeys (window-limited left out)", keys, "!Space|!r|^!\|^!c|^!c|")
+        eq("global hotkeys (window-limited left out)", keys, "!Space|!r|^!\|^!c|PrintScreen|^!c|")
         ok("default clipboard hotkey clashes with a global ^!c", IsObject(PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(data))))
         ok("defaults have no clash", !IsObject(PreferencesWindow.DuplicateHotkey(PreferencesWindow._GlobalHotkeys(AppSettings.Defaults()))))
 

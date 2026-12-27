@@ -49,6 +49,51 @@ class PrefsToolPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
+    ; Screenshots: how to start / choosing the area / saving / pinned pictures, long screenshots and recordings. Two short boxes a row, 120 wide
+    static BuildScreenshot() {
+        base := "Features.Screenshot.", t := (names*) => PrefsToolPages._Texts("Prefs.Shot.", names), keys := (names*) => PrefsToolPages._Keys("Prefs.Shot.", names)
+        PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
+        PrefsForm.Section("Prefs.Section.Shot")
+        toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
+        wide := PrefsForm.OptionsWidth(toggle.Hwnd, ["PNG", "MP4", t("Detect.Window", "Blue", "Middle.Pin")*])   ; the defaults; the first column fits them in every language
+        PrefsForm.Columns([Max(wide, 100), 85, 85], keys("Hotkey", "Detect", "Color", "Where", "FileName", "Format", "Middle", "Record"), keys("Keyword", "After", "Width", "Quality", "PinOpacity", "Fps"), keys("Delay", "Dim", "Bar", "ScrollMax"))
+        PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
+        PrefsForm._y -= 5, PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.DelayNote", I18n.T("Sys.ShotDelay")))
+        PrefsForm.Section("Prefs.Section.ShotChoose")
+        PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]
+            , [2, 3, base "AfterChoosing", "Prefs.Shot.After", "choice", ["adjust", "copy"], t("After.Adjust", "After.Copy")])
+        PrefsForm.Cells([1, base "OutlineColor", "Prefs.Shot.Color", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
+            , [2, base "OutlineWidth", "Prefs.Shot.Width", "number"], [3, base "Dim", "Prefs.Shot.Dim", "number"])
+        PrefsForm.CellChecks([base "Snap", "Prefs.Shot.Snap"], [base "Magnifier", "Prefs.Shot.Magnifier"], [base "Cursor", "Prefs.Shot.Cursor"])
+        PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"])
+        PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.Shot.Keys"))
+        PrefsForm.Section("Prefs.Section.ShotSave")
+        PrefsForm.PlaceRow(base "Folder", "Prefs.Shot.Where", ScreenshotProvider.Places())
+        PrefsForm.Cells([1, 3, base "FileName", "Prefs.Shot.FileName"]), PrefsForm._y -= 5
+        PrefsForm.Desc("Prefs.Shot.FileName", PrefsForm.LabelX())
+        PrefsForm.Cells([1, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]], [2, base "JpegQuality", "Prefs.Shot.Quality", "number"], [3, base "BarSeconds", "Prefs.Shot.Bar", "number"])
+        PrefsForm.CellChecks([base "AutoSave", "Prefs.Shot.AutoSave"], [base "CopyFile", "Prefs.Shot.CopyFile"], [base "PasteAfter", "Prefs.Shot.PasteAfter"])
+        PrefsForm.Section("Prefs.Section.ShotMore")
+        PrefsForm.Cells([1, base "Middle", "Prefs.Shot.Middle", "choice", ["pin", "save", "ocr", "off"], t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off")]
+            , [2, base "PinOpacity", "Prefs.Shot.PinOpacity", "number"], [3, base "ScrollMax", "Prefs.Shot.ScrollMax", "number"])
+        PrefsForm.Cells([1, base "RecordFormat", "Prefs.Shot.Record", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [2, base "RecordFps", "Prefs.Shot.Fps", "number"])
+        PrefsForm.CellChecks([base "PinAfter", "Prefs.Shot.PinAfter"], [base "PinBorder", "Prefs.Shot.PinBorder"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+
+    static _Keys(prefix, names) {
+        keys := []
+        for name in names
+            keys.Push(prefix name)
+        return keys
+    }
+    static _Texts(prefix, names) {
+        texts := []
+        for name in names
+            texts.Push(I18n.T(prefix name))
+        return texts
+    }
+
     static BuildDateStamp() {
         base := "Extensions.AutoDate."
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current

@@ -151,6 +151,9 @@ With **Type to Search** on (off by default, Preferences → File Search), typing
 
 ![Type to Search: the panel over File Explorer's file list](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/typetosearch-explorer.png)
 
+### Screenshots
+Capture an area, a window or a control, draw arrows, boxes, text, numbers and mosaic on it, then copy, save or pin it in front of the other windows. Long screenshots that scroll by themselves, recording as MP4 or GIF and reading the text of a picture too; offline, nothing is uploaded. [More](Screenshots)
+
 ### Date stamp
 While renaming, `Ctrl+D` adds or updates a date before the extension: `Report.docx` → `Report - 23.09.2026.docx`. [More](Date-Stamp)
 

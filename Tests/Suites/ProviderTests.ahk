@@ -2778,8 +2778,8 @@ class ProviderTests {
         keys := ""
         for each in list
             keys .= each.Key "/" each.WinTitle "|"
-        eq("all hotkeys", keys, "!Space/|!r/|^!\/|^!c/|^!n/|^!t/ahk_exe code.exe|")
-        eq("custom one named as in the list", list[5].Label, "Hotkeys (Run: Notepad)")
+        eq("all hotkeys", keys, "!Space/|!r/|^!\/|^!c/|PrintScreen/|^!n/|^!t/ahk_exe code.exe|")
+        eq("custom one named as in the list", list[6].Label, "Hotkeys (Run: Notepad)")
         others := HotkeyEditor._Others(list, own)
         eq("the one being edited left out", others.Length, list.Length - 1)
         eq("not a clash with itself", label(HotkeyEditor.Clash(own, others)), "")
@@ -2789,7 +2789,7 @@ class ProviderTests {
         keys := ""
         for each in PreferencesWindow._GlobalHotkeys(data)
             keys .= each.Key "|"
-        eq("global ones; clipboard history off", keys, "!Space|!r|^!\|^!n|")
+        eq("global ones; clipboard history off", keys, "!Space|!r|^!\|PrintScreen|^!n|")
 
         ; the hotkeys set on other pages (the Hotkeys page's "Other hotkeys"): only those in effect, with the page they are set on
         list := ""
@@ -2800,19 +2800,19 @@ class ProviderTests {
         data["Features"]["Snippets"]["Hotkey"] := "^!s"                     ; lists all snippets (#889)
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
-        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[8].Purpose, "Clipboard history|All snippets|Add the date")
+        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|PrintScreen/Screenshot/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
+        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[9].Purpose, "Clipboard history|All snippets|Add the date")
         data["Features"]["Clipboard"]["Enabled"] := false, data["Extensions"]["QuickSwitch"]["Enabled"] := false, data["Extensions"]["AutoDate"]["Enabled"] := false
         data["Features"]["Snippets"]["Enabled"] := false
         data["General"]["SecondaryHotkey"] := ""
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys: features off and an empty box not listed", list, "!Space/General/all|^!\/Selection/all|")
+        eq("other hotkeys: features off and an empty box not listed", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|")
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data, (path) => (path = "Extensions.AutoDate.Enabled") ? true : PreferencesWindow.GetPath(data, path))
             list .= row(each)
-        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|^!\/Selection/all|^d/DateStamp/some|")
+        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|^d/DateStamp/some|")
         I18n.Init(savedLang)
     }
 
@@ -3845,6 +3845,88 @@ class ProviderTests {
         eq("old setting moved", AppSettings.MoveGroups(data) "|" data["General"]["Editor"] "|" data["Features"]["Scripts"].Has("Editor"), "1|C:\npp\notepad++.exe|0")
         data["Features"]["Scripts"]["Editor"] := ""                         ; an older ALTRun filled the old place in with its default
         eq("new place wins", AppSettings.MoveGroups(data) "|" data["General"]["Editor"] "|" data["Features"]["Scripts"].Has("Editor"), "1|C:\npp\notepad++.exe|0")
+    }
+
+    ; Screenshots: the commands, the line that starts the program and what it is given
+    ; Where screenshots go: the default, OneDrive or another folder, in the settings, for the program and on the page
+    static ScreenshotFolder() {
+        eq := (n, a, e) => TestRunner.Equal("ScreenshotFolder." n, a, e), settings := AppSettings.Feature("Screenshot"), setting := "Features.Screenshot.Folder"
+        savedDrive := EnvGet("OneDrive"), savedWork := EnvGet("OneDriveCommercial"), savedFolder := settings["Folder"], usual := ScreenshotProvider.DefaultFolder()
+        sent() => TextTools.Match(ScreenshotProvider.SettingLines(), "`nFolder=([^`n]*)`n", &m) ? m[1] : ""
+        joined() {
+            text := ""
+            for place in ScreenshotProvider.Places()
+                text .= (A_Index = 1 ? "" : "|") place
+            return text
+        }
+        try {
+            settings["Folder"] := "", EnvSet("OneDrive", "C:\Cloud"), EnvSet("OneDriveCommercial", "C:\Cloud"), drives := "|%OneDrive%\Screenshots|%OneDrive%\Screenshots-%COMPUTERNAME%"
+            eq("the default", sent(), Path.Full(usual)), eq("choices", joined(), usual drives)
+            EnvSet("OneDriveCommercial", "C:\Work"), eq("choices: a work account too", joined(), usual drives "|%OneDriveCommercial%\Screenshots")
+            settings["Folder"] := "%OneDrive%\Screenshots-%COMPUTERNAME%", eq("OneDrive, a folder for each PC", sent(), "C:\Cloud\Screenshots-" A_ComputerName)
+            EnvSet("OneDrive"), EnvSet("OneDriveCommercial"), eq("a PC without OneDrive: the default", sent(), Path.Full(usual)), eq("... and not offered", ScreenshotProvider.Places().Length, 1)
+            settings["Folder"] := "D:\Shots", eq("another folder", sent(), "D:\Shots")
+            ; the page: what it shows and what it saves
+            EnvSet("OneDrive", "C:\Cloud"), settings["Folder"] := ""
+            PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000)
+            for ctrl in PrefsForm._current.Controls
+                if (ctrl.Type = "ComboBox")
+                    box := ctrl
+            saves(text) => (box.Text := text, PreferencesWindow.BoundValue(setting))
+            eq("page: the default is shown", box.Text "|" PreferencesWindow.BoundValue(setting), usual "|"), eq("page: OneDrive from the list", (box.Choose(2), PreferencesWindow.BoundValue(setting)), "%OneDrive%\Screenshots")
+            eq("page: typed", saves(" D:\Shots "), "D:\Shots"), eq("page: emptied", saves(""), ""), eq("page: the default written out", saves(Path.Full(usual)), "")
+        } finally {
+            PreferencesWindow.Close(), EnvSet("OneDrive", savedDrive), EnvSet("OneDriveCommercial", savedWork), settings["Folder"] := savedFolder
+        }
+    }
+
+    static Screenshots() {
+        eq := (n, a, e) => TestRunner.Equal("Screenshots." n, a, e), ok := (n, c) => TestRunner.True("Screenshots." n, c)
+        settings := AppSettings.Feature("Screenshot"), saved := settings.Clone(), savedStart := ScreenshotProvider.StartFn, savedScript := ScreenshotProvider.Script, started := ""
+        titles(results) {
+            list := ""
+            for item in results
+                list .= item.Uid " "
+            return RTrim(list)
+        }
+        eq("PrintScreen before Windows' own", App.HotkeyName("PrintScreen") " " App.HotkeyName("^PrintScreen") " " App.HotkeyName("$PrintScreen") " " App.HotkeyName("^!c"), "$PrintScreen $^PrintScreen $PrintScreen ^!c")
+        try {
+            settings["Enabled"] := 1, settings["Keyword"] := "cap"
+            eq("cap: the hint", ScreenshotProvider.Search(SearchQuery("cap")).Length, 1)
+            all := ScreenshotProvider.Search(SearchQuery("cap "))
+            eq("cap and a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("the plain one first", all[1].Uid, "system:Screenshot"), ok("nothing else beside them", all[1].Exclusive)
+            eq("cap record", titles(ScreenshotProvider.Search(SearchQuery("cap record"))), "system:ScreenshotRecord")
+            eq("another word", ScreenshotProvider.Search(SearchQuery("captain")).Length, 0)
+            ok("found without the keyword", InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "system:ScreenshotLong"))
+            settings["Enabled"] := 0
+            ok("off: not offered", !InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "Screenshot"))
+            settings["Enabled"] := 1, given := {}, ScreenshotProvider.Script := A_ScriptDir "\..\Src\Extensions\Screenshot\Screenshot.ahk"
+            ScreenshotProvider.StartFn := (line) => (started := line, given.Settings := EnvGet("ALTRUN_SHOT"), given.Texts := EnvGet("ALTRUN_SHOT_TEXT"))
+            settings["OutlineColor"] := "#e81123", settings["Dim"] := 30, SystemProvider.RunCommand("ScreenshotLong")
+            ok("the program and its mode", TextTools.Match(started, 'Screenshot\\Screenshot\.ahk" scroll$')), ok("the color", InStr(given.Settings, "`nOutlineColor=0xe81123`n")), ok("a number", InStr(given.Settings, "`nDim=30`n"))
+            eq("not left behind for other programs", EnvGet("ALTRUN_SHOT") EnvGet("ALTRUN_SHOT_TEXT"), "")
+            settings["OutlineColor"] := "nonsense", ok("a wrong color: the default", InStr(ScreenshotProvider.SettingLines(), "OutlineColor=0x0078D7`n"))
+        } finally {
+            ScreenshotProvider.StartFn := savedStart, ScreenshotProvider.Script := savedScript
+            for name, value in saved
+                settings[name] := value
+        }
+        ; the program knows every setting it is given, and has a text for each it asks for
+        dir := A_ScriptDir "\..\Src\Extensions\Screenshot\", code := ""
+        Loop Files, dir "*.ahk"
+            code .= FileRead(A_LoopFileFullPath, "UTF-8") "`n"
+        known := SubStr(code, InStr(code, "static Defaults := Map("), 1200), unknown := "", missing := ""
+        Loop Parse, ScreenshotProvider.SettingLines(), "`n"
+            if !InStr(known, '"' StrSplit(A_LoopField, "=")[1] '"')
+                unknown .= A_LoopField " "
+        eq("settings the program doesn't know", unknown, "")
+        pos := 1
+        while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
+            missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
+            missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
+        eq("texts that are missing", missing, "")
+        ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))
     }
 
     ; The Scripts folder's subfolders (#975): only with Features.Scripts.Subfolders, up to MaxDepth levels down, not Lib / node_modules /
