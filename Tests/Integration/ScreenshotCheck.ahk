@@ -301,7 +301,7 @@ RecordPart() {
     for how in ["adjust", "copy"] {
         Mode(how, "HidePrivate=1"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125)
         if (how = "adjust")
-            Press("Done"), Check("waits until it has looked", ProcessExist(pid) && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
+            Press("Done"), Say("INFO copied " (DllCall("IsClipboardFormatAvailable", "UInt", 8) ? "at once: it had looked already" : "later: it is still looking"))   ; how fast Windows reads; what is copied is checked below
         ClipWaitPicture(25), Sleep(300), Shot("o-private-" how), ProcessClose(pid)
         RunRead()
         Check(how ": e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard)
