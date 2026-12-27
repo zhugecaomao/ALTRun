@@ -130,7 +130,7 @@ Choose the part that scrolls, without its scroll bar if you can. ALTRun turns th
 The red frame and the bar aren't in the recording. The stop button ends it: the file is saved in the screenshots folder and copied, so it can be pasted into a chat or a folder. There is no sound. MP4 is smaller and smoother; GIF (at most 10 pictures a second) plays everywhere. Windows N editions need the Media Feature Pack for MP4.
 
 ## Reading text
-Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder, that is used instead (it can also read online with your own key).
+Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. ALTRun calls it directly, without saving the picture. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder and your key for its online recognition (`VOLC_AK`, `VOLC_SK` in Preferences → Variables), that script reads online instead.
 
 ## Settings
 Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:

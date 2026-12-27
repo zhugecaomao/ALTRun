@@ -1309,7 +1309,7 @@ class I18n {
         s["Prefs.Other.QSMenu"]         := "Dialog panel's search box"
         s["Prefs.Other.DateStamp"]      := "Add the date"
         ; Sync tasks
-        ; Screenshots: Shot.* are given to Resources\Screenshot (ScreenshotProvider.TextLines)
+        ; Screenshots: Shot.* are given to Src\Extensions\Screenshot (ScreenshotProvider.TextLines)
         s["Shot.Failed"] := "The screenshot failed: {1}"
         s["Shot.Copied"] := "Copied {1}"
         s["Shot.ClipboardBusy"] := "Another program is holding the clipboard. Try again."

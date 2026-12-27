@@ -844,7 +844,7 @@ class AppSettings {
                     "Enabled", 1,
                     "Keyword", "hs"                                         ; "hs words" searches the earlier searches (#840); how many are kept: Keyboard.HistorySize
                 ),
-                "Screenshot", Map(                                          ; ScreenshotProvider and Resources\Screenshot
+                "Screenshot", Map(                                          ; ScreenshotProvider and Src\Extensions\Screenshot
                     "Enabled"      , 1,
                     "Hotkey"       , "PrintScreen",                         ; choose an area; the other commands get hotkeys on the Hotkeys page
                     "Keyword"      , "cap",                                 ; "cap " lists the screenshot commands

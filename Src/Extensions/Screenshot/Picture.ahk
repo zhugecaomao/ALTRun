@@ -226,3 +226,17 @@ class Gdip {
         return {W: w, H: h}
     }
 }
+
+; Text on the clipboard. A_Clipboard throws when another program keeps the clipboard open for longer than #ClipboardTimeout (a second)
+class Clip {
+    static Write(text) {
+        try A_Clipboard := text
+        catch
+            return false
+        return true
+    }
+    static Read() {
+        try return A_Clipboard
+        return ""
+    }
+}

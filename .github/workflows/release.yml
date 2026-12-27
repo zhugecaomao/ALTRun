@@ -139,6 +139,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory build/ALTRun -Force | Out-Null
+          & packaging/Join-Includes.ps1 Src/Extensions/Screenshot/Screenshot.ahk build/Screenshot.ahk   # a second script inside the exe (ALTRun.ahk, AddResource)
           $ahk2exe = (Get-ChildItem -Recurse tools/ahk2exe -Filter Ahk2Exe.exe)[0].FullName
           $proc = Start-Process $ahk2exe -Wait -PassThru -NoNewWindow -ArgumentList `
                   '/in', "$PWD\ALTRun.ahk", '/out', "$PWD\build\ALTRun\ALTRun.exe", '/base', "$PWD\tools\ahk\AutoHotkey64.exe", '/silent', 'verbose'

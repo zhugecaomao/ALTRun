@@ -23,8 +23,8 @@ class Pin {
     static FromClipboard() {
         shot := Picture.FromClipboard()
         if !IsObject(shot) {
-            content := Trim(A_Clipboard, " `t`r`n")
-            if (StrLen(content) < 260 && content ~= "i)\.(png|jpe?g|bmp|gif|tiff?|ico)$" && FileExist(content))
+            content := Trim(Clip.Read(), " `t`r`n")
+            if (StrLen(content) < 260 && TextTools.Match(content, "i)\.(png|jpe?g|bmp|gif|tiff?|ico)$") && FileExist(content))
                 shot := Picture.FromFile(content)
             if (!IsObject(shot) && content != "")
                 shot := Pin.TextCard(content)
@@ -38,7 +38,7 @@ class Pin {
     ; A text as a picture; a color (#RRGGBB) with a square of it
     static TextCard(content) {
         MouseGetPos(&x, &y), s := Screenshot.MonitorAt(x, y).Scale, size := 14 * s, pad := Round(12 * s), swatch := 0
-        if RegExMatch(content, "i)^#?([0-9a-f]{6})$", &m)
+        if TextTools.Match(content, "i)^#?([0-9a-f]{6})$", &m)
             swatch := Round(40 * s)
         lines := ""
         Loop Parse, StrReplace(StrReplace(content, "`r"), "`t", "    "), "`n" {   ; long lines are broken, very long texts cut
@@ -164,7 +164,6 @@ class Pin {
     }
 
     static Read() {                                                         ; the pin stays: a process of its own reads it
-        WinGetPos(&x, &y, &w, &h, Pin.Gui.Hwnd), Pin.Shot.ToClipboard(), SplitPath(A_AhkPath, &exe)
-        Run('"' A_AhkPath '"' (exe ~= "i)^AutoHotkey" ? "" : " /script") ' "' A_ScriptFullPath '" readclip')
+        WinGetPos(&x, &y, &w, &h, Pin.Gui.Hwnd), Pin.Shot.ToClipboard(), Run(Screenshot.Self " readclip")
     }
 }

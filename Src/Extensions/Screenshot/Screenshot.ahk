@@ -22,6 +22,7 @@
 #NoTrayIcon
 #Warn All, StdOut
 #Warn LocalSameAsGlobal, Off
+#Include ..\..\..\Lib\TextTools.ahk
 #Include Picture.ahk
 #Include Marks.ahk
 #Include Toolbar.ahk
@@ -29,8 +30,9 @@
 #Include Scroll.ahk
 #Include Record.ahk
 #Include Reader.ahk
+#Include WindowsOcr.ahk
 
-if (A_LineFile = A_ScriptFullPath)
+if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run as a file, or from inside ALTRun.exe (packaging\Join-Includes.ps1)
     Screenshot.Main(A_Args.Length ? A_Args[1] : "")
 
 class Settings {
@@ -64,7 +66,7 @@ class Settings {
 
     static Folder() {
         dir := RTrim(Settings.Get("Folder"), "\")
-        if (dir ~= "^([A-Za-z]:|\\\\)") {                                      ; made when it is first needed; a drive that isn't there: the Pictures folder
+        if (TextTools.Match(dir, "^([A-Za-z]:|\\\\)")) {                                      ; made when it is first needed; a drive that isn't there: the Pictures folder
             try DirCreate(dir)
             if DirExist(dir)
                 return dir
@@ -91,11 +93,11 @@ class Settings {
     ; can't have becomes "-"; time: YYYYMMDDHH24MISS, "" = now
     static NameOf(pattern, window := "", size := "", time := "") {
         name := "", pos := 1
-        while RegExMatch(pattern, "\{([^{}]*)\}", &m, pos) {
+        while TextTools.Match(pattern, "\{([^{}]*)\}", &m, pos) {
             name .= SubStr(pattern, pos, m.Pos - pos), pos := m.Pos + m.Len
-            name .= (m[1] = "window") ? SubStr(window, 1, 60) : (m[1] = "size") ? size : (m[1] = "date") ? FormatTime(time, "yyyy-MM-dd") : (m[1] = "time") ? FormatTime(time, "HH-mm-ss") : RegExMatch(m[1], "^[yMdHhmst\W_]*[yMdHhmst][yMdHhmst\W_]*$") ? FormatTime(time, m[1]) : m[0]
+            name .= (m[1] = "window") ? SubStr(window, 1, 60) : (m[1] = "size") ? size : (m[1] = "date") ? FormatTime(time, "yyyy-MM-dd") : (m[1] = "time") ? FormatTime(time, "HH-mm-ss") : TextTools.Match(m[1], "^[yMdHhmst\W_]*[yMdHhmst][yMdHhmst\W_]*$") ? FormatTime(time, m[1]) : m[0]
         }
-        name := Trim(RegExReplace(name SubStr(pattern, pos), '[\\/:*?"<>|\x00-\x1f]+', "-"), " .-_")
+        name := Trim(TextTools.Replace(name SubStr(pattern, pos), '[\\/:*?"<>|\x00-\x1f]+', "-"), " .-_")
         return (name = "") ? "Screenshot" : RTrim(SubStr(name, 1, 150), " .")
     }
 }
@@ -115,10 +117,12 @@ class Words {
             result := StrReplace(result, "{" A_Index "}", value)
         return result
     }
-    static Tip(id) => RegExMatch(id, "^(Width|Color)(\d+)$", &m) ? Words.Get("Tip." m[1]) : Words.Get("Tip." id)
+    static Tip(id) => TextTools.Match(id, "^(Width|Color)(\d+)$", &m) ? Words.Get("Tip." m[1]) : Words.Get("Tip." id)
 }
 
 class Screenshot {
+    ; The command line that runs this program again, before the mode
+    static Self => '"' A_AhkPath '"' (TextTools.Match(A_AhkPath, "i)\\AutoHotkey[^\\]*$") ? "" : " /script") ' "' (SubStr(A_LineFile, 1, 1) = "*" ? A_LineFile : A_ScriptFullPath) '"'
     static CapturingTitle := "ALTRunScreenshot.Capturing", Log := EnvGet("ALTRUN_SHOT_LOG"), DragPx := 4
     static X := 0, Y := 0, W := 0, H := 0, Screen := "", Dim := ""         ; all monitors: their place, the picture, the same darkened
     static Overlay := "", Windows := [], Inner := Map(), Level := 0, Hover := "", Mouse := {X: 0, Y: 0}, Painted := [], Before := 0
@@ -166,7 +170,7 @@ class Screenshot {
     static Fail(e) {
         if IsObject(Screenshot.Overlay)
             try Screenshot.Overlay.Destroy()
-        MsgBox(Words.Get("Failed", e.Message " (" RegExReplace(e.File, ".*\\") " " e.Line ")"), "ALTRun", 48)
+        MsgBox(Words.Get("Failed", e.Message " (" TextTools.Replace(e.File, ".*\\") " " e.Line ")"), "ALTRun", 48)
         ExitApp(1)
     }
 
@@ -223,7 +227,7 @@ class Screenshot {
         windows := []
         for hwnd in WinGetList() {
             try {
-                if (WinGetMinMax(hwnd) = -1 || (WinGetExStyle(hwnd) & 0x20) || WinGetClass(hwnd) ~= "^(Progman|WorkerW)$")
+                if (WinGetMinMax(hwnd) = -1 || (WinGetExStyle(hwnd) & 0x20) || TextTools.Match(WinGetClass(hwnd), "^(Progman|WorkerW)$"))
                     continue
                 cloaked := 0, DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", &cloaked, "UInt", 4)
                 if (!cloaked && IsObject(area := Screenshot.FrameOf(hwnd)))
@@ -341,9 +345,9 @@ class Screenshot {
         if (part = "Move" || !Screenshot.Snaps)
             return area
         left := area.X, right := area.X + area.W, top := area.Y, bottom := area.Y + area.H
-        if (part ~= "[WE]")
+        if (TextTools.Match(part, "[WE]"))
             (Abs(left - x) < Abs(right - x)) ? left := Screenshot.SnapTo(left, y, true) : right := Screenshot.SnapTo(right, y, true)
-        if (part ~= "[NS]")
+        if (TextTools.Match(part, "[NS]"))
             (Abs(top - y) < Abs(bottom - y)) ? top := Screenshot.SnapTo(top, x, false) : bottom := Screenshot.SnapTo(bottom, x, false)
         return (right > left && bottom > top) ? {X: left, Y: top, W: right - left, H: bottom - top} : area
     }
@@ -410,8 +414,8 @@ class Screenshot {
             case "r":     IsObject(area := Screenshot.LastArea()) ? Screenshot.Chosen(area) : 0
             case "f":     Screenshot.Free := !Screenshot.Free, ToolTip(Words.Get(Screenshot.Free ? "FreeOn" : "FreeOff")), SetTimer(() => ToolTip(), -1500), Screenshot.RedrawAll()
             case "c":
-                A_Clipboard := "#" Format("{:06X}", Screenshot.Screen.Pixel(x - Screenshot.X, y - Screenshot.Y))
-                ToolTip(Words.Get("ColorCopied", A_Clipboard)), SetTimer(() => ToolTip(), -1200)
+                color := "#" Format("{:06X}", Screenshot.Screen.Pixel(x - Screenshot.X, y - Screenshot.Y))
+                ToolTip(Clip.Write(color) ? Words.Get("ColorCopied", color) : Words.Get("ClipboardBusy", "")), SetTimer(() => ToolTip(), -1200)
             case "^c", "^s", "^z", "^y", "^+z", "Del": return
             default:
                 DllCall("SetCursorPos", "Int", x + ((name = "Left") ? -step : (name = "Right") ? step : 0), "Int", y + ((name = "Up") ? -step : (name = "Down") ? step : 0))
@@ -677,7 +681,7 @@ class Screenshot {
 
     ; A button of the bar, or its key
     static Do(id) {
-        if RegExMatch(id, "^(Width|Color)(\d+)$", &m)
+        if TextTools.Match(id, "^(Width|Color)(\d+)$", &m)
             return (Marks.%m[1]% := Integer(m[2]), Settings.Remember(m[1], m[2]), Screenshot.Restyle(), Screenshot.RefreshBar())
         for tool in Marks.Tools
             if (tool = id) {
@@ -998,7 +1002,7 @@ class Screenshot {
     }
     static Paste() {                                                        ; into the window the user came from; not the desktop or the taskbar
         try {
-            if (WinGetClass(Screenshot.Before) ~= "^(Progman|WorkerW|Shell_\w*TrayWnd)$")
+            if (TextTools.Match(WinGetClass(Screenshot.Before), "^(Progman|WorkerW|Shell_\w*TrayWnd)$"))
                 return
             WinActivate(Screenshot.Before)
             if WinWaitActive(Screenshot.Before, , 1)
@@ -1011,9 +1015,9 @@ class Screenshot {
         shot := Screenshot.Shot, Screenshot.Note("copied " shot.W " x " shot.H), Screenshot.Adjusting := false
         Screenshot.Bar := Toolbar(["|", "Save", "Pin", "Ocr", "|", "Cancel"], 0, (id) => Screenshot.Act(id), Words.Get(copied ? "Copied" : "ClipboardBusy", shot.W " × " shot.H))
         Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000
-        SetTimer(Screenshot._watch := () => Screenshot.WatchBar(), 200)
+        SetTimer(Screenshot._watchTimer := () => Screenshot.WatchBar(), 200)
     }
-    static _until := 0, _watch := ""
+    static _until := 0, _watchTimer := ""
     static WatchBar() {
         MouseGetPos(, , &under)
         if (IsObject(Screenshot.Bar) && under = Screenshot.Bar.Hwnd)
@@ -1023,8 +1027,8 @@ class Screenshot {
     }
 
     static Act(action) {
-        if Screenshot._watch
-            SetTimer(Screenshot._watch, 0), Screenshot._watch := ""
+        if Screenshot._watchTimer
+            SetTimer(Screenshot._watchTimer, 0), Screenshot._watchTimer := ""
         Screenshot.CloseBar(), shot := Screenshot.Shot, area := Screenshot.Taken
         switch action {
             case "Done":
@@ -1049,7 +1053,7 @@ class Screenshot {
         ext := Settings.Get("Format"), file := FileSelect("S", Settings.NewFile(ext, shot), Words.Get("SaveTitle"), "PNG / JPG / BMP (*.png; *.jpg; *.bmp)")
         if (file = "")
             return false
-        if !(file ~= "i)\.(png|jpe?g|bmp)$")
+        if !(TextTools.Match(file, "i)\.(png|jpe?g|bmp)$"))
             file .= "." ext
         if (FileExist(file) && MsgBox(Words.Get("Replace", file), Words.Get("SaveTitle"), 0x134) != "Yes")
             return false

@@ -3900,7 +3900,7 @@ class ProviderTests {
             ok("found without the keyword", InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "system:ScreenshotLong"))
             settings["Enabled"] := 0
             ok("off: not offered", !InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "Screenshot"))
-            settings["Enabled"] := 1, given := {}, ScreenshotProvider.Script := A_ScriptDir "\..\Resources\Screenshot\Screenshot.ahk"
+            settings["Enabled"] := 1, given := {}, ScreenshotProvider.Script := A_ScriptDir "\..\Src\Extensions\Screenshot\Screenshot.ahk"
             ScreenshotProvider.StartFn := (line) => (started := line, given.Settings := EnvGet("ALTRUN_SHOT"), given.Texts := EnvGet("ALTRUN_SHOT_TEXT"))
             settings["OutlineColor"] := "#e81123", settings["Dim"] := 30, SystemProvider.RunCommand("ScreenshotLong")
             ok("the program and its mode", TextTools.Match(started, 'Screenshot\\Screenshot\.ahk" scroll$')), ok("the color", InStr(given.Settings, "`nOutlineColor=0xe81123`n")), ok("a number", InStr(given.Settings, "`nDim=30`n"))
@@ -3912,7 +3912,7 @@ class ProviderTests {
                 settings[name] := value
         }
         ; the program knows every setting it is given, and has a text for each it asks for
-        dir := A_ScriptDir "\..\Resources\Screenshot\", code := ""
+        dir := A_ScriptDir "\..\Src\Extensions\Screenshot\", code := ""
         Loop Files, dir "*.ahk"
             code .= FileRead(A_LoopFileFullPath, "UTF-8") "`n"
         known := SubStr(code, InStr(code, "static Defaults := Map("), 1200), unknown := "", missing := ""

@@ -130,7 +130,7 @@
 红框和工具条不会录进去. 点停止按钮结束: 文件保存在截图的 [保存位置](#保存位置), 同时复制, 可以直接粘贴到聊天窗口或文件夹. 没有声音. MP4 更小更流畅; GIF (每秒最多 10 帧) 到处都能播放. Windows N 版录 MP4 需要安装 "媒体功能包".
 
 ## 识别文字
-用 Windows 自带的文字识别, 不联网; 每种语言需要在 Windows 设置 → 时间和语言 → 语言 里装语言包. 脚本文件夹里有脚本库的 [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) 时改用它 (它也能用你自己的密钥在线识别).
+用 Windows 自带的文字识别, 不联网; 每种语言需要在 Windows 设置 → 时间和语言 → 语言 里装语言包. ALTRun 直接调用它, 图片不存成文件. 脚本文件夹里有脚本库的 [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts), 并且设了它的在线识别密钥 (偏好设置 → 环境变量 里的 `VOLC_AK`、`VOLC_SK`) 时, 改用它在线识别.
 
 ## 设置
 偏好设置 → **截图**; 在 `ALTRun.json` 里是 `Features.Screenshot`:

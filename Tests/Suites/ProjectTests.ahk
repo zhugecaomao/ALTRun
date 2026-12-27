@@ -16,11 +16,16 @@ class ProjectTests {
     ; AHK names are case-insensitive: a parameter or local variable named like a class hides the class in its function,
     ; so a call such as TypeAhead.Start() there fails at run time ("Integer has no method named Start"). Flags a function
     ; that has such a name and also uses that class (a parameter named path in a function that never uses Path is fine)
+    ; Two programs, each with classes of its own: ALTRun, and the screenshots (Src\Extensions\Screenshot)
     static ShadowedClasses() {
-        files := [], classes := Map()
+        own := [], shots := []
         for folder in ["Src", "Lib"]
             Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R"
-                files.Push(A_LoopFileFullPath)
+                (InStr(A_LoopFileFullPath, "\Extensions\Screenshot\") ? shots : own).Push(A_LoopFileFullPath)
+        TestRunner.Equal("ShadowedClasses", ProjectTests._ShadowedIn(own), ""), TestRunner.Equal("ShadowedClasses.screenshots", ProjectTests._ShadowedIn(shots), "")
+    }
+    static _ShadowedIn(files) {
+        classes := Map()
         for sourceFile in files
             Loop Parse, FileRead(sourceFile, "UTF-8"), "`n", "`r"
                 if RegExMatch(A_LoopField, "^class (\w+)", &m)
@@ -39,7 +44,7 @@ class ProjectTests {
                 lines.Push(code)
             }
         }
-        TestRunner.Equal("ShadowedClasses", found, "")
+        return found
     }
 
     ; The names a function's lines declare (parameters, assigned locals, for variables) that hide a class it also uses
@@ -97,13 +102,13 @@ class ProjectTests {
         TestRunner.Equal("Layers." folder " uses no upper layer", found, "")
     }
 
-    ; Every Edit control must give a row count (r1 / r8 ...): without it long text makes AHK turn it multi-line and taller, covering the controls below
+    ; Every Edit control must give a row count (r1 / r8 ...) or a height: without it long text makes AHK turn it multi-line and taller, covering the controls below
     static EditRows() {
         missing := ""
         for folder in ["Src", "Lib"] {
             Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R" {
                 Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r" {
-                    if (RegExMatch(A_LoopField, 'AddEdit\(|PrefsForm\.Add\("Edit"') && !RegExMatch(A_LoopField, '[" ]r(\d|"\s)'))
+                    if (RegExMatch(A_LoopField, 'AddEdit\(|PrefsForm\.Add\("Edit"') && !RegExMatch(A_LoopField, '[" ][rh](\d|"\s)'))
                         missing .= A_LoopFileName ":" A_Index " "
                 }
             }
@@ -547,7 +552,7 @@ class ProjectTests {
         found := ""
         for folder in ["Src", "Lib"]
             Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R" {
-                if (A_LoopFileName = "ClipboardData.ahk")
+                if (A_LoopFileName = "ClipboardData.ahk" || InStr(A_LoopFileFullPath, "\Screenshot\Picture.ahk"))   ; the screenshot program's own: Clip
                     continue
                 Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r"
                     if TextTools.Match(TextTools.Replace(A_LoopField, "(^|\s);.*$"), "i)\bA_Clipboard\b|\bClipboardAll\(")

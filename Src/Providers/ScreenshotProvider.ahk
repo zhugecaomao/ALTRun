@@ -1,16 +1,17 @@
 ;===============================================================================
 ; ScreenshotProvider.ahk - screenshots: starting them, their commands (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; The screenshots themselves are a small program of their own, Resources\Screenshot\Screenshot.ahk, run by this exe (/script): it has the
-; picture about 50 ms after the hotkey, and nothing that goes wrong there holds up ALTRun. Start gives it the settings and the texts in
-; ALTRun's language through two environment variables, as lines "Name=value".
+; The screenshots themselves are a small program of their own, Src\Extensions\Screenshot, that is inside ALTRun.exe as a second script (the
+; resource SCREENSHOT, see ALTRun.ahk) and run from there in a process of its own (/script): it has the picture about 75 ms after the
+; hotkey, without loading all of ALTRun, and nothing that hangs there holds up ALTRun. No file is written for it. From source it is run as a
+; file. Start gives it the settings and the texts in ALTRun's language through two environment variables, as lines "Name=value".
 ; The commands (Screenshot, long screenshot, record, pin the clipboard...) are system commands (SystemProvider.Commands), so each can get a
 ; hotkey of its own; the keyword (Features.Screenshot.Keyword, "cap") lists them. With the feature off none of them is offered.
 ;===============================================================================
 
 class ScreenshotProvider {
     static Id := "Screenshot"
-    static Script := A_ScriptDir "\Resources\Screenshot\Screenshot.ahk"
+    static Script := A_IsCompiled ? "*SCREENSHOT" : A_ScriptDir "\Src\Extensions\Screenshot\Screenshot.ahk"
     static StateFile => AppSettings.DataDir "\Screenshot.ini"               ; the tool color and width and the area used last
     static StartFn := (line) => Run(line, A_ScriptDir)                      ; (replaced by tests)
     ; system command -> [mode of Screenshot.ahk, icon]
@@ -49,7 +50,7 @@ class ScreenshotProvider {
     static IsOn => AppSettings.Feature("Screenshot")["Enabled"] ? true : false
 
     static Start(id) {
-        if !FileExist(ScreenshotProvider.Script)
+        if (SubStr(ScreenshotProvider.Script, 1, 1) != "*" && !FileExist(ScreenshotProvider.Script))
             return App.Notify(I18n.T("Shot.Missing", ScreenshotProvider.Script), 5000)
         mode := ScreenshotProvider.Modes[id]
         EnvSet("ALTRUN_SHOT", ScreenshotProvider.SettingLines()), EnvSet("ALTRUN_SHOT_TEXT", ScreenshotProvider.TextLines())

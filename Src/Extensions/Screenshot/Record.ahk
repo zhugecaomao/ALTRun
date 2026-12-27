@@ -5,7 +5,7 @@
 ; second, a picture like the one before only makes that one longer. The file is written while it records, under a name of its own.
 ;===============================================================================
 class Record {
-    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", _tick := ""
+    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", _tickTimer := ""
 
     static Begin(area) {
         gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
@@ -16,7 +16,7 @@ class Record {
             return (MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00")), Border.NotSeen(Record.Bar.Hwnd)
         Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true))
-        Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tick := () => Record.Tick(), 1000 // fps), Record.Tick()
+        Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
     }
 
     static Tick() {
@@ -32,13 +32,13 @@ class Record {
     }
 
     static End(keep) {
-        SetTimer(Record._tick, 0), writer := Record.Writer, Record.Writer := "", Record.Bar.Close(), Record.Border.Close()
+        SetTimer(Record._tickTimer, 0), writer := Record.Writer, Record.Writer := "", Record.Bar.Close(), Record.Border.Close()
         writer.Close(A_TickCount - Record.Started)
         if !keep
             return (Record._Delete(), ExitApp())
         Record.ToClipboard(Record.File), SplitPath(Record.File, &name), Screenshot.Taken := Record.Area
         Screenshot.Bar := Toolbar(["|", "Folder", "Cancel"], 0, (id) => ((id = "Folder") ? Run('explorer.exe /select,"' Record.File '"') : 0, ExitApp()), Words.Get("Recorded", name))
-        Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000, SetTimer(Screenshot._watch := () => Screenshot.WatchBar(), 200)
+        Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000, SetTimer(Screenshot._watchTimer := () => Screenshot.WatchBar(), 200)
     }
     static _Delete() {
         try FileDelete(Record.File)

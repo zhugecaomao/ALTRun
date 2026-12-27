@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: &paths
-      - Resources/Screenshot/**
+      - Src/Extensions/Screenshot/**
       - Tests/Integration/ScreenshotCheck.ahk
       - .github/workflows/screenshot.yml
       - .github/actions/setup-ahk/**

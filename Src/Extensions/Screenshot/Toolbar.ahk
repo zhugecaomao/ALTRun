@@ -155,11 +155,11 @@ class Toolbar {
 
     _Icon(g, id, x, y, s, color) {
         pen := Gdip.Pen(color, 1.6 * s), r := 7 * s
-        if RegExMatch(id, "^Width(\d+)$", &m) {
+        if TextTools.Match(id, "^Width(\d+)$", &m) {
             d := Min(4 + m[1] * 1.3, 15) * s
             return Gdip.FillEllipse(g, Gdip.Brush(0x303030), x - d / 2, y - d / 2, d, d)
         }
-        if RegExMatch(id, "^Color(\d+)$", &m) {
+        if TextTools.Match(id, "^Color(\d+)$", &m) {
             Gdip.FillRect(g, Gdip.Brush(Integer(m[1])), x - r, y - r, 2 * r, 2 * r)
             return Gdip.Rect(g, Gdip.Pen(0x909090, 1), x - r, y - r, 2 * r, 2 * r)
         }

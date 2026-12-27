@@ -1,5 +1,5 @@
 ;===============================================================================
-; ScreenshotCheck.ahk - screenshots (Resources\Screenshot) on a real Windows desktop (AutoHotkey v2)
+; ScreenshotCheck.ahk - screenshots (Src\Extensions\Screenshot) on a real Windows desktop (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Run by .github/workflows/screenshot.yml; also works on your own PC (it takes over the mouse and the keyboard for about a
 ; minute a part). Opens a window with known colors, takes screenshots of it with the mouse and the keys as a user does, and compares sizes
@@ -18,7 +18,7 @@
 #NoTrayIcon
 CoordMode("Mouse", "Screen"), CoordMode("Pixel", "Screen"), SetTitleMatchMode(3), SendMode("Event"), SetMouseDelay(15)
 part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", package := (A_Args.Length > 2) ? A_Args[3] : "", program := (package != "") ? '"' package '\ALTRun.exe" /script' : '"' A_AhkPath '"'
-script := (package != "" ? package : A_ScriptDir "\..\..") "\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
+script := (package != "") ? "*SCREENSHOT" : A_ScriptDir "\..\..\Src\Extensions\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
 try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 Say(t) => FileAppend(t "`n", "*")
 Check(name, ok, info := "") {
@@ -269,7 +269,7 @@ OptionsPart() {
     ; the name of the file: date, title, size; what a name can't have; the second one of the same name
     Loop Files, out "\Plan*.png"
         FileDelete(A_LoopFileFullPath)
-    g.Title := "A/B: plan?", name := out "\Plan_" FormatTime(, "yyyy-MM") " A-B- plan-_200x100"
+    g.Title := "（A/B: plan?", name := out "\Plan_" FormatTime(, "yyyy-MM") " （A-B- plan-_200x100"
     Loop 2
         With("AutoSave=1`nFileName=Plan_{yyyy-MM} {window}_{size}"), Pick(L, T, L + 199, T + 99), Sleep(300), ProcessClose(pid)
     Check("the file's name", FileExist(name ".png") && FileExist(name "_2.png"), name), g.Title := "Known window"
@@ -328,7 +328,7 @@ RecordPart() {
     }
     Mode("copy"), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
     Run(program ' "' script '" ocr', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(cx + 20, cy + 110, cx + 450, cy + 190), Click("Up"), ok := ClipWait(25), Sleep(300)
-    Check("text read", InStr(A_Clipboard, "Hello ALTRun 2026") != 0, A_Clipboard), Shot("o-text"), ProcessClose(pid)
+    Check("text read", InStr(A_Clipboard, "Hello ALTRun 2026") != 0, A_Clipboard), Check("no file left or needed for it", !FileExist(A_Temp "\altrun-shot-*")), Shot("o-text"), ProcessClose(pid)
     ; what shouldn't be seen: found by its text, and gone when the picture is read again
     note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
     note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
@@ -377,6 +377,11 @@ RecordPart() {
                 before := n
             }
             Check("the whole page, each row once", Abs(long.H - 4050 * Scale) < 12 * Scale && wrong = "" && before >= 99, long.W " x " long.H ", rows " seen ", last " before ", jumps: " wrong ", " (A_TickCount - began) " ms"), Shot("w-end"), ProcessClose(pid)
+            ; its text, read in pieces: every row
+            began := A_TickCount, RunRead(), missing := ""
+            Loop 100
+                missing .= RegExMatch(A_Clipboard, "Row " A_Index " of") ? "" : A_Index " "
+            Check("the long picture's text", StrSplit(Trim(missing), " ").Length <= 3, "rows not read: " missing "; " (A_TickCount - began) " ms")   ; (a row or two may be read wrong)
             try WinClose(web)
         } else
             Say("INFO Edge didn't open")
@@ -386,7 +391,11 @@ RecordPart() {
 AltrunPart() {
     global
     app := A_Temp "\ScreenshotCheckApp", DirExist(app) && DirDelete(app, true), DirCreate(app "\Data")
-    launch := '"' app '\ALTRun.exe"'
+    launch := '"' app '\ALTRun.exe"', loose := ""
+    if (package != "")
+        Loop Files, package "\*.ahk", "R"
+            loose .= A_LoopFileName " "
+    Check("no scripts beside ALTRun.exe", loose = "", loose)
     if (package != "")
         DirCopy(package "\Resources", app "\Resources"), FileCopy(package "\ALTRun.exe", app)
     else {
