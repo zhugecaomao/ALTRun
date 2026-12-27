@@ -145,13 +145,25 @@ OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), pins := WinGetList("ahk_pid " pid), Check("pinned from the bar", pins.Length = 1 && WinGetTitle(pins[1]) = "ALTRun Pinned Picture", Windows(pid)), ProcessClose(pid)
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 8), Check("save dialog", dialog != 0), ProcessClose(pid)
     pid := Start(), Send("{Enter}"), Sleep(400), Shot("a4-monitor"), Press("Done"), Check("the monitor, bar inside", Clipped(A_ScreenWidth, A_ScreenHeight), Got())
-    ; a quick drag, no waiting in between: exactly from where the button went down to where it came up
-    wrong := "", Mode("copy")
-    Loop 10 {
-        A_Clipboard := "", pid := Start(), MouseMove(L, T, 0), Click("Down"), MouseMove(L + 60, T + 30, 0), MouseMove(L + 199, T + 99, 0), Click("Up"), MouseMove(L + 230, T + 130, 0), Sleep(700)
-        r := Clip(), wrong .= (r.W = 200 && r.H = 100) ? "" : r.W " x " r.H " ", ProcessClose(pid)
+    ; many drags one after the other, slow, quick and in small steps: exactly from where the button went down to where it came up. (A redraw
+    ; still running when the mouse moves its last pixel must not lose it)
+    logged := out "\drags.txt", FileExist(logged) && FileDelete(logged), EnvSet("ALTRUN_SHOT_LOG", logged), Mode("adjust"), pid := Start(), sizes := "", count := 60
+    Loop count {
+        MouseMove(L, T, 0), Sleep(20), Click("Down")
+        switch Mod(A_Index, 3) {
+            case 0: MouseMove(L + 199, T + 99, 0)
+            case 1: MouseMove(L + 199, T + 99, 2), Sleep(60)
+            case 2:
+                Loop 12
+                    MouseMove(L + 187 + A_Index, T + 87 + A_Index, 0)
+        }
+        Click("Up"), Sleep(120), Click("Right"), Sleep(60)
     }
-    Check("ten quick drags: exact", wrong = "", wrong)
+    Send("{Esc}"), Sleep(100), Send("{Esc}"), ProcessWaitClose(pid, 3), EnvSet("ALTRUN_SHOT_LOG"), exact := wrong := 0
+    Loop Parse, FileRead(logged), "`n"
+        if RegExMatch(A_LoopField, "chosen (.*)$", &m)
+            (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
+    Check("many drags: each exact", exact = count && !wrong, exact " of " count (sizes != "" ? ", others: " sizes : ""))
 }
 
 MarksPart() {
