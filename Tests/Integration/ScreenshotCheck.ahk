@@ -7,6 +7,7 @@
 ;   outline   choosing, changing the outline, copying, pinning, saving
 ;   marks     the drawing tools, undo, moving and deleting, the control under the mouse, the delay
 ;   pins      from the clipboard, turning, closing them all; saving by itself; a long picture of a list, every row once
+;   altrun    started from ALTRun with its default settings (a copy of it in a temporary folder): PrintScreen, the keyword, a search
 ;   record    MP4 and GIF, reading a text, a long picture of a web page with a heading that stays (Edge)
 ;
 ;   AutoHotkey64.exe ScreenshotCheck.ahk [part] [folder for pictures] [program: "...\ALTRun.exe" /script]
@@ -16,7 +17,7 @@
 #NoTrayIcon
 CoordMode("Mouse", "Screen"), CoordMode("Pixel", "Screen"), SetTitleMatchMode(3), SendMode("Event"), SetMouseDelay(15)
 part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", program := (A_Args.Length > 2) ? A_Args[3] : '"' A_AhkPath '"'
-script := A_ScriptDir "\..\..\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "record", RecordPart)
+script := A_ScriptDir "\..\..\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "record", RecordPart, "altrun", AltrunPart)
 try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 Say(t) => FileAppend(t "`n", "*")
 Check(name, ok, info := "") {
@@ -282,4 +283,21 @@ RecordPart() {
         } else
             Say("INFO Edge didn't open")
     }
+}
+
+AltrunPart() {
+    global
+    app := A_Temp "\ScreenshotCheckApp", DirExist(app) && DirDelete(app, true), DirCreate(app "\Data")
+    FileCopy(A_ScriptDir "\..\..\ALTRun.ahk", app)
+    for folder in ["Lib", "Src", "Resources"]
+        DirCopy(A_ScriptDir "\..\..\" folder, app "\" folder)
+    FileAppend('{"SchemaVersion": 8, "General": {"Language": "zh-CN", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}}', app "\Data\ALTRun.json", "UTF-8-RAW")
+    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), Run('"' A_AhkPath '" "' app '\ALTRun.ahk"', app, , &appPid), Sleep(10000), WinActivate(g.Hwnd), Sleep(300)
+    ToAltrun(keys) => (SendLevel(1), Send(keys), SendLevel(0))              ; a hotkey of another script needs a level above 0
+    A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(500)
+    Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), Send("{Enter}"), Sleep(800), Check("copied", Clipped(200, 100, "3366CC"), Got())
+    for typed in ["cap ", "jt", "jietu", "screenshot"]
+        ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
+    ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
+    ProcessClose(appPid)
 }

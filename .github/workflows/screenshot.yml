@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [outline, marks, pins, record]
+        part: [outline, marks, pins, record, altrun]
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
