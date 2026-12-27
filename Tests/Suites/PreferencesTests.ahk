@@ -1246,6 +1246,41 @@ class PreferencesTests {
         eq("cancel", names(OpenEditor([1, I18n.T("Action.Unpin"), I18n.T("Prefs.Cancel")])), "(cancelled)")
     }
 
+    ; "Clicks go through pins": ticked while a pinned picture lets clicks through, and unticking it is for the pictures on the screen
+    static PinSwitch() {
+        eq := (n, a, e) => TestRunner.Equal("PinSwitch." n, a, e), told := "", setting := "Features.Screenshot.PinThrough"
+        message := DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), OnMessage(message, hear := (wParam, *) => (told .= wParam, 0))
+        settings := AppSettings.Feature("Screenshot"), saved := settings["PinThrough"], pin := ""
+        Open() {
+            PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000), page := PreferencesWindow.Pages[PreferencesWindow._page]
+            for ctrl in page.Controls
+                if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.Shot.PinThrough"))
+                    return {Page: page, Box: ctrl}
+        }
+        Read() {
+            for bind in PreferencesWindow.Binds
+                if (bind.Path = setting)
+                    value := bind.Read.Call()
+            return value
+        }
+        try {
+            settings["PinThrough"] := 0, at := Open(), eq("no pin: the setting", at.Box.Value, 0)
+            at.Box.Value := 1, eq("ticked: saved", Read(), 1), PreferencesWindow.Close()
+            pin := Gui("-Caption +ToolWindow +E0x80000", "ALTRun Pinned Picture"), pin.Show("NA x-500 y-500 w50 h50")
+            at := Open(), eq("a pin that can be clicked", at.Box.Value, 0), at.Box.Value := 1, at.Page.OnSaved.Call()
+            TestUtil.WaitFor(() => told != ""), eq("ticked: told to let clicks through", told, "3"), PreferencesWindow.Close()
+            pin.Opt("+E0x20"), told := "", at := Open(), eq("a pin that lets clicks through: ticked", at.Box.Value, 1)
+            eq("... left alone: the setting stays off", Read(), 0), at.Page.OnSaved.Call(), Sleep(50), eq("... and no pin is told", told, "")
+            at.Box.Value := 0, eq("unticked", Read(), 0), at.Page.OnSaved.Call(), TestUtil.WaitFor(() => told != ""), eq("... told it can be clicked", told, "2")
+        } finally {
+            settings["PinThrough"] := saved, OnMessage(message, hear, 0)
+            if IsObject(PreferencesWindow.Gui)
+                PreferencesWindow.Close()
+            if IsObject(pin)
+                pin.Destroy()
+        }
+    }
+
     ; A screen lower than the window: at the top of the work area, so the title bar can be seen; else centered (as Windows places it)
     static LowScreen() {
         eq := (n, a, e) => TestRunner.Equal("LowScreen." n, a, e)

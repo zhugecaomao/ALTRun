@@ -60,6 +60,24 @@ class ScreenshotProvider {
         EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT")
     }
 
+    ;--- the pinned pictures on the screen: each a program of its own (Pin.ahk), found by its title and told with its message ---
+    static Pins() {
+        saved := A_TitleMatchMode, SetTitleMatchMode(3)
+        try return WinGetList("ALTRun Pinned Picture ahk_class AutoHotkeyGUI")
+        finally SetTitleMatchMode(saved)
+    }
+    static PinsLetThrough() {                                               ; clicks go through at least one of them
+        for hwnd in ScreenshotProvider.Pins()
+            try if (WinGetExStyle(hwnd) & 0x20)                             ; WS_EX_TRANSPARENT
+                return true
+        return false
+    }
+    static SetPins(through) {
+        static message := DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt")
+        for hwnd in ScreenshotProvider.Pins()
+            try PostMessage(message, through ? 3 : 2, 0, , hwnd)
+    }
+
     ; The settings as Screenshot.ahk reads them (Settings.Defaults there has the same names)
     ;--- where the files go (Features.Screenshot.Folder) ----------------------
     ; The default as Windows writes it, e.g. "%USERPROFILE%\Pictures\Screenshots"; inside OneDrive when that backs up the Pictures folder

@@ -121,7 +121,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 | Double-click or `Esc` | Close |
 | Right click | All of these, read the text, let clicks through |
 
-**Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back. With **Clicks go through pins** in Preferences → Screenshots every new pinned picture starts that way.
+**Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back. With **Clicks go through pins** in Preferences → Screenshots every new pinned picture starts that way. That box is a switch for the pictures on the screen too: it is ticked while one of them lets clicks through, and changing it (**Apply** or **OK**) is for all of them at once.
 
 ## Long screenshots
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest (px)**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.

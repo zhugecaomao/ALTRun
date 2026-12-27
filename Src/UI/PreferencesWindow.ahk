@@ -868,6 +868,9 @@ class PreferencesWindow {
         before := AppSettings.Data, AppSettings.Data := settings
         if !AppSettings.Save()
             return AppSettings.Data := before
+        for page in PreferencesWindow.Pages                                 ; a page whose change is for something running now
+            if (page.HasOwnProp("OnSaved") && IsObject(page.OnSaved))
+                page.OnSaved.Call()
         ; saving the clipboard history was turned off: the history saved so far stays on disk unless the user wants it gone (pinned entries too)
         if (persistBefore && !AppSettings.Feature("Clipboard")["Persist"] && (FileExist(ClipboardProvider.File) || DirExist(ClipboardProvider.Folder))
             && MsgBox(I18n.T("Prefs.ClipPersistDelete"), I18n.T("Prefs.Title"), "YesNo Icon? Default2 Owner" PreferencesWindow.Gui.Hwnd) = "Yes")

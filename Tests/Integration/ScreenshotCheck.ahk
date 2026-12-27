@@ -487,5 +487,14 @@ AltrunPart() {
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
-    ProcessClose(appPid)
+    ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
+    WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
+    PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))
+    WinClose(prefs), WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), box := ControlGetHwnd("Clicks go through pins", prefs)
+    Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Sleep(200), Check("unticked", !ControlGetChecked(box)), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
+    WinWaitClose(prefs, , 10), Sleep(1500), Check("OK: the pin can be clicked again", WinExist(pin) && !(WinGetExStyle(pin) & 0x20)), WinClose(pin)
+    DetectHiddenWindows(true), SetTitleMatchMode(1)
+    for hwnd in WinGetList(app "\ALTRun ahk_class AutoHotkey")              ; OK restarted ALTRun: another process
+        try ProcessClose(WinGetPID(hwnd))
+    DetectHiddenWindows(false), SetTitleMatchMode(3)
 }

@@ -70,13 +70,13 @@ class Pin {
     static OnTold(wParam, lParam, msg, hwnd) {
         if !Pin.Is(hwnd)
             return
-        SetTimer((wParam = 1) ? () => ExitApp() : () => Pin.LetThrough(false), -1)
+        SetTimer((wParam = 1) ? () => ExitApp() : () => Pin.LetThrough(wParam = 3, false), -1)   ; 1 close, 2 to be clicked, 3 clicks go through (ScreenshotProvider.SetPins)
         return 0
     }
 
-    static LetThrough(on) {
+    static LetThrough(on, hint := true) {
         Pin.Through := on, WinSetExStyle((on ? "+" : "-") "0x20", Pin.Gui)
-        if on
+        if (on && hint)
             ToolTip(Words.Get("ThroughHint")), SetTimer(() => ToolTip(), -3500)
     }
 

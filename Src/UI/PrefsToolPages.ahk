@@ -77,8 +77,20 @@ class PrefsToolPages {
         PrefsForm.Cells([1, base "Middle", "Prefs.Shot.Middle", "choice", ["pin", "save", "ocr", "off"], t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off")]
             , [2, base "PinOpacity", "Prefs.Shot.PinOpacity", "number"], [3, base "ScrollMax", "Prefs.Shot.ScrollMax", "number"])
         PrefsForm.Cells([1, base "RecordFormat", "Prefs.Shot.Record", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [2, base "RecordFps", "Prefs.Shot.Fps", "number"])
-        PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "PinThrough", "Prefs.Shot.PinThrough"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
+        checks := PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "PinThrough", "Prefs.Shot.PinThrough"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
+        PrefsToolPages._PinSwitch(page, checks[2], base "PinThrough")
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+
+    ; "Clicks go through pins" is also a switch for the pictures pinned now: ticked while one lets clicks through (its own menu can do that,
+    ; and then it can't be clicked to undo it), and a change is for all of them, at once. Left alone, the setting stays as it was saved
+    static _PinSwitch(page, box, setting) {
+        saved := box.Value
+        if ScreenshotProvider.PinsLetThrough()
+            box.Value := 1
+        shown := box.Value
+        PrefsForm.Bind(setting, () => (box.Value = shown) ? saved : box.Value)
+        page.OnSaved := () => (box.Value != shown) ? ScreenshotProvider.SetPins(box.Value) : 0
     }
 
     static _Keys(prefix, names) {
