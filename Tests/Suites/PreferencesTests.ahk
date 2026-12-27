@@ -1479,6 +1479,15 @@ class PreferencesTests {
                             TestRunner.True("PreferencesFit." lang " label not covered (" ctrl.Text ": " x " + " textW " <= " boxX ")", x + textW <= boxX)
                         }
                     TestRunner.Equal("PreferencesFit." lang " boxes in three columns", starts.Count, 3)
+                    list := ""
+                    for column in PrefsForm._columns
+                        list .= (column.Box - column.Label - 8) " + " column.W "  "
+                    FileAppend("INFO PreferencesFit." lang " columns (title + box): " list "`n", "*", "UTF-8")
+                    if (lang = "en" && EnvGet("GITHUB_ACTIONS") = "true")   ; Windows' fonts: as chosen for this page
+                        TestRunner.True("PreferencesFit.en first column 60 + 125, the others wider than before (" list ")", InStr(list, "60 + 125  ") = 1 && PrefsForm._columns[2].W > 89 && PrefsForm._columns[2].W = PrefsForm._columns[3].W)
+                    for ctrl in page.Controls
+                        if (ctrl.Type = "ComboBox")                         ; Save in: the default place in full (27: the arrow button, border and margins)
+                            ctrl.GetPos(, , &w), textW := Ceil(Win.TextExtent(ctrl.Hwnd, "%USERPROFILE%\Pictures\Screenshots") * 96 / A_ScreenDPI), TestRunner.True("PreferencesFit." lang " Save in shows the default (" textW " + 27 <= " w ")", textW + 27 <= w)
                     for ctrl in page.Controls
                         if (ctrl.Type = "CheckBox")
                             ctrl.GetPos(, , , &h), line := line ? line : h, TestRunner.Equal("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h, line)

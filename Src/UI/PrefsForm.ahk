@@ -647,15 +647,23 @@ class PrefsForm {
     ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; when that is too little,
     ; the boxes after the first column become narrower. The last column ends at the right edge of the page
     static _columns := ""
+    ; The first title takes at most FirstTitleMax and the 8 before its box, for more room in the other columns; a longer one
+    ; ("Middle click", 64) ends 4 before its box
+    static FirstTitleMax := 60
     static Columns(boxes, keys*) {
-        hwnd := PrefsForm._current.Controls[1].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
+        hwnd := PrefsForm._current.Controls[PrefsForm._current.Controls.Length].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
         for column in keys {
             width := 0
             for key in column
                 width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
+            if (A_Index = 1)
+                width := Max(Min(width, PrefsForm.FirstTitleMax + 8), width - 4)
             labels.Push(width), left -= width + boxes[A_Index]
         }
-        boxes := boxes.Clone(), narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
+        boxes := boxes.Clone(), wider := Max(left, 0) // (keys.Length - 1)  ; room left over: for the boxes after the first column
+        Loop keys.Length - 1
+            boxes[A_Index + 1] += wider
+        narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
         Loop keys.Length {                                                  ; from the right
             column := keys.Length + 1 - A_Index, boxes[column] -= (column > 1) ? narrower : 0, x -= boxes[column]
             PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - labels[column], Box: x, W: boxes[column]}), x -= labels[column] + gap
@@ -699,12 +707,13 @@ class PrefsForm {
 
     ; Where files go, on a page in Columns: an editable list of typical places, written with environment variables so one setting works on
     ; every PC (as the data folder dialog, PrefsToolPages.DataFolderPresets), and a button to choose a folder. On hover the folder on this PC;
-    ; red when this PC doesn't have the variable. places: the first one is the default, saved as ""
-    static PlaceRow(setting, labelKey, places) {
-        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), at := PrefsForm._columns[1], right := PrefsForm.ContentX + PrefsForm.ContentW
+    ; column: the one it starts in; red when this PC doesn't have the variable. places: the first one is the default, saved as ""
+    static PlaceRow(setting, labelKey, places, column := 1) {
+        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), at := PrefsForm._columns[column], right := PrefsForm.ContentX + PrefsForm.ContentW
         PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" at.Label, I18n.T(labelKey)), PrefsForm._y -= 3
-        box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 34 - at.Box), places), box.Text := (current = "") ? places[1] : current
-        button := PrefsForm.Add("Button", "x" (right - 30) " yp-1 w30", I18n.T("Prefs.Browse"))
+        box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 30 - at.Box), places), box.Text := (current = "") ? places[1] : current
+        button := PrefsForm.Add("Button", "x" (right - 26) " yp-1 w26", I18n.T("Prefs.Browse"))
+        SendMessage(0x160, Round(PrefsForm.ChoiceWidth(box) * A_ScreenDPI / 96), 0, box)   ; CB_SETDROPPEDWIDTH: the list shows each place in full
         inner := DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr"), tip := Win.AddTooltip(inner, "")   ; GW_CHILD: the box the mouse is over
         read := () => (box.Text = "" || PrefsForm.SamePlace(box.Text, places[1])) ? "" : Trim(box.Text)
         show() {
