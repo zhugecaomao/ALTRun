@@ -1,7 +1,7 @@
 ;===============================================================================
 ; ScreenshotCheck.ahk - screenshots (Resources\Screenshot) on a real Windows desktop (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; Run by .github/workflows/screenshot.yml; also works on your own PC at 100% scale (it takes over the mouse and the keyboard for about a
+; Run by .github/workflows/screenshot.yml; also works on your own PC (it takes over the mouse and the keyboard for about a
 ; minute a part). Opens a window with known colors, takes screenshots of it with the mouse and the keys as a user does, and compares sizes
 ; and pixels on the clipboard. Prints a line per check (PASS / FAIL); the exit code is the number that failed.
 ;   outline   choosing, changing the outline, copying, pinning, saving
@@ -11,14 +11,14 @@
 ;   options   what is found under the mouse, going to window edges, file names, the middle button, what follows a copy or a saved file
 ;   record    MP4 and GIF, reading a text, a long picture of a web page with a heading that stays (Edge)
 ;
-;   AutoHotkey64.exe ScreenshotCheck.ahk [part] [folder for pictures] [program: "...\ALTRun.exe" /script]
+;   AutoHotkey64.exe ScreenshotCheck.ahk [part] [folder for pictures] [folder of an ALTRun.exe: tests that one instead of the source]
 ;===============================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
 CoordMode("Mouse", "Screen"), CoordMode("Pixel", "Screen"), SetTitleMatchMode(3), SendMode("Event"), SetMouseDelay(15)
-part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", program := (A_Args.Length > 2) ? A_Args[3] : '"' A_AhkPath '"'
-script := A_ScriptDir "\..\..\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
+part := A_Args.Length ? A_Args[1] : "", out := (A_Args.Length > 1) ? A_Args[2] : A_Temp "\ScreenshotCheck", package := (A_Args.Length > 2) ? A_Args[3] : "", program := (package != "") ? '"' package '\ALTRun.exe" /script' : '"' A_AhkPath '"'
+script := (package != "" ? package : A_ScriptDir "\..\..") "\Resources\Screenshot\Screenshot.ahk", failed := 0, pids := [], Parts := Map("outline", OutlinePart, "marks", MarksPart, "pins", PinsPart, "options", OptionsPart, "record", RecordPart, "altrun", AltrunPart)
 try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 Say(t) => FileAppend(t "`n", "*")
 Check(name, ok, info := "") {
@@ -94,6 +94,8 @@ WinGetClientPos(&cx, &cy, , , g.Hwnd)
 
 
 Bar := "ALTRun Screenshot Bar"
+Scale := 1, DllCall("shcore\GetDpiForMonitor", "Ptr", DllCall("MonitorFromWindow", "Ptr", g.Hwnd, "UInt", 2, "Ptr"), "Int", 0, "UInt*", &dpi := 96, "UInt*", &dpiY := 0) || Scale := dpi / 96
+Say("INFO scale " Scale ", screen " A_ScreenWidth " x " A_ScreenHeight ", " program)
 Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), Click("Up"), Sleep(350))
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
 Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
@@ -107,9 +109,9 @@ Press(id, row := 1) {                                                        ; a
                 break
             x += (each = "|") ? 5 : 30
         }
-        MouseMove(bx + x + 15, by + 19, 2)
+        MouseMove(bx + Round((x + 15) * Scale), by + Round(19 * Scale), 2)
     } else
-        MouseMove(bx + 4 + id * 24 + 12, by + 38 + 12, 2)
+        MouseMove(bx + Round((4 + id * 24 + 12) * Scale), by + Round((38 + 12) * Scale), 2)
     Sleep(60), Click(), Sleep(350)
 }
 Clipped(w, h, color := "", x := 0, y := 0) => (r := Clip(x, y), r.W = w && r.H = h && (color = "" || r.Color = color))
@@ -293,7 +295,7 @@ RecordPart() {
         Shot("r-" kind)
         Loop 30
             g.Move(200 + A_Index * 3), Sleep(100)
-        WinGetPos(&bx, &by, &bw, , Bar " ahk_pid " pid), MouseMove(bx + bw - 50, by + 19, 2), Sleep(100), Click(), Sleep(1500), found := ""
+        WinGetPos(&bx, &by, &bw, , Bar " ahk_pid " pid), MouseMove(bx + bw - Round(50 * Scale), by + Round(19 * Scale), 2), Sleep(100), Click(), Sleep(1500), found := ""
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
@@ -357,11 +359,16 @@ RecordPart() {
 AltrunPart() {
     global
     app := A_Temp "\ScreenshotCheckApp", DirExist(app) && DirDelete(app, true), DirCreate(app "\Data")
-    FileCopy(A_ScriptDir "\..\..\ALTRun.ahk", app)
-    for folder in ["Lib", "Src", "Resources"]
-        DirCopy(A_ScriptDir "\..\..\" folder, app "\" folder)
+    launch := '"' app '\ALTRun.exe"'
+    if (package != "")
+        DirCopy(package "\Resources", app "\Resources"), FileCopy(package "\ALTRun.exe", app)
+    else {
+        FileCopy(A_ScriptDir "\..\..\ALTRun.ahk", app), launch := '"' A_AhkPath '" "' app '\ALTRun.ahk"'
+        for folder in ["Lib", "Src", "Resources"]
+            DirCopy(A_ScriptDir "\..\..\" folder, app "\" folder)
+    }
     FileAppend('{"SchemaVersion": 8, "General": {"Language": "zh-CN", "LaunchAtLogin": 0, "CheckForUpdates": 0, "ShowTips": 0, "SendToMenu": 0, "StartMenuShortcut": 0}}', app "\Data\ALTRun.json", "UTF-8-RAW")
-    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), WinMinimize(g.Hwnd), Run('"' A_AhkPath '" "' app '\ALTRun.ahk"', app, , &appPid)
+    EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT"), WinMinimize(g.Hwnd), Run(launch, app, , &appPid)
     ToAltrun(keys) => (SendLevel(1), Send(keys), SendLevel(0))              ; a hotkey of another script needs a level above 0
     Loop 25 {                                                               ; started when its window opens (minimized: Alt+Space would open our own window's menu)
         Sleep(1500), ToAltrun("!{Space}")
@@ -374,6 +381,6 @@ AltrunPart() {
     for typed in ["cap ", "jt", "jietu", "screenshot"]
         ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
     ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
-    Run('"' A_AhkPath '" "' app '\ALTRun.ahk" -Preferences Screenshot', app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun 偏好设置 ahk_pid " appPid, , 10), Sleep(1500), Shot("q3-preferences"), Check("the preferences page", prefs != 0)
     ProcessClose(appPid)
 }
