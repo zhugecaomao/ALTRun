@@ -7,6 +7,8 @@
 ;   activate      SetForegroundWindow (WinActivate), as a program bringing the dialog to the front
 ;   alt+tab       a simulated Alt+Tab (SendInput), as the keyboard does it
 ;   title click   a click on the dialog's title bar, as the mouse does it
+; Then a folder opened in a new Explorer window while the dialog is open (AppInn #148: the window is in front before it is shown):
+; the first switch back must jump to that folder.
 ; Then the folder panel's ☆ menu: opened with a click on the star, or with Alt+↓ in the panel's search box, and closed with Esc:
 ; the dialog must be in front again within 2 s (so typing goes on in the dialog); a failure prints the windows in front before
 ; and after Esc. Its last item, "Edit favorites", must open Preferences in front.
@@ -78,6 +80,7 @@ Timed(name, fn) {
 SwitchRounds() {
     for method in ["activate", "alt+tab", "title click"]
         Timed("switch, " method, EachRound(Round_.Bind(method)))
+    Timed("switch, new window", EachRound(NewWindowRound))
     if ExplorerTabs.Supported()
         Timed("switch, tab shown", EachRound(TabRound))
     else
@@ -188,6 +191,37 @@ Round_(method, n) {
     if !ShowsFolder("Folder A")
         return Fail(method, n, "the dialog didn't jump to Folder A", logSize)
     Say("PASS " method " " n ": jumped in " (A_TickCount - start) " ms")
+}
+
+; A folder opened in a new Explorer window while the dialog is in front, then the first switch back to the dialog
+NewWindowRound(n) {
+    name := "new window"
+    if !BackToStart()
+        return Fail(name, n, "couldn't send the dialog back to Start")
+    Sleep(400)                                                              ; ALTRun notes the dialog as the window in front
+    folder := "New " n, opened := 0, logSize := LogLength()
+    DirCreate(Demo "\" folder)
+    Run('explorer.exe "' Demo "\" folder '"')
+    SetTitleMatchMode("RegEx")                                              ; "New 1" or "New 1 - File Explorer"
+    opened := WinWaitActive("^" folder "\b ahk_class CabinetWClass", , 15)
+    SetTitleMatchMode(3)
+    try {
+        if !opened
+            return Fail(name, n, "the new Explorer window didn't come to the front (in front: " WinGetClass("A") ")", logSize)
+        Sleep(400)
+        start := A_TickCount
+        WinActivate(Dialog)
+        if !WinWaitActive(Dialog, , 3)
+            return Fail(name, n, "the dialog didn't come to the front", logSize)
+        while (A_TickCount - start < 5000 && !ShowsFolder(folder))
+            Sleep(20)
+        if !ShowsFolder(folder)
+            return Fail(name, n, "the dialog didn't jump to " folder, logSize)
+        Say("PASS " name " " n ": jumped in " (A_TickCount - start) " ms")
+    } finally {
+        if opened
+            WinClose(opened), WinWaitClose(opened, , 3)
+    }
 }
 
 ; Explorer with a second tab at Folder B, shown (#521): switching to the dialog jumps to Folder B, not to Folder A of the first

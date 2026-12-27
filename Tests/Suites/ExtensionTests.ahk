@@ -2872,7 +2872,7 @@ class ExtensionTests {
         eq := (n, a, e) => TestRunner.Equal("QuickSwitchMissedForeground." n, a, e)
         dialog := Gui(, "QuickSwitch missed foreground dialog"), explorer := 0, atom := 0
         hInst := DllCall("GetModuleHandle", "Ptr", 0, "Ptr"), className := Buffer(64), StrPut("CabinetWClass", className)
-        saved := [QuickSwitch.Options, QuickSwitch._checkTimer, QuickSwitch._foreground, QuickSwitch._foregroundAt, QuickSwitch._fromManager, QuickSwitch._checkedForeground, QuickSwitch._loggedForeground, QuickSwitch._settleTimer]
+        saved := [QuickSwitch.Options, QuickSwitch._checkTimer, QuickSwitch._foreground, QuickSwitch._foregroundAt, QuickSwitch._fromManager, QuickSwitch._checkedForeground, QuickSwitch._loggedForeground, QuickSwitch._settleTimer, QuickSwitch._openDialog]
         try {
             QuickSwitch.Options := Map("AutoSwitch", 1, "RecentFolders", 0, "Favorites", [])
             QuickSwitch._checkTimer := () => 0, QuickSwitch._settleTimer := () => 0    ; the check doesn't run between the events (held back)
@@ -2894,11 +2894,30 @@ class ExtensionTests {
             QuickSwitch._OnEvent(0, 3, dialog.Hwnd, 0, 0, 0, 0)
             QuickSwitch._Check()
             eq("no window in between: no switch", QuickSwitch._fromManager, false)
+
+            ; A new Explorer window is in front before it is shown (AppInn #148): looked at again once it is shown
+            checks := 0, QuickSwitch._checkTimer := () => checks++, QuickSwitch._openDialog := dialog.Hwnd
+            polled() => (checks := 0, QuickSwitch._CheckForeground(), Sleep(60), checks)
+            DllCall("ShowWindow", "Ptr", explorer, "Int", 0)
+            DllCall("SetForegroundWindow", "Ptr", explorer)
+            eq("hidden, and in front", DllCall("GetForegroundWindow", "Ptr") = explorer && !DllCall("IsWindowVisible", "Ptr", explorer), true)
+            QuickSwitch._Check()
+            eq("hidden: a passing window", QuickSwitch._foreground = dialog.Hwnd, true)
+            eq("still hidden: not checked again", polled(), 0)
+            DllCall("ShowWindow", "Ptr", explorer, "Int", 8)                    ; SW_SHOWNA: no foreground event
+            eq("shown: checked again", polled(), 1)
+            eq("once", polled(), 0)
+            QuickSwitch._Check()
+            eq("shown: the window in front", QuickSwitch._foreground = explorer, true)
+            WinActivate("ahk_id " dialog.Hwnd), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
+            QuickSwitch._Check()
+            eq("back to the dialog: from Explorer", QuickSwitch._fromManager, true)
         } finally {
             QuickSwitch._cameToFront := []
             QuickSwitch._UnwatchWindow()
             QuickSwitch.Options := saved[1], QuickSwitch._checkTimer := saved[2], QuickSwitch._foreground := saved[3], QuickSwitch._foregroundAt := saved[4]
             QuickSwitch._fromManager := saved[5], QuickSwitch._checkedForeground := saved[6], QuickSwitch._loggedForeground := saved[7], QuickSwitch._settleTimer := saved[8]
+            QuickSwitch._openDialog := saved[9]
             if explorer
                 DllCall("DestroyWindow", "Ptr", explorer)
             if atom
