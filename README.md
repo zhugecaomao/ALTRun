@@ -190,3 +190,4 @@ Thanks to these projects:
 - [Alfred](https://www.alfredapp.com/): the interaction model
 - [Listary](https://www.listary.com/): its Quick Switch is the model for ALTRun's
 - [pypinyin](https://github.com/mozillazg/python-pinyin) (Copyright (c) 2016 mozillazg, 闲耘; [MIT](https://github.com/mozillazg/python-pinyin/blob/master/LICENSE.txt)): pinyin initials of rare and Traditional characters, and every reading of each character for full pinyin (Resources\PinyinReadings.txt)
+- [OpenCC](https://github.com/BYVoid/OpenCC) (BYVoid; [Apache License 2.0](https://github.com/BYVoid/OpenCC/blob/master/LICENSE)): part of the Traditional and Simplified character table (Resources\Kanji.txt)

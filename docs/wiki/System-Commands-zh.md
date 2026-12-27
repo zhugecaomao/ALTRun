@@ -33,7 +33,7 @@
 | `TextSortAsc` `TextSortDesc` | 按行排序 |
 | `TextTrimLines` `TextRemoveBlank` `TextDedupe` | 去掉行首尾空格 / 删除空行 / 删除重复行 |
 | `TextReverse` | 反转 |
-| `TextToTraditional` `TextToSimplified` | 简体转繁体 / 繁体转简体 |
+| `TextToTraditional` `TextToSimplified` | 简体转繁体 / 繁体转简体, 逐字转换. 繁体转简体包括常用字 (`請於週五前發送` → `请于周五前发送`); 简体转繁体时, 一个简体字对应几个繁体字的 (后: 後 / 后, 制: 製 / 制) 不转或用最常见的写法, 转完要看一遍 |
 | `TextUrlEncode` | URL 编码 |
 | **Windows 工具** | |
 | | 任务管理器、控制面板、设置、设备管理器、服务、注册表编辑器、事件查看器、磁盘管理、计算机管理、任务计划程序、程序和功能、系统属性、网络连接、防火墙、资源监视器、磁盘清理、系统配置、组策略、命令提示符、PowerShell、资源管理器、回收站、此电脑、打印机、记事本、计算器、画图、Windows 版本 |

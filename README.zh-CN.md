@@ -190,3 +190,4 @@ ALTRun 以 [GPL-3.0](LICENSE) 许可开源 © zhugecaomao
 - [Alfred](https://www.alfredapp.com/): 操作方式
 - [Listary](https://www.listary.com/): 对话框快速跳转参考了它的 Quick Switch
 - [pypinyin](https://github.com/mozillazg/python-pinyin) (Copyright (c) 2016 mozillazg, 闲耘; [MIT](https://github.com/mozillazg/python-pinyin/blob/master/LICENSE.txt)): 生僻字和繁体字的拼音首字母, 以及全拼用的每个字的全部读音 (Resources\PinyinReadings.txt)
+- [OpenCC](https://github.com/BYVoid/OpenCC) (BYVoid; [Apache License 2.0](https://github.com/BYVoid/OpenCC/blob/master/LICENSE)): 简繁对照表 (Resources\Kanji.txt) 里的一部分字

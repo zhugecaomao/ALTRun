@@ -13,8 +13,8 @@ Which letter a character gets:
   1. GB2312 level-1 characters (the 3755 common ones, sorted by pinyin in GB2312) keep the
      letter of their GB2312 range, as ALTRun has always matched them (polyphones such as
      长 stay "C").
-  2. Traditional characters that Resources/Kanji.txt maps to such a character take its letter
-     (長 = 长 = "C").
+  2. Traditional characters that a pair of Resources/Kanji.txt maps to such a character take its letter
+     (長 = 长 = "C"; not its one-way words "后<後").
   3. Everything else takes the first letter of its most common reading in pypinyin
      (MIT license, https://github.com/mozillazg/python-pinyin).
 
