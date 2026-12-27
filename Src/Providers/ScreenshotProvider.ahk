@@ -19,7 +19,7 @@ class ScreenshotProvider {
     static Order := ["Screenshot", "ScreenshotMonitor", "ScreenshotLast", "ScreenshotDelay", "ScreenshotLong", "ScreenshotRecord", "ScreenshotText", "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins", "ScreenshotFolder"]
     static Icon(id := "") {                                                 ; Resources\Icons
         switch id {
-            case "ScreenshotRecord": return IconCache.Own("Record", "res:shell32.dll,-16740")
+            case "ScreenshotRecord": return IconCache.Own("Record", A_ScriptDir "\Resources\ALTRun.ico")
             case "ScreenshotFolder": return "folder:"
             case "ScreenshotPin", "PinClipboard", "UnlockPins", "ClosePins": return IconCache.Own("Pinned", "res:imageres.dll,-5303")
         }
