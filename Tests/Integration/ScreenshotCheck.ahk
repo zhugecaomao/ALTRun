@@ -145,6 +145,13 @@ OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), pins := WinGetList("ahk_pid " pid), Check("pinned from the bar", pins.Length = 1 && WinGetTitle(pins[1]) = "ALTRun Pinned Picture", Windows(pid)), ProcessClose(pid)
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 8), Check("save dialog", dialog != 0), ProcessClose(pid)
     pid := Start(), Send("{Enter}"), Sleep(400), Shot("a4-monitor"), Press("Done"), Check("the monitor, bar inside", Clipped(A_ScreenWidth, A_ScreenHeight), Got())
+    ; a quick drag, no waiting in between: exactly from where the button went down to where it came up
+    wrong := "", Mode("copy")
+    Loop 10 {
+        A_Clipboard := "", pid := Start(), MouseMove(L, T, 0), Click("Down"), MouseMove(L + 60, T + 30, 0), MouseMove(L + 199, T + 99, 0), Click("Up"), MouseMove(L + 230, T + 130, 0), Sleep(700)
+        r := Clip(), wrong .= (r.W = 200 && r.H = 100) ? "" : r.W " x " r.H " ", ProcessClose(pid)
+    }
+    Check("ten quick drags: exact", wrong = "", wrong)
 }
 
 MarksPart() {
@@ -335,7 +342,7 @@ RecordPart() {
                     break
                 }
             left := wx
-            while (PixelGetColor(left, top + 70) != "0x0164C8" && left < wx + 60)
+            while (PixelGetColor(left, top + Round(70 * Scale)) != "0x0164C8" && left < wx + 60)
                 left++
             Say("INFO page at " left "," top), Shot("w-before"), A_Clipboard := "", began := A_TickCount
             EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFileName=long page")
