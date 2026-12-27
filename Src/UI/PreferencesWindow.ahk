@@ -31,7 +31,7 @@ class PreferencesWindow {
     static PageKeys := ["Prefs.Page.General", "Prefs.Page.Window", "Prefs.Page.Keyboard", "Prefs.Page.Appearance", "Prefs.Page.Features"
         , "Prefs.Page.Applications", "Prefs.Page.FileSearch", "Prefs.Page.FileIndex", "Prefs.Page.WebSearch", "Prefs.Page.Calculator", "Prefs.Page.Clipboard", "Prefs.Page.Snippets"
         , "Prefs.Page.Commands", "Prefs.Page.Scripts", "Prefs.Page.Selection", "Prefs.Page.Hotkeys", "Prefs.Page.Variables"
-        , "Prefs.Page.QuickSwitch", "Prefs.Page.QSPanel", "Prefs.Page.DateStamp"
+        , "Prefs.Page.QuickSwitch", "Prefs.Page.QSPanel", "Prefs.Page.DateStamp", "Prefs.Page.Screenshot"
         , "Prefs.Page.Sync"
         , "Prefs.Page.Usage", "Prefs.Page.Advanced"]
     ; the first page of each group after the first (basics / search / commands and triggers / window tools / automation / usage and advanced):
@@ -739,7 +739,7 @@ class PreferencesWindow {
                           , "Prefs.Page.FileIndex", "File-Search", "Prefs.Page.Commands", "Custom-Commands", "Prefs.Page.Variables", "Custom-Commands", "Prefs.Page.Selection", "Usage", "Prefs.Page.Snippets", "Snippets"
                           , "Prefs.Page.Clipboard", "Clipboard", "Prefs.Page.WebSearch", "Web-Search", "Prefs.Page.Calculator", "Calculator"
                           , "Prefs.Page.Scripts", "Scripts", "Prefs.Page.Hotkeys", "Hotkeys", "Prefs.Page.Sync", "Sync-Tasks", "Prefs.Page.QuickSwitch", "Quick-Switch"
-                          , "Prefs.Page.QSPanel", "Quick-Switch-Panel", "Prefs.Page.DateStamp", "Date-Stamp", "Prefs.Page.Usage", "Usage")
+                          , "Prefs.Page.QSPanel", "Quick-Switch-Panel", "Prefs.Page.DateStamp", "Date-Stamp", "Prefs.Page.Screenshot", "Screenshots", "Prefs.Page.Usage", "Usage")
         return pages.Has(nameKey) ? pages[nameKey] : "Configuration"
     }
 
@@ -879,7 +879,7 @@ class PreferencesWindow {
         , "Prefs.Page.Calculator", () => PrefsSearchPages.BuildCalculator(), "Prefs.Page.Clipboard", () => PrefsSearchPages.BuildClipboard(), "Prefs.Page.Snippets", () => PrefsListPages.BuildSnippets()
         , "Prefs.Page.Commands", () => PrefsListPages.BuildCommands(), "Prefs.Page.Scripts", () => PrefsListPages.BuildScripts(), "Prefs.Page.Selection", () => PrefsListPages.BuildSelection(), "Prefs.Page.Hotkeys", () => PrefsListPages.BuildHotkeys()
         , "Prefs.Page.Variables", () => PrefsListPages.BuildVariables()
-        , "Prefs.Page.QuickSwitch", () => PrefsToolPages.BuildQuickSwitch(), "Prefs.Page.QSPanel", () => PrefsToolPages.BuildQuickSwitchPanel(), "Prefs.Page.DateStamp", () => PrefsToolPages.BuildDateStamp()
+        , "Prefs.Page.QuickSwitch", () => PrefsToolPages.BuildQuickSwitch(), "Prefs.Page.QSPanel", () => PrefsToolPages.BuildQuickSwitchPanel(), "Prefs.Page.DateStamp", () => PrefsToolPages.BuildDateStamp(), "Prefs.Page.Screenshot", () => PrefsToolPages.BuildScreenshot()
         , "Prefs.Page.Sync", () => PrefsToolPages.BuildSync(), "Prefs.Page.Usage", () => PrefsToolPages.BuildUsage(), "Prefs.Page.Advanced", () => PrefsToolPages.BuildAdvanced())
     static _helpButton := ""
     ; Builds every page (for the tests that check each page's layout)
@@ -991,6 +991,8 @@ class PreferencesWindow {
             add("Features.Clipboard.Hotkey", I18n.T("Prefs.Page.Clipboard"), "Prefs.Other.Clipboard", "Prefs.Page.Clipboard")
         if value("Features.Snippets.Enabled")
             add("Features.Snippets.Hotkey", I18n.T("Prefs.Page.Snippets"), "Prefs.Other.Snippets", "Prefs.Page.Snippets")
+        if value("Features.Screenshot.Enabled")
+            add("Features.Screenshot.Hotkey", I18n.T("Prefs.Page.Screenshot"), "Prefs.Other.Screenshot", "Prefs.Page.Screenshot")
         if value("Extensions.QuickSwitch.Enabled") {
             add("Extensions.QuickSwitch.Hotkey", I18n.T("Prefs.Page.QuickSwitch"), "Prefs.Other.QuickSwitch", "Prefs.Page.QuickSwitch", false)
             add("Extensions.QuickSwitch.MenuHotkey", I18n.T("Prefs.Page.QSPanel"), "Prefs.Other.QSMenu", "Prefs.Page.QSPanel", false)

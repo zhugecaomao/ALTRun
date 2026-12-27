@@ -1,0 +1,142 @@
+;===============================================================================
+; Scroll.ahk - a long picture of something that scrolls (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; Turns the wheel over the area, takes it again and again and puts the new rows below. How far it moved is found by the rows
+; themselves (a checksum of each): rows seen only a few times vote for the distance. Rows that don't move (a heading or a status bar that
+; stays) are left out at the top and kept once at the bottom. Ends when nothing moves any more, at Settings.ScrollMax rows, or with Stop / Esc.
+;===============================================================================
+class Scroll {
+    static Area := "", Strips := [], Height := 0, Stopped := false, Edge := 24   ; Edge: the right columns not compared (a scroll bar moves otherwise)
+
+    static Begin(area) {
+        Scroll.Area := area, Scroll.Border := Border(area), quit := (id) => (Scroll.Stopped := (id = "Cancel") ? "Cancel" : "Stop")
+        Hotkey("Esc", (*) => Scroll.Stopped := "Stop", "On")
+        Scroll.Bar := Toolbar(["|", "Stop", "Cancel"], 0, quit, Words.Get("Scrolling", 0, "")), Border.NotSeen(Scroll.Bar.Hwnd)
+        Scroll.Place(), Sleep(150), Scroll.Run()
+        Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close()
+        if (Scroll.Stopped = "Cancel")
+            ExitApp()
+        Screenshot.Shot := Scroll.Joined(), Scroll.Strips := []
+        if Settings.Get("AutoSave")
+            Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
+        Screenshot.Finished(Screenshot.Shot.ToClipboard())
+    }
+    static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
+
+    static Take() {
+        area := Scroll.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), p := Picture(area.W, area.H).Copy(dc, area.X, area.Y)
+        DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), DllCall("GdiFlush"), p.Rows := Scroll.Sums(p)
+        return p
+    }
+    static Sums(p) {
+        rows := [], rows.Length := p.H, length := Max(p.W - Round(Scroll.Edge * Marks.Scale), p.W // 2) * 4, bits := p.Bits, line := p.W * 4
+        Loop p.H
+            rows[A_Index] := DllCall("ntdll\RtlComputeCrc32", "UInt", 0, "Ptr", bits + (A_Index - 1) * line, "UInt", length, "UInt")
+        return rows
+    }
+    static Same(a, b) {
+        for sum in a.Rows
+            if (sum != b.Rows[A_Index])
+                return false
+        return true
+    }
+
+    ; The area once it has stopped moving (smooth scrolling), at most 1.2 s
+    static Settled(before) {
+        Sleep(60), last := Scroll.Take(), start := A_TickCount, moved := !Scroll.Same(before, last)
+        while (A_TickCount - start < 1200) {
+            Sleep(moved ? 50 : 80), now := Scroll.Take()
+            if (Scroll.Same(last, now) && (moved || A_TickCount - start > 400))
+                return now
+            moved := moved || !Scroll.Same(before, now), last := now
+        }
+        return last
+    }
+
+    static Run() {
+        area := Scroll.Area, last := Scroll.Take(), Scroll.Strips := [{Shot: last, Y: 0, H: last.H}], Scroll.Height := last.H, notches := 1, still := 0
+        MouseGetPos(&mouseX, &mouseY)
+        while (!Scroll.Stopped && Scroll.Height < Settings.Get("ScrollMax")) {
+            MouseMove(area.X + area.W // 2, area.Y + area.H // 2, 0), Click("WheelDown " notches), now := Scroll.Settled(last)
+            if !IsObject(move := Scroll.Moved(last.Rows, now.Rows)) {       ; it can't tell: less at a time, then give up
+                if (Scroll.Same(last, now) ? ++still >= 2 : notches = 1)
+                    break
+                if !Scroll.Same(last, now)
+                    Click("WheelUp " notches), Scroll.Settled(now), notches := 1
+                continue
+            }
+            still := 0, Scroll.Append(now, move), last := now
+            Scroll.Bar.Label := Words.Get("Scrolling", Scroll.Height), Scroll.Place()
+            notches := Min(Max(Floor(area.H * 0.55 / (move.By / notches)), 1), 10)
+        }
+        MouseMove(mouseX, mouseY, 0)
+    }
+
+    ; Pure function: rows before and after -> {By: how far it moved up, Bottom: rows at the bottom that stayed}, "" when it didn't or it can't tell
+    static Moved(before, after) {
+        n := before.Length, top := 0, bottom := 0
+        while (top < n && before[top + 1] = after[top + 1])
+            top++
+        if (top = n)
+            return ""
+        while (before[n - bottom] = after[n - bottom])
+            bottom++
+        places := Map(), votes := Map()
+        Loop n - top - bottom
+            i := top + A_Index, sum := before[i], places.Has(sum) ? places[sum].Push(i) : places[sum] := [i]
+        Loop n - top - bottom {
+            i := top + A_Index
+            if (places.Has(after[i]) && places[after[i]].Length <= 4)
+                for place in places[after[i]]
+                    if (place > i)
+                        votes[place - i] := votes.Get(place - i, 0) + 1
+        }
+        best := 0, by := 0
+        for distance, count in votes
+            if (count > best)
+                best := count, by := distance
+        if !by
+            return ""
+        rows := n - top - bottom - by, same := 0                            ; the rows both have: nearly all must be the same (a blinking caret, a picture that moves)
+        Loop rows
+            same += before[top + A_Index + by] = after[top + A_Index]
+        return (rows > 0 && same >= rows * 0.8) ? {By: by, Bottom: bottom} : ""
+    }
+
+    ; The rows that stayed at the bottom come off, then the new ones and those again
+    static Append(shot, move) {
+        cut := move.Bottom
+        while (cut > 0 && Scroll.Strips.Length) {
+            strip := Scroll.Strips[Scroll.Strips.Length], less := Min(cut, strip.H), strip.H -= less, cut -= less, Scroll.Height -= less
+            if !strip.H
+                Scroll.Strips.Pop()
+        }
+        rows := move.By + move.Bottom, part := Picture(shot.W, rows).Copy(shot.Dc, 0, shot.H - rows)   ; only what is needed is kept
+        Scroll.Strips.Push({Shot: part, Y: 0, H: rows}), Scroll.Height += rows
+    }
+
+    static Joined() {
+        long := Picture(Scroll.Area.W, Scroll.Height), y := 0
+        for strip in Scroll.Strips
+            long.Copy(strip.Shot.Dc, 0, strip.Y, 0, y, long.W, strip.H), y += strip.H
+        return long
+    }
+}
+
+; Thin lines around an area that is being scrolled or recorded: four windows, not seen in the pictures
+class Border {
+    __New(area, color := 0xE81123, n := 2) {
+        this.Lines := []
+        for line in [[area.X - n, area.Y - n, area.W + 2 * n, n], [area.X - n, area.Y + area.H, area.W + 2 * n, n], [area.X - n, area.Y, n, area.H], [area.X + area.W, area.Y, n, area.H]] {
+            g := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08000020", "ALTRun Screenshot Border"), g.BackColor := Format("{:06X}", color)
+            DllCall("SetWindowPos", "Ptr", g.Hwnd, "Ptr", -1, "Int", line[1], "Int", line[2], "Int", line[3], "Int", line[4], "UInt", 0x50)
+            Border.NotSeen(g.Hwnd), this.Lines.Push(g)
+        }
+    }
+    static NotSeen(hwnd) => DllCall("SetWindowDisplayAffinity", "Ptr", hwnd, "UInt", 0x11)   ; WDA_EXCLUDEFROMCAPTURE (Windows 10 2004+)
+    Close() {
+        for g in this.Lines
+            g.Destroy()
+        this.Lines := []
+    }
+}

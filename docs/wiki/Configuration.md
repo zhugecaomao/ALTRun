@@ -47,6 +47,7 @@ The **Help** button at the bottom of Preferences, or `F1`, opens the documentati
 | Quick Switch | [Quick Switch](Quick-Switch) |
 | Dialog Panel | [Dialog Folder Panel](Quick-Switch-Panel) |
 | Date Stamp | [Date Stamp](Date-Stamp) |
+| Screenshots | [Screenshots](Screenshots) |
 
 ## Working with lists
 

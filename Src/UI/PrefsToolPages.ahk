@@ -49,6 +49,43 @@ class PrefsToolPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
+    ; Screenshots: how to start / choosing the area / saving / pinned pictures, long screenshots and recordings. Two short boxes a row, 120 wide
+    static BuildScreenshot() {
+        base := "Features.Screenshot.", t := (names*) => PrefsToolPages._Texts("Prefs.Shot.", names)
+        PrefsForm.BeginPage("Prefs.Page.Screenshot", 140, true), page := PrefsForm._current, grayOut := ""
+        beside(path1, key1, path2, key2) {                                  ; two check boxes in one row: the page is full
+            half := (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) // 2, y := PrefsForm._y
+            PrefsForm.Check(path1, key1, PrefsForm.LabelX(), , , half - 8), below := PrefsForm._y, PrefsForm._y := y
+            PrefsForm.Check(path2, key2, PrefsForm.LabelX() + half, , , half), PrefsForm._y := Max(below, PrefsForm._y)
+        }
+        PrefsForm.Section("Prefs.Section.Shot")
+        toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), after := page.Controls.Length
+        rows := [PrefsForm.Pair([base "Hotkey", "Prefs.Shot.Hotkey", "K", "hotkey"], [base "Keyword", "Prefs.Shot.Keyword", 120])]
+        PrefsForm.Section("Prefs.Section.ShotChoose")
+        PrefsForm.Choice(base "AfterChoosing", "Prefs.Shot.After", ["adjust", "copy"], t("After.Adjust", "After.Copy"), "L")
+        rows.Push(PrefsForm.Pair([base "OutlineColor", "Prefs.Shot.Color", "K", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
+            , [base "OutlineWidth", "Prefs.Shot.Width", 120, "number"]))
+        rows.Push(PrefsForm.Pair([base "Dim", "Prefs.Shot.Dim", "K", "number"], [base "Delay", "Prefs.Shot.Delay", 120, "number"]))
+        PrefsForm.Check(base "Controls", "Prefs.Shot.Controls"), beside(base "Magnifier", "Prefs.Shot.Magnifier", base "Cursor", "Prefs.Shot.Cursor")
+        PrefsForm.Section("Prefs.Section.ShotSave")
+        PrefsForm.Field(base "Folder", "Prefs.Shot.Folder", "L", "folder")
+        rows.Push(PrefsForm.Pair([base "Prefix", "Prefs.Shot.Prefix", "K"], [base "BarSeconds", "Prefs.Shot.Bar", 120, "number"]))
+        rows.Push(PrefsForm.Pair([base "Format", "Prefs.Shot.Format", "K", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]], [base "JpegQuality", "Prefs.Shot.Quality", 120, "number"]))
+        PrefsForm.Check(base "AutoSave", "Prefs.Shot.AutoSave")
+        PrefsForm.Section("Prefs.Section.ShotMore")
+        rows.Push(PrefsForm.Pair([base "RecordFormat", "Prefs.Shot.Record", "K", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [base "RecordFps", "Prefs.Shot.Fps", 120, "number"]))
+        rows.Push(PrefsForm.Pair([base "PinOpacity", "Prefs.Shot.PinOpacity", "K", "number"], [base "ScrollMax", "Prefs.Shot.ScrollMax", 120, "number"]))
+        beside(base "RecordCursor", "Prefs.Shot.RecordCursor", base "PinBorder", "Prefs.Shot.PinBorder")
+        PrefsForm.AlignPairRows(rows*)
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+    static _Texts(prefix, names) {
+        texts := []
+        for name in names
+            texts.Push(I18n.T(prefix name))
+        return texts
+    }
+
     static BuildDateStamp() {
         base := "Extensions.AutoDate."
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current

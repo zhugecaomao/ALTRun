@@ -53,6 +53,7 @@ ALTRun is a launcher for Windows modeled on [Alfred](https://www.alfredapp.com/)
 | [Dialog Folder Panel](Quick-Switch-Panel) | Search and pick folders in an Open / Save dialog |
 | [File managers](File-Managers) | Open folders in Total Commander, Directory Opus, Arke or ZSDesk; what works with each |
 | [Date Stamp](Date-Stamp) | Add dates when renaming files or at the end of text |
+| [Screenshots](Screenshots) | Capture, draw on, pin and save the screen; long screenshots, recording, OCR |
 
 ### Scripts and automation
 | Page | Contents |

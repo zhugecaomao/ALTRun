@@ -1,0 +1,199 @@
+;===============================================================================
+; Toolbar.ahk - the bar beside the outline or the picture just taken (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; One window without the keyboard focus, drawn by itself. A button's id is given to onPress after the click message has ended:
+; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
+;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "")       "|" a line between
+;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
+; While a drawing tool is chosen (Marks.Tool) a second row has the widths and colors.
+;===============================================================================
+class Toolbar {
+    static Bars := Map(), Icons := ""
+    static Glyphs := Map("Pen", 0xED63, "Marker", 0xE7E6, "Undo", 0xE7A7, "Redo", 0xE7A6, "Scroll", 0xEC8F, "Record", 0xE714, "Pin", 0xE718, "Save", 0xE74E
+        , "Cancel", 0xE711, "Copy", 0xE8C8, "Done", 0xE8FB, "More", 0xE790, "Stop", 0xE71A, "Folder", 0xE838)
+
+    __New(ids, owner, onPress, label := "") {
+        Toolbar._Listen()
+        this.Ids := ids, this.OnPress := onPress, this.Label := label, this.Hover := "", this.Shown := false, this.Scale := 0
+        this.Gui := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08000000" (owner ? " +Owner" owner : ""), "ALTRun Screenshot Bar")
+        this.Hwnd := this.Gui.Hwnd, Toolbar.Bars[this.Hwnd] := this
+    }
+
+    Close() {
+        if !this.Hwnd
+            return
+        ToolTip(), Toolbar.Bars.Delete(this.Hwnd), this.Hwnd := 0, this.Gui.Destroy()
+    }
+    Hide() {
+        if this.Shown
+            ToolTip(), this.Gui.Hide(), this.Shown := false
+    }
+
+    ; The buttons' places for this scale: this.Items [{Id, X, Y, W, H}], this.W, this.H
+    _Layout(s) {
+        size := Round(30 * s), pad := Round(4 * s), x := pad, items := []
+        if (this.Label != "") {
+            w := Gdip.Measure(this.Label, Words.Font, 12 * s).W
+            items.Push({Id: "", X: x + pad, Y: pad, W: Ceil(w) + pad, H: size}), x += Ceil(w) + 3 * pad
+        }
+        for id in this.Ids {
+            if (id = "|") {
+                items.Push({Id: id, X: x + pad // 2, Y: pad, W: 1, H: size}), x += pad + 1
+                continue
+            }
+            items.Push({Id: id, X: x, Y: pad, W: size, H: size}), x += size
+        }
+        this.W := x + pad, this.H := size + 2 * pad
+        if (Marks.Tool != "" && this.HasTools()) {
+            x := pad, y := this.H, small := Round(24 * s)
+            for width in Marks.Widths
+                items.Push({Id: "Width" width, X: x, Y: y, W: small, H: small}), x += small
+            items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1
+            for color in Marks.Colors
+                items.Push({Id: "Color" color, X: x, Y: y, W: small, H: small}), x += small
+            items.Push({Id: "More", X: x, Y: y, W: small, H: small}), x += small
+            this.W := Max(this.W, x + pad), this.H := y + small + pad
+        }
+        this.Items := items, this.Scale := s
+    }
+    HasTools() {
+        for id in this.Ids
+            if (id = "Rect")
+                return true
+        return false
+    }
+
+    Place(area, work) {
+        s := work.Scale, gap := Round(10 * s), label := Round(28 * s), this.Area := area, this.Work := work
+        this._Layout(s)
+        x := Min(Max(area.X + area.W - this.W, work.X), Max(work.X + work.W - this.W, work.X)), y := area.Y + area.H + gap
+        if (y + this.H > work.Y + work.H)
+            y := (area.Y - this.H - gap - label >= work.Y) ? area.Y - this.H - gap - label : work.Y + work.H - this.H - gap
+        DllCall("SetWindowPos", "Ptr", this.Hwnd, "Ptr", -1, "Int", x, "Int", y, "Int", this.W, "Int", this.H, "UInt", 0x50)   ; SWP_SHOWWINDOW | SWP_NOACTIVATE
+        this.Shown := true, this.Redraw()
+    }
+    Refresh() {                                                             ; another tool: the second row comes or goes
+        if this.Shown
+            this.Place(this.Area, this.Work)
+    }
+    Redraw() => DllCall("InvalidateRect", "Ptr", this.Hwnd, "Ptr", 0, "Int", 0)
+
+    ItemAt(x, y) {
+        for item in this.Items
+            if (item.Id != "" && item.Id != "|" && x >= item.X && x < item.X + item.W && y >= item.Y && y < item.Y + item.H)
+                return item
+        return ""
+    }
+
+    ;--- messages -----------------------------------------------------------
+    static _Listen() {
+        static done := false
+        if done
+            return
+        done := true
+        for message, name in Map(0xF, "_OnPaint", 0x14, "_OnErase", 0x200, "_OnMove", 0x202, "_OnUp", 0x2A3, "_OnLeave", 0x21, "_OnActivate")
+            OnMessage(message, ObjBindMethod(Toolbar, name))
+    }
+    static _OnErase(wParam, lParam, msg, hwnd) => Toolbar.Bars.Has(hwnd) ? 1 : ""
+    static _OnActivate(wParam, lParam, msg, hwnd) => Toolbar.Bars.Has(hwnd) ? 3 : ""   ; MA_NOACTIVATE
+    static _OnMove(wParam, lParam, msg, hwnd) {
+        if !Toolbar.Bars.Has(hwnd)
+            return
+        bar := Toolbar.Bars[hwnd], item := bar.ItemAt(lParam << 48 >> 48, lParam << 32 >> 48), id := IsObject(item) ? item.Id : ""
+        if (id = bar.Hover)
+            return 0
+        bar.Hover := id, bar.Redraw()
+        track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
+        ToolTip((id = "") ? "" : Words.Tip(id))
+        return 0
+    }
+    static _OnLeave(wParam, lParam, msg, hwnd) {
+        if Toolbar.Bars.Has(hwnd)
+            Toolbar.Bars[hwnd].Hover := "", Toolbar.Bars[hwnd].Redraw(), ToolTip()
+    }
+    static _OnUp(wParam, lParam, msg, hwnd) {
+        if !Toolbar.Bars.Has(hwnd)
+            return
+        bar := Toolbar.Bars[hwnd]
+        if IsObject(item := bar.ItemAt(lParam << 48 >> 48, lParam << 32 >> 48))
+            press := bar.OnPress, SetTimer(() => press(item.Id), -1)
+        return 0
+    }
+
+    static _OnPaint(wParam, lParam, msg, hwnd) {
+        if !Toolbar.Bars.Has(hwnd)
+            return
+        bar := Toolbar.Bars[hwnd], ps := Buffer(72, 0), dc := DllCall("BeginPaint", "Ptr", hwnd, "Ptr", ps, "Ptr")
+        p := Picture(bar.W, bar.H), p.Graphics((g) => bar._Draw(g))
+        DllCall("BitBlt", "Ptr", dc, "Int", 0, "Int", 0, "Int", bar.W, "Int", bar.H, "Ptr", p.Dc, "Int", 0, "Int", 0, "UInt", 0xCC0020)
+        DllCall("EndPaint", "Ptr", hwnd, "Ptr", ps)
+        return 0
+    }
+
+    _Draw(g) {
+        s := this.Scale
+        Gdip.FillRect(g, Gdip.Brush(0xFAFAFA), -1, -1, this.W + 2, this.H + 2), Gdip.Rect(g, Gdip.Pen(0xB8B8B8, 1), 0, 0, this.W - 1, this.H - 1)
+        for item in this.Items {
+            cx := item.X + item.W / 2, cy := item.Y + item.H / 2, id := item.Id
+            if (id = "") {
+                Gdip.Text(g, this.Label, Words.Font, 12 * s, Gdip.Brush(0x303030), cx, cy, 1)
+                continue
+            }
+            if (id = "|") {
+                Gdip.Line(g, Gdip.Pen(0xD0D0D0, 1), item.X, item.Y + 5 * s, item.X, item.Y + item.H - 5 * s)
+                continue
+            }
+            on := id = Marks.Tool || id = "Width" Marks.Width || id = "Color" Marks.Color
+            if (on || id = this.Hover)
+                Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
+            off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
+            this._Icon(g, id, cx, cy, s, off ? 0xB0B0B0 : (id = "Cancel") ? 0xC42B1C : (id = "Done") ? 0x107C10 : 0x303030)
+        }
+    }
+
+    _Icon(g, id, x, y, s, color) {
+        pen := Gdip.Pen(color, 1.6 * s), r := 7 * s
+        if RegExMatch(id, "^Width(\d+)$", &m) {
+            d := Min(4 + m[1] * 1.3, 15) * s
+            return Gdip.FillEllipse(g, Gdip.Brush(0x303030), x - d / 2, y - d / 2, d, d)
+        }
+        if RegExMatch(id, "^Color(\d+)$", &m) {
+            Gdip.FillRect(g, Gdip.Brush(Integer(m[1])), x - r, y - r, 2 * r, 2 * r)
+            return Gdip.Rect(g, Gdip.Pen(0x909090, 1), x - r, y - r, 2 * r, 2 * r)
+        }
+        switch id {
+            case "Rect":    return Gdip.Rect(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
+            case "Ellipse": return Gdip.Ellipse(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
+            case "Line":    return Gdip.Line(g, pen, x - r, y + r, x + r, y - r)
+            case "Arrow":   return (Gdip.Line(g, pen, x - r, y + r, x + r, y - r), Gdip.Lines(g, pen, [[x - r * 0.1, y - r], [x + r, y - r], [x + r, y + r * 0.1]]))
+            case "Text":    return Gdip.Text(g, "A", "Segoe UI", 18 * s, Gdip.Brush(color), x, y, 1)
+            case "Ocr":     return Gdip.Text(g, "OCR", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1, true)
+            case "Number":  return (Gdip.Ellipse(g, pen, x - r, y - r, 2 * r, 2 * r), Gdip.Text(g, "1", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1))
+            case "Mosaic":
+                Loop 9
+                    if Mod(A_Index, 2)
+                        Gdip.FillRect(g, Gdip.Brush(color), x - r + Mod(A_Index - 1, 3) * r * 0.67, y - r + ((A_Index - 1) // 3) * r * 0.67, r * 0.67, r * 0.67)
+                return Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r)
+            case "Blur":
+                Loop 4
+                    Gdip.FillEllipse(g, Gdip.Brush(color, 40 + A_Index * 20), x - r * (1.25 - A_Index * 0.22), y - r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22), 2 * r * (1.25 - A_Index * 0.22))
+                return
+        }
+        font := Toolbar.IconFont()
+        if (font != "" && Toolbar.Glyphs.Has(id))
+            return Gdip.Text(g, Chr(Toolbar.Glyphs[id]), font, 15 * s, Gdip.Brush(color), x, y, 1)
+        Gdip.Text(g, SubStr(id, 1, 3), "Segoe UI", 10 * s, Gdip.Brush(color), x, y, 1)
+    }
+
+    static IconFont() {                                                     ; Windows 11's icons, Windows 10's, "" without either
+        if (Toolbar.Icons = "") {
+            Gdip.Start(), Toolbar.Icons := " "
+            for name in ["Segoe Fluent Icons", "Segoe MDL2 Assets"]
+                if !DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", name, "Ptr", 0, "Ptr*", &family := 0) {
+                    DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family), Toolbar.Icons := name
+                    break
+                }
+        }
+        return Trim(Toolbar.Icons)
+    }
+}

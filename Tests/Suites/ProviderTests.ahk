@@ -3847,6 +3847,55 @@ class ProviderTests {
         eq("new place wins", AppSettings.MoveGroups(data) "|" data["General"]["Editor"] "|" data["Features"]["Scripts"].Has("Editor"), "1|C:\npp\notepad++.exe|0")
     }
 
+    ; Screenshots: the commands, the line that starts the program and what it is given
+    static Screenshots() {
+        eq := (n, a, e) => TestRunner.Equal("Screenshots." n, a, e), ok := (n, c) => TestRunner.True("Screenshots." n, c)
+        settings := AppSettings.Feature("Screenshot"), saved := settings.Clone(), savedStart := ScreenshotProvider.StartFn, savedScript := ScreenshotProvider.Script, started := ""
+        titles(results) {
+            list := ""
+            for item in results
+                list .= item.Uid " "
+            return RTrim(list)
+        }
+        try {
+            settings["Enabled"] := 1, settings["Keyword"] := "cap"
+            eq("cap: the hint", ScreenshotProvider.Search(SearchQuery("cap")).Length, 1)
+            all := ScreenshotProvider.Search(SearchQuery("cap "))
+            eq("cap and a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("the plain one first", all[1].Uid, "system:Screenshot"), ok("nothing else beside them", all[1].Exclusive)
+            eq("cap record", titles(ScreenshotProvider.Search(SearchQuery("cap record"))), "system:ScreenshotRecord")
+            eq("another word", ScreenshotProvider.Search(SearchQuery("captain")).Length, 0)
+            ok("found without the keyword", InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "system:ScreenshotLong"))
+            settings["Enabled"] := 0
+            ok("off: not offered", !InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "Screenshot"))
+            settings["Enabled"] := 1, given := {}, ScreenshotProvider.Script := A_ScriptDir "\..\Resources\Screenshot\Screenshot.ahk"
+            ScreenshotProvider.StartFn := (line) => (started := line, given.Settings := EnvGet("ALTRUN_SHOT"), given.Texts := EnvGet("ALTRUN_SHOT_TEXT"))
+            settings["OutlineColor"] := "#e81123", settings["Dim"] := 30, SystemProvider.RunCommand("ScreenshotLong")
+            ok("the program and its mode", TextTools.Match(started, 'Screenshot\\Screenshot\.ahk" scroll$')), ok("the color", InStr(given.Settings, "`nOutlineColor=0xe81123`n")), ok("a number", InStr(given.Settings, "`nDim=30`n"))
+            eq("not left behind for other programs", EnvGet("ALTRUN_SHOT") EnvGet("ALTRUN_SHOT_TEXT"), "")
+            settings["OutlineColor"] := "nonsense", ok("a wrong color: the default", InStr(ScreenshotProvider.SettingLines(), "OutlineColor=0x0078D7`n"))
+        } finally {
+            ScreenshotProvider.StartFn := savedStart, ScreenshotProvider.Script := savedScript
+            for name, value in saved
+                settings[name] := value
+        }
+        ; the program knows every setting it is given, and has a text for each it asks for
+        dir := A_ScriptDir "\..\Resources\Screenshot\", code := ""
+        Loop Files, dir "*.ahk"
+            code .= FileRead(A_LoopFileFullPath, "UTF-8") "`n"
+        known := SubStr(code, InStr(code, "static Defaults := Map("), 900), unknown := "", missing := ""
+        Loop Parse, ScreenshotProvider.SettingLines(), "`n"
+            if !InStr(known, '"' StrSplit(A_LoopField, "=")[1] '"')
+                unknown .= A_LoopField " "
+        eq("settings the program doesn't know", unknown, "")
+        pos := 1
+        while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
+            missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
+        for id in ["Rect", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
+            missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
+        eq("texts that are missing", missing, "")
+        ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))
+    }
+
     ; The Scripts folder's subfolders (#975): only with Features.Scripts.Subfolders, up to MaxDepth levels down, not Lib / node_modules /
     ; venv / . and _ folders; files starting with . or _ are never read (#1035); a script in one is named by its path from the folder, the folder's own scripts first
     static ScriptSubfolders() {

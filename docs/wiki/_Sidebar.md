@@ -30,6 +30,7 @@
 - [Dialog Folder Panel](Quick-Switch-Panel)
 - [File managers](File-Managers)
 - [Date Stamp](Date-Stamp)
+- [Screenshots](Screenshots)
 
 *Scripts and automation*
 - [Scripts](Scripts)
@@ -80,6 +81,7 @@
 - [对话框文件夹面板](Quick-Switch-Panel-zh)
 - [文件管理器](File-Managers-zh)
 - [一键加日期](Date-Stamp-zh)
+- [截图](Screenshots-zh)
 
 *脚本和自动化*
 - [脚本扩展](Scripts-zh)

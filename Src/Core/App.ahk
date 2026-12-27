@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.67"
+    static Version := "2026.12.16.68"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -67,7 +67,7 @@ class App {
         Logger.Time("startup: learning, usage, theme", phase)
 
         for provider in [ClipboardProvider, ApplicationProvider, CustomCommandProvider, SnippetProvider, SystemProvider
-                        , CalculatorProvider, WebSearchProvider, BookmarkProvider, BrowserHistoryProvider, SearchHistoryProvider, WindowProvider, MenuProvider, ScriptProvider, FileSearchProvider, TerminalProvider, HelpProvider, RecentProvider, SyncProvider]
+                        , CalculatorProvider, WebSearchProvider, BookmarkProvider, BrowserHistoryProvider, SearchHistoryProvider, WindowProvider, MenuProvider, ScriptProvider, FileSearchProvider, TerminalProvider, HelpProvider, RecentProvider, SyncProvider, ScreenshotProvider]
             ProviderRegistry.Register(provider)
         ProviderRegistry.InitAll()
 
@@ -562,6 +562,9 @@ class App {
         clipboard := AppSettings.Feature("Clipboard")
         if (clipboard["Enabled"] && clipboard["Hotkey"] != "")
             App._TryHotkey(clipboard["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Clipboard")["Keyword"] " "))
+        shots := AppSettings.Feature("Screenshot")
+        if (shots["Enabled"] && shots["Hotkey"] != "")
+            App._TryHotkey(shots["Hotkey"], (*) => ScreenshotProvider.Start("Screenshot"))
         snippets := AppSettings.Feature("Snippets")                         ; lists all snippets ("snip "): without a keyword there's no such list
         if (snippets["Enabled"] && snippets["Hotkey"] != "" && Trim(snippets["Keyword"]) != "")
             App._TryHotkey(snippets["Hotkey"], (*) => SearchWindow.Show(AppSettings.Feature("Snippets")["Keyword"] " "))

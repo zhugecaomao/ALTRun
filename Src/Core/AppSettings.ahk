@@ -560,6 +560,14 @@ class AppSettings {
         ["Features.FileSearch"    , "MaxEntries"          , 1000, 2000000],
         ["Features.FileSearch"    , "RefreshMinutes"      , 5, 10080],     ; FileIndex uses at least 5 anyway
         ["Features.Sync"          , "KeepLogDays"         , 0, 3650],      ; 0 = kept
+        ["Features.Screenshot"    , "Dim"                 , 0, 90],
+        ["Features.Screenshot"    , "OutlineWidth"        , 1, 10],
+        ["Features.Screenshot"    , "Delay"               , 1, 60],
+        ["Features.Screenshot"    , "BarSeconds"          , 1, 60],
+        ["Features.Screenshot"    , "JpegQuality"         , 10, 100],
+        ["Features.Screenshot"    , "PinOpacity"          , 20, 100],
+        ["Features.Screenshot"    , "ScrollMax"           , 1000, 60000],
+        ["Features.Screenshot"    , "RecordFps"           , 1, 30],
         ["Extensions.QuickSwitch" , "RecentFolders"       , 0, 100]
     ]
 
@@ -835,6 +843,31 @@ class AppSettings {
                 "SearchHistory", Map(
                     "Enabled", 1,
                     "Keyword", "hs"                                         ; "hs words" searches the earlier searches (#840); how many are kept: Keyboard.HistorySize
+                ),
+                "Screenshot", Map(                                          ; ScreenshotProvider and Resources\Screenshot
+                    "Enabled"      , 1,
+                    "Hotkey"       , "",                                    ; choose an area; the other commands get hotkeys on the Hotkeys page
+                    "Keyword"      , "cap",                                 ; "cap " lists the screenshot commands
+                    "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
+                    "Controls"     , 1,                                     ; a click takes the control under the mouse, not only the window
+                    "Magnifier"    , 1,
+                    "Dim"          , 45,                                    ; % the screen is darkened while choosing
+                    "OutlineColor" , "0078D7",
+                    "OutlineWidth" , 2,
+                    "Cursor"       , 0,                                     ; the mouse pointer in the picture
+                    "Delay"        , 3,                                     ; seconds, for the command "After a Delay"
+                    "BarSeconds"   , 5,                                     ; how long the bar stays beside a copied picture
+                    "Folder"       , "",                                    ; "" = Pictures\Screenshots
+                    "Prefix"       , "screenshot",                          ; the date and time follow in the file name
+                    "Format"       , "png",                                 ; png / jpg / bmp
+                    "JpegQuality"  , 90,
+                    "AutoSave"     , 0,
+                    "PinOpacity"   , 100,
+                    "PinBorder"    , 1,
+                    "ScrollMax"    , 20000,                                 ; the longest long screenshot, in pixels
+                    "RecordFormat" , "mp4",                                 ; mp4 / gif (at most 10 pictures a second)
+                    "RecordFps"    , 15,
+                    "RecordCursor" , 1
                 ),
                 "Sync", Map(
                     "Enabled"    , 1,                                       ; the sync tasks (SyncTasks) in the search results

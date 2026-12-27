@@ -1,0 +1,60 @@
+# Screenshots on a real Windows desktop (Tests\Integration\ScreenshotCheck.ahk): choosing, drawing, pinning, long pictures, recording. With
+# Windows' heap checks on (page heap), so a memory error ends the program at once instead of showing up now and then somewhere else.
+# On pull requests that change it, on main, and by hand
+name: Screenshots
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - Resources/Screenshot/**
+      - Tests/Integration/ScreenshotCheck.ahk
+      - .github/workflows/screenshot.yml
+      - .github/actions/setup-ahk/**
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check (${{ matrix.part }})
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [outline, marks, pins, record]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download AutoHotkey v2
+        uses: ./.github/actions/setup-ahk
+
+      - name: Check
+        shell: pwsh
+        run: |
+          $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AutoHotkey64.exe"
+          New-Item $key -Force | Out-Null; Set-ItemProperty $key GlobalFlag 0x02000000 -Type DWord; Set-ItemProperty $key PageHeapFlags 3 -Type DWord
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ScreenshotCheck.ahk', '${{ matrix.part }}', 'C:\ScreenshotCheck' `
+                  -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
+          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err; throw "The check didn't finish in 5 minutes" }
+          Get-Content check.log, check.err
+          $crashes = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'} -ErrorAction SilentlyContinue | Where-Object Message -match 'AutoHotkey')
+          if ($crashes) { $crashes[0].Message; throw "$($crashes.Count) crash(es)" }
+          if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
+
+      - name: Pictures of the failed check
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.part }}
+          path: C:\ScreenshotCheck
