@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.70"
+    static Version := "2026.12.16.71"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -41,6 +41,8 @@ class App {
             return AdminHelper.Run(A_Args[1])
         if (A_Args.Length && A_Args[1] = DialogList.Arg)                    ; started by ALTRun to select a file in a dialog; it does only that
             return DialogList.Run(A_Args)
+        if (A_Args.Length && A_Args[1] = UpdateChecker.DownloadArg)         ; started by ALTRun to download an update; it does only that
+            return UpdateChecker.RunDownload(A_Args)
         if App.HandOff()
             ExitApp()
         if A_IsAdmin
@@ -247,6 +249,15 @@ class App {
         Logger.Debug("App: arguments from a new instance: " (args.Length ? args[1] " (" args.Length ")" : "none"))
         SetTimer(() => App._HandleCommandLine(args, true), -1)              ; reply first (the sender is waiting), then handle it: it may open an edit dialog
         return 1
+    }
+
+    ; The command line that starts ALTRun once more for one task, which may take long or hang, with these arguments
+    static ScriptFile := A_ScriptFullPath                                   ; replaced in the tests
+    static OwnLine(args*) {
+        line := (A_IsCompiled ? "" : '"' A_AhkPath '" /ErrorStdOut ') '"' App.ScriptFile '"'
+        for arg in args
+            line .= " " Win.QuoteArg(arg)
+        return line
     }
 
     ; Closes the other ALTRun (a normal exit, saving the learned ranking etc.); killed if it hasn't exited after 3 s
@@ -976,6 +987,10 @@ class App {
         }
         if (args.Length >= 2 && args[1] = "-AdminHelperNote") {             ; a line for the log from the helper for administrator windows
             Logger.Debug("AdminHelper: " SubStr(args[2], 1, 300))
+            return
+        }
+        if (args.Length >= 2 && args[1] = "-ScreenshotNote") {              ; the same from a screenshot (Clip.Tell): the clipboard was held up
+            Logger.Warn("Screenshot: " SubStr(args[2], 1, 300))
             return
         }
         if (args.Length >= 1 && args[1] = "-Update") {                     ; handed over to a running ALTRun: any program could have sent it (to one

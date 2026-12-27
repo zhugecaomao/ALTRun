@@ -68,7 +68,7 @@ The outline stays and a bar appears below it.
 | OCR | Copy its text |
 | The up-down arrows / the camera | Long screenshot / record this area |
 
-A copied screenshot is in the [clipboard history](Clipboard) too.
+A copied screenshot is in the [clipboard history](Clipboard) too. When another program keeps the clipboard busy, ALTRun waits up to 3 seconds and then asks whether to try again; the picture isn't lost.
 
 Three more steps can follow by themselves, all off by default, in Preferences → Screenshots:
 

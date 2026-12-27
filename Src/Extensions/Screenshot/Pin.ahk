@@ -104,7 +104,7 @@ class Pin {
             case 0x34, 0x64: Pin.Turn(2, true)                              ; upside down: turned half, mirrored
             case 0xBB, 0x6B: Pin.ZoomTo(Pin.Zoom * 1.1)
             case 0xBD, 0x6D: Pin.ZoomTo(Pin.Zoom / 1.1)
-            case 0x43: GetKeyState("Ctrl") ? Pin.Shot.ToClipboard() : 0
+            case 0x43: GetKeyState("Ctrl") ? SetTimer(() => Screenshot.Copy(Pin.Shot), -1) : 0
             case 0x53: GetKeyState("Ctrl") ? SetTimer(() => Screenshot.Save(Pin.Shot, Pin.Gui), -1) : 0
             default: return
         }
@@ -152,7 +152,7 @@ class Pin {
         m := Menu(), sub := Menu()
         for level in [100, 80, 60, 40]
             sub.Add(level "%", ((level, *) => (Pin.Alpha := Round(level * 2.55), WinSetTransparent(Pin.Alpha, Pin.Gui))).Bind(level))
-        m.Add(Words.Get("Menu.Copy") "`tCtrl+C", (*) => Pin.Shot.ToClipboard()), m.Add(Words.Get("Menu.Save") "`tCtrl+S", (*) => Screenshot.Save(Pin.Shot, Pin.Gui))
+        m.Add(Words.Get("Menu.Copy") "`tCtrl+C", (*) => Screenshot.Copy(Pin.Shot)), m.Add(Words.Get("Menu.Save") "`tCtrl+S", (*) => Screenshot.Save(Pin.Shot, Pin.Gui))
         m.Add(Words.Get("Menu.Read"), (*) => Pin.Read()), m.Add()
         m.Add(Words.Get("Menu.Original"), (*) => Pin.ZoomTo(1)), m.Add(Words.Get("Menu.Opacity"), sub)
         m.Add(Words.Get("Menu.Left") "`t1", (*) => Pin.Turn(3)), m.Add(Words.Get("Menu.Right") "`t2", (*) => Pin.Turn(1))

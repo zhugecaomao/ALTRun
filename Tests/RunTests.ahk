@@ -174,7 +174,7 @@ if (A_Args.Length && A_Args[1] = "DelayedStartCheck")                  ; RunTest
     ExitApp(DelayedStartCheck.Run())
 if (A_Args.Length && A_Args[1] = "AdminDialogCheck")                   ; RunTests.ahk AdminDialogCheck: Quick Switch in an administrator dialog through the helper (see the file)
     ExitApp(AdminDialogCheck.Run(A_Args))
-DialogList.Script := RegExReplace(A_ScriptDir, "\\[^\\]+$") "\ALTRun.ahk"   ; not this script: it would run the tests again
+App.ScriptFile := RegExReplace(A_ScriptDir, "\\[^\\]+$") "\ALTRun.ahk"   ; not this script: it would run the tests again
 TestRunner.Run(A_Args.Length && A_Args[1] = "-Shard" ? (A_Args.Length >= 2 ? A_Args[2] : "?") : "")
 
 class TestRunner {

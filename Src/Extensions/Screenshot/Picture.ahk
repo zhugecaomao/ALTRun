@@ -62,12 +62,7 @@ class Picture {
 
     ToClipboard() {
         png := this._Image((image) => Picture._PngMemory(image))
-        Loop 20 {                                                           ; another program may hold the clipboard for a moment
-            if (opened := DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
-                break
-            Sleep(25)
-        }
-        if !opened
+        if !Clip.Open()
             return false
         DllCall("EmptyClipboard")
         size := ((this.W * 3 + 3) & ~3) * this.H
@@ -80,7 +75,9 @@ class Picture {
         done := DllCall("SetClipboardData", "UInt", 8, "Ptr", memory, "Ptr") != 0
         if png
             DllCall("SetClipboardData", "UInt", DllCall("RegisterClipboardFormatW", "Str", "PNG", "UInt"), "Ptr", png, "Ptr")
-        DllCall("CloseClipboard")
+        DllCall("CloseClipboard"), Clip.Sequence := DllCall("GetClipboardSequenceNumber", "UInt")
+        if !done
+            Clip.Tell("the clipboard didn't take the picture (" this.W " x " this.H ")")
         return done
     }
 
@@ -105,7 +102,7 @@ class Picture {
 
     ; An image on the clipboard or in a file, on white where it is see-through; "" when there is none
     static FromClipboard() {
-        if !DllCall("IsClipboardFormatAvailable", "UInt", 2) || !DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+        if !DllCall("IsClipboardFormatAvailable", "UInt", 2) || !Clip.Open()
             return ""
         Gdip.Start(), image := 0
         if (bitmap := DllCall("GetClipboardData", "UInt", 2, "Ptr"))        ; CF_BITMAP: Windows makes it from the other formats
@@ -229,7 +226,35 @@ class Gdip {
 
 ; Text on the clipboard. A_Clipboard throws when another program keeps the clipboard open for longer than #ClipboardTimeout (a second)
 class Clip {
+    static WaitMs := 3000, Holder := "", Sequence := 0
+
+    ; OpenClipboard, waiting for a program that keeps it open: WeChat, for one, for more than a second (#730). Holder: that program
+    static Open() {
+        began := A_TickCount, Clip.Holder := ""
+        while !DllCall("OpenClipboard", "Ptr", A_ScriptHwnd) {
+            try Clip.Holder := WinGetProcessName(DllCall("GetOpenClipboardWindow", "Ptr"))
+            if (A_TickCount - began > Clip.WaitMs)
+                return (Clip.Tell("the clipboard is kept open by " (Clip.Holder != "" ? Clip.Holder : "another program") ", not copied"), false)
+            Sleep(25)
+        }
+        if (A_TickCount - began > 500)
+            Clip.Tell("waited " (A_TickCount - began) " ms for the clipboard, kept open by " (Clip.Holder != "" ? Clip.Holder : "another program"))
+        return true
+    }
+
+    ; A line for ALTRun's log: WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
+    static Tell(what) {
+        if !(altrun := Settings.Get("AltRun"))
+            return
+        text := "-ScreenshotNote`n" what "`n", data := Buffer(StrPut(text, "UTF-16")), StrPut(text, data, "UTF-16")
+        copyData := Buffer(A_PtrSize * 3, 0), NumPut("UPtr", 0x414C5452, copyData), NumPut("UInt", data.Size, copyData, A_PtrSize), NumPut("Ptr", data.Ptr, copyData, A_PtrSize * 2)
+        DllCall("SendMessageTimeoutW", "Ptr", altrun, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData, "UInt", 2, "UInt", 1000, "Ptr*", 0)
+    }
+
     static Write(text) {
+        if !Clip.Open()
+            return false
+        DllCall("CloseClipboard")
         try A_Clipboard := text
         catch
             return false

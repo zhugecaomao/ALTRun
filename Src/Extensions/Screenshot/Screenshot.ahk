@@ -38,7 +38,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI")
+        , "PinOpacity", 100, "PinBorder", 1, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "AltRun", 0)
     static _values := ""
 
     static Get(name) {
@@ -987,9 +987,25 @@ class Screenshot {
             Screenshot.Shot.Save(Settings.NewFile(), Settings.Get("JpegQuality"))
         if (action != "")
             return Screenshot.Act(action)
-        copied := Screenshot.Shot.ToClipboard()
+        copied := Screenshot.Copy(Screenshot.Shot)
         if !Screenshot.AfterCopy(copied)
             Screenshot.Finished(copied)
+    }
+
+    ; Onto the clipboard. While another program keeps that open, asks in front of the other windows: the picture isn't lost
+    static Copy(shot) {
+        while !shot.ToClipboard()
+            if (MsgBox(Words.Get("ClipboardBusy") (Clip.Holder != "" ? " (" Clip.Holder ")" : ""), "ALTRun", 0x50035) != "Retry")   ; Retry / Cancel, topmost
+                return false
+        return true
+    }
+    ; A moment later: another program may have put its own picture there meanwhile (Windows' Snipping Tool writes each of its up to three
+    ; times, within a second). An image of another size makes way for this one, once
+    static KeepMs := 400
+    static Keep(shot) {
+        if (DllCall("GetClipboardSequenceNumber", "UInt") = Clip.Sequence || !IsObject(now := Picture.FromClipboard()) || now.W = shot.W && now.H = shot.H)
+            return
+        Clip.Tell("another picture (" now.W " x " now.H ") took the place of the one just copied (" shot.W " x " shot.H "): copied again"), shot.ToClipboard()
     }
 
     ; What else a copied picture does (Settings.PasteAfter, PinAfter); true: it is pinned, this program goes on as the pin
@@ -1015,6 +1031,8 @@ class Screenshot {
         shot := Screenshot.Shot, Screenshot.Note("copied " shot.W " x " shot.H), Screenshot.Adjusting := false
         Screenshot.Bar := Toolbar(["|", "Save", "Pin", "Ocr", "|", "Cancel"], 0, (id) => Screenshot.Act(id), Words.Get(copied ? "Copied" : "ClipboardBusy", shot.W " × " shot.H))
         Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000
+        if copied
+            SetTimer(() => Screenshot.Keep(shot), -Screenshot.KeepMs)
         SetTimer(Screenshot._watchTimer := () => Screenshot.WatchBar(), 200)
     }
     static _until := 0, _watchTimer := ""
@@ -1032,11 +1050,9 @@ class Screenshot {
         Screenshot.CloseBar(), shot := Screenshot.Shot, area := Screenshot.Taken
         switch action {
             case "Done":
-                if !(copied := shot.ToClipboard())
-                    MsgBox(Words.Get("ClipboardBusy", ""), "ALTRun", 48)
-                Screenshot.Note("copied " shot.W " x " shot.H)
+                copied := Screenshot.Copy(shot), Screenshot.Note("copied " shot.W " x " shot.H)
                 if !Screenshot.AfterCopy(copied)
-                    ExitApp()
+                    (copied ? (Sleep(Screenshot.KeepMs), Screenshot.Keep(shot)) : 0), ExitApp()
             case "Save":   Screenshot.Save(shot), ExitApp()
             case "Pin":    Pin.Show(shot, area.X, area.Y)
             case "Ocr":    Reader.Read(shot, area)
