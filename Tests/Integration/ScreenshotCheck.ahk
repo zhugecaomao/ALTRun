@@ -412,8 +412,17 @@ AltrunPart() {
             break
     }
     Check("ALTRun started", ready != 0), Send("{Esc}"), Sleep(300), g.Restore(), WinActivate(g.Hwnd), Sleep(500)
+    Written(before := "") {                                                 ; files of ours in TEMP and beside the program, but for Data (the area and the tools used last)
+        files := Map(), fresh := ""
+        for dir in [A_Temp, app]
+            Loop Files, dir "\*", "R"
+                if ((dir = app || A_LoopFileName ~= "i)altrun|\.ahk$|screenshot") && !InStr(A_LoopFileFullPath, app "\Data\"))
+                    files[A_LoopFileFullPath] := true, fresh .= (IsObject(before) && !before.Has(A_LoopFileFullPath)) ? A_LoopFileFullPath " " : ""
+        return IsObject(before) ? fresh : files
+    }
+    there := Written()
     A_Clipboard := "", ToAltrun("{PrintScreen}"), Check("PrintScreen, as installed", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A") " " WinGetTitle("A")), Sleep(500)   ; not Windows' own
-    Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), Send("{Enter}"), Sleep(800), Check("copied", Clipped(200, 100, "3366CC"), Got())
+    Pick(L, T, L + 199, T + 99), Shot("q1-chinese"), fresh := Written(there), Send("{Enter}"), Sleep(800), fresh .= Written(there), Check("no file written for it", fresh = "", fresh), Check("copied", Clipped(200, 100, "3366CC"), Got())
     for typed in ["cap ", "jt", "jietu", "screenshot"]
         ToAltrun("!{Space}"), Sleep(900), SendText(typed), Sleep(900), Shot("q2-" Trim(typed)), Send("{Esc}"), Sleep(150), Send("{Esc}"), Sleep(300)
     ToAltrun("!{Space}"), Sleep(900), SendText("cap "), Sleep(900), Send("{Enter}"), Check("the first command of cap", WinWait("ALTRun Screenshot", , 8) != 0), Sleep(300), Send("{Esc}")
