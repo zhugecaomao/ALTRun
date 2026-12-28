@@ -288,9 +288,9 @@ class PrefsForm {
         ctrl.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, path) ? 1 : 0
         PrefsForm.Bind(path, () => ctrl.Value)
         ctrl.GetPos(, , , &h)
-        PrefsForm._y := top + 2
+        PrefsForm._y := top + 1                                             ; the smaller text on the same baseline
         PrefsForm.Desc(labelKey, descX), PrefsForm._Describe(ctrl, labelKey)
-        PrefsForm._y := top + Max(20, h + 3)
+        PrefsForm._y := top + Max(21, h + 4)                                ; Chinese and Japanese check boxes are taller
         return ctrl
     }
 
