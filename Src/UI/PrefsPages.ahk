@@ -267,7 +267,7 @@ class PrefsPages {
         Themes() {
             PrefsForm.Section("Prefs.Section.Theme")
             themeNames := ThemeManager.Names()
-            gallery := PrefsPages._ThemeGallery("Appearance.Theme", themeNames, 352)   ; three rows of thumbnails and the top of the next one (shows it can scroll)
+            gallery := PrefsPages._ThemeGallery("Appearance.Theme", themeNames, 372)   ; three and a half rows of thumbnails (shows it can scroll)
             PrefsForm.Section("Prefs.Section.CustomThemes")                 ; the website's theme builder first: making a theme starts there
             PrefsForm.Buttons(["Prefs.EditThemeOnline", (*) => PrefsPages._EditThemeOnline(gallery, themeNames)]
                 , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themeNames)]

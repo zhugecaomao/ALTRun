@@ -1698,7 +1698,7 @@ class Shots {
         r := Shots.FrameRect(hwnd)
         if (r.Y < 0)                                                        ; at 150% the window is tall, and centering would push its title bar above the screen
             WinMove(, 0, , , hwnd)
-        WinActivate(hwnd)
+        WinActivate(hwnd), CoordMode("Mouse", "Screen"), MouseMove(0, 0, 0)  ; (no hover on a theme or list row)
         Sleep(1500)
         return hwnd
     }
