@@ -274,7 +274,7 @@ MarksPart() {
 PinsPart() {
     global
     ; pins: from the clipboard (text, color, image), turned, told
-    Run2(mode) => (Run(program ' "' script '" ' mode, , , &pid), Sleep(1100), pid)
+    Run2(mode) => (Run(program ' "' script '" ' mode, , , &pid), (mode = "clip") ? (WinWait("ALTRun Pinned Picture ahk_pid " pid, , 8), Sleep(300)) : Sleep(1100), pid)   ; the first start on a PC took 1.1 s in 1 of 10 runs
     PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
     Mode("copy"), MouseMove(500, 300, 2)
     A_Clipboard := "Hello pin`nsecond line", p1 := Run2("clip"), Check("a text pinned", PinOf(p1) != 0, Windows(p1)), Shot("p1-text")
