@@ -171,9 +171,9 @@ class Border {
     ; A bar is kept out of the pictures only where it lies on the area (no room beside it): such a window is on the monitor alone, so somebody
     ; working over Chrome Remote Desktop and the like doesn't see it, and could not stop a recording
     static KeepOut(hwnd, area) {
-        WinGetPos(&x, &y, &w, &h, hwnd)
-        Border.NotSeen(hwnd, x < area.X + area.W && x + w > area.X && y < area.Y + area.H && y + h > area.Y)
+        WinGetPos(&x, &y, &w, &h, hwnd), Border.NotSeen(hwnd, Border.Overlap({X: x, Y: y, W: w, H: h}, area))
     }
+    static Overlap(a, b) => a.X < b.X + b.W && a.X + a.W > b.X && a.Y < b.Y + b.H && a.Y + a.H > b.Y
     Close() {
         for g in this.Lines
             g.Destroy()

@@ -69,13 +69,17 @@ class Toolbar {
     }
 
     Place(area, work) {
-        s := work.Scale, gap := Round(10 * s), label := Round(28 * s), this.Area := area, this.Work := work
-        this._Layout(s)
+        at := this.Where(area, work), this.Area := area, this.Work := work
+        DllCall("SetWindowPos", "Ptr", this.Hwnd, "Ptr", -1, "Int", at.X, "Int", at.Y, "Int", at.W, "Int", at.H, "UInt", 0x50)   ; SWP_SHOWWINDOW | SWP_NOACTIVATE
+        this.Shown := true, this.Redraw()
+    }
+    ; Where Place puts it -> {X, Y, W, H}
+    Where(area, work) {
+        s := work.Scale, gap := Round(10 * s), label := Round(28 * s), this._Layout(s)
         x := Min(Max(area.X + area.W - this.W, work.X), Max(work.X + work.W - this.W, work.X)), y := area.Y + area.H + gap
         if (y + this.H > work.Y + work.H)
             y := (area.Y - this.H - gap - label >= work.Y) ? area.Y - this.H - gap - label : work.Y + work.H - this.H - gap
-        DllCall("SetWindowPos", "Ptr", this.Hwnd, "Ptr", -1, "Int", x, "Int", y, "Int", this.W, "Int", this.H, "UInt", 0x50)   ; SWP_SHOWWINDOW | SWP_NOACTIVATE
-        this.Shown := true, this.Redraw()
+        return {X: x, Y: y, W: this.W, H: this.H}
     }
     Refresh() {                                                             ; another tool: the second row comes or goes
         if this.Shown

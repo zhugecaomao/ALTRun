@@ -3966,6 +3966,13 @@ class ProviderTests {
             eq("not left behind for other programs", EnvGet("ALTRUN_SHOT") EnvGet("ALTRUN_SHOT_TEXT"), "")
             ok("the notices in the theme's colors", InStr(given.Settings, "`nNoticeBack=1E1F22`n") && InStr(given.Settings, "`nNoticeText=E8E8E8`n") && InStr(given.Settings, "`nNoticeFont=") && !InStr(given.Settings, "NoticeEdge"))
             settings["OutlineColor"] := "nonsense", ok("a wrong color: the default", InStr(ScreenshotProvider.SettingLines(), "OutlineColor=0x0078D7`n"))
+            ; how to stop a recording, said before it starts: its hotkey, not one of another command or one for some window only
+            hotkeys := AppSettings.Data["Hotkeys"], keyOf := () => TextTools.Match(ScreenshotProvider.SettingLines(), "`nRecordKey=([^`n]*)`n", &m) ? m[1] : "none"
+            try {
+                AppSettings.Data["Hotkeys"] := [], eq("the hotkey of a recording: none", keyOf(), "")
+                AppSettings.Data["Hotkeys"] := [Map("Key", "^!s", "Action", "ScreenshotLong"), Map("Key", "^!w", "Action", "ScreenshotRecord", "WinTitle", "Notepad"), Map("Key", "", "Action", "ScreenshotRecord"), Map("Key", "^!r", "Action", "ScreenshotRecord")]
+                eq("... the one that always works", keyOf(), "Ctrl+Alt+R")
+            } finally AppSettings.Data["Hotkeys"] := hotkeys
             ; the log: which one was started, why one couldn't be (without paths), and whether the program is to tell its steps
             Throws(message) {
                 throw Error(message)

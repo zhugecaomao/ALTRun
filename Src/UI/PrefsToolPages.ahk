@@ -93,7 +93,7 @@ class PrefsToolPages {
             PrefsForm.Section("Prefs.Section.ShotPins")
             row("PinOpacity", small, "number"), PrefsToolPages._PinSwitch(page, check("PinBorder", "PinThrough")[2], base "PinThrough")
             PrefsForm.Section("Prefs.Section.ShotRecord")
-            row("RecordFormat", wide, "choice", ["mp4", "gif"], kinds), row("RecordFps", small, "number"), check("RecordCursor")
+            row("RecordFormat", wide, "choice", ["mp4", "gif"], kinds), row("RecordFps", small, "number"), check("RecordCursor", "RecordHideBar")
             PrefsForm.Section("Prefs.Section.ShotLong")
             row("ScrollMax", small, "number")
         }

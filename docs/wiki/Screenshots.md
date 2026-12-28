@@ -151,9 +151,9 @@ Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in t
 
 Another way to stop: run "Record the Screen (MP4 / GIF)" again while it records (or press its hotkey). It stops and saves, as with the stop button. `Esc` doesn't end a recording.
 
-When the whole screen is recorded there is no room for the bar beside it, so it is inside the area. Windows then shows it on the monitor only, to keep it out of the recording. Over remote control programs such as Chrome Remote Desktop you don't see it either: run "Record the Screen" again to stop, or record a smaller area.
+When there is no room for the bar beside the area, as with the whole screen, see [Recording the whole screen](#recording-the-whole-screen).
 
-Three settings are for recordings, all in Preferences → Screenshots → Pins and recording, under **Recording**. They count from the next recording.
+Four settings are for recordings, all in Preferences → Screenshots → Pins and recording, under **Recording**. They count from the next recording.
 
 ### MP4 or GIF
 **Format** (`RecordFormat`) is the kind of file:
@@ -189,6 +189,18 @@ About how large one minute of MP4 gets, worked out from the data rate ALTRun ask
 
 ### The pointer in a recording
 **Include the mouse pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is another **Include the mouse pointer** (`Cursor`), on the tab **Picture and file** under **Picture**, off by default.
+
+### Recording the whole screen
+When there is no room for the bar beside the area, as with the whole screen, it has to be inside it. Then it can't be both out of the video and on a remote screen, so you choose, with **Keep the bar out of the recording** (`RecordHideBar`, on by default):
+
+| | The video | On the PC's own monitor | Over Chrome Remote Desktop and the like |
+|---|---|---|---|
+| On (default) | Without the bar | You see the bar | You don't see it: Windows shows such a window on the monitor only |
+| Off | The bar is in it | You see the bar | You see the bar |
+
+When it is on, ALTRun first says for 2 seconds how to stop: `Recording starts. To stop it, press Ctrl+Alt+R or run "Record the Screen" again.` The recording starts after that, so the notice isn't in it. A hotkey is named only when the command has one that works in every window (Preferences → Hotkeys → **Add...**, "Record the Screen (MP4 / GIF)"). Running the command again while the notice is there cancels: nothing is recorded.
+
+With room beside the area this setting changes nothing: the red frame and the bar are outside it, never in the video, can also be seen on a remote screen, and the recording starts at once.
 
 ## Reading text
 Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. ALTRun calls it directly, without saving the picture. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder and your key for its online recognition (`VOLC_AK`, `VOLC_SK` in Preferences → Variables), that script reads online instead.
@@ -266,6 +278,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Recording: Format | `RecordFormat` | `mp4` | `mp4`, `gif` | The kind of file of a recording: MP4 video or GIF animation. See [MP4 or GIF](#mp4-or-gif) |
 | Recording: Frame rate | `RecordFps` | 15 | 1 to 30 (GIF: at most 10) | How many pictures a second a recording has: more is smoother and larger. See [Frames per second](#frames-per-second) |
 | Recording: Include the mouse pointer | `RecordCursor` | 1 | 0, 1 | The mouse pointer is in the recording. See [The pointer in a recording](#the-pointer-in-a-recording) |
+| Recording: Keep the bar out of the recording | `RecordHideBar` | 1 | 0, 1 | Matters only when there is no room for the bar beside the area, as with the whole screen. 1: it isn't in the video, and can't be seen on a remote screen. 0: it can always be seen, and is in the video. See [Recording the whole screen](#recording-the-whole-screen) |
 | Long screenshots: Maximum height | `ScrollMax` | 20000 | 1000 to 60000 pixels | A long screenshot ends at about this height. Set more for very long pages; such pictures need more memory, and not every program can open them |
 
 ## When something goes wrong

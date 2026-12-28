@@ -6,21 +6,31 @@
 ;===============================================================================
 class Record {
     static Title := "ALTRun Screenshot Recording"                          ; of its bar
-    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", _tickTimer := ""
+    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", TellMs := 2000, _tickTimer := ""
 
     static Begin(area) {
         gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
         w := Max(area.W & ~1, gif ? 16 : 64), h := Max(area.H & ~1, gif ? 16 : 64)   ; H.264 wants even sizes, and can't do very small ones
         area := {X: Max(Min(area.X, Screenshot.X + Screenshot.W - w), Screenshot.X), Y: Max(Min(area.Y, Screenshot.Y + Screenshot.H - h), Screenshot.Y), W: w, H: h}
         Record.Area := area, Record.File := Settings.NewFile(gif ? "gif" : "mp4"), Record.Shot := Picture(area.W, area.H)
+        OnMessage(Record.StopMessage, (*) => (SetTimer(() => Record.End(true), -1), 0))
+        Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), Record.Title)
+        if (Settings.Get("RecordHideBar") && Border.Overlap(Record.Bar.Where(area, Record.Monitor()), area))
+            Record.TellHowToStop()
         try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Mp4Writer(Record.File, area.W, area.H, fps)
         catch as e
             return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
-        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), Record.Title), Border.NotSeen(Record.Bar.Hwnd), Record.PlaceBar()
-        OnMessage(Record.StopMessage, (*) => (SetTimer(() => Record.End(true), -1), 0))
+        Record.Border := Border(area), Border.NotSeen(Record.Bar.Hwnd, Settings.Get("RecordHideBar")), Record.PlaceBar()
         Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
         Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
+    }
+
+    ; The bar can't be seen over a remote control program when it is kept out of the recording (Border.KeepOut): said before it starts, so it isn't in it
+    static TellHowToStop() {
+        key := Settings.Get("RecordKey"), Notice.Show((key != "") ? Words.Get("HowToStopKey", key) : Words.Get("HowToStop"), 0, Record.Area)
+        Sleep(Record.TellMs), Notice.Hide()
+        try DllCall("dwmapi\DwmFlush")
     }
 
     ; Not interrupted (Critical): ended between copying the screen and writing it, there would be no writer any more
@@ -41,16 +51,20 @@ class Record {
             shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.PlaceBar()
     }
     static PlaceBar() {
-        area := Record.Area, Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true)), Border.KeepOut(Record.Bar.Hwnd, area)
+        Record.Bar.Place(Record.Area, Record.Monitor())
+        if Settings.Get("RecordHideBar")
+            Border.KeepOut(Record.Bar.Hwnd, Record.Area)
     }
+    static Monitor() => Screenshot.MonitorAt(Record.Area.X + Record.Area.W - 1, Record.Area.Y + Record.Area.H - 1, true)   ; where the bar goes
 
     ; "Record the Screen" while one is recording: that one is finished, as with its button -> whether there was one
     static StopMessage := DllCall("RegisterWindowMessageW", "Str", "ALTRun.StopRecording", "UInt")
     static StopRunning() {
-        stopped := false
+        stopped := false, saved := DetectHiddenWindows(true)                ; its bar is hidden while it says how to stop
         for hwnd in WinGetList(Record.Title)
             if !DllCall("IsHungAppWindow", "Ptr", hwnd)
                 PostMessage(Record.StopMessage, 0, 0, , hwnd), stopped := true
+        DetectHiddenWindows(saved)
         return stopped
     }
 
@@ -63,8 +77,8 @@ class Record {
     }
 
     static End(keep) {
-        if !IsObject(Record.Writer)                                         ; asked twice
-            return
+        if !IsObject(Record.Writer)                                         ; asked twice, or before it started: then there is nothing to save
+            return Record.Started ? 0 : ExitApp()
         Record.Bar.Close(), Record.Border.Close(), Record.Finish(keep ? "stopped" : "cancelled")
         if !keep
             return (Record._Delete(), ExitApp())

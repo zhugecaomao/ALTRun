@@ -1462,6 +1462,8 @@ class I18n {
         s["Shot.Menu.CloseAll"] := "Close All Pinned Pictures"
         s["Shot.Scrolling"] := "Scrolling: {1} px"
         s["Shot.Recording"] := "Recording {1}"
+        s["Shot.HowToStop"] := "Recording starts. To stop it, run `"Record the Screen`" again."
+        s["Shot.HowToStopKey"] := "Recording starts. To stop it, press {1} or run `"Record the Screen`" again."
         s["Shot.Recorded"] := "Saved and copied: {1}"
         s["Shot.CantRecord"] := "Recording could not start: {1}"
         s["Shot.Tip.Rect"] := "Rectangle (Shift: square)"
@@ -1603,6 +1605,8 @@ class I18n {
         s["Prefs.Shot.Middle.Save"] := "Save"
         s["Prefs.Shot.Middle.Ocr"] := "Read the text"
         s["Prefs.Shot.RecordCursor"] := "Include the mouse pointer"
+        s["Prefs.Shot.RecordHideBar"] := "Keep the bar out of the recording"
+        s["Prefs.Shot.RecordHideBar.Desc"] := "Matters when there is no room beside the area, as with the whole screen. On: it isn't in the video, but over Chrome Remote Desktop and the like you can't see it; run `"Record the Screen`" again to stop. Off: you always see it, and it is in the video."
 
         s["Sync.Keyword"]                  := "Folder sync tasks"
         s["Sync.RunTitle"]                 := "Sync: {1}"

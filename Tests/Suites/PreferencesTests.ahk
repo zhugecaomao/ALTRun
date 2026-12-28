@@ -1396,7 +1396,7 @@ class PreferencesTests {
                 if (IsObject(ctrl) && ctrl = P._helpButton)
                     break
             }
-            eq("the Tab key", order, "tabs 4 4 4 4 4 4 4 help")
+            eq("the Tab key", order, "tabs 4 4 4 4 4 4 4 4 help")
         } finally {
             settings["Format"] := saved, P._dirty := false
             if IsObject(P.Gui)

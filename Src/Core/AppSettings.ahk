@@ -876,7 +876,8 @@ class AppSettings {
                     "ScrollMax"    , 20000,                                 ; the longest long screenshot, in pixels
                     "RecordFormat" , "mp4",                                 ; mp4 / gif (at most 10 pictures a second)
                     "RecordFps"    , 15,
-                    "RecordCursor" , 1
+                    "RecordCursor" , 1,
+                    "RecordHideBar", 1                                      ; its bar isn't in the recording where it lies on the area; then not on a remote screen either
                 ),
                 "Sync", Map(
                     "Enabled"    , 1,                                       ; the sync tasks (SyncTasks) in the search results
