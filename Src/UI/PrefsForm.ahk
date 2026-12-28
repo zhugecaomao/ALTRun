@@ -631,7 +631,18 @@ class PrefsForm {
             }
         } finally
             tab.UseTab(), PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
+        ; AutoHotkey puts the controls of a Tab3 in a window of their own and shows it even while the tab is hidden: a page built but not shown yet (a
+        ; search builds them all) then covered the page shown with an empty one. Showing and hiding the tab does the same to that window from then on
+        if (surface := PrefsForm.TabSurface(page))
+            DllCall("ShowWindow", "Ptr", surface, "Int", 0)
         return tab
+    }
+
+    ; The window the controls on the tabs of page are in, 0: none
+    static TabSurface(page) {
+        for hwnd in page.TabOf
+            return (surface := DllCall("GetParent", "Ptr", hwnd, "Ptr")) = PreferencesWindow.Gui.Hwnd ? 0 : surface
+        return 0
     }
 
     ; A list or frame that goes down to the bottom of the page ends on the same row of pixels as the page list on the left. In pixels: at 150 %

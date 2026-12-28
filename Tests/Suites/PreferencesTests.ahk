@@ -2528,6 +2528,18 @@ class PreferencesTests {
             } finally {
                 PreferencesWindow.Close()
             }
+            ; a search builds every page: those not shown don't cover this one with the empty window of their tabs
+            PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
+            try {
+                shown := () => PreferencesTests._TabSurfaces()
+                eq("tab windows shown: opened", shown(), "General ")
+                PreferencesWindow._searchBox.Value := "keep", PreferencesWindow._Search()
+                eq("... every page built by a search", shown(), "General ")
+                PreferencesWindow.SelectPage(PreferencesWindow._PageIndex("Prefs.Page.FileSearch")), eq("... another page with tabs", shown(), "FileSearch ")
+                PreferencesWindow.SelectPage(PreferencesWindow._PageIndex("Prefs.Page.Usage")), eq("... a page without", shown(), "")
+            } finally {
+                PreferencesWindow.Close()
+            }
             general["SingleTap"] := "Win"
             PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
             try
@@ -2980,6 +2992,14 @@ class PreferencesTests {
                 PreferencesWindow.Close()
             }
         }
+    }
+
+    static _TabSurfaces() {                                                ; the pages whose tabs' window is shown
+        list := ""
+        for page in PreferencesWindow.Pages
+            if (page.HasOwnProp("Tab") && (surface := PrefsForm.TabSurface(page)) && DllCall("IsWindowVisible", "Ptr", surface))
+                list .= StrReplace(page.Key, "Prefs.Page.") " "
+        return list
     }
 
     static _Next(controls, ctrl) {                                         ; the control added right after ctrl (a label's input box)
