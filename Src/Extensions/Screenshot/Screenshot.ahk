@@ -136,8 +136,8 @@ class Screenshot {
         switch mode {
             case "clip":   return Pin.FromClipboard()
             case "readclip":
-                MouseGetPos(&x, &y), shot := Picture.FromClipboard()
-                return IsObject(shot) ? Reader.Read(shot, {X: x, Y: y, W: 1, H: 1}) : ExitApp()
+                shot := Picture.FromClipboard()
+                return IsObject(shot) ? Reader.Read(shot) : ExitApp()
             case "folder": return (Run(Settings.Folder()), ExitApp())
             case "unpin":  return (Pin.TellAll("Close"), ExitApp())
             case "unlock": return (Pin.TellAll("Unlock"), ExitApp())

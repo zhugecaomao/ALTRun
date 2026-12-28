@@ -5,7 +5,7 @@
 ; folder (Settings.OcrScript) and the user's key for the online recognition set (VOLC_AK, VOLC_SK), that script is used instead.
 ;===============================================================================
 class Reader {
-    static Read(shot, area) {
+    static Read(shot, area := "") {
         Notice.Show(Words.Get("Reading"), 0, area)
         try found := Reader.UsesScript() ? Reader._Script(shot) : Reader.TextOf(WindowsOcr.Read(shot))
         catch as e
