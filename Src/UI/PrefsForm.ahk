@@ -110,6 +110,7 @@ class PrefsForm {
     static DescLinks := Map("Prefs.SelectionHotkey", ["Usage", "#选中内容的操作", "#actions-on-selected-content"]
         , "Prefs.SelectionOpenHotkey", ["Content-Types", "#用它打开选中的文件-直接打开热键", "#opening-a-selected-file-with-it-the-open-hotkey"]
         , "Prefs.FileManager", ["File-Managers", "#选择文件管理器", "#choosing-the-file-manager"]
+        , "Prefs.Toggle.TypeToSearch", ["File-Search", "#打字即搜面板", "#the-type-to-search-panel"]
         , "Prefs.Section.ContentTypes", ["Usage", "#自己的操作-内容类型", "#your-own-actions-for-a-selection"])
 
     ; The small gray description below a setting ("<labelKey>.Desc" in I18n); nothing if there is none. x: aligned with the left of the control above;
@@ -451,6 +452,7 @@ class PrefsForm {
     ; The setting at path is an array. options (all optional):
     ;   Summary:    (lines) => the text shown on the page (default: the items joined with commas; the box cuts off what doesn't fit)
     ;   Parse:      (lines) => the items to keep, after the window's OK (e.g. file types: also split at commas, out of habit)
+    ;   DescBelowBox: true = the description below the box, on a page of rows from Row
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
         value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
@@ -465,7 +467,10 @@ class PrefsForm {
         button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
         PrefsForm.Bind(path, () => state.Lines)
-        return PrefsForm.BelowInput(labelKey, label, box, button)
+        if !(IsObject(options) && options.HasOwnProp("DescBelowBox"))
+            return PrefsForm.BelowInput(labelKey, label, box, button)
+        PrefsForm.Below(3, box, button), PrefsForm._Describe(box, labelKey)
+        return PrefsForm.Desc(labelKey, x)
     }
 
     ; check: optional, (lines) => [problem...]: on OK the problems are listed, and "No" goes back to the window with the lines as typed

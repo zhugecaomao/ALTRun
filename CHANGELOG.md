@@ -12,6 +12,16 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.93]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 文件搜索: 有了标签以后重新排版, 每个设置占一行, 说明写在自己的输入框下面, 不再两个挤在一行. "开始搜索" 里 `recent` 的关键字和它的两个来源单独成一节 "最近的文件"; "结果和浏览" 分成 文件搜索 / 普通搜索 / 浏览文件夹 / 资源管理器 四节. 设置本身没有变
+- 偏好设置 → 文件搜索: 名称和说明写得更清楚. 例如 `'` 注明是英文单引号并给出例子, 三种关键字、最多显示几条、最少字数都有自己的说明, "Total Commander 里离开的文件夹" 灰色时说明了原因 (要在 "通用" 页把文件管理器设为它); 打字即搜的说明后面加了 "详细说明" 链接
+
 ## [2026.12.16.92]
 
 测试版。
@@ -3022,7 +3032,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.92...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.93...HEAD
+[2026.12.16.93]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.92...2026.12.16.93
 [2026.12.16.92]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.91...2026.12.16.92
 [2026.12.16.91]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.90...2026.12.16.91
 [2026.12.16.90]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.89...2026.12.16.90

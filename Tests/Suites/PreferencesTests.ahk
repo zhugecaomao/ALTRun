@@ -2462,8 +2462,8 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → File Search on two tabs, in sections: no group labels; File search results before the check box, the rows that only matter with
-    ; files in normal results (Match, Min. letters with Files in normal results) one step in and grayed out with it
+    ; Preferences → File Search on two tabs, one setting per row: all boxes at one left edge in two widths (text / numbers), each description
+    ; below its box; the rows that only matter with files in normal results one step in and grayed out with it, their labels too
     static FileSearchPage() {
         eq := (n, a, e) => TestRunner.Equal("FileSearchPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2485,16 +2485,15 @@ class PreferencesTests {
                     p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
                     if (value = 1) {
                         eq("dependent rows one step in", lefts, Format("{1} {1} {1} {2} {2}", p0, step))
-                        ; short boxes 120 (Decisions 12-16), the Match drop-down 195; File types: a summary box and Edit... (width S) at the right edge
-                        widths := ""
-                        for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileMaxResults", "Prefs.FileMinLength", "Prefs.FileDefaultLimit"]
-                            (box := PreferencesTests._Next(controls, find(controls, "Text", key))) ? (box.GetPos(, , &w), widths .= w " ") : (widths .= "? ")
-                        eq("box widths", widths, Format("{1} {1} {1} {1} {1} {1} ", Win.Scale(120)))
-                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultMatch")).GetPos(, , &w)   ; wider if a font needs it
-                        eq("Match at least 195", w >= Win.Scale(195), true)
-                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FolderKeywords")).GetPos(&folderX)
-                        PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileDefaultLimit")).GetPos(&limitX)
-                        eq("right column lined up", folderX, limitX)
+                        rows := "", texts := Map(), numbers := Map()
+                        for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileDefaultMatch", "Prefs.FileMaxResults", "Prefs.FileMinLength", "Prefs.FileDefaultLimit"] {
+                            box := PreferencesTests._Next(controls, find(controls, "Text", key)), note := find(controls, "Text", key ".Desc")
+                            box.GetPos(&x, &y, &w, &h), note.GetPos(&noteX, &noteY)
+                            rows .= (x = Win.Scale(PrefsForm.ContentX + 16 + PrefsForm.LabelW) && Abs(noteX - x) <= 1 && noteY >= y + h ? 1 : key " ")
+                            (A_Index <= 4 ? texts : numbers)[w] := true
+                        }
+                        eq("each box in the column, its description below it", rows, "1111111")
+                        eq("two box widths", texts.Count " " numbers.Count " " numbers.Has(Win.Scale(60)), "1 1 1")
                         summary := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.TypeFilters")), editButton := PreferencesTests._Next(controls, summary)
                         if (IsObject(summary) && IsObject(editButton)) {
                             summary.GetPos(&sx, , &sw), editButton.GetPos(&ex, , &ew)
@@ -2505,16 +2504,15 @@ class PreferencesTests {
                             eq("file types row found", IsObject(summary) " " IsObject(editButton), "1 1")
                     }
                     page := PreferencesWindow.Pages[PreferencesWindow._page], on := ""
-                    for spec in [["CheckBox", "Prefs.Toggle.FileSearch"], ["CheckBox", "Prefs.SpacePrefix"], ["Text", "Prefs.RecentKeywords"], ["Text", "Prefs.TypeFilters"], ["Text", "Prefs.FileMaxResults"], ["CheckBox", "Prefs.Toggle.TypeToSearch"]]
+                    for spec in [["CheckBox", "Prefs.Toggle.FileSearch"], ["CheckBox", "Prefs.SpacePrefix"], ["Text", "Prefs.TypeFilters"], ["CheckBox", "Prefs.RecentWindows"], ["Text", "Prefs.FileMaxResults"], ["CheckBox", "Prefs.Toggle.TypeToSearch"]]
                         on .= PreferencesWindow.TabOf(page, find(controls, spec[1], spec[2]))
                     eq("the switch above the tabs, then what is on each", on, "011122")
                     first := page.Tab.Value, App.OpenPreferences("Prefs.Page.FileSearch", PrefsSearchPages.ResultsTab)   ; as the menu of Type to Search's panel does
                     eq("opens at the first tab, then at the one asked for", first "|" page.Tab.Value "|" find(controls, "CheckBox", "Prefs.Toggle.TypeToSearch").Visible, "1|2|1")
                     enabled := ""                                           ; (AutoHotkey disables what is on a tab not shown)
                     for key in ["Prefs.FileDefaultMatch", "Prefs.FileMinLength", "Prefs.FileDefaultLimit", "Prefs.FileMaxResults"]
-                        enabled .= PreferencesTests._Next(controls, find(controls, "Text", key)).Enabled
-                    eq("grayed with the check box (" value ")", enabled, value ? "1111" : "0001")
-                    eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Start with")) " " IsObject(PreferencesTests._Find(controls, "Text", "Normal search")), "0 0")
+                        label := find(controls, "Text", key), enabled .= label.Enabled PreferencesTests._Next(controls, label).Enabled " "
+                    eq("grayed with the check box (" value ")", enabled, value ? "11 11 11 11 " : "00 00 00 11 ")
                 } finally {
                     PreferencesWindow.Close()
                 }

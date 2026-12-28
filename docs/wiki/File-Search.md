@@ -19,9 +19,9 @@ Results are sorted by how well the name matches: exact > start of the name > sta
 
 Everything's search syntax can be used as is and is passed straight to Everything: for example `Space` + `folder:budget 2024`, `ext:pdf report` or `path:Projects report` (see [Everything search syntax](#everything-search-syntax)).
 
-At most 30 results are shown; when nothing is found you can continue in Everything or Windows Search with one key. When a normal search finds nothing at all, a "Search files" fallback item is offered at the end as well.
+At most 30 results are shown (Preferences → File Search → Results and browsing → "Maximum results", 1 to 1000); when nothing is found you can continue in Everything or Windows Search with one key. When a normal search finds nothing at all, a "Search files" fallback item is offered at the end as well.
 
-To show files in normal searches too, without pressing Space first: in Preferences → File Search → **Results and browsing**, tick "Also show matching files and folders in normal results". They show below apps and commands, at most 6 ("Files in normal results"), once you've typed 2 letters ("Min. letters"). "Match" decides which names count:
+To show files in normal searches too, without pressing Space first: in Preferences → File Search → **Results and browsing**, tick "Also show matching files and folders in normal results". They show below apps and commands, at most 6 ("Maximum files"), once you've typed 2 letters ("Minimum letters"). "Match" decides which names count:
 
 - **Start of the name or of a word** (default): `budget` finds `2026-Budget.xlsx`, `udge` doesn't. Short inputs don't pull in long lists of unrelated names
 - **Anywhere in the name**: `udge` finds it too, as in file search. Best when the built-in index covers only your own folders (Preferences → Search Sources); with Everything, which searches the whole disk, short inputs can bring in many unrelated files
@@ -57,15 +57,15 @@ These are the defaults; change them as described above. The leading dot is optio
 
 **Setting it up**:
 1. Preferences → General → **File manager**: Total Commander, e.g. `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (see [File managers](File-Managers#choosing-the-file-manager))
-2. Preferences → File Search → **Starting a search**, below "Recent keywords": tick **Folders left in Total Commander** (off by default). Untick **Windows recent items** if you want only these folders
+2. Preferences → File Search → **Starting a search** → **Recent files**: tick **Include folders left in Total Commander** (off by default). Untick **Include Windows recent items** if you want only these folders
 3. Click OK. From then on ALTRun notes the folders you leave in Total Commander
 
 The two check boxes below "Recent keywords" are the sources of `recent`, each on its own:
 
 | Check box | Default | What `recent` lists |
 |---|---|---|
-| Windows recent items | on | files and folders opened in any program, from Windows' "Recent items" (as before) |
-| Folders left in Total Commander | off | folders left in Total Commander; grayed out while another file manager is set on the General page |
+| Include Windows recent items | on | files and folders opened in any program, from Windows' "Recent items" (as before) |
+| Include folders left in Total Commander | off | folders left in Total Commander; grayed out while another file manager is set on the General page |
 
 With none ticked, `recent ` shows "No sources are checked for recent". With both ticked, the two lists are merged, newest first, and a folder in both is listed once.
 
@@ -276,8 +276,8 @@ Preferences → File Search has the switch **Turn on file search** at the top (t
 
 | Tab | What is there |
 |---|---|
-| **Starting a search** | `Space` and `'` in the search box; the keywords for files, folders and recent files, what `recent` lists; File types (`doc`, `pic`...) |
-| **Results and browsing** | How many results; files in normal results, and how they match; browsing folders; Type to Search in File Explorer |
+| **Starting a search** | **In the search box**: `Space` and `'` (apostrophe). **Keywords**: for files, for folders only, and File types (`doc`, `pic`...). **Recent files**: the keyword, and what `recent` lists |
+| **Results and browsing** | **File search**: how many results at most. **Normal search**: also show files there, how their names match, from how many letters and how many at most. **Browsing folders**. **File Explorer**: Type to Search |
 
 ![Preferences → File Search → Starting a search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-filesearch.png)
 
