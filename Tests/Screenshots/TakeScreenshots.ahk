@@ -36,7 +36,7 @@ class Shots {
     static SettleMs := 1200                                         ; after start-up, before a scene starts (see Launch)
 
     static Theme := "Frost"                                         ; the theme of the screenshots (maintainer 12-18: Light was white on white); the theme-... scenes show each theme
-    static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-general-programs", "prefs-appearance", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
+    static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-general-programs", "prefs-appearance", "prefs-appearance-size", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
                          , "prefs-window", "prefs-window-empty", "prefs-variables", "pinned-editor", "prefs-features", "prefs-features-windows", "prefs-features-system", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
@@ -99,6 +99,7 @@ class Shots {
             ["prefs-general",    Shots.Theme, "-Preferences General", () => Shots.Preferences()],     ; Wiki: settings reference (a tab each)
             ["prefs-general-programs", Shots.Theme, "-Preferences General:2", () => Shots.Preferences()],
             ["prefs-appearance", Shots.Theme, "-Preferences Appearance", () => Shots.Preferences()],
+            ["prefs-appearance-size", Shots.Theme, "-Preferences Appearance:2", () => Shots.Preferences()],
             ["prefs-commands",   Shots.Theme, "-Preferences Commands", () => Shots.Preferences()],
             ["prefs-commands-placeholders", Shots.Theme, "-Preferences Commands", () => Shots.Preferences(), () => Shots.PlaceholderCommands()],   ; Wiki: custom commands (the Status column's placeholder hints)
             ["command-editor-placeholders", Shots.Theme, "-Preferences Commands", () => Shots.PlaceholderQuestion(), () => Shots.PlaceholderCommands()],   ; OK in the edit window of "Translate" ({query} without a keyword, type or hotkey): the question
@@ -1697,7 +1698,7 @@ class Shots {
         r := Shots.FrameRect(hwnd)
         if (r.Y < 0)                                                        ; at 150% the window is tall, and centering would push its title bar above the screen
             WinMove(, 0, , , hwnd)
-        WinActivate(hwnd)
+        WinActivate(hwnd), CoordMode("Mouse", "Screen"), MouseMove(0, 0, 0)  ; (no hover on a theme or list row)
         Sleep(1500)
         return hwnd
     }

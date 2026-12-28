@@ -764,7 +764,7 @@ class I18n {
         s["Prefs.FileDefaultMatch"]     := "Match"
         s["Prefs.FileDefaultMatch.Start"] := "Start of name or word"
         s["Prefs.FileDefaultMatch.Contains"] := "Anywhere in the name"
-        s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do, but with Everything short words can bring in many unrelated files.'
+        s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do; best when only your own folders are indexed, as with Everything short words can bring in many unrelated files.'
         s["Prefs.FileDefaultLimit"]    := "Maximum files"
         s["Prefs.FileDefaultLimit.Desc"] := "How many files and folders show below apps and commands at most."
         s["Prefs.FileMaxResults"]      := "Maximum results"
@@ -850,7 +850,6 @@ class I18n {
         s["Prefs.Section.WindowShows"]  := "In the search window"
         s["Prefs.Group.InputMethod"]      := "Input method"
         s["Prefs.Group.SearchKeys"]       := "Keys in the search box"
-        s["Prefs.Group.CustomThemes"]     := "Custom themes"
         s["Prefs.Group.DataFolder"]       := "Data folder"
         s["Prefs.Section.EmptyBox"]       := "Empty search box"
         s["Prefs.Section.EmptyText"]    := "Text in the box"
@@ -859,7 +858,12 @@ class I18n {
         s["Prefs.Section.Data"]           := "Settings and data"
         s["Prefs.Section.Reset"]          := "Reset"
         s["Prefs.Section.Theme"]          := "Theme"
+        s["Prefs.Appearance.Tab.Theme"] := "Theme"
+        s["Prefs.Appearance.Tab.Size"] := "Size and position"
         s["Prefs.Section.Size"]           := "Size"
+        s["Prefs.Section.CustomThemes"] := "Custom themes"
+        s["Prefs.Section.CustomThemes.Desc"] := "Edit Online opens the theme builder on the website, with the theme selected above. Download the result and add it with Import Theme. Custom themes are .json files in the Themes folder."
+        s["Prefs.Section.Animation"] := "Animation"
         s["Prefs.Placeholder"]            := "Placeholder text"
         s["Prefs.Placeholder.Desc"]     := "Leave blank for the default, or type a space to show nothing."
         s["Prefs.Section.AppIndex"]       := "Index"
@@ -941,6 +945,7 @@ class I18n {
         s["Prefs.SingleClick.Desc"]     := "When off, a click selects a result and a double-click opens it."
         s["Prefs.HideOnDeactivate.Desc"] := "When you click another window or switch programs. When off, press Esc or the hotkey to hide it."
         s["Prefs.Density"]             := "Density"
+        s["Prefs.Density.Desc"] := "The size of the text, rows and icons, for every theme. Comfortable is the largest, Compact fits the most on the screen."
         s["Prefs.Density.Comfortable"] := "Comfortable"
         s["Prefs.Density.Normal"]      := "Normal"
         s["Prefs.Density.Compact"]     := "Compact"
@@ -962,7 +967,7 @@ class I18n {
         s["Prefs.TabKey.Complete"]     := "Autocomplete"
         s["Prefs.TabKey.Next"]         := "Select next result"
         s["Prefs.KeepLastQuery"]       := "Keep the last search when the window opens"
-        s["Prefs.KeepLastQuery.Desc"]   := "It comes back selected: Enter runs it again, typing starts a new search, → edits it."
+        s["Prefs.KeepLastQuery.Desc"]   := "It comes back selected: Enter runs it again, typing or Backspace starts a new search, → edits it."
         s["Prefs.KeepLastQueryMinutes"] := "Keep the last search for"
         s["Prefs.KeepLastQueryMinutes.Unit"] := "minutes"
         s["Prefs.KeepLastQueryMinutes.Desc"] := "After that the search box is empty. 0 = no limit."
@@ -1013,8 +1018,9 @@ class I18n {
         s["Prefs.MoveDown"] := "Move Down"
         ; Appearance
         s["Prefs.Width"]                := "Window width (px)"
-        s["Prefs.Width.Desc"]           := "Scales with the Windows display scale. More results scroll with ↑ ↓."
+        s["Prefs.Width.Desc"]           := "At least 450. Enlarged with the Windows display scale."
         s["Prefs.VisibleRows"]          := "Visible results"
+        s["Prefs.VisibleRows.Desc"] := "More results scroll with ↑ ↓. The window grows with the results."
         s["Prefs.EditThemeOnline"]      := "Edit Online..."
         s["Prefs.ImportTheme"]          := "Import Theme..."
         s["Prefs.ThemeNamePrompt"]      := "Name of the theme (saved in the Themes folder):"
@@ -1049,16 +1055,16 @@ class I18n {
         s["Theme.GruvboxDark"]         := "Gruvbox Dark"
         s["Theme.SolarizedLight"]      := "Solarized Light"
         s["Prefs.OpenThemes"]          := "Open Themes Folder"
-        s["Prefs.WindowPosition"]      := "Window position"
+        s["Prefs.WindowPosition"]      := "Position"
         s["Prefs.ShowOn"]              := "Show the window on"
         s["Prefs.ShowOn.Mouse"]        := "Screen with the mouse pointer"
         s["Prefs.ShowOn.Primary"]      := "Main screen"
         s["Prefs.ShowOn.Active"]       := "Screen with the active window"
-        s["Prefs.ShowOn.Desc"]         := "Only matters with more than one screen."
+        s["Prefs.ShowOn.Desc"]         := 'Only matters with more than one screen. Notices such as "Copied" show on the same screen.'
         s["Prefs.RememberPosition"]    := "Remember the position after dragging the window"
-        s["Prefs.RememberPosition.Desc"] := "Drag the space around the search box. Kept relative to the screen."
+        s["Prefs.RememberPosition.Desc"] := "Drag the empty space around the search box. The position is kept relative to the screen, so it fits other screens too. When off, the window is back at its usual place the next time it opens."
         s["Prefs.ResetPosition"]       := "Reset Window Position"
-        s["Prefs.ResetPosition.Desc"]  := "Centered, 20% from the top. Takes effect after OK or Apply."
+        s["Prefs.ResetPosition.Desc"]  := "Centered, 20% from the top of the screen. Takes effect when you click OK or Apply."
         ; Features
         s["Prefs.Features.Tab.Switches"] := "Turn on or off"
         s["Prefs.Features.Tab.Windows"] := "Bookmarks and windows"
@@ -1203,7 +1209,7 @@ class I18n {
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.FolderKeywords.Desc"] := '"folder projects" finds only folders.'
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentKeywords.Desc"] := '"recent " (with a space) lists the newest, "recent report" searches them.'
+        s["Prefs.RecentKeywords.Desc"] := '"recent " (with a space) lists the files and folders you opened recently, newest first; "recent report" searches them.'
         s["Prefs.RecentWindows"]       := "Include Windows recent items"
         s["Prefs.RecentFileManager"]   := "Include folders left in Total Commander"
         s["Prefs.RecentFileManager.Desc"] := 'Needs Total Commander as the file manager on the General page.'

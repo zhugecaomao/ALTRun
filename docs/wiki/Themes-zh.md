@@ -2,7 +2,7 @@
 
 # 主题
 
-在 偏好设置 → 外观 里点主题的缩略图选择 (缩略图按主题自己的颜色和圆角画出简化的搜索窗口, 自定义主题也有), 点 **应用** 或 **确定** 后生效。托盘图标的右键菜单、搜索框旁边图标的菜单、搜索结果的右键菜单和 Quick Switch 的文件夹菜单跟着主题的深浅: 深色主题用 Windows 的深色菜单, 浅色主题用浅色菜单 (需要 Windows 10 1903 或更新的版本)。
+在 偏好设置 → 外观 → 主题 里点缩略图选择主题 (缩略图按主题自己的颜色和圆角画出简化的搜索窗口, 自定义主题也有), 点 **应用** 或 **确定** 后生效。托盘图标的右键菜单、搜索框旁边图标的菜单、搜索结果的右键菜单和 Quick Switch 的文件夹菜单跟着主题的深浅: 深色主题用 Windows 的深色菜单, 浅色主题用浅色菜单 (需要 Windows 10 1903 或更新的版本)。
 
 ![偏好设置 → 外观](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance.png)
 
@@ -56,7 +56,7 @@ Light 写在程序里, 其它内置主题在 `Resources\Themes\*.json`。这些�
 所有内置主题里, 标题、说明和匹配的字 (普通行和选中行) 与背景的对比度都不低于 4.5:1, 也就是 WCAG 对正文的要求 (由测试检查)。灰色的 `Ctrl+1`... 提示有意淡一些。给自己的主题选颜色时, 可以用 [WebAIM 的对比度检查](https://webaim.org/resources/contrastchecker/)。
 
 ## 显示密度
-偏好设置 → 外观 → 大小 → **显示密度**, 对所有主题 (包括自定义主题) 都有效 (设置里是 `Appearance.Density`):
+偏好设置 → 外观 → 大小和位置 → **显示密度**, 对所有主题 (包括自定义主题) 都有效 (设置里是 `Appearance.Density`):
 
 | 显示密度 | 值 | 默认尺寸的主题 (浅色、深色等): 输入框 / 标题字号, 行高, 图标 |
 |---|---|---|
@@ -133,4 +133,4 @@ Light 写在程序里, 其它内置主题在 `Resources\Themes\*.json`。这些�
 | Highlight | `005FE0` | 标题里和输入匹配的字 (类似 Listary 的高亮); 不想要高亮时设成和 Title 一样 |
 | SelectedHighlight | `0047B8` | 选中行标题里和输入匹配的字 |
 
-窗口宽度、显示几行结果和窗口位置不属于主题, 在 偏好设置 → 外观 里设置 (`Appearance.Width`、`Appearance.VisibleRows`、`Appearance.ShowOn`、`Appearance.RememberPosition`), 显示 / 隐藏时淡入淡出也在这里 (`Appearance.Fade`)。
+窗口宽度、显示几行结果和窗口位置不属于主题, 在 偏好设置 → 外观 → 大小和位置 里设置 (`Appearance.Width`、`Appearance.VisibleRows`、`Appearance.ShowOn`、`Appearance.RememberPosition`), 显示 / 隐藏时淡入淡出也在这里 (`Appearance.Fade`)。

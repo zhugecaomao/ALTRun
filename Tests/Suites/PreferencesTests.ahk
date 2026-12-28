@@ -1445,20 +1445,6 @@ class PreferencesTests {
                         TestRunner.True("PreferencesFit." lang " shield centered on the row", Abs((sy + sh / 2) - (cy + ch / 2)) <= 1)
                     }
                 }
-                if (page.Key = "Prefs.Page.Appearance") {                 ; Window width + Visible results: two boxes alike, Density below as wide as Window width
-                    drops := [], widthBox := ""
-                    for ctrl in page.Controls {
-                        if (ctrl.Type = "DDL")
-                            drops.Push(ctrl)
-                        if (ctrl.Type = "Edit" && (ControlGetStyle(ctrl) & 0x2000) && widthBox = "")   ; ES_NUMBER: Window width
-                            widthBox := ctrl
-                    }
-                    if (IsObject(widthBox) && drops.Length >= 2) {
-                        widthBox.GetPos(&nx, , &nw), drops[1].GetPos(, , &vw), drops[2].GetPos(&dx, , &dw)
-                        TestRunner.True("PreferencesFit." lang " appearance size column (" nx " " nw " " vw " " dx " " dw ")", nw = vw && dx = nx && dw = nw)
-                    } else
-                        TestRunner.True("PreferencesFit." lang " appearance size boxes found", false)
-                }
                 editButtons := [], rights := Map(), previous := ""         ; every list's "Edit..." (after its read-only summary) ends where something else does
                 for ctrl in page.Controls {
                     ctrl.GetPos(&x, , &w)
@@ -2284,53 +2270,56 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Appearance in sections: labels and check boxes at one left edge, no group labels for Animation / Dragging;
-    ; "Custom themes" a label on its buttons' row, at the height of their text
+    ; Preferences → Appearance on two tabs: the themes with the three buttons for custom ones below; size, position and animation, a setting per row
     static AppearancePage() {
         eq := (n, a, e) => TestRunner.Equal("AppearancePage." n, a, e)
         PreferencesWindow.Show("Prefs.Page.Appearance", -3000, -3000)
         try {
-            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            lefts := ""
-            for spec in [["Text", "Prefs.Group.CustomThemes"], ["Text", "Prefs.Width"], ["Text", "Prefs.Density"], ["Checkbox", "Prefs.Fade"]
-                       , ["Text", "Prefs.ShowOn"], ["Checkbox", "Prefs.RememberPosition"]] {
-                ctrl := PreferencesTests._Find(controls, spec[1], I18n.T(spec[2]))
-                x := "none"
-                if IsObject(ctrl)
-                    ctrl.GetPos(&x)
-                lefts .= (lefts = "" ? "" : " ") x
+            page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls
+            find := (type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+            tabs := ""
+            for spec in [["Text", "Prefs.Section.Theme"], ["Button", "Prefs.EditThemeOnline"], ["Button", "Prefs.ImportTheme"], ["Button", "Prefs.OpenThemes"], ["Text", "Prefs.Width"], ["Text", "Prefs.VisibleRows"]
+                       , ["Text", "Prefs.Density"], ["Text", "Prefs.ShowOn"], ["Checkbox", "Prefs.RememberPosition"], ["Button", "Prefs.ResetPosition"], ["Checkbox", "Prefs.Fade"]]
+                tabs .= PreferencesWindow.TabOf(page, find(spec[1], spec[2]))
+            eq("what is on each tab", tabs, "11112222222")
+            for ctrl in controls
+                if (ctrl.Type = "ListView")
+                    gallery := ctrl
+            eq("the themes on the first tab", PreferencesWindow.TabOf(page, gallery), 1)
+            ; at least three whole rows of themes, and part of the next one: it shows that the list scrolls
+            rect := Buffer(16), DllCall("GetClientRect", "Ptr", gallery.Hwnd, "Ptr", rect), high := NumGet(rect, 12, "Int")
+            row := SendMessage(0x1033, 0, 0, gallery) >> 16                 ; LVM_GETITEMSPACING (large icons)
+            TestRunner.True("AppearancePage.three rows of themes and part of the next (" high " / " row ")", high > 3 * row && high < 4 * row)
+            gallery.GetPos(&gx, &gy, &gw, &gh)
+            find("Button", "Prefs.EditThemeOnline").GetPos(&x1, &y1, &w1), find("Button", "Prefs.ImportTheme").GetPos(, &y2, &w2), find("Button", "Prefs.OpenThemes").GetPos(&x3, &y3, &w3)
+            eq("the buttons: one row as wide as the list, below it", (Abs(x1 - gx) <= 1) " " (Abs(x3 + w3 - gx - gw) <= 3) " " (y1 = y2 && y2 = y3) " " (w1 = w2 && w2 = w3) " " (y1 > gy + gh), "1 1 1 1 1")
+
+            lefts := "", boxes := "", descriptions := ""
+            for key in ["Prefs.Width", "Prefs.VisibleRows", "Prefs.Density", "Prefs.ShowOn"] {
+                label := find("Text", key), box := PreferencesTests._Next(controls, label), note := find("Text", key ".Desc")
+                label.GetPos(&x), box.GetPos(&bx, &by, , &bh), note.GetPos(&nx, &ny)
+                lefts .= x " ", boxes .= bx " ", descriptions .= (nx = bx && ny >= by + bh) " "
             }
-            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Section.Theme"))
-            title.GetPos(&titleX)
-            edge := titleX + PrefsForm.Indent
-            eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1}", edge))
-            eq("no Animation / Dragging labels", IsObject(PreferencesTests._Find(controls, "Text", "Animation")) " " IsObject(PreferencesTests._Find(controls, "Text", "Dragging")), "0 0")
-            ; Window width + Visible results: two boxes alike, Density below as wide as the left one
-            width := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Width")))
-            rows := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.VisibleRows")))
-            density := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Density")))
-            width.GetPos(&wx, &wy, &ww), rows.GetPos(&rx, &ry, &rw), density.GetPos(&dx, , &dw)
-            eq("size row: boxes alike, Density in line", (ww = rw) " " (wy = ry) " " (dx = wx) " " (dw = ww) " " (rx + rw <= Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)), "1 1 1 1 1")
-            label := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.CustomThemes"))
-            online := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.EditThemeOnline"))
-            if (IsObject(label) && IsObject(online)) {
-                label.GetPos(, &ly), online.GetPos(, &by)
-                eq("custom themes label on the buttons' row", ly - by, 5)
-            }
+            for key in ["Prefs.RememberPosition", "Prefs.Fade"]
+                find("Checkbox", key).GetPos(&x), lefts .= x " "
+            find("Text", "Prefs.Section.Size").GetPos(&edge), find("Text", "Prefs.Width.Desc").GetPos(&column)
+            eq("one left edge", lefts, Format("{1} {1} {1} {1} {1} {1} ", edge))
+            eq("the boxes in one column", boxes, Format("{1} {1} {1} {1} ", column))
+            eq("each description below its box", descriptions, "1 1 1 1 ")
             ; Reset Window Position belongs to "Remember the position": below it at its text, the standard button width,
             ; clickable only while the position is remembered and isn't the default one
-            remember := PreferencesTests._Find(controls, "Checkbox", I18n.T("Prefs.RememberPosition"))
-            reset := PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ResetPosition"))
+            remember := find("Checkbox", "Prefs.RememberPosition"), reset := find("Button", "Prefs.ResetPosition")
             remember.GetPos(&rx, &ry), reset.GetPos(&bx, &by, &bw)
             eq("reset at the check box's text, below it", (bx - rx) " " (by > ry), PrefsForm.CheckIndent " 1")
             eq("reset: standard width", bw, PrefsForm.ButtonW)
+            PreferencesWindow.ShowTab(2)                                    ; what is on a hidden tab reads as disabled
             working := PreferencesWindow.Working["Appearance"]
             saved := [working["RememberPosition"], working["Position"]]
             try {
-                for row in [[1, Map("X", 300, "Y", 100), true], [0, Map("X", 300, "Y", 100), false], [1, Map("X", 500, "Y", 200), false]] {
-                    working["Position"] := row[2], remember.Value := row[1]
+                for each in [[1, Map("X", 300, "Y", 100), true], [0, Map("X", 300, "Y", 100), false], [1, Map("X", 500, "Y", 200), false]] {
+                    working["Position"] := each[2], remember.Value := each[1]
                     PrefsPages._appearance.Update.Call()                    ; what a click on the check box runs
-                    eq("reset enabled (remember " row[1] ", " row[2]["X"] ")", reset.Enabled, row[3])
+                    eq("reset enabled (remember " each[1] ", " each[2]["X"] ")", reset.Enabled, each[3])
                 }
                 eq("default position", PrefsPages.DefaultPosition(Map("X", 500, "Y", 200)) " " PrefsPages.DefaultPosition(Map("X", 500, "Y", 201)), "1 0")
             } finally {
@@ -2975,6 +2964,8 @@ class PreferencesTests {
                             . " " (Abs(x2 - (x1 + w1 + Win.Scale(10))) <= 1) " " (x2 + w2 < right - Win.Scale(50)), "1 1 1 1 1")
                     case "Prefs.Page.Keyboard":
                         eq("Keyboard: history size, keyword", width(controls, "Prefs.HistorySize") " " width(controls, "Prefs.SearchHistoryKeyword"), Win.Scale(120) " " Win.Scale(120))
+                    case "Prefs.Page.Appearance":
+                        eq("Appearance: window width", width(controls, "Prefs.Width"), Win.Scale(PrefsPages.NumberW))
                     case "Prefs.Page.Window":
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
                             , Format("{1} {1} {1}", Win.Scale(PrefsPages.NumberW)))
