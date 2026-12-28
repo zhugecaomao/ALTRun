@@ -9,6 +9,23 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.79]
+
+测试版。
+
+Test build.
+
+### 改进
+- 截图时一闪而过的提示换成 ALTRun 自己的样式, 颜色跟随主题, 和其他地方的提示一样: 复制颜色 (`C`), 切换手画形状 (`F`), 鼠标穿透, 没有可贴的内容, 文字识别的进度和结果等. 一般显示在鼠标所在屏幕的中间偏下, 不挡住正在选的地方. 延时截图的倒数也换成同样的样式, 并显示在鼠标所在的屏幕上, 以前总在主屏幕
+- 复制贴图 (`Ctrl+C` 或右键菜单) 后有提示
+- 截图工具条的按钮提示显示在工具条下面 (放不下时在上面), 不再挡住按钮; 鼠标停一下才出现, 点击后消失
+- 偏好设置里的说明框总是和它说明的设置左边对齐, 可以超出窗口. 以前靠右的设置, 说明框会被推到左边, 看起来像在说明旁边的设置
+- 偏好设置里打开的编辑窗口出现在偏好设置窗口的中间, 以前总在主屏幕的中间. 有几块屏幕时, 从搜索窗口打开的偏好设置和编辑窗口出现在正在用的那块屏幕上
+- 添加命令或内容类型后的提示用 ALTRun 自己的样式, 不再用 Windows 通知; 在偏好设置或窗口信息里操作时, 提示显示在那个窗口所在的屏幕上
+
+### 修复
+- 提示、大字显示和文件夹同步窗口里, 文字中的 `&` 显示不出来, 例如复制 `R&D` 后的提示
+
 ## [2026.12.16.78]
 
 测试版。
@@ -2859,7 +2876,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.78...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.79...HEAD
+[2026.12.16.79]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.78...2026.12.16.79
 [2026.12.16.78]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.77...2026.12.16.78
 [2026.12.16.77]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.76...2026.12.16.77
 [2026.12.16.76]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.75...2026.12.16.76

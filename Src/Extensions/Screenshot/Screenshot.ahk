@@ -24,6 +24,7 @@
 #Warn LocalSameAsGlobal, Off
 #Include ..\..\..\Lib\TextTools.ahk
 #Include Picture.ahk
+#Include Notice.ahk
 #Include Marks.ahk
 #Include Toolbar.ahk
 #Include Pin.ahk
@@ -38,7 +39,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "AltRun", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0)
     static _values := ""
 
     static Get(name) {
@@ -142,7 +143,7 @@ class Screenshot {
             case "unlock": return (Pin.TellAll("Unlock"), ExitApp())
         }
         if ((busy := WinExist(Scroll.Title)) && !DllCall("IsHungAppWindow", "Ptr", busy))   ; the two would take the mouse from each other
-            return (ToolTip(Words.Get("StillScrolling")), SetTimer(() => ExitApp(), -2500))
+            return (Notice.Show(Words.Get("StillScrolling")), Border.NotSeen(Notice.Gui.Hwnd), SetTimer(() => ExitApp(), -2500))   ; not in its pictures
         Screenshot.EndOthers(), WinSetTitle(Screenshot.CapturingTitle, A_ScriptHwnd)
         if (mode = "delay")
             Screenshot.Wait(Settings.Get("Delay"))
@@ -188,8 +189,8 @@ class Screenshot {
     }
 
     static Wait(seconds) {
-        g := Gui("-Caption +ToolWindow +AlwaysOnTop +Border +E0x08000020"), g.BackColor := "202020", g.SetFont("s26 cWhite", "Segoe UI")
-        count := g.AddText("w90 h52 Center", seconds), g.Show("NoActivate y60"), WinSetTransparent(210, g)
+        MouseGetPos(&x, &y), work := Screenshot.MonitorAt(x, y, true), s := work.Scale, g := Notice.Window(26, s), g.MarginX := Round(12 * s), g.MarginY := Round(6 * s)
+        count := g.AddText("Center w" Round(90 * s), seconds), g.Show("Hide AutoSize"), g.GetPos(, , &w), Notice.Put(g, work.X + (work.W - w) // 2, work.Y + Round(40 * s))
         Hotkey("Esc", (*) => ExitApp(), "On")
         Loop seconds
             count.Text := seconds + 1 - A_Index, Sleep(1000)
@@ -416,10 +417,10 @@ class Screenshot {
             case "Enter": Screenshot.Chosen(Screenshot.MonitorAt(x, y))
             case "^a":    Screenshot.Chosen({X: Screenshot.X, Y: Screenshot.Y, W: Screenshot.W, H: Screenshot.H}, false)
             case "r":     IsObject(area := Screenshot.LastArea()) ? Screenshot.Chosen(area) : 0
-            case "f":     Screenshot.Free := !Screenshot.Free, ToolTip(Words.Get(Screenshot.Free ? "FreeOn" : "FreeOff")), SetTimer(() => ToolTip(), -1500), Screenshot.RedrawAll()
+            case "f":     Screenshot.Free := !Screenshot.Free, Notice.Show(Words.Get(Screenshot.Free ? "FreeOn" : "FreeOff"), 1500), Screenshot.RedrawAll()
             case "c":
                 color := "#" Format("{:06X}", Screenshot.Screen.Pixel(x - Screenshot.X, y - Screenshot.Y))
-                ToolTip(Clip.Write(color) ? Words.Get("ColorCopied", color) : Words.Get("ClipboardBusy", "")), SetTimer(() => ToolTip(), -1200)
+                Notice.Show(Clip.Write(color) ? Words.Get("ColorCopied", color) : Words.Get("ClipboardBusy", ""), 1500)
             case "^c", "^s", "^z", "^y", "^+z", "Del": return
             default:
                 DllCall("SetCursorPos", "Int", x + ((name = "Left") ? -step : (name = "Right") ? step : 0), "Int", y + ((name = "Up") ? -step : (name = "Down") ? step : 0))
@@ -781,7 +782,7 @@ class Screenshot {
     ; Looks and covers what is there with gray (a mosaic of a number can be worked out again), except where one was before (the user may have deleted it); false: could not look
     static CoverIn(area) {
         Screenshot.Looking := true, Screenshot.ShowLooking(area), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
-        places := Reader.Private(Picture(area.W, area.H).Copy(Marks.Source.Dc, x, y)), Screenshot.Looking := false, ToolTip()
+        places := Reader.Private(Picture(area.W, area.H).Copy(Marks.Source.Dc, x, y)), Screenshot.Looking := false, Notice.Hide()
         if !IsObject(places)
             return false
         fresh := []
@@ -800,7 +801,7 @@ class Screenshot {
         }
         return true
     }
-    static ShowLooking(area) => ToolTip(Words.Get("Looking"), area.X + area.W // 2, area.Y + area.H // 2)
+    static ShowLooking(area) => Notice.Show(Words.Get("Looking"), 0, area)
     static AskUnhidden() => MsgBox(Words.Get("NotHidden"), "ALTRun", 0x131 (IsObject(Screenshot.Overlay) ? " Owner" Screenshot.Overlay.Hwnd : "")) = "OK"   ; Cancel is chosen first
 
     static PickColor() {

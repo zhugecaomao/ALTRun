@@ -2454,7 +2454,7 @@ class SearchWindowTests {
         eq("just hidden: same screen", Hud._Anchor().Area.Left, 1920)
         SearchWindow.HiddenAt := A_TickCount - Hud.RecentWindowMs - 1
         AppSettings.Appearance["ShowOn"] := "Primary"
-        primary := Win.WorkArea(MonitorGetPrimary())
+        primary := Win.WorkArea(MonitorGetPrimary())                        ; (or the monitor of a window of ours that is active: here the same)
         eq("later: ShowOn primary", Hud._Anchor().Area.Left "," Hud._Anchor().Area.Top, primary.Left "," primary.Top)
         SearchWindow.LastArea := savedArea, SearchWindow.HiddenAt := savedAt, AppSettings.Appearance["ShowOn"] := savedShowOn
 
@@ -2469,6 +2469,8 @@ class SearchWindowTests {
         LargeType.Close()
         Hud.Show("Copied", 300)
         eq("shown", IsObject(Hud.Gui), true)
+        for each in Hud.Gui
+            eq("& is shown as it is", ControlGetStyle(each.Hwnd) & 0x80, 0x80)   ; SS_NOPREFIX
         Hud.Show("Second", 300)
         eq("replaced, one window", WinExist("ALTRun HUD ahk_class AutoHotkeyGUI") = Hud.Gui.Hwnd, true)
         Hud.Hide()

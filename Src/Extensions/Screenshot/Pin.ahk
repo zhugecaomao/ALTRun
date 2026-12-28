@@ -32,7 +32,7 @@ class Pin {
                 shot := Pin.TextCard(content)
         }
         if !IsObject(shot)
-            return (ToolTip(Words.Get("NothingToPin")), SetTimer(() => ExitApp(), -1800))
+            return (Notice.Show(Words.Get("NothingToPin")), SetTimer(() => ExitApp(), -1800))
         MouseGetPos(&x, &y), work := Screenshot.MonitorAt(x, y, true)
         Pin.Show(shot, Max(Min(x, work.X + work.W - shot.W), work.X), Max(Min(y, work.Y + work.H - shot.H), work.Y))
     }
@@ -77,7 +77,7 @@ class Pin {
     static LetThrough(on, hint := true) {
         Pin.Through := on, WinSetExStyle((on ? "+" : "-") "0x20", Pin.Gui)
         if (on && hint)
-            ToolTip(Words.Get("ThroughHint")), SetTimer(() => ToolTip(), -3500)
+            Notice.Show(Words.Get("ThroughHint"), 3500)
     }
 
     ;--- messages -----------------------------------------------------------
@@ -106,7 +106,7 @@ class Pin {
             case 0x34, 0x64: Pin.Turn(2, true)                              ; upside down: turned half, mirrored
             case 0xBB, 0x6B: Pin.ZoomTo(Pin.Zoom * 1.1)
             case 0xBD, 0x6D: Pin.ZoomTo(Pin.Zoom / 1.1)
-            case 0x43: GetKeyState("Ctrl") ? SetTimer(() => Screenshot.Copy(Pin.Shot), -1) : 0
+            case 0x43: GetKeyState("Ctrl") ? SetTimer(() => Pin.Copy(), -1) : 0
             case 0x53: GetKeyState("Ctrl") ? SetTimer(() => Screenshot.Save(Pin.Shot, Pin.Gui), -1) : 0
             default: return
         }
@@ -154,7 +154,7 @@ class Pin {
         m := Menu(), sub := Menu()
         for level in [100, 80, 60, 40]
             sub.Add(level "%", ((level, *) => (Pin.Alpha := Round(level * 2.55), WinSetTransparent(Pin.Alpha, Pin.Gui))).Bind(level))
-        m.Add(Words.Get("Menu.Copy") "`tCtrl+C", (*) => Screenshot.Copy(Pin.Shot)), m.Add(Words.Get("Menu.Save") "`tCtrl+S", (*) => Screenshot.Save(Pin.Shot, Pin.Gui))
+        m.Add(Words.Get("Menu.Copy") "`tCtrl+C", (*) => Pin.Copy()), m.Add(Words.Get("Menu.Save") "`tCtrl+S", (*) => Screenshot.Save(Pin.Shot, Pin.Gui))
         m.Add(Words.Get("Menu.Read"), (*) => Pin.Read()), m.Add()
         m.Add(Words.Get("Menu.Original"), (*) => Pin.ZoomTo(1)), m.Add(Words.Get("Menu.Opacity"), sub)
         m.Add(Words.Get("Menu.Left") "`t1", (*) => Pin.Turn(3)), m.Add(Words.Get("Menu.Right") "`t2", (*) => Pin.Turn(1))
@@ -165,6 +165,10 @@ class Pin {
         return 0
     }
 
+    static Copy() {
+        if Screenshot.Copy(Pin.Shot)
+            Notice.Show(Words.Get("Copied", Pin.Shot.W " × " Pin.Shot.H), 1500)
+    }
     static Read() {                                                         ; the pin stays: a process of its own reads it
         WinGetPos(&x, &y, &w, &h, Pin.Gui.Hwnd), Pin.Shot.ToClipboard(), Run(Screenshot.Self " readclip")
     }

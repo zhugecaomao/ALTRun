@@ -3914,9 +3914,12 @@ class ProviderTests {
             ok("off: not offered", !InStr(titles(SystemProvider.Search(SearchQuery("long screenshot"))), "Screenshot"))
             settings["Enabled"] := 1, given := {}, ScreenshotProvider.Script := A_ScriptDir "\..\Src\Extensions\Screenshot\Screenshot.ahk"
             ScreenshotProvider.StartFn := (line) => (started := line, given.Settings := EnvGet("ALTRUN_SHOT"), given.Texts := EnvGet("ALTRUN_SHOT_TEXT"))
-            settings["OutlineColor"] := "#e81123", settings["Dim"] := 30, SystemProvider.RunCommand("ScreenshotLong")
+            settings["OutlineColor"] := "#e81123", settings["Dim"] := 30, theme := ThemeManager.Current, ThemeManager.Current := Map("Background", "1E1F22", "Title", "#E8E8E8", "Border", "a name")
+            try SystemProvider.RunCommand("ScreenshotLong")
+            finally ThemeManager.Current := theme
             ok("the program and its mode", TextTools.Match(started, 'Screenshot\\Screenshot\.ahk" scroll$')), ok("the color", InStr(given.Settings, "`nOutlineColor=0xe81123`n")), ok("a number", InStr(given.Settings, "`nDim=30`n"))
             eq("not left behind for other programs", EnvGet("ALTRUN_SHOT") EnvGet("ALTRUN_SHOT_TEXT"), "")
+            ok("the notices in the theme's colors", InStr(given.Settings, "`nNoticeBack=1E1F22`n") && InStr(given.Settings, "`nNoticeText=E8E8E8`n") && InStr(given.Settings, "`nNoticeFont=") && !InStr(given.Settings, "NoticeEdge"))
             settings["OutlineColor"] := "nonsense", ok("a wrong color: the default", InStr(ScreenshotProvider.SettingLines(), "OutlineColor=0x0078D7`n"))
         } finally {
             ScreenshotProvider.StartFn := savedStart, ScreenshotProvider.Script := savedScript
@@ -3927,7 +3930,7 @@ class ProviderTests {
         dir := A_ScriptDir "\..\Src\Extensions\Screenshot\", code := ""
         Loop Files, dir "*.ahk"
             code .= FileRead(A_LoopFileFullPath, "UTF-8") "`n"
-        known := SubStr(code, InStr(code, "static Defaults := Map("), 1200), unknown := "", missing := ""
+        known := SubStr(code, InStr(code, "static Defaults := Map("), 1600), unknown := "", missing := ""
         Loop Parse, ScreenshotProvider.SettingLines(), "`n"
             if !InStr(known, '"' StrSplit(A_LoopField, "=")[1] '"')
                 unknown .= A_LoopField " "

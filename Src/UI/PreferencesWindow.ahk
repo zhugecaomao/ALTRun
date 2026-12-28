@@ -148,7 +148,7 @@ class PreferencesWindow {
             OnMessage(0x100, (wParam, lParam, msg, hwnd) => PreferencesWindow._OnSearchKey(wParam, hwnd))   ; Enter ↓ ↑ Esc in the search box
         }
 
-        height := PrefsForm.ButtonY + 41, place := PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height))
+        height := PrefsForm.ButtonY + 41, place := PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height), Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr")))
         lift := (place != "") ? 6 : 0                                       ; as far as the pages leave room (PreferencesFit): the whole button is above the taskbar
         buttonY := " y" (PrefsForm.ButtonY - lift)
         help := g.AddButton("x12" buttonY " w85", I18n.T("Prefs.Help"))
@@ -165,7 +165,11 @@ class PreferencesWindow {
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
-        g.Show((IsInteger(x) && IsInteger(y) ? "x" x " y" y " " : place) "w765 h" (height - lift))
+        given := IsInteger(x) && IsInteger(y), size := "w765 h" (height - lift)
+        if (!given && MonitorGetCount() > 1)                                ; on the monitor the user is working on, not always the primary one
+            g.Show("Hide " size), Win.CenterOnOwner(g.Hwnd), Win.KeepOnScreen(g.Hwnd), g.Show()
+        else
+            g.Show((given ? "x" x " y" y " " : place) size)
         pageList.Focus()                                                    ; focus in the page list: ↑ ↓ switch pages, so the first page's settings can't be changed by accident
         ; values the program fills in when opening don't count as changes; start recording once the controls' notifications are handled
         SetTimer(() => (PreferencesWindow._ready := true), -300)
@@ -720,7 +724,7 @@ class PreferencesWindow {
             list.Append.Call(CustomCommandProvider.FromPath(target))
             added += 1
         }
-        App.Toast(I18n.T("Custom.AddedMany", added) (skipped ? " " I18n.T("Custom.SkippedExisting", skipped) : ""), 3000)
+        App.Notify(I18n.T("Custom.AddedMany", added) (skipped ? " " I18n.T("Custom.SkippedExisting", skipped) : ""), 3000)
     }
 
     static OK() {
