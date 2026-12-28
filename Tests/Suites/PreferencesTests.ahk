@@ -1467,7 +1467,7 @@ class PreferencesTests {
                     for ctrl in page.Controls
                         if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList"))
                             ctrl.GetPos(&x, , &w), lineEnd := x + w
-                    TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd = PrefsForm.ContentX + PrefsForm.ContentW)
+                    TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd = PrefsForm.ContentX + PrefsForm.ContentW - 16)   ; 16: inside the tab
                 }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
@@ -1574,7 +1574,7 @@ class PreferencesTests {
                     else
                         TestRunner.True("PreferencesFit." lang " " page.Key " list button at least 80 (" buttonW ")", buttonW >= 80)
                 }
-                if (page.Key = "Prefs.Page.Screenshot") {                   ; three tabs: no label under its box, the boxes at one line, the drop-downs alike, each check box on one line, all inside the frame
+                if page.HasOwnProp("Tab") {                                 ; a page with tabs: no label under its box, each check box on one line, all inside the frame; Screenshots: also the boxes at one line, the drop-downs alike
                     page.Tab.GetPos(&frameX, &frameY, &frameW, &frameH), line := 0, starts := Map(), widths := Map(), outside := "", lowest := 0
                     for ctrl in page.Controls {
                         ctrl.GetPos(&x, &y, &w, &h)
@@ -1593,8 +1593,10 @@ class PreferencesTests {
                         if (ctrl.Type = "CheckBox")
                             textW := Ceil(Win.TextExtent(ctrl.Hwnd, ctrl.Text) * 96 / A_ScreenDPI), line := line ? line : h, TestRunner.True("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h = line && textW + PrefsForm.CheckIndent <= w)
                     }
-                    FileAppend("INFO PreferencesFit." lang " Screenshots: lowest " lowest ", the frame ends at " frameY + frameH "`n", "*", "UTF-8")
-                    TestRunner.Equal("PreferencesFit." lang " Screenshots: inside the tab", outside, ""), TestRunner.Equal("PreferencesFit." lang " Screenshots: boxes at one line, drop-downs alike", starts.Count "," widths.Count, "1,1")
+                    FileAppend("INFO PreferencesFit." lang " " page.Key ": lowest " lowest ", the frame ends at " frameY + frameH "`n", "*", "UTF-8")
+                    TestRunner.Equal("PreferencesFit." lang " " page.Key ": inside the tab", outside, "")
+                    if (page.Key = "Prefs.Page.Screenshot")
+                        TestRunner.Equal("PreferencesFit." lang " Screenshots: boxes at one line, drop-downs alike", starts.Count "," widths.Count, "1,1")
                 }
                 bottom := 0, right := 0
                 for ctrl in page.Controls {
@@ -2440,7 +2442,7 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → File Search in sections: no group labels; File search results before the check box, the rows that only matter with
+    ; Preferences → File Search on two tabs, in sections: no group labels; File search results before the check box, the rows that only matter with
     ; files in normal results (Match, Min. letters with Files in normal results) one step in and grayed out with it
     static FileSearchPage() {
         eq := (n, a, e) => TestRunner.Equal("FileSearchPage." n, a, e)
@@ -2477,12 +2479,18 @@ class PreferencesTests {
                         if (IsObject(summary) && IsObject(editButton)) {
                             summary.GetPos(&sx, , &sw), editButton.GetPos(&ex, , &ew)
                             eq("file types: Edit...", editButton.Text " " ew, I18n.T("Prefs.EditList") " " Win.Scale(PrefsForm.WidthS))
-                            eq("file types: right edge", ex + ew, Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW))
+                            eq("file types: right edge", ex + ew, Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW - 16))
                             eq("file types: box to the button", ex - (sx + sw), Win.Scale(8))
                         } else
                             eq("file types row found", IsObject(summary) " " IsObject(editButton), "1 1")
                     }
-                    enabled := ""
+                    page := PreferencesWindow.Pages[PreferencesWindow._page], on := ""
+                    for spec in [["CheckBox", "Prefs.Toggle.FileSearch"], ["CheckBox", "Prefs.SpacePrefix"], ["Text", "Prefs.RecentKeywords"], ["Text", "Prefs.TypeFilters"], ["Text", "Prefs.FileMaxResults"], ["CheckBox", "Prefs.Toggle.TypeToSearch"]]
+                        on .= PreferencesWindow.TabOf(page, find(controls, spec[1], spec[2]))
+                    eq("the switch above the tabs, then what is on each", on, "011122")
+                    first := page.Tab.Value, App.OpenPreferences("Prefs.Page.FileSearch", PrefsSearchPages.ResultsTab)   ; as the menu of Type to Search's panel does
+                    eq("opens at the first tab, then at the one asked for", first "|" page.Tab.Value "|" find(controls, "CheckBox", "Prefs.Toggle.TypeToSearch").Visible, "1|2|1")
+                    enabled := ""                                           ; (AutoHotkey disables what is on a tab not shown)
                     for key in ["Prefs.FileDefaultMatch", "Prefs.FileMinLength", "Prefs.FileDefaultLimit", "Prefs.FileMaxResults"]
                         enabled .= PreferencesTests._Next(controls, find(controls, "Text", key)).Enabled
                     eq("grayed with the check box (" value ")", enabled, value ? "1111" : "0001")

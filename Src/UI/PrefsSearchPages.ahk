@@ -32,55 +32,62 @@ class PrefsSearchPages {
         PrefsForm.Check("Features.Applications.MatchPinyin", "Prefs.MatchPinyin")
     }
 
+    ; On two tabs, as it is too much for one page: how a file search starts / what it shows, and folders (browsing, Type to Search)
     static BuildFileSearch() {
         PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
-        PrefsForm.Section("Prefs.Section.FileStart")
-        grayOut := ""
+        grayOut := keywords := update := recentSources := ""
         toggle := PrefsForm.FeatureToggle("FileSearch", "Prefs.Toggle.FileSearch", () => grayOut.Call())   ; the Features page's File search: also after a click there
-        after := page.Controls.Length
-        PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
-        PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
+        after := page.Controls.Length, PrefsForm._y += 2
         ; short boxes 120 (Decisions 12-16, as the Calculator's beam values): keywords, numbers, both columns; the Match drop-down 195,
         ; its longest option in any language ("Start of name or word (default)" needs 193 on Windows)
         boxW := 120, rightW := 120
-        keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
-        PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
-        ; what "recent" lists, each source on its own (maintainer 12-18): two check boxes side by side, one step in, in place of the
-        ; keyword's description, as the page is full (PreferencesFit, Chinese on Windows). The file manager only when General → File
-        ; manager is Total Commander (FolderHistory), checked again when the page is shown
-        PrefsForm.Sub(1)
-        sourceX := PrefsForm.LabelX(), sourceW := (PrefsForm.ContentX + PrefsForm.ContentW - sourceX) // 2, rowY := PrefsForm._y
-        PrefsForm.Check("Features.FileSearch.RecentWindows", "Prefs.RecentWindows", sourceX, , , sourceW - 8)
-        PrefsForm._y := rowY
-        recentManager := PrefsForm.Check("Features.FileSearch.RecentFileManager", "Prefs.RecentFileManager", sourceX + sourceW, , , sourceW)
-        PrefsForm.Sub(0)
-        recentSources := () => (recentManager.Enabled := FolderHistory.IsTotalCmdSetting(PreferencesWindow.BoundValue("General.FileManager")))
-        PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
-            , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
-        PrefsForm.Section("Prefs.Section.FileResults")
-        PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", boxW, "number")
-        inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
-        ; only used with files in normal results: one step in (Decisions 12-01); how they match, then from how many letters and how many
-        ; (that row aligned with the keyword boxes above)
-        PrefsForm.Sub(1)
-        match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
-            , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")], 195)
-        counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", boxW, "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", rightW, "number"])
-        PrefsForm.Sub(0)
-        PrefsForm.AlignPairRows(keywords, counts)                           ; the right column lined up ("Files in normal results" is one step in and longer)
-        update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
-        update()
-        inNormal.OnEvent("Click", update)
-        ; Two related features, each with its own description (maintainer 12-04): browsing folders (no switch of its own: it comes with
-        ; file search), the section's description with the link to the Wiki section (Type to Search and its limits are there too); then
-        ; Type to Search (TypeToSearch, an extension that needs file search), its switch with what it does below it
-        PrefsForm.Section("Prefs.Section.Browse")
-        browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
-        PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
-        PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, , () => (update(), recentSources()))   ; with file search off nothing below applies
+        Start() {
+            PrefsForm.Section("Prefs.Section.FileStart")
+            PrefsForm.Check("Features.FileSearch.SpacePrefix", "Prefs.SpacePrefix")
+            PrefsForm.Check("Features.FileSearch.QuotePrefix", "Prefs.QuotePrefix")
+            PrefsForm.Section("Prefs.Section.FileKeywords")
+            keywords := PrefsForm.Pair(["Features.FileSearch.Keywords", "Prefs.FileKeywords", boxW, "csv"], ["Features.FileSearch.FolderKeywords", "Prefs.FolderKeywords", rightW, "csv"])
+            PrefsForm.Csv("Features.FileSearch.RecentKeywords", "Prefs.RecentKeywords", boxW)
+            ; what "recent" lists, each source on its own (maintainer 12-18): two check boxes side by side, one step in. The file manager
+            ; only when General → File manager is Total Commander (FolderHistory), checked again when the page is shown
+            PrefsForm.Sub(1)
+            sourceX := PrefsForm.LabelX(), sourceW := (PrefsForm.ContentX + PrefsForm.ContentW - sourceX) // 2, rowY := PrefsForm._y
+            PrefsForm.Check("Features.FileSearch.RecentWindows", "Prefs.RecentWindows", sourceX, , , sourceW - 8)
+            PrefsForm._y := rowY
+            recentManager := PrefsForm.Check("Features.FileSearch.RecentFileManager", "Prefs.RecentFileManager", sourceX + sourceW, , , sourceW)
+            PrefsForm.Sub(0)
+            recentSources := () => (recentManager.Enabled := FolderHistory.IsTotalCmdSetting(PreferencesWindow.BoundValue("General.FileManager")))
+            PrefsForm.LinesButton("Features.FileSearch.TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
+                , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
+        }
+        Results() {
+            PrefsForm.Section("Prefs.Section.FileResults")
+            PrefsForm.Field("Features.FileSearch.MaxResults", "Prefs.FileMaxResults", boxW, "number")
+            inNormal := PrefsForm.Check("Features.FileSearch.InDefaultResults", "Prefs.FileInDefault")
+            ; only used with files in normal results: one step in (Decisions 12-01); how they match, then from how many letters and how many
+            ; (that row aligned with the keyword boxes of the other tab, so nothing jumps from one to the other)
+            PrefsForm.Sub(1)
+            match := PrefsForm.Choice("Features.FileSearch.DefaultResultsMatch", "Prefs.FileDefaultMatch", ["Start", "Contains"]
+                , [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")], 195)
+            counts := PrefsForm.Pair(["Features.FileSearch.MinQueryLength", "Prefs.FileMinLength", boxW, "number"], ["Features.FileSearch.DefaultResultsLimit", "Prefs.FileDefaultLimit", rightW, "number"])
+            PrefsForm.Sub(0)
+            PrefsForm.AlignPairRows(keywords, counts)                       ; the right column lined up ("Files in normal results" is one step in and longer)
+            update := (*) => (match.Enabled := counts.First.Enabled := counts.Second.Enabled := inNormal.Value = 1)
+            update()
+            inNormal.OnEvent("Click", update)
+            ; Two related features, each with its own description (maintainer 12-04): browsing folders (no switch of its own: it comes with
+            ; file search), the section's description with the link to the Wiki section (Type to Search and its limits are there too); then
+            ; Type to Search (TypeToSearch, an extension that needs file search), its switch with what it does below it
+            PrefsForm.Section("Prefs.Section.Browse")
+            browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
+            PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
+            PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
+        }
+        tab := PrefsForm.Tabs(["Prefs.File.Tab.Start", Start], ["Prefs.File.Tab.Results", Results])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab], () => (update(), recentSources()))   ; with file search off nothing below applies; the tabs can still be looked at
         page.OnShow := () => (toggle.Value ? recentSources() : 0)          ; the file manager may have changed on the General page
     }
+    static ResultsTab := 2                                                  ; Type to Search is there: its panel's menu opens this tab
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
     static BuildFileIndex() {
