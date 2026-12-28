@@ -9,6 +9,18 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.80]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 截图 重新排版, 分成三个标签: **截取** (开始截图, 选择区域, 边框)、**复制和保存** (文件, 图片, 完成之后)、**贴图和录屏** (贴图, 录屏, 长截图). 每行一个设置, 输入框对齐, 单位写在框后面, 名称写成完整的话. 设置一个没少, 已保存的值不变
+- **文件名** 下面显示一个例子, 边输入边变, 不用试就知道图片会叫什么
+- **JPG 质量** 只有格式选了 JPG 时才能改, 其他时候是灰色
+- 在偏好设置里搜索时, 设置在别的标签里会自动打开那个标签; 点 **应用** 后还停在原来的标签
+
 ## [2026.12.16.79]
 
 测试版。
@@ -2876,7 +2888,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.79...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.80...HEAD
+[2026.12.16.80]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.79...2026.12.16.80
 [2026.12.16.79]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.78...2026.12.16.79
 [2026.12.16.78]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.77...2026.12.16.78
 [2026.12.16.77]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.76...2026.12.16.77

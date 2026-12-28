@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.79"
+    static Version := "2026.12.16.80"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -1008,7 +1008,7 @@ class App {
         }
         if (args.Length >= 1 && args[1] = "-Preferences") {
             opened := PreferencesWindow.ParseArgs(args)
-            PreferencesWindow.Show(opened.Page, opened.X, opened.Y)
+            PreferencesWindow.Show(opened.Page, opened.X, opened.Y), PreferencesWindow.ShowTab(opened.Tab)
             return
         }
         if (!forwarded && AppSettings.MigratedFrom)

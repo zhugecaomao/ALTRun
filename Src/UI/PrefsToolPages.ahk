@@ -49,36 +49,82 @@ class PrefsToolPages {
 
     ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
     ; at the top) the rest is grayed out
-    ; Screenshots: how to start / choosing the area / saving / pinned pictures, long screenshots and recordings. Two short boxes a row, 120 wide
+    ; Screenshots, on three tabs in the order they are used: taking one / copying and saving it / pinned pictures, recordings and long screenshots.
+    ; One setting a row, all boxes at one line and the drop-downs alike in width; what each one does comes up beside it (Tip)
     static BuildScreenshot() {
-        base := "Features.Screenshot.", t := (names*) => PrefsToolPages._Texts("Prefs.Shot.", names), keys := (names*) => PrefsToolPages._Keys("Prefs.Shot.", names)
-        PrefsForm.BeginPage("Prefs.Page.Screenshot", 100, true), page := PrefsForm._current, grayOut := ""
-        PrefsForm.Section("Prefs.Section.Shot")
-        toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call())
-        wide := PrefsForm.OptionsWidth(toggle.Hwnd, ["PNG", "MP4", t("Detect.Window", "Blue", "Middle.Pin")*])   ; the defaults; the first column fits them in every language
-        PrefsForm.Columns([Max(Ceil(wide / 5) * 5, 100), 85, 85], keys("Hotkey", "Detect", "Color", "Format", "Quality", "Middle", "Record"), keys("Keyword", "After", "Width", "Where", "FileName", "PinOpacity", "Fps"), keys("Delay", "Dim", "ScrollMax", "Bar"))   ; (before the hint: measured in the font of the last control)
-        PrefsForm.Desc("", PrefsForm.LabelX(), I18n.T("Prefs.TipsHint")), after := page.Controls.Length
-        PrefsForm.Cells([1, base "Hotkey", "Prefs.Shot.Hotkey", "hotkey"], [2, base "Keyword", "Prefs.Shot.Keyword"], [3, base "Delay", "Prefs.Shot.Delay", "number"])
-        PrefsForm.Section("Prefs.Section.ShotChoose")
-        PrefsForm.Cells([1, base "Detect", "Prefs.Shot.Detect", "choice", ["window", "controls", "off"], t("Detect.Window", "Detect.Controls", "Off")]
-            , [2, 3, base "AfterChoosing", "Prefs.Shot.After", "choice", ["adjust", "copy"], t("After.Adjust", "After.Copy")])
-        PrefsForm.Cells([1, base "OutlineColor", "Prefs.Shot.Color", "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black")]
-            , [2, base "OutlineWidth", "Prefs.Shot.Width", "number"], [3, base "Dim", "Prefs.Shot.Dim", "number"])
-        PrefsForm.CellChecks([base "Snap", "Prefs.Shot.Snap"], [base "Magnifier", "Prefs.Shot.Magnifier"], [base "Cursor", "Prefs.Shot.Cursor"])
-        PrefsForm.Section("Prefs.Section.ShotSave")
-        top := PrefsForm._y, PrefsForm.Cells([1, base "Format", "Prefs.Shot.Format", "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]]), PrefsForm._y := top
-        PrefsForm.PlaceRow(base "Folder", "Prefs.Shot.Where", ScreenshotProvider.Places(), 2)
-        PrefsForm.Cells([1, base "JpegQuality", "Prefs.Shot.Quality", "number"], [2, 3, base "FileName", "Prefs.Shot.FileName"])
-        PrefsForm.CellChecks([base "AutoSave", "Prefs.Shot.AutoSave"], [base "CopyFile", "Prefs.Shot.CopyFile"], [base "PasteAfter", "Prefs.Shot.PasteAfter"])
-        PrefsForm.CellChecks([base "ShowFile", "Prefs.Shot.ShowFile"], [base "Border", "Prefs.Shot.Border"], [base "PinAfter", "Prefs.Shot.PinAfter"])
-        PrefsForm.CellChecks([base "HidePrivate", "Prefs.Shot.HidePrivate"])
-        PrefsForm.Section("Prefs.Section.ShotMore")
-        PrefsForm.Cells([1, base "Middle", "Prefs.Shot.Middle", "choice", ["pin", "save", "ocr", "off"], t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off")]
-            , [2, base "PinOpacity", "Prefs.Shot.PinOpacity", "number"], [3, base "ScrollMax", "Prefs.Shot.ScrollMax", "number"])
-        PrefsForm.Cells([1, base "RecordFormat", "Prefs.Shot.Record", "choice", ["mp4", "gif"], ["MP4", "GIF"]], [2, base "RecordFps", "Prefs.Shot.Fps", "number"], [3, base "BarSeconds", "Prefs.Shot.Bar", "number"])
-        checks := PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "PinThrough", "Prefs.Shot.PinThrough"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
-        PrefsToolPages._PinSwitch(page, checks[2], base "PinThrough")
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+        base := "Features.Screenshot.", key := "Prefs.Shot.", t := (names*) => PrefsToolPages._Texts(key, names), depends := "", grayOut := "", wide := 190, small := 60
+        PrefsForm.BeginPage("Prefs.Page.Screenshot", 130, true), page := PrefsForm._current
+        toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), toggle.Move(PrefsForm.ContentX)
+        PrefsToolPages._TipsHint(toggle), after := page.Controls.Length, PrefsForm._y += 2
+        selects := t("Detect.Window", "Detect.Controls", "Off"), middle := t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off"), next := t("After.Adjust", "After.Copy"), kinds := t("Record.Mp4", "Record.Gif")
+        for options in [selects, middle, next, kinds]
+            wide := Max(wide, PrefsForm.OptionsWidth(toggle.Hwnd, options))
+        row := (name, size, more*) => PrefsForm.Row(base name, key PrefsToolPages._ShotTitle(name), size, more*)
+        check := (title, names*) => PrefsForm.Checks(title = "" ? "" : key title, PrefsToolPages._ShotChecks(base, key, names)*)
+        Capture() {
+            PrefsForm.Section("Prefs.Section.ShotStart")
+            row("Hotkey", wide, "hotkey"), row("Keyword", wide), row("Delay", small, "number")
+            PrefsForm.Section("Prefs.Section.ShotChoose")
+            row("Detect", wide, "choice", ["window", "controls", "off"], selects), row("Middle", wide, "choice", ["pin", "save", "ocr", "off"], middle)
+            row("AfterChoosing", wide, "choice", ["adjust", "copy"], next), check("", "Snap", "Magnifier")
+            PrefsForm.Section("Prefs.Section.ShotOutline")
+            row("OutlineColor", wide, "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black"))
+            row("OutlineWidth", small, "number"), row("Dim", small, "number", , , "%")
+        }
+        Save() {
+            PrefsForm.Section("Prefs.Section.ShotFile")
+            PrefsForm.PlaceRow(base "Folder", key "Where", ScreenshotProvider.Places())
+            name := row("FileName", PrefsForm.InputW()).Box, PrefsForm._y -= 4, example := PrefsToolPages._ExampleLine()
+            kindBox := row("Format", wide, "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]).Box, quality := row("JpegQuality", small, "number", , , "%").All
+            kind := () => PreferencesWindow.BoundValue(base "Format")
+            show := (*) => example.Value := I18n.T(key "Example", TextTools.FileName(name.Value, "Notepad", "800x600", "20270115163005") "." kind())   ; (the parts as in the name's description)
+            depends := (*) => PrefsForm._EnableAll(quality, kind() = "jpg")
+            name.OnEvent("Change", show), kindBox.OnEvent("Change", (*) => (show(), depends())), show()   ; (one handler: a value returned by the first would skip a second)
+            check("", "AutoSave")
+            PrefsForm.Section("Prefs.Section.ShotPicture")
+            check("", "Cursor", "Border", "HidePrivate")
+            PrefsForm.Section("Prefs.Section.ShotAfter")
+            check("AfterCopy", "PasteAfter", "PinAfter"), check("AfterSave", "CopyFile", "ShowFile"), row("BarSeconds", small, "number")
+        }
+        More() {
+            PrefsForm.Section("Prefs.Section.ShotPins")
+            row("PinOpacity", small, "number", , , "%"), PrefsToolPages._PinSwitch(page, check("", "PinBorder", "PinThrough")[2], base "PinThrough")
+            PrefsForm.Section("Prefs.Section.ShotRecord")
+            row("RecordFormat", wide, "choice", ["mp4", "gif"], kinds), row("RecordFps", small, "number"), check("", "RecordCursor")
+            PrefsForm.Section("Prefs.Section.ShotLong")
+            row("ScrollMax", small, "number")
+        }
+        tab := PrefsForm.Tabs(["Prefs.Shot.Tab.Capture", Capture], ["Prefs.Shot.Tab.Save", Save], ["Prefs.Shot.Tab.More", More])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab], depends)   ; the tabs can still be looked at while it is off
+    }
+
+    ; The texts of a setting are named by what it says, not all as in ALTRun.json: "Prefs.Shot.After" for AfterChoosing
+    static _ShotTitle(name) {
+        static others := Map("AfterChoosing", "After", "OutlineColor", "Color", "OutlineWidth", "Width", "JpegQuality", "Quality", "BarSeconds", "Bar", "RecordFormat", "Record", "RecordFps", "Fps")
+        return others.Get(name, name)
+    }
+    static _ShotChecks(base, key, names) {
+        checks := []
+        for name in names
+            checks.Push([base name, key name])
+        return checks
+    }
+
+    ; "Rest the mouse on a setting...", at the right end of the row of the page's on / off check box
+    static _TipsHint(toggle) {
+        toggle.GetPos(&x, &y, , &h), right := PrefsForm.ContentX + PrefsForm.ContentW
+        PreferencesWindow.Gui.SetFont("s8")
+        hint := PrefsForm.Add("Text", Win.GrayText, I18n.T("Prefs.TipsHint")), hint.GetPos(, , &w, &hintH), hint.Move(right - w, y + (h - hintH) // 2)
+        PreferencesWindow.Gui.SetFont("s9")
+        toggle.Move(, , Ceil(Win.TextExtent(toggle.Hwnd, toggle.Text) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6)
+    }
+
+    ; One gray line below a box that shows what it makes: cut off with "..." when it is too long
+    static _ExampleLine() {
+        PreferencesWindow.Gui.SetFont("s8")
+        line := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x4080 " Win.GrayText)   ; SS_ENDELLIPSIS | SS_NOPREFIX
+        PreferencesWindow.Gui.SetFont("s9"), PrefsForm.Below(10, line)
+        return line
     }
 
     ; "Clicks go through pins" is also a switch for the pictures pinned now: ticked while one lets clicks through (its own menu can do that,
@@ -92,12 +138,6 @@ class PrefsToolPages {
         page.OnSaved := () => (box.Value != shown) ? ScreenshotProvider.SetPins(box.Value) : 0
     }
 
-    static _Keys(prefix, names) {
-        keys := []
-        for name in names
-            keys.Push(prefix name)
-        return keys
-    }
     static _Texts(prefix, names) {
         texts := []
         for name in names

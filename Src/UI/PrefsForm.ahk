@@ -24,13 +24,14 @@ class PrefsForm {
     static ContentX := 190, ContentW := 560, LabelW := 190
     static CheckIndent := 18                                                ; a check box's text (its description and sub-options start there)
     static Indent := 16                                                     ; on a page in sections: the content under a section title
+    static SectionGap := 8                                                  ; more space above a section title than between rows
     static WidthS := 70, WidthM := 220, ButtonW := 200, ButtonH := 26       ; WidthL = the whole control column (InputW)
     static WidthK := 150                                                    ; hotkey box ("K")
     static ButtonY := 619                                                   ; where the bottom buttons are; page content must stay above (y < ButtonY - 10)
     static LabelMax := 250                                                  ; widest the left column gets; longer labels wrap
 
     ; State of the page being built
-    static _current := "", _y := 0                                          ; the page and the y of its next row
+    static _current := "", _y := 0, _top := 0                               ; the page, the y of its next row and of its first one (on the page or a tab)
     static _pairX := 0, _pairFirstW := 0, _pairSecondW := 0, _pairSizes := ["", ""]
     static _pageKey := "", Wider := Map()                                   ; the page being built; pages whose labels don't fit -> the left column width they need
     static Sectioned := false                                               ; the page being built is in sections (see BeginPage)
@@ -47,7 +48,7 @@ class PrefsForm {
         page := PreferencesWindow.Pages[PreferencesWindow._PageIndex(nameKey)]
         page.Controls := [], page.Built := true
         PrefsForm._current := page
-        PrefsForm._y := 14
+        PrefsForm._y := PrefsForm._top := 14
         PrefsForm._pageKey := nameKey
         PrefsForm._pairX := 0                                               ; right-column position of this page's paired settings, see Pair
         PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0
@@ -90,8 +91,8 @@ class PrefsForm {
 
     ; Section title: bold + a thin line below; a little space above when it isn't the page's first row
     static Section(labelKey) {
-        if (PrefsForm._y > 20)
-            PrefsForm._y += 8
+        if (PrefsForm._y > PrefsForm._top)
+            PrefsForm._y += PrefsForm.SectionGap
         PreferencesWindow.Gui.SetFont("bold")
         ctrl := PrefsForm.Add("Text", "w" PrefsForm.ContentW, I18n.T(labelKey))
         PreferencesWindow.Gui.SetFont("norm")
@@ -652,77 +653,57 @@ class PrefsForm {
         return {First: first, Label2: label2, Second: second}
     }
 
-    ; A page with many short settings, in columns: boxes = the width of each column's boxes; keys: for each column, all the labels in it. The
-    ; labels of a column are as wide as its longest one in this language, those of the first one get what is left; when that is too little,
-    ; the boxes after the first column become narrower. The last column ends at the right edge of the page
-    static _columns := ""
-    ; The first title takes at most FirstTitleMax and the 8 before its box, for more room in the other columns; a longer one
-    ; ("Middle click", 64) ends 4 before its box
-    static FirstTitleMax := 60
-    static Columns(boxes, keys*) {
-        hwnd := PrefsForm._current.Controls[PrefsForm._current.Controls.Length].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
-        for column in keys {
-            width := 0
-            for key in column
-                width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
-            if (A_Index = 1)
-                width := Max(Min(width, PrefsForm.FirstTitleMax + 8), width - 4)
-            labels.Push(width), left -= width + boxes[A_Index]
-        }
-        boxes := boxes.Clone(), wider := Max(left, 0) // (keys.Length - 1)  ; room left over: for the boxes after the first column
-        Loop keys.Length - 1
-            boxes[A_Index + 1] += wider
-        labels[keys.Length] += Max(left, 0) - wider * (keys.Length - 1)     ; (the odd pixel: not to the first title)
-        narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
-        Loop keys.Length {                                                  ; from the right
-            column := keys.Length + 1 - A_Index, boxes[column] -= (column > 1) ? narrower : 0, x -= boxes[column]
-            PrefsForm._columns.InsertAt(1, {Label: (column = 1) ? PrefsForm.LabelX() : x - labels[column], Box: x, W: boxes[column]}), x -= labels[column] + gap
-        }
+    ; Tabs on a page, for more settings than fit on one: each [titleKey, build]; build() adds the rows of that tab, as on a page in sections.
+    ; The tab's frame is as wide as the page and ends just above the bottom buttons; page.TabOf: which tab each control is on (PreferencesWindow.TabOf)
+    static Tabs(tabs*) {
+        page := PrefsForm._current, titles := [], saved := [PrefsForm.ContentX, PrefsForm.ContentW, PrefsForm.Indent, PrefsForm.SectionGap], top := PrefsForm._y
+        for each in tabs
+            titles.Push(I18n.T(each[1]))
+        tab := PrefsForm.Add("Tab3", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 13 - top), titles)
+        tab.OnEvent("Change", (*) => PreferencesWindow.OnTab()), page.Tab := tab, page.TabCount := titles.Length, page.TabOf := Map()
+        try {
+            PrefsForm.ContentX += 16, PrefsForm.ContentW -= 32, PrefsForm.Indent := 0, PrefsForm.SectionGap := 16
+            for index, each in tabs {
+                tab.UseTab(index), PrefsForm._y := PrefsForm._top := top + 38, before := page.Controls.Length
+                each[2].Call()
+                Loop page.Controls.Length - before
+                    page.TabOf[page.Controls[before + A_Index].Hwnd] := index
+            }
+        } finally
+            tab.UseTab(), PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
+        return tab
     }
 
-    ; A row of them: cells = [column, path, labelKey, kind := "text", values, labels] (kind as in Input), or [column, to, path...]: up to the
-    ; end of column to. A drop-down that needs more room (another language) takes it from the cell after it, the last one from the cell before it. Returns the boxes
-    static Cells(cells*) {
-        controls := [], boxes := [], end := 0
-        for cell in cells {
-            cell := cell.Clone(), from := PrefsForm._columns[cell.RemoveAt(1)], to := IsInteger(cell[1]) ? PrefsForm._columns[cell.RemoveAt(1)] : from
-            push := Max(end + 10 - from.Label, 0), PrefsForm._y += 3
-            controls.Push(label := PrefsForm.Add("Text", "x" (from.Label + push), I18n.T(cell[2])))
-            PrefsForm._y -= 3
-            boxes.Push(box := PrefsForm.Input(from.Box + push, cell[1], cell[2], to.Box + to.W - from.Box - push, SubArray(cell, 3)*)), controls.Push(box), PrefsForm.Tip(cell[2], [label, box], box)
-            box.GetPos(&x, , &w), end := x + w
-            if (box.Type = "DDL" && boxes.Length > 1 && (short := PrefsForm.ChoiceWidth(box) - w) > 0)
-                box.Move(x - short, , w + short), controls[controls.Length - 1].Move(from.Label + push - short), boxes[boxes.Length - 1].GetPos(, , &before), boxes[boxes.Length - 1].Move(, , before - short)
-        }
-        PrefsForm.Below(8, controls*)
-        return boxes
-        SubArray(list, start) {
-            rest := []
-            Loop Max(list.Length - start + 1, 0)
-                rest.Push(list[start + A_Index - 1])
-            return rest
-        }
+    ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n, or unit), with the description
+    ; beside it (Tip). Returns {Box, All: its controls}
+    static Row(path, labelKey, size, kind := "text", values := "", labels := "", unit := "") {
+        label := PrefsForm.Label(labelKey), box := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind, values, labels), all := [label, box]
+        if (unit != "" || I18n.Strings.Has(labelKey ".Unit"))
+            all.Push(PrefsForm.Unit(box, unit != "" ? unit : labelKey ".Unit"))
+        PrefsForm.Tip(labelKey, all, box), PrefsForm.Below(8, box)
+        return {Box: box, All: all}
     }
 
-    ; Check boxes on a row, one at the start of each column; each [path, labelKey]
-    static CellChecks(checks*) {
-        top := PrefsForm._y, below := top, row := PrefsForm._columns, boxes := []
-        for check in checks {
-            x := row[A_Index].Label, end := (A_Index < row.Length) ? row[A_Index + 1].Label - 8 : PrefsForm.ContentX + PrefsForm.ContentW
-            PrefsForm._y := top, boxes.Push(PrefsForm.Check(check[1], check[2], x, , , end - x)), below := Max(below, PrefsForm._y), PrefsForm.Tip(check[2], [boxes[A_Index]], boxes[A_Index])
-        }
-        PrefsForm._y := below
+    ; Check boxes below each other, lined up with the boxes, each [path, labelKey], with their descriptions beside them (Tip); titleKey: what they
+    ; have in common, in the left column ("" = none)
+    static Checks(titleKey, checks*) {
+        boxes := []
+        if (titleKey != "")
+            PrefsForm.Label(titleKey, 1)
+        for each in checks
+            boxes.Push(box := PrefsForm.Check(each[1], each[2], PrefsForm.InputX())), PrefsForm.Tip(each[2], [box], box)
+        PrefsForm._y += (titleKey != "") ? 4 : 0
         return boxes
     }
 
-    ; Where files go, on a page in Columns: an editable list of typical places, written with environment variables so one setting works on
-    ; every PC (as the data folder dialog, PrefsToolPages.DataFolderPresets), and a button to choose a folder. On hover the folder on this PC;
-    ; column: the one it starts in; red when this PC doesn't have the variable. places: the first one is the default, saved as ""
-    static PlaceRow(setting, labelKey, places, column := 1) {
-        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), at := PrefsForm._columns[column], right := PrefsForm.ContentX + PrefsForm.ContentW
-        PrefsForm._y += 3, label := PrefsForm.Add("Text", "x" at.Label, I18n.T(labelKey)), PrefsForm._y -= 3
-        box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 30 - at.Box), places), box.Text := (current = "") ? places[1] : current
-        button := PrefsForm.Add("Button", "x" (right - 26) " yp-1 w26", I18n.T("Prefs.Browse"))
+    ; Where files go: an editable list of typical places, written with environment variables so one setting works on every PC (as the data
+    ; folder dialog, PrefsToolPages.DataFolderPresets), and a button to choose a folder. On hover the folder on this PC; red when this PC
+    ; doesn't have the variable. places: the first one is the default, saved as ""
+    static PlaceRow(setting, labelKey, places) {
+        current := PreferencesWindow.GetPath(PreferencesWindow.Working, setting), label := PrefsForm.Label(labelKey), x := PrefsForm.InputX(), right := x + PrefsForm.InputW()
+        box := PrefsForm.Add("ComboBox", "x" x " w" (right - x), places), box.Text := (current = "") ? places[1] : current
+        button := PrefsForm.Add("Button", "x" right " yp-1", I18n.T("Prefs.DataFolderBrowse")), width := Max(80, PrefsForm.ButtonTextW(button)), box.GetPos(, , , &high)
+        button.Move(right - width, , width, high + 2), box.Move(, , right - width - 8 - x), PrefsForm.Unselect(box)
         SendMessage(0x160, Round(PrefsForm.ChoiceWidth(box) * A_ScreenDPI / 96), 0, box)   ; CB_SETDROPPEDWIDTH: the list shows each place in full
         tip := InfoTip.Add([label, box], box, I18n.T(labelKey), "")
         read := () => (box.Text = "" || PrefsForm.SamePlace(box.Text, places[1])) ? "" : Trim(box.Text)

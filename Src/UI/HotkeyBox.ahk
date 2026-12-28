@@ -241,7 +241,7 @@ class HotkeyBox {
     ; a click where nothing takes the focus (the window itself, a text, a picture) leaves it in the box: recording would go on, with every key caught
     static _OnClick(hwnd) {
         state := HotkeyBox._active
-        if (IsObject(state) && (hwnd = state.GuiHwnd || (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = state.GuiHwnd && WinGetClass(hwnd) = "Static")))   ; GA_ROOT
+        if (IsObject(state) && (hwnd = state.GuiHwnd || (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = state.GuiHwnd && (WinGetClass(hwnd) = "Static" || WinGetClass(hwnd) = "#32770"))))   ; GA_ROOT; #32770: the empty part of a tab
             HotkeyBox._Finish(state, state.Value)
     }
 

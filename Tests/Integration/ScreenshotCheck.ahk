@@ -624,19 +624,20 @@ AltrunPart() {
         PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
-    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), ControlOf("Delay (s)", prefs), Sleep(500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
+    Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), ControlOf("Delay", prefs), Sleep(500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
     ; what a setting does: beside it when the mouse rests on it or its name, also while another box is typed in; a screen reader finds it too
     Rest(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 30, by + bh // 2, 3), Sleep(50), MouseMove(bx + 33, by + bh // 2, 2), WinWait("ALTRun Info ahk_pid " appPid, , 2))
     Tip() => TextOf("ALTRun Info ahk_pid " appPid)
-    WinActivate(prefs), WinWaitActive(prefs, , 3), border := ControlGetHwnd("Add a border", prefs), names := Map(), nameBox := 0
+    WinActivate(prefs), WinWaitActive(prefs, , 3), border := ControlGetHwnd("Add a border in the color of the outline", prefs), TabTo(n) => (ControlChooseIndex(n, "SysTabControl321", prefs), Sleep(300)), names := Map(), nameBox := 0
     for hwnd in WinGetControlsHwnd(prefs)
         names[ControlGetText(hwnd)] := hwnd, nameBox := (ControlGetText(hwnd) = "Screenshot_{yyyyMMdd}_{HHmmss}") ? hwnd : nameBox
-    WinGetPos(&wx, , &ww, , prefs), Rest(names["Delay (s)"]), WinGetPos(&tx, , &tw, , "ALTRun Info"), Check("a box at the window's right edge: lined up with it too, beyond the window", Tip() != "" && tx + tw > wx + ww, tx " " tw " window " wx + ww), Shot("t10-right"), MouseMove(wx + 40, by, 2), WinWaitClose("ALTRun Info", , 2)
+    WinGetPos(&wx, , &ww, , prefs), Rest(names["Delay"]), WinGetPos(&tx, , , , "ALTRun Info"), WinGetPos(&bx, , , , names["PrintScreen"]), Check("the mouse on the name of a number: its description, lined up with the box", InStr(Tip(), "After a Delay") && tx = bx, tx " " bx " " Tip()), Shot("t10-number")
+    TabTo(2), Check("another tab: gone", WaitFor(() => Tip() = "", 3000), Tip()), Shot("q7-save-tab"), MouseMove(wx + 40, by, 2)
     Rest(border), Check("the mouse on a check box: what it does", WaitFor(() => InStr(Tip(), "It is added outside"), 3000), Tip()), Shot("t1-check"), WinGetPos(&tx, &ty, &tw, , "ALTRun Info"), WinGetPos(&bx, &by, , , border), WinGetPos(&wx, , &ww, , prefs)
     Check("... below it, lined up with it", ty > by && tx = bx, tx " " ty " " bx), Check("... the window keeps the focus", WinActive(prefs) != 0)
-    MouseMove(wx + 40, by, 2), Check("... gone with the mouse", WinWaitClose("ALTRun Info", , 2)), Rest(names["Click takes"]), Check("the mouse on a name", WaitFor(() => InStr(Tip(), "The wheel goes"), 3000), Tip()), Shot("t2-name")
+    MouseMove(wx + 40, by, 2), Check("... gone with the mouse", WinWaitClose("ALTRun Info", , 2)), TabTo(1), Rest(names["Click selects"]), Check("the mouse on a name", WaitFor(() => InStr(Tip(), "The wheel goes"), 3000), Tip()), Shot("t2-name")
     Rest(names["Window (default)"]), Check("... from there to its box: the same one", WaitFor(() => InStr(Tip(), "The wheel goes"), 3000), Tip()), Click(), Sleep(500), Check("not over the open list", WaitFor(() => Tip() = "", 3000), Tip()), Shot("t3-list"), Send("{Esc}"), Sleep(200)
-    WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing with the mouse on the box: there", WaitFor(() => InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", 3000), Tip()), Shot("t4-typing")
+    MouseMove(wx + 40, by, 2), TabTo(2), WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing with the mouse on the box: there", WaitFor(() => InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", 3000), Tip()), Shot("t4-typing")
     MouseMove(wx + 40, by, 2), Check("... the mouse away: gone, though the box has the focus", WinWaitClose("ALTRun Info", , 2) && ControlGetFocus(prefs) = nameBox), Rest(border), Check("... the mouse on another setting: that one", WaitFor(() => InStr(Tip(), "It is added outside") && ControlGetFocus(prefs) = nameBox, 3000), Tip()), Shot("t5-other")
     MouseMove(wx + 40, by, 2), WinWaitClose("ALTRun Info", , 2), Send("{Tab}"), Sleep(700), Check("Tab: nothing", Tip() = "", Tip())
     DllCall("LoadLibrary", "Str", "oleacc.dll", "Ptr"), iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{618736E0-3C3D-11CF-810C-00AA00389B71}", "Ptr", iid), found := ""   ; (loaded for good: its object is used after the call); IAccessible
@@ -644,10 +645,10 @@ AltrunPart() {
         try acc := ComValue(9, pacc), found := acc.accDescription(0)
     Check("a screen reader finds it", InStr(found, "It is added outside"), found)
     ; recording a hotkey: how to, below the box; a key that needs Ctrl; another setting's description meanwhile; a click on an empty part ends it
-    keyBox := names["PrintScreen"], Rest(names["Hotkey"]), Check("the mouse on Hotkey: what it does", WaitFor(() => InStr(Tip(), "also of an open menu"), 3000), Tip()), WinGetPos(&bx, &by, &bw, &bh, keyBox)
+    TabTo(1), keyBox := names["PrintScreen"], Rest(names["Hotkey"]), Check("the mouse on Hotkey: what it does", WaitFor(() => InStr(Tip(), "also of an open menu"), 3000), Tip()), WinGetPos(&bx, &by, &bw, &bh, keyBox)
     MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(700), Check("recording: how to", WaitFor(() => InStr(Tip(), "Press a shortcut") && InStr(Tip(), "no hotkey"), 3000), Tip()), Shot("t6-recording")
     Send("a"), Sleep(300), Check("... a key that needs Ctrl", WaitFor(() => InStr(Tip(), "A needs Ctrl, Alt or Win") && ControlGetFocus(prefs) = keyBox, 3000), Tip()), Shot("t7-needs")
-    Rest(border), Sleep(200), Check("... the mouse on another setting: that one", WaitFor(() => InStr(Tip(), "It is added outside"), 3000), Tip()), MouseMove(wx + ww // 2, top - 20, 2), Sleep(500), Check("... the mouse away: how to record again", WaitFor(() => InStr(Tip(), "A needs"), 3000), Tip())
+    Rest(names["Click selects"]), Sleep(200), Check("... the mouse on another setting: that one", WaitFor(() => InStr(Tip(), "The wheel goes"), 3000), Tip()), MouseMove(wx + ww // 2, top - 20, 2), Sleep(500), Check("... the mouse away: how to record again", WaitFor(() => InStr(Tip(), "A needs"), 3000), Tip())
     Click(), Sleep(400), Check("... a click on an empty part: ended, the old hotkey stays", WaitFor(() => Tip() = "" && ControlGetText(keyBox) = "PrintScreen" && ControlGetFocus(prefs) != keyBox, 3000), ControlGetText(keyBox) " " Tip())
     WinGetPos(&bx, &by, &bw, &bh, keyBox), MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(400), Check("... it records again", WaitFor(() => InStr(Tip(), "Press a shortcut"), 3000), Tip()), Send("{Esc}"), Sleep(300), Check("... Esc: ended, Preferences still open", ControlGetText(keyBox) = "PrintScreen" && WinExist(prefs))
     ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
@@ -656,7 +657,7 @@ AltrunPart() {
     PostMessage(0x10, 0, 0, , prefs), asked := WinWait("ahk_class #32770 ahk_pid " appPid, , 5), Check("closing asks about the file name that was changed", asked != 0)   ; WM_CLOSE
     if asked
         Sleep(300), PostMessage(0x111, 6, 0, asked)                         ; IDYES: thrown away
-    WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), box := ControlOf("Clicks go through pins", prefs), Sleep(500)
+    WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot:3", app), prefs := WinWait("ALTRun Preferences", , 10), box := ControlOf("Let clicks go through to the window below", prefs), Sleep(500)
     Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Check("unticked", WaitFor(() => !ControlGetChecked(box))), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
     WinWaitClose(prefs, , 10), Check("OK: the pin can be clicked again", WinExist(pin) && WaitFor(() => !(WinGetExStyle(pin) & 0x20), 10000)), WinClose(pin)
     ; the same window elsewhere: the data folder, the finder tool (gone when a drag begins)

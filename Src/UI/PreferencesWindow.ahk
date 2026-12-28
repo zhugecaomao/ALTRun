@@ -437,6 +437,7 @@ class PreferencesWindow {
                 break
         }
         InfoTip.Hide()                                                      ; of a setting on the page before
+        PreferencesWindow._ShowMatchTab()
         wasCritical := A_IsCritical
         Critical
         pageIndex := PreferencesWindow._page                                ; a newer switch that ran while this page was being built
@@ -526,7 +527,7 @@ class PreferencesWindow {
             if (PreferencesWindow._matches.Count && !PreferencesWindow._matches.Has(PreferencesWindow._page))
                 PreferencesWindow._SelectRow(PreferencesWindow.NextMatch(PreferencesWindow._matches, 0, 1))   ; (shows its bars)
             else
-                PreferencesWindow._ShowMarks()
+                PreferencesWindow._ShowMatchTab(), PreferencesWindow._ShowMarks()
         }
         DllCall("InvalidateRect", "Ptr", PreferencesWindow._pageListHwnd, "Ptr", 0, "Int", 1)
     }
@@ -605,13 +606,43 @@ class PreferencesWindow {
         return found
     }
 
-    ; The bars beside the matching settings of the page shown: as many as needed (made once, kept hidden), each as high as its control,
+    ;--- a page with tabs (PrefsForm.Tabs) ---
+    static TabOf(page, ctrl) => (page.HasOwnProp("Tab") && IsObject(ctrl)) ? page.TabOf.Get(ctrl.Hwnd, 0) : 0   ; the tab a control is on, 0: on none, always shown
+    static OnShownTab(page, ctrl) => (tab := PreferencesWindow.TabOf(page, ctrl)) = 0 || tab = page.Tab.Value
+    static OnTab() {                                                        ; another tab was chosen
+        InfoTip.Hide()
+        if IsObject(PreferencesWindow._matches)
+            PreferencesWindow._ShowMarks()
+    }
+    static ShowTab(number) {
+        if !IsObject(PreferencesWindow.Gui)
+            return
+        page := PreferencesWindow.Pages[PreferencesWindow._page]
+        if (page.HasOwnProp("Tab") && number >= 1 && number <= page.TabCount)
+            page.Tab.Choose(number), PreferencesWindow.OnTab()
+    }
+    ; The settings of the page shown that match, "" / none while not searching
+    static _Found() => (IsObject(PreferencesWindow._matches) && IsObject(PreferencesWindow._searchTexts) && PreferencesWindow._page)
+        ? PreferencesWindow.MatchedControls(PreferencesWindow._searchTexts, PreferencesWindow._page, PreferencesWindow._typed) : []
+    ; Searching: the tab of the first matching setting, unless one can be seen already
+    static _ShowMatchTab() {
+        page := PreferencesWindow.Pages[PreferencesWindow._page], found := PreferencesWindow._Found()
+        for ctrl in found
+            if PreferencesWindow.OnShownTab(page, ctrl)
+                return
+        if found.Length
+            page.Tab.Choose(PreferencesWindow.TabOf(page, found[1]))
+    }
+
+    ; The bars beside the matching settings of the page (and tab) shown: as many as needed (made once, kept hidden), each as high as its control,
     ; in the margin between the page list and the page (left of ContentX)
     static _ShowMarks(repaint := true) {
         if !IsObject(PreferencesWindow.Gui)
             return
-        found := (IsObject(PreferencesWindow._matches) && IsObject(PreferencesWindow._searchTexts) && PreferencesWindow._page)
-            ? PreferencesWindow.MatchedControls(PreferencesWindow._searchTexts, PreferencesWindow._page, PreferencesWindow._typed) : []
+        found := []
+        for ctrl in PreferencesWindow._Found()
+            if PreferencesWindow.OnShownTab(PreferencesWindow.Pages[PreferencesWindow._page], ctrl)
+                found.Push(ctrl)
         bgr := DllCall("GetSysColor", "Int", 13, "UInt")                    ; COLOR_HIGHLIGHT
         color := Format("{:02X}{:02X}{:02X}", bgr & 0xFF, (bgr >> 8) & 0xFF, (bgr >> 16) & 0xFF)
         while (PreferencesWindow._marks.Length < found.Length)
@@ -672,7 +703,17 @@ class PreferencesWindow {
         matches := PreferencesWindow._matches, page := PreferencesWindow._page
         if !(IsObject(matches) && matches.Has(page))
             return
-        if IsObject(ctrl := PreferencesWindow.FocusTarget(PreferencesWindow.Pages[page].Controls, matches[page]))
+        shown := PreferencesWindow.Pages[page], target := matches[page], controls := []
+        if shown.HasOwnProp("Tab") {                                        ; the first match on the tab shown; back to one with a match when the user went to another
+            PreferencesWindow._ShowMatchTab(), PreferencesWindow._ShowMarks()
+            for ctrl in PreferencesWindow._Found()
+                if (PreferencesWindow.OnShownTab(shown, ctrl) && target := ctrl)
+                    break
+        }
+        for ctrl in shown.Controls
+            if (PreferencesWindow.TabOf(shown, ctrl) = PreferencesWindow.TabOf(shown, target))
+                controls.Push(ctrl)
+        if IsObject(ctrl := PreferencesWindow.FocusTarget(controls, target))
             ctrl.Focus()
     }
 
@@ -814,12 +855,15 @@ class PreferencesWindow {
             general["LaunchAtLogin"] := 0
     }
 
-    ; Command line "-Preferences page [x y]" (reopening after Apply) -> {Page (a page key, or 1), X, Y}. page is the page's name, the key
-    ; without "Prefs.Page." (e.g. "Hotkeys", "QSPanel"; any case); a number still works (in the current order)
+    ; Command line "-Preferences page [x y]" (reopening after Apply) -> {Page (a page key, or 1), Tab, X, Y}. page is the page's name, the key
+    ; without "Prefs.Page." (e.g. "Hotkeys", "QSPanel"; any case), "Screenshot:2" for its second tab; a number still works (in the current order)
     static ParseArgs(args) {
         value(i) => (args.Length >= i && IsInteger(args[i])) ? Integer(args[i]) : ""
-        page := 1
+        page := 1, tab := 1
         if (args.Length >= 2) {
+            args := args.Clone()
+            if TextTools.Match(args[2], "^(.+):(\d)$", &m)
+                args[2] := m[1], tab := Integer(m[2])
             if IsInteger(args[2])
                 page := (args[2] >= 1 && args[2] <= PreferencesWindow.PageKeys.Length) ? PreferencesWindow.PageKeys[Integer(args[2])] : 1
             else
@@ -827,7 +871,7 @@ class PreferencesWindow {
                     if (PreferencesWindow.PageName(key) = args[2])
                         page := key
         }
-        return {Page: page, X: value(3), Y: value(4)}
+        return {Page: page, Tab: tab, X: value(3), Y: value(4)}
     }
 
     ; A page's name on the command line: its key without "Prefs.Page." ("Prefs.Page.Hotkeys" -> "Hotkeys")
@@ -886,7 +930,7 @@ class PreferencesWindow {
             ApplicationProvider.ExpireCache()
         if stale.Files
             FileIndex.ExpireCache()
-        page := PreferencesWindow.PageName(PreferencesWindow.Pages[Max(1, PreferencesWindow._page)].Key)
+        shown := PreferencesWindow.Pages[Max(1, PreferencesWindow._page)], page := PreferencesWindow.PageName(shown.Key) (shown.HasOwnProp("Tab") ? ":" shown.Tab.Value : "")
         WinGetPos(&x, &y, , , PreferencesWindow.Gui.Hwnd)
         PreferencesWindow.Close()
         App.Restart(reopen ? "-Preferences " page " " x " " y : "-Reloaded")
