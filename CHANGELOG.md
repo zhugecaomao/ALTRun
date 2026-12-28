@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.105]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 剪贴板历史 分成两个标签, 不再挤在一页. 设置一个不少, 已保存的内容不变
+  - **打开和记录**: 热键, 关键字, 列表里显示什么, 记录什么. 热键和关键字各占一行, 各有说明
+  - **保留和保存**: 保存多少条, 立即清空历史, 退出 ALTRun 后要不要保留, 存在哪里, 图片
+  - 恢复以前去掉或缩短的说明: 不保留历史时只存在内存里; 只存本机时不跟着同步或便携的 Data 文件夹走; 缩略图裁切有什么用. 另外写明置顶的条目一直保留, 清空时也不删
+
 ## [2026.12.16.104]
 
 测试版。
@@ -3156,7 +3168,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.104...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.105...HEAD
+[2026.12.16.105]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.104...2026.12.16.105
 [2026.12.16.104]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.103...2026.12.16.104
 [2026.12.16.103]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.102...2026.12.16.103
 [2026.12.16.102]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.101...2026.12.16.102
