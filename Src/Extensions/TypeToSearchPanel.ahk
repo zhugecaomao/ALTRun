@@ -86,7 +86,7 @@ class TypeToSearchPanel {
         Win.AddTooltip(more.Hwnd, I18n.T("TypePanel.More"))
         g.SetFont("s9 c" subtitle, fontName)
         hintH := Win.Scale(24)
-        hint := g.AddText("x" pad " y0 w" (w - pad - hintH) " h" hintH " 0x200 0x8000", I18n.T("TypePanel.HintFolder"))   ; 0x8000 SS_PATHELLIPSIS
+        hint := g.AddText("x" pad " y0 w" (w - pad - hintH) " h" hintH " 0x200 0x8080", I18n.T("TypePanel.HintFolder"))   ; 0x8080 SS_PATHELLIPSIS | SS_NOPREFIX: a path, & as it is
         close := g.AddText("x" (w - hintH) " y0 w" hintH " h" hintH " Center 0x200", "✕")
         close.OnEvent("Click", (*) => TypeToSearchPanel.Close(true))
         line := g.AddText("x0 y0 w" w " h1 Background" get("Separator", "E4E4E4"))

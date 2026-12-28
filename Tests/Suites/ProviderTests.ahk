@@ -2697,6 +2697,8 @@ class ProviderTests {
             eq(language[1] " read back", HotkeyEditor.Read(ui)["Action"] "|" HotkeyEditor.Read(ui)["SearchText"] "|" HotkeyEditor.Read(ui)["WinTitle"] "|" ui.Only.Value
                 , "Search|folder {selection}|ahk_exe WINWORD.EXE|1")
             eq(language[1] " summary shown", ui.SummaryText.Value, HotkeyEditor.Summary(HotkeyEditor.Read(ui)))
+            for name in ["KeyHint", "Detail", "SummaryText"]                 ; command names and targets
+                eq(language[1] " & is shown: " name, ControlGetStyle(ui.%name%.Hwnd) & 0x80, 0x80)   ; SS_NOPREFIX
             eq(language[1] " insert is a drop-down", ControlGetStyle(ui.Insert) & 0xF, 12)   ; BS_SPLITBUTTON
             for ctrl in g                                                   ; the hotkey hint on one line, the check box beside the box
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.HotkeyHint")) {

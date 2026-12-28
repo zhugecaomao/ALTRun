@@ -96,7 +96,7 @@ class HotkeyEditor {
         ui.Pass.Value := (SubStr(item["Key"], 1, 1) = "~") ? 1 : 0
         ui.Key.GetPos(, &keyY, , &keyH)
         g.SetFont("s8")
-        ui.KeyHint := g.AddText("xm y" (keyY + keyH + 4) " w" w " " Win.GrayText " +0x400C", I18n.T("Prefs.HotkeyHint"))   ; below the box (the check box beside it is shorter); one line, a long name ends in "..." (SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS)
+        ui.KeyHint := g.AddText("xm y" (keyY + keyH + 4) " w" w " " Win.GrayText " +0x408C", I18n.T("Prefs.HotkeyHint"))   ; below the box (the check box beside it is shorter); one line, a long name ends in "..." (SS_LEFTNOWORDWRAP | SS_NOPREFIX | SS_ENDELLIPSIS)
         g.SetFont("s9")
 
         section("HotkeyEditor.Section.Action")
@@ -104,7 +104,7 @@ class HotkeyEditor {
         ui.Choose := g.AddButton("x+8 yp-1 w80", I18n.T("HotkeyEditor.Choose"))
         ui.Choose.OnEvent("Click", (*) => ChooseCommand())
         g.SetFont("s8")
-        ui.Detail := g.AddText("xm y+4 w" w " r2 " Win.GrayText)                    ; two lines tall: a long target wraps instead of being cut
+        ui.Detail := g.AddText("xm y+4 w" w " r2 0x80 " Win.GrayText)               ; two lines tall: a long target wraps instead of being cut; SS_NOPREFIX: & as it is
         g.SetFont("s9")
         ui.SetAction := SetAction
 
@@ -133,7 +133,7 @@ class HotkeyEditor {
         hint(I18n.T("HotkeyEditor.Scope.Hint"), 18, pickY + pickH + 6)     ; below the finder (taller than the box), not over it
 
         g.AddText("xm y+16 w" w " h1 0x10")
-        ui.SummaryText := g.AddText("xm y+8 w" w " r2", "")                 ; two lines tall: the longest summary fits
+        ui.SummaryText := g.AddText("xm y+8 w" w " r2 0x80", "")            ; two lines tall: the longest summary fits
 
         ok := g.AddButton("xm+" (w - 170) " y+14 w80 Default", I18n.T("Prefs.OK"))
         if IsObject(onOk)

@@ -2889,6 +2889,7 @@ class PreferencesTests {
             eq("types listed", ui.List.View.GetCount(), 2)
             eq("kind shown", ui.List.View.GetText(2, 2), "File (extensions)")
             eq("commands of a type", ui.List.View.GetText(1, 5), "ERP, WMS")
+            eq("test: & in names is shown", ControlGetStyle(ui.Result.Hwnd) & 0x80, 0x80)   ; SS_NOPREFIX
             eq("unused type", ui.List.View.GetText(2, 5), "")
             hotkeyHere := false
             for ctrl in PreferencesWindow.Pages[index].Controls

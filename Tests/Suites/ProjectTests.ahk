@@ -546,6 +546,24 @@ class ProjectTests {
         TestRunner.Equal("RawRegex.RegExMatch / RegExReplace / ~= on text (use TextTools.Match / Replace)", found, "")
     }
 
+    ; A Text control that shortens a path in the middle (SS_PATHELLIPSIS, 0x8000) shows the user's folders: it needs SS_NOPREFIX (0x80) too, or
+    ; "R&D" is shown as "RD"
+    static PathTexts() {
+        found := "", checked := 0
+        for folder in ["Src\UI", "Src\Extensions"]
+            Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R" {
+                sourceName := A_LoopFileName
+                Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r"
+                    if (RegExMatch(A_LoopField, "AddText\(|Add\(`"Text`"|PrefsForm\.Info\(") && RegExMatch(A_LoopField, "[ `"]\+?(0x8[0-9A-Fa-f]{3})(?=[ `"])", &m)) {
+                        checked++
+                        if !(Integer(m[1]) & 0x80)
+                            found .= sourceName ":" A_Index " "
+                    }
+            }
+        TestRunner.Equal("PathTexts.without SS_NOPREFIX", found, "")
+        TestRunner.True("PathTexts.found (" checked ")", checked >= 5)
+    }
+
     ; In AutoHotkey's regular expressions \s* or \s+ right before \R never matches a line break (12-28: the web searches' addresses, an error
     ; in the log): write \s*[\r\n]\s*, or only \R
     static SpaceBeforeLineBreak() {

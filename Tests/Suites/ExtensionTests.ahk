@@ -424,6 +424,7 @@ class ExtensionTests {
                 P._box.Value := "alpha"
                 P._Refresh()
                 eq("open: the keys in the line above", P._hint.Value, I18n.T("TypePanel.HintFolder"))
+                eq("open: & in a path is shown", ControlGetStyle(P._hint.Hwnd) & 0x80, 0x80)   ; SS_NOPREFIX
                 P._Move(1)
                 eq("open: down", P._rows[P._sel].Title, "alpha2.txt")
                 eq("open: a subfolder's item: its path in the line above", P._hint.Value, dir "Sub\alpha2.txt")
