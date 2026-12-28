@@ -420,8 +420,8 @@ class FileDialogs {
                 return false                                                ; which some of these dialogs take as the item chosen (#600)
             }
             if FileDialogs._FillBox(folder, box) {                          ; the whole folder at once, nothing typed
-                SendInput("{Enter}")
-                return FileDialogs._WaitForFolder(folder, dialog)
+                FileDialogs._PressEnter()
+                return FileDialogs._WaitForFolder(folder, dialog, box)
             }
         }
         FileDialogs.LastTyped := true
@@ -434,18 +434,35 @@ class FileDialogs {
     ; After Enter in the address bar: wait until the dialog shows the folder (at most WaitForFolderMs), so the jump is over when Jump returns.
     ; A jump right after it (a second click in the panel) otherwise ran while the dialog was still going to this folder: when it got there
     ; it put this folder back into the address bar over the next one, and the dialog stayed here (measured on Windows CI)
+    ; box: the address bar's edit box. Now and then Enter did nothing there (Windows CI: the folder in the box and the focus too, the dialog where
+    ; it was; not in 1441 jumps made to find out why): it is pressed once more, but only while the box still has both. Anywhere else it
+    ; could mean Open. A jump that worked took 0.22 s at most and moved the focus out of the box
     static WaitForFolderMs := 1000
 
-    static _WaitForFolder(folder, dialog) {
-        folder := RTrim(folder, "\"), started := A_TickCount
-        while (A_TickCount - started < FileDialogs.WaitForFolderMs) {
-            if !WinExist("ahk_id " dialog)
-                return
-            if (FileDialogs.DialogFolder(dialog) = folder)
-                return
-            Sleep(30)
+    static _WaitForFolder(folder, dialog, box := 0) {
+        target := RTrim(folder, "\")
+        loop 2 {
+            started := A_TickCount
+            while (A_TickCount - started < FileDialogs.WaitForFolderMs) {
+                if !WinExist("ahk_id " dialog)
+                    return
+                if (FileDialogs.DialogFolder(dialog) = target)
+                    return
+                Sleep(30)
+            }
+            if (A_Index = 2 || !FileDialogs._StillInBox(folder, dialog, box))
+                break
+            Logger.Debug("QuickSwitch: Enter in the address bar did nothing, pressed once more")
+            FileDialogs._PressEnter()
         }
         Logger.Debug("QuickSwitch: the dialog didn't show [" folder "] within " FileDialogs.WaitForFolderMs " ms after Enter in the address bar")
+    }
+
+    static _PressEnter() => SendInput("{Enter}")
+
+    static _StillInBox(folder, dialog, box) {
+        try return box && WinActive("ahk_id " dialog) && ControlGetFocus("ahk_id " dialog) = box && FileDialogs._Text(box, FileDialogs.JumpAnswerMs) = folder
+        return false
     }
 
     ; After Alt+D: the address bar's edit box once the focus is in it (at most AddressBarWaitMs), else 0. A fixed 60 ms wasn't always
