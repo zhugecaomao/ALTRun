@@ -148,8 +148,7 @@ class PrefsToolPages {
         PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
         PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
         keepDays := PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", 120, "number")
-        folder := PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8100")
-        Win.AddTooltip(folder.Hwnd, SyncJobs.LogDir)
+        PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8100", , SyncJobs.LogDir)
         PrefsForm._y += 4
         openLogs := PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
         keepDays.GetPos(&daysX, , &daysW)
@@ -219,15 +218,14 @@ class PrefsToolPages {
         ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS), the full path on hover
         ; With environment variables ("%OneDrive%\ALTRun\Data-%COMPUTERNAME%"): as written, and the folder on this PC below it
         dataDir := Path.WithRoot(AppSettings.DataDir), shown := (AppSettings.DataLocation != "") ? AppSettings.DataLocation : dataDir
-        folder := PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8100")
-        Win.AddTooltip(folder.Hwnd, dataDir)
+        PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8100", , dataDir)
         if (AppSettings.DataLocationMissing != "" || shown != dataDir) {
             PrefsForm._y -= 2
             here := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x8100"
                 . (AppSettings.DataLocationMissing != "" ? " cC42B1C" : " " Win.GrayText)
                 , (AppSettings.DataLocationMissing != "") ? I18n.T("Prefs.DataFolderMissingNow", "%" AppSettings.DataLocationMissing "%", dataDir)
                 : I18n.T("Prefs.DataFolderHere", dataDir))
-            Win.AddTooltip(here.Hwnd, dataDir)
+            InfoTip.Add([here], here, I18n.T("Prefs.Group.DataFolder"), dataDir)
             PrefsForm.Below(6, here)
         }
         PrefsForm._y += 4

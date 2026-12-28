@@ -3,7 +3,7 @@
 ;-------------------------------------------------------------------------------
 ; As in Alfred / PowerToys: the box shows forms like "Ctrl+Alt+C"; click it to start recording
 ; and press the combination to record it. The settings still store the AutoHotkey form (^!c), so the settings file format is unchanged.
-;   Esc / Tab cancel (the old hotkey stays), Backspace / Delete clear it (no hotkey)
+;   Esc / Tab or a click on an empty part of the window cancel (the old hotkey stays), Backspace / Delete clear it (no hotkey)
 ;   single letters, digits, Space etc. (which would get in the way of typing) need Ctrl / Alt / Win; F1 ~ F24 etc. work alone
 ;   with Sides on (Preferences: General.HotkeySides), a modifier held on one side only is recorded with that side: left Alt + Space -> <!Space
 ;   (only the left Alt triggers it, so another program can have the right one); both sides held -> either side, as without Sides
@@ -13,7 +13,7 @@
 ; After recording or canceling, focus moves to the next control (without selecting its text): the box can't be typed in; click it again to record again.
 ; Special forms in old settings (~, *, CapsLock & J...) stay as they are until recorded again.
 ; While recording, every 200 ms: recording ends when the box has lost focus or the window has closed (closing a window doesn't always send LoseFocus,
-; and without ending ALTRun's hotkeys would stay suspended and keys caught); when the window moved, the tip below the box follows.
+; and without ending ALTRun's hotkeys would stay suspended and keys caught); when the window moved, the tip below the box (InfoTip.Keep) follows.
 ;
 ; Usage:
 ;   box := HotkeyBox.Add(gui, "x10 y10 w150", "!Space", mouse := false, onChange := fn)
@@ -26,9 +26,8 @@
 
 class HotkeyBox {
     static Boxes := Map()                                                   ; input box Hwnd -> {Ctrl, Gui, Value, Mouse, OnChange}
-    static _active := "", _hook := "", _suspended := false, _mouseHooked := false, _watchTimer := ""
+    static _active := "", _hook := "", _suspended := false, _hooked := false, _mouseHooked := false, _watchTimer := ""
     static _held := Map()                                                   ; modifier keys held while recording (LControl, RAlt...) -> true
-    static TipId := 20
     static Sides := false                                                   ; record which side a modifier was pressed on (see above)
 
     static Add(g, options, value, mouse := false, onChange := "") {
@@ -39,6 +38,8 @@ class HotkeyBox {
         HotkeyBox._Show(state)
         ctrl.OnEvent("Focus", (*) => HotkeyBox.Start(state))
         ctrl.OnEvent("LoseFocus", (*) => HotkeyBox.Stop(state))
+        if !HotkeyBox._hooked                                               ; WM_LBUTTONDOWN; -1: before the finder tool's own (WindowPicker), which starts a drag
+            HotkeyBox._hooked := true, OnMessage(0x201, (wParam, lParam, msg, hwnd) => HotkeyBox._OnClick(hwnd), -1)
         if (mouse && !HotkeyBox._mouseHooked) {
             HotkeyBox._mouseHooked := true
             OnMessage(0x207, (wParam, lParam, msg, hwnd) => HotkeyBox._OnMouse(wParam, msg, hwnd))   ; WM_MBUTTONDOWN
@@ -110,7 +111,7 @@ class HotkeyBox {
         HotkeyBox._active := state
         state.Ctrl.Value := ""
         Win.SetCueBanner(state.Hwnd, I18n.T("Hotkey.Press"))
-        HotkeyBox._ShowTip(state, I18n.T("Hotkey.PressTip"))
+        HotkeyBox._ShowTip(state, I18n.T("Hotkey.PressTitle"))
         if !A_IsSuspended {
             try TraySetIcon(, , true)                                       ; the tray icon shouldn't turn into "S" while hotkeys are suspended
             Suspend(true)
@@ -138,8 +139,7 @@ class HotkeyBox {
             return SetTimer(HotkeyBox._watchTimer, 0)
         if (!DllCall("IsWindow", "Ptr", state.Hwnd) || DllCall("GetFocus", "Ptr") != state.Hwnd)
             return HotkeyBox.CancelActive()
-        if (state.HasOwnProp("Tip") && state.Tip != "")
-            HotkeyBox._ShowTip(state, state.Tip, true)
+        InfoTip.Follow()
     }
 
     ; Lost focus (clicked elsewhere, switched windows): cancel recording, keep the old hotkey
@@ -173,7 +173,7 @@ class HotkeyBox {
         hk := HotkeyBox.Compose(mods, name)
         if !HotkeyBox.IsAllowed(hk) {
             state.Ctrl.Value := ""
-            HotkeyBox._ShowTip(state, I18n.T("Hotkey.NeedModifier", HotkeyBox.Label(hk)))
+            HotkeyBox._ShowTip(state, I18n.T("Hotkey.NeedModifier", HotkeyBox.Label(hk)), true)
             return
         }
         HotkeyBox._Finish(state, hk)
@@ -238,6 +238,13 @@ class HotkeyBox {
         return 0
     }
 
+    ; a click where nothing takes the focus (the window itself, a text, a picture) leaves it in the box: recording would go on, with every key caught
+    static _OnClick(hwnd) {
+        state := HotkeyBox._active
+        if (IsObject(state) && (hwnd = state.GuiHwnd || (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = state.GuiHwnd && WinGetClass(hwnd) = "Static")))   ; GA_ROOT
+            HotkeyBox._Finish(state, state.Value)
+    }
+
     static _Finish(state, value) {
         HotkeyBox._End()
         changed := (value != state.Value)
@@ -261,7 +268,7 @@ class HotkeyBox {
         }
     }
 
-    ; Ends recording; may be called repeatedly. ALTRun's hotkeys are restored and the key-catching InputHook stopped first: ToolTip etc. below handle
+    ; Ends recording; may be called repeatedly. ALTRun's hotkeys are restored and the key-catching InputHook stopped first: the steps below handle
     ; window messages, and a window that is closing may interrupt this thread then; done later, the hotkeys might stay suspended
     static _End() {
         if HotkeyBox._suspended {
@@ -272,13 +279,11 @@ class HotkeyBox {
             HotkeyBox._hook := ""
             try ih.Stop()
         }
-        if IsObject(state := HotkeyBox._active)
-            state.Tip := ""
         HotkeyBox._active := "", HotkeyBox._held := Map()
         if IsObject(HotkeyBox._watchTimer)
             SetTimer(HotkeyBox._watchTimer, 0)
         try TraySetIcon(, , false)
-        ToolTip(, , , HotkeyBox.TipId)
+        InfoTip.Release()
     }
 
     static _Show(state) {
@@ -288,16 +293,7 @@ class HotkeyBox {
         try state.Ctrl.Value := HotkeyBox.Label(state.Value)
     }
 
-    ; The tip below the box (ToolTip uses screen coordinates and doesn't follow the window). onlyIfMoved: not shown again if the box didn't move (no flicker)
-    static _ShowTip(state, text, onlyIfMoved := false) {
-        try {
-            WinGetPos(&x, &y, , &h, "ahk_id " state.Hwnd)
-            at := x "," (y + h + 2)
-            if (onlyIfMoved && state.HasOwnProp("TipAt") && state.TipAt = at)
-                return
-            CoordMode("ToolTip", "Screen")
-            ToolTip(text, x, y + h + 2, HotkeyBox.TipId)
-            state.Tip := text, state.TipAt := at
-        }
+    static _ShowTip(state, title, alert := false) {
+        try InfoTip.Keep(state.Ctrl, title, I18n.T("Hotkey.PressTip"), alert)
     }
 }

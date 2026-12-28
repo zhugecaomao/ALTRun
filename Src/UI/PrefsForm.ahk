@@ -135,7 +135,7 @@ class PrefsForm {
     }
     static TipNames := Map("Prefs.Shot.Delay", "Sys.ShotDelay")
 
-    ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text in a tooltip
+    ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text beside it (InfoTip)
     static TextFits(ctrl, text) {
         ctrl.GetPos(, , &w, &h)
         return Ceil(Win.TextHeight(ctrl.Hwnd, text, Round(w * A_ScreenDPI / 96)) * 96 / A_ScreenDPI) <= h
@@ -237,7 +237,7 @@ class PrefsForm {
 
     ; Left-column label + some text (or a link) on the right, e.g. "Version: 2026.09.26"; on a page in sections the label is
     ; left-aligned like the other labels there
-    static Info(labelKey, text, options := "", type := "Text") {
+    static Info(labelKey, text, options := "", type := "Text", tip := "") {
         if PrefsForm.Sectioned {
             label := PrefsForm.Add("Text", "x" PrefsForm.LabelX() " w" (PrefsForm.LabelW - 12 - PrefsForm.SubIndent), I18n.T(labelKey))
             PrefsForm.FitLabel(label, I18n.T(labelKey))
@@ -245,6 +245,8 @@ class PrefsForm {
             label := PrefsForm.GroupLabel(labelKey)
         ctrl := PrefsForm.Add(type, "x" PrefsForm.InputX() " w" PrefsForm.InputW() options, text)
         PrefsForm.Below(6, label, ctrl)
+        if (tip != "")
+            InfoTip.Add([label, ctrl], ctrl, I18n.T(labelKey), tip)
         return ctrl
     }
 

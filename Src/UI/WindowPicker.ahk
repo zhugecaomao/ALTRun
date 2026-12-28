@@ -13,7 +13,7 @@
 ; Usage:
 ;   WindowPicker.Add(g, options, onPick, onMove := "", tip := "")   the finder (BoxSize square) at x / y of Gui g (options, e.g. "xm y20");
 ;                                            onPick(info) after a window was dropped on, onMove(info) while dragging, each time the
-;                                            window or control under the mouse changes (Window Info); tip: its tooltip if
+;                                            window or control under the mouse changes (Window Info); tip: its description (InfoTip) if
 ;                                            not WindowPicker.Tip; returns its box
 ;   WindowPicker.AddHideBox(g, options)      the check box "Hide ALTRun while dragging" (HideOwn)
 ;   WindowPicker.Info(hwnd, atMouse := false)   {Hwnd, Exe, Path, Pid, Class, Title, Controls, SelfDrawn, X, Y, W, H, Control}
@@ -43,7 +43,7 @@ class WindowPicker {
         target := {Box: box, Pic: pic, OnPick: onPick, OnMove: onMove}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
         tip := (tip != "") ? tip : I18n.T("WindowPicker.Tip")
-        Win.AddTooltip(box.Hwnd, tip), Win.AddTooltip(pic.Hwnd, tip)
+        InfoTip.Add([box, pic], box, I18n.T("WindowPicker.Title"), tip)
         if !WindowPicker._hooked {
             WindowPicker._hooked := true
             OnMessage(0x201, (wParam, lParam, msg, hwnd) => WindowPicker._OnDown(hwnd))        ; WM_LBUTTONDOWN
@@ -131,7 +131,7 @@ class WindowPicker {
         if !WindowPicker._targets.Has(hwnd)
             return
         target := WindowPicker._targets[hwnd], window := target.Box.Gui.Hwnd
-        hidden := []
+        InfoTip.Dismiss(), hidden := []
         if WindowPicker.HideOwn {                                            ; this window and its owners: transparent, not hidden (the mouse stays captured)
             owner := window
             while owner {

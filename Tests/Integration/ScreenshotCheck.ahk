@@ -599,6 +599,13 @@ AltrunPart() {
     if !DllCall("oleacc\AccessibleObjectFromWindow", "Ptr", border, "UInt", 0xFFFFFFFC, "Ptr", iid, "Ptr*", &pacc := 0)
         try acc := ComValue(9, pacc), found := acc.accDescription(0)
     Check("a screen reader finds it", InStr(found, "It is added outside"), found)
+    ; recording a hotkey: how to, below the box; a key that needs Ctrl; another setting's description meanwhile; a click on an empty part ends it
+    keyBox := names["PrintScreen"], Rest(names["Hotkey"]), Check("the mouse on Hotkey: what it does", InStr(Tip(), "also of an open menu"), Tip()), WinGetPos(&bx, &by, &bw, &bh, keyBox)
+    MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(700), Check("recording: how to", InStr(Tip(), "Press a shortcut") && InStr(Tip(), "no hotkey"), Tip()), Shot("t6-recording")
+    Send("a"), Sleep(300), Check("... a key that needs Ctrl", InStr(Tip(), "A needs Ctrl, Alt or Win") && ControlGetFocus(prefs) = keyBox, Tip()), Shot("t7-needs")
+    Rest(border), Sleep(200), Check("... the mouse on another setting: that one", InStr(Tip(), "It is added outside"), Tip()), MouseMove(wx + ww // 2, top - 20, 2), Sleep(500), Check("... the mouse away: how to record again", InStr(Tip(), "A needs"), Tip())
+    Click(), Sleep(400), Check("... a click on an empty part: ended, the old hotkey stays", Tip() = "" && ControlGetText(keyBox) = "PrintScreen" && ControlGetFocus(prefs) != keyBox, ControlGetText(keyBox) " " Tip())
+    MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(400), Check("... it records again", InStr(Tip(), "Press a shortcut"), Tip()), Send("{Esc}"), Sleep(300), Check("... Esc: ended, Preferences still open", ControlGetText(keyBox) = "PrintScreen" && WinExist(prefs))
     ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
     WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
     PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))
@@ -608,6 +615,13 @@ AltrunPart() {
     WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), box := ControlGetHwnd("Clicks go through pins", prefs)
     Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Sleep(200), Check("unticked", !ControlGetChecked(box)), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
     WinWaitClose(prefs, , 10), Sleep(1500), Check("OK: the pin can be clicked again", WinExist(pin) && !(WinGetExStyle(pin) & 0x20)), WinClose(pin)
+    ; the same window elsewhere: the data folder, the finder tool (gone when a drag begins)
+    Info() => WinExist("ALTRun Info") ? WinGetText("ALTRun Info") : ""
+    Over(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 10, by + bh // 2, 3), Sleep(50), MouseMove(bx + 13, by + bh // 2, 2), WinWait("ALTRun Info", , 2))
+    Run(launch " -Preferences Advanced", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), WinActivate(prefs), Over(ControlGetHwnd("Data folder", prefs)), Check("the data folder: its whole path", InStr(Info(), app "\Data"), Info()), Shot("t8-folder")
+    PostMessage(0x10, 0, 0, , prefs), WinWaitClose(prefs, , 5), WinActivate(g.Hwnd), Sleep(300), ToAltrun("!{Space}"), Sleep(900), SendText("window info"), Sleep(1200), Send("{Enter}"), window := WinWait("Window Info", , 8), Sleep(800), WinActivate(window)
+    WinGetPos(&wx, &wy, , , window), WinGetClientPos(&cx, &cy, , , window), MouseMove(cx + Round(28 * A_ScreenDPI / 96), cy + Round(26 * A_ScreenDPI / 96), 3), Sleep(50), MouseMove(cx + Round(30 * A_ScreenDPI / 96), cy + Round(28 * A_ScreenDPI / 96), 2), WinWait("ALTRun Info", , 2)
+    Check("the finder tool: how to use it", InStr(Info(), "Finder tool") && InStr(Info(), "Drag over a window"), Info()), Shot("t9-finder"), Click("Down"), Sleep(600), Check("... gone while dragging", Info() = "", Info()), Send("{Esc}"), Sleep(200), Click("Up"), WinClose(window)
     DetectHiddenWindows(true), SetTitleMatchMode(1)
     for hwnd in WinGetList(app "\ALTRun ahk_class AutoHotkey")              ; OK restarted ALTRun: another process
         try ProcessClose(WinGetPID(hwnd))

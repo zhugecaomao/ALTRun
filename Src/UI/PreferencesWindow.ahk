@@ -473,7 +473,7 @@ class PreferencesWindow {
     }
 
     static Close() {
-        InfoTip.Clear(), HotkeyBox.CancelActive()                           ; closing the window while a hotkey is being recorded: end the recording first and restore ALTRun's hotkeys
+        InfoTip.Clear(PreferencesWindow.OpenHwnd()), HotkeyBox.CancelActive()   ; closing the window while a hotkey is being recorded: end the recording first and restore ALTRun's hotkeys
         if IsObject(PreferencesWindow.Gui)
             PreferencesWindow.Gui.Destroy()
         PreferencesWindow.Gui := "", PreferencesWindow._lists := Map(), PreferencesWindow.PageList := "", PreferencesWindow._pageListHwnd := 0, PreferencesWindow._pending := 0
