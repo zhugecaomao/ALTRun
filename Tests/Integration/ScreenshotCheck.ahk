@@ -99,7 +99,8 @@ Shot(name) {
     DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
     DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
 }
-EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
+; no snapping but in the "options" part: another window that happens to have an edge near (the console of the CI) would change the area
+EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nSnap=0`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
 Texts() {
     lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
@@ -230,7 +231,7 @@ OutlinePart() {
         if RegExMatch(A_LoopField, "chosen (.*)$", &m)
             (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
     ; the move to where the button goes down doesn't come (as on a busy computer), and the drag ends where the one before did: still that area
-    Mode("adjust", "Snap=0"), EnvSet("ALTRUN_SHOT_LOG", logged := out "\drag.txt"), FileExist(logged) && FileDelete(logged), pid := Start(), overlay := WinExist("ALTRun Screenshot ahk_pid " pid)
+    Mode("adjust"), EnvSet("ALTRUN_SHOT_LOG", logged := out "\drag.txt"), FileExist(logged) && FileDelete(logged), pid := Start(), overlay := WinExist("ALTRun Screenshot ahk_pid " pid)
     Mouse(message, held, x, y) => (PostMessage(message, held, (y & 0xFFFF) << 16 | (x & 0xFFFF), , overlay), Sleep(150))
     Mouse(0x200, 0, 299, 199), Mouse(0x201, 1, 100, 100), Mouse(0x200, 1, 299, 199), Mouse(0x202, 0, 299, 199), WaitFor(() => WinExist(Bar)), told := FileExist(logged) ? FileRead(logged) : ""
     EnvSet("ALTRUN_SHOT_LOG"), Check("a drag to where the last one ended", RegExMatch(told, "chosen [^\r\n]*", &chose) && chose[0] = "chosen 200 x 100", chose ? chose[0] : told), ProcessClose(pid)
@@ -378,7 +379,7 @@ OptionsPart() {
     rect := Buffer(16), DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", g.Hwnd, "UInt", 9, "Ptr", rect, "UInt", 16) && DllCall("GetWindowRect", "Ptr", g.Hwnd, "Ptr", rect)
     fx := NumGet(rect, 0, "Int"), fy := NumGet(rect, 4, "Int"), fw := NumGet(rect, 8, "Int") - fx, fh := NumGet(rect, 12, "Int") - fy
     PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
-    With(more, how := "copy") => (Mode(how, more), pid := Start())
+    With(more, how := "copy") => (Mode(how, "Snap=1`n" more), pid := Start())
     ; under the mouse: the window, not the control in it; nothing
     With(""), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click(), Check("the window, not the control", Clipped(fw, fh), Got()), ProcessClose(pid)
     With("Detect=off"), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Shot("s1-off"), Click(), Sleep(400), Check("nothing found: a click takes nothing", ProcessExist(pid) && Clipped(0, 0), Got())
