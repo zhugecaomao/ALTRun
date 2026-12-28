@@ -15,7 +15,7 @@ Capture an area, a window or the whole screen, draw on it, then copy, save or pi
 | Screenshot: Whole Monitor | The monitor the mouse is on, at once |
 | Screenshot: Last Area Again | The same area as last time |
 | Screenshot: Any Shape | Draw around what you want; the rest is white |
-| Screenshot: After a Delay | After 3 seconds (**Delay (s)**), for menus and tooltips that close when you press a key. The seconds are counted down at the top of the screen, `Esc` cancels |
+| Screenshot: After a Delay | After 3 seconds (**Delay (s)**), for menus and tooltips that close when you press a key. The seconds are counted down at the top of the screen the mouse is on, `Esc` cancels |
 | Long Screenshot | Choose an area; it scrolls down by itself and joins the pictures |
 | Record the Screen | Choose an area; recorded as MP4 or GIF |
 | Read Text on the Screen (OCR) | Choose an area; its text is copied |
@@ -34,9 +34,9 @@ The screen stops as it is, open menus too.
 | Middle button | Pins the outlined window on the screen at once; **Middle click** can also save it, read its text or do nothing |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
-| `F` | Draw any shape by hand, and back to rectangles |
+| `F` | Draw any shape by hand, and back to rectangles; a notice low on the screen says which |
 | Arrow keys, with `Shift` | Move the mouse 1 pixel, 10 pixels |
-| `C` | Copy the color under the mouse (`#3366CC`) |
+| `C` | Copy the color under the mouse (`#3366CC`); a notice low on the screen says so |
 | `Esc` or right click | Cancel |
 
 Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (with **Next step** set to "Copy at once" it is the other way round).
@@ -52,7 +52,7 @@ Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (
 Some programs (browsers, Office...) draw their buttons themselves, where Windows can't see them; only larger areas are found there.
 
 ## Adjusting and drawing
-The outline stays and a bar appears below it.
+The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. The color and width are remembered
@@ -131,7 +131,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 |---|---|
 | Drag / wheel / `Ctrl`+wheel | Move / size / opacity |
 | `1` `2` / `3` `4` | Turn left, right / mirror, flip |
-| `Ctrl+C` / `Ctrl+S` | Copy / save |
+| `Ctrl+C` / `Ctrl+S` | Copy (with a notice) / save |
 | `Shift`+double-click | Small, and back |
 | Double-click or `Esc` | Close |
 | Right click | All of these, read the text, let clicks through |

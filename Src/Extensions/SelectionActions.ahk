@@ -243,7 +243,7 @@ class SelectionActions {
             return PreferencesWindow._lists["CustomCommands"].Insert.Call(command)
         }
         if CustomCommandProvider.Edit("", prefill)
-            App.Toast(I18n.T("Custom.Added", AppSettings.CustomCommands[-1]["Title"]), 2500)
+            App.Notify(I18n.T("Custom.Added", AppSettings.CustomCommands[-1]["Title"]), 2500)
     }
 
     ; "Make a Content Type from It...": the type edit dialog with the guess and a line saying whether the selection matches; on OK the
@@ -265,7 +265,7 @@ class SelectionActions {
         AppSettings.Data["ContentTypes"].Push(edited)
         if !AppSettings.Save()
             return
-        App.Toast(I18n.T("SelType.Added", edited["Name"]), 2500)
+        App.Notify(I18n.T("SelType.Added", edited["Name"]), 2500)
         SelectionActions.AddCommandFor(edited["Name"])
     }
 

@@ -279,11 +279,11 @@ class SyncPreview {
         g.MarginX := 14, g.MarginY := 12
         width := SyncPreview.Width
         w := {Key: key, Task: task, Gui: g, Phase: "", Options: {}, CanRun: true, Created: A_TickCount, Totals: "", Shown: 0, Paths: [], Placed: false}
-        w.Folders := g.AddText("w" width " " Win.GrayText)
+        w.Folders := g.AddText("0x80 w" width " " Win.GrayText)                    ; SS_NOPREFIX: & as it is
         g.SetFont("s10 bold")
-        w.Status := g.AddText("w" width " y+8")
+        w.Status := g.AddText("0x80 w" width " y+8")
         g.SetFont("s9 norm")
-        w.Detail := g.AddText("w" width " y+4 r2")                         ; the deletions, files that failed, the last run: two lines, always there
+        w.Detail := g.AddText("0x80 w" width " y+4 r2")                    ; the deletions, files that failed, the last run: two lines, always there
         w.List := g.AddListView("w" width " r" SyncPreview.ListRows " y+6 -Multi Grid NoSortHdr +LV0x4000", [I18n.T("Sync.Preview.Col.Item"), I18n.T("Sync.Preview.Col.Action")
             , I18n.T("Sync.Preview.Col.Size")])                             ; LVS_EX_LABELTIP: a cut-off path shows whole on hover
         w.List.ModifyCol(3, SyncPreview.SizeWidth " Right")

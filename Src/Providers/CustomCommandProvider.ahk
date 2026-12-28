@@ -853,7 +853,7 @@ class CustomCommandProvider {
                 App.Notify(I18n.T("Custom.Exists", existing["Title"]), 2500)
                 CustomCommandProvider.Edit(existing)
             } else if CustomCommandProvider.Edit("", CustomCommandProvider.FromPath(paths[1])) {
-                App.Toast(I18n.T("Custom.Added", AppSettings.CustomCommands[-1]["Title"]), 2500)
+                App.Notify(I18n.T("Custom.Added", AppSettings.CustomCommands[-1]["Title"]), 2500)
             }
             return
         }
@@ -870,7 +870,7 @@ class CustomCommandProvider {
             CustomCommandProvider._ResetNarrowing()
             AppSettings.Save()
         }
-        App.Toast(I18n.T("Custom.AddedMany", added) (skipped ? " " I18n.T("Custom.SkippedExisting", skipped) : ""), 3000)
+        App.Notify(I18n.T("Custom.AddedMany", added) (skipped ? " " I18n.T("Custom.SkippedExisting", skipped) : ""), 3000)
     }
 
     ; What "Send to" adds for a path: a shortcut becomes its target, unless the target alone would start differently (#651):

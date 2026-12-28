@@ -1290,9 +1290,10 @@ class PreferencesTests {
     ; The descriptions beside the settings (InfoTip) on the Screenshots page: which control has which, not for the focus, another page, the search, the end
     static InfoTips() {
         eq := (n, a, e) => TestRunner.Equal("InfoTips." n, a, e), ok := (n, c) => TestRunner.True("InfoTips." n, c)
-        area := {Left: 0, Right: 1920, Bottom: 1040}, at := (p) => p.X "," p.Y
-        eq("below the box", at(InfoTip.Place(500, 300, 24, 340, 80, 1300, area, 6)), "500,330"), eq("not beyond the window", at(InfoTip.Place(1100, 300, 24, 340, 80, 1300, area, 6)), "960,330")
-        eq("no room below: above", at(InfoTip.Place(500, 980, 24, 340, 80, 1300, area, 6)), "500,894"), eq("a window half off the screen", at(InfoTip.Place(-200, 300, 24, 340, 80, 100, area, 6)), "0,330")
+        area := {Left: 0, Top: 0, Right: 1920, Bottom: 1040}, at := (p) => p.X "," p.Y
+        eq("below the box, lined up with it", at(InfoTip.Place(1100, 300, 24, 340, 80, area, 6)), "1100,330"), eq("not beyond the monitor", at(InfoTip.Place(1800, 300, 24, 340, 80, area, 6)), "1580,330")
+        eq("no room below: above", at(InfoTip.Place(500, 980, 24, 340, 80, area, 6)), "500,894"), eq("a window half off the screen", at(InfoTip.Place(-200, 300, 24, 340, 80, area, 6)), "0,330")
+        eq("no room above either: below", at(InfoTip.Place(500, 60, 24, 340, 980, area, 6)), "500,90")
         try {
             PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000), page := PreferencesWindow.Pages[PreferencesWindow._page], box := "", name := ""
             for ctrl in page.Controls {

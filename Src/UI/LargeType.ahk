@@ -35,11 +35,11 @@ class LargeType {
         g.MarginX := pad, g.MarginY := pad
         g.SetFont("s" fontSize " cFFFFFF", ThemeManager.FontName())
         maxW := Round(areaW * 0.85) - 2 * pad
-        label := g.AddText("Center", text)
+        label := g.AddText("Center 0x80", text)                             ; SS_NOPREFIX: & as it is
         label.GetPos(, , &textW)
         if (textW > maxW) {                                                 ; too wide: wrap at the maximum width (controls can't be deleted one by one, so it is hidden first)
             label.Visible := false
-            label := g.AddText("xm ym Center w" maxW, text)
+            label := g.AddText("xm ym Center 0x80 w" maxW, text)
         }
         label.OnEvent("Click", (*) => LargeType.Close())
         g.OnEvent("Escape", (*) => LargeType.Close())

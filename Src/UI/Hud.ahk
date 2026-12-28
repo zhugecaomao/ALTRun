@@ -5,6 +5,7 @@
 ; fading in, staying duration ms, fading out. Doesn't take focus; clicks go through.
 ; Fixed position: below the search window, centered, while it is open (above if there is no room below); otherwise low in the middle of a screen:
 ;   - the search window just hid (e.g. after "Pin", within RecentWindowMs): the screen it was on
+;   - a window of ALTRun is active (Preferences...): its screen
 ;   - other times (snippet expansion, background notices): chosen like the search window by Appearance.ShowOn (primary screen / under the mouse / active window's)
 ;
 ; Usage:
@@ -30,11 +31,11 @@ class Hud {
         g.MarginX := Win.Scale(20), g.MarginY := Win.Scale(11)
         g.SetFont("s11 c" Hud._Color("Title", "1F1F1F"), ThemeManager.FontName())
         maxW := Win.Scale(Hud.MaxWidth)
-        label := g.AddText("Center", text)
+        label := g.AddText("Center 0x80", text)                             ; SS_NOPREFIX: & as it is
         label.GetPos(, , &textW)
         if (textW > maxW) {                                                 ; too wide: wrap at the maximum width (controls can't be deleted one by one, so it is hidden first)
             label.Visible := false
-            label := g.AddText("xm ym Center w" maxW, text)
+            label := g.AddText("xm ym Center 0x80 w" maxW, text)
         }
         g.Show("Hide AutoSize")
         g.GetPos(, , &w, &h)
@@ -90,6 +91,8 @@ class Hud {
         }
         if (IsObject(SearchWindow.LastArea) && A_TickCount - SearchWindow.HiddenAt < Hud.RecentWindowMs)
             return {Window: "", Area: SearchWindow.LastArea}
+        if (hwnd := WinActive("ahk_pid " DllCall("GetCurrentProcessId"))) && IsObject(area := Win.WorkAreaOfWindow(hwnd))   ; about something done in Preferences, Window Info...: where that is
+            return {Window: "", Area: area}
         return {Window: "", Area: Hud.ScreenArea(AppSettings.Appearance["ShowOn"])}
     }
 

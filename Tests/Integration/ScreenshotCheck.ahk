@@ -99,7 +99,7 @@ Say("INFO scale " Scale ", screen " A_ScreenWidth " x " A_ScreenHeight ", " prog
 Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), Click("Up"), Sleep(350))
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
 Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
-Press(id, row := 1) {                                                        ; a real click on a button of the bar
+Press(id, row := 1, down := true) {                                                        ; a real click on a button of the bar
     if !(hwnd := WinExist(Bar))
         return Say("INFO no bar for " id)
     WinGetPos(&bx, &by, , , hwnd), x := 4
@@ -112,8 +112,12 @@ Press(id, row := 1) {                                                        ; a
         MouseMove(bx + Round((x + 15) * Scale), by + Round(19 * Scale), 2)
     } else
         MouseMove(bx + Round((4 + id * 24 + 12) * Scale), by + Round((38 + 12) * Scale), 2)
-    Sleep(60), Click(), Sleep(350)
+    if down
+        Sleep(60), Click(), Sleep(350)
 }
+; ALTRun's notice of a process, on the monitor's middle (or of an area)
+NoticeOf(pid) => WinExist("ALTRun Notice ahk_pid " pid) ? WinGetText("ALTRun Notice ahk_pid " pid) : ""
+Noticed(name, pid, expected) => (WinWait("ALTRun Notice ahk_pid " pid, , 3), Check(name, expected = "" ? NoticeOf(pid) != "" : InStr(NoticeOf(pid), expected), NoticeOf(pid)))
 WaitPicture() {                                                             ; the first one on a PC takes longer, and with the heap checks
     began := A_TickCount
     while (A_TickCount - began < 5000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
@@ -137,7 +141,7 @@ OutlinePart() {
     global
     A_Clipboard := "", pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !DllCall("IsClipboardFormatAvailable", "UInt", 8), Windows(pid)), Shot("a1-adjust")
-    Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), Sleep(200), Check("the bar is back", WinExist(Bar) != 0)
+    Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), began := A_TickCount, back := WinWait(Bar, , 5), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 100, T + 50, L + 120, T + 70), Click("Up"), Sleep(150), Send("{Enter}"), Sleep(700)
     Check("moved: same size, other place", Clipped(200, 100, "FF8800"), Got())
@@ -154,6 +158,10 @@ OutlinePart() {
     WinGetPos(, , &gw, &gh, g.Hwnd), WaitPicture(), r := Clip(), Check("the window copied", r.W >= gw - 20 && r.W <= gw && r.H >= gh - 20 && r.H <= gh, r.W " x " r.H)
     pid := Start(), Drag(L, T, L + 199, T + 99), Send("{Ctrl down}"), Sleep(60), Click("Up"), Sleep(500), Send("{Ctrl up}"), Check("Ctrl: copied at once", Clipped(200, 100) && !WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0, Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), pins := WinGetList("ahk_pid " pid), Check("pinned from the bar", pins.Length = 1 && WinGetTitle(pins[1]) = "ALTRun Pinned Picture", Windows(pid)), ProcessClose(pid)
+    ; what a button does: below the bar, a moment later; gone with a click
+    pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin", , false), Sleep(150), hint := WinExist("ahk_class tooltips_class32 ahk_pid " pid), early := hint && DllCall("IsWindowVisible", "Ptr", hint), Sleep(700), hint := WinExist("ahk_class tooltips_class32 ahk_pid " pid)
+    WinGetPos(&bx, &by, , &bh, WinExist(Bar)), ty := 0, hint && WinGetPos(&tx, &ty, , , hint), Check("a button's tip: not at once, below the bar", !early && hint && ty >= by + bh && InStr(ControlGetText(hint), "Pin in front"), "early " early " y " ty " bar " by + bh), Shot("a6-button-tip")
+    Press("Rect"), Sleep(100), Check("... gone with a click", !WinExist("ahk_class tooltips_class32 ahk_pid " pid)), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(200), ProcessClose(pid)
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), began := A_TickCount, dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 25), (dialog || Shot("a5-no-dialog"))   ; the first one on a new PC: up to 2.5 s in 50 runs, more than 8 s in 2 of about 100
     Check("save dialog", dialog != 0, (A_TickCount - began) " ms " Windows(pid)), ProcessClose(pid)
     pid := Start(), Send("{Enter}"), Sleep(400), Shot("a4-monitor"), Press("Done"), Check("the monitor, bar inside", Clipped(A_ScreenWidth, A_ScreenHeight), Got())
@@ -269,7 +277,7 @@ MarksPart() {
     MouseMove(cx + 300, cy + 20, 2), Click("Down"), MouseMove(cx + 400, cy + 120, 6), MouseMove(cx + 300, cy + 220, 6), MouseMove(cx + 200, cy + 120, 6), MouseMove(cx + 295, cy + 25, 6), Sleep(100), Shot("m7-free"), Click("Up"), Sleep(700)
     r := Clip(100, 100), Check("any shape: what is inside", Abs(r.W - 201) < 5 && Abs(r.H - 201) < 5 && r.Color = "3366CC", r.W " x " r.H " " r.Color), Check("white around it", P(5, 5) = "FFFFFF" && P(195, 195) = "FFFFFF", P(5, 5) " " P(195, 195)), ProcessClose(pid)
     ; after a delay
-    EnvSet("ALTRUN_SHOT", base "copy`nDelay=1"), Run(program ' "' script '" delay', , , &pid), Sleep(500), early := WinExist("ALTRun Screenshot ahk_pid " pid), Check("delay: not yet, then choosing", !early && WinWait("ALTRun Screenshot ahk_pid " pid, , 4)), Send("{Esc}")
+    EnvSet("ALTRUN_SHOT", base "copy`nDelay=1"), Run(program ' "' script '" delay', , , &pid), Noticed("the countdown", pid, "1"), Shot("m8-countdown"), early := WinExist("ALTRun Screenshot ahk_pid " pid), Check("delay: not yet, then choosing", !early && WinWait("ALTRun Screenshot ahk_pid " pid, , 4)), Send("{Esc}")
 }
 
 PinsPart() {
@@ -290,7 +298,13 @@ PinsPart() {
     Loop Files, out "\auto_*.jpg"
         files += FileGetSize(A_LoopFileFullPath) > 500, FileDelete(A_LoopFileFullPath)
     Check("saved by itself as JPG", files = 1, files)
-    Mode("adjust"), pid := Start(), MouseMove(L + 40, T + 40, 2), Sleep(150), Send("c"), Sleep(300), Check("C copies the color", A_Clipboard = "#FF8800", A_Clipboard), Send("{Esc}"), Sleep(200)
+    Mode("adjust"), pid := Start(), MouseMove(L + 40, T + 40, 2), Sleep(150), Send("c"), Sleep(300), Check("C copies the color", A_Clipboard = "#FF8800", A_Clipboard), Noticed("... and says so", pid, "Copied #FF8800"), Shot("p4-color-copied")
+    WinGetPos(&nx, &ny, &nw, &nh, "ALTRun Notice"), MonitorGetWorkArea(, &left, &top, &right, &bottom), Check("... low in the middle of the screen", Abs(nx + nw // 2 - (left + right) // 2) < 3 && ny > (top + bottom) // 2 && ny + nh < bottom, nx " " ny " " nw " " nh)
+    Sleep(1700), Check("... gone by itself", NoticeOf(pid) = ""), Send("f"), Noticed("F: drawing by hand", pid, "Draw around"), Shot("p5-free"), Send("{Esc}"), Sleep(200)
+    ; dark, as with ALTRun's dark theme; a copied pin; clicks through a pin; nothing to pin
+    dark := "`nNoticeBack=1E1F22`nNoticeText=E8E8E8`nNoticeEdge=3C3F44", Mode("copy", dark), A_Clipboard := "R&D pin", p1 := Run2("clip"), WinActivate(PinOf(p1)), Sleep(200), Send("^c"), Noticed("a pin copied", p1, "Copied "), Shot("p6-pin-copied"), ProcessClose(p1)
+    Mode("copy", dark "`nPinThrough=1"), A_Clipboard := "Hello pin", p1 := Run2("clip"), Noticed("clicks go through a pin: how to get it back", p1, "Clicks go through"), Shot("p7-through"), ProcessClose(p1)
+    A_Clipboard := "", Mode("copy", dark), Run(program ' "' script '" clip', , , &pid), Noticed("nothing to pin", pid, "Nothing on the clipboard"), ProcessWaitClose(pid, 4)
     ; a long picture of a list
     list := Gui("-DPIScale", "Long list"), list.SetFont("s10"), rows := []
     Loop 120
@@ -401,10 +415,10 @@ RecordPart() {
             Sleep(100)
     }
     RunRead() {                                                             ; the text of the picture on the clipboard takes its place
-        Run(program ' "' script '" readclip', , , &reader), Sleep(500), began := A_TickCount
+        Run(program ' "' script '" readclip', , , &reader), Noticed("reading a text: says so", reader, ""), Shot("r0-reading"), began := A_TickCount
         while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
             Sleep(200)
-        Sleep(300), ProcessClose(reader)
+        Sleep(300), Check("... and what it read", InStr(NoticeOf(reader), "Copied "), NoticeOf(reader)), WinGetPos(&noticeX, , &noticeW, , "ALTRun Notice ahk_pid " reader), Check("... in the middle of the screen, not at the mouse", Abs(noticeX + noticeW // 2 - A_ScreenWidth // 2) < 3, noticeX " " noticeW), Shot("r1-read"), ProcessClose(reader)
     }
     ; recordings, the text, a web page with a heading that stays
     Wait(ms) => (Sleep(ms), 0)
@@ -589,8 +603,9 @@ AltrunPart() {
     WinActivate(prefs), WinWaitActive(prefs, , 3), border := ControlGetHwnd("Add a border", prefs), names := Map(), nameBox := 0
     for hwnd in WinGetControlsHwnd(prefs)
         names[ControlGetText(hwnd)] := hwnd, nameBox := (ControlGetText(hwnd) = "Screenshot_{yyyyMMdd}_{HHmmss}") ? hwnd : nameBox
+    WinGetPos(&wx, , &ww, , prefs), Rest(names["Delay (s)"]), WinGetPos(&tx, , &tw, , "ALTRun Info"), Check("a box at the window's right edge: lined up with it too, beyond the window", Tip() != "" && tx + tw > wx + ww, tx " " tw " window " wx + ww), Shot("t10-right"), MouseMove(wx + 40, by, 2), WinWaitClose("ALTRun Info", , 2)
     Rest(border), Check("the mouse on a check box: what it does", InStr(Tip(), "It is added outside"), Tip()), Shot("t1-check"), WinGetPos(&tx, &ty, &tw, , "ALTRun Info"), WinGetPos(&bx, &by, , , border), WinGetPos(&wx, , &ww, , prefs)
-    Check("... below it, inside the window", ty > by && tx >= wx && tx + tw <= wx + ww, tx " " ty " " tw), Check("... the window keeps the focus", WinActive(prefs) != 0)
+    Check("... below it, lined up with it", ty > by && tx = bx, tx " " ty " " bx), Check("... the window keeps the focus", WinActive(prefs) != 0)
     MouseMove(wx + 40, by, 2), Check("... gone with the mouse", WinWaitClose("ALTRun Info", , 2)), Rest(names["Click takes"]), Check("the mouse on a name", InStr(Tip(), "The wheel goes"), Tip()), Shot("t2-name")
     Rest(names["Window (default)"]), Check("... from there to its box: the same one", InStr(Tip(), "The wheel goes"), Tip()), Click(), Sleep(500), Check("not over the open list", Tip() = "", Tip()), Shot("t3-list"), Send("{Esc}"), Sleep(200)
     WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing with the mouse on the box: there", InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", Tip()), Shot("t4-typing")

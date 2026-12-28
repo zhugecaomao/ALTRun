@@ -22,11 +22,11 @@ class Toolbar {
     Close() {
         if !this.Hwnd
             return
-        ToolTip(), Toolbar.Bars.Delete(this.Hwnd), this.Hwnd := 0, this.Gui.Destroy()
+        Toolbar._Tip(), Toolbar.Bars.Delete(this.Hwnd), this.Hwnd := 0, this.Gui.Destroy()
     }
     Hide() {
         if this.Shown
-            ToolTip(), this.Gui.Hide(), this.Shown := false
+            Toolbar._Tip(), this.Gui.Hide(), this.Shown := false
     }
 
     ; The buttons' places for this scale: this.Items [{Id, X, Y, W, H}], this.W, this.H
@@ -109,17 +109,35 @@ class Toolbar {
             return 0
         bar.Hover := id, bar.Redraw()
         track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
-        ToolTip((id = "") ? "" : Words.Tip(id))
+        Toolbar._Tip(bar, item)
         return 0
+    }
+    ; What a button does, as Windows shows it: a moment after the mouse came to it, at once while another one's is shown, and gone with a click. Below
+    ; the bar or above it, never over its buttons
+    static TipMs := 400, _tipShown := false, _tipTimer := ""
+    static _Tip(bar := "", item := "") {
+        if Toolbar._tipTimer
+            SetTimer(Toolbar._tipTimer, 0), Toolbar._tipTimer := ""
+        if !IsObject(item)
+            return (ToolTip(), Toolbar._tipShown := false)
+        SetTimer(Toolbar._tipTimer := () => Toolbar._ShowTip(bar, item), Toolbar._tipShown ? -1 : -Toolbar.TipMs)
+    }
+    static _ShowTip(bar, item) {
+        if !(bar.Hwnd && bar.Shown && bar.Hover = item.Id)
+            return
+        WinGetPos(&x, &y, , &h, bar.Hwnd), gap := Round(4 * bar.Scale), Toolbar._tipShown := true
+        hwnd := ToolTip(Words.Tip(item.Id), x + item.X, y + h + gap), WinGetPos(, , , &tipH, hwnd)
+        if (y + h + gap + tipH > bar.Work.Y + bar.Work.H)
+            ToolTip(Words.Tip(item.Id), x + item.X, y - gap - tipH)
     }
     static _OnLeave(wParam, lParam, msg, hwnd) {
         if Toolbar.Bars.Has(hwnd)
-            Toolbar.Bars[hwnd].Hover := "", Toolbar.Bars[hwnd].Redraw(), ToolTip()
+            Toolbar.Bars[hwnd].Hover := "", Toolbar.Bars[hwnd].Redraw(), Toolbar._Tip()
     }
     static _OnUp(wParam, lParam, msg, hwnd) {
         if !Toolbar.Bars.Has(hwnd)
             return
-        bar := Toolbar.Bars[hwnd]
+        bar := Toolbar.Bars[hwnd], Toolbar._Tip()
         if IsObject(item := bar.ItemAt(lParam << 48 >> 48, lParam << 32 >> 48))
             press := bar.OnPress, SetTimer(() => press(item.Id), -1)
         return 0

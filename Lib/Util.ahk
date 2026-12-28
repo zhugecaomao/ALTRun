@@ -512,13 +512,26 @@ class Win {
         return {Left: left, Top: top, Right: right, Bottom: bottom}
     }
 
-    ; Shows a modal dialog where it fits: laid out hidden first (centered as usual), moved onto the work area if it sticks out, then
-    ; shown. A dialog taller than a small or scaled screen (1366x768, #692) otherwise opened with OK / Cancel below the taskbar
+    ; Shows a modal dialog where it fits: laid out hidden first, in the middle of its owner (AutoHotkey puts it in the middle of the primary
+    ; monitor, whichever one the owner is on), moved onto the work area if it sticks out, then shown. A dialog taller than a small or scaled screen (1366x768, #692) otherwise opened with OK / Cancel below the taskbar
     static ShowOnScreen(g) {
         hwnd := g.Hwnd
-        g.Show("Hide")
+        opens := !DllCall("IsWindowVisible", "Ptr", hwnd), g.Show("Hide")
+        if opens                                                            ; (Window Info may be open already: it stays where it is)
+            Win.CenterOnOwner(hwnd)
         Win.KeepOnScreen(hwnd)
         try g.Show()                                                        ; closed meanwhile (a timer): nothing left to show
+    }
+
+    ; A hidden window to the middle of its owner; without one on the screen (opened from the search window), of the monitor of the active window
+    static CenterOnOwner(hwnd) {
+        owner := DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr"), rect := Buffer(16, 0)   ; GW_OWNER
+        if (owner && DllCall("IsWindowVisible", "Ptr", owner) && !DllCall("IsIconic", "Ptr", owner) && DllCall("GetWindowRect", "Ptr", owner, "Ptr", rect))
+            area := {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")}
+        else if !IsObject(area := Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr")))
+            return
+        DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rect), w := NumGet(rect, 8, "Int") - NumGet(rect, 0, "Int"), h := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
+        DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", (area.Left + area.Right - w) // 2, "Int", (area.Top + area.Bottom - h) // 2, "Int", 0, "Int", 0, "UInt", 0x15)   ; SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
     }
 
     ; Moves a window (also a hidden one) onto the work area of its monitor when part of it is off it; true = moved

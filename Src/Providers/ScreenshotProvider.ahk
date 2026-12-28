@@ -106,6 +106,10 @@ class ScreenshotProvider {
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
         lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"
         ocr := ScriptProvider.Dir "\OCR.ahk"
+        for name, color in Map("NoticeBack", "Background", "NoticeText", "Title", "NoticeEdge", "Border")   ; the notices look like ALTRun's (Hud)
+            if TextTools.Match(ThemeManager.Get(color), "i)^#?([0-9a-f]{6})$", &m)
+                lines .= name "=" m[1] "`n"
+        lines .= "NoticeFont=" ThemeManager.FontName() "`n"
         return lines "AltRun=" A_ScriptHwnd "`nStateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
     }
 

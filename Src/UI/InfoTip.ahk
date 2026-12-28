@@ -105,9 +105,9 @@ class InfoTip {
     }
 
     static _At(tip, g) {
-        WinGetPos(, , &w, &h, g.Hwnd), WinGetPos(&x, &y, , &boxH, tip.Box), WinGetPos(&ownerX, , &ownerW, , tip.Root)
+        WinGetPos(, , &w, &h, g.Hwnd), WinGetPos(&x, &y, , &boxH, tip.Box)
         info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
-        return InfoTip.Place(x, y, boxH, w, h, ownerX + ownerW - Win.Scale(14), {Left: NumGet(info, 20, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
+        return InfoTip.Place(x, y, boxH, w, h, {Left: NumGet(info, 20, "Int"), Top: NumGet(info, 24, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
     }
     static Follow() {                                                       ; the window was moved: below its box again
         if !IsObject(InfoTip.Shown)
@@ -117,10 +117,11 @@ class InfoTip {
             WinMove(at.X, at.Y, , , InfoTip.Gui.Hwnd)
     }
 
-    ; Pure function: a tip of w x h for a box at x, y, boxH high: below it, above when there is no room; not beyond right (the window's edge) nor the monitor
-    static Place(x, y, boxH, w, h, right, area, gap) {
+    ; Pure function: a tip of w x h for a box at x, y, boxH high: below it, above when there is no room there but above. Lined up with the box, also
+    ; beyond the window's edge (as Windows' tooltips: moved aside it would seem to be about the box there); only the monitor's edge moves it
+    static Place(x, y, boxH, w, h, area, gap) {
         top := y + boxH + gap
-        return {X: Max(Min(x, right - w, area.Right - w), area.Left), Y: (top + h > area.Bottom) ? y - h - gap : top}
+        return {X: Max(Min(x, area.Right - w), area.Left), Y: (top + h > area.Bottom && y - h - gap >= area.Top) ? y - h - gap : top}
     }
 
     static Hide() {

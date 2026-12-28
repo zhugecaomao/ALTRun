@@ -786,6 +786,14 @@ class CoreTests {
             WinGetPos(, &shownY, , , tall.Hwnd)
             eq("show on screen: taller than the work area, opens at its top", shownY, workTop)
         } finally tall.Destroy()
+        ; A dialog opens in the middle of its owner, wherever that is; one that is open already stays where it is
+        owner := Gui(), owner.Show("NA x" 60 " y" (workTop + 20) " w500 h400"), dialog := Gui("+Owner" owner.Hwnd), dialog.AddText("w200 h100")
+        middle(hwnd) => (WinGetPos(&x, &y, &w, &h, hwnd), {X: x + w // 2, Y: y + h // 2})
+        try {
+            Win.ShowOnScreen(dialog), a := middle(owner.Hwnd), b := middle(dialog.Hwnd)
+            TestRunner.True("dialog in the middle of its owner " a.X "," a.Y " " b.X "," b.Y, Abs(a.X - b.X) <= 1 && Abs(a.Y - b.Y) <= 1)
+            WinMove(90, workTop + 90, , , dialog.Hwnd), Win.ShowOnScreen(dialog), WinGetPos(&x, , , , dialog.Hwnd), eq("... open already: not moved", x, 90)
+        } finally owner.Destroy()
         eq("wt: semicolon kept in the text", TerminalProvider.WtText('"D:\a;b\\"'), '"D:\a\;b\\"')
         ; Terminal program: one of the four names (as before), or a program with arguments; the file name says which shell it is (#688)
         parsed(text) => (t := TerminalProvider.Parse(text), t.Kind "|" t.Program "|" t.Args)

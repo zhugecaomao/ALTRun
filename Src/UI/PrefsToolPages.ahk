@@ -367,7 +367,7 @@ class PrefsToolPages {
 
     static _ResetLearning() {
         Knowledge.Reset()
-        MsgBox(I18n.T("Prefs.ResetDone"), App.Name, 64)
+        MsgBox(I18n.T("Prefs.ResetDone"), App.Name, "Iconi Owner" PreferencesWindow.Gui.Hwnd)
     }
 
     ; "Change Location...": a small dialog with an editable list of typical places (environment variables allowed, so the same

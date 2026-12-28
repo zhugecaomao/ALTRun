@@ -5,8 +5,8 @@
 ; folder (Settings.OcrScript) and the user's key for the online recognition set (VOLC_AK, VOLC_SK), that script is used instead.
 ;===============================================================================
 class Reader {
-    static Read(shot, area) {
-        x := area.X + area.W // 2, y := area.Y + area.H // 2, ToolTip(Words.Get("Reading"), x, y)
+    static Read(shot, area := "") {
+        Notice.Show(Words.Get("Reading"), 0, area)
         try found := Reader.UsesScript() ? Reader._Script(shot) : Reader.TextOf(WindowsOcr.Read(shot))
         catch as e
             message := Words.Get("ReadFailed", e.Message)
@@ -14,7 +14,7 @@ class Reader {
             message := Words.Get("NoText")
         else
             message := (Clip.Write(found) ? Words.Get("TextCopied", StrLen(found)) : Words.Get("ClipboardBusy", "")) "`n" (StrLen(found) > 200 ? SubStr(found, 1, 200) "..." : found)
-        ToolTip(message, x, y), SetTimer(() => ExitApp(), -3000)
+        Notice.Show(message, 0, area), SetTimer(() => ExitApp(), -3000)
     }
 
     ; Pure function: the lines as one text. Windows puts a space between any two "words", also between Chinese and Japanese characters: those go
