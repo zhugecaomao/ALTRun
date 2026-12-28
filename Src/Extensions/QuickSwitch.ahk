@@ -401,10 +401,15 @@ class QuickSwitch {
         QuickSwitch._Poll(QuickSwitch._alwaysPoll || QuickSwitch._threadPoll)
     }
 
-    ; For the debug log: each window that comes to the front, and whether AutoSwitch counts the window before it as a file manager
+    ; For the debug log: each window that comes to the front, and whether AutoSwitch counts the window before it as a file manager. Those that
+    ; have to do with neither a dialog nor a file manager only for a minute after start-up: they were over a third of a day's log (12-28).
+    ; Kept is also what only may be a dialog: one that wasn't recognized as a file dialog is what a report is about
     static _loggedForeground := 0
     static _LogForeground(active, className, isDialog) {
         QuickSwitch._loggedForeground := active
+        matters := isDialog || QuickSwitch._fromManager || className = "#32770" || QuickSwitch._MayBeDialog(active) || FileManagers.IsFileManager(active)
+        if (!matters && A_TickCount >= Logger.TraceUntil)
+            return
         exe := "", ownerClass := ""
         if DllCall("GetWindowThreadProcessId", "Ptr", active, "UInt*", &pid := 0, "UInt")   ; WinGetProcessName doesn't see hidden windows
             try exe := ProcessGetName(pid)

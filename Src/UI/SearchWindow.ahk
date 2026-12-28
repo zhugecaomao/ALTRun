@@ -774,10 +774,10 @@ class SearchWindow {
 
     ; Diagnoses "the window is several rows tall but the result rows are blank" (when the row count matches the results): about 100 ms after each list repaint request it checks
     ; whether the list has finished painting (no area waiting) without the custom-draw callback ever running (_paints unchanged), which means ListView painted it the default way:
-    ; the rows' text is empty, so they come out blank. Then it logs (at most once per showing) and paints again, at most 3 extra times.
+    ; the rows' text is empty, so they come out blank. Then it logs (at most once per showing) and paints again, at most 3 extra times, and logs how that went.
     ; A possible cause: during the short time an AutoHotkey thread can't be interrupted (e.g. WM_PAINT handled while reading an icon or waiting for Everything),
     ; the callback is skipped
-    static _paints := 0, _paintsBefore := 0, _paintCheck := "", _paintTries := 0, _paintRetries := 0, _skipLogged := false
+    static _paints := 0, _paintsBefore := 0, _paintCheck := "", _paintTries := 0, _paintRetries := 0, _skipLogged := false, _skipOpen := false   ; _skipOpen: logged as skipped, how it went not yet
     static _WatchPaint() {
         SearchWindow._paintsBefore := SearchWindow._paints, SearchWindow._paintTries := 0, SearchWindow._paintRetries := 0
         if (SearchWindow._paintCheck = "")
@@ -786,25 +786,33 @@ class SearchWindow {
     }
     static _CheckPaint() {
         list := SearchWindow.List
-        if (!SearchWindow.IsVisible() || !list.Visible || SearchWindow._paints != SearchWindow._paintsBefore)
-            return
+        if (!SearchWindow.IsVisible() || !list.Visible)
+            return SearchWindow._SkipEnded("hidden before it was drawn")
+        if (SearchWindow._paints != SearchWindow._paintsBefore)
+            return SearchWindow._SkipEnded("drawn after " (SearchWindow._paintRetries ? "repaint " SearchWindow._paintRetries : "the list changed"))
         if DllCall("GetUpdateRect", "Ptr", list.Hwnd, "Ptr", 0, "Int", 0) {   ; not painted yet (e.g. covered by another window): look again later, for at most 2 s
             if (++SearchWindow._paintTries < 20)
                 SetTimer(SearchWindow._paintCheck, -100)
             return
         }
         if (Logger.Enabled && !SearchWindow._skipLogged) {
-            SearchWindow._skipLogged := true
+            SearchWindow._skipLogged := SearchWindow._skipOpen := true
             Logger.Warn("SearchWindow: custom draw skipped (results " SearchWindow.Session.Results.Length ", list rows " list.GetCount() ", mode " SearchWindow.Session.Mode
                 . (SearchWindow.Session.FileMode ? " (files)" : "") ", input " StrLen(SearchWindow.Input.Value) " chars), repainting")
             for entry in SearchWindow._recent
                 Logger.Debug("  recent results: " entry)
         }
         if (++SearchWindow._paintRetries > 3)
-            return
+            return SearchWindow._SkipEnded("still not drawn after 3 repaints", true)
         DllCall("InvalidateRect", "Ptr", list.Hwnd, "Ptr", 0, "Int", 0)
         SearchWindow._paintTries := 0
         SetTimer(SearchWindow._paintCheck, -100)
+    }
+    static _SkipEnded(how, failed := false) {
+        if !SearchWindow._skipOpen
+            return
+        SearchWindow._skipOpen := false, line := "SearchWindow: after the skipped custom draw: " how
+        failed ? Logger.Warn(line) : Logger.Debug(line)
     }
 
     static SelectedItem() => SearchWindow.Session.SelectedItem()

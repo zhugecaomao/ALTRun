@@ -2410,6 +2410,25 @@ class SearchWindowTests {
             logText := FileExist(Logger.File) ? FileRead(Logger.File, "UTF-8") : ""
             StrReplace(logText, "custom draw skipped", , , &count)
             eq("logged once per show", count, 1)
+            ; how it went: not drawn after 3 repaints is a warning, drawn or hidden a debug line; each once
+            seen := 0                                                       ; the log is kept open, so it isn't deleted in between
+            ended() {
+                local found := "", at := 0, text := FileRead(Logger.File, "UTF-8"), fresh := SubStr(text, seen + 1)
+                seen := StrLen(text)
+                Loop Parse, fresh, "`n", "`r"
+                    if (at := InStr(A_LoopField, "after the skipped custom draw: "))
+                        found .= SubStr(A_LoopField, 22, 3) " " SubStr(A_LoopField, at + 31) "|"
+                return found
+            }
+            eq("the end: given up", ended(), "WRN still not drawn after 3 repaints|")
+            Critical(1000)
+            for how in ["repaint", "changed", "hidden"] {
+                SearchWindow._skipLogged := false, SearchWindow._WatchPaint(), paint(), SearchWindow._CheckPaint(), paint(), SearchWindow._CheckPaint()   ; twice not drawn
+                (how = "changed") ? SearchWindow._WatchPaint() : 0, (how = "hidden") ? g.Hide() : SearchWindow._paints++
+                SearchWindow._CheckPaint(), SearchWindow._CheckPaint()
+                eq("the end: " how, ended(), "DBG " Map("repaint", "drawn after repaint 2", "changed", "drawn after the list changed", "hidden", "hidden before it was drawn")[how] "|")
+            }
+            Critical("Off")
         } finally {
             Critical("Off")
             SetTimer(SearchWindow._paintCheck, 0)
