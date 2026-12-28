@@ -274,18 +274,20 @@ class PrefsPages {
                 , ["Prefs.OpenThemes", (*) => PrefsPages.OpenFolder(ThemeManager.UserDir)])
         }
         SizeAndPosition() {
+            boxW := 190                                                     ; the boxes of Size and the button below: one width (maintainer 12-28); Show the window on is longer
             PrefsForm.Section("Prefs.Section.Size")
-            PrefsForm.Row("Appearance.Width", "Prefs.Width", PrefsPages.NumberW, "number")
-            PrefsForm.Row("Appearance.VisibleRows", "Prefs.VisibleRows", 110, "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"])   ; a list: nothing out of range to type
-            PrefsForm.Row("Appearance.Density", "Prefs.Density", 190, "choice", ThemeManager.Densities   ; any theme can be scaled (ThemeManager.Scaled)
+            PrefsForm.Row("Appearance.Width", "Prefs.Width", boxW, "number")
+            PrefsForm.Row("Appearance.VisibleRows", "Prefs.VisibleRows", boxW, "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"])   ; a list: nothing out of range to type
+            PrefsForm.Row("Appearance.Density", "Prefs.Density", boxW, "choice", ThemeManager.Densities   ; any theme can be scaled (ThemeManager.Scaled)
                 , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")])
             PrefsForm.Section("Prefs.WindowPosition")
-            PrefsForm.Row("Appearance.ShowOn", "Prefs.ShowOn", 190, "choice", ["Mouse", "Primary", "Active"]
+            PrefsForm.Row("Appearance.ShowOn", "Prefs.ShowOn", boxW, "choice", ["Mouse", "Primary", "Active"]
                 , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
             remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
             ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
             ; and can be clicked only when there is a saved position to reset
             reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button), , PrefsForm.LabelX() + PrefsForm.CheckIndent)
+            PrefsForm.AlignButton(reset, PrefsForm.LabelX() + PrefsForm.CheckIndent, boxW)
             update := (*) => reset.Enabled := remember.Value && !PrefsPages.DefaultPosition(PreferencesWindow.Working["Appearance"]["Position"])
             update()
             remember.OnEvent("Click", update)
