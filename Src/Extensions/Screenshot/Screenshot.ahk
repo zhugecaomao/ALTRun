@@ -490,7 +490,8 @@ class Screenshot {
             return
         if Screenshot.Waiting
             return 0
-        Screenshot.MouseThen(lParam, &x, &y), px := x - Screenshot.X, py := y - Screenshot.Y
+        ; Mouse too: the move to here may not have come, and a drag that ends where the one before did would count as not moved
+        Screenshot.MouseThen(lParam, &x, &y), px := x - Screenshot.X, py := y - Screenshot.Y, Screenshot.Mouse := {X: x, Y: y}
         if Screenshot.EndText()                                             ; a click beside the text being typed only ends it
             return 0
         DllCall("SetCapture", "Ptr", hwnd), part := Screenshot.PartAt(x, y)

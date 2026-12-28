@@ -229,6 +229,11 @@ OutlinePart() {
     Loop Parse, FileRead(logged), "`n"
         if RegExMatch(A_LoopField, "chosen (.*)$", &m)
             (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
+    ; the move to where the button goes down doesn't come (as on a busy computer), and the drag ends where the one before did: still that area
+    Mode("adjust", "Snap=0"), EnvSet("ALTRUN_SHOT_LOG", logged := out "\drag.txt"), FileExist(logged) && FileDelete(logged), pid := Start(), overlay := WinExist("ALTRun Screenshot ahk_pid " pid)
+    Mouse(message, held, x, y) => (PostMessage(message, held, (y & 0xFFFF) << 16 | (x & 0xFFFF), , overlay), Sleep(150))
+    Mouse(0x200, 0, 299, 199), Mouse(0x201, 1, 100, 100), Mouse(0x200, 1, 299, 199), Mouse(0x202, 0, 299, 199), WaitFor(() => WinExist(Bar)), told := FileExist(logged) ? FileRead(logged) : ""
+    EnvSet("ALTRUN_SHOT_LOG"), Check("a drag to where the last one ended", InStr(told, "chosen 200 x 100"), Trim(told, "`r`n ")), ProcessClose(pid)
     ; a drag while the program is busy (held up here), as right after it has started on a slow PC
     Mode("copy"), WinGetPos(, , &gw, &gh, g.Hwnd), A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
     MouseMove(5, A_ScreenHeight - 5, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), MouseMove(L + 40, T + 40, 0), Sleep(30), Click(), Sleep(30), MouseMove(5, A_ScreenHeight - 5, 0)
@@ -504,6 +509,8 @@ RecordPart() {
             found := A_LoopFileFullPath
         return found
     }
+    if (package = "")                                                       ; ended at the worst moment
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\RecordStopCheck.ahk" "' out '\stopped.txt"'), Say(RTrim(FileRead(out "\stopped.txt"), "`n"))
     ; the frame and the bar with the stop button can be seen in a picture of the screen, so also over remote control programs, but aren't in the recording
     Hidden(hwnd) => (DllCall("GetWindowDisplayAffinity", "Ptr", hwnd, "UInt*", &affinity := 0), affinity = 0x11)
     EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=seen"), Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L, T, L + 299, T + 199), Click("Up"), bar := Recording("seen", recorder)

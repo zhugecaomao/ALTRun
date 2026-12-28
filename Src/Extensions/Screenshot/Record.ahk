@@ -23,7 +23,13 @@ class Record {
         Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
     }
 
+    ; Not interrupted (Critical): ended between copying the screen and writing it, there would be no writer any more
     static Tick() {
+        wasCritical := Critical("On")
+        try Record._Frame()
+        finally Critical(wasCritical)
+    }
+    static _Frame() {
         static shown := ""
         if !IsObject(Record.Writer)
             return
