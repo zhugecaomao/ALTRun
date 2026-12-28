@@ -4425,8 +4425,8 @@ class ProviderTests {
             return list result.Stderr
         }
         sent(expected) {
-            TestUtil.WaitFor(() => FileExist(sentFile) && InStr(FileRead(sentFile), expected) > 0, 3000)
-            return FileExist(sentFile) ? Trim(StrReplace(FileRead(sentFile), "`n", "/"), "/") : ""
+            TestUtil.WaitFor(() => FileExist(sentFile) && InStr(TestUtil.Read(sentFile), expected) > 0, 3000)
+            return FileExist(sentFile) ? Trim(StrReplace(TestUtil.Read(sentFile), "`n", "/"), "/") : ""
         }
         try {
             dot := " " Chr(0xB7) " ", icon := 0                              ; the icon: TC's program file (Wine doesn't tell a window's program)
