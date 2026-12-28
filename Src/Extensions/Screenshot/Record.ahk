@@ -9,12 +9,14 @@ class Record {
 
     static Begin(area) {
         gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
-        area := {X: area.X, Y: area.Y, W: Max(area.W & ~1, 16), H: Max(area.H & ~1, 16)}   ; H.264 wants even sizes
+        w := Max(area.W & ~1, gif ? 16 : 64), h := Max(area.H & ~1, gif ? 16 : 64)   ; H.264 wants even sizes, and can't do very small ones
+        area := {X: Max(Min(area.X, Screenshot.X + Screenshot.W - w), Screenshot.X), Y: Max(Min(area.Y, Screenshot.Y + Screenshot.H - h), Screenshot.Y), W: w, H: h}
         Record.Area := area, Record.File := Settings.NewFile(gif ? "gif" : "mp4"), Record.Shot := Picture(area.W, area.H)
         try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Mp4Writer(Record.File, area.W, area.H, fps)
         catch as e
-            return (MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
-        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00")), Border.NotSeen(Record.Bar.Hwnd)
+            return (Record._Delete(), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
+        OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
+        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), "ALTRun Screenshot Recording"), Border.NotSeen(Record.Bar.Hwnd)
         Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true))
         Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
     }
@@ -31,9 +33,15 @@ class Record {
             shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.Bar.Refresh()
     }
 
+    ; The file is completed: an MP4 without its end can't be played at all
+    static Finish() {
+        if !IsObject(writer := Record.Writer)
+            return
+        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(A_TickCount - Record.Started)
+    }
+
     static End(keep) {
-        SetTimer(Record._tickTimer, 0), writer := Record.Writer, Record.Writer := "", Record.Bar.Close(), Record.Border.Close()
-        writer.Close(A_TickCount - Record.Started)
+        Record.Bar.Close(), Record.Border.Close(), Record.Finish()
         if !keep
             return (Record._Delete(), ExitApp())
         Record.ToClipboard(Record.File), SplitPath(Record.File, &name), Screenshot.Taken := Record.Area
@@ -60,6 +68,8 @@ Guid(text) {
 }
 
 class Mp4Writer {
+    Writer := 0
+    __Delete() => this.Writer ? ObjRelease(this.Writer) : 0                 ; it could not start: lets go of the file, so it can be deleted
     __New(file, w, h, fps) {
         if !DllCall("LoadLibraryW", "Str", "mfreadwrite", "Ptr") || !DllCall("LoadLibraryW", "Str", "mfplat", "Ptr")
             throw Error("Media Foundation")
@@ -95,7 +105,7 @@ class Mp4Writer {
     Close(ms) {
         if (this.Last >= 0)
             ComCall(11, this.Writer)
-        ObjRelease(this.Writer), DllCall("mfplat\MFShutdown")
+        ObjRelease(this.Writer), this.Writer := 0, DllCall("mfplat\MFShutdown")
     }
 }
 

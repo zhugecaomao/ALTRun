@@ -2054,6 +2054,8 @@ class CoreTests {
         try {
             App._HandleCommandLine(["-ScreenshotNote", "the clipboard is kept open by X.exe"], true)
             eq("a note of a screenshot goes to the log", Logger.Recent.Length && InStr(Logger.Recent[-1], "Screenshot: the clipboard is kept open by X.exe") > 0, true)
+            App._HandleCommandLine(["-ScreenshotProblem", "not saved: C:\x.png"], true)
+            eq("a screenshot that wasn't saved: logged, and shown", InStr(Logger.Recent[-1], "Screenshot: not saved: C:\x.png") > 0, true), Hud.Hide()
             App._HandleCommandLine(["-Update"])
             App._HandleCommandLine(["-Update"], true)
             eq("-Update: at start-up / handed over", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "10|00")

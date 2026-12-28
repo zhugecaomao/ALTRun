@@ -1317,6 +1317,8 @@ class I18n {
         s["Shot.MagnifierHint"] := "C: copy the color"
         s["Shot.SaveTitle"] := "Save Screenshot"
         s["Shot.Replace"] := "This file already exists. Replace it?`n`n{1}"
+        s["Shot.NotSaved"] := "The screenshot was not saved, the file can't be written: {1}"
+        s["Shot.StillScrolling"] := "A long screenshot is still being taken. Stop it first (Esc)."
         s["Shot.CantWrite"] := "The file could not be written:`n`n{1}"
         s["Shot.Reading"] := "Reading the text..."
         s["Shot.ReadFailed"] := "Could not read the text: {1}"

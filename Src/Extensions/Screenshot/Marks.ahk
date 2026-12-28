@@ -227,7 +227,7 @@ class Marks {
 
     ; Mosaic: squares of one color; Blur: made very small and large again, softly. From one DC to another at the same place
     static Hide(to, from, mark) {
-        box := Marks.Box(mark), cell := Max(Round((4 + mark.Width * 1.5) * Marks.Scale), 3)
+        box := Marks.Box(mark), cell := Round((8 + mark.Width * 4) * Marks.Scale)   ; larger than a character: with smaller ones numbers can be worked out again
         if (box.W < 1 || box.H < 1)
             return
         smallW := Max(box.W // cell, 1), smallH := Max(box.H // cell, 1), small := Picture(smallW, smallH)

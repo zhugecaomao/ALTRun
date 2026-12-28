@@ -6,19 +6,19 @@
 ; stays) are left out at the top and kept once at the bottom. Ends when nothing moves any more, at Settings.ScrollMax rows, or with Stop / Esc.
 ;===============================================================================
 class Scroll {
+    static Title := "ALTRun Screenshot Scrolling"                          ; of its bar
     static Area := "", Strips := [], Height := 0, Stopped := false, Edge := 24, Side := 8   ; columns not compared: at the right (a scroll bar moves otherwise) and at the left (a window's round corner)
 
     static Begin(area) {
         Scroll.Area := area := Scroll.WithoutFrame(area), Scroll.Border := Border(area), quit := (id) => (Scroll.Stopped := (id = "Cancel") ? "Cancel" : "Stop")
         Hotkey("Esc", (*) => Scroll.Stopped := "Stop", "On")
-        Scroll.Bar := Toolbar(["|", "Stop", "Cancel"], 0, quit, Words.Get("Scrolling", 0, "")), Border.NotSeen(Scroll.Bar.Hwnd)
+        Scroll.Bar := Toolbar(["|", "Stop", "Cancel"], 0, quit, Words.Get("Scrolling", 0, ""), Scroll.Title), Border.NotSeen(Scroll.Bar.Hwnd)
         Scroll.Place(), Sleep(150), Scroll.Run()
         Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close()
         if (Scroll.Stopped = "Cancel")
             ExitApp()
         Screenshot.Shot := Scroll.Joined(), Scroll.Strips := [], Screenshot.Out := Screenshot.Bordered(Screenshot.Shot)
-        if Settings.Get("AutoSave")
-            Screenshot.Out.Save(Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
+        Screenshot.AutoSave()
         Screenshot.Finished(Screenshot.Copy(Screenshot.Out))
     }
     static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))

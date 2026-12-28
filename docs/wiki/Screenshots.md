@@ -6,7 +6,7 @@ Capture an area, a window or the whole screen, draw on it, then copy, save or pi
 
 ## Starting
 - **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). It works also while "Use the Print screen key to open screen capture" is on in Windows Settings → Accessibility → Keyboard. In front of a program running as administrator Windows' own screenshot opens, unless ALTRun runs as administrator too. If a **custom command** or a script has this key as well, that one runs; delete it or give it another key, and the key takes screenshots again
-- **Keyword**: `screenshot ` lists every screenshot command (a shorter one, such as `cap`, can be set in Preferences)
+- **Keyword**: `ss ` lists every screenshot command (another one can be set in Preferences)
 - Each command below can have a hotkey of its own: Preferences → Hotkeys → **Add...** and choose it as the action
 
 | Command | Does |
@@ -56,8 +56,9 @@ The outline stays and a bar appears below it.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
+- **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
-- **Hide e-mails and phones** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and puts a mosaic over each (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its mosaic and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
+- **Hide e-mails and phones** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -140,7 +141,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest (px)**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.
 
 ## Recording
-Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time; neither is in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound.
+Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time; neither is in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound. Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
 
 | Button | |
 |---|---|
@@ -198,7 +199,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 |---|---|---|---|---|
 | Turn on screenshots | `Enabled` | 1 | 0, 1 | All of it. Off: the hotkey is free for Windows or another program again, and the keyword and the commands aren't in the results |
 | Hotkey | `Hotkey` | `PrintScreen` | A hotkey, or empty | Starts a screenshot, see [Starting](#starting). Empty: no hotkey, the commands still work |
-| Keyword | `Keyword` | `screenshot` | A word, or empty | The word and a space list the screenshot commands. A short one, such as `cap`, is quicker to type. Empty: no list, the commands are still found by their names |
+| Keyword | `Keyword` | `ss` | A word, or empty | The word and a space list the screenshot commands. Empty: no list, the commands are still found by their names |
 | Delay (s) | `Delay` | 3 | 1 to 60 seconds | How long "Screenshot: After a Delay" waits; the other commands don't wait. Set more when opening the menu takes longer |
 
 ### 2. Choosing
@@ -225,7 +226,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Save every screenshot | `AutoSave` | 0 | 0, 1 | Every screenshot is also written to the folder, without asking: long ones, and ones you pin or read the text of, too. With Adjust and draw that is when you finish, with what you drew; a cancelled one isn't saved. Turn it on to look back at them later. Recordings are always saved |
 | Copy the saved file | `CopyFile` | 0 | 0, 1 | After you save a picture (`Ctrl+S`, the disk), its file is on the clipboard, to paste it as an attachment or into a folder. Not with **Save every screenshot** |
 | Paste after copying | `PasteAfter` | 0 | 0, 1 | After a screenshot is copied, goes back to the window you came from and presses `Ctrl+V` once, for putting many pictures into a chat or a document. Not on the desktop or the taskbar, and not with long screenshots |
-| Hide e-mails and phones | `HidePrivate` | 0 | 0, 1 | Puts a mosaic over e-mail addresses and phone numbers it finds; takes about 2 seconds for each picture. See [Adjusting and drawing](#adjusting-and-drawing) |
+| Hide e-mails and phones | `HidePrivate` | 0 | 0, 1 | Covers the e-mail addresses and phone numbers it finds with gray blocks; takes about 2 seconds for each picture. See [Adjusting and drawing](#adjusting-and-drawing) |
 | Border (as the outline) | `Border` | 0 | 0, 1 | A border around the picture that is copied or saved, in the color and width of the outline (**Outline**, **Width**), for example for a white window on a white page. It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have **Outline around pins**), text recognition and recordings |
 | Also pin after copying | `PinAfter` | 0 | 0, 1 | A copied picture is also pinned in front of the other windows, to keep it in sight. Not with long screenshots. See [Pinned pictures](#pinned-pictures) |
 

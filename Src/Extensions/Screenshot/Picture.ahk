@@ -242,11 +242,11 @@ class Clip {
         return true
     }
 
-    ; A line for ALTRun's log: WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
-    static Tell(what) {
+    ; A line for ALTRun's log, or with "-ScreenshotProblem" also a notice of it on the screen: WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
+    static Tell(what, kind := "-ScreenshotNote") {
         if !(altrun := Settings.Get("AltRun"))
             return
-        text := "-ScreenshotNote`n" what "`n", data := Buffer(StrPut(text, "UTF-16")), StrPut(text, data, "UTF-16")
+        text := kind "`n" what "`n", data := Buffer(StrPut(text, "UTF-16")), StrPut(text, data, "UTF-16")
         copyData := Buffer(A_PtrSize * 3, 0), NumPut("UPtr", 0x414C5452, copyData), NumPut("UInt", data.Size, copyData, A_PtrSize), NumPut("Ptr", data.Ptr, copyData, A_PtrSize * 2)
         DllCall("SendMessageTimeoutW", "Ptr", altrun, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData, "UInt", 2, "UInt", 1000, "Ptr*", 0)
     }

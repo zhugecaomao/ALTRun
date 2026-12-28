@@ -3,7 +3,7 @@
 ;-------------------------------------------------------------------------------
 ; One window without the keyboard focus, drawn by itself. A button's id is given to onPress after the click message has ended:
 ; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
-;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "")       "|" a line between
+;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
 ; While a drawing tool is chosen (Marks.Tool) a second row has the widths and colors.
 ;===============================================================================
@@ -12,10 +12,10 @@ class Toolbar {
     static Glyphs := Map("Pen", 0xED63, "Marker", 0xE7E6, "Undo", 0xE7A7, "Redo", 0xE7A6, "Scroll", 0xEC8F, "Record", 0xE714, "Pin", 0xE718, "Save", 0xE74E
         , "Cancel", 0xE711, "Copy", 0xE8C8, "Done", 0xE8FB, "More", 0xE790, "Stop", 0xE71A, "Folder", 0xE838)
 
-    __New(ids, owner, onPress, label := "") {
+    __New(ids, owner, onPress, label := "", title := "ALTRun Screenshot Bar") {
         Toolbar._Listen()
         this.Ids := ids, this.OnPress := onPress, this.Label := label, this.Hover := "", this.Shown := false, this.Scale := 0
-        this.Gui := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08000000" (owner ? " +Owner" owner : ""), "ALTRun Screenshot Bar")
+        this.Gui := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08000000" (owner ? " +Owner" owner : ""), title)
         this.Hwnd := this.Gui.Hwnd, Toolbar.Bars[this.Hwnd] := this
     }
 
