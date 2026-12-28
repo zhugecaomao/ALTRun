@@ -51,12 +51,13 @@ class ScreenshotProvider {
 
     static Start(id) {
         if (SubStr(ScreenshotProvider.Script, 1, 1) != "*" && !FileExist(ScreenshotProvider.Script))
-            return App.Notify(I18n.T("Shot.Missing", ScreenshotProvider.Script), 5000)
+            return (Logger.Warn("Screenshot: the program is missing (" id ")"), App.Notify(I18n.T("Shot.Missing", ScreenshotProvider.Script), 5000))
+        Logger.Debug("Screenshot: start " id)                               ; here, not by the program itself: nothing may hold up its picture
         mode := ScreenshotProvider.Modes[id]
         EnvSet("ALTRUN_SHOT", ScreenshotProvider.SettingLines()), EnvSet("ALTRUN_SHOT_TEXT", ScreenshotProvider.TextLines())
         try ScreenshotProvider.StartFn.Call('"' A_AhkPath '"' (A_IsCompiled ? " /script" : "") ' "' ScreenshotProvider.Script '"' (mode != "" ? " " mode : ""))
         catch as e
-            App.Notify(I18n.T("Shot.Failed", e.Message), 5000)
+            Logger.Warn("Screenshot: " id " couldn't start: " TextTools.WithoutPaths(e.Message)), App.Notify(I18n.T("Shot.Failed", e.Message), 5000)
         EnvSet("ALTRUN_SHOT"), EnvSet("ALTRUN_SHOT_TEXT")
     }
 
@@ -110,7 +111,7 @@ class ScreenshotProvider {
             if TextTools.Match(ThemeManager.Get(color), "i)^#?([0-9a-f]{6})$", &m)
                 lines .= name "=" m[1] "`n"
         lines .= "NoticeFont=" ThemeManager.FontName() "`n"
-        return lines "AltRun=" A_ScriptHwnd "`nStateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
+        return lines "AltRun=" A_ScriptHwnd "`nDebugLog=" (Logger.Enabled ? 1 : 0) "`nStateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
     }
 
     static TextLines() {                                                    ; every text "Shot.Xxx" -> "Xxx=..."

@@ -2,7 +2,7 @@
 ; ScrollCheck.ahk - how long pictures are joined (Src\Extensions\Screenshot\Scroll.ahk) when something goes wrong (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; The screen and the wheel are replaced: a page of 900 rows seen through 200, with pictures that are wrong and wheels that aren't answered at
-; chosen moments. Whatever happens, every row of the page is in the result once. Run by ScreenshotCheck (part "pins"); also on its own.
+; chosen moments. Whatever happens, every row of the page is in the result once, and why it ended is known (for the log). Run by ScreenshotCheck (part "pins"); also on its own.
 ; Argument: the file for the results, else they are printed (a script started by another one has nothing to print to). The exit code is the
 ; number that failed.
 ;===============================================================================
@@ -15,15 +15,35 @@ if FileExist(results)
 for name, plan in Map("nothing wrong", {}, "the first picture is wrong", {Wrong: [1, 2]}, "the first one, and the start of the scrolling", {Wrong: [1, 2, 3, 4]}
     , "one in the middle", {Wrong: [14, 15]}, "a program slow to answer at first", {Deaf: [1, 2]}, "... and later", {Deaf: [4, 5]})
     Try_(name, plan)
+; why it ended, told to the log; an error there: its text without paths, in one line
+Ended("nothing moved any more"), Ended("as long as it may get", 500), Ended("stopped by the user", , "Stop"), Ended("cancelled", , "Cancel")
+every := []
+Loop 300
+    every.Push(A_Index)
+Settings._values["ScrollMax"] := 20000, Try_("...", {Wrong: every}, "it couldn't tell how far it moved")
+try throw Error("can't open`nC:\My title\a b.png", "Fn")
+catch as e
+    text := Clip.FailedText("not read", e)
+Result("an error for the log", RegExMatch(text, "^not read: can't open \(path\) \(Error in Fn, ScrollCheck\.ahk \d+\)$"), text)
 FileAppend("INFO joining: " failed " failed`n", results), ExitApp(failed)
 
-Try_(name, plan) {
-    global failed, page := {Top: 0, Rows: 900, H: 200, Takes: 0, Wheels: 0, Wrong: plan.HasOwnProp("Wrong") ? plan.Wrong : [], Deaf: plan.HasOwnProp("Deaf") ? plan.Deaf : []}
+Result(name, ok, info) {
+    global failed += !ok
+    FileAppend((ok ? "PASS " : "FAIL ") name "  (" info ")`n", results)
+}
+Ended(why, most := 20000, stop := "") {
+    Settings._values["ScrollMax"] := most
+    Try_("...", {Stop: stop}, why)
+}
+Try_(name, plan, why := "") {
+    global failed, page := {Top: 0, Rows: 900, H: 200, Takes: 0, Wheels: 0, Stop: plan.HasOwnProp("Stop") ? plan.Stop : "", Wrong: plan.HasOwnProp("Wrong") ? plan.Wrong : [], Deaf: plan.HasOwnProp("Deaf") ? plan.Deaf : []}
     Scroll.Area := {X: 100, Y: 100, W: 60, H: page.H}, Scroll.Stopped := false, Scroll.Bar := {Label: "", Place: (*) => 0}
     Scroll.DefineProp("Take", {Call: (*) => TakePage()}), Scroll.DefineProp("Wheel", {Call: (this, notches) => Turn(notches)}), Scroll.DefineProp("Place", {Call: (*) => 0})
     Scroll.Run(), long := Scroll.Joined(), wrong := 0
     Loop Min(long.H, page.Rows)
         wrong += long.Pixel(5, A_Index - 1) != RowColor(A_Index)
+    if (why != "")
+        return Result("why it ended: " why, Scroll.Why = why, Scroll.Why ", " long.H " rows")
     ok := long.H = page.Rows && !wrong, failed += !ok
     FileAppend((ok ? "PASS " : "FAIL ") "joined: " name "  (" long.H " rows of " page.Rows ", wrong " wrong ", " page.Wheels " wheels)`n", results)
 }
@@ -36,6 +56,8 @@ Has(list, value) {
 }
 Turn(notches) {
     page.Wheels++
+    if (page.Stop != "" && page.Wheels = 2)
+        Scroll.Stopped := page.Stop
     if !Has(page.Deaf, page.Wheels)
         page.Top := Min(Max(page.Top + notches * 30, 0), page.Rows - page.H)
 }

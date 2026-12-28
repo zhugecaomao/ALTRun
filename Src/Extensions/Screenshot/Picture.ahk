@@ -40,6 +40,8 @@ class Picture {
         return this
     }
 
+    Fault := ""                                                             ; why Save failed, for the log
+    Size => this.W " x " this.H
     Pixel(x, y) => (x >= 0 && y >= 0 && x < this.W && y < this.H) ? NumGet(this.Bits, (y * this.W + x) * 4, "UInt") & 0xFFFFFF : 0
 
     Graphics(fn) {
@@ -97,7 +99,10 @@ class Picture {
             NumPut("UInt", 1, params), DllCall("ole32\CLSIDFromString", "Str", "{1D5BE4B5-FA4A-452D-9CDD-5DB35105E7EB}", "Ptr", params.Ptr + 8)
             NumPut("UInt", 1, "UInt", 4, "Ptr", value.Ptr, params, 24)
         }
-        return this._Image((image) => DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", file, "Ptr", Gdip.Encoder(ext), "Ptr", params) = 0)
+        status := code := 0
+        this._Image((image) => (status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", file, "Ptr", Gdip.Encoder(ext), "Ptr", params), code := A_LastError))
+        this.Fault := status ? "GDI+ " status ", Windows " code : ""
+        return !status
     }
 
     ; An image on the clipboard or in a file, on white where it is see-through; "" when there is none
@@ -242,11 +247,23 @@ class Clip {
         return true
     }
 
-    ; A line for ALTRun's log, or with "-ScreenshotProblem" also a notice of it on the screen: WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
-    static Tell(what, kind := "-ScreenshotNote") {
+    ; For ALTRun's log. Never a window's title, a text that was read or a file's name (it can have the title in it).
+    ; Step: something that went well, only while the debug log is on. Failed: what went wrong, also when it is off ("Report a Problem" has it);
+    ; told before a message box is shown, which may stay there for long
+    static Step(what) {
+        if Settings.Get("DebugLog")
+            Clip.Tell(what, "-ScreenshotStep")
+    }
+    static Failed(what, e) {
+        try Clip.Tell(Clip.FailedText(what, e))
+    }
+    static FailedText(what, e) => what ": " TextTools.Replace(Trim(TextTools.WithoutPaths(e.Message), " `t`r`n"), "\s+", " ") " (" Type(e) (e.What != "" ? " in " TextTools.WithoutPaths(e.What) : "") ", " TextTools.Replace(e.File, ".*[\\/]") " " e.Line ")"
+
+    ; A line for ALTRun's log, or with "-ScreenshotProblem" also a notice of it on the screen (log: what the log says then): WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
+    static Tell(what, kind := "-ScreenshotNote", log := "") {
         if !(altrun := Settings.Get("AltRun"))
             return
-        text := kind "`n" what "`n", data := Buffer(StrPut(text, "UTF-16")), StrPut(text, data, "UTF-16")
+        text := kind "`n" what "`n" (log != "" ? log "`n" : ""), data := Buffer(StrPut(text, "UTF-16")), StrPut(text, data, "UTF-16")
         copyData := Buffer(A_PtrSize * 3, 0), NumPut("UPtr", 0x414C5452, copyData), NumPut("UInt", data.Size, copyData, A_PtrSize), NumPut("Ptr", data.Ptr, copyData, A_PtrSize * 2)
         DllCall("SendMessageTimeoutW", "Ptr", altrun, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData, "UInt", 2, "UInt", 1000, "Ptr*", 0)
     }

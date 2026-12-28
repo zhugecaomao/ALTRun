@@ -10,6 +10,9 @@ class CoreTests {
     ; The name of a screenshot (also the example in Preferences)
     static ScreenshotNames() {
         name := (pattern) => TextTools.FileName(pattern, "a/b: c", "800x600", "20270115163005")
+        for text, expected in Map("(5) Access is denied.", "(5) Access is denied.", "C:\My title\a b.png", "(path)", 'Action: <"D:\Tools\ALTRun.exe" /script "*X" ocr>', 'Action: <"(path)" /script "*X" ocr>'
+            , "can't open \\server\share\My title.png", "can't open (path)", "at c:/my title/x.png: denied", "at (path): denied", "see https://example.com/a", "see https://example.com/a", "", "")
+            TestRunner.Equal("TextTools.WithoutPaths " text, TextTools.WithoutPaths(text), expected)
         for each in [["Screenshot_{yyyyMMdd}_{HHmmss}", "Screenshot_20270115_163005"], ["Plan_{yyyy-MM-dd}", "Plan_2027-01-15"], ["{window} {size}", "a-b- c 800x600"], ["{date} {time}", "2027-01-15 16-30-05"], ["{other} x", "{other} x"], ["{window", "{window"], ["", "Screenshot"], [" .{nothing}. ", "{nothing}"]]
             TestRunner.Equal("ScreenshotNames." each[1], name(each[1]), each[2])
     }
@@ -2069,8 +2072,14 @@ class CoreTests {
         try {
             App._HandleCommandLine(["-ScreenshotNote", "the clipboard is kept open by X.exe"], true)
             eq("a note of a screenshot goes to the log", Logger.Recent.Length && InStr(Logger.Recent[-1], "Screenshot: the clipboard is kept open by X.exe") > 0, true)
-            App._HandleCommandLine(["-ScreenshotProblem", "not saved: C:\x.png"], true)
-            eq("a screenshot that wasn't saved: logged, and shown", InStr(Logger.Recent[-1], "Screenshot: not saved: C:\x.png") > 0, true), Hud.Hide()
+            App._HandleCommandLine(["-ScreenshotProblem", "The screenshot was not saved: C:\My title.png", "not saved by itself: png, 200 x 100"], true)
+            eq("a screenshot that wasn't saved: logged without its name", InStr(Logger.Recent[-1], "[WRN] Screenshot: not saved by itself: png, 200 x 100") > 0 && !InStr(Logger.Recent[-1], "title"), true)
+            App._HandleCommandLine(["-ScreenshotProblem", "not saved: C:\My title.png"], true)
+            eq("... also when it doesn't say what to log", InStr(Logger.Recent[-1], "[WRN] Screenshot: ") > 0 && !InStr(Logger.Recent[-1], "title"), true), Hud.Hide()
+            warned := Logger.Recent.Length, lines := [], savedDebug := Logger.GetOwnPropDesc("Debug"), Logger.DefineProp("Debug", {Call: (self, line) => lines.Push(line)})
+            try App._HandleCommandLine(["-ScreenshotStep", "copied: 200 x 100" Format("{:400}", "")], true)
+            finally Logger.DefineProp("Debug", savedDebug)
+            eq("a step of a screenshot: a debug line, no warning, not too long", (lines.Length ? RTrim(lines[1]) " " StrLen(lines[1]) : "") "|" (Logger.Recent.Length - warned), "Screenshot: copied: 200 x 100 312|0")
             shown := "", savedReveal := ActionCatalog.GetOwnPropDesc("Reveal"), ActionCatalog.DefineProp("Reveal", {Call: (self, target) => shown .= target "|"})
             picture := A_Temp "\ALTRun shot.png", program := A_Temp "\ALTRun shot.cmd", FileAppend("", picture), FileAppend("", program)
             try {
