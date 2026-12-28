@@ -675,7 +675,7 @@ class PrefsListPages {
     static BuildHotkeys() {
         PrefsForm.BeginPage("Prefs.Page.Hotkeys", 100, true)                   ; in sections: the lists start at the page's left edge (Caps Lock is on the Keyboard page)
         PrefsForm.Section("Prefs.Section.CustomHotkeys")
-        list := PrefsForm.List("Hotkeys", 300                               ; 30 px less for the section title: Other hotkeys keeps room for all seven rows
+        list := PrefsForm.List("Hotkeys", 281                               ; as high as leaves Other hotkeys room for all eight rows
             , [["Prefs.Col.Key", "Key", 150], ["Prefs.Col.Action", "Action", 200], ["Prefs.Col.WinTitle", "WinTitle", 190]]
             , (owner, title, item, original) => HotkeyEditor.Edit(owner, item, original, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
                 , PreferencesWindow.AllHotkeys(PreferencesWindow.Working, (path) => PreferencesWindow.BoundValue(path)))   ; its own window: groups with descriptions, a summary line; the commands and hotkeys being edited (one just added can be chosen; a clash shows at once)
@@ -685,8 +685,9 @@ class PrefsListPages {
         PrefsForm.Note("Prefs.HotkeysNote")
         ; Other hotkeys: read-only, the hotkeys set on other pages (as their boxes are now); double-click goes to that page
         PrefsForm.Section("Prefs.OtherHotkeys")
-        others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 10 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
+        others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 12 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
             , [I18n.T("Prefs.Col.Key"), I18n.T("Prefs.Col.UsedFor"), I18n.T("Prefs.Col.Page")])
+        PrefsForm.EndWithPageList(others)
         for index, width in [150, 200, 190]
             others.ModifyCol(index, width)
         others.OnEvent("DoubleClick", (ctrl, row) => PrefsListPages.GoToOtherHotkey(row))

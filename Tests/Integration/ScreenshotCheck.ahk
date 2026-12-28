@@ -675,6 +675,7 @@ AltrunPart() {
     ; the same window elsewhere: the data folder, the finder tool (gone when a drag begins)
     Info() => TextOf("ALTRun Info")
     Over(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 10, by + bh // 2, 3), Sleep(50), MouseMove(bx + 13, by + bh // 2, 2), WinWait("ALTRun Info", , 2))
+    Run(launch " -Preferences Hotkeys", app), prefs := WinWait("ALTRun Preferences", , 10), ControlOf("Other hotkeys", prefs), Sleep(500), WinActivate(prefs), Shot("t0-hotkeys")   ; its lowest list ends level with the page list
     Run(launch " -Preferences Advanced", app), prefs := WinWait("ALTRun Preferences", , 10), folder := ControlOf("Data folder", prefs), Sleep(500), WinActivate(prefs), Over(folder), Check("the data folder: its whole path", WaitFor(() => InStr(Info(), "\ScreenshotCheckApp\Data"), 3000), Info()), Shot("t8-folder")
     PostMessage(0x10, 0, 0, , prefs), WinWaitClose(prefs, , 5), WinActivate(g.Hwnd), Sleep(300), ToAltrun("!{Space}"), Sleep(900), SendText("window info"), Sleep(1200), Send("{Enter}"), window := WinWait("Window Info", , 8), Sleep(800), WinActivate(window)
     WinGetPos(&wx, &wy, , , window), WinGetClientPos(&cx, &cy, , , window), MouseMove(cx + Round(28 * A_ScreenDPI / 96), cy + Round(26 * A_ScreenDPI / 96), 3), Sleep(50), MouseMove(cx + Round(30 * A_ScreenDPI / 96), cy + Round(28 * A_ScreenDPI / 96), 2), WinWait("ALTRun Info", , 2)
