@@ -39,6 +39,11 @@ TextOf(window) {                                                            ; ""
     try return WinGetText(window)
     return ""
 }
+State(name := "") {                                                         ; what the program remembers: a value ("" when there is none), or all of it in one line
+    text := ""
+    try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
+    return (name = "") ? text : RegExMatch(text, '"' name '": (-?\d+)', &m) ? m[1] : ""
+}
 Copied() => DllCall("IsClipboardFormatAvailable", "UInt", 8)                ; a picture is on the clipboard
 Start() {
     A_Clipboard := "", Run(program ' "' script '"', , , &pid)
@@ -89,7 +94,7 @@ Shot(name) {
     DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
     DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
 }
-EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.ini`nFolder=" out "`nAfterChoosing="
+EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
 Texts() {
     lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
@@ -98,7 +103,7 @@ Texts() {
     return lines
 }
 Mode(settings, more := "") => EnvSet("ALTRUN_SHOT", base settings "`n" more)
-try FileDelete(out "\state.ini")
+try FileDelete(out "\state.json")
 Mode("adjust")
 OnError((e, *) => (Say("FAIL driver: " e.Message " line " e.Line), ExitApp(9)))
 DirCreate(out)
@@ -158,6 +163,8 @@ OutlinePart() {
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !Copied(), Windows(pid)), Shot("a1-adjust")
     Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), began := A_TickCount, back := WinWait(Bar, , 5), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
+    Check("the area is remembered", State("X") = L && State("Y") = T && State("W") = 250 && State("H") = 130, State())
+    A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Check("the last area: chosen again", WaitFor(() => WinExist(Bar)) != 0), Sleep(100), Press("Done"), Check("... and copied", Clipped(250, 130), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 100, T + 50, L + 120, T + 70), Click("Up"), Sleep(150), Send("{Enter}")
     Check("moved: same size, other place", Clipped(200, 100, "FF8800"), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L, T + 50, L + 20, T + 60), Click("Up"), Sleep(100), Hold(L + 100, T, L + 100, T + 20), Click("Up"), Sleep(150), Send("^c")
@@ -254,8 +261,8 @@ MarksPart() {
         Press("Mosaic"), Press(size, 2), Line(100, 110, 260, 140), (size = 2) ? Shot("m5-mosaic") : 0, Press("Done"), least := Smallest(125, 101, 259)
         Check("mosaic size " size + 1 ": squares of " cell " or more", least >= Floor(cell * Scale) - 2 && least < 100, least), ProcessWaitClose(pid, 3)
     }
-    Check("... remembered apart from the line", IniRead(out "\state.ini", "Screenshot", "Block", "") = 8 && IniRead(out "\state.ini", "Screenshot", "Width", "") = 2, IniRead(out "\state.ini", "Screenshot", , "")), IniDelete(out "\state.ini", "Screenshot", "Width")
-    color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
+    Check("... remembered apart from the line", State("Block") = 8 && State("Width") = 2, State()), without := StrReplace(State(), ', "Width": 2'), FileDelete(out "\state.json"), FileAppend(without, out "\state.json", "UTF-8-RAW")
+    color := State("Color"), Check("color remembered", color != "", color)
 }
 
 EditPart() {

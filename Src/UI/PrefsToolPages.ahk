@@ -514,7 +514,7 @@ class PrefsToolPages {
 
     ; The files ALTRun writes to the data folder, their backups (.bak, .bad, .v7.backup.json...) too. DataLocationRoot in the tests compares it
     ; with the source
-    static DataFilePattern := "i)^(ALTRun|AppIndex|CalcHistory|ClipboardHistory|Currency|FileIndex|FolderHistory|Knowledge|SyncRunning|Update|Usage)"
+    static DataFilePattern := "i)^(ALTRun|AppIndex|CalcHistory|ClipboardHistory|Currency|FileIndex|FolderHistory|Knowledge|ScreenshotState|SyncRunning|Update|Usage)"
         . "(\.(v\d+|reset)\.backup)?\.(json|bin)(\.bak|\.bad)?$"
 
     ; The data folder copied to another place: all of it, but from a drive root only what is ALTRun's, not the whole drive
