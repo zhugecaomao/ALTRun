@@ -1308,7 +1308,6 @@ class PreferencesTests {
             for key in I18n.Strings
                 others .= TextTools.Match(key, "^Prefs\..*\.Tip$") ? key " " : ""
             eq("... on every page", others, "")
-            found := PreferencesWindow.MatchedControls(PreferencesWindow.SearchTexts([page]), 1, "{window}"), eq("a description found by the search: the setting it is about", found.Length ? PreferencesWindow.FocusTarget(page.Controls, found[1]).Hwnd : "", nameBox.Hwnd)
             PreferencesWindow.ShowTab(2), nameBox.Focus(), Sleep(InfoTip.WaitMs + 100), ok("a box with the focus: nothing by itself", !IsObject(InfoTip.Shown))
             InfoTip.Show(InfoTip._tips[box.Hwnd]), eq("... another setting's comes up meanwhile", IsObject(InfoTip.Shown) ? InfoTip.Shown.Box : "", box.Hwnd), eq("... the focus stays", DllCall("GetFocus", "Ptr"), nameBox.Hwnd)
             here := PreferencesWindow._page, PreferencesWindow.SelectPage(1), ok("another page: gone", !IsObject(InfoTip.Shown)), PreferencesWindow.SelectPage(here), InfoTip.Show(InfoTip._tips[box.Hwnd])
@@ -1360,7 +1359,8 @@ class PreferencesTests {
             ; the search
             P.ShowTab(1), Search(T("ScrollMax")), eq("search: the tab with the match, a bar beside it", tab.Value "|" Bars(), "4|1"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("Enter: the focus in its box", DllCall("GetFocus", "Ptr"), BoxOf("ScrollMax").Hwnd)
             P.ShowTab(1), eq("the user goes to a tab without a match: no bar", tab.Value "|" Bars(), "1|0"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("... Enter: back to it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("ScrollMax").Hwnd), "4|1")
-            Search(T("Cursor")), eq("on two tabs: stays at the one shown", tab.Value "|" (Bars() > 0), "4|1"), Search(T("Quality")), eq("only on another: that one", tab.Value, 2), Search("")
+            Search(T("Cursor")), eq("on two tabs: stays at the one shown", tab.Value "|" (Bars() > 0), "4|1"), Search(T("Quality")), eq("only on another: that one", tab.Value, 2)
+            P.ShowTab(1), Search("{window}"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("a description found, Enter: the box above it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("FileName").Hwnd), "2|1"), Search("")
             ; the Tab key: the tabs, the boxes of the tab shown, then the buttons below
             P.ShowTab(4), order := "", at := toggle.Hwnd
             Loop 12 {
