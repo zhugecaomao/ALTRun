@@ -133,7 +133,7 @@ Setup() {
     DetectHiddenWindows(false)
     if !AppWindow
         throw Error("ALTRun didn't start")
-    Sleep(5000)                                                             ; start-up done
+    Started()
 
     Run('explorer.exe "' Demo '\Folder A"')
     SetTitleMatchMode(2)                                                    ; "Folder A" or "Folder A - File Explorer"
@@ -163,15 +163,43 @@ Setup() {
     Say("PASS setup: the new dialog jumped to Folder A as it opened in " (A_TickCount - start) " ms")
 }
 
+; ALTRun writes how long its start-up took once the hotkeys are registered; then a second for what it does right after
+Started() {
+    if !WaitUntil(() => InStr(LogSince(0), "Perf: startup: total") > 0, 30000)
+        throw Error("ALTRun's start-up didn't end in 30 s")
+    Sleep(1000)
+}
+
+; Whether condition() came true, checked every 20 ms for ms at most
+WaitUntil(condition, ms := 3000) {
+    start := A_TickCount
+    while !condition() {
+        if (A_TickCount - start > ms)
+            return false
+        Sleep(20)
+    }
+    return true
+}
+
+; hwnd to the front, and until ALTRun has seen it there (the line in its log; Explorer and dialogs always get one): a switch made before
+; that isn't seen as one from this window. false: it didn't come to the front
+ToFront(hwnd) {
+    already := WinActive(hwnd), size := LogLength()
+    WinActivate(hwnd)
+    if !WinWaitActive(hwnd, , 3)
+        return false
+    already ? Sleep(400) : SeenInFront(hwnd, size)
+    return true
+}
+SeenInFront(hwnd, logSize) => (WaitUntil(() => InStr(LogSince(logSize), Format("QuickSwitch: in front 0x{:X} ", hwnd)) > 0), Sleep(100))
+
 ; One switch from Explorer to the dialog; PASS when the dialog shows Folder A within 5 s
 Round_(method, n) {
     global Failures
     if !BackToStart()
         return Fail(method, n, "couldn't send the dialog back to Start")
-    WinActivate(Explorer)
-    if !WinWaitActive(Explorer, , 3)
+    if !ToFront(Explorer)
         return Fail(method, n, "Explorer didn't come to the front")
-    Sleep(400)                                                              ; ALTRun notes Explorer as the window in front
     logSize := LogLength()
     start := A_TickCount
     switch method {
@@ -198,7 +226,6 @@ NewWindowRound(n) {
     name := "new window"
     if !BackToStart()
         return Fail(name, n, "couldn't send the dialog back to Start")
-    Sleep(400)                                                              ; ALTRun notes the dialog as the window in front
     folder := "New " n, opened := 0, logSize := LogLength()
     DirCreate(Demo "\" folder)
     Run('explorer.exe "' Demo "\" folder '"')
@@ -208,7 +235,7 @@ NewWindowRound(n) {
     try {
         if !opened
             return Fail(name, n, "the new Explorer window didn't come to the front (in front: " WinGetClass("A") ")", logSize)
-        Sleep(400)
+        SeenInFront(opened, logSize)
         start := A_TickCount
         WinActivate(Dialog)
         if !WinWaitActive(Dialog, , 3)
@@ -272,10 +299,8 @@ TabRound(n) {
         SetTitleMatchMode(3)
         if !shown
             return TabFail(name, n, "Explorer doesn't show Folder B (title '" WinGetTitle(Explorer) "')")
-        WinActivate(Explorer)
-        if !WinWaitActive(Explorer, , 3)
+        if !ToFront(Explorer)
             return TabFail(name, n, "Explorer didn't come to the front")
-        Sleep(400)                                                          ; ALTRun notes Explorer as the window in front
         logSize := LogLength()
         start := A_TickCount
         WinActivate(Dialog)
@@ -392,10 +417,8 @@ OpenRound(n) {
     name := "dialog opens"
     if !IsObject(first)
         first := Gui("", "QuickSwitchCheck first"), second := Gui("", "QuickSwitchCheck second")
-    WinActivate(Explorer)                                                   ; Explorer: the file manager used last
-    if !WinWaitActive(Explorer, , 3)
+    if !ToFront(Explorer)                                                   ; Explorer: the file manager used last
         return Fail(name, n, "Explorer didn't come to the front")
-    Sleep(300)
     ; Two windows of this check one after the other: the first comes from Explorer (ALTRun counts a switch from a file manager), the
     ; second from the first (not from a file manager any more), so AutoSwitch alone wouldn't jump the dialog that opens next
     for window in [first, second] {
@@ -446,10 +469,8 @@ ExtractRound(program) {
         FileAppend("text", Demo "\Start\a.txt")
         RunWait('"' sevenZip '\7z.exe" a "' archive '" "' Demo '\Start\a.txt"', , "Hide")
     }
-    WinActivate(Explorer)                                                   ; Explorer: the file manager used last
-    if !WinWaitActive(Explorer, , 3)
+    if !ToFront(Explorer)                                                   ; Explorer: the file manager used last
         return Fail(name, 1, "Explorer didn't come to the front")
-    Sleep(300)
     logSize := LogLength(), pids := []
     try {
         if (program = "7-Zip") {
@@ -476,7 +497,7 @@ ExtractRound(program) {
         Sleep(1500)                                                         ; AutoSwitchOnOpen jumps a new dialog within a few hundred ms
         if (box() != before)
             return Fail(name, 1, "the destination changed by itself as the window opened: [" box() "]", logSize)
-        WinActivate(Explorer), WinWaitActive(Explorer, , 3), Sleep(400)      ; a switch from Explorer: AutoSwitch must leave it alone too
+        ToFront(Explorer)                                                   ; a switch from Explorer: AutoSwitch must leave it alone too
         WinActivate(window)
         if !WinWaitActive(window, , 3)
             return Fail(name, 1, "the extract window didn't come back to the front")
@@ -928,8 +949,7 @@ Fail(method, n, why, logSize := -1) {
 ; Puts the Start folder into the file name box and presses Enter: the dialog goes there. notify: tells the dialog of the new text and sends
 ; the OK command instead of Enter (as FileDialogs._JumpByMessage); after a jump through the address bar Enter alone left it there (5 of 5)
 BackToStart(notify := false) {
-    WinActivate(Dialog)
-    if !WinWaitActive(Dialog, , 3)
+    if !ToFront(Dialog)
         return false
     try ControlSetText(Demo "\Start", "Edit1", Dialog)
     catch

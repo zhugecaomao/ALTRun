@@ -166,7 +166,25 @@ StartApp() {
     DetectHiddenWindows(false)
     if !window
         throw Error("ALTRun didn't start")
-    Sleep(5000)                                                             ; start-up done (hotkeys registered)
+    Started()
+}
+
+; ALTRun writes how long its start-up took once the hotkeys are registered; then a second for what it does right after
+Started() {
+    if !WaitUntil(() => InStr(LogSince(0), "Perf: startup: total") > 0, 30000)
+        throw Error("ALTRun's start-up didn't end in 30 s")
+    Sleep(1000)
+}
+
+; Whether condition() came true, checked every 20 ms for ms at most
+WaitUntil(condition, ms := 3000) {
+    start := A_TickCount
+    while !condition() {
+        if (A_TickCount - start > ms)
+            return false
+        Sleep(20)
+    }
+    return true
 }
 
 StopApp() {
@@ -311,7 +329,7 @@ Selection(n) {
     SendMessage(0xB1, 0, -1, SourceEdit)                                    ; EM_SETSEL: all of it selected
     SendInput("^!{F10}")
     text := WaitFor(QueryMarker)
-    Sleep(300)                                                              ; the clipboard is put back right after the command starts
+    WaitUntil(() => A_Clipboard == "clipboard before " n)                       ; put back right after the command starts
     clip := A_Clipboard
     Result("selection", n, Trim(text, "`r`n ") == "hello123" && clip == "clipboard before " n
         , "marker: " (text = "" ? "not written in 5 s" : Trim(text, "`r`n ")) ", clipboard: " clip)
@@ -341,7 +359,7 @@ ScriptSelection(n) {
     SendInput("^!{F12}")
     text := WaitFor(ScriptMarker)
     late := (text = "") ? ScriptDiagnostics() : ""                         ; occasional (11-16, 11-28): what was going on, before the log
-    Sleep(300)
+    WaitUntil(() => A_Clipboard == "clipboard before script " n)
     clip := A_Clipboard
     Result("script", n, Trim(text, "`r`n ") == "hello123" && clip == "clipboard before script " n
         , "marker: " (text = "" ? "not written in 5 s" : Trim(text, "`r`n ")) ", clipboard: " clip late)
@@ -383,7 +401,7 @@ DoubleTapAlt(n) {
         SendEvent("{Esc}")
         WinWaitClose(shown, , 3)
     }
-    Sleep(500)
+    WaitUntil(() => WinActive(MenuWin)), Sleep(300)                             ; and time for a menu to open, if it was going to
     inMenu := InMenuMode(MenuWin), back := WinActive(MenuWin)
     Result("alt", n, shown && !inMenu && back, (shown ? "shown" : "not shown in 3 s") (inMenu ? ", the window was left in menu mode" : "")
         . (back ? "" : ", the window didn't get the focus back"))
@@ -430,7 +448,7 @@ AltInBox(n) {
     DllCall("keybd_event", "UChar", 0xA4, "UChar", 0x38, "UInt", 2, "UPtr", 0), Sleep(400)
     inMenu := InMenuMode(shown)
     box := ControlGetHwnd("Edit1", shown)
-    ControlSetText("", box), SendEvent("xy"), Sleep(400)
+    ControlSetText("", box), SendEvent("xy"), WaitUntil(() => ControlGetText(box) == "xy")
     typed := ControlGetText(box)
     if inMenu
         SendEvent("{Esc}"), Sleep(150)
@@ -468,9 +486,8 @@ GameTap(n) {
     WinActivate(GameWin)
     if !WinWaitActive(GameWin, , 3)
         throw Error("the game window didn't come to the front")
-    Sleep(400)                                                              ; its timer hides the pointer and confines the mouse
-    MouseMove(5, 5, 0, "R")                                                 ; a move over it: Windows asks it for the pointer (none)
-    Sleep(200)
+    Sleep(100)                                                              ; its timer hides the pointer and confines the mouse
+    step := 5, WaitUntil(() => (MouseMove(step := -step, 0, 0, "R"), Sleep(100), !PointerShowing()))   ; a move over it: Windows asks it for the pointer (none)
     before := LogLength()
     TapAlt(), Sleep(120), TapAlt()
     shown := WinWait(SearchTitle(), , 1.5)
@@ -478,7 +495,7 @@ GameTap(n) {
         SendEvent("{Esc}")
         WinWaitClose(shown, , 3)
     }
-    Sleep(300)
+    WaitUntil(() => InStr(LogSince(before), "double-tap ignored") > 0)
     logged := LogSince(before)
     reason := RegExMatch(logged, "double-tap ignored, ([^\r\n]*)", &m) ? m[1] : ""
     Result("game", n, !shown && reason != "", (shown ? "the search window showed" : "not shown") ", "
@@ -563,7 +580,7 @@ FrontSource() {
     if !WinWaitActive(Source.Hwnd, , 3)
         throw Error("the source window didn't come to the front")
     SourceEdit.Focus()
-    Sleep(200)
+    WaitUntil(() => SourceEdit.Focused), Sleep(50)
 }
 
 ; The marker's text once it is written (cmd may still be writing: read until it has a line), "" after 5 s

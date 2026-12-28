@@ -92,7 +92,7 @@ Setup() {
     DetectHiddenWindows(false)
     if !window
         throw Error("ALTRun didn't start")
-    Sleep(5000)                                                             ; start-up done (hotkeys registered)
+    Started()
     Say("INFO ALTRun pid " AppPid ", screen " A_ScreenWidth "x" A_ScreenHeight ", " Rounds " round(s) each")
 }
 
@@ -105,8 +105,35 @@ ShowSearch() {
     if !(win := WinWait(SearchTitle(), , 3))
         return 0
     WinWaitActive(win, , 2)
-    Sleep(400)                                                              ; the list is filled and painted
+    WaitUntil(() => ListPainted(win))
     return win
+}
+
+; The list has its three rows, row 1 looks selected, and the colors are the same 100 ms later (the window has faded in)
+ListPainted(win) {
+    colors := () => (rows := RowPoints(win), RowColor(rows[1]) " " RowColor(rows[2]) " " RowColor(rows[3]))
+    if (SendMessage(0x1004, 0, 0, "SysListView321", win) < 3)               ; LVM_GETITEMCOUNT
+        return false
+    before := colors(), parts := StrSplit(before, " "), Sleep(100)
+    return parts[1] != parts[3] && colors() = before
+}
+
+; ALTRun writes how long its start-up took once the hotkeys are registered; then a second for what it does right after
+Started() {
+    if !WaitUntil(() => InStr(LogSince(0), "Perf: startup: total") > 0, 30000)
+        throw Error("ALTRun's start-up didn't end in 30 s")
+    Sleep(1000)
+}
+
+; Whether condition() came true, checked every 20 ms for ms at most
+WaitUntil(condition, ms := 3000) {
+    start := A_TickCount
+    while !condition() {
+        if (A_TickCount - start > ms)
+            return false
+        Sleep(20)
+    }
+    return true
 }
 
 SearchTitle() => "ALTRun ahk_class AutoHotkeyGUI ahk_pid " AppPid
@@ -222,7 +249,6 @@ HoverRows(n) {
     if !(win := ShowSearch())
         return Result("hover", n, false, "Alt+Space didn't show the search window the second time", offset)
     rows := RowPoints(win)
-    Sleep(300)
     selected := RowColor(rows[1]), background := RowColor(rows[3]), still := RowColor(rows[2])
     MouseMove(rows[2].X + 6, rows[2].Y + 2, 0)                              ; a real move inside row 2
     lit := WaitColor(rows[2], (c) => c != background && c != selected)
