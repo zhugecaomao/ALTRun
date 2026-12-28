@@ -850,7 +850,7 @@ class AppSettings {
                     "Keyword"      , "ss",                                  ; "ss " lists the screenshot commands
                     "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
                     "Detect"       , "window",                              ; what a click takes: "window", "controls" (also buttons and panes, the wheel goes in and out) or "off"
-                    "Snap"         , 1,                                     ; the outline goes to the edges of windows while it is dragged; not with Alt
+                    "Snap"         , 0,                                     ; the outline goes to the edges of windows while it is dragged; not with Alt
                     "Middle"       , "pin",                                 ; the middle button: "pin" / "save" / "ocr" / "off"
                     "Magnifier"    , 1,
                     "Dim"          , 45,                                    ; % the screen is darkened while choosing

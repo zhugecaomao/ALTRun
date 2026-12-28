@@ -29,7 +29,7 @@ The screen stops as it is, open menus too.
 
 | Do this | To choose |
 |---|---|
-| Drag | An area; the magnifier shows the exact pixel. Near the edge of a window or the monitor (8 pixels, more on a scaled display) the outline goes to it (**Snap to window edges**); not while `Alt` is held |
+| Drag | An area; the magnifier shows the exact pixel. With **Snap to window edges** turned on (off by default) the outline goes to the edge of a window or the monitor that is near (8 pixels, more on a scaled display); not while `Alt` is held |
 | Click | The outlined window; the mouse wheel goes to the whole monitor |
 | Middle button | Pins the outlined window on the screen at once; **Middle click** can also save it, read its text or do nothing |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
@@ -46,7 +46,7 @@ Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (
 | Choice | What is outlined |
 |---|---|
 | Window (default) | The whole window |
-| Window or control | Buttons, lists and other controls in a window; the wheel goes to what is around it (a larger control, the window, the monitor) and back in. The outline goes to the edges of controls too |
+| Window or control | Buttons, lists and other controls in a window; the wheel goes to what is around it (a larger control, the window, the monitor) and back in. With **Snap to window edges** on, the outline goes to the edges of controls too |
 | Nothing | Nothing: a click takes no picture, only dragging does |
 
 Some programs (browsers, Office...) draw their buttons themselves, where Windows can't see them; only larger areas are found there.
@@ -238,7 +238,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Choosing an area: Click selects | `Detect` | `window` | `window`, `controls`, `off` | What is outlined and taken with a click: Window, Window or control, Nothing. See [Choosing](#choosing) |
 | Choosing an area: Middle click | `Middle` | `pin` | `pin`, `save`, `ocr`, `off` | What the middle button does with the outlined window, or with the area while adjusting: Pin to the screen, Save, Read the text, Nothing |
 | Choosing an area: After choosing | `AfterChoosing` | `adjust` | `adjust`, `copy` | What comes after choosing. Adjust and draw: the outline stays, to change it and draw on the picture. Copy at once: copied right away, for when you rarely draw. `Ctrl` while letting go takes the other one, once |
-| Snap to window edges (Alt: place freely) | `Snap` | 1 | 0, 1 | While you drag, the outline goes to an edge of a window or monitor that is near (with **Click selects** on Window or control, of a control too). Turn it off if you often take areas just beside an edge; `Alt` turns it off for one drag |
+| Snap to window edges (Alt: place freely) | `Snap` | 0 | 0, 1 | On: while you drag an area for a screenshot or a recording, the outline goes to an edge of a window or monitor that is near (with **Click selects** on Window or control, of a control too), and `Alt` turns that off for one drag. Off: the outline is exactly where you drag it; to take a whole window, click it |
 | Show a magnifier (C copies the color) | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position and the color. `C` copies the color with the magnifier off too |
 | Outline: Color | `OutlineColor` | `0078D7` (blue) | A color as `RRGGBB` | The color of the outline while choosing, also of the border around pinned pictures (**Show an outline**) and around the picture (**Add a border in the color of the outline**). Preferences lists six colors; any other can be written in `ALTRun.json`, for example `FF00FF`. Choose one that stands out from what you usually capture |
 | Outline: Width | `OutlineWidth` | 2 | 1 to 10 pixels | How thick the outline is, and the border around the picture (**Add a border in the color of the outline**). The outline is drawn outside the area, so it covers nothing in it |
