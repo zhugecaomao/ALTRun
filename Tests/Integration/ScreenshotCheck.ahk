@@ -504,6 +504,20 @@ RecordPart() {
             found := A_LoopFileFullPath
         return found
     }
+    ; the frame and the bar with the stop button can be seen in a picture of the screen, so also over remote control programs, but aren't in the recording
+    Hidden(hwnd) => (DllCall("GetWindowDisplayAffinity", "Ptr", hwnd, "UInt*", &affinity := 0), affinity = 0x11)
+    EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=seen"), Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L, T, L + 299, T + 199), Click("Up"), bar := Recording("seen", recorder)
+    seen := "", frames := WinGetList("ALTRun Screenshot Border ahk_pid " recorder)
+    for hwnd in frames
+        seen .= Hidden(hwnd)
+    Check("a recording: the frame and the bar can be seen", bar && seen = "0000" && !Hidden(bar) && WaitFor(() => PixelGetColor(L - 1, T + 100) = 0xE81123), seen " " (bar ? Hidden(bar) : "") " " PixelGetColor(L - 1, T + 100)), Shot("r2-bar")
+    WinGetPos(&bx, &by, &bw, &bh, bar), Check("... the bar beside the area", by >= T + 200 || by + bh <= T, by " " bh), Sleep(1000)
+    ; "record" again: that one is finished and saved, no second one starts
+    Run(program ' "' script '" record', , , &again), Check("... recording again ends it", WinWaitClose(bar, , 10) && WaitFor(() => !ProcessExist(again)) && !WinExist(Working)), made := LastOf("seen*"), Check("... saved", made != "" && WaitFor(() => Playable(made), 10000), made != "" ? FileGetSize(made) " bytes" : "")
+    Shot("r3-saved"), ProcessClose(recorder)
+    ; the whole monitor: no room beside it, the bar is kept out of the recording
+    EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=whole"), Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Send("{Enter}"), bar := Recording("whole", recorder)
+    Check("the whole monitor: the bar isn't in the recording", bar && WaitFor(() => Hidden(bar))), Sleep(1000), Run(program ' "' script '" record', , , &again), Check("... recording again ends it", bar && WinWaitClose(bar, , 20)), made := LastOf("whole*"), Check("... saved", made != "" && WaitFor(() => Playable(made), 10000)), ProcessClose(recorder)
     ; another screenshot while recording: the recording goes on; closed from outside: what there is can be played; a very small area
     for kind in ["mp4", "gif"] {
         EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=cut_" kind)

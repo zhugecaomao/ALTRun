@@ -142,14 +142,16 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Maximum height**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. A very long picture takes a moment to copy (about 1 second for 1000 × 20000 pixels): **Copying the screenshot...** shows in the middle of the area until it is on the clipboard, then the small bar says that it was copied. Pages with moving pictures or videos in them may not join.
 
 ## Recording
-Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time; neither is in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound. Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
+Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time and the stop button. They are outside the area, so they aren't in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound. Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
 
 | Button | |
 |---|---|
 | Stop | Ends it: the file is saved in the [screenshots folder](#where-they-are-saved) and copied, so it can be pasted into a chat or a folder |
 | ✕ | Throws the recording away, nothing is saved |
 
-`Esc` doesn't end a recording, use the buttons.
+Another way to stop: run "Record the Screen (MP4 / GIF)" again while it records (or press its hotkey). It stops and saves, as with the stop button. `Esc` doesn't end a recording.
+
+When the whole screen is recorded there is no room for the bar beside it, so it is inside the area. Windows then shows it on the monitor only, to keep it out of the recording. Over remote control programs such as Chrome Remote Desktop you don't see it either: run "Record the Screen" again to stop, or record a smaller area.
 
 Three settings are for recordings, all in Preferences → Screenshots → Pins and recording, under **Recording**. They count from the next recording.
 

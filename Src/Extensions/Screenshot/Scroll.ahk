@@ -22,7 +22,7 @@ class Scroll {
         Screenshot.AutoSave()
         copied := Screenshot.Copy(Screenshot.Out), Screenshot.ShowSaved(), Screenshot.Finished(copied)
     }
-    static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
+    static Place() => (Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true)), Border.KeepOut(Scroll.Bar.Hwnd, Scroll.Area))
 
     ; An area that goes to the edge of its window, less the window's frame: that thin line lets what is behind it through and doesn't scroll
     static WithoutFrame(area) {
@@ -157,17 +157,23 @@ class Scroll {
     }
 }
 
-; Thin lines around an area that is being scrolled or recorded: four windows, not seen in the pictures
+; Thin lines around an area that is being scrolled or recorded: four windows, outside it, so they aren't in the pictures
 class Border {
     __New(area, color := 0xE81123, n := 2) {
         this.Lines := []
         for line in [[area.X - n, area.Y - n, area.W + 2 * n, n], [area.X - n, area.Y + area.H, area.W + 2 * n, n], [area.X - n, area.Y, n, area.H], [area.X + area.W, area.Y, n, area.H]] {
             g := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08000020", "ALTRun Screenshot Border"), g.BackColor := Format("{:06X}", color)
             DllCall("SetWindowPos", "Ptr", g.Hwnd, "Ptr", -1, "Int", line[1], "Int", line[2], "Int", line[3], "Int", line[4], "UInt", 0x50)
-            Border.NotSeen(g.Hwnd), this.Lines.Push(g)
+            this.Lines.Push(g)
         }
     }
-    static NotSeen(hwnd) => DllCall("SetWindowDisplayAffinity", "Ptr", hwnd, "UInt", 0x11)   ; WDA_EXCLUDEFROMCAPTURE (Windows 10 2004+)
+    static NotSeen(hwnd, hide := true) => DllCall("SetWindowDisplayAffinity", "Ptr", hwnd, "UInt", hide ? 0x11 : 0)   ; WDA_EXCLUDEFROMCAPTURE (Windows 10 2004+)
+    ; A bar is kept out of the pictures only where it lies on the area (no room beside it): such a window is on the monitor alone, so somebody
+    ; working over Chrome Remote Desktop and the like doesn't see it, and could not stop a recording
+    static KeepOut(hwnd, area) {
+        WinGetPos(&x, &y, &w, &h, hwnd)
+        Border.NotSeen(hwnd, x < area.X + area.W && x + w > area.X && y < area.Y + area.H && y + h > area.Y)
+    }
     Close() {
         for g in this.Lines
             g.Destroy()
