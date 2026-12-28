@@ -1281,7 +1281,7 @@ class PreferencesTests {
         }
     }
 
-    ; The descriptions beside the settings (InfoTip) on the Screenshots page: which control has which, focus, a box typed in, the search, the end
+    ; The descriptions beside the settings (InfoTip) on the Screenshots page: which control has which, not for the focus, another page, the search, the end
     static InfoTips() {
         eq := (n, a, e) => TestRunner.Equal("InfoTips." n, a, e), ok := (n, c) => TestRunner.True("InfoTips." n, c)
         area := {Left: 0, Right: 1920, Bottom: 1040}, at := (p) => p.X "," p.Y
@@ -1300,10 +1300,9 @@ class PreferencesTests {
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.Delay"))
                     ok("the name of the command in it", InStr(InfoTip.TextOf(ctrl.Hwnd), I18n.T("Sys.ShotDelay")) > 0)
             found := PreferencesWindow.MatchedControls(PreferencesWindow.SearchTexts([page]), 1, "163005"), eq("found by the search: the setting it is about", found.Length ? found[1].Text : "", name.Text)
-            nameBox.Focus(), ok("typing: comes up", TestUtil.WaitFor(() => IsObject(InfoTip.Shown) && InfoTip.Shown.Box = nameBox.Hwnd))
-            ok("... the focus stays", DllCall("GetFocus", "Ptr") = nameBox.Hwnd), InfoTip._OnMove(box.Hwnd), Sleep(InfoTip.WaitMs + 100), eq("... the mouse over another setting doesn't replace it", InfoTip.Shown.Box, nameBox.Hwnd)
-            InfoTip._OnLeave(box.Hwnd), Sleep(InfoTip.NextMs + 100), ok("... nor takes it away", IsObject(InfoTip.Shown))
-            box.Focus(), ok("the focus with the keyboard: that one", TestUtil.WaitFor(() => IsObject(InfoTip.Shown) && InfoTip.Shown.Box = box.Hwnd))
+            nameBox.Focus(), Sleep(InfoTip.WaitMs + 100), ok("a box with the focus: nothing by itself", !IsObject(InfoTip.Shown))
+            InfoTip.Show(InfoTip._tips[box.Hwnd]), eq("... another setting's comes up meanwhile", IsObject(InfoTip.Shown) ? InfoTip.Shown.Box : "", box.Hwnd), eq("... the focus stays", DllCall("GetFocus", "Ptr"), nameBox.Hwnd)
+            here := PreferencesWindow._page, PreferencesWindow.SelectPage(1), ok("another page: gone", !IsObject(InfoTip.Shown)), PreferencesWindow.SelectPage(here), InfoTip.Show(InfoTip._tips[box.Hwnd])
             shown := InfoTip.Gui.Hwnd, PreferencesWindow.Close(), ok("closed with the window", !DllCall("IsWindow", "Ptr", shown) && !IsObject(InfoTip.Shown) && InfoTip._tips.Count = 0)
         } finally {
             if IsObject(PreferencesWindow.Gui)

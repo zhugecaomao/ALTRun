@@ -432,6 +432,7 @@ class PreferencesWindow {
             if PreferencesWindow.Pages[PreferencesWindow._page].Built       ; no newer switch while building, or one to a page already built
                 break
         }
+        InfoTip.Hide()                                                      ; of a setting on the page before
         wasCritical := A_IsCritical
         Critical
         pageIndex := PreferencesWindow._page                                ; a newer switch that ran while this page was being built
