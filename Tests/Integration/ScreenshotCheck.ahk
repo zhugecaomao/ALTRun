@@ -662,8 +662,9 @@ AltrunPart() {
     if asked
         Sleep(300), PostMessage(0x111, 6, 0, asked)                         ; IDYES: thrown away
     WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot:3", app), prefs := WinWait("ALTRun Preferences", , 10), box := ControlOf("Let clicks go through to the window below", prefs), Sleep(500)
-    Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Check("unticked", WaitFor(() => !ControlGetChecked(box))), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
-    WinWaitClose(prefs, , 10), Check("OK: the pin can be clicked again", WinExist(pin) && WaitFor(() => !(WinGetExStyle(pin) & 0x20), 10000)), WinClose(pin)
+    Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Check("unticked", WaitFor(() => !ControlGetChecked(box))), PostMessage(0xF5, 0, 0, ControlGetHwnd("Apply", prefs))   ; BM_CLICK
+    WinWaitClose(prefs, , 10), Check("Apply: the pin can be clicked again", WinExist(pin) && WaitFor(() => !(WinGetExStyle(pin) & 0x20), 10000)), WinClose(pin)
+    prefs := WinWait("ALTRun Preferences", , 15), Check("... Preferences is back at the same tab", prefs && ControlOf("Let clicks go through to the window below", prefs) && WaitFor(() => ControlGetIndex("SysTabControl321", prefs) = 3, 5000)), Shot("q9-applied"), PostMessage(0x10, 0, 0, , prefs), WinWaitClose(prefs, , 5)
     ; the same window elsewhere: the data folder, the finder tool (gone when a drag begins)
     Info() => TextOf("ALTRun Info")
     Over(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 10, by + bh // 2, 3), Sleep(50), MouseMove(bx + 13, by + bh // 2, 2), WinWait("ALTRun Info", , 2))
@@ -672,7 +673,7 @@ AltrunPart() {
     WinGetPos(&wx, &wy, , , window), WinGetClientPos(&cx, &cy, , , window), MouseMove(cx + Round(28 * A_ScreenDPI / 96), cy + Round(26 * A_ScreenDPI / 96), 3), Sleep(50), MouseMove(cx + Round(30 * A_ScreenDPI / 96), cy + Round(28 * A_ScreenDPI / 96), 2), WinWait("ALTRun Info", , 2)
     Check("the finder tool: how to use it", WaitFor(() => InStr(Info(), "Finder tool") && InStr(Info(), "Drag over a window"), 3000), Info()), Shot("t9-finder"), Click("Down"), Check("... gone while dragging", WaitFor(() => Info() = "", 3000), Info()), Send("{Esc}"), Sleep(200), Click("Up"), WinClose(window)
     DetectHiddenWindows(true), SetTitleMatchMode(1)
-    for hwnd in WinGetList(app "\ALTRun ahk_class AutoHotkey")              ; OK restarted ALTRun: another process
+    for hwnd in WinGetList(app "\ALTRun ahk_class AutoHotkey")              ; Apply restarted ALTRun: another process
         try ProcessClose(WinGetPID(hwnd))
     DetectHiddenWindows(false), SetTitleMatchMode(3)
 }
