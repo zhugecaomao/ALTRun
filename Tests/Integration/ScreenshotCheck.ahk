@@ -233,7 +233,7 @@ OutlinePart() {
     Mode("adjust", "Snap=0"), EnvSet("ALTRUN_SHOT_LOG", logged := out "\drag.txt"), FileExist(logged) && FileDelete(logged), pid := Start(), overlay := WinExist("ALTRun Screenshot ahk_pid " pid)
     Mouse(message, held, x, y) => (PostMessage(message, held, (y & 0xFFFF) << 16 | (x & 0xFFFF), , overlay), Sleep(150))
     Mouse(0x200, 0, 299, 199), Mouse(0x201, 1, 100, 100), Mouse(0x200, 1, 299, 199), Mouse(0x202, 0, 299, 199), WaitFor(() => WinExist(Bar)), told := FileExist(logged) ? FileRead(logged) : ""
-    EnvSet("ALTRUN_SHOT_LOG"), Check("a drag to where the last one ended", InStr(told, "chosen 200 x 100"), Trim(told, "`r`n ")), ProcessClose(pid)
+    EnvSet("ALTRUN_SHOT_LOG"), Check("a drag to where the last one ended", RegExMatch(told, "chosen [^\r\n]*", &chose) && chose[0] = "chosen 200 x 100", chose ? chose[0] : told), ProcessClose(pid)
     ; a drag while the program is busy (held up here), as right after it has started on a slow PC
     Mode("copy"), WinGetPos(, , &gw, &gh, g.Hwnd), A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
     MouseMove(5, A_ScreenHeight - 5, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), MouseMove(L + 40, T + 40, 0), Sleep(30), Click(), Sleep(30), MouseMove(5, A_ScreenHeight - 5, 0)
@@ -479,6 +479,7 @@ AfterPart() {
 }
 
 RecordPart() {
+    global failed
     RunRead() {                                                             ; the text of the picture on the clipboard takes its place
         Run(program ' "' script '" readclip', , , &reader), Noticed("reading a text: says so", reader, ""), Shot("r0-reading"), WaitFor(() => !Copied(), 20000)
         Check("... and what it read", WaitFor(() => InStr(NoticeOf(reader), "Copied ")), NoticeOf(reader)), WinGetPos(&noticeX, , &noticeW, , "ALTRun Notice ahk_pid " reader), Check("... in the middle of the screen, not at the mouse", Abs(noticeX + noticeW // 2 - A_ScreenWidth // 2) < 3, noticeX " " noticeW), Shot("r1-read"), ProcessClose(reader)
