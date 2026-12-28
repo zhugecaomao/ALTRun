@@ -1,7 +1,8 @@
 ;===============================================================================
 ; InfoTip.ahk - what a setting does, in a small window below it (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-;   InfoTip.Add(controls, box, "File name", "Type text and these parts:`n{HHmm}`t1630")   returns the tip, for SetText
+;   InfoTip.Add(controls, box, "File name", "Type text and these parts:`n{HHmm}`t1630")   returns the tip, for SetText; no text: not shown
+;   InfoTip.Keep(box, title, text, alert := false)   stays until Release (HotkeyBox while it records); another one comes up over it meanwhile
 ; For a page without room for a description of each setting. Comes up while the mouse rests on one of the controls (a label, its box), not for
 ; the focus: a box keeps that, so the tip would stay over the settings below it. Never takes the focus, clicks go through. A line with a
 ; tab: two columns. Screen readers get the text as the box's description, the search in Preferences finds it (TextOf).
@@ -9,14 +10,16 @@
 ;===============================================================================
 class InfoTip {
     static WaitMs := 400, NextMs := 100, Width := 340, Tab := 116            ; to the first one, to the next while one is shown (as Windows); at 96 DPI
-    static Back := "FFFFFF", TitleColor := "1B1B1B", TextColor := "505050", Accent := "0078D4", Edge := "C8C8C8"
-    static Gui := "", Shown := "", _tips := Map(), _over := 0
+    static Back := "FFFFFF", TitleColor := "1B1B1B", AlertColor := "C42B1C", TextColor := "505050", Accent := "0078D4", Edge := "C8C8C8"
+    static Gui := "", Shown := "", _tips := Map(), _over := 0, _kept := "", _root := 0
 
     static Add(controls, box, title, text) {
         static listening := false
         if !listening
             listening := true, OnMessage(0x200, (wParam, lParam, msg, hwnd) => InfoTip._OnMove(hwnd)), OnMessage(0x2A3, (wParam, lParam, msg, hwnd) => InfoTip._OnLeave(hwnd))   ; WM_MOUSEMOVE, WM_MOUSELEAVE
-        tip := {Title: title, Text: text, Box: box.Hwnd}
+        tip := InfoTip._New(box, title, text)
+        if (tip.Root != InfoTip._root)
+            InfoTip._root := tip.Root, InfoTip._Forget(0)
         for ctrl in controls {
             InfoTip._tips[ctrl.Hwnd] := tip
             if (ctrl.Type = "Text")
@@ -29,6 +32,8 @@ class InfoTip {
         InfoTip._Describe(box.Hwnd, StrReplace(text, "`t", ": "))
         return tip
     }
+    static _New(box, title, text, alert := false) => {Title: title, Text: text, Box: box.Hwnd, Root: DllCall("GetAncestor", "Ptr", box.Hwnd, "UInt", 2, "Ptr"), Alert: alert}   ; GA_ROOT; Alert: the title in red
+
     static SetText(tip, text) {                                             ; tip: from Add
         if (tip.Text = text)
             return
@@ -38,8 +43,27 @@ class InfoTip {
     }
     static TextOf(hwnd) => InfoTip._tips.Has(hwnd) ? InfoTip._tips[hwnd].Text : ""
 
-    static Clear() {                                                        ; the window closes: its controls' handles can be another window's later
-        InfoTip.Hide(), InfoTip._tips := Map(), InfoTip._over := 0
+    static Clear(root) {                                                    ; the window closes
+        if (IsObject(InfoTip.Shown) && InfoTip.Shown.Root = root)
+            InfoTip.Hide()
+        InfoTip._Forget(root), InfoTip._over := 0
+    }
+    static _Forget(root) {                                                  ; the tips of this window and of closed ones: a control's handle can be another one's later
+        for hwnd in [InfoTip._tips*]
+            if (InfoTip._tips[hwnd].Root = root || !DllCall("IsWindow", "Ptr", hwnd))
+                InfoTip._tips.Delete(hwnd)
+    }
+
+    static Keep(box, title, text, alert := false) {
+        InfoTip._kept := InfoTip._New(box, title, text, alert), InfoTip.Show(InfoTip._kept)
+    }
+    static Release() {
+        kept := InfoTip._kept, InfoTip._kept := ""
+        if (IsObject(kept) && InfoTip.Shown = kept)
+            InfoTip.Hide()
+    }
+    static Dismiss() {                                                      ; a drag starts on the control: gone, and not coming up a moment later
+        InfoTip._over := 0, InfoTip.Hide()
     }
 
     static _OnMove(hwnd) {
@@ -47,40 +71,50 @@ class InfoTip {
             return
         InfoTip._over := hwnd, tip := InfoTip._tips[hwnd]
         track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
-        SetTimer(() => (InfoTip._over = hwnd && !SendMessage(0x157, 0, 0, tip.Box)) ? InfoTip.Show(tip) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))   ; CB_GETDROPPEDSTATE
+        SetTimer(() => (InfoTip._over = hwnd && !SendMessage(0x157, 0, 0, tip.Box)) ? InfoTip.Show(InfoTip._For(tip)) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))   ; CB_GETDROPPEDSTATE
     }
+    static _For(tip) => (IsObject(InfoTip._kept) && InfoTip._kept.Box = tip.Box) ? InfoTip._kept : tip   ; over the box that records: how to record, not what the setting does
     static _OnLeave(hwnd) {                                                 ; a moment later: from a label to its box it stays
         if (hwnd = InfoTip._over)
-            InfoTip._over := 0, SetTimer(() => (InfoTip._over && InfoTip._tips.Has(InfoTip._over) && InfoTip._tips[InfoTip._over] = InfoTip.Shown) ? 0 : InfoTip.Hide(), -InfoTip.NextMs - 50)
+            InfoTip._over := 0, SetTimer(() => (InfoTip._over && InfoTip._tips.Has(InfoTip._over) && InfoTip._tips[InfoTip._over] = InfoTip.Shown) ? 0 : IsObject(InfoTip._kept) ? InfoTip.Show(InfoTip._kept) : InfoTip.Hide(), -InfoTip.NextMs - 50)
     }
 
     static Show(tip) {
         if (InfoTip.Shown = tip)
             return
         InfoTip.Hide()
-        if !DllCall("IsWindowVisible", "Ptr", tip.Box)                      ; also false for a closed window
+        if (tip.Text = "" || !DllCall("IsWindowVisible", "Ptr", tip.Box))   ; also false for a closed window
             return
-        owner := DllCall("GetAncestor", "Ptr", tip.Box, "UInt", 2, "Ptr")   ; GA_ROOT
         width := InfoTip.Width
         for word in StrSplit(tip.Text, " ")
             if (InStr(word, "\") > 0)                                       ; a path isn't wrapped: as wide as it is
                 width := Max(width, Min(Ceil(Win.TextExtent(tip.Box, word) * 96 / A_ScreenDPI) + 4, 600))
-        g := Gui("-Caption +ToolWindow +E0x08000020 +Owner" owner, "ALTRun Info"), g.BackColor := InfoTip.Back, g.MarginX := 14, g.MarginY := 11   ; WS_EX_NOACTIVATE | WS_EX_TRANSPARENT
-        g.SetFont("s9 bold c" InfoTip.TitleColor, ThemeManager.FontName()), g.AddText("x14 y11 w" width, tip.Title), g.SetFont("s9 norm c" InfoTip.TextColor)
+        g := Gui("-Caption +ToolWindow +E0x08000020 +Owner" tip.Root, "ALTRun Info"), g.BackColor := InfoTip.Back, g.MarginX := 14, g.MarginY := 11   ; WS_EX_NOACTIVATE | WS_EX_TRANSPARENT
+        g.SetFont("s9 bold c" (tip.Alert ? InfoTip.AlertColor : InfoTip.TitleColor), ThemeManager.FontName()), g.AddText("x14 y11 0x80 w" width, tip.Title), g.SetFont("s9 norm c" InfoTip.TextColor)
         for line in StrSplit(tip.Text, "`n") {
             if ((tab := InStr(line, "`t")) > 0)
-                g.AddText("x14 y+4 w" (InfoTip.Tab - 6), SubStr(line, 1, tab - 1)), g.AddText("x" (14 + InfoTip.Tab) " yp w" (width - InfoTip.Tab), SubStr(line, tab + 1))
+                g.AddText("x14 y+4 0x80 w" (InfoTip.Tab - 6), SubStr(line, 1, tab - 1)), g.AddText("x" (14 + InfoTip.Tab) " yp 0x80 w" (width - InfoTip.Tab), SubStr(line, tab + 1))
             else
-                g.AddText("x14 y+5 w" width, line)
+                g.AddText("x14 y+5 0x80 w" width, line)                     ; SS_NOPREFIX: & as it is
         }
         g.Show("Hide AutoSize"), g.GetClientPos(, , &w, &h)
         for line in [[0, 0, w, 1, InfoTip.Edge], [w - 1, 0, 1, h, InfoTip.Edge], [0, h - 1, w, 1, InfoTip.Edge], [0, 0, 4, h, InfoTip.Accent]]
             g.AddText("x" line[1] " y" line[2] " w" line[3] " h" line[4] " Background" line[5])
-        WinGetPos(, , &w, &h, g.Hwnd), WinGetPos(&x, &y, , &boxH, tip.Box), WinGetPos(&ownerX, , &ownerW, , owner)
-        info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
-        at := InfoTip.Place(x, y, boxH, w, h, ownerX + ownerW - Win.Scale(14), {Left: NumGet(info, 20, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
-        Win.SetCorner(g.Hwnd), Win.SetBorderColor(g.Hwnd, InfoTip.Edge), g.Show("NA x" at.X " y" at.Y)
+        at := InfoTip._At(tip, g), Win.SetCorner(g.Hwnd), Win.SetBorderColor(g.Hwnd, InfoTip.Edge), g.Show("NA x" at.X " y" at.Y)
         InfoTip.Gui := g, InfoTip.Shown := tip
+    }
+
+    static _At(tip, g) {
+        WinGetPos(, , &w, &h, g.Hwnd), WinGetPos(&x, &y, , &boxH, tip.Box), WinGetPos(&ownerX, , &ownerW, , tip.Root)
+        info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
+        return InfoTip.Place(x, y, boxH, w, h, ownerX + ownerW - Win.Scale(14), {Left: NumGet(info, 20, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
+    }
+    static Follow() {                                                       ; the window was moved: below its box again
+        if !IsObject(InfoTip.Shown)
+            return
+        at := InfoTip._At(InfoTip.Shown, InfoTip.Gui), WinGetPos(&x, &y, , , InfoTip.Gui.Hwnd)
+        if (at.X != x || at.Y != y)
+            WinMove(at.X, at.Y, , , InfoTip.Gui.Hwnd)
     }
 
     ; Pure function: a tip of w x h for a box at x, y, boxH high: below it, above when there is no room; not beyond right (the window's edge) nor the monitor

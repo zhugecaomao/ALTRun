@@ -553,14 +553,14 @@ class PrefsListPages {
         PrefsListPages._FillScripts()
         PrefsForm.Below(6, listView)
         PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r4 " Win.GrayText " 0x180")   ; a fixed height: rows moved while the page is shown leave their old text behind;
-                                                                            ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: the tooltip of a text cut off gets the mouse
-        PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")   ; the whole text when it is cut off (empty: no tooltip)
+                                                                            ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: gets the mouse, for the whole text of one cut off
+        PrefsListPages._scriptTip := InfoTip.Add([PrefsListPages._scriptDetail], PrefsListPages._scriptDetail, "", "")   ; the whole text when it is cut off (_ShowScriptDetail)
         PrefsForm.Below(6, PrefsListPages._scriptDetail)
         PrefsForm.Note("Prefs.ScriptsNote")
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    static _scriptList := "", _scriptDetail := "", _scriptTip := 0, _scriptFilter := "", _scriptRows := []   ; _scriptRows: each row's script (ScriptProvider.Scripts can be read again while the list is shown)
+    static _scriptList := "", _scriptDetail := "", _scriptTip := "", _scriptFilter := "", _scriptRows := []   ; _scriptRows: each row's script (ScriptProvider.Scripts can be read again while the list is shown)
 
     static _ScriptAt(row) => (row && row <= PrefsListPages._scriptRows.Length) ? PrefsListPages._scriptRows[row] : ""
 
@@ -587,13 +587,14 @@ class PrefsListPages {
         return (description != "") ? description "`n" line : line
     }
 
-    ; A text longer than the note's four lines is cut off there and shown whole in a tooltip
+    ; A text longer than the note's four lines is cut off there and shown whole beside it (InfoTip)
     static _ShowScriptDetail(row) {
         if !IsObject(detail := PrefsListPages._scriptDetail)
             return
         text := IsObject(script := PrefsListPages._ScriptAt(row)) ? PrefsListPages.ScriptDetail(script) : ""
         detail.Text := text
-        Win.SetTooltipText(PrefsListPages._scriptTip, detail.Hwnd, PrefsForm.TextFits(detail, text) ? "" : text)
+        tip := PrefsListPages._scriptTip, tip.Title := IsObject(script) ? script.Title : ""
+        InfoTip.SetText(tip, PrefsForm.TextFits(detail, text) ? "" : text)
     }
 
     ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click: the text editor), Edit with Windows'

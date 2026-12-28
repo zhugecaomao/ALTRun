@@ -9,6 +9,18 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.78]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 截图: **热键** 也有说明了, 鼠标停在标题或框上就能看到
+- 录制热键时, 下面的提示换成和设置说明一样的样式, 分行写明 `Esc` 和 `Backspace` 做什么; 按了不能单独用的键 (例如 `A`) 时用红字提醒要加上 `Ctrl`、`Alt` 或 `Win`. 录制时鼠标停到其他设置上, 仍会显示那一项的说明
+- 录制热键时点一下窗口的空白处就结束录制, 保留原来的热键. 以前点空白处没有反应, 按键还是会被录进去
+- 查找工具 (把十字准星拖到窗口上选窗口)、同步日志文件夹和数据文件夹的完整路径、脚本页里放不下的脚本说明, 也换成同样的样式
+
 ## [2026.12.16.77]
 
 测试版。
@@ -2847,7 +2859,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.77...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.78...HEAD
+[2026.12.16.78]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.77...2026.12.16.78
 [2026.12.16.77]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.76...2026.12.16.77
 [2026.12.16.76]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.75...2026.12.16.76
 [2026.12.16.75]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.74...2026.12.16.75

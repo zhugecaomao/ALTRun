@@ -339,10 +339,16 @@ class PreferencesTests {
             PrefsListPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
             PrefsListPages._scriptDetail := window.AddText("w300 r4 0x180", "Live translation")
             PrefsListPages._scriptDetail.GetPos(, , , &fixedH)
-            PrefsListPages._scriptTip := Win.AddTooltip(PrefsListPages._scriptDetail.Hwnd, "")
+            tip := PrefsListPages._scriptTip := InfoTip.Add([PrefsListPages._scriptDetail], PrefsListPages._scriptDetail, "", "")
             PrefsListPages._FillScripts()
             PrefsListPages._scriptDetail.GetPos(, , , &h)
             eq("cleared on refill", PrefsListPages._scriptDetail.Value "|" h, "|" fixedH)
+            long := "", savedRows := PrefsListPages._scriptRows
+            Loop 60
+                long .= "a long description "
+            PrefsListPages._scriptRows := [{Title: "Long", Path: "C:\S\long.ahk", Meta: Map("description", long)}, {Title: "Short", Path: "C:\S\b.ahk"}]
+            PrefsListPages._ShowScriptDetail(1), eq("cut off: whole beside it, under the script's name", tip.Title "|" (InStr(tip.Text, "long.ahk") > 0), "Long|1")
+            PrefsListPages._ShowScriptDetail(2), eq("not cut off: nothing", tip.Text, ""), PrefsListPages._scriptRows := savedRows
         } finally {
             PrefsListPages._scriptList := savedControls[1], PrefsListPages._scriptDetail := savedControls[2], PrefsListPages._scriptTip := savedControls[3]
             window.Destroy()
@@ -2648,7 +2654,7 @@ class PreferencesTests {
         } finally
             g.Destroy()
         ; The list editor of a window list: the crosshair left on the buttons' row, a window dropped on it adds its line
-        seen := {Cross: "", Text: "", Hide: "", Drag: "", Level: ""}
+        seen := {Tip: "", Cross: "", Text: "", Hide: "", Drag: "", Level: ""}
         owner := Gui()
         try {
             SetTimer(PickAndOk, -200)
@@ -2658,6 +2664,7 @@ class PreferencesTests {
         } finally
             owner.Destroy()
         eq("editor: the crosshair left, level with OK", seen.Cross, "1 1")
+        eq("editor: what the crosshair does, gone when a drag begins", seen.Tip, I18n.T("WindowPicker.Title") "|0")
         eq("editor: the text beside it", seen.Text, I18n.T("WindowPicker.Drag"))
         eq("editor: the text wrapped (not one cut line, as with SS_CENTERIMAGE), on the crosshair's middle", seen.Level, "1 1")
         eq("editor: hide ALTRun while dragging, checked", seen.Hide, "1")
@@ -2684,7 +2691,8 @@ class PreferencesTests {
             }
             if IsObject(cross) {                                            ; a drag begun on the finder, then Esc: nothing picked
                 DetectHiddenWindows(true)                                   ; (the owner of this test is never shown)
-                WindowPicker._OnDown(cross.Hwnd)
+                InfoTip.Show(InfoTip._tips[cross.Hwnd]), seen.Tip := IsObject(InfoTip.Shown) ? InfoTip.Shown.Title : ""
+                WindowPicker._OnDown(cross.Hwnd), seen.Tip .= "|" IsObject(InfoTip.Shown)
                 seen.Drag := WinGetTransparent("ahk_id " hwnd) " " WinGetTransparent("ahk_id " owner.Hwnd) " " cross.Visible
                 WindowPicker._OnKey(27), Sleep(100)
                 seen.Drag .= " | " WinGetTransparent("ahk_id " hwnd) "|" WinGetTransparent("ahk_id " owner.Hwnd) " " cross.Visible
@@ -3213,15 +3221,19 @@ class PreferencesTests {
                 FileAppend("NOTE HotkeyBoxFocus: test window not active, skipped`n", "*")
                 return
             }
-            state := HotkeyBox.Boxes[box.Hwnd]
+            state := HotkeyBox.Boxes[box.Hwnd], place := () => (WinGetPos(&x, &y, , , InfoTip.Gui.Hwnd), x "," y), title := () => IsObject(InfoTip.Shown) ? InfoTip.Shown.Title : ""
+            other := InfoTip.Add([list], list, "Another setting", "What it does")
             box.Focus()                                                     ; clicking into the box: recording starts
             Sleep(50)
             eq("recording", HotkeyBox._active == state, true)
-            eq("tip shown", state.Tip != "", true)
-            before := state.TipAt
+            eq("tip shown", title(), I18n.T("Hotkey.PressTitle"))
+            HotkeyBox._OnKeyDown(GetKeyVK("a"), GetKeySC("a")), eq("a key that needs Ctrl: said in red, still recording", title() "|" InfoTip.Shown.Alert "|" (HotkeyBox._active == state), I18n.T("Hotkey.NeedModifier", "A") "|1|1")
+            InfoTip.Show(InfoTip._For(other)), eq("the mouse on another setting: that one", title(), "Another setting")   ; (not by _OnMove: the mouse isn't there, so Windows says at once that it left)
+            InfoTip._over := list.Hwnd, InfoTip._OnLeave(list.Hwnd), Sleep(InfoTip.NextMs + 150), eq("... the mouse away: how to record again", title(), I18n.T("Hotkey.NeedModifier", "A"))
+            before := place()
             WinMove(300, 250, , , "ahk_id " g.Hwnd)
             HotkeyBox._Watch()
-            eq("tip follows the window", state.TipAt != before, true)
+            eq("tip follows the window", place() != before, true)
             HotkeyBox._Finish(state, "^d")
             Sleep(50)
             eq("value", HotkeyBox.Value(box), "^d")
@@ -3230,9 +3242,13 @@ class PreferencesTests {
             start := 0, end := 0
             DllCall("SendMessage", "Ptr", list.Hwnd, "UInt", 0xB0, "UInt*", &start, "UInt*", &end)   ; EM_GETSEL
             eq("next control's text not selected", end - start, 0)
-            eq("tip cleared", state.Tip, "")
+            eq("tip cleared", title(), "")
+            box.Focus(), Sleep(50), HotkeyBox._OnClick(box.Hwnd), eq("a click in the box: goes on", HotkeyBox._active == state, true)
+            PostMessage(0x201, 1, 0x50005, g.Hwnd), PostMessage(0x202, 0, 0x50005, g.Hwnd), Sleep(100)   ; WM_LBUTTONDOWN / UP on the window itself
+            eq("a click on an empty part of the window: ended, the old hotkey stays", IsObject(HotkeyBox._active) "|" HotkeyBox.Value(box) "|" A_IsSuspended "|" title(), "0|^d|0|")
+            box.Focus(), Sleep(50), eq("... the box records again", HotkeyBox._active == state, true)
         } finally {
-            HotkeyBox.CancelActive()
+            HotkeyBox.CancelActive(), InfoTip.Clear(g.Hwnd)
             g.Destroy()
             HotkeyBox.Prune()
         }

@@ -11,6 +11,18 @@ class TestUtil {
         }
         return true
     }
+
+    ; A file another process writes: waits while that one has it open (sharing violation)
+    static Read(file, ms := 2000) {
+        start := A_TickCount
+        Loop {
+            try return FileRead(file)
+            catch OSError as e
+                if (e.Number != 32 || A_TickCount - start > ms)
+                    throw e
+            Sleep(10)
+        }
+    }
 }
 
 class FakeHttpRequest {                                                    ; a fake request for the HttpGet tests (the parts of Msxml2.XMLHTTP that are used)
