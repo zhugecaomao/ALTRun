@@ -1791,7 +1791,7 @@ class PreferencesTests {
 
                 order := ""                                                 ; every row in its place: "1:" / "2:" = the tab
                 keys := ["Prefs.Section.ClipOpen", "Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.Section.ClipList", "Prefs.ClipSnippets", "Prefs.ClipFillThumbs"
-                    , "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipIgnoreApps", "Prefs.ClipMerge", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipClear"
+                    , "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipIgnoreApps", "Prefs.ClipMerge", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipClear"
                     , "Prefs.Section.ClipSaving", "Prefs.ClipPersist", "Prefs.ClipStorage", "Prefs.ClipImages", "Prefs.ClipMaxImages"], expected := "", onTab := 1
                 for key in keys
                     key = "" ? onTab := 2 : expected .= onTab ":" key " "
@@ -1802,10 +1802,10 @@ class PreferencesTests {
                 eq("rows", order, expected)
 
                 boxes := ""                                                 ; x and width: one column, one width, the button too (maintainer 12-28)
-                for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipMaxImages"]
+                for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipMaxImages"]
                     box(key).GetPos(&x, , &w), boxes .= (x - Win.Scale(PrefsForm.ContentX + 16)) " " w " | "
                 first := StrSplit(boxes, " | ")[1]
-                eq("boxes alike", boxes, Format("{1} | {1} | {1} | {1} | {1} | ", first))
+                eq("boxes alike", boxes, Format("{1} | {1} | {1} | {1} | {1} | {1} | ", first))
                 eq("box width", StrSplit(first, " ")[2], Win.Scale(190))
                 box("Prefs.ClipMaxItems").GetPos(&x, , &w), find("Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
                 eq("Clear History Now lined up with Keep items (wider only if its text needs it)", cx " " (cw >= w), x " 1")

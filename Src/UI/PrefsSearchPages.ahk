@@ -132,6 +132,7 @@ class PrefsSearchPages {
         KeepingAndSaving() {
             PrefsForm.Section("Prefs.Section.ClipKeep")
             PrefsForm.Row(base "MaxItems", "Prefs.ClipMaxItems", boxW, "number")
+            PrefsForm.Row(base "KeepDays", "Prefs.ClipKeepDays", boxW, "number")
             before := page.Controls.Length
             PrefsForm.AlignButton(PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard()), PrefsForm.InputX(), boxW)
             kept := since(before)                                           ; also with the history off: for one saved before

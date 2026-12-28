@@ -26,6 +26,7 @@
 ;
 ; Settings (ALTRun.json -> Features.Clipboard):
 ;   Enabled / Keyword / Hotkey / MaxItems / MaxItemLength / Persist / IgnoreApps
+;   KeepDays               entries not copied or pasted for this many days are deleted, except pinned ones (0 = never, the default)
 ;   Images / MaxImages     record images, how many to keep at most
 ;   MergeDoubleCopy        press Ctrl+C twice quickly: append the copied text to the previous entry (off by default)
 ;   LocalFiles             where it is stored: 0 = all in the Data folder; 1 = images and long entries (Clipboard folder) only on this PC;
@@ -57,6 +58,10 @@ class ClipboardProvider {
         ClipboardProvider.PlaceStorage(options["LocalFiles"])
         if options["Persist"]
             ClipboardProvider._Load()
+        if options["KeepDays"] {
+            ClipboardProvider._DeleteExpired()
+            SetTimer(Logger.Watch("clipboard expiry", () => ClipboardProvider._DeleteExpired()), ClipboardProvider.ExpiryCheckMs)
+        }
         OnClipboardChange(Logger.Watch("clipboard change", (dataType) => ClipboardProvider._OnChange(dataType)))
         if options["MergeDoubleCopy"] {
             try Hotkey("~^c", (*) => ClipboardProvider._OnCopyKey())         ; ~ : Ctrl+C copies as usual
@@ -467,10 +472,37 @@ class ClipboardProvider {
     ; ClipboardData.MaxFormatSize), and with MaxItems up to 10,000 the folder had no bound
     static MaxFormatBytes := 100 * 1024 * 1024
 
-    ; Over the limit, removes the oldest (not pinned ones); images have their own limit (MaxImages); then older entries past
+    ; Entries older than KeepDays are removed at start-up, when something is copied (_Trim) and every ExpiryCheckMs, so also on a PC where
+    ; ALTRun runs for weeks and nothing is copied. An entry's time is when it was last copied or pasted (_MoveToTop)
+    static ExpiryCheckMs := 60 * 60 * 1000
+
+    ; Returns how many entries were removed. The times are compared as text (yyyyMMddHHmmss); an entry without a valid one is kept
+    static _Expire(entries) {
+        if !(days := AppSettings.Feature("Clipboard")["KeepDays"])
+            return 0
+        oldest := DateAdd(A_Now, -days, "Days"), index := entries.Length, removed := 0
+        while (index >= 1) {
+            stamp := String(entries[index]["Time"])
+            if (IsTime(stamp) && StrCompare(stamp, oldest) < 0 && !ClipboardProvider.IsPinned(entries[index]))
+                entries.RemoveAt(index), removed++
+            index--
+        }
+        return removed
+    }
+
+    ; Their files (images, long texts, formatting) are deleted by the save
+    static _DeleteExpired() {
+        if !(removed := ClipboardProvider._Expire(ClipboardProvider.Entries))
+            return
+        Logger.Debug("ClipboardProvider: " removed " entries older than " AppSettings.Feature("Clipboard")["KeepDays"] " days deleted")
+        ClipboardProvider._SaveLater()
+    }
+
+    ; Removes expired entries, then over the limit the oldest (not pinned ones); images have their own limit (MaxImages); then older entries past
     ; MaxFormatBytes of formatting lose it and paste as plain text (pinned ones keep it). Files no longer used are deleted when saving
     static _Trim() {
         options := AppSettings.Feature("Clipboard"), entries := ClipboardProvider.Entries
+        ClipboardProvider._Expire(entries)
         index := entries.Length
         while (entries.Length > options["MaxItems"] && index >= 1) {
             if !ClipboardProvider.IsPinned(entries[index])
