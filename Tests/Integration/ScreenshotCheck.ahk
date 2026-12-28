@@ -50,7 +50,7 @@ Start() {
 Windows(pid) {
     text := ""
     for w in WinGetList("ahk_pid " pid)
-        text .= "[" WinGetTitle(w) "] " StrReplace(WinGetText(w), "`r`n", " / ") "; "
+        try text .= "[" WinGetTitle(w) "] " StrReplace(WinGetText(w), "`r`n", " / ") "; "
     return text
 }
 Drag(x1, y1, x2, y2) {
