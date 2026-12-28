@@ -2631,8 +2631,12 @@ class ExtensionTests {
             step := (name, limit, expected, fn) => (started := A_TickCount, result := fn(), took := A_TickCount - started
                 , FileAppend("INFO HungWindows " name ": " took " ms`n", "*"), TestRunner.True("HungWindows." name ": " took " ms", took < limit)
                 , TestRunner.Equal("HungWindows." name ": result", result, expected))
-            hang(a, 6000)                                                   ; all of it during one hang; the first step waits ExplorerTabs.AnswerMs (1 s; 1.0 - 1.7 s on CI)
-            step("folder of the other window", 2500, "", () => FileManagers.ExplorerFolder(b))
+            ; both done loading, answering at once for a second: on a machine just started the second window was still busy for 0.5 - 0.95 s here,
+            ; and the steps waited for it too (1672 and 2031 ms on Windows CI, 12-28)
+            busyAt := A_TickCount, answersNow := (hwnd) => Win.Answers(hwnd, 30)
+            TestRunner.True("HungWindows.both windows loaded", TestUtil.WaitFor(() => (answersNow(a) && answersNow(b) || (busyAt := A_TickCount, false)) && A_TickCount - busyAt >= 1000, 20000))
+            hang(a, 6000)                                                   ; all of it during one hang
+            step("folder of the other window", 1500, "", () => FileManagers.ExplorerFolder(b))
             step("folder of the hung window", 500, "", () => FileManagers.ExplorerFolder(a))
             step("the panel's folders", 500, true, () => QuickSwitchFavorites.MenuFolders(false).Length >= 0)
             step("the windows' tabs", 500, 0, () => ExplorerTabs.WindowTabs().Count)

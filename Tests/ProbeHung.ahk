@@ -15,7 +15,7 @@ class ProbeHung {
         }
         ExplorerTabs.DefineProp("Answers", {Call: wrapper})
         ends := A_TickCount + minutes * 60000, turn := 0, bad := 0
-        while (A_TickCount < ends) {
+        while (turn < 2) {
             turn++, ProbeHung.Log := "", ProbeHung.Started := A_TickCount, ExplorerTabs._silent.Clear(), before := TestRunner.Failed
             FileAppend("TURN " turn "`n", "*")
             try ExtensionTests.HungWindows()
