@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.85"
+    static Version := "2026.12.16.86"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -100,7 +100,7 @@ class App {
             App.Toast(I18n.T("Settings.Moved", AppSettings.File), 5000)
         else if AppSettings.NewerVersion
             App.Toast(I18n.T("Settings.Newer", AppSettings.NewerVersion, AppSettings.CurrentVersion), 8000)
-        UpdateChecker.CleanUp()
+        phase := Logger.Ms(), UpdateChecker.CleanUp(), Logger.Time("startup: files of the last update", phase)
         SetTimer(() => (IconCache.LoadDisk(), ProviderRegistry.WarmUp(), SearchWindow._PrepareLater()), -500)   ; before the first input: load the icon cache, compute the search keys, prepare the empty search box
         SetTimer(() => IconCache.Prefetch(ProviderRegistry.IconSpecs()), -SearchWindow.IconPrefetchDelay)   ; then read the common items' icons in the background
         SetTimer(() => App._CleanUpTempFiles(), -10000)                     ; not urgent: after the busy first seconds

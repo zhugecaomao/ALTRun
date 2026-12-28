@@ -1617,6 +1617,24 @@ class ExtensionTests {
         }
         WinActivate("ahk_id " otherWindow.Hwnd), Sleep(200)
         eq("other window in front: not a dialog", QuickSwitch._MayBeDialog(), false)
+        ; The log's line about a window that comes to the front: after the first minute only when it has to do with a dialog or a file manager.
+        ; A dialog that isn't recognized as a file dialog stays: that is what a report is about
+        lines := [], savedLog := [Logger.TraceUntil, QuickSwitch._fromManager, QuickSwitch._loggedForeground, Logger.GetOwnPropDesc("Debug")]
+        Logger.DefineProp("Debug", {Call: (self, line) => lines.Push(line)})
+        logged(minute, className, isDialog := 0, fromManager := false, hwnd := 0) {
+            Logger.TraceUntil := A_TickCount + (minute = "first" ? 60000 : -1), QuickSwitch._fromManager := fromManager, lines.Length := 0
+            QuickSwitch._LogForeground(hwnd ? hwnd : otherWindow.Hwnd, className, isDialog)
+            return lines.Length && InStr(lines[1], "QuickSwitch: in front 0x") ? 1 : 0
+        }
+        try {
+            eq("log: any window in the first minute", logged("first", "AutoHotkeyGUI"), 1), eq("log: not later", logged("later", "AutoHotkeyGUI"), 0)
+            eq("log: a file dialog", logged("later", "AutoHotkeyGUI", 1), 1), eq("log: after a file manager", logged("later", "AutoHotkeyGUI", 0, true), 1)
+            eq("log: a dialog that isn't a file dialog", logged("later", "#32770"), 1)
+            hiddenDialog.Show("NA"), eq("log: a window of the dialog list", logged("later", "AutoHotkeyGUI", 0, false, hiddenDialog.Hwnd), 1)
+            savedKind := FileManagers.GetOwnPropDesc("IsFileManager"), FileManagers.DefineProp("IsFileManager", {Call: (self, hwnd) => hwnd = otherWindow.Hwnd})
+            try eq("log: a file manager itself", logged("later", "TTOTAL_CMD"), 1)
+            finally FileManagers.DefineProp("IsFileManager", savedKind)
+        } finally Logger.TraceUntil := savedLog[1], QuickSwitch._fromManager := savedLog[2], QuickSwitch._loggedForeground := savedLog[3], Logger.DefineProp("Debug", savedLog[4])
         hiddenDialog.Destroy(), otherWindow.Destroy()
         QuickSwitch.Options := savedOptions
         ; Dragging another window than the dialog: nothing to follow
