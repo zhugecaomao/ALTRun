@@ -99,16 +99,6 @@ Shot(name) {
     DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
     DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
 }
-; The Save button of Windows' dialog, once it has the name. Not Enter: twice (12-28) one press did nothing on a slow computer, and the dialog stayed
-SaveIn(dialog, name) {
-    Named() {
-        try return InStr(ControlGetText("Edit1", dialog), name) > 0
-        return false
-    }
-    filled := WaitFor(Named), PostMessage(0x111, 1, 0, , dialog)           ; WM_COMMAND, IDOK
-    if !WinWaitClose(dialog, , 10)
-        Say("INFO the Save dialog is still there" (filled ? "" : ", without the name")), Shot("save-" StrReplace(name, " ", "-"))
-}
 EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
 Texts() {
@@ -470,12 +460,12 @@ AfterPart() {
     told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), Send("{Enter}"), WaitPicture(), A_Clipboard := older, was := Got()
     Check("an older picture put back: replaced", InStr(was, "120 x 80") && WaitFor(() => Clipped(200, 100)), was " then " Got() " " told), ProcessClose(pid), OnMessage(0x4A, tell, 0)
     ; saved with the dialog: the file is on the clipboard
-    With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 25), SaveIn(dialog, "Plan dialog")
+    With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 25), WinWaitActive(dialog, , 5), Sleep(700), Send("{Enter}"), WinWaitClose(dialog, , 5)
     Check("saved, and the file copied", WaitFor(() => FileExist(out "\Plan dialog.png") && DllCall("IsClipboardFormatAvailable", "UInt", 15)), Windows(pid)), ProcessClose(pid)
     ; shown in its folder, by ALTRun (this script takes its place): one saved with the dialog, one saved by itself once it is copied; not by default
     told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
     With("ShowFile=1`nFileName=Shown dialog`nAltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 25), WinWaitActive(dialog, , 5), Sleep(700), Check("not before it is saved", told = "", told)
-    SaveIn(dialog, "Shown dialog"), Check("saved, and shown in its folder", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown dialog.png")), told), ProcessClose(pid)
+    Send("{Enter}"), WinWaitClose(dialog, , 5), Check("saved, and shown in its folder", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown dialog.png")), told), ProcessClose(pid)
     for how in ["copy", "adjust"] {
         told := "", With("AutoSave=1`nShowFile=1`nFileName=Shown " how "`nAltRun=" A_ScriptHwnd, how), saved := "Shown " how ".png", Pick(L, T, L + 199, T + 99), (how = "adjust") ? Send("{Enter}") : 0, WaitPicture()
         Check("saved by itself, copied and shown (" how ")", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, saved)) && Clipped(200, 100), told " " Got()), ProcessClose(pid)
