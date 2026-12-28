@@ -80,6 +80,17 @@ class PrefsToolPages {
         PrefsForm._y -= 5, PrefsForm.Desc("Prefs.Shot.Bar", PrefsForm.LabelX())
         checks := PrefsForm.CellChecks([base "PinBorder", "Prefs.Shot.PinBorder"], [base "PinThrough", "Prefs.Shot.PinThrough"], [base "RecordCursor", "Prefs.Shot.RecordCursor"])
         PrefsToolPages._PinSwitch(page, checks[2], base "PinThrough")
+        InfoTip.Colors := (EnvGet("TIPDEMO") = "dark") ? InfoTip.Dark : InfoTip.Light   ; PROTOTYPE
+        for ctrl in page.Controls {
+            if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.Shot.Border"))
+                InfoTip.Add(ctrl, "Add a border", "A line around the copied or saved picture, in the color and width of the outline. It is added outside, so nothing is covered.")
+            if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.Shot.Cursor"))
+                Win.AddTooltip(ctrl.Hwnd, "The mouse pointer is in the picture, where it was when the screen stopped. For instructions that show where to click.")
+            if (ctrl.Type = "Edit" && ctrl.Value = "Screenshot_{yyyyMMdd}_{HHmmss}")
+                InfoTip.Add(ctrl, "File name", "Type text and these parts:`n{yyyy-MM-dd}`t2027-01-15`n{HHmm}`t1630`n{window}`ttitle of the window`n{size}`t800x600`nPlan_{yyyy-MM-dd} becomes Plan_2027-01-15.png")
+            if (ctrl.Type = "Edit" && ctrl.Value = "45")
+                InfoTip.Add(ctrl, "Darken %", "How much the rest of the screen is darkened while you choose. 0: not at all. The picture itself isn't changed.")
+        }
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 

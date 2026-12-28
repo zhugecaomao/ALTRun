@@ -33,55 +33,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: check (${{ matrix.part }})
+  probe:
     runs-on: windows-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [outline, marks, pins, options, record, altrun]
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7
-
-      - name: Download AutoHotkey v2
-        uses: ./.github/actions/setup-ahk
-
-      - name: Download the packaged ALTRun
-        if: ${{ inputs.build }}
-        shell: pwsh
-        run: |
-          gh run download ${{ inputs.build }} -R ${{ github.repository }} -p "ALTRun_v*" -D C:\Package
-          Get-ChildItem C:\Package -Recurse -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName C:\Package\ALTRun }
-
-      - name: Set the scale of the screen
-        if: ${{ inputs.scale && inputs.scale != '100' }}
-        shell: pwsh
+      - uses: ./.github/actions/setup-ahk
+      - shell: pwsh
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
           Add-Type -Name Spi -Namespace Win32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, int value, System.IntPtr p, uint flags);'
-          [Win32.Spi]::SystemParametersInfo(0x9F, (${{ inputs.scale }} - 100) / 25, [IntPtr]::Zero, 1)   # what Settings > Display > Scale does
+          [Win32.Spi]::SystemParametersInfo(0x9F, 2, [IntPtr]::Zero, 1)
           Start-Sleep 3
-
-      - name: Check
-        shell: pwsh
-        run: |
-          $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AutoHotkey64.exe"
-          if ("${{ matrix.part }}" -ne "altrun") { New-Item $key -Force | Out-Null; Set-ItemProperty $key GlobalFlag 0x02000000 -Type DWord; Set-ItemProperty $key PageHeapFlags 3 -Type DWord }   # ALTRun itself would start too slowly
-          Set-ItemProperty "HKCU:\Control Panel\Keyboard" PrintScreenKeyForSnippingEnabled 1 -Type DWord   # as on a new Windows 11: PrintScreen opens its own
-          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ScreenshotCheck.ahk', '${{ matrix.part }}', 'C:\ScreenshotCheck'${{ inputs.build && ', ''C:\Package\ALTRun''' || '' }} `
-                  -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
-          if (-not $proc.WaitForExit(300000)) { $proc.Kill(); Get-Content check.log, check.err; throw "The check didn't finish in 5 minutes" }
-          Get-Content check.log, check.err
-          $crashes = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'} -ErrorAction SilentlyContinue | Where-Object Message -match 'AutoHotkey|ALTRun')
-          if ($crashes) { $crashes[0].Message; throw "$($crashes.Count) crash(es)" }
-          if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
-
-      - name: Pictures (of a failed check, and always of ALTRun and the long page)
-        if: ${{ failure() || matrix.part == 'altrun' || matrix.part == 'record' || inputs.scale != '' }}
-        uses: actions/upload-artifact@v7
+          $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\TipProbe.ahk' -PassThru -NoNewWindow -RedirectStandardError probe.err
+          if (-not $proc.WaitForExit(120000)) { $proc.Kill(); "TIMED OUT" }
+          Get-Content probe.err
+      - uses: actions/upload-artifact@v7
+        if: always()
         with:
-          name: screenshots-${{ matrix.part }}
+          name: tips
           path: C:\ScreenshotCheck

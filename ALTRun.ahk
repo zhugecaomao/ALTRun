@@ -108,6 +108,7 @@
 #Include Src\UI\SyncPreview.ahk
 #Include Src\UI\HotkeyBox.ahk
 #Include Src\UI\PreferencesWindow.ahk
+#Include Src\UI\InfoTip.ahk
 #Include Src\UI\PrefsForm.ahk
 #Include Src\UI\PrefsPages.ahk
 #Include Src\UI\PrefsSearchPages.ahk

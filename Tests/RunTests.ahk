@@ -78,6 +78,7 @@
 #Include %A_ScriptDir%\..\Src\UI\SyncPreview.ahk
 #Include %A_ScriptDir%\..\Src\UI\HotkeyBox.ahk
 #Include %A_ScriptDir%\..\Src\UI\PreferencesWindow.ahk
+#Include %A_ScriptDir%\..\Src\UI\InfoTip.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsForm.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsPages.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsSearchPages.ahk
