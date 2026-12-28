@@ -19,7 +19,7 @@ class Scroll {
             ExitApp()
         Screenshot.Shot := Scroll.Joined(), Scroll.Strips := [], Screenshot.Out := Screenshot.Bordered(Screenshot.Shot)
         Screenshot.AutoSave()
-        Screenshot.Finished(Screenshot.Copy(Screenshot.Out))
+        copied := Screenshot.Copy(Screenshot.Out), Screenshot.ShowSaved(), Screenshot.Finished(copied)
     }
     static Place() => Scroll.Bar.Place(Scroll.Area, Screenshot.MonitorAt(Scroll.Area.X + Scroll.Area.W - 1, Scroll.Area.Y + Scroll.Area.H - 1, true))
 

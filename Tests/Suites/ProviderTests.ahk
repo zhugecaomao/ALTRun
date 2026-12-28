@@ -3935,7 +3935,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Color"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

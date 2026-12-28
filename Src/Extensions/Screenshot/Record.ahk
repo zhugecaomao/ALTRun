@@ -45,7 +45,7 @@ class Record {
         if !keep
             return (Record._Delete(), ExitApp())
         Record.ToClipboard(Record.File), SplitPath(Record.File, &name), Screenshot.Taken := Record.Area
-        Screenshot.Bar := Toolbar(["|", "Folder", "Cancel"], 0, (id) => ((id = "Folder") ? Run('explorer.exe /select,"' Record.File '"') : 0, ExitApp()), Words.Get("Recorded", name))
+        Screenshot.Bar := Toolbar(["|", "Folder", "Cancel"], 0, (id) => ((id = "Folder") ? Screenshot.ShowFile(Record.File) : 0, ExitApp()), Words.Get("Recorded", name))
         Screenshot.PlaceBar(), Screenshot._until := A_TickCount + Settings.Get("BarSeconds") * 1000, SetTimer(Screenshot._watchTimer := () => Screenshot.WatchBar(), 200)
     }
     static _Delete() {

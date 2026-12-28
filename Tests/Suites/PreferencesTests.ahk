@@ -1281,6 +1281,36 @@ class PreferencesTests {
         }
     }
 
+    ; The descriptions beside the settings (InfoTip) on the Screenshots page: which control has which, focus, a box typed in, the search, the end
+    static InfoTips() {
+        eq := (n, a, e) => TestRunner.Equal("InfoTips." n, a, e), ok := (n, c) => TestRunner.True("InfoTips." n, c)
+        area := {Left: 0, Right: 1920, Bottom: 1040}, at := (p) => p.X "," p.Y
+        eq("below the box", at(InfoTip.Place(500, 300, 24, 340, 80, 1300, area, 6)), "500,330"), eq("not beyond the window", at(InfoTip.Place(1100, 300, 24, 340, 80, 1300, area, 6)), "960,330")
+        eq("no room below: above", at(InfoTip.Place(500, 980, 24, 340, 80, 1300, area, 6)), "500,894"), eq("a window half off the screen", at(InfoTip.Place(-200, 300, 24, 340, 80, 100, area, 6)), "0,330")
+        try {
+            PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000), page := PreferencesWindow.Pages[PreferencesWindow._page], box := "", name := ""
+            for ctrl in page.Controls {
+                if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.Shot.Border"))
+                    box := ctrl
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.FileName"))
+                    name := ctrl, nameBox := page.Controls[A_Index + 1]
+            }
+            eq("a check box", InfoTip.TextOf(box.Hwnd), I18n.T("Prefs.Shot.Border.Tip")), eq("a label", InfoTip.TextOf(name.Hwnd), I18n.T("Prefs.Shot.FileName.Tip")), eq("its box", InfoTip.TextOf(nameBox.Hwnd), InfoTip.TextOf(name.Hwnd))
+            for ctrl in page.Controls
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.Delay"))
+                    ok("the name of the command in it", InStr(InfoTip.TextOf(ctrl.Hwnd), I18n.T("Sys.ShotDelay")) > 0)
+            found := PreferencesWindow.MatchedControls(PreferencesWindow.SearchTexts([page]), 1, "163005"), eq("found by the search: the setting it is about", found.Length ? found[1].Text : "", name.Text)
+            nameBox.Focus(), ok("typing: comes up", TestUtil.WaitFor(() => IsObject(InfoTip.Shown) && InfoTip.Shown.Box = nameBox.Hwnd))
+            ok("... the focus stays", DllCall("GetFocus", "Ptr") = nameBox.Hwnd), InfoTip._OnMove(box.Hwnd), Sleep(InfoTip.WaitMs + 100), eq("... the mouse over another setting doesn't replace it", InfoTip.Shown.Box, nameBox.Hwnd)
+            InfoTip._OnLeave(box.Hwnd), Sleep(InfoTip.NextMs + 100), ok("... nor takes it away", IsObject(InfoTip.Shown))
+            box.Focus(), ok("the focus with the keyboard: that one", TestUtil.WaitFor(() => IsObject(InfoTip.Shown) && InfoTip.Shown.Box = box.Hwnd))
+            shown := InfoTip.Gui.Hwnd, PreferencesWindow.Close(), ok("closed with the window", !DllCall("IsWindow", "Ptr", shown) && !IsObject(InfoTip.Shown) && InfoTip._tips.Count = 0)
+        } finally {
+            if IsObject(PreferencesWindow.Gui)
+                PreferencesWindow.Close()
+        }
+    }
+
     ; A screen lower than the window: at the top of the work area, so the title bar can be seen; else centered (as Windows places it)
     static LowScreen() {
         eq := (n, a, e) => TestRunner.Equal("LowScreen." n, a, e)

@@ -5,7 +5,7 @@
 ; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
 ;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
-; While a drawing tool is chosen (Marks.Tool) a second row has the widths and colors.
+; While a drawing tool is chosen (Marks.Tool) a second row has the widths and colors, for mosaic and blur three sizes.
 ;===============================================================================
 class Toolbar {
     static Bars := Map(), Icons := ""
@@ -48,12 +48,15 @@ class Toolbar {
             x := pad, y := this.H, small := Round(24 * s)
             if Marks.CanFill(Marks.Tool)
                 items.Push({Id: "Fill", X: x, Y: y, W: small, H: small}), x += small
-            for width in Marks.Widths
-                items.Push({Id: "Width" width, X: x, Y: y, W: small, H: small}), x += small
-            items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1
-            for color in Marks.Colors
-                items.Push({Id: "Color" color, X: x, Y: y, W: small, H: small}), x += small
-            items.Push({Id: "More", X: x, Y: y, W: small, H: small}), x += small
+            hides := Marks.Hides(Marks.Tool)
+            for width in (hides ? Marks.Blocks : Marks.Widths)
+                items.Push({Id: (hides ? "Block" : "Width") width, X: x, Y: y, W: small, H: small}), x += small
+            if !hides {
+                items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1
+                for color in Marks.Colors
+                    items.Push({Id: "Color" color, X: x, Y: y, W: small, H: small}), x += small
+                items.Push({Id: "More", X: x, Y: y, W: small, H: small}), x += small
+            }
             this.W := Max(this.W, x + pad), this.H := y + small + pad
         }
         this.Items := items, this.Scale := s
@@ -145,7 +148,7 @@ class Toolbar {
                 Gdip.Line(g, Gdip.Pen(0xD0D0D0, 1), item.X, item.Y + 5 * s, item.X, item.Y + item.H - 5 * s)
                 continue
             }
-            on := id = Marks.Tool || id = "Fill" && Marks.Fill || id = "Width" Marks.Width || id = "Color" Marks.Color
+            on := id = Marks.Tool || id = "Fill" && Marks.Fill || id = "Width" Marks.Width || id = "Block" Marks.Block || id = "Color" Marks.Color
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
@@ -158,6 +161,13 @@ class Toolbar {
         if TextTools.Match(id, "^Width(\d+)$", &m) {
             d := Min(4 + m[1] * 1.3, 15) * s
             return Gdip.FillEllipse(g, Gdip.Brush(0x303030), x - d / 2, y - d / 2, d, d)
+        }
+        if TextTools.Match(id, "^Block(\d+)$", &m) {                       ; squares: 4, 3 or 2 on a side
+            n := (m[1] = 2) ? 4 : (m[1] = 4) ? 3 : 2, side := 2 * r / n
+            Loop n * n
+                if !Mod(Mod(A_Index - 1, n) + (A_Index - 1) // n, 2)
+                    Gdip.FillRect(g, Gdip.Brush(color), x - r + Mod(A_Index - 1, n) * side, y - r + (A_Index - 1) // n * side, side, side)
+            return Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r)
         }
         if TextTools.Match(id, "^Color(\d+)$", &m) {
             Gdip.FillRect(g, Gdip.Brush(Integer(m[1])), x - r, y - r, 2 * r, 2 * r)

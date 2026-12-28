@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.74"
+    static Version := "2026.12.16.75"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -995,6 +995,11 @@ class App {
         }
         if (args.Length >= 2 && args[1] = "-ScreenshotProblem") {           ; ... and something the user has to know: a screenshot wasn't saved
             Logger.Warn("Screenshot: " SubStr(args[2], 1, 500)), App.Notify(SubStr(args[2], 1, 500), 8000)
+            return
+        }
+        if (args.Length >= 2 && args[1] = "-ScreenshotShow") {              ; ... and a saved one, to be shown in its folder (Screenshot.ShowFile). Any program could have sent it: only such a file, and it isn't opened
+            if (TextTools.Match(args[2], "i)^([a-z]:|\\\\).+\.(png|jpe?g|bmp|mp4|gif)$") && FileExist(args[2]))
+                ActionCatalog.Reveal(args[2])
             return
         }
         if (args.Length >= 1 && args[1] = "-Update") {                     ; handed over to a running ALTRun: any program could have sent it (to one

@@ -9,6 +9,21 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.75]
+
+测试版。
+
+Test build.
+
+### 新增
+- 偏好设置 → 截图: 鼠标停在设置的名字或框上, 旁边出现说明. 可以打字的框 (例如文件名), 打字时说明一直在; 用键盘按 `Tab` 时也会出现. 页面上的几行说明移到了这里, 搜索偏好设置时仍能找到
+- 截图: **保存后在文件夹里显示**, 默认关. 你自己保存的和自动保存的都有效, 用你设的文件管理器打开
+- 截图: 马赛克和模糊有自己的大小 (小、中、大), 和线条粗细分开记住. 以前画过细线, 马赛克也会变细
+
+### 改进
+- 截图设置里不清楚的名字改了: "自动识别" 改成 "单击截取"; 英文界面有 Click takes, Width (px), Include mouse pointer, Copy file after saving, Add a border, Pin opacity, Auto-redact emails and phones
+- 录屏完成后的 "在文件夹里显示" 按钮改用你设的文件管理器, 以前总是用资源管理器
+
 ## [2026.12.16.74]
 
 测试版。
@@ -2814,7 +2829,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.74...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.75...HEAD
+[2026.12.16.75]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.74...2026.12.16.75
 [2026.12.16.74]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.73...2026.12.16.74
 [2026.12.16.73]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.72...2026.12.16.73
 [2026.12.16.72]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.71...2026.12.16.72
