@@ -541,7 +541,7 @@
   "Prefs.WindowsKeyword.Desc": "切换到已经打开的窗口, 最小化的也可以. 输入关键字, 空格和标题或程序名的一部分, 例如 \"w excel\", 再按 Enter. 关键字加空格列出全部打开的窗口和文件资源管理器标签页",
   "Prefs.ShowInNormal.Windows": "标题匹配得好的窗口, 排在应用和命令后面, 最多 3 个",
   "Prefs.MenuKeyword": "菜单关键字",
-  "Prefs.MenuKeyword.Desc": "搜索呼出 ALTRun 之前那个程序的菜单栏, 只能用这个关键字. 关键字加空格列出全部菜单命令",
+  "Prefs.MenuKeyword.Desc": "执行呼出 ALTRun 之前那个程序的菜单命令. 输入关键字, 空格和命令名的一部分, 例如 \"m save\", 再按 Enter. 关键字加空格列出全部菜单命令. 菜单命令只能用这个关键字搜索",
   "Prefs.EnglishInput": "呼出时切换到英文",
   "Prefs.EnglishInput.Desc": "英语键盘需要在 Windows 里添加过; 英文模式还用原来的输入法, 不用添加键盘",
   "Prefs.EnglishInput.Keyboard": "英语 (美国) 键盘",

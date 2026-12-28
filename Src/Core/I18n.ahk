@@ -1080,7 +1080,7 @@ class I18n {
         s["Prefs.WindowsKeyword.Desc"] := "Switches to a window that is already open, minimized ones too. Type the keyword, a space and part of its title or program name, e.g. `"w excel`", then press Enter. The keyword and a space lists every open window and File Explorer tab."
         s["Prefs.ShowInNormal.Windows"] := "Windows whose title matches well, after apps and commands, at most 3."
         s["Prefs.MenuKeyword"] := "Menu keyword"
-        s["Prefs.MenuKeyword.Desc"] := "Searches the menu bar of the program you came from, only with this keyword. The keyword and a space lists every menu command."
+        s["Prefs.MenuKeyword.Desc"] := "Runs a menu command of the program you came from. Type the keyword, a space and part of the command's name, e.g. `"m save`", then press Enter. The keyword and a space lists every menu command. Menu commands are found only with this keyword."
         s["Prefs.Feature.Applications"] := "Applications"
         s["Prefs.Feature.Applications.Desc"] := "Start menu, desktop and Microsoft Store apps."
         s["Prefs.Feature.CustomCommands"] := "Custom commands"
