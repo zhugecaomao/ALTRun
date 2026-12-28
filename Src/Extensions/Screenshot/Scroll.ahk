@@ -7,14 +7,14 @@
 ;===============================================================================
 class Scroll {
     static Title := "ALTRun Screenshot Scrolling"                          ; of its bar
-    static Area := "", Strips := [], Height := 0, Stopped := false, Edge := 24, Side := 8   ; columns not compared: at the right (a scroll bar moves otherwise) and at the left (a window's round corner)
+    static Area := "", Strips := [], Height := 0, Stopped := false, Why := "", Edge := 24, Side := 8   ; columns not compared: at the right (a scroll bar moves otherwise) and at the left (a window's round corner)
 
     static Begin(area) {
         Scroll.Area := area := Scroll.WithoutFrame(area), Scroll.Border := Border(area), quit := (id) => (Scroll.Stopped := (id = "Cancel") ? "Cancel" : "Stop")
         Hotkey("Esc", (*) => Scroll.Stopped := "Stop", "On")
         Scroll.Bar := Toolbar(["|", "Stop", "Cancel"], 0, quit, Words.Get("Scrolling", 0, ""), Scroll.Title), Border.NotSeen(Scroll.Bar.Hwnd)
         Scroll.Place(), Sleep(150), Scroll.Run()
-        Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close()
+        Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close(), Clip.Step("long screenshot: " area.W " x " Scroll.Height ", " Scroll.Strips.Length " parts, " Scroll.Why)
         if (Scroll.Stopped = "Cancel")
             ExitApp()
         Screenshot.Shot := Scroll.Joined(), Scroll.Strips := [], Screenshot.Out := Screenshot.Bordered(Screenshot.Shot)
@@ -101,6 +101,7 @@ class Scroll {
             Scroll.Bar.Label := Words.Get("Scrolling", Scroll.Height), Scroll.Place()
             notches := Min(Max(Floor(area.H * 0.55 / (move.By / notches)), 1), 10)
         }
+        Scroll.Why := (Scroll.Stopped = "Cancel") ? "cancelled" : Scroll.Stopped ? "stopped by the user" : (still >= 3) ? "nothing moved any more" : (lost >= 4) ? "it couldn't tell how far it moved" : "as long as it may get"
         MouseMove(mouseX, mouseY, 0)
     }
 

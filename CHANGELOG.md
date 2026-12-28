@@ -9,6 +9,19 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.85]
+
+测试版。
+
+Test build.
+
+### 新增
+- 调试日志记下截图和录屏的步骤: 开始, 复制和保存 (尺寸, 格式), 录屏开始和结束 (格式, 帧率, 尺寸, 时长, 帧数), 长截图 (高度, 为什么停), 识别文字 (多少个字, 用了多久)
+- 截图出错, 录屏开始不了, 文件写不进去, 识别失败时记一条警告, "报告问题" 里也有, 不用打开调试日志
+
+### 改进
+- 这些记录不含窗口标题, 识别出的文字和截图的文件名; 自动保存失败时, 日志里以前有完整文件名 (可能带窗口标题), 现在没有了
+
 ## [2026.12.16.84]
 
 测试版。
@@ -2934,7 +2947,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.84...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.85...HEAD
+[2026.12.16.85]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.84...2026.12.16.85
 [2026.12.16.84]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.83...2026.12.16.84
 [2026.12.16.83]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.82...2026.12.16.83
 [2026.12.16.82]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.81...2026.12.16.82

@@ -14,11 +14,12 @@ class Record {
         Record.Area := area, Record.File := Settings.NewFile(gif ? "gif" : "mp4"), Record.Shot := Picture(area.W, area.H)
         try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Mp4Writer(Record.File, area.W, area.H, fps)
         catch as e
-            return (Record._Delete(), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
+            return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
         Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), "ALTRun Screenshot Recording"), Border.NotSeen(Record.Bar.Hwnd)
         Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true))
         Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
+        Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
     }
 
     static Tick() {
@@ -34,14 +35,15 @@ class Record {
     }
 
     ; The file is completed: an MP4 without its end can't be played at all
-    static Finish() {
+    static Finish(how := "ended from outside") {
         if !IsObject(writer := Record.Writer)
             return
-        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(A_TickCount - Record.Started)
+        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(time := A_TickCount - Record.Started)
+        Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames")
     }
 
     static End(keep) {
-        Record.Bar.Close(), Record.Border.Close(), Record.Finish()
+        Record.Bar.Close(), Record.Border.Close(), Record.Finish(keep ? "stopped" : "cancelled")
         if !keep
             return (Record._Delete(), ExitApp())
         Record.ToClipboard(Record.File), SplitPath(Record.File, &name), Screenshot.Taken := Record.Area

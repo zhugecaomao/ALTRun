@@ -411,7 +411,12 @@ OptionsPart() {
     ; saving by itself into a folder where nothing can be written: ALTRun is told, the picture is copied all the same
     DirCreate(out "\denied"), RunWait('icacls "' out '\denied" /deny *S-1-1-0:(W,WD,AD)', , "Hide"), told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
     EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\denied") "copy`nAutoSave=1`nAltRun=" A_ScriptHwnd), pid := Start(), Pick(L, T, L + 199, T + 99)
-    Check("not saved: said, and copied", WaitFor(() => InStr(told, "-ScreenshotProblem`n") && InStr(told, "denied")) && Clipped(200, 100), told), ProcessClose(pid), OnMessage(0x4A, tell, 0), RunWait('icacls "' out '\denied" /remove:d *S-1-1-0', , "Hide")
+    Check("not saved: said, and copied", WaitFor(() => InStr(told, "-ScreenshotProblem`n") && InStr(told, "denied")) && Clipped(200, 100), told)
+    Check("... the log's line has no file name, but why", RegExMatch(told, "-ScreenshotProblem`n[^`n]+`nnot saved by itself: png, 200 x 100 \(GDI\+ \d+, Windows \d+\)`n") && !InStr(told, "-ScreenshotStep"), told), ProcessClose(pid)
+    ; a recording that can't write its file there
+    told := "", EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\denied") "copy`nFileName=My title`nAltRun=" A_ScriptHwnd), Run(program ' "' script '" record', , , &pid), pids.Push(pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(300), Pick(L, T, L + 199, T + 99)
+    Check("a recording that can't start: told before its message", WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 20) && RegExMatch(told, "-ScreenshotNote`nthe recording couldn't start \(mp4, 15 fps, 200 x 100\): ") && !InStr(told, "My title") && !InStr(told, "denied\"), told)
+    ProcessClose(pid), OnMessage(0x4A, tell, 0), RunWait('icacls "' out '\denied" /remove:d *S-1-1-0', , "Hide")
     ; the button let go where this program doesn't hear of it (the Start menu came up): a move without it ends the drag
     With("Snap=0", "adjust"), Drag(L, T, L + 199, T + 99), Check("dragging: no bar yet", !WinExist(Bar)), PostMessage(0x200, 0, (T + 99) << 16 | (L + 199), , "ALTRun Screenshot ahk_pid " pid)
     Check("the button is not held any more: chosen", WaitFor(() => WinExist(Bar)) != 0), Click("Up"), Sleep(200), Send("{Enter}"), Check("... the area up to there", Clipped(200, 100), Got()), ProcessWaitClose(pid, 3)
@@ -436,6 +441,15 @@ AfterPart() {
     told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), question := WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 8)
     Check("held for longer: asks, in front", question && (WinGetExStyle(question) & 8), Windows(pid)), Shot("o9-held"), DllCall("CloseClipboard"), PostMessage(0x111, 4, 0, , question), WinWaitClose(question, , 3)   ; WM_COMMAND, IDRETRY
     Check("Retry copies it", Clipped(150, 100) && !ProcessWaitClose(pid, 3), Got())
+    ; the steps, for the debug log: only when it is on; an error nothing caught: told before its message, without the path in it
+    told := "", With("DebugLog=1`nAutoSave=1`nFileName=My title`nAltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), Send("{Enter}"), ProcessWaitClose(pid, 5)
+    Check("steps for the log", told = "-ScreenshotStep`nsaved by itself: png, 150 x 100`n-ScreenshotStep`ncopied: 150 x 100`n", told)
+    told := "", With("DebugLog=1`nAltRun=" A_ScriptHwnd, "adjust"), Send("{Esc}"), ProcessWaitClose(pid, 5), Check("... cancelled", told = "-ScreenshotStep`nended without a picture`n", told)
+    told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), Send("{Enter}"), ProcessWaitClose(pid, 5), Check("... none with the debug log off", told = "" && Clipped(150, 100), told " " Got())
+    fails := out "\fails.ahk", FileExist(fails) && FileDelete(fails)
+    FileAppend('#Requires AutoHotkey v2.0`n#Include "' A_ScriptDir '\..\..\Src\Extensions\Screenshot\Screenshot.ahk"`nOnError((e, *) => (Screenshot.Fail(e), 1)), Persistent(), SetTimer(Fails, -50)`nFails() {`n    throw Error("no access to C:\My title\a.png")`n}`n', fails, "UTF-8")
+    told := "", EnvSet("ALTRUN_SHOT", "AltRun=" A_ScriptHwnd), Run('"' A_AhkPath '" "' fails '"', , , &pid), pids.Push(pid)
+    Check("an error nothing caught: told, without the path", WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 10) && RegExMatch(told, "^-ScreenshotNote`nfailed: no access to \(path\) \(Error in Fails, fails\.ahk 5\)`n$"), told), ProcessClose(pid)
     ; an older picture put back right after the copy, as Windows' Snipping Tool can: this one stays
     With("", "adjust"), Pick(L, T, L + 119, T + 79), Send("{Enter}"), WaitPicture(), Sleep(300), older := ClipboardAll(), ProcessWaitClose(pid, 3)
     told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), Send("{Enter}"), WaitPicture(), A_Clipboard := older, was := Got()
@@ -495,8 +509,9 @@ RecordPart() {
     }
     EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=small"), Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L, T, L + 29, T + 29), Click("Up")
     Check("a very small area is recorded", Recording("small", pid) != 0, Windows(pid)), Sleep(1000), DetectHiddenWindows(true), WinClose("ahk_class AutoHotkey ahk_pid " pid), DetectHiddenWindows(false), ProcessWaitClose(pid, 5), made := LastOf("small*"), Check("... and can be played", made != "" && Playable(made)), ProcessClose(pid)
+    told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
     for kind in ["mp4", "gif"] {
-        EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=rec_{HHmmss}"), A_Clipboard := ""
+        told := "", EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=rec_{HHmmss}`nDebugLog=1`nAltRun=" A_ScriptHwnd), A_Clipboard := ""
         Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up")
         Recording(kind, pid), Shot("r-" kind)
         Loop 30
@@ -510,10 +525,12 @@ RecordPart() {
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
+        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", 1[05] fps, \d+ x \d+`n-ScreenshotStep`nrecording stopped: [\d.]+ s, \d+ frames`n$"), told)
     }
-    Mode("copy"), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
+    told := "", Mode("copy", "DebugLog=1`nAltRun=" A_ScriptHwnd), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
     Run(program ' "' script '" ocr', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(cx + 20, cy + 110, cx + 450, cy + 190), Click("Up"), ok := ClipWait(25), Sleep(300)
     Check("text read", InStr(A_Clipboard, "Hello ALTRun 2026") != 0, A_Clipboard), Check("no file left or needed for it", !FileExist(A_Temp "\altrun-shot-*")), Shot("o-text"), ProcessClose(pid)
+    Check("the text isn't told, only how long it is", RegExMatch(told, "^-ScreenshotStep`ntext read from \d+ x \d+: \d+ characters, \d+ ms`n$"), told), OnMessage(0x4A, tell, 0), Mode("copy")
     ; what shouldn't be seen: found by its text, and gone when the picture is read again
     note := Gui("-DPIScale", "Private note"), note.BackColor := "FFFFFF", note.SetFont("s16", "Segoe UI"), note.AddText("x20 y20 w600", "Contact: test.user@example.com"), note.AddText("x20 y70 w600", "Phone: 9123 4567   Date: 2027-01-15")
     note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)

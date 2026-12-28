@@ -40,7 +40,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
     static _values := ""
 
     static Get(name) {
@@ -167,6 +167,7 @@ class Screenshot {
         if ((busy := WinExist(Scroll.Title)) && !DllCall("IsHungAppWindow", "Ptr", busy))   ; the two would take the mouse from each other
             return (Notice.Show(Words.Get("StillScrolling")), Border.NotSeen(Notice.Gui.Hwnd), SetTimer(() => ExitApp(), -2500))   ; not in its pictures
         Screenshot.EndOthers(), WinSetTitle(Screenshot.CapturingTitle, A_ScriptHwnd)
+        OnExit((*) => IsObject(Screenshot.Taken) ? 0 : Clip.Step("ended without a picture"))   ; a start with nothing after it in the log: it crashed or was ended
         if (mode = "delay")
             Screenshot.Wait(Settings.Get("Delay"))
         Screenshot.Before := DllCall("GetForegroundWindow", "Ptr")
@@ -194,9 +195,10 @@ class Screenshot {
     }
 
     static Fail(e) {
-        try Record.Finish()
+        try Record.Finish("failed")
         if IsObject(Screenshot.Overlay)
             try Screenshot.Overlay.Destroy()
+        Clip.Failed("failed", e)
         MsgBox(Words.Get("Failed", e.Message " (" TextTools.Replace(e.File, ".*\\") " " e.Line ")"), "ALTRun", 48)
         ExitApp(1)
     }
@@ -1042,9 +1044,9 @@ class Screenshot {
         if !Settings.Get("AutoSave")
             return
         if Screenshot.Out.Save(file := Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
-            return Screenshot.Saved := file
+            return (Clip.Step("saved by itself: " Settings.Get("Format") ", " Screenshot.Out.Size), Screenshot.Saved := file)
         try FileDelete(file)                                                ; half of it, when the disk is full
-        Clip.Tell(Words.Get("NotSaved", file), "-ScreenshotProblem")
+        Clip.Tell(Words.Get("NotSaved", file), "-ScreenshotProblem", "not saved by itself: " Settings.Get("Format") ", " Screenshot.Out.Size " (" Screenshot.Out.Fault ")")
     }
 
     ; The file that was saved by itself, in its folder (Settings.ShowFile): once the picture is copied and pasted, as another window comes to the
@@ -1076,6 +1078,7 @@ class Screenshot {
         while !shot.ToClipboard()
             if (MsgBox(Words.Get("ClipboardBusy") (Clip.Holder != "" ? " (" Clip.Holder ")" : ""), "ALTRun", 0x50035) != "Retry")   ; Retry / Cancel, topmost
                 return false
+        Clip.Step("copied: " shot.Size)
         return true
     }
     ; A moment later: another program may have put its own picture there meanwhile (Windows' Snipping Tool writes each of its up to three
@@ -1154,7 +1157,8 @@ class Screenshot {
         if (FileExist(file) && MsgBox(Words.Get("Replace", file), Words.Get("SaveTitle"), 0x134) != "Yes")
             return false
         if !shot.Save(file, Settings.Get("JpegQuality"))
-            return (MsgBox(Words.Get("CantWrite", file), Words.Get("SaveTitle"), 48), true)
+            return (Clip.Tell("not saved: " TextTools.Replace(file, ".*\.") ", " shot.Size " (" shot.Fault ")"), MsgBox(Words.Get("CantWrite", file), Words.Get("SaveTitle"), 48), true)
+        Clip.Step("saved: " TextTools.Replace(file, ".*\.") ", " shot.Size)
         Settings.Get("CopyFile") ? Record.ToClipboard(file) : 0, Settings.Get("ShowFile") ? Screenshot.ShowFile(file) : 0
         return true
     }

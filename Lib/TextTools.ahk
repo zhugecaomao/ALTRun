@@ -176,6 +176,10 @@ class TextTools {
         return ""
     }
 
+    ; Pure function: an error's text for the log without the paths in it: the name of a screenshot can have a window's title in it. A path goes
+    ; on to the first character it can't have, so what follows it can go too
+    static WithoutPaths(text) => TextTools.Replace(text, 'i)(?<![a-z])[a-z]:[\\/][^:*?"<>|\r\n]*|\\\\[^:*?"<>|\r\n]+', "(path)")
+
     ; Pure function: the name of a screenshot (also the example in Preferences): {window}, {size}, {date}, {time}, and dates and times as in
     ; {yyyy-MM-dd} filled in; anything else in braces stays as it is. What a file name can't have becomes "-"; time: YYYYMMDDHH24MISS, "" = now
     static FileName(pattern, window := "", size := "", time := "") {

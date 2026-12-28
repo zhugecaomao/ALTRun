@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.84"
+    static Version := "2026.12.16.85"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -246,7 +246,8 @@ class App {
         for arg in StrSplit(Win.CopyDataText(lParam), "`n")                ; within the length given, at most 32768 characters (the longest command line)
             if (arg != "")
                 args.Push(arg)
-        Logger.Debug("App: arguments from a new instance: " (args.Length ? args[1] " (" args.Length ")" : "none"))
+        if !(args.Length && TextTools.Match(args[1], "^-Screenshot(Step|Note|Problem)$"))   ; those are lines for the log themselves
+            Logger.Debug("App: arguments from a new instance: " (args.Length ? args[1] " (" args.Length ")" : "none"))
         SetTimer(() => App._HandleCommandLine(args, true), -1)              ; reply first (the sender is waiting), then handle it: it may open an edit dialog
         return 1
     }
@@ -989,12 +990,16 @@ class App {
             Logger.Debug("AdminHelper: " SubStr(args[2], 1, 300))
             return
         }
-        if (args.Length >= 2 && args[1] = "-ScreenshotNote") {              ; the same from a screenshot (Clip.Tell): the clipboard was held up
+        if (args.Length >= 2 && args[1] = "-ScreenshotStep") {              ; the same from a screenshot (Clip.Tell): a step that went well
+            Logger.Debug("Screenshot: " SubStr(args[2], 1, 300))
+            return
+        }
+        if (args.Length >= 2 && args[1] = "-ScreenshotNote") {              ; ... what went wrong: the clipboard was held up, a recording couldn't start
             Logger.Warn("Screenshot: " SubStr(args[2], 1, 300))
             return
         }
-        if (args.Length >= 2 && args[1] = "-ScreenshotProblem") {           ; ... and something the user has to know: a screenshot wasn't saved
-            Logger.Warn("Screenshot: " SubStr(args[2], 1, 500)), App.Notify(SubStr(args[2], 1, 500), 8000)
+        if (args.Length >= 2 && args[1] = "-ScreenshotProblem") {           ; ... and something the user has to know: a screenshot wasn't saved. Its file's name isn't for the log
+            Logger.Warn("Screenshot: " (args.Length >= 3 ? SubStr(args[3], 1, 300) : "a problem, shown to the user")), App.Notify(SubStr(args[2], 1, 500), 8000)
             return
         }
         if (args.Length >= 2 && args[1] = "-ScreenshotShow") {              ; ... and a saved one, to be shown in its folder (Screenshot.ShowFile). Any program could have sent it: only such a file, and it isn't opened

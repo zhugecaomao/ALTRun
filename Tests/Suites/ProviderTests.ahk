@@ -3964,6 +3964,19 @@ class ProviderTests {
             eq("not left behind for other programs", EnvGet("ALTRUN_SHOT") EnvGet("ALTRUN_SHOT_TEXT"), "")
             ok("the notices in the theme's colors", InStr(given.Settings, "`nNoticeBack=1E1F22`n") && InStr(given.Settings, "`nNoticeText=E8E8E8`n") && InStr(given.Settings, "`nNoticeFont=") && !InStr(given.Settings, "NoticeEdge"))
             settings["OutlineColor"] := "nonsense", ok("a wrong color: the default", InStr(ScreenshotProvider.SettingLines(), "OutlineColor=0x0078D7`n"))
+            ; the log: which one was started, why one couldn't be (without paths), and whether the program is to tell its steps
+            Throws(message) {
+                throw Error(message)
+            }
+            lines := [], savedLog := [Logger.Enabled, Logger.GetOwnPropDesc("Debug"), Logger.GetOwnPropDesc("Warn")]
+            Logger.DefineProp("Debug", {Call: (self, line) => lines.Push("DBG " line)}), Logger.DefineProp("Warn", {Call: (self, line) => lines.Push("WRN " line)})
+            try {
+                for on in [true, false]
+                    Logger.Enabled := on, eq("steps told: debug log " (on ? "on" : "off"), InStr(ScreenshotProvider.SettingLines(), "`nDebugLog=" (on ? 1 : 0) "`n") > 0, true)
+                ScreenshotProvider.Start("ScreenshotRecord"), ScreenshotProvider.StartFn := (line) => Throws("Failed: C:\My folder\ALTRun.exe"), ScreenshotProvider.Start("ScreenshotText")
+                ScreenshotProvider.Script := A_Temp "\not there.ahk", ScreenshotProvider.Start("Screenshot"), Hud.Hide()
+            } finally Logger.Enabled := savedLog[1], Logger.DefineProp("Debug", savedLog[2]), Logger.DefineProp("Warn", savedLog[3])
+            eq("what the log says", TextTools.JoinList(lines, "|"), "DBG Screenshot: start ScreenshotRecord|DBG Screenshot: start ScreenshotText|WRN Screenshot: ScreenshotText couldn't start: Failed: (path)|WRN Screenshot: the program is missing (Screenshot)")
         } finally {
             ScreenshotProvider.StartFn := savedStart, ScreenshotProvider.Script := savedScript
             for name, value in saved
