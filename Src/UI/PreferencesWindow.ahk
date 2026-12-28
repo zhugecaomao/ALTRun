@@ -82,6 +82,7 @@ class PreferencesWindow {
         PreferencesWindow._searchBox := box, PreferencesWindow._matches := "", PreferencesWindow._searchTexts := "", PreferencesWindow._marks := [], PreferencesWindow._typed := ""
         listY := 12 + boxH + 6, listH := PrefsForm.ButtonY - 12 - listY     ; the list ends where it did without the box
         pageList := g.AddListView("x12 y" listY " w160 h" listH " -Hdr -Multi LV0x10020", [""])
+        PreferencesWindow._pageListHwnd := pageList.Hwnd                    ; before the first page is built: PrefsForm.EndWithPageList
         if !IsInteger(pageIndex)
             pageIndex := PreferencesWindow._PageIndex(pageIndex)
         pageIndex := Max(1, Min(pageIndex, PreferencesWindow.Pages.Length))
@@ -139,7 +140,7 @@ class PreferencesWindow {
             pageList.OnNotify(code, (ctrl, lParam) => PreferencesWindow._OnPageClick(lParam))
         for code in [-109, -111]                                            ; LVN_BEGINDRAG / LVN_BEGINRDRAG: the click turned into a drag
             pageList.OnNotify(code, (*) => PreferencesWindow.BuildPending())
-        PreferencesWindow.PageList := pageList, PreferencesWindow._pageListHwnd := pageList.Hwnd
+        PreferencesWindow.PageList := pageList
         PreferencesWindow._lastInput := ""
         if !PreferencesWindow._watchingInput {                             ; once: the callback checks the window itself (first in line, so it sees every key; returns nothing, so the others still run)
             PreferencesWindow._watchingInput := true

@@ -652,7 +652,8 @@ class PrefsForm {
         page := PrefsForm._current, titles := [], saved := [PrefsForm.ContentX, PrefsForm.ContentW, PrefsForm.Indent, PrefsForm.SectionGap], top := PrefsForm._y
         for each in tabs
             titles.Push(I18n.T(each[1]))
-        tab := PrefsForm.Add("Tab3", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 13 - top) " +0x1000", titles)   ; TCS_FOCUSONBUTTONDOWN: a click on a tab gives it the focus, else its first box would get that
+        tab := PrefsForm.Add("Tab3", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 12 - top) " +0x1000", titles)   ; TCS_FOCUSONBUTTONDOWN: a click on a tab gives it the focus, else its first box would get that
+        PrefsForm.EndWithPageList(tab, 1)                                   ; Windows draws the frame 1 pixel inside the control's lower edge, at any scale
         tab.OnEvent("Change", (*) => PreferencesWindow.OnTab()), page.Tab := tab, page.TabCount := titles.Length, page.TabOf := Map()
         try {
             PrefsForm.ContentX += 16, PrefsForm.ContentW -= 32, PrefsForm.Indent := 0, PrefsForm.SectionGap := 16
@@ -665,6 +666,13 @@ class PrefsForm {
         } finally
             tab.UseTab(), PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
         return tab
+    }
+
+    ; A list or frame that goes down to the bottom of the page ends on the same row of pixels as the page list on the left. In pixels: at 150 %
+    ; the same height in units can be one off, as place and size are rounded on their own. inset: how far inside the control its frame is drawn
+    static EndWithPageList(ctrl, inset := 0) {
+        WinGetPos(, &y, &w, , ctrl.Hwnd), WinGetPos(, &listY, , &listH, PreferencesWindow._pageListHwnd)
+        DllCall("SetWindowPos", "Ptr", ctrl.Hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", w, "Int", listY + listH + inset - y, "UInt", 0x16)   ; SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
     }
 
     ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n), with the description

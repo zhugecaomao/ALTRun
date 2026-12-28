@@ -685,8 +685,9 @@ class PrefsListPages {
         PrefsForm.Note("Prefs.HotkeysNote")
         ; Other hotkeys: read-only, the hotkeys set on other pages (as their boxes are now); double-click goes to that page
         PrefsForm.Section("Prefs.OtherHotkeys")
-        others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 10 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
+        others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 12 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
             , [I18n.T("Prefs.Col.Key"), I18n.T("Prefs.Col.UsedFor"), I18n.T("Prefs.Col.Page")])
+        PrefsForm.EndWithPageList(others)
         for index, width in [150, 200, 190]
             others.ModifyCol(index, width)
         others.OnEvent("DoubleClick", (ctrl, row) => PrefsListPages.GoToOtherHotkey(row))
