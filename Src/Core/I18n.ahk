@@ -1077,7 +1077,7 @@ class I18n {
         s["Prefs.HistoryKeyword"] := "History keyword"
         s["Prefs.HistoryKeyword.Desc"] := "History is private: it is searched only with this keyword. The keyword and a space lists the pages visited last."
         s["Prefs.WindowsKeyword"] := "Windows keyword"
-        s["Prefs.WindowsKeyword.Desc"] := "Searches only open windows. The keyword and a space lists them all."
+        s["Prefs.WindowsKeyword.Desc"] := "Switches to a window that is already open, minimized ones too. Type the keyword, a space and part of its title or program name, e.g. `"w excel`", then press Enter. The keyword and a space lists every open window and File Explorer tab."
         s["Prefs.ShowInNormal.Windows"] := "Windows whose title matches well, after apps and commands, at most 3."
         s["Prefs.MenuKeyword"] := "Menu keyword"
         s["Prefs.MenuKeyword.Desc"] := "Searches the menu bar of the program you came from, only with this keyword. The keyword and a space lists every menu command."

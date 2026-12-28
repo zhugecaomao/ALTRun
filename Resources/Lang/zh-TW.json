@@ -539,7 +539,7 @@
   "Prefs.HistoryKeyword": "歷史記錄關鍵字",
   "Prefs.HistoryKeyword.Desc": "歷史記錄涉及隱私, 只在輸入這個關鍵字時才搜尋. 關鍵字加空格列出最近瀏覽的網頁",
   "Prefs.WindowsKeyword": "視窗關鍵字",
-  "Prefs.WindowsKeyword.Desc": "只搜尋開啟的視窗. 關鍵字加空格列出全部視窗",
+  "Prefs.WindowsKeyword.Desc": "切換到已經開啟的視窗, 最小化的也可以. 輸入關鍵字, 空格和標題或程式名稱的一部分, 例如 \"w excel\", 再按 Enter. 關鍵字加空格列出全部開啟的視窗和檔案總管分頁",
   "Prefs.ShowInNormal.Windows": "標題相符程度高的視窗, 排在應用程式和指令後面, 最多 3 個",
   "Prefs.MenuKeyword": "選單關鍵字",
   "Prefs.MenuKeyword.Desc": "搜尋叫出 ALTRun 之前那個程式的選單列, 只能用這個關鍵字. 關鍵字加空格列出全部選單命令",
