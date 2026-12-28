@@ -121,7 +121,7 @@ Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), WaitFor(() => !WinExist(Bar), 100
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
 Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1, down := true) {                                                        ; a real click on a button of the bar
-    if !(hwnd := WinExist(Bar))
+    if !(hwnd := WaitFor(() => WinExist(Bar)))                              ; after a drag it can take a moment on a slow computer
         return Say("INFO no bar for " id)
     WinGetPos(&bx, &by, , , hwnd), x := 4
     if (row = 1) {
@@ -417,8 +417,10 @@ AfterPart() {
     With(more, how := "copy") => (Mode(how, more), pid := Start())
     ; another program holds the clipboard: waited for; held for longer: asked, and Retry copies it; ALTRun is told (this script takes its place)
     told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
-    With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), Sleep(1500), DllCall("CloseClipboard")
-    Check("clipboard held for 1.5 s: copied, no question", Clipped(200, 100) && !WinExist("ALTRun ahk_class #32770 ahk_pid " pid), Got()), Check("told ALTRun who held it", WaitFor(() => InStr(told, "-ScreenshotNote`nwaited ") && InStr(told, "AutoHotkey")), told)
+    logged := out "\held.txt", FileExist(logged) && FileDelete(logged), EnvSet("ALTRUN_SHOT_LOG", logged)
+    With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), began := A_TickCount
+    WaitFor(() => !WinExist("ALTRun Screenshot ahk_pid " pid)), taken := A_TickCount - began, Sleep(1500), DllCall("CloseClipboard"), EnvSet("ALTRUN_SHOT_LOG")   ; held for that long from when it is copied, not from the key
+    Check("clipboard held for 1.5 s: copied, no question", Clipped(200, 100) && !WinExist("ALTRun ahk_class #32770 ahk_pid " pid), Got()), Check("told ALTRun who held it", WaitFor(() => InStr(told, "-ScreenshotNote`nwaited ") && InStr(told, "AutoHotkey")), "taken after " taken " ms, " StrReplace(FileRead(logged), "`n", "; ") StrReplace(told, "`n", " "))
     told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), A_Clipboard := "old", DllCall("OpenClipboard", "Ptr", A_ScriptHwnd), Send("{Enter}"), question := WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 8)
     Check("held for longer: asks, in front", question && (WinGetExStyle(question) & 8), Windows(pid)), Shot("o9-held"), DllCall("CloseClipboard"), PostMessage(0x111, 4, 0, , question), WinWaitClose(question, , 3)   ; WM_COMMAND, IDRETRY
     Check("Retry copies it", Clipped(150, 100) && !ProcessWaitClose(pid, 3), Got())
