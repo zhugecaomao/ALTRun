@@ -3903,8 +3903,9 @@ class ProviderTests {
             eq("cap and a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("the plain one first", all[1].Uid, "system:Screenshot"), ok("nothing else beside them", all[1].Exclusive)
             eq("cap record", titles(ScreenshotProvider.Search(SearchQuery("cap record"))), "system:ScreenshotRecord")
             eq("another word", ScreenshotProvider.Search(SearchQuery("captain")).Length, 0)
-            settings["Keyword"] := AppSettings.Defaults()["Features"]["Screenshot"]["Keyword"]   ; "screenshot": also the name of the first command
-            eq("the default keyword", settings["Keyword"], "screenshot")
+            settings["Keyword"] := AppSettings.Defaults()["Features"]["Screenshot"]["Keyword"]   ; "screenshot" below: the name of the first command
+            eq("the default keyword", settings["Keyword"], "ss")
+            all := ScreenshotProvider.Search(SearchQuery("ss ")), eq("ss and a space: every command", all.Length, ScreenshotProvider.Modes.Count), settings["Keyword"] := "screenshot"
             found := SystemProvider.Search(SearchQuery("screenshot")), found.Push(ScreenshotProvider.Search(SearchQuery("screenshot"))*), found := ProviderRegistry.SortByScore(found), eq("typed without a space: Enter takes one, the hint comes after", found[1].Uid, "system:Screenshot")
             ok("... the hint is there", HasHint(found)), all := ScreenshotProvider.Search(SearchQuery("screenshot "))
             eq("with a space: every command", all.Length, ScreenshotProvider.Modes.Count), eq("screenshot record", titles(ScreenshotProvider.Search(SearchQuery("screenshot record"))), "system:ScreenshotRecord")

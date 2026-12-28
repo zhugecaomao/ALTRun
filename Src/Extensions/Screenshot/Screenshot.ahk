@@ -141,6 +141,8 @@ class Screenshot {
             case "unpin":  return (Pin.TellAll("Close"), ExitApp())
             case "unlock": return (Pin.TellAll("Unlock"), ExitApp())
         }
+        if ((busy := WinExist(Scroll.Title)) && !DllCall("IsHungAppWindow", "Ptr", busy))   ; the two would take the mouse from each other
+            return (ToolTip(Words.Get("StillScrolling")), SetTimer(() => ExitApp(), -2500))
         Screenshot.EndOthers(), WinSetTitle(Screenshot.CapturingTitle, A_ScriptHwnd)
         if (mode = "delay")
             Screenshot.Wait(Settings.Get("Delay"))
@@ -157,10 +159,11 @@ class Screenshot {
             Screenshot.Chosen(area)
     }
 
-    ; A run still covering the screen (it may hang: ended, not asked), and the bar of an earlier picture
+    ; A run still covering the screen (it may hang: ended, not asked), a long screenshot that hangs, and the bar of an earlier picture. Not a
+    ; recording: that goes on, its bar has another title
     static EndOthers() {
         DetectHiddenWindows(true), SetTitleMatchMode(3)
-        for title in [Screenshot.CapturingTitle " ahk_class AutoHotkey", "ALTRun Screenshot Bar"]
+        for title in [Screenshot.CapturingTitle " ahk_class AutoHotkey", Scroll.Title, "ALTRun Screenshot Bar"]
             for hwnd in WinGetList(title)
                 if (hwnd != A_ScriptHwnd)
                     try ProcessClose(pid := WinGetPID(hwnd)), ProcessWaitClose(pid, 1)
@@ -168,6 +171,7 @@ class Screenshot {
     }
 
     static Fail(e) {
+        try Record.Finish()
         if IsObject(Screenshot.Overlay)
             try Screenshot.Overlay.Destroy()
         MsgBox(Words.Get("Failed", e.Message " (" TextTools.Replace(e.File, ".*\\") " " e.Line ")"), "ALTRun", 48)
@@ -486,6 +490,9 @@ class Screenshot {
     static OnMove(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
+        ; the button isn't held any more, but its message went elsewhere (the Start menu or a question of Windows came up): let go there
+        if (msg = 0x200 && !(wParam & 1) && (IsObject(Marks.Current) || IsObject(Screenshot.Grab) || IsObject(Screenshot.Start)))
+            return Screenshot.LetGo()
         Screenshot.MouseThen(lParam, &x, &y)
         if (x = Screenshot.Mouse.X && y = Screenshot.Mouse.Y)
             return
@@ -522,7 +529,11 @@ class Screenshot {
     static OnUp(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        Screenshot.OnMove(wParam, lParam, 0x200, hwnd), DllCall("ReleaseCapture")   ; the last move may not have come (a redraw was still running)
+        Screenshot.OnMove(wParam, lParam, msg, hwnd)                        ; the last move may not have come (a redraw was still running)
+        return Screenshot.LetGo()
+    }
+    static LetGo() {
+        DllCall("ReleaseCapture")
         if IsObject(mark := Marks.Current) {
             Marks.Current := ""
             if Marks.IsThere(mark)
@@ -760,7 +771,7 @@ class Screenshot {
         Screenshot.Take(area, action)
     }
 
-    ; Looks and puts mosaics over what is there, except where one was before (the user may have deleted it); false: could not look
+    ; Looks and covers what is there with gray (a mosaic of a number can be worked out again), except where one was before (the user may have deleted it); false: could not look
     static CoverIn(area) {
         Screenshot.Looking := true, Screenshot.ShowLooking(area), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
         places := Reader.Private(Picture(area.W, area.H).Copy(Marks.Source.Dc, x, y)), Screenshot.Looking := false, ToolTip()
@@ -777,7 +788,7 @@ class Screenshot {
         if fresh.Length {
             Marks.Remember()
             for box in fresh
-                Marks.List.Push({Type: "Mosaic", X1: box.X, Y1: box.Y, X2: box.X + box.W, Y2: box.Y + box.H, Color: 0, Width: Max(Marks.Width, 4), Fill: false})
+                Marks.List.Push({Type: "Rect", X1: box.X, Y1: box.Y, X2: box.X + box.W, Y2: box.Y + box.H, Color: 0x6E6E6E, Width: 1, Fill: true})
             Marks.Rebuild(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
         }
         return true
@@ -984,13 +995,21 @@ class Screenshot {
             WinSetTitle("ALTRunScreenshot", A_ScriptHwnd)
         Screenshot.Out := plain ? shot : Screenshot.Bordered(shot)
         Marks.Source := Marks.Layer := Screenshot.Screen := Screenshot.Dim := "", Marks.Tool := "", Marks.List := []   ; the pictures of the whole screen aren't needed any more
-        if (action != "Scroll" && action != "Record" && Settings.Get("AutoSave"))
-            Screenshot.Out.Save(Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
+        if (action != "Scroll" && action != "Record")
+            Screenshot.AutoSave()
         if (action != "")
             return Screenshot.Act(action)
         copied := Screenshot.Copy(Screenshot.Out)
         if !Screenshot.AfterCopy(copied)
             Screenshot.Finished(copied)
+    }
+
+    ; Also into the folder (Settings.AutoSave). When that fails ALTRun says so: there may be no bar here that could
+    static AutoSave() {
+        if (!Settings.Get("AutoSave") || Screenshot.Out.Save(file := Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality")))
+            return
+        try FileDelete(file)                                                ; half of it, when the disk is full
+        Clip.Tell(Words.Get("NotSaved", file), "-ScreenshotProblem")
     }
 
     ; The picture with a border around it (Settings.Border), as the outline while choosing: its color and width. Outside, so nothing is covered.

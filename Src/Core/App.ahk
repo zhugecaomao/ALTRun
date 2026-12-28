@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.73"
+    static Version := "2026.12.16.74"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -991,6 +991,10 @@ class App {
         }
         if (args.Length >= 2 && args[1] = "-ScreenshotNote") {              ; the same from a screenshot (Clip.Tell): the clipboard was held up
             Logger.Warn("Screenshot: " SubStr(args[2], 1, 300))
+            return
+        }
+        if (args.Length >= 2 && args[1] = "-ScreenshotProblem") {           ; ... and something the user has to know: a screenshot wasn't saved
+            Logger.Warn("Screenshot: " SubStr(args[2], 1, 500)), App.Notify(SubStr(args[2], 1, 500), 8000)
             return
         }
         if (args.Length >= 1 && args[1] = "-Update") {                     ; handed over to a running ALTRun: any program could have sent it (to one

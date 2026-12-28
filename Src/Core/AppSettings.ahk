@@ -847,7 +847,7 @@ class AppSettings {
                 "Screenshot", Map(                                          ; ScreenshotProvider and Src\Extensions\Screenshot
                     "Enabled"      , 1,
                     "Hotkey"       , "PrintScreen",                         ; choose an area; the other commands get hotkeys on the Hotkeys page
-                    "Keyword"      , "screenshot",                          ; "screenshot " lists the screenshot commands
+                    "Keyword"      , "ss",                                  ; "ss " lists the screenshot commands
                     "AfterChoosing", "adjust",                              ; "adjust": the outline can be changed and drawn on first; "copy": copied at once
                     "Detect"       , "window",                              ; what a click takes: "window", "controls" (also buttons and panes, the wheel goes in and out) or "off"
                     "Snap"         , 1,                                     ; the outline goes to the edges of windows while it is dragged; not with Alt

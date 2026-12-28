@@ -659,6 +659,8 @@
   "Shot.MagnifierHint": "按 C 复制颜色",
   "Shot.SaveTitle": "保存截图",
   "Shot.Replace": "文件已存在, 要替换吗?\n\n{1}",
+  "Shot.NotSaved": "截图没有存下来, 文件写不进去: {1}",
+  "Shot.StillScrolling": "长截图还在进行. 先停止它 (Esc).",
   "Shot.CantWrite": "文件写不进去:\n\n{1}",
   "Shot.Reading": "正在识别文字...",
   "Shot.ReadFailed": "识别失败: {1}",

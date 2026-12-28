@@ -659,6 +659,8 @@
   "Shot.MagnifierHint": "C: 色をコピー",
   "Shot.SaveTitle": "スクリーンショットを保存",
   "Shot.Replace": "ファイルは既にあります。置き換えますか?\n\n{1}",
+  "Shot.NotSaved": "スクリーンショットを保存できません。ファイルに書き込めません: {1}",
+  "Shot.StillScrolling": "縦長のスクリーンショットを撮影中です。先に止めてください (Esc)。",
   "Shot.CantWrite": "ファイルに書き込めません:\n\n{1}",
   "Shot.Reading": "文字を認識しています...",
   "Shot.ReadFailed": "認識できませんでした: {1}",
