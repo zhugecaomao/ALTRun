@@ -1226,7 +1226,7 @@
   "Prefs.ScriptSubfolders.Desc": "3 階層下まで。各スクリプトは自分のフォルダーで実行されます。Lib、node_modules、venv という名前のフォルダーと、名前が . か _ で始まるフォルダーは対象外です。",
   "Prefs.Section.ScriptSearch": "検索",
   "Prefs.Section.ScriptComments": "スクリプトの先頭のコメント",
-  "Prefs.Section.ScriptComments.Desc": "すべて省略できます。1 行に 1 つ、そのスクリプトのコメント記号 (; # REM :: // どれでも可) の後に書きます。例: ; @altrun.title Ping ホスト",
+  "Prefs.Section.ScriptComments.Desc": "\"; @altrun.title Ping ホスト\" のように、1 行に 1 つ、そのスクリプトのコメント記号 (; # REM :: // どれでも可) の後に書きます。すべて省略できます。",
   "Prefs.ScriptTag.Title": "@altrun.title Ping ホスト",
   "Prefs.ScriptTag.Title.Desc": "一覧と検索結果に表示する名前。省略時はファイル名。",
   "Prefs.ScriptTag.Keyword": "@altrun.keyword ping",

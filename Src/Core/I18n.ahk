@@ -1193,7 +1193,7 @@ class I18n {
         s["Prefs.ScriptSubfolders.Desc"]    := "Up to three levels down; each script runs in its own folder. Folders named Lib, node_modules or venv, and those whose name starts with . or _, are skipped."
         s["Prefs.Section.ScriptSearch"]     := "Search"
         s["Prefs.Section.ScriptComments"]   := "Comments at the top of a script"
-        s["Prefs.Section.ScriptComments.Desc"] := "All optional, one on each line, after the comment sign of that kind of script (; # REM :: // all work). For example: `; @altrun.title Ping host"
+        s["Prefs.Section.ScriptComments.Desc"] := 'Lines such as "; @altrun.title Ping host", one setting on each, after the comment sign of that kind of script (; # REM :: // all work). All are optional.'
         s["Prefs.ScriptTag.Title"]          := "@altrun.title Ping host"
         s["Prefs.ScriptTag.Title.Desc"]     := "The name in the list and the results. Without it: the file name."
         s["Prefs.ScriptTag.Keyword"]        := "@altrun.keyword ping"

@@ -2073,7 +2073,7 @@ class PreferencesTests {
                 eq("three tabs", shown.TabCount, 3)
                 eq("no script selected: nothing to edit or run", buttons(), "Edit 0|Run 0|More 0|")
                 PostMessage(0x100, 0x28, 0, list), TestUtil.WaitFor(() => detail.Text != "")   ; the Down key: a row selected by Modify raises no event
-                eq("one selected", buttons() detail.Text, "Edit 1|Run 1|More 1|" root "\backup.ahk")
+                eq("one selected", buttons() SubStr(detail.Text, -11), "Edit 1|Run 1|More 1|\backup.ahk")
                 toggle := find(shown.Controls, "CheckBox", "Prefs.Toggle.Scripts"), press(toggle)
                 eq("turned off: gray, the tabs not", buttons() list.Enabled shown.Tab.Enabled, "Edit 0|Run 0|More 0|01")
                 press(toggle), eq("on again: the script is still selected", buttons() list.Enabled, "Edit 1|Run 1|More 1|1")

@@ -1226,7 +1226,7 @@
   "Prefs.ScriptSubfolders.Desc": "最多往下三层; 每个脚本在自己所在的文件夹里运行。名为 Lib、node_modules、venv 的文件夹, 和名字以 . 或 _ 开头的文件夹会跳过。",
   "Prefs.Section.ScriptSearch": "搜索",
   "Prefs.Section.ScriptComments": "脚本开头的注释",
-  "Prefs.Section.ScriptComments.Desc": "都可以不写; 每行一项, 写在这种脚本的注释符后面 (; # REM :: // 都行)。例如: ; @altrun.title Ping 主机",
+  "Prefs.Section.ScriptComments.Desc": "像 \"; @altrun.title Ping 主机\" 这样, 每行一项, 写在这种脚本的注释符后面 (; # REM :: // 都行)。都可以不写。",
   "Prefs.ScriptTag.Title": "@altrun.title Ping 主机",
   "Prefs.ScriptTag.Title.Desc": "列表和搜索结果里显示的名称。不写: 用文件名。",
   "Prefs.ScriptTag.Keyword": "@altrun.keyword ping",

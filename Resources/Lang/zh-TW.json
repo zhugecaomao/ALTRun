@@ -1227,7 +1227,7 @@
   "Prefs.ScriptSubfolders.Desc": "最多往下三層; 每個腳本在自己所在的資料夾裡執行。名為 Lib、node_modules、venv 的資料夾, 和名稱以 . 或 _ 開頭的資料夾會略過。",
   "Prefs.Section.ScriptSearch": "搜尋",
   "Prefs.Section.ScriptComments": "腳本開頭的註解",
-  "Prefs.Section.ScriptComments.Desc": "都可以不寫; 每行一項, 寫在這種腳本的註解符號後面 (; # REM :: // 都行)。例如: ; @altrun.title Ping 主機",
+  "Prefs.Section.ScriptComments.Desc": "像 \"; @altrun.title Ping 主機\" 這樣, 每行一項, 寫在這種腳本的註解符號後面 (; # REM :: // 都行)。都可以不寫。",
   "Prefs.ScriptTag.Title": "@altrun.title Ping 主機",
   "Prefs.ScriptTag.Title.Desc": "清單和搜尋結果裡顯示的名稱。不寫: 用檔案名稱。",
   "Prefs.ScriptTag.Keyword": "@altrun.keyword ping",
