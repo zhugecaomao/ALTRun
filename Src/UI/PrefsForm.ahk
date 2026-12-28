@@ -655,7 +655,7 @@ class PrefsForm {
     ; the boxes after the first column become narrower. The last column ends at the right edge of the page
     static _columns := ""
     ; The first title takes at most FirstTitleMax and the 8 before its box, for more room in the other columns; a longer one
-    ; ("Click takes", 65) ends 3 before its box
+    ; ("Middle click", 64) ends 4 before its box
     static FirstTitleMax := 60
     static Columns(boxes, keys*) {
         hwnd := PrefsForm._current.Controls[PrefsForm._current.Controls.Length].Hwnd, gap := 14, labels := [], left := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX() - gap * (keys.Length - 1)
@@ -664,12 +664,13 @@ class PrefsForm {
             for key in column
                 width := Max(width, Ceil(Win.TextExtent(hwnd, I18n.T(key)) * 96 / A_ScreenDPI) + 8)
             if (A_Index = 1)
-                width := Max(Min(width, PrefsForm.FirstTitleMax + 8), width - 5)
+                width := Max(Min(width, PrefsForm.FirstTitleMax + 8), width - 4)
             labels.Push(width), left -= width + boxes[A_Index]
         }
         boxes := boxes.Clone(), wider := Max(left, 0) // (keys.Length - 1)  ; room left over: for the boxes after the first column
         Loop keys.Length - 1
             boxes[A_Index + 1] += wider
+        labels[keys.Length] += Max(left, 0) - wider * (keys.Length - 1)     ; (the odd pixel: not to the first title)
         narrower := Ceil(Max(-left, 0) / (keys.Length - 1)), x := PrefsForm.ContentX + PrefsForm.ContentW, PrefsForm._columns := []
         Loop keys.Length {                                                  ; from the right
             column := keys.Length + 1 - A_Index, boxes[column] -= (column > 1) ? narrower : 0, x -= boxes[column]

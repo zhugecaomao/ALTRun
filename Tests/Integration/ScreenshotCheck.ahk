@@ -576,7 +576,10 @@ AltrunPart() {
     ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
     WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
     PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))
-    WinClose(prefs), WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), box := ControlGetHwnd("Clicks go through pins", prefs)
+    PostMessage(0x10, 0, 0, , prefs), asked := WinWait("ahk_class #32770 ahk_pid " appPid, , 5), Check("closing asks about the file name that was changed", asked != 0)   ; WM_CLOSE
+    if asked
+        Sleep(300), PostMessage(0x111, 6, 0, asked)                         ; IDYES: thrown away
+    WinWaitClose(prefs, , 5), Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences", , 10), Sleep(1500), box := ControlGetHwnd("Clicks go through pins", prefs)
     Check("the box is ticked then", ControlGetChecked(box)), WinActivate(prefs), Sleep(200), SendMessage(0xF5, 0, 0, box), Sleep(200), Check("unticked", !ControlGetChecked(box)), PostMessage(0xF5, 0, 0, ControlGetHwnd("OK", prefs))   ; BM_CLICK
     WinWaitClose(prefs, , 10), Sleep(1500), Check("OK: the pin can be clicked again", WinExist(pin) && !(WinGetExStyle(pin) & 0x20)), WinClose(pin)
     DetectHiddenWindows(true), SetTitleMatchMode(1)
