@@ -299,7 +299,7 @@ class I18n {
         s["Help.FileTypes.Key"]        := "{1} + name"
         s["Help.FileTypes.Text"]       := "search one type of file only (documents, archives, CAD...)"
         s["Prefs.TypeFilters"]         := "File types"
-        s["Prefs.TypeFilters.Desc"]    := 'Searches by the file types set here, e.g. "doc report" finds only documents whose names contain "report".'
+        s["Prefs.TypeFilters.Desc"]    := '"doc report" finds only documents, "pic logo" only pictures.'
         s["Prefs.TypeFilters.NotRule"] := '"{1}": not keyword = file extensions (one word before "=")'
         s["Prefs.TypeFilters.NoExtensions"] := '"{1}": no file extensions after "="'
         s["Prefs.TypeFilters.Twice"]   := '"{1}": {2} is on an earlier line, which is the one used'
@@ -765,8 +765,10 @@ class I18n {
         s["Prefs.FileDefaultMatch.Start"] := "Start of name or word"
         s["Prefs.FileDefaultMatch.Contains"] := "Anywhere in the name"
         s["Prefs.FileDefaultMatch.Desc"] := 'Start: "budget" finds 2026-Budget.xlsx, "udge" does not. Anywhere: both do, but with Everything short words can bring in many unrelated files.'
-        s["Prefs.FileDefaultLimit"]     := "Files in normal results"
-        s["Prefs.FileMaxResults"]       := "File search results"
+        s["Prefs.FileDefaultLimit"]    := "Maximum files"
+        s["Prefs.FileDefaultLimit.Desc"] := "How many files and folders show below apps and commands at most."
+        s["Prefs.FileMaxResults"]      := "Maximum results"
+        s["Prefs.FileMaxResults.Desc"] := "How many files and folders a file search lists at most."
         s["Prefs.UseEverything"]       := "Use Everything when it is running"
         s["Prefs.EverythingMatchPath"] := "Match path"
         s["Prefs.EverythingMatchPath.Desc"] := "In file search (file, ' or Space first), words also match folder names in the path"
@@ -778,7 +780,8 @@ class I18n {
         s["Prefs.ScopeDepth"]          := "Subfolder depth"
         s["Prefs.ScopeDepth.Desc"]     := "How many subfolder levels to scan. The index updates itself when files or folders are added, removed or renamed, or when these settings change; Rebuild File Index rescans right away."
         s["Prefs.RebuildFileIndex"]    := "Rebuild File Index"
-        s["Prefs.FileMinLength"]        := "Min. letters"
+        s["Prefs.FileMinLength"]       := "Minimum letters"
+        s["Prefs.FileMinLength.Desc"]  := "Files show once you have typed this many letters."
         s["Prefs.ScopeExclude"]         := "Exclude (regex)"
         s["Prefs.ScopeExclude.Desc"]    := "Folders whose path matches this regular expression are skipped, e.g. node_modules and .git."
         s["Prefs.MaxEntries"]           := "Max entries"
@@ -856,9 +859,13 @@ class I18n {
         s["Prefs.File.Tab.Results"]       := "Results and browsing"
         s["Prefs.Section.FileStart"]      := "In the search box"
         s["Prefs.Section.FileKeywords"]   := "Keywords"
-        s["Prefs.Section.FileResults"]    := "Results"
-        s["Prefs.Section.Browse"]         := "Browsing and searching folders"
-        s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to browse it folder by folder. <a href="{1}">How it works</a>'
+        s["Prefs.Section.FileKeywords.Desc"] := "Type a keyword, a space and part of a name. Separate several keywords with commas."
+        s["Prefs.Section.FileRecent"]  := "Recent files"
+        s["Prefs.Section.FileResults"] := "File search"
+        s["Prefs.Section.FileNormal"]  := "Normal search"
+        s["Prefs.Section.Browse"]      := "Browsing folders"
+        s["Prefs.Section.FileExplorer"] := "File Explorer"
+        s["Prefs.BrowseFolders"]       := 'Type a folder path such as C:\ or ~\ in the search box to browse it folder by folder. <a href="{1}">How it works</a>'
         s["Prefs.Section.Everything"]     := "Everything (whole-disk search)"
         s["Prefs.Section.BuiltinIndex"]   := "Built-in index (when Everything is not running)"
         s["Prefs.Section.BuiltinIndex.Desc"] := 'Chinese file names also match pinyin initials, e.g. "cs" finds 测试.docx. No setup needed.'
@@ -1138,14 +1145,18 @@ class I18n {
         s["ScriptFilter.BadJson"]           := "Output isn't valid JSON: {1}"
         s["ScriptFilter.NoItems"]           := 'no "items" list'
         s["Prefs.FileKeywords"]         := "File keywords"
-        s["Prefs.FileKeywords.Desc"]    := 'File keywords: "open report" finds files and folders whose names contain "report". Folder keywords: "folder projects" finds folders only. Separate several keywords with commas.'
+        s["Prefs.FileKeywords.Desc"]   := '"open report" finds files and folders whose names contain "report".'
         s["Prefs.FolderKeywords"]       := "Folder keywords"
+        s["Prefs.FolderKeywords.Desc"] := '"folder projects" finds only folders.'
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentWindows"]        := "Windows recent items"
-        s["Prefs.RecentFileManager"]    := "Folders left in Total Commander"
-        s["Prefs.QuotePrefix"]         := "Typing ' first searches files"
-        s["Prefs.SpacePrefix"]         := 'Typing "Space" in an empty search box searches files'
-        s["Prefs.SpacePrefix.Desc"]    := "Like Alfred. Backspace goes back to normal search."
+        s["Prefs.RecentKeywords.Desc"] := '"recent " (with a space) lists the newest, "recent report" searches them.'
+        s["Prefs.RecentWindows"]       := "Include Windows recent items"
+        s["Prefs.RecentFileManager"]   := "Include folders left in Total Commander"
+        s["Prefs.RecentFileManager.Desc"] := 'Needs Total Commander as the file manager on the General page.'
+        s["Prefs.QuotePrefix"]         := "Start with ' (apostrophe) to search files"
+        s["Prefs.QuotePrefix.Desc"]    := "Type 'report to find files and folders whose names contain `"report`"."
+        s["Prefs.SpacePrefix"]         := "Press Space in the empty search box to search files"
+        s["Prefs.SpacePrefix.Desc"]    := "Then type part of a name. Backspace goes back to normal search."
         s["Prefs.EverythingPath"]       := "Location"
         s["Prefs.EverythingPath.Desc"] := "Only for 'Search in Everything'. Leave empty to find it automatically."
         s["Prefs.EverythingPath.Found"] := "Found: {1}"
@@ -1667,7 +1678,7 @@ class I18n {
         s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
         s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
-        s["Prefs.Toggle.TypeToSearch.Desc"] := "Typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name; the chosen file is selected in the folder as you type."
+        s["Prefs.Toggle.TypeToSearch.Desc"] := 'Typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name; the chosen file is selected in the folder as you type. <a href="{1}">How it works</a>'
         s["TypePanel.NoMatch"] := "No matches"
         s["TypePanel.HintFolder"] := "↑ ↓ selects it in the window · Enter opens"
         s["TypePanel.More"] := "More"

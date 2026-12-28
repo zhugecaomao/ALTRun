@@ -70,7 +70,7 @@ When the results have files, choosing one (click, or `↓` and `Enter`) does thi
 - In folders the dialog shows by name instead of by path (Documents, Desktop...) the box gets the whole path until the file is selected. It means the same file.
 - Release `Enter` after choosing: while it is held (for more than about a second) the name isn't filled in, as the repeated key would confirm the dialog.
 
-Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. With [Folders left in Total Commander](File-Search#folders-left-in-the-file-manager) ticked, the folders you left in Total Commander are listed too, merged with Windows' items newest first and tagged "Left in Total Commander": the list isn't empty when Windows' recent items are turned off. The default is 10 recent folders; set it to 0 to hide them.
+Recent folders come from Windows' **Recent items**. For a file that was opened, its containing folder is used. With [Include folders left in Total Commander](File-Search#folders-left-in-the-file-manager) ticked, the folders you left in Total Commander are listed too, merged with Windows' items newest first and tagged "Left in Total Commander": the list isn't empty when Windows' recent items are turned off. The default is 10 recent folders; set it to 0 to hide them.
 
 ## Settings
 
