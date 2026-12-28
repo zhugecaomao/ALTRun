@@ -169,15 +169,17 @@ Four settings are for recordings, all in Preferences → Screenshots → Pins an
 | Needs | On Windows N editions the Media Feature Pack | Nothing |
 
 ### Frames per second
-**Frame rate** (`RecordFps`) is how many pictures are taken in a second: 1 to 30, 15 by default. With more of them movement looks smoother, but the file gets larger and the PC has more to do. It doesn't change the speed: 10 seconds on the screen are 10 seconds in the recording.
+**Frame rate** (`RecordFps`) is how many pictures are taken in a second: 1 to 30, 30 by default. With more of them movement looks smoother, but the file gets larger and the PC has more to do. It doesn't change the speed: 10 seconds on the screen are 10 seconds in the recording.
 
 | Frame rate | For |
 |---|---|
 | 5 to 10 | Slides, forms, typing: little moves, the file stays small |
-| 15 (default) | Showing how something is done: menus, windows, clicking |
-| 25 to 30 | Scrolling, dragging, animations |
+| 15 | Showing how something is done: menus, windows, clicking |
+| 25 to 30 (30 is the default) | Everything with movement: scrolling, dragging, animations |
 
 With GIF a number above 10 counts as 10. If a GIF gets too large, record a smaller area or set 5.
+
+A slow or busy PC may not manage 30 with a large area: then the recording has fewer, at the right speed. With "Write a debug log" on (Preferences → Advanced → Troubleshooting) the log says how many there were ("recording stopped: 12.3 s, 369 frames").
 
 About how large one minute of MP4 gets, worked out from the data rate ALTRun asks Windows for (the real size depends on what is on the screen):
 
@@ -276,7 +278,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Pinned pictures: Show an outline | `PinBorder` | 1 | 0, 1 | A line of 1 pixel around pinned pictures, in the color of the outline, so that they stand out from the window below. It isn't in the picture when that is copied or saved |
 | Pinned pictures: Let clicks go through to the window below | `PinThrough` | 0 | 0, 1 | New pinned pictures let the mouse through to the window under them. Also a switch for the ones on the screen, see [Pinned pictures](#pinned-pictures) |
 | Recording: Format | `RecordFormat` | `mp4` | `mp4`, `gif` | The kind of file of a recording: MP4 video or GIF animation. See [MP4 or GIF](#mp4-or-gif) |
-| Recording: Frame rate | `RecordFps` | 15 | 1 to 30 (GIF: at most 10) | How many pictures a second a recording has: more is smoother and larger. See [Frames per second](#frames-per-second) |
+| Recording: Frame rate | `RecordFps` | 30 | 1 to 30 (GIF: at most 10) | How many pictures a second a recording has: more is smoother and larger. See [Frames per second](#frames-per-second) |
 | Recording: Include the mouse pointer | `RecordCursor` | 1 | 0, 1 | The mouse pointer is in the recording. See [The pointer in a recording](#the-pointer-in-a-recording) |
 | Recording: Keep the bar out of the recording | `RecordHideBar` | 1 | 0, 1 | Matters only when there is no room for the bar beside the area, as with the whole screen. 1: it isn't in the video, and can't be seen on a remote screen. 0: it can always be seen, and is in the video. See [Recording the whole screen](#recording-the-whole-screen) |
 | Long screenshots: Maximum height | `ScrollMax` | 20000 | 1000 to 60000 pixels | A long screenshot ends at about this height. Set more for very long pages; such pictures need more memory, and not every program can open them |

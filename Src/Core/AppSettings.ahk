@@ -875,7 +875,7 @@ class AppSettings {
                     "Border"       , 0,                                     ; a border in the picture, as the outline: OutlineColor, OutlineWidth
                     "ScrollMax"    , 20000,                                 ; the longest long screenshot, in pixels
                     "RecordFormat" , "mp4",                                 ; mp4 / gif (at most 10 pictures a second)
-                    "RecordFps"    , 15,
+                    "RecordFps"    , 30,
                     "RecordCursor" , 1,
                     "RecordHideBar", 1                                      ; its bar isn't in the recording where it lies on the area; then not on a remote screen either
                 ),

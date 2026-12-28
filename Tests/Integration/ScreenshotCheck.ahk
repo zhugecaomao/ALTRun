@@ -426,7 +426,7 @@ OptionsPart() {
     Check("... the log's line has no file name, but why", RegExMatch(told, "-ScreenshotProblem`n[^`n]+`nnot saved by itself: png, 200 x 100 \(GDI\+ \d+, Windows \d+\)`n") && !InStr(told, "-ScreenshotStep"), told), ProcessClose(pid)
     ; a recording that can't write its file there
     told := "", EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\denied") "copy`nFileName=My title`nAltRun=" A_ScriptHwnd), Run(program ' "' script '" record', , , &pid), pids.Push(pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(300), Pick(L, T, L + 199, T + 99)
-    Check("a recording that can't start: told before its message", WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 20) && RegExMatch(told, "-ScreenshotNote`nthe recording couldn't start \(mp4, 15 fps, 200 x 100\): ") && !InStr(told, "My title") && !InStr(told, "denied\"), told)
+    Check("a recording that can't start: told before its message", WinWait("ALTRun ahk_class #32770 ahk_pid " pid, , 20) && RegExMatch(told, "-ScreenshotNote`nthe recording couldn't start \(mp4, 30 fps, 200 x 100\): ") && !InStr(told, "My title") && !InStr(told, "denied\"), told)
     ProcessClose(pid), OnMessage(0x4A, tell, 0), RunWait('icacls "' out '\denied" /remove:d *S-1-1-0', , "Hide")
     ; the button let go where this program doesn't hear of it (the Start menu came up): a move without it ends the drag
     With("Snap=0", "adjust"), Drag(L, T, L + 199, T + 99), Check("dragging: no bar yet", !WinExist(Bar)), PostMessage(0x200, 0, (T + 99) << 16 | (L + 199), , "ALTRun Screenshot ahk_pid " pid)
@@ -562,7 +562,9 @@ RecordPart() {
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
-        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", 1[05] fps, \d+ x \d+`n-ScreenshotStep`nrecording stopped: [\d.]+ s, \d+ frames`n$"), told)
+        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", (30|10) fps, \d+ x \d+`n-ScreenshotStep`nrecording stopped: ([\d.]+) s, (\d+) frames`n$", &m), told)
+        ; with a timer of 1000 // fps it was 21 instead of 30 at best (8 instead of 10); some room for a busy computer
+        Check(kind ": about as many pictures as set", IsObject(m) && m[3] / m[2] > m[1] * 0.8, IsObject(m) ? Round(m[3] / m[2], 1) " a second, set " m[1] : "")
     }
     told := "", Mode("copy", "DebugLog=1`nAltRun=" A_ScriptHwnd), EnvSet("ALTRUN_OCR_LANG", "en-US"), WinGetClientPos(&cx, &cy, , , g.Hwnd), A_Clipboard := ""
     Run(program ' "' script '" ocr', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(cx + 20, cy + 110, cx + 450, cy + 190), Click("Up"), ok := ClipWait(25), Sleep(300)
