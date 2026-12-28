@@ -610,6 +610,8 @@ class PreferencesWindow {
     static TabOf(page, ctrl) => (page.HasOwnProp("Tab") && IsObject(ctrl)) ? page.TabOf.Get(ctrl.Hwnd, 0) : 0   ; the tab a control is on, 0: on none, always shown
     static OnShownTab(page, ctrl) => (tab := PreferencesWindow.TabOf(page, ctrl)) = 0 || tab = page.Tab.Value
     static OnTab() {                                                        ; another tab was chosen
+        if HotkeyBox.Boxes.Has(DllCall("GetFocus", "Ptr"))                  ; Ctrl+Page Up / Down: the focus goes to the first box of the tab, and a hotkey box would record
+            PreferencesWindow.Pages[PreferencesWindow._page].Tab.Focus(), HotkeyBox.CancelActive()
         InfoTip.Hide()
         if IsObject(PreferencesWindow._matches)
             PreferencesWindow._ShowMarks()

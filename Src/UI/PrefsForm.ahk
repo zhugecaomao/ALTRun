@@ -659,7 +659,7 @@ class PrefsForm {
         page := PrefsForm._current, titles := [], saved := [PrefsForm.ContentX, PrefsForm.ContentW, PrefsForm.Indent, PrefsForm.SectionGap], top := PrefsForm._y
         for each in tabs
             titles.Push(I18n.T(each[1]))
-        tab := PrefsForm.Add("Tab3", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 13 - top), titles)
+        tab := PrefsForm.Add("Tab3", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 13 - top) " +0x1000", titles)   ; TCS_FOCUSONBUTTONDOWN: a click on a tab gives it the focus, else its first box would get that
         tab.OnEvent("Change", (*) => PreferencesWindow.OnTab()), page.Tab := tab, page.TabCount := titles.Length, page.TabOf := Map()
         try {
             PrefsForm.ContentX += 16, PrefsForm.ContentW -= 32, PrefsForm.Indent := 0, PrefsForm.SectionGap := 16

@@ -135,9 +135,9 @@ class Shots {
             ["websearch-editor", Shots.Theme, "-Preferences WebSearch", () => Shots.SyncWindow("Edit...", "Web Search", 1), () => Shots.TwoDictionaries()],   ; Wiki: an engine with two addresses, one per line (#565)
             ["delayedstart", Shots.Theme, "", () => Shots.DelayedStartShot(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (script library)
             ["delayedstart-startupapps", Shots.Theme, "", () => Shots.StartupApps(), () => Shots.DelayedStartTasks()],   ; Wiki: delayed start (startup apps)
-            ["prefs-screenshots", Shots.Theme, "-Preferences Screenshot", () => Shots.Preferences()],   ; Wiki: screenshots (the settings, a tab each)
-            ["prefs-screenshots-save", Shots.Theme, "-Preferences Screenshot:2", () => Shots.Preferences()],
-            ["prefs-screenshots-more", Shots.Theme, "-Preferences Screenshot:3", () => Shots.Preferences()],
+            ["prefs-screenshots", Shots.Theme, "-Preferences Screenshot", () => Shots.PreferencesAlone()],   ; Wiki: screenshots (the settings, a tab each)
+            ["prefs-screenshots-save", Shots.Theme, "-Preferences Screenshot:2", () => Shots.PreferencesAlone()],
+            ["prefs-screenshots-more", Shots.Theme, "-Preferences Screenshot:3", () => Shots.PreferencesAlone()],
             ["prefs-sync",       Shots.Theme, "-Preferences Sync", () => Shots.Preferences(), () => Shots.SyncTasks()],    ; Wiki: sync tasks
             ["sync-editor",      Shots.Theme, "-Preferences Sync", () => Shots.SyncWindow("Edit...", "Folder Sync Task"), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window)
             ["sync-editor-advanced", Shots.Theme, "-Preferences Sync", () => Shots.SyncEditorAdvanced(), () => Shots.SyncTasks()],   ; Wiki: sync tasks (edit window, Advanced page: robocopy options and the command line)
@@ -1676,6 +1676,11 @@ class Shots {
         ControlSetText("keep", "Edit1", hwnd)                              ; the search box is the window's first box (EN_CHANGE searches)
         Sleep(2500)                                                         ; the first search builds every page
         return hwnd
+    }
+
+    static PreferencesAlone() {                                             ; without the description of the setting that happens to be under the mouse
+        CoordMode("Mouse", "Screen"), MouseMove(0, 0, 0)
+        return Shots.Preferences()
     }
 
     static Preferences() {

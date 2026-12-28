@@ -645,7 +645,11 @@ AltrunPart() {
         try acc := ComValue(9, pacc), found := acc.accDescription(0)
     Check("a screen reader finds it", InStr(found, "It is added outside"), found)
     ; recording a hotkey: how to, below the box; a key that needs Ctrl; another setting's description meanwhile; a click on an empty part ends it
-    TabTo(1), keyBox := names["PrintScreen"], Rest(names["Hotkey"]), Check("the mouse on Hotkey: what it does", WaitFor(() => InStr(Tip(), "also of an open menu"), 3000), Tip()), WinGetPos(&bx, &by, &bw, &bh, keyBox)
+    ; back to the first tab, by its header and with the keyboard: the hotkey box there doesn't start recording
+    keyBox := names["PrintScreen"], tabs := ControlGetHwnd("SysTabControl321", prefs), Still() => (Sleep(700), Tip() = "" && ControlGetText(keyBox) = "PrintScreen" && ControlGetFocus(prefs) != keyBox)
+    TabTo(2), ControlFocus(nameBox), Sleep(200), WinGetPos(&bx, &by, , , tabs), MouseMove(bx + Round(25 * A_ScreenDPI / 96), by + Round(10 * A_ScreenDPI / 96), 2), Click(), Check("a click on a tab: nothing records", WaitFor(() => ControlGetIndex(tabs) = 1, 3000) && Still(), Tip()), Shot("q8-capture-tab")
+    ControlFocus(names["ss"]), Sleep(200), Send("^{PgDn}"), moved := WaitFor(() => ControlGetIndex(tabs) = 2, 3000), Send("^{PgUp}"), Check("Ctrl+Page Down and Up: the same", moved && WaitFor(() => ControlGetIndex(tabs) = 1, 3000) && Still(), Tip())
+    Rest(names["Hotkey"]), Check("the mouse on Hotkey: what it does", WaitFor(() => InStr(Tip(), "also of an open menu"), 3000), Tip()), WinGetPos(&bx, &by, &bw, &bh, keyBox)
     MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(700), Check("recording: how to", WaitFor(() => InStr(Tip(), "Press a shortcut") && InStr(Tip(), "no hotkey"), 3000), Tip()), Shot("t6-recording")
     Send("a"), Sleep(300), Check("... a key that needs Ctrl", WaitFor(() => InStr(Tip(), "A needs Ctrl, Alt or Win") && ControlGetFocus(prefs) = keyBox, 3000), Tip()), Shot("t7-needs")
     Rest(names["Click selects"]), Sleep(200), Check("... the mouse on another setting: that one", WaitFor(() => InStr(Tip(), "The wheel goes"), 3000), Tip()), MouseMove(wx + ww // 2, top - 20, 2), Sleep(500), Check("... the mouse away: how to record again", WaitFor(() => InStr(Tip(), "A needs"), 3000), Tip())
