@@ -395,6 +395,13 @@ class PreferencesTests {
         }
     }
 
+    ; The URL column of the web searches: several addresses, one per line in the box, in one line
+    static UrlCell() {
+        for name, case_ in Map("one", ["https://a.com/?q={query}", "https://a.com/?q={query}"], "two", ["https://a.com`nhttps://b.com", "https://a.com  |  https://b.com"]
+            , "CRLF, an empty line, spaces, the end", [" https://a.com `r`n`r`n  https://b.com`r`nhttps://c.com`r`n", "https://a.com  |  https://b.com  |  https://c.com"], "none", ["", ""])
+            TestRunner.Equal("UrlCell." name, PrefsListPages.UrlCell(case_[1]), case_[2])
+    }
+
     ; "Add Examples" / "Add Built-ins" on the list pages: only the defaults missing from the list are added, the rest are counted as skipped
     static ListExamples() {
         eq := (n, a, e) => TestRunner.Equal("ListExamples." n, a, e)

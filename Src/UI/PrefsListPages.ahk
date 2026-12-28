@@ -386,12 +386,15 @@ class PrefsListPages {
     ; so a write that fails halfway leaves the old one as it was
     static WriteCsv(target, rows) => SafeFile.WriteText(target, Chr(0xFEFF) DelimitedText.ToCsv(rows))
 
+    ; Pure function: an engine's addresses (one per line) in the list's one line
+    static UrlCell(url) => TextTools.Replace(Trim(url, " `t`r`n"), "\s*[\r\n]\s*", "  |  ")
+
     static BuildWebSearch() {
         PrefsForm.BeginPage("Prefs.Page.WebSearch", 130, true)              ; in sections like Snippets: the list, then its options with the label at the left edge
         fallbacks := {Update: ""}                                           ; the fallback list below: follows the engines as they are edited
         PrefsForm.Section("Prefs.Section.WebSearch")
         PrefsForm.List("Features.WebSearch.Engines", 290                    ; 30 px less for the section title
-            , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => TextTools.Replace(Trim(value, " `t`r`n"), "\s*\R\s*", "  |  ")]]
+            , [["Prefs.Col.Keyword", "Keyword", 70], ["Prefs.Col.Title", "Title", 130], ["Prefs.Col.Url", "Url", 340, (value) => PrefsListPages.UrlCell(value)]]
             , (owner, title, item, original := "") => WebSearchProvider.Edit(owner, title, item, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.WebSearch.Engines"), original)
             , () => WebSearchProvider.NewEngine(), "", "", true
             , {Label: "Prefs.AddBuiltins", Keys: (item) => PrefsListPages.EngineKeys(item)}

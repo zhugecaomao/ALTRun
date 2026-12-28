@@ -546,6 +546,21 @@ class ProjectTests {
         TestRunner.Equal("RawRegex.RegExMatch / RegExReplace / ~= on text (use TextTools.Match / Replace)", found, "")
     }
 
+    ; In AutoHotkey's regular expressions \s* or \s+ right before \R never matches a line break (12-28: the web searches' addresses, an error
+    ; in the log): write \s*[\r\n]\s*, or only \R
+    static SpaceBeforeLineBreak() {
+        TestRunner.Equal("SpaceBeforeLineBreak.as AutoHotkey does it", RegExReplace("a`r`nb", "\s*\R\s*", "|") " " RegExReplace("a`r`nb", "\s*[\r\n]\s*", "|"), "a`r`nb a|b")
+        found := ""
+        for folder in ["Src", "Lib"]
+            Loop Files, A_ScriptDir "\..\" folder "\*.ahk", "R" {
+                sourceName := A_LoopFileName
+                Loop Parse, FileRead(A_LoopFileFullPath, "UTF-8"), "`n", "`r"
+                    if RegExMatch(A_LoopField, "\\s[*+]\\R")
+                        found .= sourceName ":" A_Index " "
+            }
+        TestRunner.Equal("SpaceBeforeLineBreak.\s* before \R", found, "")
+    }
+
     ; A_Clipboard and ClipboardAll() throw when another program keeps the clipboard open (#730): the rest of ALTRun reads and writes it
     ; through ClipboardData.ReadText / Save / Write / Files, which don't
     static ClipboardAccess() {
