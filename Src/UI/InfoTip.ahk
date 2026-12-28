@@ -2,21 +2,21 @@
 ; InfoTip.ahk - what a setting does, in a small window below it (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ;   InfoTip.Add(controls, box, "File name", "Type text and these parts:`n{HHmm}`t1630")   returns the tip, for SetText
-; For a page without room for a description of each setting. Comes up when the mouse rests on one of the controls (a label, its box), and when
-; the box gets the focus with the keyboard; for a box to type in also after a click, and it stays while typing. Never takes the focus, clicks
-; go through. A line with a tab: two columns. Screen readers get the text as the box's description, the search in Preferences finds it (TextOf).
+; For a page without room for a description of each setting. Comes up while the mouse rests on one of the controls (a label, its box), not for
+; the focus: a box keeps that, so the tip would stay over the settings below it. Never takes the focus, clicks go through. A line with a
+; tab: two columns. Screen readers get the text as the box's description, the search in Preferences finds it (TextOf).
 ; Not Windows' own tooltip: that has no title, wraps only at a fixed width and can't be styled while visual styles are on.
 ;===============================================================================
 class InfoTip {
     static WaitMs := 400, NextMs := 100, Width := 340, Tab := 116            ; to the first one, to the next while one is shown (as Windows); at 96 DPI
     static Back := "FFFFFF", TitleColor := "1B1B1B", TextColor := "505050", Accent := "0078D4", Edge := "C8C8C8"
-    static Gui := "", Shown := "", _tips := Map(), _over := 0, _typing := false
+    static Gui := "", Shown := "", _tips := Map(), _over := 0
 
     static Add(controls, box, title, text) {
         static listening := false
         if !listening
             listening := true, OnMessage(0x200, (wParam, lParam, msg, hwnd) => InfoTip._OnMove(hwnd)), OnMessage(0x2A3, (wParam, lParam, msg, hwnd) => InfoTip._OnLeave(hwnd))   ; WM_MOUSEMOVE, WM_MOUSELEAVE
-        tip := {Title: title, Text: text, Box: box.Hwnd}, typed := box.Type = "Edit" || box.Type = "ComboBox"
+        tip := {Title: title, Text: text, Box: box.Hwnd}
         for ctrl in controls {
             InfoTip._tips[ctrl.Hwnd] := tip
             if (ctrl.Type = "Text")
@@ -26,8 +26,6 @@ class InfoTip {
             InfoTip._tips[DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr")] := tip   ; GW_CHILD: the box the mouse is over
         if (box.Type = "ComboBox" || box.Type = "DDL")
             box.OnCommand(7, (*) => InfoTip.Hide())                         ; CBN_DROPDOWN: not over the list
-        box.OnEvent("Focus", (*) => (typed || !GetKeyState("LButton", "P")) ? InfoTip.Show(tip, typed) : 0)
-        box.OnEvent("LoseFocus", (*) => (InfoTip.Shown = tip) ? InfoTip.Hide() : 0)
         InfoTip._Describe(box.Hwnd, StrReplace(text, "`t", ": "))
         return tip
     }
@@ -36,7 +34,7 @@ class InfoTip {
             return
         tip.Text := text, InfoTip._Describe(tip.Box, text)
         if (InfoTip.Shown = tip)
-            typing := InfoTip._typing, InfoTip.Hide(), InfoTip.Show(tip, typing)
+            InfoTip.Hide(), InfoTip.Show(tip)
     }
     static TextOf(hwnd) => InfoTip._tips.Has(hwnd) ? InfoTip._tips[hwnd].Text : ""
 
@@ -49,18 +47,16 @@ class InfoTip {
             return
         InfoTip._over := hwnd, tip := InfoTip._tips[hwnd]
         track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
-        SetTimer(() => (InfoTip._over = hwnd && !InfoTip._typing && !SendMessage(0x157, 0, 0, tip.Box)) ? InfoTip.Show(tip) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))   ; CB_GETDROPPEDSTATE
+        SetTimer(() => (InfoTip._over = hwnd && !SendMessage(0x157, 0, 0, tip.Box)) ? InfoTip.Show(tip) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))   ; CB_GETDROPPEDSTATE
     }
     static _OnLeave(hwnd) {                                                 ; a moment later: from a label to its box it stays
         if (hwnd = InfoTip._over)
-            InfoTip._over := 0, SetTimer(() => (InfoTip._typing || InfoTip._over && InfoTip._tips.Has(InfoTip._over) && InfoTip._tips[InfoTip._over] = InfoTip.Shown) ? 0 : InfoTip.Hide(), -InfoTip.NextMs - 50)
+            InfoTip._over := 0, SetTimer(() => (InfoTip._over && InfoTip._tips.Has(InfoTip._over) && InfoTip._tips[InfoTip._over] = InfoTip.Shown) ? 0 : InfoTip.Hide(), -InfoTip.NextMs - 50)
     }
 
-    static Show(tip, typing := false) {
-        if (InfoTip.Shown = tip) {
-            InfoTip._typing := typing
+    static Show(tip) {
+        if (InfoTip.Shown = tip)
             return
-        }
         InfoTip.Hide()
         if !DllCall("IsWindowVisible", "Ptr", tip.Box)                      ; also false for a closed window
             return
@@ -84,7 +80,7 @@ class InfoTip {
         info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
         at := InfoTip.Place(x, y, boxH, w, h, ownerX + ownerW - Win.Scale(14), {Left: NumGet(info, 20, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
         Win.SetCorner(g.Hwnd), Win.SetBorderColor(g.Hwnd, InfoTip.Edge), g.Show("NA x" at.X " y" at.Y)
-        InfoTip.Gui := g, InfoTip.Shown := tip, InfoTip._typing := typing
+        InfoTip.Gui := g, InfoTip.Shown := tip
     }
 
     ; Pure function: a tip of w x h for a box at x, y, boxH high: below it, above when there is no room; not beyond right (the window's edge) nor the monitor
@@ -96,7 +92,7 @@ class InfoTip {
     static Hide() {
         if IsObject(InfoTip.Gui)
             try InfoTip.Gui.Destroy()                                       ; (already gone with the window it belongs to)
-        InfoTip.Gui := "", InfoTip.Shown := "", InfoTip._typing := false
+        InfoTip.Gui := "", InfoTip.Shown := ""
     }
 
     ; The description a screen reader finds at the control (IAccPropServices.SetHwndPropStr); without it the tip is only for the eyes

@@ -201,7 +201,7 @@ Two scripts from the [script library](https://zhugecaomao.github.io/ALTRun/#scri
 | Color Picker (`color`) | `C` copies the color under the mouse | Converts colors (HEX, RGB, HSL...) and keeps the last 10 |
 
 ## Settings
-Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. The tables follow the page from top to bottom, a row for each setting. On the page, rest the mouse on a setting (its name or its box) to see a short description; one of a box to type in stays while you type, and with the keyboard it comes up as you move to a setting with `Tab`. For a check box, 1 is on and 0 is off. A number outside its range is set to the nearest one allowed. A change counts from the next screenshot; pictures already pinned stay as they are (except with **Clicks go through pins**).
+Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. The tables follow the page from top to bottom, a row for each setting. On the page, rest the mouse on a setting (its name or its box) to see a short description; it goes when you move the mouse away. For a box to type in, leave the mouse on it to read while you type. For a check box, 1 is on and 0 is off. A number outside its range is set to the nearest one allowed. A change counts from the next screenshot; pictures already pinned stay as they are (except with **Clicks go through pins**).
 
 ### 1. Screenshots
 

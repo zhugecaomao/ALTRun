@@ -582,7 +582,7 @@ AltrunPart() {
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
-    ; what a setting does: beside it when the mouse rests on it or its name, and while a box is typed in; a screen reader finds it too
+    ; what a setting does: beside it when the mouse rests on it or its name, also while another box is typed in; a screen reader finds it too
     Rest(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 30, by + bh // 2, 3), Sleep(50), MouseMove(bx + 33, by + bh // 2, 2), WinWait("ALTRun Info ahk_pid " appPid, , 2))
     Tip() => WinExist("ALTRun Info ahk_pid " appPid) ? WinGetText("ALTRun Info ahk_pid " appPid) : ""
     WinActivate(prefs), WinWaitActive(prefs, , 3), border := ControlGetHwnd("Add a border", prefs), names := Map(), nameBox := 0
@@ -592,8 +592,9 @@ AltrunPart() {
     Check("... below it, inside the window", ty > by && tx >= wx && tx + tw <= wx + ww, tx " " ty " " tw), Check("... the window keeps the focus", WinActive(prefs) != 0)
     MouseMove(wx + 40, by, 2), Check("... gone with the mouse", WinWaitClose("ALTRun Info", , 2)), Rest(names["Click takes"]), Check("the mouse on a name", InStr(Tip(), "The wheel goes"), Tip()), Shot("t2-name")
     Rest(names["Window (default)"]), Check("... from there to its box: the same one", InStr(Tip(), "The wheel goes"), Tip()), Click(), Sleep(500), Check("not over the open list", Tip() = "", Tip()), Shot("t3-list"), Send("{Esc}"), Sleep(200)
-    WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing a file name: still there", InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", Tip()), Shot("t4-typing")
-    MouseMove(wx + 40, by, 2), Sleep(500), Check("... the mouse elsewhere too", InStr(Tip(), "{window}")), Send("{Tab}"), Sleep(500), Check("Tab: the next one", InStr(Tip(), "without asking"), Tip()), Shot("t5-tab")
+    WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing with the mouse on the box: there", InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", Tip()), Shot("t4-typing")
+    MouseMove(wx + 40, by, 2), Check("... the mouse away: gone, though the box has the focus", WinWaitClose("ALTRun Info", , 2) && ControlGetFocus(prefs) = nameBox), Rest(border), Check("... the mouse on another setting: that one", InStr(Tip(), "It is added outside") && ControlGetFocus(prefs) = nameBox, Tip()), Shot("t5-other")
+    MouseMove(wx + 40, by, 2), WinWaitClose("ALTRun Info", , 2), Send("{Tab}"), Sleep(700), Check("Tab: nothing", Tip() = "", Tip())
     DllCall("LoadLibrary", "Str", "oleacc.dll", "Ptr"), iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{618736E0-3C3D-11CF-810C-00AA00389B71}", "Ptr", iid), found := ""   ; (loaded for good: its object is used after the call); IAccessible
     if !DllCall("oleacc\AccessibleObjectFromWindow", "Ptr", border, "UInt", 0xFFFFFFFC, "Ptr", iid, "Ptr*", &pacc := 0)
         try acc := ComValue(9, pacc), found := acc.accDescription(0)
