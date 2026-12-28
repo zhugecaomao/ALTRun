@@ -47,18 +47,21 @@ class InfoTip {
         g.SetFont("s9 bold c" c.Title, ThemeManager.FontName()), g.AddText("x14 y11 w" width, tip.Title), g.SetFont("s9 norm c" c.Text)
         for line in StrSplit(tip.Text, "`n") {
             if (tab := InStr(line, "`t"))
-                g.AddText("x14 y+4 w150", SubStr(line, 1, tab - 1)), g.AddText("x170 yp w" (width - 156), SubStr(line, tab + 1))
+                g.AddText("x14 y+4 w112", SubStr(line, 1, tab - 1)), g.AddText("x130 yp w" (width - 116), SubStr(line, tab + 1))
             else
                 g.AddText("x14 y+5 w" width, line)
         }
-        g.Show("Hide AutoSize"), g.GetPos(, , &w, &h), g.AddText("x0 y0 w4 h" h " Background" c.Accent)
+        g.Show("Hide AutoSize"), g.GetPos(, , &w, &h)
+        for line in [[0, 0, w, 1, c.Edge], [w - 1, 0, 1, h, c.Edge], [0, h - 1, w, 1, c.Edge], [0, 0, 4, h, c.Accent]]
+            g.AddText("x" line[1] " y" line[2] " w" line[3] " h" line[4] " Background" line[5])
         WinGetPos(&x, &y, , &boxH, tip.Box), gap := Win.Scale(6)
         monitor := DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", monitor, "Ptr", info)
         w := Win.Scale(w), h := Win.Scale(h), top := y + boxH + gap
         if (top + h > NumGet(info, 32, "Int"))                              ; no room below: above
             top := y - h - gap
         Win.SetCorner(g.Hwnd), Win.SetBorderColor(g.Hwnd, c.Edge)
-        g.Show("NA x" Min(x, NumGet(info, 28, "Int") - w) " y" top), InfoTip._shown := tip.Box
+        WinGetPos(&rootX, , &rootW, , DllCall("GetAncestor", "Ptr", tip.Box, "UInt", 2, "Ptr"))   ; within the window it belongs to
+        g.Show("NA x" Min(x, rootX + rootW - w - Win.Scale(14), NumGet(info, 28, "Int") - w) " y" top), InfoTip._shown := tip.Box
     }
 
     static Hide() {
