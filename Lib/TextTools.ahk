@@ -176,6 +176,18 @@ class TextTools {
         return ""
     }
 
+    ; Pure function: the name of a screenshot (also the example in Preferences): {window}, {size}, {date}, {time}, and dates and times as in
+    ; {yyyy-MM-dd} filled in; anything else in braces stays as it is. What a file name can't have becomes "-"; time: YYYYMMDDHH24MISS, "" = now
+    static FileName(pattern, window := "", size := "", time := "") {
+        name := "", pos := 1
+        while TextTools.Match(pattern, "\{([^{}]*)\}", &m, pos) {
+            name .= SubStr(pattern, pos, m.Pos - pos), pos := m.Pos + m.Len
+            name .= (m[1] = "window") ? SubStr(window, 1, 60) : (m[1] = "size") ? size : (m[1] = "date") ? FormatTime(time, "yyyy-MM-dd") : (m[1] = "time") ? FormatTime(time, "HH-mm-ss") : TextTools.Match(m[1], "^[yMdHhmst\W_]*[yMdHhmst][yMdHhmst\W_]*$") ? FormatTime(time, m[1]) : m[0]
+        }
+        name := Trim(TextTools.Replace(name SubStr(pattern, pos), '[\\/:*?"<>|\x00-\x1f]+', "-"), " .-_")
+        return (name = "") ? "Screenshot" : RTrim(SubStr(name, 1, 150), " .")
+    }
+
     ; One item per line: trimmed, blank lines dropped (the lists edited in Preferences)
     static SplitLines(text) {
         items := []

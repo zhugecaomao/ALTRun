@@ -7,6 +7,13 @@
 ; TestRunner runs them in name order, and each one must put back the shared state it changes.
 ;===============================================================================
 class CoreTests {
+    ; The name of a screenshot (also the example in Preferences)
+    static ScreenshotNames() {
+        name := (pattern) => TextTools.FileName(pattern, "a/b: c", "800x600", "20270115163005")
+        for each in [["Screenshot_{yyyyMMdd}_{HHmmss}", "Screenshot_20270115_163005"], ["Plan_{yyyy-MM-dd}", "Plan_2027-01-15"], ["{window} {size}", "a-b- c 800x600"], ["{date} {time}", "2027-01-15 16-30-05"], ["{other} x", "{other} x"], ["{window", "{window"], ["", "Screenshot"], [" .{nothing}. ", "{nothing}"]]
+            TestRunner.Equal("ScreenshotNames." each[1], name(each[1]), each[2])
+    }
+
     ; The count of a result counts half for every 60 days it wasn't chosen, so what was used a lot long ago makes room for what is used now
     static KnowledgeAges() {
         eq := (n, a, e) => TestRunner.Equal("KnowledgeAges." n, a, e)

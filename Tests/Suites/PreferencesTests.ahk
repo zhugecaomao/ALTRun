@@ -1072,6 +1072,7 @@ class PreferencesTests {
         args := PreferencesWindow.ParseArgs(["-Preferences", "qspanel"])
         eq("page only (any case)", args.Page "|" args.X "|" args.Y, "Prefs.Page.QSPanel||")
         eq("page by number (current order)", PreferencesWindow.ParseArgs(["-Preferences", "3"]).Page, PreferencesWindow.PageKeys[3])
+        eq("a tab of a page that isn't known", PreferencesWindow.ParseArgs(["-Preferences", "Nope:2"]).Page, 1)
         eq("unknown page", PreferencesWindow.ParseArgs(["-Preferences", "Nope"]).Page, 1)
         eq("number out of range", PreferencesWindow.ParseArgs(["-Preferences", "99"]).Page, 1)
         args := PreferencesWindow.ParseArgs(["-Preferences"])
@@ -1177,13 +1178,13 @@ class PreferencesTests {
                 for ctrl in page.Controls {
                     ctrl.GetPos(&x, &y, &w, &h)
                     if (h > 2)                                               ; the thin line below sections doesn't count
-                        boxes.Push({Ctrl: ctrl, X: x, Y: y, W: w, H: h, Small: smallFont(ctrl)})
+                        boxes.Push({Ctrl: ctrl, X: x, Y: y, W: w, H: h, Small: smallFont(ctrl), Tab: PreferencesWindow.TabOf(page, ctrl)})
                 }
                 tight := ""
                 for upper in boxes {
                     below := "", gap := 9999
                     for other in boxes {
-                        if (other = upper || other.Y < upper.Y + upper.H - 2 || other.X >= upper.X + upper.W || upper.X >= other.X + other.W)
+                        if (other = upper || (upper.Tab && other.Tab && upper.Tab != other.Tab) || other.Y < upper.Y + upper.H - 2 || other.X >= upper.X + upper.W || upper.X >= other.X + other.W)
                             continue
                         if (other.Y - upper.Y - upper.H < gap)
                             below := other, gap := other.Y - upper.Y - upper.H
@@ -1307,13 +1308,71 @@ class PreferencesTests {
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.Delay"))
                     ok("the name of the command in it", InStr(InfoTip.TextOf(ctrl.Hwnd), I18n.T("Sys.ShotDelay")) > 0)
             found := PreferencesWindow.MatchedControls(PreferencesWindow.SearchTexts([page]), 1, "163005"), eq("found by the search: the setting it is about", found.Length ? found[1].Text : "", name.Text)
-            nameBox.Focus(), Sleep(InfoTip.WaitMs + 100), ok("a box with the focus: nothing by itself", !IsObject(InfoTip.Shown))
+            PreferencesWindow.ShowTab(2), nameBox.Focus(), Sleep(InfoTip.WaitMs + 100), ok("a box with the focus: nothing by itself", !IsObject(InfoTip.Shown))
             InfoTip.Show(InfoTip._tips[box.Hwnd]), eq("... another setting's comes up meanwhile", IsObject(InfoTip.Shown) ? InfoTip.Shown.Box : "", box.Hwnd), eq("... the focus stays", DllCall("GetFocus", "Ptr"), nameBox.Hwnd)
             here := PreferencesWindow._page, PreferencesWindow.SelectPage(1), ok("another page: gone", !IsObject(InfoTip.Shown)), PreferencesWindow.SelectPage(here), InfoTip.Show(InfoTip._tips[box.Hwnd])
             shown := InfoTip.Gui.Hwnd, PreferencesWindow.Close(), ok("closed with the window", !DllCall("IsWindow", "Ptr", shown) && !IsObject(InfoTip.Shown) && InfoTip._tips.Count = 0)
         } finally {
             if IsObject(PreferencesWindow.Gui)
                 PreferencesWindow.Close()
+        }
+    }
+
+    ; The Screenshots page on three tabs: opened at one, the search shows the tab of what it finds, the Tab key goes through them, and what depends on another box
+    static ScreenshotTabs() {
+        eq := (n, a, e) => TestRunner.Equal("ScreenshotTabs." n, a, e), P := PreferencesWindow, settings := AppSettings.Feature("Screenshot"), saved := settings["Format"]
+        T := (key) => I18n.T("Prefs.Shot." key)
+        Find(text, type := "") {                                            ; the first one with this text
+            for ctrl in P.Pages[P._page].Controls
+                if (ctrl.Text = text && (type = "" || ctrl.Type = type))
+                    return ctrl
+        }
+        BoxOf(key) {
+            for ctrl in (controls := P.Pages[P._page].Controls)
+                if (ctrl.Type = "Text" && ctrl.Text = T(key))
+                    return controls[A_Index + 1]
+        }
+        Bars() {
+            count := 0
+            for mark in P._marks
+                count += mark.Visible
+            return count
+        }
+        Search(text) => (P._searchBox.Value := text, P._Search())
+        Seen(ctrl) => DllCall("IsWindowVisible", "Ptr", ctrl.Hwnd) ? 1 : 0
+        opened := P.ParseArgs(["-Preferences", "Screenshot:2", "5", "6"]), eq("the command line: page and tab", opened.Page "|" opened.Tab "|" opened.X, "Prefs.Page.Screenshot|2|5"), eq("... without a tab", P.ParseArgs(["-Preferences", "Screenshot"]).Tab, 1)
+        try {
+            settings["Format"] := "png", P.Show("Prefs.Page.Screenshot", -3000, -3000), tab := P.Pages[P._page].Tab
+            eq("opens at the first", tab.Value "|" Seen(BoxOf("Hotkey")) Seen(BoxOf("Quality")), "1|10"), P.ShowTab(2), eq("the second", tab.Value "|" Seen(BoxOf("Hotkey")) Seen(BoxOf("Quality")), "2|01"), P.ShowTab(9), eq("no such tab: stays", tab.Value, 2)
+            here := P._page, quality := BoxOf("Quality"), P.SelectPage(1), eq("another page: gone", Seen(tab) Seen(quality), "00"), P.SelectPage(here), eq("back: the same tab", tab.Value "|" Seen(BoxOf("Hotkey")) Seen(BoxOf("Quality")), "2|01")
+            ; what depends on another box
+            kind := BoxOf("Format"), name := BoxOf("FileName"), example := ""
+            for ctrl in P.Pages[P._page].Controls
+                if (ctrl.Type = "Text" && InStr(ctrl.Text, "_163005."))
+                    example := ctrl
+            eq("the example", example.Text, I18n.T("Prefs.Shot.Example", "Screenshot_20270115_163005.png")), eq("PNG: no JPG quality", quality.Enabled, 0)
+            kind.Choose(2), SendMessage(0x111, 0x10000 | (DllCall("GetDlgCtrlID", "Ptr", kind.Hwnd) & 0xFFFF), kind.Hwnd, DllCall("GetParent", "Ptr", kind.Hwnd, "Ptr"))   ; CBN_SELCHANGE, as when it is picked
+            TestUtil.WaitFor(() => quality.Enabled), eq("JPG: it can be set, and the example says so", quality.Enabled "|" example.Text, "1|" I18n.T("Prefs.Shot.Example", "Screenshot_20270115_163005.jpg"))
+            name.Value := "Plan & {window} {size}", ControlSend("x", name), TestUtil.WaitFor(() => InStr(example.Text, "x")), eq("another name", InStr(example.Text, "Notepad 800x600") > 0, true)
+            ; off: the boxes gray, the tabs can still be looked at; on again: the quality as the format says
+            toggle := Find(I18n.T("Prefs.Toggle.Screenshot")), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => !name.Enabled), eq("off", tab.Enabled "|" name.Enabled "|" quality.Enabled, "1|0|0"), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => name.Enabled), eq("on again", name.Enabled "|" quality.Enabled, "1|1")
+            ; the search
+            P.ShowTab(1), Search(T("ScrollMax")), eq("search: the tab with the match, a bar beside it", tab.Value "|" Bars(), "3|1"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("Enter: the focus in its box", DllCall("GetFocus", "Ptr"), BoxOf("ScrollMax").Hwnd)
+            P.ShowTab(1), eq("the user goes to a tab without a match: no bar", tab.Value "|" Bars(), "1|0"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("... Enter: back to it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("ScrollMax").Hwnd), "3|1")
+            Search(T("Cursor")), eq("on two tabs: stays at the one shown", tab.Value "|" (Bars() > 0), "3|1"), Search(T("Quality")), eq("only on another: that one", tab.Value, 2), Search("")
+            ; the Tab key: the tabs, the boxes of the tab shown, then the buttons below
+            P.ShowTab(3), order := "", at := toggle.Hwnd
+            Loop 12 {
+                at := DllCall("GetNextDlgTabItem", "Ptr", P.Gui.Hwnd, "Ptr", at, "Int", false, "Ptr"), ctrl := GuiCtrlFromHwnd(at)
+                order .= !IsObject(ctrl) ? "? " : (ctrl = tab) ? "tabs " : (ctrl = P._helpButton) ? "help" : P.TabOf(P.Pages[P._page], ctrl) " "
+                if (IsObject(ctrl) && ctrl = P._helpButton)
+                    break
+            }
+            eq("the Tab key", order, "tabs 3 3 3 3 3 3 3 help")
+        } finally {
+            settings["Format"] := saved, P._dirty := false
+            if IsObject(P.Gui)
+                P.Close()
         }
     }
 
@@ -1507,26 +1566,27 @@ class PreferencesTests {
                     else
                         TestRunner.True("PreferencesFit." lang " " page.Key " list button at least 80 (" buttonW ")", buttonW >= 80)
                 }
-                if (page.Key = "Prefs.Page.Screenshot") {                   ; three columns: no label under the box after it, the boxes of a column in line, check boxes on one line
-                    line := 0, starts := Map()
-                    for ctrl in page.Controls
+                if (page.Key = "Prefs.Page.Screenshot") {                   ; three tabs: no label under its box, the boxes at one line, the drop-downs alike, each check box on one line, all inside the frame
+                    page.Tab.GetPos(&frameX, &frameY, &frameW, &frameH), line := 0, starts := Map(), widths := Map(), outside := "", lowest := 0
+                    for ctrl in page.Controls {
+                        ctrl.GetPos(&x, &y, &w, &h)
+                        if (PreferencesWindow.TabOf(page, ctrl) && (x < frameX + 10 || y < frameY + 24 || x + w > frameX + frameW - 10 || y + h > frameY + frameH - 6))
+                            outside .= ctrl.Type " " ctrl.Text " " x "," y "," w "," h "; "
+                        if PreferencesWindow.TabOf(page, ctrl)
+                            lowest := Max(lowest, y + h)
                         if (ctrl.Type = "Text" && A_Index < page.Controls.Length && TextTools.Match((after := page.Controls[A_Index + 1]).Type, "^(Edit|DDL|ComboBox|Hotkey)$")) {
-                            ctrl.GetPos(&x), after.GetPos(&boxX), textW := Ceil(Win.TextExtent(ctrl.Hwnd, ctrl.Text) * 96 / A_ScreenDPI), starts[boxX] := true
+                            after.GetPos(&boxX), textW := Ceil(Win.TextExtent(ctrl.Hwnd, ctrl.Text) * 96 / A_ScreenDPI), starts[boxX] := true
                             TestRunner.True("PreferencesFit." lang " label not covered (" ctrl.Text ": " x " + " textW " <= " boxX ")", x + textW <= boxX)
                         }
-                    TestRunner.Equal("PreferencesFit." lang " boxes in three columns", starts.Count, 3)
-                    list := ""
-                    for column in PrefsForm._columns
-                        list .= (column.Box - column.Label - 8) " + " column.W "  "
-                    FileAppend("INFO PreferencesFit." lang " columns (title + box): " list "`n", "*", "UTF-8")
-                    if (lang = "en" && EnvGet("GITHUB_ACTIONS") = "true")   ; Windows' fonts: as chosen for this page
-                        TestRunner.True("PreferencesFit.en first column 60 + 125, the others wider than before (" list ")", InStr(list, "60 + 125  ") = 1 && PrefsForm._columns[2].W > 89 && PrefsForm._columns[2].W = PrefsForm._columns[3].W)
-                    for ctrl in page.Controls
-                        if (ctrl.Type = "ComboBox")                         ; Save in: the default place in full (27: the arrow button, border and margins)
-                            ctrl.GetPos(, , &w), textW := Ceil(Win.TextExtent(ctrl.Hwnd, "%USERPROFILE%\Pictures\Screenshots") * 96 / A_ScreenDPI), TestRunner.True("PreferencesFit." lang " Save in shows the default (" textW " + 27 <= " w ")", textW + 27 <= w)
-                    for ctrl in page.Controls
+                        if (ctrl.Type = "DDL")
+                            widths[w] := true
+                        if (ctrl.Type = "ComboBox")                         ; Folder: the default place in full (27: the arrow button, border and margins)
+                            textW := Ceil(Win.TextExtent(ctrl.Hwnd, "%USERPROFILE%\Pictures\Screenshots") * 96 / A_ScreenDPI), TestRunner.True("PreferencesFit." lang " Folder shows the default (" textW " + 27 <= " w ")", textW + 27 <= w)
                         if (ctrl.Type = "CheckBox")
-                            ctrl.GetPos(, , , &h), line := line ? line : h, TestRunner.Equal("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h, line)
+                            textW := Ceil(Win.TextExtent(ctrl.Hwnd, ctrl.Text) * 96 / A_ScreenDPI), line := line ? line : h, TestRunner.True("PreferencesFit." lang " check box on one line (" ctrl.Text ")", h = line && textW + PrefsForm.CheckIndent <= w)
+                    }
+                    FileAppend("INFO PreferencesFit." lang " Screenshots: lowest " lowest ", the frame ends at " frameY + frameH "`n", "*", "UTF-8")
+                    TestRunner.Equal("PreferencesFit." lang " Screenshots: inside the tab", outside, ""), TestRunner.Equal("PreferencesFit." lang " Screenshots: boxes at one line, drop-downs alike", starts.Count "," widths.Count, "1,1")
                 }
                 bottom := 0, right := 0
                 for ctrl in page.Controls {
@@ -3248,6 +3308,12 @@ class PreferencesTests {
             PostMessage(0x201, 1, 0x50005, g.Hwnd), PostMessage(0x202, 0, 0x50005, g.Hwnd), Sleep(100)   ; WM_LBUTTONDOWN / UP on the window itself
             eq("a click on an empty part of the window: ended, the old hotkey stays", IsObject(HotkeyBox._active) "|" HotkeyBox.Value(box) "|" A_IsSuspended "|" title(), "0|^d|0|")
             box.Focus(), Sleep(50), eq("... the box records again", HotkeyBox._active == state, true)
+            HotkeyBox.CancelActive(), list.Focus(), Sleep(50)
+            showTip := HotkeyBox.GetOwnPropDesc("_ShowTip")                 ; a slow start, and what cancels it comes meanwhile (a tab chosen with Ctrl+Page Up): nothing of it is left
+            HotkeyBox.DefineProp("_ShowTip", {Call: (self, args*) => (Sleep(150), showTip.Call.Call(self, args*))})
+            SetTimer(() => (list.Focus(), HotkeyBox.CancelActive()), -60), box.Focus(), Sleep(500)
+            HotkeyBox.DefineProp("_ShowTip", showTip)
+            eq("canceled while it starts: not recording, no keys caught, hotkeys back on, no tip", IsObject(HotkeyBox._active) "|" IsObject(HotkeyBox._hook) "|" A_IsSuspended "|" title(), "0|0|0|")
         } finally {
             HotkeyBox.CancelActive(), InfoTip.Clear(g.Hwnd)
             g.Destroy()
