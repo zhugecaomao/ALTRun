@@ -117,7 +117,7 @@ Press(id, row := 1, down := true) {                                             
 }
 ; ALTRun's notice of a process, on the monitor's middle (or of an area)
 NoticeOf(pid) => WinExist("ALTRun Notice ahk_pid " pid) ? WinGetText("ALTRun Notice ahk_pid " pid) : ""
-Noticed(name, pid, expected) => (WinWait("ALTRun Notice ahk_pid " pid, , 3), Check(name, InStr(NoticeOf(pid), expected), NoticeOf(pid)))
+Noticed(name, pid, expected) => (WinWait("ALTRun Notice ahk_pid " pid, , 3), Check(name, expected = "" ? NoticeOf(pid) != "" : InStr(NoticeOf(pid), expected), NoticeOf(pid)))
 WaitPicture() {                                                             ; the first one on a PC takes longer, and with the heap checks
     began := A_TickCount
     while (A_TickCount - began < 5000 && !DllCall("IsClipboardFormatAvailable", "UInt", 8))
