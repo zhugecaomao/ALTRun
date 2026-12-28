@@ -174,6 +174,10 @@
 | HistorySize | 30 | 记住多少条最近的搜索 (`Ctrl+↑` / `Ctrl+↓`, [`hs`](Usage-zh#搜索历史)) |
 
 ## Appearance 外观
+偏好设置 → 外观, 分成两个标签: **主题** (主题列表, 以及制作、导入和查找自定义主题的按钮) 和 **大小和位置** (窗口宽度、显示结果行数、显示密度、显示在哪个屏幕、记住位置、淡入淡出)。
+
+![偏好设置 → 外观 → 大小和位置](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance-size.png)
+
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Theme | `System` | 主题名, 见 [主题](Themes-zh); `System` 跟随 Windows 的深 / 浅色 |

@@ -174,6 +174,10 @@ Preferences → Keyboard (`SwitchToRunning` is on the Search Window page). Up to
 | HistorySize | 30 | How many recent searches to remember (`Ctrl+↑` / `Ctrl+↓`, [`hs`](Usage#search-history)) |
 
 ## Appearance
+Preferences → Appearance, on two tabs: **Theme** (the themes, and the buttons for making, importing and finding custom ones) and **Size and position** (window width, visible results, density, which screen, the remembered position, fading).
+
+![Preferences → Appearance → Size and position](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance-size.png)
+
 | Key | Default | Description |
 |---|---|---|
 | Theme | `System` | Theme name, see [Themes](Themes); `System` follows the Windows light / dark mode |

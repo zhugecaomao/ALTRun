@@ -257,41 +257,43 @@ class PrefsPages {
     }
 
     static BuildAppearance() {
-        PrefsForm.BeginPage("Prefs.Page.Appearance", 134, true)              ; in sections: labels and check boxes at one left edge; 134 + the indent: the controls start where
-                                                                            ; they did, so the three theme buttons keep their width
+        PrefsForm.BeginPage("Prefs.Page.Appearance", 134, true)                 ; "Show the window on" fits
         appearance := PreferencesWindow.Working["Appearance"]
         if ((base := ThemeManager.LegacyCompact(appearance["Theme"])) != "") {  ; a former compact theme: select the matching theme, density at least Normal (takes effect after saving)
             appearance["Theme"] := base
             if (appearance["Density"] = "Comfortable")
                 appearance["Density"] := "Normal"
         }
-        PrefsForm.Section("Prefs.Section.Theme")
-        themes := ThemeManager.Names()
-        gallery := PrefsPages._ThemeGallery("Appearance.Theme", themes, 164)          ; one and a half rows of thumbnails (shows it can scroll), leaving room for "Compact" below
-        PrefsForm.Buttons("Prefs.Group.CustomThemes"                        ; the website's theme builder first: making a theme starts there
-            , ["Prefs.EditThemeOnline", (*) => PrefsPages._EditThemeOnline(gallery, themes)]
-            , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themes)]
-            , ["Prefs.OpenThemes", (*) => PrefsPages.OpenFolder(ThemeManager.UserDir)])
-        PrefsForm.Section("Prefs.Section.Size")
-        ; two boxes alike (shortened alike when the right one wouldn't fit), and Density below as wide
-        ; as the left one: one column
-        size := PrefsForm.Pair(["Appearance.Width", "Prefs.Width", "K", "number"]
-            , ["Appearance.VisibleRows", "Prefs.VisibleRows", "K", "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]])   ; a list: nothing out of range to type
-        size.First.GetPos(, , &boxW)
-        PrefsForm.Choice("Appearance.Density", "Prefs.Density", ThemeManager.Densities            ; any theme can be scaled (ThemeManager.Scaled)
-            , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")], boxW)
-        PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
-        PrefsForm.Section("Prefs.WindowPosition")
-        PrefsForm.Choice("Appearance.ShowOn", "Prefs.ShowOn", ["Mouse", "Primary", "Active"]
-            , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
-        remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
-        ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
-        ; and can be clicked only when there is a saved position to reset
-        reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button), , PrefsForm.LabelX() + PrefsForm.CheckIndent)
-        update := (*) => reset.Enabled := remember.Value && !PrefsPages.DefaultPosition(PreferencesWindow.Working["Appearance"]["Position"])
-        update()
-        remember.OnEvent("Click", update)
-        PrefsPages._appearance := {Remember: remember, Reset: reset, Update: update}
+        Themes() {
+            PrefsForm.Section("Prefs.Section.Theme")
+            themeNames := ThemeManager.Names()
+            gallery := PrefsPages._ThemeGallery("Appearance.Theme", themeNames, 352)   ; three rows of thumbnails and the top of the next one (shows it can scroll)
+            PrefsForm.Section("Prefs.Section.CustomThemes")                 ; the website's theme builder first: making a theme starts there
+            PrefsForm.Buttons(["Prefs.EditThemeOnline", (*) => PrefsPages._EditThemeOnline(gallery, themeNames)]
+                , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themeNames)]
+                , ["Prefs.OpenThemes", (*) => PrefsPages.OpenFolder(ThemeManager.UserDir)])
+        }
+        SizeAndPosition() {
+            PrefsForm.Section("Prefs.Section.Size")
+            PrefsForm.Row("Appearance.Width", "Prefs.Width", PrefsPages.NumberW, "number")
+            PrefsForm.Row("Appearance.VisibleRows", "Prefs.VisibleRows", 110, "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"])   ; a list: nothing out of range to type
+            PrefsForm.Row("Appearance.Density", "Prefs.Density", 190, "choice", ThemeManager.Densities   ; any theme can be scaled (ThemeManager.Scaled)
+                , [I18n.T("Prefs.Density.Comfortable"), I18n.T("Prefs.Density.Normal"), I18n.T("Prefs.Density.Compact")])
+            PrefsForm.Section("Prefs.WindowPosition")
+            PrefsForm.Row("Appearance.ShowOn", "Prefs.ShowOn", 190, "choice", ["Mouse", "Primary", "Active"]
+                , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
+            remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
+            ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
+            ; and can be clicked only when there is a saved position to reset
+            reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button), , PrefsForm.LabelX() + PrefsForm.CheckIndent)
+            update := (*) => reset.Enabled := remember.Value && !PrefsPages.DefaultPosition(PreferencesWindow.Working["Appearance"]["Position"])
+            update()
+            remember.OnEvent("Click", update)
+            PrefsPages._appearance := {Remember: remember, Reset: reset, Update: update}
+            PrefsForm.Section("Prefs.Section.Animation")
+            PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
+        }
+        PrefsForm.Tabs(["Prefs.Appearance.Tab.Theme", Themes], ["Prefs.Appearance.Tab.Size", SizeAndPosition])
     }
 
     ; the remembered position goes back to the default (takes effect when saved)

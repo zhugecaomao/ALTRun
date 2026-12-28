@@ -2,7 +2,7 @@
 
 # Themes
 
-In Preferences → Appearance, click a theme's thumbnail to pick it (each thumbnail draws a simplified search window with the theme's own colors and corner radius; custom themes have one too), then click **Apply** or **OK**. The tray icon's right-click menu, the menu of the icon by the search box, the right-click menu of results and the Quick Switch folder menu follow the theme: dark themes use Windows' dark menus, light themes light ones (Windows 10 version 1903 or later).
+In Preferences → Appearance → Theme, click a theme's thumbnail to pick it (each thumbnail draws a simplified search window with the theme's own colors and corner radius; custom themes have one too), then click **Apply** or **OK**. The tray icon's right-click menu, the menu of the icon by the search box, the right-click menu of results and the Quick Switch folder menu follow the theme: dark themes use Windows' dark menus, light themes light ones (Windows 10 version 1903 or later).
 
 ![Preferences → Appearance](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-appearance.png)
 
@@ -56,7 +56,7 @@ Light is built into the program; the other built-in themes are in `Resources\The
 In every built-in theme the titles, details and matched letters, in normal and selected rows, stand out from their background by a contrast ratio of at least 4.5:1, the WCAG level for normal text (checked by the tests). The gray `Ctrl+1`... hints are lighter on purpose. When you pick colors for your own theme, a contrast checker such as [WebAIM's](https://webaim.org/resources/contrastchecker/) helps.
 
 ## Density
-Preferences → Appearance → Size → **Density** applies to every theme, custom ones too (`Appearance.Density` in the settings):
+Preferences → Appearance → Size and position → **Density** applies to every theme, custom ones too (`Appearance.Density` in the settings):
 
 | Density | Value | Themes with the default sizes (Light, Dark...): input / title text, row height, icons |
 |---|---|---|
@@ -133,4 +133,4 @@ Colors are written as `RRGGBB` (`#RRGGBB` works too); font sizes are in pt; size
 | Highlight | `005FE0` | Characters in the title that match your input (similar to Listary's highlighting); set it to the same value as Title to turn highlighting off |
 | SelectedHighlight | `0047B8` | Matching characters in the selected row's title |
 
-The window width, the number of visible results and the window position aren't part of a theme; set them in Preferences → Appearance (`Appearance.Width`, `Appearance.VisibleRows`, `Appearance.ShowOn`, `Appearance.RememberPosition`), and so is fading in and out when showing and hiding (`Appearance.Fade`).
+The window width, the number of visible results and the window position aren't part of a theme; set them in Preferences → Appearance → Size and position (`Appearance.Width`, `Appearance.VisibleRows`, `Appearance.ShowOn`, `Appearance.RememberPosition`), and so is fading in and out when showing and hiding (`Appearance.Fade`).
