@@ -6,7 +6,7 @@
 ; @altrun.network        visual.volcengineapi.com
 ; @altrun.requires       Optional: VOLC_AK / VOLC_SK in Preferences → Variables for online OCR (screenshots go to Volcengine); offline: an OCR language pack
 ; @altrun.requires_zh    可选: 在线 OCR 在 偏好设置 → 环境变量 里设 VOLC_AK / VOLC_SK (截图会上传到火山引擎); 离线需要 OCR 语言包
-; @altrun.version        2026.12.09
+; @altrun.version        2026.12.28
 ; @altrun.author         sfcboy
 ;
 ; HOW TO USE / 用法
@@ -29,11 +29,13 @@
 ;   If VOLC_AK / VOLC_SK are unset, or the online call fails (no network, bad key,
 ;   quota exhausted, no answer within 15 s), it falls back to the offline Windows OCR engine;
 ;   the notification then says why. Force offline with ALTRUN_OCR_ENGINE=windows.
+;   The offline engine is part of Windows 10 and later; it is called directly, without PowerShell and without saving the picture.
 ;   默认用在线引擎 (火山引擎 OCRNormal, visual.volcengineapi.com), 准确率更高.
 ;   配置: 在 ALTRun 偏好设置 → 环境变量 里添加 VOLC_AK / VOLC_SK (以明文存在 ALTRun.json 里). 已设成 Windows 用户环境变量的仍然能用, 而且优先.
 ;   建议用只授权 OCR 的 IAM 子用户, 不要用主账号密钥; 截图会上传到火山引擎, 涉密图纸请勿使用.
 ;   不需要 Python / pip / volcengine SDK - V4 签名和 HTTP 调用都在 Windows 自带的 PowerShell 里完成.
 ;   未设置密钥或在线识别失败 (断网/密钥错/额度用尽/15 秒没有响应) 时自动回退到离线 Windows OCR, 通知里会写原因. 设 ALTRUN_OCR_ENGINE=windows 可强制离线.
+;   离线引擎是 Windows 10 起自带的, 脚本直接调用它, 不经过 PowerShell, 图片也不存成文件.
 ; TESTING / 测试
 ;   ALTRUN_OCR_IMAGE = a PNG file: recognize it instead of selecting a screen area (used by the CI checks).
 ;   ALTRUN_OCR_IMAGE 设为一个 PNG 文件时识别这个文件, 不框选屏幕 (CI 检查用).
@@ -68,9 +70,8 @@ if (engine = "online" && (ak = "" || sk = "")) {
 }
 lang := ReadUserEnv("ALTRUN_OCR_LANG")
 
-; Temporary files. Every name includes this process' PID, so two concurrent runs never collide.
-; Both are removed on exit (including on error / Esc). The engines are passed with -EncodedCommand,
-; so no .ps1 is written: nothing is left behind even when ALTRun ends a run that took too long.
+; Temporary files, only for the online engine. Every name includes this process' PID, so two concurrent runs never collide.
+; Both are removed on exit (including on error / Esc). The engine is passed with -EncodedCommand, so no .ps1 is written.
 pid := DllCall("GetCurrentProcessId")                ; AHK v2 has no built-in PID variable; ask Windows directly
 tmpPng := A_Temp "\altrun-ocr-" pid ".png"
 tmpTxt := A_Temp "\altrun-ocr-" pid ".txt"
@@ -82,14 +83,15 @@ if (image = "") {
     ; Always start by selecting a screen region.
     if !SelectRegion(&x, &y, &w, &h)                 ; Esc or a too-small selection cancels silently
         ExitApp
-    if !CaptureRegion(x, y, w, h, tmpPng)
+    if !(bitmap := CaptureRegion(x, y, w, h))
         Fail("Could not capture the screen")
-    image := tmpPng
 } else if !FileExist(image) {
     Fail("ALTRUN_OCR_IMAGE not found: " image)
+} else if !(bitmap := OpenImage(image)) {
+    Fail("ALTRUN_OCR_IMAGE is not a picture: " image)
 }
 
-text := Ocr(image, lang)
+text := Ocr(bitmap, image, lang)
 
 if (text = "") {
     FileAppend("OCR: no text found" (fallbackReason != "" ? " (offline - " fallbackReason ")" : ""), "*", "UTF-8-RAW")
@@ -178,59 +180,76 @@ SelectRegion(&x, &y, &w, &h) {
 }
 
 ;-------------------------------------------------------------------------------
-; Copy a screen rectangle to a PNG file (BitBlt + GDI+, as in Tests\Screenshots)
+; Pictures are GDI+ bitmaps, kept in memory until the script ends
 ;-------------------------------------------------------------------------------
-CaptureRegion(x, y, w, h, file) {
+StartGdip() {
+    static token := 0
+    if !token {
+        DllCall("LoadLibrary", "Str", "gdiplus")
+        input := Buffer(24, 0)
+        NumPut("UInt", 1, input)
+        DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", input, "Ptr", 0)
+    }
+}
+
+; A screen rectangle; 0 when it fails
+CaptureRegion(x, y, w, h) {
+    StartGdip()
     hdcScreen := DllCall("GetDC", "Ptr", 0, "Ptr")
     hdcMem := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")
     hbm := DllCall("CreateCompatibleBitmap", "Ptr", hdcScreen, "Int", w, "Int", h, "Ptr")
     old := DllCall("SelectObject", "Ptr", hdcMem, "Ptr", hbm, "Ptr")
-    DllCall("BitBlt", "Ptr", hdcMem, "Int", 0, "Int", 0, "Int", w, "Int", h
+    copied := DllCall("BitBlt", "Ptr", hdcMem, "Int", 0, "Int", 0, "Int", w, "Int", h
         , "Ptr", hdcScreen, "Int", x, "Int", y, "UInt", 0x40CC0020)
     DllCall("SelectObject", "Ptr", hdcMem, "Ptr", old)
     DllCall("DeleteDC", "Ptr", hdcMem)
     DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdcScreen)
+    picture := 0
+    if copied
+        DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", hbm, "Ptr", 0, "Ptr*", &picture)
+    DllCall("DeleteObject", "Ptr", hbm)
+    return picture
+}
 
-    DllCall("LoadLibrary", "Str", "gdiplus")
-    input := Buffer(24, 0)
-    NumPut("UInt", 1, input)
-    token := 0
-    DllCall("gdiplus\GdiplusStartup", "Ptr*", &token, "Ptr", input, "Ptr", 0)
-    bitmap := 0
-    DllCall("gdiplus\GdipCreateBitmapFromHBITMAP", "Ptr", hbm, "Ptr", 0, "Ptr*", &bitmap)
+OpenImage(file) {
+    StartGdip()
+    DllCall("gdiplus\GdipCreateBitmapFromFile", "WStr", file, "Ptr*", &picture := 0)
+    return picture
+}
+
+SavePng(picture, file) {
     clsid := Buffer(16)
     DllCall("ole32\CLSIDFromString", "Str", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", clsid)
     try FileDelete(file)
-    status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", bitmap, "WStr", file, "Ptr", clsid, "Ptr", 0)
-    DllCall("gdiplus\GdipDisposeImage", "Ptr", bitmap)
-    DllCall("gdiplus\GdiplusShutdown", "Ptr", token)
-    DllCall("DeleteObject", "Ptr", hbm)
-    return status = 0
+    return DllCall("gdiplus\GdipSaveImageToFile", "Ptr", picture, "WStr", file, "Ptr", clsid, "Ptr", 0) = 0
 }
 
 ;-------------------------------------------------------------------------------
-; Run OCR and return its text. If the online engine fails (network down, bad key,
-; quota exhausted, ...), automatically retry with the offline Windows engine.
+; Run OCR and return its text; imagePath: the picture's file, "" when it is only in memory. If the online engine fails
+; (network down, bad key, quota exhausted, ...), automatically retry with the offline Windows engine.
 ; Returns a blank string only when the engine that ran found no text.
 ;-------------------------------------------------------------------------------
-Ocr(imagePath, lang) {
+Ocr(picture, imagePath, lang) {
     global engine, fallbackReason
     switch engine {
         case "windows":
-            return RunWindowsOcr(imagePath, lang)
+            return RunWindowsOcr(picture, lang)
         case "online":
             try
-                return RunOnlineOcr(imagePath)
+                return RunOnlineOcr(picture, imagePath)
             catch as e
                 fallbackReason := "online failed: " Ascii(e.Message)   ; e.g. a wrong key or used-up quota, which the user can fix
-            return RunWindowsOcr(imagePath, lang)
+            return RunWindowsOcr(picture, lang)
         default:
             Fail("Unknown ALTRUN_OCR_ENGINE: " engine)
     }
 }
 
 ; Run the online engine. Throws on any failure so Ocr() can catch and fall back.
-RunOnlineOcr(imagePath) {
+RunOnlineOcr(picture, imagePath) {
+    global tmpPng
+    if (imagePath = "" && !SavePng(picture, imagePath := tmpPng))
+        throw Error("could not write the picture")
     result := RunEngine(OnlineEngineSource(), Map("Image", imagePath))
     if (result = "")
         throw Error("no answer")
@@ -240,18 +259,118 @@ RunOnlineOcr(imagePath) {
 }
 
 ; Run the offline Windows OCR engine. Kept separate so it can be reused as a fallback.
-RunWindowsOcr(imagePath, lang) {
-    result := RunEngine(WindowsEngineSource(), Map("Image", imagePath, "Lang", lang))
-    if (result = "")
-        Fail("OCR engine returned nothing (is the OCR language pack installed?)")
-    if SubStr(result, 1, 7) = "ERROR: "
-        Fail(SubStr(result, 8))
-    return SubStr(result, 4)
+RunWindowsOcr(picture, lang) {
+    try
+        return WindowsOcr.Text(picture, lang)
+    catch as e
+        Fail(e.Message)
+}
+
+;-------------------------------------------------------------------------------
+; Windows' own text recognition, Windows.Media.Ocr, called directly. The numbers in the calls are the places of the
+; methods in the interfaces (windows.media.ocr.h, windows.graphics.imaging.h...): 0-5 belong to IInspectable.
+; ALTRun's built-in screenshots do the same (Src\Extensions\Screenshot\WindowsOcr.ahk).
+;-------------------------------------------------------------------------------
+class WindowsOcr {
+    static TimeoutMs := 30000
+
+    static Text(picture, lang) {
+        static cjk := "[\x{3000}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{FF00}-\x{FFEF}]"
+        statics := WindowsOcr.Factory("Windows.Media.Ocr.OcrEngine", "{5BFFA85A-3384-3540-9940-699120D428A8}")
+        engine := WindowsOcr.EngineFor(statics, lang)
+        DllCall("gdiplus\GdipGetImageWidth", "Ptr", picture, "UInt*", &w := 0)
+        DllCall("gdiplus\GdipGetImageHeight", "Ptr", picture, "UInt*", &h := 0)
+        ComCall(6, statics, "UInt*", &most := 0)     ; MaxImageDimension
+        if (Max(w, h) > most)
+            throw Error("The area is larger than " most " pixels")
+        ComCall(6, engine, "Ptr", WindowsOcr.SoftwareBitmap(picture, w, h), "Ptr*", &p := 0)   ; RecognizeAsync
+        result := WindowsOcr.Wait(ComValue(13, p))
+        ComCall(6, result, "Ptr*", &p := 0), lines := ComValue(13, p)
+        ComCall(7, lines, "UInt*", &count := 0)
+        text := ""
+        Loop count {
+            ComCall(6, lines, "UInt", A_Index - 1, "Ptr*", &p := 0), line := ComValue(13, p)
+            part := HString()
+            ComCall(7, line, "Ptr*", &p := 0), part.Ptr := p
+            ; Windows puts a space between any two "words", also between Chinese and Japanese characters: those go
+            text .= (A_Index > 1 ? "`r`n" : "") RegExReplace(part.Text, "(?<=" cjk ") +(?=" cjk ")")
+        }
+        return text
+    }
+
+    ; lang when it is set and Windows can read it, else the languages of the Windows user
+    static EngineFor(statics, lang) {
+        engine := 0
+        if (lang != "")
+            try {
+                ComCall(6, WindowsOcr.Factory("Windows.Globalization.Language", "{9B0252AC-0C27-44F8-B792-9793FB66C63E}")
+                    , "Ptr", HString(lang), "Ptr*", &p := 0), language := ComValue(13, p)
+                ComCall(9, statics, "Ptr", language, "Ptr*", &engine)   ; TryCreateFromLanguage
+            }
+        if !engine
+            ComCall(10, statics, "Ptr*", &engine)    ; TryCreateFromUserProfileLanguages
+        if !engine
+            throw Error("No OCR language pack is installed for the current user languages.")
+        return ComValue(13, engine)
+    }
+
+    ; GDI+ writes the pixels straight into the buffer that Windows reads
+    static SoftwareBitmap(picture, w, h) {
+        size := w * h * 4
+        ComCall(6, WindowsOcr.Factory("Windows.Storage.Streams.Buffer", "{71AF914D-C10F-484B-BC50-14BC623B3A27}")
+            , "UInt", size, "Ptr*", &p := 0), bytes := ComValue(13, p)
+        ComCall(8, bytes, "UInt", size)              ; its length
+        ComCall(3, ComObjQuery(bytes, "{905A0FEF-BC53-11DF-8C49-001E4FC686DA}"), "Ptr*", &pixels := 0)   ; IBufferByteAccess
+        data := Buffer(32, 0)                        ; BitmapData
+        NumPut("UInt", w, "UInt", h, "Int", w * 4, "Int", 0x26200A, "Ptr", pixels, data)
+        if status := DllCall("gdiplus\GdipBitmapLockBits", "Ptr", picture, "Ptr", 0, "UInt", 5, "Int", 0x26200A, "Ptr", data)   ; read, into my buffer; 32bppARGB
+            throw Error("Could not read the picture (GDI+ " status ")")
+        DllCall("gdiplus\GdipBitmapUnlockBits", "Ptr", picture, "Ptr", data)
+        ; CreateCopyFromBufferWithAlpha: Bgra8, alpha ignored (it is 0 in a picture of the screen)
+        ComCall(10, WindowsOcr.Factory("Windows.Graphics.Imaging.SoftwareBitmap", "{DF0385DB-672F-4A9D-806E-C2442F343E86}")
+            , "Ptr", bytes, "Int", 87, "Int", w, "Int", h, "Int", 2, "Ptr*", &p := 0)
+        return ComValue(13, p)
+    }
+
+    ; The result of an IAsyncOperation
+    static Wait(operation) {
+        info := ComObjQuery(operation, "{00000036-0000-0000-C000-000000000046}"), started := A_TickCount   ; IAsyncInfo
+        loop {
+            ComCall(7, info, "Int*", &status := 0)
+            if status                                ; 1 done, 2 canceled, 3 failed
+                break
+            if (A_TickCount - started > WindowsOcr.TimeoutMs)
+                throw Error("Windows OCR did not answer in " WindowsOcr.TimeoutMs // 1000 " seconds")
+            Sleep(10)
+        }
+        if (status != 1)
+            throw (ComCall(8, info, "Int*", &code := 0), OSError(code))
+        ComCall(8, operation, "Ptr*", &p := 0)
+        return ComValue(13, p)
+    }
+
+    static Factory(name, interface) {
+        iid := Buffer(16)
+        DllCall("ole32\CLSIDFromString", "WStr", interface, "Ptr", iid)
+        if code := DllCall("combase\RoGetActivationFactory", "Ptr", HString(name), "Ptr", iid, "Ptr*", &p := 0, "Int")
+            throw OSError(code)
+        return ComValue(13, p)
+    }
+}
+
+class HString {
+    Ptr := 0
+    __New(text := "") {
+        if (text != "")
+            DllCall("combase\WindowsCreateString", "WStr", text, "UInt", StrLen(text), "Ptr*", &p := 0, "HRESULT"), this.Ptr := p
+    }
+    __Delete() => DllCall("combase\WindowsDeleteString", "Ptr", this.Ptr)
+    Text => StrGet(DllCall("combase\WindowsGetStringRawBuffer", "Ptr", this.Ptr, "UInt*", &length := 0, "Ptr"), length, "UTF-16")
 }
 
 ; Run a PowerShell engine with its parameters as variables in front of it; returns what it wrote to tmpTxt, or "" when
 ; it wrote nothing. -EncodedCommand (Base64 of UTF-16) carries any path safely and needs no .ps1 file or execution policy;
-; the engines are about 4 KB, so the command line stays far below Windows' 32767-character limit.
+; the engine is about 4 KB, so the command line stays far below Windows' 32767-character limit.
 RunEngine(source, params) {
     global tmpTxt
     try FileDelete(tmpTxt)
@@ -273,62 +392,6 @@ Base64Utf16(text) {
     out := Buffer(chars * 2)
     DllCall("crypt32\CryptBinaryToStringW", "Ptr", data, "UInt", size - 2, "UInt", flags, "Ptr", out, "UInt*", &chars)
     return StrGet(out, "UTF-16")
-}
-
-; The embedded Windows OCR (WinRT) engine; $Image, $Out and $Lang are set in front of it
-WindowsEngineSource() {
-    return "
-(
-$ErrorActionPreference = 'Stop'
-# .NET error messages follow the OS UI culture (Chinese here). Force English so
-# errors written to stdout survive ALTRun's GBK fallback without mojibake.
-[System.Threading.Thread]::CurrentThread.CurrentUICulture = 'en-US'
-try {
-  Add-Type -AssemblyName System.Runtime.WindowsRuntime
-  $tick = [char]96
-  $asyncName = 'IAsyncOperation' + $tick + '1'
-  $asTask = @([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
-    $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq $asyncName
-  })[0]
-  function Await($op, [type]$resultType) {
-    $m = $asTask.MakeGenericMethod($resultType)
-    $t = $m.Invoke($null, @($op))
-    $t.Wait(-1) | Out-Null
-    $t.Result
-  }
-  [Windows.Media.Ocr.OcrEngine, Windows.Media.Ocr, ContentType=WindowsRuntime] | Out-Null
-  [Windows.Storage.StorageFile, Windows.Storage, ContentType=WindowsRuntime] | Out-Null
-  [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging, ContentType=WindowsRuntime] | Out-Null
-  [Windows.Globalization.Language, Windows.Globalization, ContentType=WindowsRuntime] | Out-Null
-
-  $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($Image)) ([Windows.Storage.StorageFile])
-  $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
-  $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
-  $soft = Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-
-  $ocr = $null
-  if ($Lang) {
-    try {
-      $language = [Windows.Globalization.Language]::new($Lang)
-      $ocr = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($language)
-    } catch { }
-  }
-  if ($null -eq $ocr) {
-    $ocr = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-  }
-  if ($null -eq $ocr) {
-    throw 'No OCR language pack is installed for the current user languages.'
-  }
-  $result = Await ($ocr.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
-  $text = ($result.Lines | ForEach-Object { $_.Text }) -join [Environment]::NewLine
-  $cjk = '[　-〿㐀-䶿一-鿿豈-﫿＀-￯]'
-  $text = [regex]::Replace($text, '(?<=' + $cjk + ')\s+(?=' + $cjk + ')', '')
-  [System.IO.File]::WriteAllText($Out, 'OK:' + $text, [System.Text.UTF8Encoding]::new($false))
-} catch {
-  [System.IO.File]::WriteAllText($Out, 'ERROR: ' + $_.Exception.Message, [System.Text.UTF8Encoding]::new($false))
-  exit 1
-}
-)"
 }
 
 ;-------------------------------------------------------------------------------
