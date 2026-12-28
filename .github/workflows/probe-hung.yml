@@ -1,0 +1,24 @@
+name: Probe hung windows
+on:
+  push:
+    branches: [fix/hung-windows-wait]
+    paths: [Tests/ProbeHung.ahk, .github/workflows/probe-hung.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-ahk
+      - shell: pwsh
+        run: |
+          $text = (Get-Content Tests/RunTests.ahk -Raw) -replace '(?m)^TestRunner\.Run\(.*$', "ProbeHung.Run(4)`r`n#Include %A_ScriptDir%\ProbeHung.ahk"
+          Set-Content Tests/RunProbe.ahk $text -Encoding utf8BOM
+          & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunProbe.ahk' -Out p.log -Err p.err -TimeoutSeconds 420
+          Get-Content p.log, p.err | Write-Host
