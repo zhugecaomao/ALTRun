@@ -1766,87 +1766,64 @@ class PreferencesTests {
         g.Destroy()
     }
 
-    ; Preferences → Clipboard: settings that don't apply are grayed out (no saved history -> where / images; no images -> how many),
-    ; the unit after "Max length" on its row, the sections in order, and the hotkey box and the number boxes below it lined up
+    ; Preferences → Clipboard: settings that don't apply are grayed out (no saved history -> where / images; no images -> how many), also
+    ; right after a click; what is on which tab; the unit after "Max length" on its row; the short boxes and Clear History Now alike
     static ClipboardPage() {
         eq := (n, a, e) => TestRunner.Equal("ClipboardPage." n, a, e)
         options := AppSettings.Feature("Clipboard")
         saved := [options["Persist"], options["Images"]]
-        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
-        try {
-            for combo in [[1, 1, "1 1 1"], [1, 0, "1 1 0"], [0, 1, "0 0 0"]] {
-                options["Persist"] := combo[1], options["Images"] := combo[2]
-                PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
-                try {
-                    controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-                    storage := "", maxImages := "", images := find(controls, "CheckBox", "Prefs.ClipImages")
-                    for index, ctrl in controls {
-                        if (ctrl.Type = "DDL")
-                            storage := ctrl
-                        else if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipMaxImages"))
-                            maxImages := controls[index + 1]                        ; the box right after its label
-                    }
-                    eq("enabled " combo[1] " " combo[2], storage.Enabled " " images.Enabled " " maxImages.Enabled, combo[3])
-                    if (A_Index = 1) {
-                        box := "", unit := find(controls, "Text", "Prefs.ClipMaxLength.Unit")
-                        for index, ctrl in controls
-                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipMaxLength"))
-                                box := controls[index + 1]
-                        box.GetPos(&bx, &by, &bw), unit.GetPos(&ux, &uy)
-                        eq("unit after the box", ux - (bx + bw), 6)
-                        eq("unit on the box's row", uy - by, 3)
-                        order := ""
-                        keys := ["Prefs.Section.ClipHistory", "Prefs.Toggle.Clipboard", "Prefs.ClipHotkey", "Prefs.Section.ClipSaving", "Prefs.ClipStorage"
-                            , "Prefs.ClipImages", "Prefs.ClipMaxImages", "Prefs.ClipFillThumbs", "Prefs.Section.ClipRecording", "Prefs.ClipIgnoreApps"]
-                        for ctrl in controls
-                            for key in keys
-                                if (ctrl.Text = I18n.T(key))
-                                    order .= key " "
-                        eq("sections", order, TextTools.JoinList(keys, " ") " ")
-                        boxes := ""                                                 ; the boxes right after these labels: x and width
-                        for key in ["Prefs.ClipHotkey", "Prefs.ClipMaxItems", "Prefs.ClipMaxImages"]
-                            for index, ctrl in controls
-                                if (ctrl.Type = "Text" && ctrl.Text = I18n.T(key)) {
-                                    controls[index + 1].GetPos(&x, , &w)
-                                    boxes .= x " " w " | "
-                                }
-                        firstBox := StrSplit(boxes, " | ")[1]
-                        eq("boxes lined up", boxes, firstBox " | " firstBox " | " firstBox " | ")
-                        eq("box width", StrSplit(firstBox, " ")[2], Win.Scale(120))
-                        right := ""                                                 ; the right-hand boxes: Keyword and Max length
-                        for key in ["Prefs.ClipKeyword", "Prefs.ClipMaxLength"]
-                            for index, ctrl in controls
-                                if (ctrl.Type = "Text" && ctrl.Text = I18n.T(key))
-                                    controls[index + 1].GetPos(&x), right .= x " "
-                        eq("right-hand boxes lined up", StrSplit(right, " ")[1], StrSplit(right, " ")[2])
-                        maxBox := ""
-                        for index, ctrl in controls
-                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipMaxLength"))
-                                maxBox := controls[index + 1]
-                        maxBox.GetPos(&mx, , &mw), storage.GetPos(&sx, , &sw)
-                        eq("right-hand box width", mw, Win.Scale(120))
-                        eq("Save in ends with Max length", sx + sw, mx + mw)
-                        maxImages.GetPos(&kx, , &kw), find(controls, "Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
-                        eq("Clear History Now lined up with Keep images (wider only if its text needs it)", cx " " (cw >= kw), kx " 1")
-                        ; dependent rows (Decisions 12-01): Save in and Also record images at Keep history's text, Keep images one more step;
-                        ; Crop thumbnails back at the left edge (it also shows images already recorded)
-                        lefts := ""
-                        for spec in [["CheckBox", "Prefs.ClipPersist"], ["Text", "Prefs.ClipStorage"], ["CheckBox", "Prefs.ClipImages"]
-                                   , ["Text", "Prefs.ClipMaxImages"], ["CheckBox", "Prefs.ClipFillThumbs"]] {
-                            ctrl := find(controls, spec[1], spec[2]), x := "none"
-                            if IsObject(ctrl)
-                                ctrl.GetPos(&x)
-                            lefts .= (lefts = "" ? "" : " ") x
-                        }
-                        p0 := StrSplit(lefts, " ")[1], step := Win.Scale(PrefsForm.CheckIndent)
-                        eq("dependent rows indented", lefts, p0 " " (p0 + step) " " (p0 + step) " " (p0 + 2 * step) " " p0)
-                    }
-                } finally {
-                    PreferencesWindow.Close()
-                }
+        for combo in [[1, 1, "1 1 1"], [1, 0, "1 1 0"], [0, 1, "0 0 0"]] {
+            options["Persist"] := combo[1], options["Images"] := combo[2]
+            PreferencesWindow.Show("Prefs.Page.Clipboard", -3000, -3000)
+            try {
+                page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls
+                find := (type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+                box := (key) => PreferencesTests._Next(controls, find("Text", key))
+                PreferencesWindow.ShowTab(2)                                ; the controls of a tab not shown are disabled
+                persist := find("CheckBox", "Prefs.ClipPersist"), images := find("CheckBox", "Prefs.ClipImages")
+                state := () => box("Prefs.ClipStorage").Enabled " " images.Enabled " " box("Prefs.ClipMaxImages").Enabled
+                eq("enabled " combo[1] " " combo[2], state(), combo[3])
+                if (A_Index > 1)
+                    continue
+                press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))   ; BM_CLICK, then the Click event runs
+                press(images), was := state(), press(persist), was .= " | " state(), press(persist), was .= " | " state(), press(images)
+                eq("images off, history off, history on, images on", was " | " state(), "1 1 0 | 0 0 0 | 1 1 0 | 1 1 1")
+
+                order := ""                                                 ; every row in its place: "1:" / "2:" = the tab
+                keys := ["Prefs.Section.ClipOpen", "Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.Section.ClipList", "Prefs.ClipSnippets", "Prefs.ClipFillThumbs"
+                    , "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipIgnoreApps", "Prefs.ClipMerge", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipClear"
+                    , "Prefs.Section.ClipSaving", "Prefs.ClipPersist", "Prefs.ClipStorage", "Prefs.ClipImages", "Prefs.ClipMaxImages"], expected := "", onTab := 1
+                for key in keys
+                    key = "" ? onTab := 2 : expected .= onTab ":" key " "
+                for ctrl in controls
+                    for key in keys
+                        if (key != "" && ctrl.Type != "Tab3" && ctrl.Text = I18n.T(key))
+                            order .= PreferencesWindow.TabOf(page, ctrl) ":" key " "
+                eq("rows", order, expected)
+
+                boxes := ""                                                 ; x and width: one column, one width, the button too (maintainer 12-28)
+                for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipMaxImages"]
+                    box(key).GetPos(&x, , &w), boxes .= (x - Win.Scale(PrefsForm.ContentX + 16)) " " w " | "
+                first := StrSplit(boxes, " | ")[1]
+                eq("boxes alike", boxes, Format("{1} | {1} | {1} | {1} | {1} | ", first))
+                eq("box width", StrSplit(first, " ")[2], Win.Scale(190))
+                box("Prefs.ClipMaxItems").GetPos(&x, , &w), find("Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
+                eq("Clear History Now lined up with Keep items (wider only if its text needs it)", cx " " (cw >= w), x " 1")
+                box("Prefs.ClipStorage").GetPos(&x, , &w)
+                eq("Save in up to the right edge", Abs(x + w - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW - 16)) <= 1, true)
+
+                box("Prefs.ClipMaxLength").GetPos(&x, &y, &w), find("Text", "Prefs.ClipMaxLength.Unit").GetPos(&ux, &uy)
+                eq("unit after the box, on its row", (ux - (x + w)) " " (uy - y), "6 3")
+
+                lefts := []                                                 ; dependent rows (Decisions 12-01): one step in, Keep images one more
+                for spec in [["CheckBox", "Prefs.ClipPersist"], ["Text", "Prefs.ClipStorage"], ["CheckBox", "Prefs.ClipImages"], ["Text", "Prefs.ClipMaxImages"]]
+                    find(spec*).GetPos(&x), lefts.Push(x)
+                step := Win.Scale(PrefsForm.CheckIndent)
+                eq("dependent rows indented", (lefts[2] - lefts[1]) " " (lefts[3] - lefts[1]) " " (lefts[4] - lefts[1]), step " " step " " (2 * step))
+            } finally {
+                PreferencesWindow.Close()
+                options["Persist"] := saved[1], options["Images"] := saved[2]
             }
-        } finally {
-            options["Persist"] := saved[1], options["Images"] := saved[2]
         }
     }
 
@@ -1860,7 +1837,8 @@ class PreferencesTests {
         page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
         press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
         state := () => (
-            controls := page("Prefs.Page.Clipboard")
+            PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Clipboard")].Tab.Choose(2)   ; (the controls of a tab not shown are disabled)
+            , controls := page("Prefs.Page.Clipboard")
             , toggle := find(controls, "CheckBox", "Prefs.Toggle.Clipboard")
             , persist := find(controls, "CheckBox", "Prefs.ClipPersist"), clear := find(controls, "Button", "Prefs.ClipClear")
             , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?")

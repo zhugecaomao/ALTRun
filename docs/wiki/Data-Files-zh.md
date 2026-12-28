@@ -30,7 +30,7 @@
 | `Usage.json` | 使用统计 (每天每个功能用了几次). 打不开或损坏时和 `Knowledge.json` 一样处理 | 统计从零开始 |
 | `ScreenshotState.json` | [截图](Screenshots-zh): 上次用的标注颜色、粗细、马赛克大小、是否填充和截图区域. 由截图程序自己写; 设置在 `ALTRun.json` 里 | 从默认值开始 |
 | `FolderHistory.json` | [文件管理器里离开的文件夹](File-Search-zh#文件管理器里离开的文件夹), 只在那个勾选框打开时记 (最多 30 个) | 离开新的文件夹之前 `recent` 里没有它们 |
-| `ClipboardHistory.json` | 剪贴板历史 (文字; 只在 偏好设置 → 剪贴板 → "保存位置" 不是 "全部只存本机" 时在这里)。启动时打不开就先不动它, 保存之前再读一次; 格式有错误的留成 `ClipboardHistory.json.bad` | 历史清空 |
+| `ClipboardHistory.json` | 剪贴板历史 (文字; 只在 偏好设置 → 剪贴板历史 → 保留和保存 → "保存位置" 不是 "全部只存本机" 时在这里)。启动时打不开就先不动它, 保存之前再读一次; 格式有错误的留成 `ClipboardHistory.json.bad` | 历史清空 |
 | `Clipboard\` | 剪贴板历史里的图片、很长的条目和格式 (`.fmt`) (只在 "保存位置" 选了 "ALTRun Data 文件夹" 时在这里) | 这些条目在历史里不再显示 |
 | `Currency.json` | 货币换算用的汇率 (打开货币换算后才有) | 下次启动重新下载 |
 | `Update.json` | 上次检查更新的时间、跳过的版本 (ALTRun 和脚本库的脚本) | 下次启动重新检查 |

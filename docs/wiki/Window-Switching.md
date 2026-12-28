@@ -70,7 +70,7 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 | Preferences → Quick Switch → **Other dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#automatic-switching)) | Bottom left of the **Edit...** window | The line you choose |
 | Preferences → Date Stamp → both **Works in** lists ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Same | The line you choose |
 | Preferences → Snippets → Expand while typing → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The line you choose |
-| Preferences → Clipboard → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
+| Preferences → Clipboard → Opening and recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
 | A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | Right of the window box | The line you choose replaces the box, and "Only in windows matching" is selected |
 | [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on; while you drag, the control under the mouse is framed in yellow too |
 

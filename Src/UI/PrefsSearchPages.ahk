@@ -103,70 +103,53 @@ class PrefsSearchPages {
         PrefsForm.ButtonToEdge(rebuild, refreshX)                           ; Rebuild File Index from the Refresh box to the right edge (maintainer 12-16)
     }
 
-    ; Clipboard, in sections: Clipboard history (on / off, how to open it, how much) / Saving (images too: only recorded while the history is saved) /
-    ; Recording; settings that don't apply are grayed out.
-    ; With clipboard history off (the check box at the top, the same one as on the Features page) none of them applies, the hotkey isn't
-    ; even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk.
-    ; The hotkey box and the number boxes below it share one width, 120 as the right-hand boxes (Decisions 12-16), and the boxes of the
-    ; right-hand column line up
+    ; Clipboard, on two tabs: opening the history, its list, what is recorded / how much is kept, saving it (images too: only recorded while
+    ; the history is saved). With clipboard history off (the check box at the top, the same one as on the Features page) none of the settings
+    ; applies, the hotkey isn't even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk
     static BuildClipboard() {
-        PrefsForm.BeginPage("Prefs.Page.Clipboard", 130, true), page := PrefsForm._current   ; 130: room for "Keep images" two steps in (a dependent row of a dependent row)
-        boxW := 120, rightW := 120                                          ; the hotkey and number boxes; the right-hand boxes (Keyword, Max length)
-        PrefsForm.Section("Prefs.Section.ClipHistory")
-        PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => PrefsSearchPages.ShowClipboardOn())
-        before := page.Controls.Length                                      ; the check box stays enabled
-        opening := PrefsForm.Pair(["Features.Clipboard.Hotkey", "Prefs.ClipHotkey", boxW, "hotkey"], ["Features.Clipboard.Keyword", "Prefs.ClipKeyword", rightW])
-        sizes := PrefsForm.Pair(["Features.Clipboard.MaxItems", "Prefs.ClipMaxItems", boxW, "number"], ["Features.Clipboard.MaxItemLength", "Prefs.ClipMaxLength", rightW, "number"])
-        PrefsForm.AlignPairRows(opening, sizes)                              ; "Max length" is wider than "Keyword"
-        PrefsForm.Unit(sizes.Second, "Prefs.ClipMaxLength.Unit")
-        PrefsForm.Check("Features.Clipboard.ShowSnippets", "Prefs.ClipSnippets")   ; snippets after the entries (#889)
-        PrefsForm.Section("Prefs.Section.ClipSaving")
-        persist := PrefsForm.Check("Features.Clipboard.Persist", "Prefs.ClipPersist")
-        PrefsForm.Sub(1)                                                    ; where and images: only while the history is kept after quitting
-        sizes.Second.GetPos(&maxX, , &maxW)                                 ; Save in ends where the Max length box ends (wider only if an option needs it)
-        storage := PrefsForm.Choice("Features.Clipboard.LocalFiles", "Prefs.ClipStorage", [0, 1, 2]            ; where it is stored (ClipboardProvider.PlaceStorage)
-            , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")], maxX + maxW - PrefsForm.InputX())
-        images := PrefsForm.Check("Features.Clipboard.Images", "Prefs.ClipImages")
-        PrefsForm.Sub(2)
-        maxImages := PrefsForm.Field("Features.Clipboard.MaxImages", "Prefs.ClipMaxImages", boxW, "number")
-        PrefsForm.Sub(0)                                                    ; how image thumbnails look: also for images already in the history
-        PrefsForm.Check("Features.Clipboard.FillThumbnails", "Prefs.ClipFillThumbs")
-        PrefsForm.Section("Prefs.Section.ClipRecording")
-        PrefsForm.Check("Features.Clipboard.MergeDoubleCopy", "Prefs.ClipMerge")
-        PrefsForm.LinesButton("Features.Clipboard.IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe"})
-        keep := Map()
-        Loop before
-            keep[page.Controls[A_Index].Hwnd] := true
-        clearFrom := page.Controls.Length
-        clear := PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard())
-        maxImages.GetPos(&imagesX, , &imagesW)
-        PrefsForm.AlignButton(clear, imagesX, imagesW)                      ; under the Keep images box (maintainer 12-16)
-        Loop page.Controls.Length - clearFrom                               ; the Clear button (and a description, if it gets one)
-            keep[page.Controls[clearFrom + A_Index].Hwnd] := true
-        ; images are only recorded while the history is kept after quitting (Prefs.ClipImages.Desc)
-        update := (*) => (storage.Enabled := images.Enabled := persist.Value = 1
-            , maxImages.Enabled := persist.Value = 1 && images.Value = 1)
-        persist.OnEvent("Click", update)
-        images.OnEvent("Click", update)
-        grayed := []
-        for ctrl in page.Controls
-            if !keep.Has(ctrl.Hwnd)
-                grayed.Push(ctrl)
-        PrefsSearchPages._clipboardPage := {Grayed: grayed, Update: update}
-        PrefsSearchPages.ShowClipboardOn()
-    }
-
-    static _clipboardPage := ""
-
-    ; Grays out the Clipboard page when clipboard history is off (see BuildClipboard); returns whether it is on
-    static ShowClipboardOn() {
-        ui := PrefsSearchPages._clipboardPage
-        on := PreferencesWindow.BoundValue("Features.Clipboard.Enabled") ? true : false
-        for ctrl in ui.Grayed
-            ctrl.Enabled := on
-        if on
-            ui.Update.Call()
-        return on
+        PrefsForm.BeginPage("Prefs.Page.Clipboard", 146, true), page := PrefsForm._current
+        base := "Features.Clipboard.", boxW := 190, grayOut := update := "", kept := []   ; one width for the short boxes and the button of both tabs, as on Appearance (maintainer 12-28)
+        toggle := PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => grayOut.Call())
+        after := page.Controls.Length, PrefsForm._y += 2
+        since(from) {                                                       ; the controls added after from
+            rows := []
+            Loop page.Controls.Length - from
+                rows.Push(page.Controls[from + A_Index])
+            return rows
+        }
+        OpeningAndRecording() {
+            PrefsForm.Section("Prefs.Section.ClipOpen")
+            PrefsForm.Row(base "Hotkey", "Prefs.ClipHotkey", boxW, "hotkey")
+            PrefsForm.Row(base "Keyword", "Prefs.ClipKeyword", boxW)
+            PrefsForm.Section("Prefs.Section.ClipList")
+            PrefsForm.Check(base "ShowSnippets", "Prefs.ClipSnippets")      ; snippets after the entries (#889)
+            PrefsForm.Check(base "FillThumbnails", "Prefs.ClipFillThumbs")  ; also for images already in the history
+            PrefsForm.Section("Prefs.Section.ClipRecording")
+            PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", boxW, "number")
+            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true})
+            PrefsForm.Check(base "MergeDoubleCopy", "Prefs.ClipMerge")
+        }
+        KeepingAndSaving() {
+            PrefsForm.Section("Prefs.Section.ClipKeep")
+            PrefsForm.Row(base "MaxItems", "Prefs.ClipMaxItems", boxW, "number")
+            before := page.Controls.Length
+            PrefsForm.AlignButton(PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard()), PrefsForm.InputX(), boxW)
+            kept := since(before)                                           ; also with the history off: for one saved before
+            PrefsForm.Section("Prefs.Section.ClipSaving")
+            persist := PrefsForm.Check(base "Persist", "Prefs.ClipPersist")
+            PrefsForm.Sub(1), before := page.Controls.Length                ; where and images: only while the history is kept after quitting (Prefs.ClipImages.Desc)
+            PrefsForm.Row(base "LocalFiles", "Prefs.ClipStorage", "L", "choice", [0, 1, 2]   ; where it is stored (ClipboardProvider.PlaceStorage)
+                , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")])
+            images := PrefsForm.Check(base "Images", "Prefs.ClipImages")
+            PrefsForm.Sub(2), beforeCount := page.Controls.Length
+            PrefsForm.Row(base "MaxImages", "Prefs.ClipMaxImages", boxW, "number")
+            PrefsForm.Sub(0)
+            saving := since(before), counts := since(beforeCount)
+            update := (*) => (PrefsForm._EnableAll(saving, persist.Value = 1), PrefsForm._EnableAll(counts, persist.Value = 1 && images.Value = 1))
+            update(), persist.OnEvent("Click", update), images.OnEvent("Click", update)
+        }
+        tab := PrefsForm.Tabs(["Prefs.Clip.Tab.Open", OpeningAndRecording], ["Prefs.Clip.Tab.Keep", KeepingAndSaving])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab, kept*], () => update())   ; the tabs can still be looked at while it is off
     }
 
     static ClearClipboard() {
