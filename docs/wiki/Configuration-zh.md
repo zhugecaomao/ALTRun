@@ -188,7 +188,13 @@
 ## Features 搜索功能
 每个功能都有 `Enabled` (1 = 开启)。
 
-![偏好设置 → 功能](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features.png)
+偏好设置 → 功能, 分三个标签: **打开或关闭** (每个功能一行, 带简短说明; "大字显示" 和 "Windows 右键菜单" 属于操作面板), **书签和窗口** (书签, 浏览器历史记录, 窗口和菜单搜索的关键字, 书签和窗口的 "普通搜索里也显示", 其他浏览器) 和 **终端和系统** (终端前缀和终端程序, 执行系统命令前确认, Windows 设置页面, 已删除的命令). 功能关闭时, 它的选项变灰. 应用, 文件搜索, 网页搜索, 计算器, 剪贴板历史, 文字片段, 脚本和截图有自己的页面.
+
+![偏好设置 → 功能 → 打开或关闭](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features.png)
+
+![偏好设置 → 功能 → 书签和窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features-windows.png)
+
+![偏好设置 → 功能 → 终端和系统](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features-system.png)
 
 ### Applications 应用
 | 键 | 默认 | 说明 |
@@ -252,14 +258,14 @@
 | InDefaultResults | 1 | 直接输入名称时也显示匹配的书签 (排在应用和命令后面, 最多 8 条) |
 | BrowserFolders | `[]` | 其他浏览器: 便携版或其他基于 Chromium 的浏览器的 User Data (或用户配置) 文件夹, 书签和浏览器历史记录都包括它们的配置。可以用变量, 相对路径从 ALTRun 所在的文件夹算起。见[便携版和其他浏览器](Bookmarks-zh#便携版和其他浏览器) |
 
-偏好设置 → 功能 → 功能选项里也能改。读 Chrome、Edge、Brave、Vivaldi 所有用户配置的书签; Firefox 的书签存在 SQLite 数据库里, 暂不支持。
+偏好设置 → 功能 → 书签和窗口 里也能改. 读 Chrome、Edge、Brave、Vivaldi 所有用户配置的书签; Firefox 的书签存在 SQLite 数据库里, 暂不支持。
 
 ### BrowserHistory 浏览器历史记录
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Keyword | `h` | 搜索浏览器历史记录的关键字 (`h 关键词`; `h ` 列出最近访问的网页), 只在输入关键字时才搜 |
 
-偏好设置 → 功能 → 功能选项里也能改。见 [浏览器历史记录](Bookmarks-zh#浏览器历史记录)。
+偏好设置 → 功能 → 书签和窗口 里也能改. 见 [浏览器历史记录](Bookmarks-zh#浏览器历史记录)。
 
 ### SearchHistory 搜索历史
 | 键 | 默认 | 说明 |
@@ -292,7 +298,7 @@
 | Keyword | `w` | 只搜已打开的窗口的关键字; 只输入 `w ` 列出全部窗口 |
 | InDefaultResults | 1 | 直接输入时也显示标题匹配得好的窗口 (排在应用和命令后面, 最多 3 个) |
 
-偏好设置 → 功能 → 功能选项里也能改。只列出任务栏上能看到的窗口 (不包括工具窗口、对话框、别的虚拟桌面上的窗口和 ALTRun 自己的窗口)。
+偏好设置 → 功能 → 书签和窗口 里也能改. 只列出任务栏上能看到的窗口 (不包括工具窗口、对话框、别的虚拟桌面上的窗口和 ALTRun 自己的窗口)。
 
 ### WebSearch 网页搜索
 | 键 | 说明 |
@@ -327,7 +333,7 @@
 ### System 系统命令
 | 键 | 默认 | 说明 |
 |---|---|---|
-| ConfirmActions | 1 | 关机、重启、注销、清空回收站前确认 |
+| ConfirmActions | 1 | 关机, 重启, 注销, 休眠, 清空回收站前确认 |
 | SettingsPages | 1 | 也搜索 Windows 设置的页面 (显示、蓝牙、WLAN、默认应用、Windows 更新等 40 多个, 打开 `ms-settings:` 对应的页面) |
 | Hidden | `[]` | 在搜索结果里按 `Ctrl+Del` 删除的内置命令的 Id (例如 `"Printers"`), 删掉一项即可恢复 |
 

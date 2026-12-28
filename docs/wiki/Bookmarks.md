@@ -24,7 +24,7 @@ ALTRun reads bookmarks at startup, then checks their files in the background eve
 
 ## Portable and other browsers
 
-A portable browser (for example Google Chrome Portable) or another Chromium-based browser keeps its profiles in its own folder, which ALTRun can't guess. In Preferences → Features → Feature options, click **Edit...** next to **Other browsers** and add one folder per line:
+A portable browser (for example Google Chrome Portable) or another Chromium-based browser keeps its profiles in its own folder, which ALTRun can't guess. In Preferences → Features → Bookmarks and windows, click **Edit...** next to **Other browsers** and add one folder per line:
 
 - the browser's **User Data** folder, the one with `Default`, `Profile 1`... inside (for Google Chrome Portable from PortableApps.com: `Data\profile` in its folder), or
 - a single profile folder (the one with the `Bookmarks` and `History` files).
@@ -33,7 +33,7 @@ Bookmarks and browser history then include its profiles. The box on the page sho
 
 ## Settings
 
-Enable or disable **Browser bookmarks** and **Browser history** in Preferences → Features. Under **Feature options**, configure:
+Enable or disable **Browser bookmarks** and **Browser history** in Preferences → Features. On the page's **Bookmarks and windows** tab, set the keywords, "Show in normal search" and the other browsers:
 
 | Setting | Default | Description |
 |---|---|---|
