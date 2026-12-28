@@ -112,28 +112,30 @@
 `DataLocation` 只在默认位置 (`Data\ALTRun.json`, 或 `%APPDATA%\ALTRun\Data\ALTRun.json`) 的文件里起作用: 有这一项时, ALTRun 改用那个文件夹里的设置和数据, 默认位置的文件只用来指路。一般在 偏好设置 → 高级 → 数据 → 更改位置 里设置, 不用手动写; 可以用环境变量 (加上 `%COMPUTERNAME%` 每台电脑各用一个文件夹; 某台电脑没有这个变量时, 那台电脑用默认位置), 相对路径从程序目录算起。磁盘根目录要带反斜杠 (`"D:\\"`)。以后从磁盘根目录换到别的文件夹时, 只复制 ALTRun 自己的文件、剪贴板历史和设置里用到的图标, 不复制盘上的其他内容。
 
 ## General 通用
-偏好设置 → 通用 (`SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页)。
+偏好设置 → 通用, 分两个标签: **打开和启动** (热键, 双击呼出, 开机自动启动, 检查更新, 托盘图标) 和 **语言和程序** (界面语言, 文件管理器, 浏览器, 文本编辑器, "发送到" 菜单和开始菜单). `SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页.
 
-![偏好设置 → 通用](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
+![偏好设置 → 通用 → 打开和启动](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
+
+![偏好设置 → 通用 → 语言和程序](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general-programs.png)
 
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Hotkey | `!Space` | 呼出热键 (AutoHotkey 写法, `!` Alt `^` Ctrl `+` Shift `#` Win; 偏好设置里直接按键录制, 见 [设置热键](Hotkeys-zh#设置热键)); 留空 = 不用, 只有设了 `SecondaryHotkey` 或 `DoubleTap` 时才可以 (都没设会改回 `!Space`, 保证总能呼出 ALTRun) |
 | SecondaryHotkey | `!r` | 第二个呼出热键 (Alt+R), 留空 = 不用 |
 | DoubleTap | 空 | `Ctrl` / `Shift` = 快速按两下这个键也能呼出 (和 Listary 一样): 要同一个键按两下, 先按左 Shift 再按右 Shift 不算; `LCtrl` / `RCtrl` / `LShift` / `RShift` = 只用左边或右边的那个键; `LAlt` = 左 Alt (没有右 Alt: 很多键盘上它是 AltGr; 单独按一下 Alt 会打开部分程序的菜单栏, 按第二下又关掉); 空 = 不用 |
-| DoubleTapNotInGames | 1 | 1 = 前台是游戏时双击不呼出: 独占全屏的程序, 或者藏起光标并锁住鼠标 (限制在窗口内或抓住鼠标) 的程序, 或者藏起光标并铺满所在显示器的程序 (只在 Windows 的 "打字时隐藏指针" 关闭时算: 它在任何窗口里打字时也会藏起光标, 分不出来). 桌面, 任务栏和 ALTRun 自己永远不算; 热键照常可用. 打开调试日志时, 每次被忽略的双击都会写明原因 |
+| DoubleTapNotInGames | 1 | 1 = 前台是游戏时双击不呼出: 独占全屏的程序, 或者藏起光标并锁住鼠标 (限制在窗口内或抓住鼠标) 的程序, 或者藏起光标并铺满所在显示器的程序 (只在 Windows 的 "打字时隐藏指针" 关闭时算: 它在任何窗口里打字时也会藏起光标, 分不出来). 桌面, 任务栏和 ALTRun 自己永远不算; 热键照常可用. 打开调试日志时, 每次被忽略的双击都会写明原因. 也管 `SingleTap`; 两个都没设时, 偏好设置里这一项是灰色的 |
 | SingleTap | 空 | 只能在 `ALTRun.json` 里设, 偏好设置里没有: `Win` = 单独按一下 Win 键 (左右都可以) 也能呼出; `LWin` / `RWin` = 只用左边或右边的那个; 空 = 不用。设了之后短按 Win 键不再打开开始菜单 (按住 Win 键一会儿再松开会打开, `Ctrl+Esc` 或点开始按钮也照常), `Win+E` 等 Win 组合键照常。见 [单按 Win 键呼出](Hotkeys-zh#单按-win-键呼出) |
 | HotkeySides | 0 | 1 = 在偏好设置里录制的热键记住按的是左边还是右边的 `Ctrl` / `Alt` / `Shift` / `Win` (`<!Space` = 只有左 Alt + 空格), 见 [设置热键](Hotkeys-zh#设置热键); 已经设好的热键不变 |
 | SelectionHotkey | `^!\` | 选中文字 / 文件 / 网址后按下, 直接打开它们的操作 (Ctrl+Alt+\), 见 [选中内容的操作](Usage-zh#选中内容的操作); 留空 = 不用 |
 | SelectionOpenHotkey | 空 | 选中文件后按下: 用它的内容类型的打开 (回车) 命令直接打开; 没有就和上面一样显示操作, 见 [直接打开热键](Content-Types-zh#用它打开选中的文件-直接打开热键); 留空 = 不用 |
 | Language | `auto` | `auto` 跟随 Windows 的显示语言, 或语言代码: `en` / `zh-CN` (简体中文) / `zh-TW` (繁體中文) / `ja`; 除了英文, 每种语言是 `Resources\Lang\` 里的一个文件 (以前的 `zh` 等于 `zh-CN`) |
 | LaunchAtLogin | 1 | 开机自动启动 (新安装第一次启动时询问, 点 "是" 之前为关) |
-| ShowTrayIcon | 1 | 显示托盘图标 |
+| ShowTrayIcon | 1 | 显示托盘图标; 不显示时, 在搜索窗口里按 `F2` 或点菜单图标打开偏好设置 |
 | FileManager | `explorer.exe` | 打开文件夹用的程序, 后面可以带参数, 例如 `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (Total Commander: `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板) 或 `C:\Apps\Arke\arke.exe`; 各文件管理器支持什么: [文件管理器](File-Managers-zh); 程序路径有空格时加引号。参数里的 `{path}` 指定路径放在哪里: 打开文件夹时是这个文件夹; 在文件管理器中显示 (`Ctrl+Enter`) 时, Total Commander 是那个文件或文件夹本身 (ALTRun 自动加 `/P`, Total Commander 打开所在的文件夹并选中它), 其他文件管理器是所在的文件夹。例如 Total Commander 总在右侧面板打开: `TOTALCMD64.exe /O /T /R={path}`。路径有空格时自动加引号, `{path}` 已经写在引号里时不再加, 所以 `/R={path}` 和 `/R="{path}"` 都可以。不写 `{path}` 时和以前一样把路径加在参数后面。可以用环境变量, 例如 `%OneDrive%\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S`; 找不到这个程序时用资源管理器打开文件夹 (记在日志里) |
 | FolderNewTab | `0` | 1 = 在新标签页中打开文件夹 (偏好设置 → 通用 → "在新标签页中打开文件夹")。资源管理器: 在最近用过的资源管理器窗口 (显示 ALTRun 之前在前台的那个, 没有就用当前虚拟桌面上最前面的那个) 里开新标签页, "在文件管理器中显示" 时选中那个文件; 要 Windows 11 22H2 及以上, 没有打开的资源管理器窗口、网络文件夹 0.5 秒内没有响应 (服务器离线) 或者不成功时, 和以前一样新开窗口。Total Commander: 参数里没有 `/O /T` 时自动加上。Arke (0.8.0 及以上, FileManager 的文件名是 `arke.exe`): 通过 Arke 的接口, 在显示 ALTRun 之前在前台的 Arke 窗口 (没有就用最近用过的那个) 里开新标签页, "在文件管理器中显示" 时选中文件; 没有打开的 Arke 窗口或它没有回应时照旧运行 `arke.exe "文件夹"` (见 [文件管理器](File-Managers-zh#arke))。其他文件管理器: 在 FileManager 里填它自己的参数 |
 | Browser | 空 | 打开网页 (书签、浏览器历史记录、网页搜索、网址类的自定义命令、选中文字里的链接、帮助页面) 用的程序, 后面可以带参数, 例如 `"C:\Apps\Vivaldi\vivaldi.exe" --new-window`; 路径有空格时加引号。可以用环境变量。留空 = 默认浏览器; 找不到这个程序时用默认浏览器打开 (记在日志里)。只有 `http` / `https` 网址用它, 其他链接 (`mailto:`、`ms-settings:` 等) 交给 Windows 登记的程序。网页结果显示这个浏览器的图标 |
 | Editor | `""` | 文本编辑器 (偏好设置 → 通用 → "文本编辑器"): 编辑脚本 (`F3`, 偏好设置 → 脚本 里双击) 和 `ALTRun.json` (`F4`, 偏好设置 → 高级 → "编辑 ALTRun.json..."), 打开 ALTRun 的日志, 同步任务的日志和 `output` 脚本的输出. 可以带参数, 例如 `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; 路径有空格要加引号; 可以用环境变量. 空, 或者找不到这个程序 (记在日志里) 时: 编辑用 Windows 为该文件类型登记的 **Edit** 程序 (`.json` 一般没有), 没有就用记事本; 日志和输出用该类型的默认程序打开, 没有就用记事本. 以前的版本放在 `Features.Scripts.Editor` (偏好设置 → 脚本 → "编辑程序"), 载入时自动搬过来 |
-| SendToMenu | 1 | 添加到资源管理器的 "发送到" 菜单 |
+| SendToMenu | 1 | 添加到资源管理器的 "发送到" 菜单: 选中一个文件或文件夹时打开新命令的编辑对话框, 选中多个时全部直接添加, 见 [添加](Custom-Commands-zh#添加) |
 | StartMenuShortcut | 1 | 添加到开始菜单 |
 | CheckForUpdates | 1 | 启动时和之后每 6 小时在后台检查一次 GitHub 上的新版本, 有新版本时显示在搜索窗口里, 见 [一键更新](Installation-zh#一键更新) |
 | SaveLog | 0 | 写入调试日志 (`%Temp%\ALTRun.log`), 包括启动各阶段和超过 30 ms 的搜索用了多少毫秒 (`Perf:` 开头, 不记输入的文字) |

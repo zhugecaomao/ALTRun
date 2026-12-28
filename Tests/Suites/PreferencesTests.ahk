@@ -1445,7 +1445,7 @@ class PreferencesTests {
                         TestRunner.True("PreferencesFit." lang " shield centered on the row", Abs((sy + sh / 2) - (cy + ch / 2)) <= 1)
                     }
                 }
-                if (page.Key = "Prefs.Page.Appearance") {                 ; Window width + Visible results: two boxes alike (as the hotkeys on General), Density below as wide as Window width
+                if (page.Key = "Prefs.Page.Appearance") {                 ; Window width + Visible results: two boxes alike, Density below as wide as Window width
                     drops := [], widthBox := ""
                     for ctrl in page.Controls {
                         if (ctrl.Type = "DDL")
@@ -2106,7 +2106,7 @@ class PreferencesTests {
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
                     PreferencesTests._Next(controls, rows).GetPos(, , &countW)
                     eq("rows box 120 wide, as the beam values (Decisions 12-16)", countW, Win.Scale(120))
-                    ; the beam values two per row (as the hotkeys on the General page): cover / max spacing, prefix / sizes (written H16);
+                    ; the beam values two per row: cover / max spacing, prefix / sizes (written H16);
                     ; four boxes 120 wide, in two columns
                     box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
                     spacing := box("Prefs.MaxBarSpacing"), sizes := box("Prefs.BarSizes"), prefix := box("Prefs.BarPrefix"), coverEdit := box("Prefs.RebarCover")
@@ -2297,7 +2297,7 @@ class PreferencesTests {
             edge := titleX + PrefsForm.Indent
             eq("one left edge, indented under the titles", lefts, Format("{1} {1} {1} {1} {1} {1}", edge))
             eq("no Animation / Dragging labels", IsObject(PreferencesTests._Find(controls, "Text", "Animation")) " " IsObject(PreferencesTests._Find(controls, "Text", "Dragging")), "0 0")
-            ; Window width + Visible results: two boxes alike as the hotkeys on the General page, Density below as wide as the left one
+            ; Window width + Visible results: two boxes alike, Density below as wide as the left one
             width := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Width")))
             rows := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.VisibleRows")))
             density := PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Density")))
@@ -2496,6 +2496,52 @@ class PreferencesTests {
 
     ; Preferences → File Search on two tabs, one setting per row: all boxes at one left edge in two widths (text / numbers), each description
     ; below its box; the rows that only matter with files in normal results one step in and grayed out with it, their labels too
+    static GeneralPage() {
+        eq := (n, a, e) => TestRunner.Equal("GeneralPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        general := AppSettings.General, saved := Map(), hadSingleTap := general.Has("SingleTap")
+        for name in ["DoubleTap", "SingleTap", "FileManager"]
+            saved[name] := general.Get(name, "")
+        try {
+            general["DoubleTap"] := "", general["SingleTap"] := "", general["FileManager"] := "explorer.exe"
+            PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
+            try {
+                page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls, on := ""
+                for key in ["Prefs.HotkeySides", "Prefs.DoubleTapNotInGames", "Prefs.LaunchAtLogin", "Prefs.CheckUpdates", "Prefs.ShowTrayIcon", "Prefs.FolderNewTab", "Prefs.SendToMenu", "Prefs.StartMenu"]
+                    on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
+                for key in ["Prefs.Hotkey", "Prefs.SecondaryHotkey", "Prefs.DoubleTap", "Prefs.Language", "Prefs.FileManager", "Prefs.Browser", "Prefs.TextEditor"]
+                    on .= PreferencesWindow.TabOf(page, find(controls, "Text", key))
+                eq("what is on each tab", on, "11111222" "1112222")
+                games := find(controls, "CheckBox", "Prefs.DoubleTapNotInGames")
+                box := ""
+                for ctrl in controls
+                    if (!box && ctrl.Type = "DDL")
+                        box := ctrl
+                eq("double-tap off: games grayed", games.Enabled, 0)
+                box.Choose(2), SendMessage(0x111, 0x10000 | (DllCall("GetDlgCtrlID", "Ptr", box.Hwnd) & 0xFFFF), box.Hwnd, DllCall("GetParent", "Ptr", box.Hwnd, "Ptr"))   ; CBN_SELCHANGE
+                TestUtil.WaitFor(() => games.Enabled, 2000)
+                eq("double-tap on: games", games.Enabled, 1)
+                PreferencesWindow.ShowTab(2)
+                manager := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileManager")), browse := PreferencesTests._Next(controls, manager)
+                manager.GetPos(&x, , &w), browse.GetPos(&browseX, , &browseW)
+                eq("file manager: the box, then its button to the right edge", manager.Value " " browse.Type " " (browseX - x - w) " " (Abs(browseX + browseW - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW - 16)) <= 1), "explorer.exe Button " Win.Scale(4) " 1")
+            } finally {
+                PreferencesWindow.Close()
+            }
+            general["SingleTap"] := "Win"
+            PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
+            try
+                eq("a tap of the Win key (ALTRun.json) uses it too", find(PreferencesWindow.Pages[PreferencesWindow._page].Controls, "CheckBox", "Prefs.DoubleTapNotInGames").Enabled, 1)
+            finally
+                PreferencesWindow.Close()
+        } finally {
+            for name, value in saved
+                general[name] := value
+            if !hadSingleTap
+                general.Delete("SingleTap")
+        }
+    }
+
     static FileSearchPage() {
         eq := (n, a, e) => TestRunner.Equal("FileSearchPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -3003,7 +3049,6 @@ class PreferencesTests {
             eq("test box under the hotkey box", sampleX, boxX)
             ui.Result.GetPos(&resultX)
             eq("test result below the label", resultX, hotkeyX)
-            generalHotkeyX := generalHotkeyW := 0
             eq("testing is not a change", PreferencesWindow._dirty, false)
             ; a type added on this page (not saved yet) is used by the test box at once
             ui.List.Items.Push(Map("Name", "Mail", "Kind", "Text", "Pattern", "@"))
@@ -3015,11 +3060,8 @@ class PreferencesTests {
             onGeneral := false
             for ctrl in PreferencesWindow.Pages[general].Controls {
                 onGeneral := onGeneral || (ctrl.Type = "Text" && ctrl.Text = "Selection hotkey")
-                if (ctrl.Type = "Text" && ctrl.Text = "ALTRun hotkey")
-                    ctrl.GetPos(&generalHotkeyX, , &generalHotkeyW)
             }
             eq("hotkey no longer on General", onGeneral, false)
-            eq("hotkey label where General's is", hotkeyX " " hotkeyW, generalHotkeyX " " generalHotkeyW)   ; both in sections: the hotkey boxes line up
             ; the page list: every page visible, and only a little space below the last row (with the icon font, i.e. on Windows)
             pageList := PreferencesWindow.PageList
             eq("page list: no scrolling", SendMessage(0x1028, 0, 0, pageList) >= pageList.GetCount(), true)   ; LVM_GETCOUNTPERPAGE

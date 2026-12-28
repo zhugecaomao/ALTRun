@@ -211,7 +211,7 @@ class PrefsSearchPages {
         structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
         PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
         first := page.Controls.Length + 1
-        ; two per row, as the hotkeys on the General page: cover / max spacing, prefix / sizes (the prefix first, as bars are written:
+        ; two per row: cover / max spacing, prefix / sizes (the prefix first, as bars are written:
         ; H16); four boxes 120 wide, narrower than a hotkey box (Pair narrows both columns alike when the right one wouldn't fit, and
         ; the second row takes the first row's widths and right column); one description for each row (Pair shows the left one's)
         beamRow := PrefsForm.Pair([base "RebarCover", "Prefs.RebarCover", 120, "number"], [base "MaxBarSpacing", "Prefs.MaxBarSpacing", 120, "number"])

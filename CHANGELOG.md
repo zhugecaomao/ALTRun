@@ -12,6 +12,17 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.95]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 通用: 分成两个标签, "打开和启动" (热键, 双击, 启动) 和 "语言和程序" (语言, 外部程序, 发送到菜单和开始菜单), 每个设置占一行. 设置本身没有变
+- 偏好设置 → 通用: 以前为了省地方缩短或去掉的说明恢复了, 例如 "发送到" 菜单 (选中 1 个时弹出编辑对话框, 选中多个时全部直接添加), 区分左右的热键, 在新标签页中打开文件夹, 自动检查更新; 浏览器和文本编辑器也有了说明
+- 偏好设置 → 通用: "游戏中不响应双击" 在没有设双击呼出时变灰
+
 ## [2026.12.16.94]
 
 测试版。
@@ -3045,7 +3056,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.94...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.95...HEAD
+[2026.12.16.95]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.94...2026.12.16.95
 [2026.12.16.94]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.93...2026.12.16.94
 [2026.12.16.93]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.92...2026.12.16.93
 [2026.12.16.92]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.91...2026.12.16.92
