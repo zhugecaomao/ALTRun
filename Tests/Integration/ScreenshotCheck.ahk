@@ -44,6 +44,11 @@ State(name := "") {                                                         ; wh
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (-?\d+)', &m) ? m[1] : ""
 }
+; The text of a notice whose program is busy: WinGetText asks that program and waits, and by its answer the notice is gone
+TextNow(window) {
+    text := Buffer(400, 0)
+    return (hwnd := WinExist(window)) && DllCall("InternalGetWindowText", "Ptr", DllCall("GetWindow", "Ptr", hwnd, "UInt", 5, "Ptr"), "Ptr", text, "Int", 200) ? StrGet(text) : ""   ; its first child
+}
 Copied() => DllCall("IsClipboardFormatAvailable", "UInt", 8)                ; a picture is on the clipboard
 Start() {
     A_Clipboard := "", Run(program ' "' script '"', , , &pid)
@@ -575,10 +580,13 @@ RecordPart() {
             while (PixelGetColor(left, top + Round(70 * Scale)) != "0x0164C8" && left < wx + 60)
                 left++
             Say("INFO page at " left "," top), Shot("w-before"), A_Clipboard := "", began := A_TickCount
-            EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFileName=long page")
-            Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), WinGetPos(, &webY, , &webH, web), Drag(left, top, left + 690, webY + webH - 12), Click("Up"), Sleep(2500), Shot("w-during")
-            EnvSet("ALTRUN_SHOT", base "copy"), Run(program ' "' script '"', , , &other), Sleep(1500), Check("a long screenshot isn't disturbed by another one", ProcessExist(pid) && !WinExist("ALTRun Screenshot ahk_pid " other)), ProcessWaitClose(other, 4), ProcessClose(other)
+            EnvSet("ALTRUN_SHOT", base "copy`nAutoSave=1`nFileName=long page`nBusyPixels=1000000")
+            Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), WinGetPos(, &webY, , &webH, web), Drag(left, top, left + 690, webY + webH - 12), Click("Up"), Sleep(500)
+            EnvSet("ALTRUN_SHOT", base "copy"), Run(program ' "' script '"', , , &other), Sleep(1500), Check("a long screenshot isn't disturbed by another one", ProcessExist(pid) && !WinExist("ALTRun Screenshot ahk_pid " other)), ProcessClose(other), Shot("w-during")   ; it would show its notice for 2.5 s: this one may end meanwhile
+            ; a big picture says that it is being copied, until it is
+            copying := WaitFor(() => InStr(TextNow("ALTRun Notice ahk_pid " pid), "Copying") > 0 || Copied(), 60000) && !Copied(), copying ? Shot("w-copying") : 0
             WaitFor(Copied, 60000)
+            Check("a big picture: says that it is being copied", copying), Check("gone once it is copied", WaitFor(() => !WinExist("ALTRun Notice ahk_pid " pid)))
             long := Clip(), before := 0, wrong := "", seen := 0
             Loop Round((long.H / Scale - 50) / 40) {                          ; (rows of 40 and a heading of 50 pixels at 100%)
                 n := Integer("0x" SubStr(Clip(5, Round((50 + (A_Index - 1) * 40 + 20) * Scale)).Color, 1, 2)), seen++

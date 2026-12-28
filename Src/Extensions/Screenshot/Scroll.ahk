@@ -17,6 +17,7 @@ class Scroll {
         Hotkey("Esc", "Off"), Scroll.Bar.Close(), Scroll.Border.Close(), Clip.Step("long screenshot: " area.W " x " Scroll.Height ", " Scroll.Strips.Length " parts, " Scroll.Why)
         if (Scroll.Stopped = "Cancel")
             ExitApp()
+        Screenshot.ShowCopying({W: area.W, H: Scroll.Height}, area)         ; now: joining and saving by itself take their time too
         Screenshot.Shot := Scroll.Joined(), Scroll.Strips := [], Screenshot.Out := Screenshot.Bordered(Screenshot.Shot)
         Screenshot.AutoSave()
         copied := Screenshot.Copy(Screenshot.Out), Screenshot.ShowSaved(), Screenshot.Finished(copied)

@@ -1316,6 +1316,7 @@ class I18n {
         ; Screenshots: Shot.* are given to Src\Extensions\Screenshot (ScreenshotProvider.TextLines)
         s["Shot.Failed"] := "The screenshot failed: {1}"
         s["Shot.Copied"] := "Copied {1}"
+        s["Shot.Copying"] := "Copying the screenshot..."
         s["Shot.ClipboardBusy"] := "Another program is holding the clipboard. Try again."
         s["Shot.ColorCopied"] := "Copied {1}"
         s["Shot.MagnifierHint"] := "C: copy the color"

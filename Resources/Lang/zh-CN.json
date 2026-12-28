@@ -658,6 +658,7 @@
   "Prefs.Other.DateStamp": "加日期",
   "Shot.Failed": "截图失败: {1}",
   "Shot.Copied": "已复制 {1}",
+  "Shot.Copying": "正在复制截图...",
   "Shot.ClipboardBusy": "剪贴板正被其他程序占用, 请再试一次",
   "Shot.ColorCopied": "已复制 {1}",
   "Shot.MagnifierHint": "按 C 复制颜色",
