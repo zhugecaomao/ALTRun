@@ -129,13 +129,6 @@ class PrefsForm {
         PrefsForm.Below(10, ctrl)
     }
 
-    ; The description in a small window (InfoTip) instead of on the page: "<labelKey>.Tip" in I18n, nothing if there is none; {1} in it: TipNames
-    static Tip(labelKey, controls, box) {
-        if I18n.Strings.Has(labelKey ".Tip")
-            InfoTip.Add(controls, box, I18n.T(labelKey), I18n.T(labelKey ".Tip", PrefsForm.TipNames.Has(labelKey) ? I18n.T(PrefsForm.TipNames[labelKey]) : ""))
-    }
-    static TipNames := Map("Prefs.Shot.Delay", "Sys.ShotDelay")
-
     ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text beside it (InfoTip)
     static TextFits(ctrl, text) {
         ctrl.GetPos(, , &w, &h)
@@ -674,26 +667,28 @@ class PrefsForm {
         return tab
     }
 
-    ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n, or unit), with the description
-    ; beside it (Tip). Returns {Box, All: its controls}
-    static Row(path, labelKey, size, kind := "text", values := "", labels := "", unit := "") {
+    ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n), with the description
+    ; below the box. Returns {Box, All: its controls}
+    static Row(path, labelKey, size, kind := "text", values := "", labels := "") {
         label := PrefsForm.Label(labelKey), box := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind, values, labels), all := [label, box]
-        if (unit != "" || I18n.Strings.Has(labelKey ".Unit"))
-            all.Push(PrefsForm.Unit(box, unit != "" ? unit : labelKey ".Unit"))
-        PrefsForm.Tip(labelKey, all, box), PrefsForm.Below(8, box)
+        if I18n.Strings.Has(labelKey ".Unit")
+            all.Push(PrefsForm.Unit(box, labelKey ".Unit"))
+        PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 3 : 8, box), PrefsForm.Desc(labelKey, PrefsForm.InputX()), PrefsForm._Describe(box, labelKey)
         return {Box: box, All: all}
     }
 
-    ; Check boxes below each other, lined up with the boxes, each [path, labelKey], with their descriptions beside them (Tip); titleKey: what they
-    ; have in common, in the left column ("" = none)
-    static Checks(titleKey, checks*) {
+    ; Check boxes below each other, lined up with the boxes, each [path, labelKey], each with its description below it
+    static Checks(checks*) {
         boxes := []
-        if (titleKey != "")
-            PrefsForm.Label(titleKey, 1)
         for each in checks
-            boxes.Push(box := PrefsForm.Check(each[1], each[2], PrefsForm.InputX())), PrefsForm.Tip(each[2], [box], box)
-        PrefsForm._y += (titleKey != "") ? 4 : 0
+            boxes.Push(box := PrefsForm.Check(each[1], each[2], PrefsForm.InputX())), PrefsForm._Describe(box, each[2])
         return boxes
+    }
+
+    ; Screen readers say the description with the box: going from box to box they skip the gray text
+    static _Describe(box, labelKey) {
+        if PrefsForm.HasDesc(labelKey)
+            InfoTip.Describe(box.Hwnd, I18n.T(labelKey ".Desc"))
     }
 
     ; Where files go: an editable list of typical places, written with environment variables so one setting works on every PC (as the data

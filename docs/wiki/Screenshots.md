@@ -58,7 +58,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. The color and width are remembered
 - **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
-- **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Copy and save): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
+- **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Picture and file): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color and width (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too. Drag it to move it, `Delete` removes it. What you draw next keeps the color and width of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -72,7 +72,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 
 A copied screenshot is in the [clipboard history](Clipboard) too. When another program keeps the clipboard busy, ALTRun waits up to 3 seconds and then asks whether to try again; the picture isn't lost.
 
-Four more steps can follow by themselves, all off by default, in Preferences → Screenshots → Copy and save:
+Four more steps can follow by themselves, all off by default, in Preferences → Screenshots → Afterwards:
 
 | Setting | |
 |---|---|
@@ -93,10 +93,10 @@ When a picture was copied without the step **Adjust and draw**, a small bar come
 | A recording | Open its folder, close |
 | Copied from **Adjust and draw** with `Enter` or ✓ | None: the buttons were there before |
 
-It goes away after 5 seconds (Preferences → Screenshots → Copy and save → **Toolbar stays**, 1 to 60), and stays while the mouse is on it.
+It goes away after 5 seconds (Preferences → Screenshots → Afterwards → **Toolbar stays**, 1 to 60), and stays while the mouse is on it.
 
 ## Where they are saved
-Preferences → Screenshots → Copy and save → **Folder**: choose a place, type one, or pick a folder with **Browse...**. With the mouse on the box you see the folder on this PC:
+Preferences → Screenshots → Picture and file → **Folder**: choose a place, type one, or pick a folder with **Browse...**. With the mouse on the box you see the folder on this PC:
 
 | Written as | Folder |
 |---|---|
@@ -186,7 +186,7 @@ About how large one minute of MP4 gets, worked out from the data rate ALTRun ask
 | 3840 × 2160 | 90 MB | 90 MB (the most there is) |
 
 ### The pointer in a recording
-**Include the mouse pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is another **Include the mouse pointer** (`Cursor`), on the tab **Copy and save** under **Picture**, off by default.
+**Include the mouse pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is another **Include the mouse pointer** (`Cursor`), on the tab **Picture and file** under **Picture**, off by default.
 
 ## Reading text
 Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. ALTRun calls it directly, without saving the picture. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder and your key for its online recognition (`VOLC_AK`, `VOLC_SK` in Preferences → Variables), that script reads online instead.
@@ -201,9 +201,9 @@ Two scripts from the [script library](https://zhugecaomao.github.io/ALTRun/#scri
 | Color Picker (`color`) | `C` copies the color under the mouse | Converts colors (HEX, RGB, HSL...) and keeps the last 10 |
 
 ## Settings
-Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. The page has three tabs, in the order you need them: **Capture**, **Copy and save**, **Pins and recording**. The tables follow them from top to bottom, a row for each setting, with the heading it is under before the colon.
+Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. The page has four tabs, in the order you need them: **Capture**, **Picture and file**, **Afterwards**, **Pins and recording**. The tables follow them from top to bottom, a row for each setting, with the heading it is under before the colon.
 
-- **What a setting does**: rest the mouse on it (its name or its box) to see a short description; it goes when you move the mouse away. For a box to type in, leave the mouse on it to read while you type
+- **What a setting does** is in gray below it, where the name does not say it all. The tables here say more
 - **Finding one**: type a word of it in the search box above the page list (`Ctrl+F`). The tab with the setting is opened, with a bar beside it; `Enter` goes to its box
 - **Gray settings**: with **Turn on screenshots** off all of them are gray, the tabs can still be opened. **JPG quality** can be set only while **Format** is JPG
 - **The example below the file name** shows the name a picture gets, while you type
@@ -222,14 +222,14 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Choosing an area: Click selects | `Detect` | `window` | `window`, `controls`, `off` | What is outlined and taken with a click: Window, Window or control, Nothing. See [Choosing](#choosing) |
 | Choosing an area: Middle click | `Middle` | `pin` | `pin`, `save`, `ocr`, `off` | What the middle button does with the outlined window, or with the area while adjusting: Pin to the screen, Save, Read the text, Nothing |
 | Choosing an area: After choosing | `AfterChoosing` | `adjust` | `adjust`, `copy` | What comes after choosing. Adjust and draw: the outline stays, to change it and draw on the picture. Copy at once: copied right away, for when you rarely draw. `Ctrl` while letting go takes the other one, once |
-| Snap to window edges | `Snap` | 1 | 0, 1 | While you drag, the outline goes to an edge of a window or monitor that is near (with **Click selects** on Window or control, of a control too). Turn it off if you often take areas just beside an edge; `Alt` turns it off for one drag |
-| Show a magnifier with the color under the mouse | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position and the color. `C` copies the color with the magnifier off too |
+| Snap to window edges (Alt: place freely) | `Snap` | 1 | 0, 1 | While you drag, the outline goes to an edge of a window or monitor that is near (with **Click selects** on Window or control, of a control too). Turn it off if you often take areas just beside an edge; `Alt` turns it off for one drag |
+| Show a magnifier (C copies the color) | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position and the color. `C` copies the color with the magnifier off too |
 | Outline: Color | `OutlineColor` | `0078D7` (blue) | A color as `RRGGBB` | The color of the outline while choosing, also of the border around pinned pictures (**Show an outline**) and around the picture (**Add a border in the color of the outline**). Preferences lists six colors; any other can be written in `ALTRun.json`, for example `FF00FF`. Choose one that stands out from what you usually capture |
 | Outline: Width | `OutlineWidth` | 2 | 1 to 10 pixels | How thick the outline is, and the border around the picture (**Add a border in the color of the outline**). The outline is drawn outside the area, so it covers nothing in it |
 | Outline: Darken the rest | `Dim` | 45 | 0 to 90 | How much the screen around the area is darkened while choosing. 0: not at all; more makes the area stand out. The picture itself isn't darkened |
 
-### Copy and save
-![Preferences → Screenshots → Copy and save](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-screenshots-save.png)
+### Picture and file
+![Preferences → Screenshots → Picture and file](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-screenshots-save.png)
 
 | In Preferences | In `ALTRun.json` | Default | Values | What it does |
 |---|---|---|---|---|
@@ -241,11 +241,17 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Picture: Include the mouse pointer | `Cursor` | 0 | 0, 1 | The mouse pointer is in the picture, where it was when the screen stopped. For instructions that show where to click. Not in long screenshots; recordings have one of their own |
 | Picture: Add a border in the color of the outline | `Border` | 0 | 0, 1 | A border around the picture that is copied or saved, in the color and width of the outline (**Color** and **Width** on the tab Capture), for example for a white window on a white page. It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have **Show an outline**), text recognition and recordings |
 | Picture: Cover e-mail addresses and phone numbers | `HidePrivate` | 0 | 0, 1 | Covers the e-mail addresses and phone numbers it finds with gray blocks; takes about 2 seconds for each picture. See [Adjusting and drawing](#adjusting-and-drawing) |
+
+### Afterwards
+![Preferences → Screenshots → Afterwards](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-screenshots-after.png)
+
+| In Preferences | In `ALTRun.json` | Default | Values | What it does |
+|---|---|---|---|---|
 | After copying: Paste into the window you came from | `PasteAfter` | 0 | 0, 1 | After a screenshot is copied, goes back to the window you came from and presses `Ctrl+V` once, for putting many pictures into a chat or a document. Not on the desktop or the taskbar, and not with long screenshots |
 | After copying: Pin to the screen | `PinAfter` | 0 | 0, 1 | A copied picture is also pinned in front of the other windows, to keep it in sight. Not with long screenshots. See [Pinned pictures](#pinned-pictures) |
 | After saving: Copy the file | `CopyFile` | 0 | 0, 1 | After you save a picture (`Ctrl+S`, the disk), its file is on the clipboard, to paste it as an attachment or into a folder. Not with **Save every screenshot automatically** |
 | After saving: Show it in its folder | `ShowFile` | 0 | 0, 1 | After a picture is saved, by you or by **Save every screenshot automatically**, opens its folder in your file manager with the file selected if it can. With **Save every screenshot automatically** that is after every screenshot. Not for recordings, their bar has a button for it |
-| Toolbar stays | `BarSeconds` | 5 | 1 to 60 seconds | How long the bar beside a finished picture or recording stays. Set more if it is gone before you get to it. See [The bar after a screenshot](#the-bar-after-a-screenshot) |
+| Toolbar: Toolbar stays | `BarSeconds` | 5 | 1 to 60 seconds | How long the bar beside a finished picture or recording stays. Set more if it is gone before you get to it. See [The bar after a screenshot](#the-bar-after-a-screenshot) |
 
 ### Pins and recording
 ![Preferences → Screenshots → Pins and recording](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-screenshots-more.png)

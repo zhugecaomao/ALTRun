@@ -1298,16 +1298,16 @@ class PreferencesTests {
         try {
             PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000), page := PreferencesWindow.Pages[PreferencesWindow._page], box := "", name := ""
             for ctrl in page.Controls {
-                if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.Shot.Border"))
-                    box := ctrl
+                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.Where"))
+                    folder := ctrl, box := page.Controls[A_Index + 1]
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.FileName"))
                     name := ctrl, nameBox := page.Controls[A_Index + 1]
             }
-            eq("a check box", InfoTip.TextOf(box.Hwnd), I18n.T("Prefs.Shot.Border.Tip")), eq("a label", InfoTip.TextOf(name.Hwnd), I18n.T("Prefs.Shot.FileName.Tip")), eq("its box", InfoTip.TextOf(nameBox.Hwnd), InfoTip.TextOf(name.Hwnd))
-            for ctrl in page.Controls
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Shot.Delay"))
-                    ok("the name of the command in it", InStr(InfoTip.TextOf(ctrl.Hwnd), I18n.T("Sys.ShotDelay")) > 0)
-            found := PreferencesWindow.MatchedControls(PreferencesWindow.SearchTexts([page]), 1, "163005"), eq("found by the search: the setting it is about", found.Length ? found[1].Text : "", name.Text)
+            ok("the folder: its whole path on this PC", InStr(InfoTip.TextOf(box.Hwnd), ":\") > 0), eq("... its name too", InfoTip.TextOf(folder.Hwnd), InfoTip.TextOf(box.Hwnd)), eq("what a setting does is on the page, not in one", InfoTip.TextOf(nameBox.Hwnd), "")
+            others := ""
+            for key in I18n.Strings
+                others .= TextTools.Match(key, "^Prefs\..*\.Tip$") ? key " " : ""
+            eq("... on every page", others, "")
             PreferencesWindow.ShowTab(2), nameBox.Focus(), Sleep(InfoTip.WaitMs + 100), ok("a box with the focus: nothing by itself", !IsObject(InfoTip.Shown))
             InfoTip.Show(InfoTip._tips[box.Hwnd]), eq("... another setting's comes up meanwhile", IsObject(InfoTip.Shown) ? InfoTip.Shown.Box : "", box.Hwnd), eq("... the focus stays", DllCall("GetFocus", "Ptr"), nameBox.Hwnd)
             here := PreferencesWindow._page, PreferencesWindow.SelectPage(1), ok("another page: gone", !IsObject(InfoTip.Shown)), PreferencesWindow.SelectPage(here), InfoTip.Show(InfoTip._tips[box.Hwnd])
@@ -1357,18 +1357,19 @@ class PreferencesTests {
             ; off: the boxes gray, the tabs can still be looked at; on again: the quality as the format says
             toggle := Find(I18n.T("Prefs.Toggle.Screenshot")), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => !name.Enabled), eq("off", tab.Enabled "|" name.Enabled "|" quality.Enabled, "1|0|0"), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => name.Enabled), eq("on again", name.Enabled "|" quality.Enabled, "1|1")
             ; the search
-            P.ShowTab(1), Search(T("ScrollMax")), eq("search: the tab with the match, a bar beside it", tab.Value "|" Bars(), "3|1"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("Enter: the focus in its box", DllCall("GetFocus", "Ptr"), BoxOf("ScrollMax").Hwnd)
-            P.ShowTab(1), eq("the user goes to a tab without a match: no bar", tab.Value "|" Bars(), "1|0"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("... Enter: back to it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("ScrollMax").Hwnd), "3|1")
-            Search(T("Cursor")), eq("on two tabs: stays at the one shown", tab.Value "|" (Bars() > 0), "3|1"), Search(T("Quality")), eq("only on another: that one", tab.Value, 2), Search("")
+            P.ShowTab(1), Search(T("ScrollMax")), eq("search: the tab with the match, a bar beside it", tab.Value "|" Bars(), "4|1"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("Enter: the focus in its box", DllCall("GetFocus", "Ptr"), BoxOf("ScrollMax").Hwnd)
+            P.ShowTab(1), eq("the user goes to a tab without a match: no bar", tab.Value "|" Bars(), "1|0"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("... Enter: back to it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("ScrollMax").Hwnd), "4|1")
+            Search(T("Cursor")), eq("on two tabs: stays at the one shown", tab.Value "|" (Bars() > 0), "4|1"), Search(T("Quality")), eq("only on another: that one", tab.Value, 2)
+            P.ShowTab(1), Search("{window}"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("a description found, Enter: the box above it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("FileName").Hwnd), "2|1"), Search("")
             ; the Tab key: the tabs, the boxes of the tab shown, then the buttons below
-            P.ShowTab(3), order := "", at := toggle.Hwnd
+            P.ShowTab(4), order := "", at := toggle.Hwnd
             Loop 12 {
                 at := DllCall("GetNextDlgTabItem", "Ptr", P.Gui.Hwnd, "Ptr", at, "Int", false, "Ptr"), ctrl := GuiCtrlFromHwnd(at)
                 order .= !IsObject(ctrl) ? "? " : (ctrl = tab) ? "tabs " : (ctrl = P._helpButton) ? "help" : P.TabOf(P.Pages[P._page], ctrl) " "
                 if (IsObject(ctrl) && ctrl = P._helpButton)
                     break
             }
-            eq("the Tab key", order, "tabs 3 3 3 3 3 3 3 help")
+            eq("the Tab key", order, "tabs 4 4 4 4 4 4 4 help")
         } finally {
             settings["Format"] := saved, P._dirty := false
             if IsObject(P.Gui)
