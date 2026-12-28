@@ -188,7 +188,13 @@ Preferences → Keyboard (`SwitchToRunning` is on the Search Window page). Up to
 ## Features
 Every feature has `Enabled` (1 = on).
 
-![Preferences → Features](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features.png)
+Preferences → Features, on three tabs: **Turn on or off** (every feature with a short description; "Large type" and "Windows context menu" belong to the action panel), **Bookmarks and windows** (the keywords of bookmarks, browser history, windows and menu search, "Show in normal search" for bookmarks and windows, other browsers) and **Terminal and system** (terminal prefix and shell, confirming system actions, Windows Settings pages, hidden commands). The options of a feature that is turned off are grayed out. Applications, File Search, Web Search, Calculator, Clipboard, Snippets, Scripts and Screenshots have a page of their own.
+
+![Preferences → Features → Turn on or off](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features.png)
+
+![Preferences → Features → Bookmarks and windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features-windows.png)
+
+![Preferences → Features → Terminal and system](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features-system.png)
 
 ### Applications
 | Key | Default | Description |
@@ -252,14 +258,14 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | InDefaultResults | 1 | Also show matching bookmarks when you type a name directly (after apps and commands, at most 8) |
 | BrowserFolders | `[]` | Other browsers: User Data (or profile) folders of portable or other Chromium-based browsers; bookmarks and browser history include their profiles. Variables work, relative paths start from ALTRun's folder. See [Portable and other browsers](Bookmarks#portable-and-other-browsers) |
 
-Also in Preferences → Features → Feature options. Reads the bookmarks of every profile of Chrome, Edge, Brave and Vivaldi; Firefox keeps its bookmarks in an SQLite database and isn't supported yet.
+Also in Preferences → Features → Bookmarks and windows. Reads the bookmarks of every profile of Chrome, Edge, Brave and Vivaldi; Firefox keeps its bookmarks in an SQLite database and isn't supported yet.
 
 ### BrowserHistory
 | Key | Default | Description |
 |---|---|---|
 | Keyword | `h` | Keyword that searches the browser history (`h words`; `h ` lists the most recent pages). History is only searched with the keyword |
 
-Also in Preferences → Features → Feature options. See [Browser history](Bookmarks#browser-history).
+Also in Preferences → Features → Bookmarks and windows. See [Browser history](Bookmarks#browser-history).
 
 ### SearchHistory
 | Key | Default | Description |
@@ -292,7 +298,7 @@ Recently opened items are kept in `Data\Knowledge.json`, see [Pinned, frequent a
 | Keyword | `w` | Keyword that searches open windows only; `w ` alone lists all windows |
 | InDefaultResults | 1 | Also show windows whose title matches well when you type directly (after apps and commands, at most 3) |
 
-Also in Preferences → Features → Feature options. Only windows you can see on the taskbar are listed (no tool windows, dialogs, windows on other virtual desktops or ALTRun's own windows).
+Also in Preferences → Features → Bookmarks and windows. Only windows you can see on the taskbar are listed (no tool windows, dialogs, windows on other virtual desktops or ALTRun's own windows).
 
 ### WebSearch
 | Key | Description |
@@ -327,7 +333,7 @@ See [File search](File-Search#settings).
 ### System (system commands)
 | Key | Default | Description |
 |---|---|---|
-| ConfirmActions | 1 | Confirm before shutting down, restarting, logging off or emptying the Recycle Bin |
+| ConfirmActions | 1 | Confirm before shutting down, restarting, signing out, hibernating or emptying the Recycle Bin |
 | SettingsPages | 1 | Also search Windows Settings pages (more than 40, such as Display, Bluetooth, Wi-Fi, Default apps and Windows Update, opening the matching `ms-settings:` page) |
 | Hidden | `[]` | Ids of built-in commands removed with `Ctrl+Del` in the search results (for example `"Printers"`); delete an entry to restore it |
 

@@ -102,7 +102,7 @@ The same windows as on the taskbar:
 The list is read again for each search (reused while you keep typing within a second), so a window opened a moment ago shows up. Windows are never added to the [recent items](Recent) and the learned ranking doesn't apply to them: a window is there only while it is open.
 
 ## Settings
-Preferences → Features: "Window switching" turns the whole feature on or off; under "Feature options", "Show in normal search" and "Keyword" map to:
+Preferences → Features: "Window switching" turns the whole feature on or off; on the "Bookmarks and windows" tab, "Windows keyword" and "Show in normal search" below it map to:
 
 | Setting | Default | Description |
 |---|---|---|
@@ -110,7 +110,7 @@ Preferences → Features: "Window switching" turns the whole feature on or off; 
 | `Features.Windows.Keyword` | `w` | Keyword that searches windows only |
 | `Features.Windows.InDefaultResults` | `1` | Also show windows whose title matches well when typing without the keyword |
 
-To keep windows out of your normal results, turn off "Show in normal search" and use `w` when you want one. To use another keyword (for example `ww` when `w` is one of your own keywords), change "Keyword".
+To keep windows out of your normal results, turn off "Show in normal search" and use `w` when you want one. To use another keyword (for example `ww` when `w` is one of your own keywords), change "Windows keyword".
 
 ## Related pages
 - [Search and shortcuts](Usage): keywords and how results are ranked

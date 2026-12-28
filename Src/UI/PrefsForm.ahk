@@ -281,6 +281,19 @@ class PrefsForm {
             ctrl.Enabled := on ? true : false
     }
 
+    ; A check box with its one-line description right of it, from descX on: a list of many features (the Features page)
+    static CheckRow(path, labelKey, descX) {
+        top := PrefsForm._y, x := PrefsForm.LabelX()
+        ctrl := PrefsForm.Add("Checkbox", "x" x " w" (descX - 8 - x), I18n.T(labelKey))
+        ctrl.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, path) ? 1 : 0
+        PrefsForm.Bind(path, () => ctrl.Value)
+        ctrl.GetPos(, , , &h)
+        PrefsForm._y := top + 1                                             ; the smaller text on the same baseline
+        PrefsForm.Desc(labelKey, descX), PrefsForm._Describe(ctrl, labelKey)
+        PrefsForm._y := top + Max(21, h + 4)                                ; Chinese and Japanese check boxes are taller
+        return ctrl
+    }
+
     ; Check boxes on several pages for one setting: clicking one sets the others (pages are built when first shown, so a later one
     ; starts from the value clicked so far, not from the saved settings); each is bound to the path, all with the same value
     static LinkCheck(path, ctrl, onChange := "") {
@@ -754,18 +767,6 @@ class PrefsForm {
             , PreferencesWindow.GetPath(PreferencesWindow.Working, path), false, () => PreferencesWindow.MarkDirty())
         PrefsForm._current.Controls.Push(ctrl)
         PrefsForm.Bind(path, () => HotkeyBox.Value(ctrl))
-        return ctrl
-    }
-
-    ; A button on the same row as the short input box ("S") above (e.g. "Subfolder depth [4]  [Rebuild file index]")
-    ; "label [input box]" right of a check box on the same row: the box starts at x, the label just before it, centered vertically
-    ; with the check box; labelX: where the label starts, for what is left of it
-    static SideField(rowY, x, path, labelKey, size := "S", &labelX := 0) {
-        label := PrefsForm.Add("Text", "x" x " y" (rowY + 1), I18n.T(labelKey))
-        label.GetPos(, , &labelW)
-        labelX := x - 8 - labelW, label.Move(labelX)
-        ctrl := PrefsForm.Input(x, path, labelKey, size)
-        ctrl.Move(, rowY - 3)
         return ctrl
     }
 

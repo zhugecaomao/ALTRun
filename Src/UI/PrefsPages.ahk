@@ -458,91 +458,60 @@ class PrefsPages {
     }
 
     static BuildFeatures() {
-        PrefsForm.BeginPage("Prefs.Page.Features", 130, true), page := PrefsForm._current   ; in sections: no group labels; 130: room for "Browser bookmarks"
-        PrefsForm.Section("Prefs.EnabledFeatures")
-        checks := Map(), update := ""                                       ; feature -> its check box; update: below, grays out the options of features turned off
-        features := ["Applications", "CustomCommands", "Snippets", "Clipboard", "Calculator", "WebSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu", "FileSearch", "Scripts", "Terminal", "System", "Screenshot", "Help"]
-        columns := 3                                                        ; three columns across the page (maintainer 12-18: the page was full with two)
-        x0 := PrefsForm.LabelX(), columnW := (PrefsForm.ContentX + PrefsForm.ContentW - x0) // columns
-        startY := PrefsForm._y, right := PrefsForm.ContentX + PrefsForm.ContentW
-        rowH := 20                                                          ; row spacing: at least 4 more than a check box (Chinese and Japanese check boxes are taller)
-        for index, feature in features {
-            column := Mod(index - 1, columns), row := (index - 1) // columns
-            PrefsForm._y := startY + row * rowH
-            check := PrefsForm.Check("Features." feature ".Enabled", "Prefs.Feature." feature, x0 + column * columnW, , "", (column = columns - 1) ? right - x0 - column * columnW : columnW)
-            PrefsForm.LinkCheck("Features." feature ".Enabled", check, () => update.Call())   ; a feature's own page may have the same check box at its top (FeatureToggle)
-            checks[feature] := check
-            if (index = 1) {
-                check.GetPos(, , , &checkH)
-                rowH := Max(rowH, checkH + 4)
-                ; the last column (and the keyword boxes below, in line with it) starts after "Show in normal search" in the control
-                ; column and the "Keyword" label before the box, measured in this check box's font: on Windows it wrapped at half the page
-                need := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.ShowInNormal")) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6
-                keywordW := Ceil(Win.TextExtent(check.Hwnd, I18n.T("Prefs.FeatureKeyword")) * 96 / A_ScreenDPI)
-                columnW := Max(columnW, Ceil((PrefsForm.InputX() + need + 8 + keywordW + 8 - x0) / (columns - 1)))
-                check.Move(, , columnW)
-            }
-        }
-        ; then, in the same columns, the action panel's extras (not search features): Large Type, the Windows context menu,
-        ; and Windows Settings pages (part of the system commands)
-        extras := [["Features.LargeType.Enabled", "Prefs.Feature.LargeType"], ["Features.ContextMenu.Enabled", "Prefs.Feature.ContextMenu"]
-                 , ["Features.System.SettingsPages", "Prefs.SettingsPages"]]
-        for extra in extras {
-            index := features.Length + A_Index
-            column := Mod(index - 1, columns)
-            PrefsForm._y := startY + ((index - 1) // columns) * rowH
-            PrefsForm.Check(extra[1], extra[2], x0 + column * columnW, , "", (column = columns - 1) ? right - x0 - column * columnW : columnW)
-        }
-        PrefsForm._y := startY + Ceil((features.Length + extras.Length) / columns) * rowH
-        PrefsForm.Section("Prefs.Section.FeatureOptions")
-        ; each feature's options gray out while it is off (Decisions 12-01): not indented, the check box is in the other section
-        groups := [], from := page.Controls.Length
-        added(when) {                                                       ; the controls added since the last group -> a group enabled while when() is true
-            group := []
+        PrefsForm.BeginPage("Prefs.Page.Features", 130, true), page := PrefsForm._current
+        checks := Map(), groups := [], update := ""                         ; checks: feature -> its check box; groups: the options that gray out with it (Decisions 12-01)
+        options(feature, build) {                                           ; the controls build adds: enabled while the feature is on
+            from := page.Controls.Length, build(), added := []
             Loop page.Controls.Length - from
-                group.Push(page.Controls[from + A_Index])
-            groups.Push({Controls: group, When: when}), from := page.Controls.Length
+                added.Push(page.Controls[from + A_Index])
+            groups.Push({Controls: added, When: IsObject(feature) ? feature : () => checks[feature].Value})
         }
-        PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions")
-        PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden")
-        added(() => checks["System"].Value)
-        PrefsForm._y += 4                                                   ; a little less than Gap: this page is full
-        terminal := PrefsForm.Pair(["Features.Terminal.Prefix", "Prefs.TerminalPrefix", "S"]
-            , ["Features.Terminal.Shell", "Prefs.TerminalShell", "M", "combo", ["cmd", "powershell", "pwsh", "wt"], ["Command Prompt (cmd)", "Windows PowerShell", "PowerShell 7 (pwsh)", "Windows Terminal (wt)"]])
-        ; or a program path with arguments: up to "..." at the right edge, which picks the program (as File manager on the General page)
-        terminal.Second.GetPos(&shellX, &shellY)
-        browseX := PrefsForm.ContentX + PrefsForm.ContentW - 30
-        terminal.Second.Move(, , browseX - 4 - shellX)
-        browse := PrefsForm.Add("Button", "x" browseX " y" (shellY - 1) " w30", I18n.T("Prefs.Browse"))
-        browse.OnEvent("Click", (*) => PrefsPages.BrowseShell(terminal.Second))
-        added(() => checks["Terminal"].Value)
-        ; bookmarks and windows: also in normal search + a keyword that searches only them; browser history (private) and menu search:
-        ; only with their keyword
-        for row in [["Bookmarks", "Prefs.Feature.Bookmarks"], ["Windows", "Prefs.Feature.Windows"], ["BrowserHistory", "Prefs.Feature.BrowserHistory"], ["Menu", "Prefs.Feature.Menu"]] {
-            rowY := PrefsForm._y
-            sideX := x0 + (columns - 1) * columnW                           ; the keyword box: in line with the last column of the features above (maintainer 12-18)
-            beforeX := sideX - 8 - keywordW - 8                             ; what is left of the "Keyword" label
-            if (row[1] = "BrowserHistory" || row[1] = "Menu") {
-                PrefsForm.Label(row[2])
-                PrefsForm._y += 3
-                left := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" (beforeX - PrefsForm.InputX()), I18n.T("Prefs.KeywordOnly"))
-                PrefsForm._y -= 3
-            } else {                                                        ; a table row: the feature's name, then its check box and keyword
-                PrefsForm.Label(row[2], 1)
-                left := PrefsForm.Check("Features." row[1] ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), , , beforeX - PrefsForm.InputX())
+        Switches() {
+            lists := [["Prefs.Section.FeatureFind", ["Applications", "CustomCommands", "FileSearch", "Bookmarks", "BrowserHistory", "SearchHistory", "Windows", "Menu"]]
+                , ["Prefs.Section.FeatureTools", ["Clipboard", "Snippets", "Calculator", "WebSearch", "Scripts", "Terminal", "System", "Screenshot", "Help"]]
+                , ["Prefs.Section.FeatureActions", ["LargeType", "ContextMenu"]]]   ; not search features: extras of the action panel
+            names := 0
+            for each in lists
+                for feature in each[2]
+                    names := Max(names, Ceil(Win.TextExtent(page.Tab.Hwnd, I18n.T("Prefs.Feature." feature)) * 96 / A_ScreenDPI))
+            descX := PrefsForm.LabelX() + PrefsForm.CheckIndent + names + 16   ; the descriptions in one column, right of the longest name
+            for each in lists {
+                PrefsForm.Section(each[1])
+                for feature in each[2] {
+                    setting := "Features." feature ".Enabled", check := PrefsForm.CheckRow(setting, "Prefs.Feature." feature, descX)
+                    PrefsForm.LinkCheck(setting, check, () => update.Call())   ; a feature's own page may have the same check box at its top (FeatureToggle)
+                    checks[feature] := check
+                }
             }
-            boxW := PrefsForm.InputX() + PrefsForm.InputW() - PrefsForm.WidthS - 8 - sideX   ; up to the right edge of Hidden commands' box (maintainer 12-18)
-            field := PrefsForm.SideField(rowY, sideX, "Features." row[1] ".Keyword", "Prefs.FeatureKeyword", boxW, &labelX)
-            left.GetPos(&leftX), left.Move(, , labelX - 8 - leftX)          ; up to the label, as measured
-            field.GetPos(, &fieldY, , &fieldH)
-            PrefsForm._y := Max(rowY + 25, fieldY + fieldH + 8)             ; keyword boxes on two rows at least 5 apart (Chinese / Japanese input boxes are taller)
-            added(((feature) => () => checks[feature].Value)(row[1]))       ; this row's feature (not the loop variable, which moves on)
         }
-        PrefsForm._y -= 3
-        PrefsForm.Desc("Prefs.FeatureKeyword", PrefsForm.LabelX())        ; below the rows' names, as other descriptions on a page in sections
-        from := page.Controls.Length                                        ; the description is for all the rows: never grayed out
-        PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines)})   ; no description: this page is full (it is in the Edit... window)
-        added(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value)   ; the other browsers' folders: read for bookmarks and history
+        Keyword(feature, labelKey) => PrefsForm.Row("Features." feature ".Keyword", labelKey, PrefsPages.NumberW)
+        InNormal(feature, desc) => (PrefsForm.Sub(1), PrefsForm.Check("Features." feature ".InDefaultResults", "Prefs.ShowInNormal", , desc), PrefsForm.Sub(0))
+        ; bookmarks and windows: also in normal search; browser history (private) and menu search: only with their keyword
+        BrowserAndWindows() {
+            PrefsForm.Section("Prefs.Section.Browser")
+            options("Bookmarks", () => (Keyword("Bookmarks", "Prefs.BookmarksKeyword"), InNormal("Bookmarks", I18n.T("Prefs.ShowInNormal.Bookmarks"))))
+            options("BrowserHistory", () => Keyword("BrowserHistory", "Prefs.HistoryKeyword"))
+            options(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value   ; the other browsers' folders: read for bookmarks and history
+                , () => PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines), DescBelowBox: true}))
+            PrefsForm.Section("Prefs.Section.WindowsMenus")
+            options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))))
+            options("Menu", () => Keyword("Menu", "Prefs.MenuKeyword"))
+        }
+        Shell() {                                                           ; one of the list, or a program path with parameters: "..." picks the program
+            PrefsForm.Row("Features.Terminal.Prefix", "Prefs.TerminalPrefix", PrefsPages.NumberW)
+            box := PrefsForm.Row("Features.Terminal.Shell", "Prefs.TerminalShell", PrefsForm.InputW() - 34, "combo", ["cmd", "powershell", "pwsh", "wt"]
+                , ["Command Prompt (cmd)", "Windows PowerShell", "PowerShell 7 (pwsh)", "Windows Terminal (wt)"]).Box
+            box.GetPos(&x, &y, &w)
+            PrefsForm.Add("Button", "x" (x + w + 4) " y" (y - 1) " w30", I18n.T("Prefs.Browse")).OnEvent("Click", (*) => PrefsPages.BrowseShell(box))
+        }
+        TerminalAndSystem() {
+            PrefsForm.Section("Prefs.Section.Terminal")
+            options("Terminal", Shell)
+            PrefsForm.Section("Prefs.Section.System")
+            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")
+                , PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true})))
+        }
+        PrefsForm.Tabs(["Prefs.Features.Tab.Switches", Switches], ["Prefs.Features.Tab.Windows", BrowserAndWindows], ["Prefs.Features.Tab.System", TerminalAndSystem])
         update := () => PrefsPages._GrayFeatureOptions(groups)
         update()
         PrefsPages._features := {Checks: checks, Update: update}

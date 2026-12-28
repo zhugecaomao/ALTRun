@@ -1489,6 +1489,14 @@ class PreferencesTests {
                             ctrl.GetPos(&x, , &w), lineEnd := x + w
                     TestRunner.True("PreferencesFit." lang " " page.Key " right edge (" lineEnd ")", lineEnd = PrefsForm.ContentX + PrefsForm.ContentW - 16)   ; 16: inside the tab
                 }
+                if (page.Key = "Prefs.Page.Features") {                   ; the features' descriptions: one line each
+                    long := ""
+                    for feature in PrefsPages._features.Checks
+                        for ctrl in page.Controls
+                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Feature." feature ".Desc") && (ctrl.GetPos(, , &w), Win.TextExtent(ctrl.Hwnd, ctrl.Text) > Win.Scale(w)))
+                                long .= feature " (" Win.TextExtent(ctrl.Hwnd, ctrl.Text) " > " Win.Scale(w) ") "
+                    TestRunner.Equal("PreferencesFit." lang " feature descriptions on one line", long, "")
+                }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
                     for ctrl in page.Controls
@@ -2333,43 +2341,38 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Features in sections: no group labels; the features in two columns across the page from the left edge, Confirm system
-    ; actions there too; the bookmarks / windows / history rows: their name at the left edge, the keyword in line with the right column
+    ; Preferences → Features on three tabs: a row for each feature with its description right of it; the bookmarks / history / windows / menu
+    ; rows; the terminal and system commands. Each feature's options gray out with it
     static FeaturesPage() {
         eq := (n, a, e) => TestRunner.Equal("FeaturesPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
         PreferencesWindow.Show("Prefs.Page.Features", -3000, -3000)
         try {
-            controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            title := find(controls, "Text", "Prefs.EnabledFeatures"), apps := find(controls, "CheckBox", "Prefs.Feature.Applications")
-            commands := find(controls, "CheckBox", "Prefs.Feature.Snippets"), confirm := find(controls, "CheckBox", "Prefs.ConfirmActions")   ; Snippets: the third (last) column
-            bookmarks := find(controls, "Text", "Prefs.Feature.Bookmarks"), history := find(controls, "Text", "Prefs.Feature.BrowserHistory")
-            found := IsObject(title) IsObject(apps) IsObject(commands) IsObject(confirm) IsObject(bookmarks) IsObject(history)
-            eq("controls found", found, "111111")
-            if (found != "111111")
-                return
-            title.GetPos(&tx), apps.GetPos(&ax), commands.GetPos(&cx), confirm.GetPos(&fx), bookmarks.GetPos(&bx), history.GetPos(&hx)
-            edge := tx + PrefsForm.Indent
-            eq("left edge", ax " " fx " " bx " " hx, edge " " edge " " edge " " edge)
-            eq("labels left-aligned", ControlGetStyle(bookmarks) & 0x2, 0)                  ; SS_RIGHT
-            keywords := "", labels := ""                                    ; the keyword boxes in line with the last column, each label just before its box
-            for index, ctrl in controls
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length) {
-                    ctrl.GetPos(&kx, , &kw), controls[index + 1].GetPos(&ex)
-                    keywords .= ex " ", labels .= (ex - kx - kw) " "
+            page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls, ui := PrefsPages._features, wrong := ""
+            next := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
+            eq("features", ui.Checks.Count, 19)
+            for feature, check in ui.Checks {                               ; each on the first tab, its description on the same row, right of it
+                desc := find(controls, "Text", "Prefs.Feature." feature ".Desc")
+                if !IsObject(desc) {
+                    wrong .= feature " (no description) "
+                    continue
                 }
-            eq("keyword boxes in line with the last column", keywords, cx " " cx " " cx " " cx " ")
-            eq("keyword labels just before their boxes", labels, "8 8 8 8 ")
-            eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Search features")) " " IsObject(PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Feature.System"))), "0 0")
-            ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off
-            ui := PrefsPages._features
-            shell := "", others := ""
-            for index, ctrl in controls {
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.TerminalShell"))
-                    shell := controls[index + 1]
-                if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.BrowserFolders"))
-                    others := controls[index + 1]
+                check.GetPos(&x, &y, &w, &h), desc.GetPos(&dx, &dy, , &dh)
+                if (PreferencesWindow.TabOf(page, check) != 1 || PreferencesWindow.TabOf(page, desc) != 1 || dx < x + w || Abs(y + h / 2 - dy - dh / 2) > 3)
+                    wrong .= feature " "
             }
+            eq("descriptions on their rows", wrong, "")
+            on := ""
+            for key in ["Prefs.BookmarksKeyword", "Prefs.HistoryKeyword", "Prefs.BrowserFolders", "Prefs.WindowsKeyword", "Prefs.MenuKeyword", "Prefs.TerminalPrefix", "Prefs.TerminalShell", "Prefs.SysHidden"]
+                on .= PreferencesWindow.TabOf(page, find(controls, "Text", key))
+            for key in ["Prefs.ConfirmActions", "Prefs.SettingsPages"]
+                on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
+            eq("what is on the other tabs", on, "22222333" "33")
+            features := PreferencesWindow.Working["Features"]
+            eq("keywords", next("Prefs.BookmarksKeyword").Value " " next("Prefs.HistoryKeyword").Value " " next("Prefs.WindowsKeyword").Value " " next("Prefs.MenuKeyword").Value
+                , features["Bookmarks"]["Keyword"] " " features["BrowserHistory"]["Keyword"] " " features["Windows"]["Keyword"] " " features["Menu"]["Keyword"])
+            confirm := find(controls, "CheckBox", "Prefs.ConfirmActions"), settingsPages := find(controls, "CheckBox", "Prefs.SettingsPages")
+            shell := next("Prefs.TerminalShell"), others := next("Prefs.BrowserFolders"), history := next("Prefs.HistoryKeyword"), menuBox := next("Prefs.MenuKeyword")
             showBookmarks := "", showWindows := ""
             for ctrl in controls
                 if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.ShowInNormal")) {
@@ -2379,33 +2382,32 @@ class PreferencesTests {
                         showWindows := ctrl
                 }
             ; Shell: "..." picks the program, at the right edge like Edit... of Hidden commands (as File manager on the General page),
-            ; and the box isn't shown with its text highlighted (it was, after being widened)
+            ; and the box isn't shown with its text highlighted
             browse := "", editRight := ""
-            shell.GetPos(&sx, &sy, &sw)
-            for ctrl in controls {
-                ctrl.GetPos(&x, &y, &w)
-                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.Browse") && Abs(y - sy) <= 2)
+            shell.GetPos(&sx, &sy, &sw), PreferencesTests._Next(controls, next("Prefs.SysHidden")).GetPos(&x, , &w), editRight := x + w
+            for ctrl in controls
+                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.Browse") && (ctrl.GetPos(, &y), Abs(y - sy) <= 2))
                     browse := ctrl
-                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.EditList") && editRight = "")
-                    editRight := x + w
-            }
             eq("shell: a browse button", IsObject(browse), true)
             if IsObject(browse) {
                 browse.GetPos(&bx2, , &bw)
-                eq("shell: browse at the right edge, the box up to it", (bx2 + bw = editRight) " " (bx2 - (sx + sw)), "1 " Win.Scale(4))
+                eq("shell: browse at the right edge, the box up to it", (Abs(bx2 + bw - editRight) <= 1) " " (Abs(bx2 - (sx + sw) - Win.Scale(4)) <= 1), "1 1")
             }
             selection := SendMessage(0x140, 0, 0, shell)                     ; CB_GETEDITSEL: start | end << 16
             eq("shell: text not selected", (selection & 0xFFFF) = (selection >> 16), true)
             eq("shell text: quoted with a space", PrefsPages.ShellText("C:\Program Files\Git\git-bash.exe") "|" PrefsPages.ShellText("D:\Tools\pwsh.exe")
                 , '"C:\Program Files\Git\git-bash.exe"|D:\Tools\pwsh.exe')
             eq("shell text: read back", TerminalProvider.Parse(PrefsPages.ShellText("C:\Program Files\Git\git-bash.exe")).Program, '"C:\Program Files\Git\git-bash.exe"')
-            state := () => confirm.Enabled " " shell.Enabled " " showBookmarks.Enabled " " showWindows.Enabled " " others.Enabled
+            ; each feature's options gray out while it is off (Decisions 12-01); Other browsers while both bookmarks and history are off.
+            ; A control on a tab not shown is always disabled: read each tab while it is shown
+            state := () => (PreferencesWindow.ShowTab(3), first := confirm.Enabled settingsPages.Enabled " " shell.Enabled, PreferencesWindow.ShowTab(2)
+                , first " " showBookmarks.Enabled " " showWindows.Enabled " " history.Enabled " " others.Enabled " " menuBox.Enabled)
             saved := Map()
             for feature in ["System", "Terminal", "Bookmarks", "Windows", "BrowserHistory"]
                 saved[feature] := ui.Checks[feature].Value
             try {
-                for row in [[[1, 1, 1, 1, 1], "1 1 1 1 1"], [[0, 1, 1, 1, 1], "0 1 1 1 1"], [[1, 0, 1, 1, 1], "1 0 1 1 1"]
-                          , [[1, 1, 0, 1, 1], "1 1 0 1 1"], [[1, 1, 0, 1, 0], "1 1 0 1 0"], [[1, 1, 1, 0, 0], "1 1 1 0 1"]] {
+                for row in [[[1, 1, 1, 1, 1], "11 1 1 1 1 1 1"], [[0, 1, 1, 1, 1], "00 1 1 1 1 1 1"], [[1, 0, 1, 1, 1], "11 0 1 1 1 1 1"]
+                          , [[1, 1, 0, 1, 1], "11 1 0 1 1 1 1"], [[1, 1, 0, 1, 0], "11 1 0 1 0 0 1"], [[1, 1, 1, 0, 0], "11 1 1 0 0 1 1"]] {
                     for i, feature in ["System", "Terminal", "Bookmarks", "Windows", "BrowserHistory"]
                         ui.Checks[feature].Value := row[1][i]
                     ui.Update.Call()
@@ -2977,13 +2979,8 @@ class PreferencesTests {
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
                             , Format("{1} {1} {1}", Win.Scale(PrefsPages.NumberW)))
                     case "Prefs.Page.Features":
-                        ; the four keyword boxes: from the last column up to the right edge of Hidden commands' box (maintainer 12-18)
-                        PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.SysHidden"))).GetPos(&hx, , &hw)
-                        rights := ""
-                        for index, ctrl in controls
-                            if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.FeatureKeyword") && index < controls.Length)
-                                controls[index + 1].GetPos(&x, , &w), rights .= (x + w) " "
-                        eq("Features: the four keyword boxes end with Hidden commands' box", rights, Format("{1} {1} {1} {1} ", hx + hw))
+                        eq("Features: the four keyword boxes", width(controls, "Prefs.BookmarksKeyword") " " width(controls, "Prefs.HistoryKeyword") " " width(controls, "Prefs.WindowsKeyword") " " width(controls, "Prefs.MenuKeyword")
+                            , Format("{1} {1} {1} {1}", Win.Scale(PrefsPages.NumberW)))
                         for index, ctrl in controls
                             if (ctrl.Type = "Edit")
                                 ctrl.GetPos(&x, , &w), (x + w > right + 1) && eq("Features: inside the page", ctrl.Value, "")

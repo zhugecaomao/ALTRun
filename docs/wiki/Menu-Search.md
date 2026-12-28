@@ -47,7 +47,7 @@ It works with programs that have a standard Windows menu bar, such as Notepad4, 
 Preferences → Hotkeys → Add...: the action "Search in ALTRun" with the search text `m ` (with the space), for example on `Ctrl+Shift+M`. Pressing it in a program lists that program's menu right away. See [Custom hotkeys](Hotkeys).
 
 ## Settings
-Preferences → Features: "Menu search" turns it on or off; under "Feature options", "Keyword" sets the keyword.
+Preferences → Features: "Menu search" turns it on or off; on the "Bookmarks and windows" tab, "Menu keyword" sets the keyword.
 
 | Setting | Default | Description |
 |---|---|---|
