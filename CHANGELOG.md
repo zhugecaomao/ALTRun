@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.104]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 脚本 分成三个标签, 列表和说明不再挤在一页. 设置一个不少, 已保存的内容不变
+  - **脚本**: 列表从 5 行加高到 15 行左右; 新增 **编辑**, **运行**, **更多** 按钮, 以前这些只能双击或右键. 筛选框移到列表下面, 和其他列表页一样
+  - **文件夹和搜索**: "文件夹" 和 "包括子文件夹" 补上说明: 留空是什么意思, 往下找几层, 哪些文件夹和文件不算; "搜索关键字" 的框和其他页一样宽
+  - **自己写脚本**: 脚本开头的 `@altrun` 注释一行一项, 四种运行方式各有一句说明, 并链接到 Wiki 的例子
+
 ## [2026.12.16.103]
 
 测试版。
@@ -3144,7 +3156,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.103...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.104...HEAD
+[2026.12.16.104]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.103...2026.12.16.104
 [2026.12.16.103]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.102...2026.12.16.103
 [2026.12.16.102]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.101...2026.12.16.102
 [2026.12.16.101]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.100...2026.12.16.101

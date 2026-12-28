@@ -111,6 +111,8 @@ class Shots {
             ["prefs-snippets-expand", Shots.Theme, "-Preferences Snippets:3", () => Shots.Preferences()],
             ["prefs-calculator", Shots.Theme, "-Preferences Calculator", () => Shots.Preferences()],
             ["prefs-scripts",    Shots.Theme, "-Preferences Scripts", () => Shots.PrefsScripts()],
+            ["prefs-scripts-folder", Shots.Theme, "-Preferences Scripts:2", () => Shots.Preferences()],
+            ["prefs-scripts-write", Shots.Theme, "-Preferences Scripts:3", () => Shots.Preferences()],
             ["prefs-filesearch", Shots.Theme, "-Preferences FileSearch", () => Shots.Preferences()],   ; Wiki: file search (a tab each)
             ["prefs-filesearch-results", Shots.Theme, "-Preferences FileSearch:2", () => Shots.Preferences(), () => Shots.FilesInNormalResults()],   ; Wiki: file search (files in normal results)
             ["prefs-searchsources", Shots.Theme, "-Preferences FileIndex", () => Shots.Preferences()],   ; Wiki: file search

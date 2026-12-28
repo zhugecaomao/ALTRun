@@ -9,21 +9,36 @@
 ## Your own scripts
 
 Put your own scripts into the `Scripts\` folder and you can find and run them by name or keyword in the search window, like Raycast's Script Commands.
-- **Where**: beside the program when its folder is writable, otherwise `%APPDATA%\ALTRun\Scripts`; another folder can be set in Preferences → Scripts → **Folder** (for example one you keep in sync elsewhere; empty = the default, shown in gray in the box). Preferences → Scripts → "Open Scripts Folder", or search for "Open Scripts Folder". It starts empty: ready-made scripts are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) (Preferences → Scripts → "Browse Script Library")
-- **Subfolders**: only the scripts in the folder itself are read, unless **Include subfolders** (right of the folder's buttons) is ticked (off by default; since test build 2026.12.16.26). Then the scripts in its subfolders are found and run like the others, up to three levels down, and run in their own folder. Folders named `Lib` (AutoHotkey's library folder, for `#Include` files), `node_modules` or `venv`, and folders whose name starts with `.` or `_`, are skipped: keep helper files and libraries there and they don't show up as commands
+- **Where**: beside the program when its folder is writable, otherwise `%APPDATA%\ALTRun\Scripts`; another folder can be set in Preferences → Scripts → Folder and search → **Folder** (for example one you keep in sync elsewhere; empty = the default, shown in gray in the box). Preferences → Scripts → "Open Scripts Folder", or search for "Open Scripts Folder". It starts empty: ready-made scripts are in the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) (Preferences → Scripts → "Browse Script Library")
+- **Subfolders**: only the scripts in the folder itself are read, unless **Include subfolders** (Preferences → Scripts → Folder and search) is ticked (off by default; since test build 2026.12.16.26). Then the scripts in its subfolders are found and run like the others, up to three levels down, and run in their own folder. Folders named `Lib` (AutoHotkey's library folder, for `#Include` files), `node_modules` or `venv`, and folders whose name starts with `.` or `_`, are skipped: keep helper files and libraries there and they don't show up as commands
 - **Files that aren't commands**: a script file whose name starts with `_` or `.` isn't read, in the folder itself and in its subfolders (since test build 2026.12.16.66). Name files other scripts `#Include` that way, or scripts you only start by double-clicking: `_tray settings.ahk` stays beside your scripts, but isn't in the search results or the list in Preferences. A hotkey set for such a script no longer works; rename the file without the `_` to use it from ALTRun again
 - **Kinds**: `.ahk` and `.ah2` (AutoHotkey v2, run with the AutoHotkey inside ALTRun, nothing else to install; for an AutoHotkey v1 script, make a [custom command](Custom-Commands) that opens the file instead: it runs with the program Windows opens `.ahk` files with), `.ps1`, `.bat` / `.cmd`, `.py` (needs Python)
-- **Only scripts in the results**: type **`script `** (all of them) or **`script name`**. Typing just `script`, without the space, shows a hint after the names that start with "script"; `Enter` on it completes `script `; while typing, e.g. `scr`, the hint is at the end of the list. Change the keyword in Preferences → Scripts → "Search keyword"
-- **On / off**: **Turn on script commands** at the top of Preferences → Scripts (on by default) is the same setting as "Scripts" on the Features page; the two stay in step. While it is off, scripts are not in the search results or in the actions for selected content, and the rest of the page is grayed out
-- **Preferences → Scripts** lists the scripts found: the folder's own first, then each subfolder's, with a **Folder** column when a script is in a subfolder. The **Filter** box right of "Scripts found" shows only the scripts with all its words in a column (the folder too; pinyin initials work for Chinese names). Select a script to see its description (when provided), requirements, declared network access and full path below the list; a long one makes room by moving the note below down, and if it still doesn't fit, rest the mouse on it to see all of it. Double-click a script to edit it in the text editor set in Preferences → General → **Text editor**; when none is set, with the program registered for the file type's **Edit** action, else Notepad. Right-click a script, or press the Menu key / `Shift+F10`, for **Edit** (the same as a double-click), **Edit with** *program* (only when a text editor is set and Windows registers another program for the type's **Edit**, for example Notepad++ for `.ahk` while the text editor is VS Code), **Run**, **Reveal in File Manager** and **Copy Path**:
+- **Only scripts in the results**: type **`script `** (all of them) or **`script name`**. Typing just `script`, without the space, shows a hint after the names that start with "script"; `Enter` on it completes `script `; while typing, e.g. `scr`, the hint is at the end of the list. Change the keyword in Preferences → Scripts → Folder and search → "Search keyword"
+- **On / off**: **Turn on script commands** at the top of Preferences → Scripts (on by default) is the same setting as "Scripts" on the Features page; the two stay in step. While it is off, scripts are not in the search results or in the actions for selected content, and the rest of the page is grayed out (the tabs can still be looked at)
+
+Preferences → Scripts, on three tabs:
+
+| Tab | What is there |
+|---|---|
+| **Scripts** | The scripts found, with what the selected one is and needs; edit, run, filter; "Open Scripts Folder" and "Browse Script Library" |
+| **Folder and search** | The **Folder**, **Include subfolders** and the **Search keyword** |
+| **Write your own** | The [settings a script can have](#settings-in-the-script) in the comments at its top, each with a short explanation |
+
+- **The list**: the folder's own scripts first, then each subfolder's, with a **Folder** column when a script is in a subfolder. The **Filter** box below the list shows only the scripts with all its words in a column (the folder too; pinyin initials work for Chinese names). Select a script to see its description (when provided), requirements, declared network access and full path below the list; when it is longer than four lines, rest the mouse on it to see all of it. Double-click a script to edit it in the text editor set in Preferences → General → **Text editor**; when none is set, with the program registered for the file type's **Edit** action, else Notepad.
+- **Edit**, **Run** and **More** below the list are about the selected script, and gray until you select one. **Edit** does the same as a double-click. **Run** runs it; one that needs an argument opens the search window with its keyword typed, ready for the text. **More** has the rest of the right-click menu
+- **Right-click** a script, or press the Menu key / `Shift+F10`, for **Edit**, **Edit with** *program* (only when a text editor is set and Windows registers another program for the type's **Edit**, for example Notepad++ for `.ahk` while the text editor is VS Code), **Run**, **Update to …** (a [newer version in the script library](#updates-of-library-scripts)), **Reveal in File Manager** and **Copy Path**
 
 ![Preferences → Scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts.png)
+
+![Preferences → Scripts → Folder and search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts-folder.png)
 
 An AutoHotkey script run again before its last run has ended stops at AutoHotkey's "An older instance of this script is already running. Replace it?" prompt, unless it says what to do: put `#SingleInstance Off` under `#Requires` in a script that does one thing and ends, so both runs go ahead. A script with a window: `#SingleInstance Force` closes the open window and opens a new one; to keep it and bring it to the front instead, use `Off` and look for the window yourself, as the library's PT Tools does.
 
 ## Settings in the script
 
-Comments at the top of a script can hold these settings (the comment markers `;` `#` `REM` `::` `//` all work; all are optional):
+Comments at the top of a script can hold these settings (the comment markers `;` `#` `REM` `::` `//` all work; all are optional). Preferences → Scripts → **Write your own** has a short version of this table:
+
+![Preferences → Scripts → Write your own](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-scripts-write.png)
 
 | Setting | Description |
 |---|---|
@@ -50,7 +65,7 @@ Each library script has a version (`@altrun.version`, a date like ALTRun's versi
 | An older version of the library, unchanged | **"Script Update Available: Translate"** in the empty search box (typing `update` finds it too). `Enter` updates it; `→`: **Browse Script Library** or **Skip These Versions** (you'll be told again when there is a newer one) |
 | Changed by you (its content isn't any version of the library) | The same row says so, and `Enter` opens the script library to compare: your copy is never replaced |
 
-Several scripts share one row ("Script Updates Available: Translate, OCR"); `Enter` updates the unchanged ones. Preferences → Scripts shows the selected script's version and the newer one below the list, and right-click → **Update to …** updates just that script.
+Several scripts share one row ("Script Updates Available: Translate, OCR"); `Enter` updates the unchanged ones. Preferences → Scripts shows the selected script's version and the newer one below the list, and **More** (or right-click) → **Update to …** updates just that script.
 
 An update downloads the script from this repository on GitHub (raw.githubusercontent.com; the CNB mirror, cnb.cool, when that fails), checks its SHA256 against the list, keeps your old copy next to it as `name.ahk.bak` (an older `.bak` is overwritten) and then replaces it. A copy you changed after the check isn't replaced. When the new version connects to websites your copy didn't (`@altrun.network`), it asks first. An update that needs a newer ALTRun (`@altrun.min_altrun`) isn't offered until you update ALTRun. A copy saved with other line endings (for example by git or an editor) still counts as unchanged. Skipped versions are kept in `Data\Update.json`.
 
@@ -106,7 +121,7 @@ What a script receives (since 2026.11.25; the same for text in the [clipboard hi
 
 A refused script stays in the list with the reason in gray and doesn't run. Windows limits a command line to 32767 characters: for very long text (a whole article), let the script read the clipboard itself (`A_Clipboard` in AutoHotkey, `Get-Clipboard` in PowerShell).
 
-The "Types" column of Preferences → Scripts shows each script's types.
+The "Content types" column of Preferences → Scripts shows each script's types.
 
 Example (`Scripts\Hash selected.ps1`): select one or more files in Explorer, press `Ctrl+Alt+\` and pick it; their SHA256 hashes open in the text editor. `File, Files` covers one file and several:
 ```powershell

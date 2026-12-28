@@ -543,8 +543,8 @@ class PrefsForm {
     ; Several buttons side by side, from the labels' left edge to the right edge: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
     static Buttons(specs*) => PrefsForm._ButtonRow("", specs.Length, specs, , PrefsForm.LabelX())
 
-    ; Buttons side by side, each width wide (wider if its text needs it), from the left: not the whole row (Scripts, maintainer 12-16)
-    static ShortButtons(width, group, specs*) => PrefsForm._ButtonRow(group, specs.Length, specs, width)
+    ; Buttons side by side, each width wide (wider if its text needs it), from the labels' left edge: not the whole row (Scripts, maintainer 12-16)
+    static ShortButtons(width, specs*) => PrefsForm._ButtonRow("", specs.Length, specs, width, PrefsForm.LabelX())
 
     ; Rows of buttons in a grid of columns, from the left: a row with fewer buttons leaves the last columns empty (Advanced page, Decisions 12-16)
     static ColumnButtons(columns, specs*) => PrefsForm._ButtonRow("", columns, specs)

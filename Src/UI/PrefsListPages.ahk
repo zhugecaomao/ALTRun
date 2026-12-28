@@ -523,56 +523,67 @@ class PrefsListPages {
     ; EditScript; a filter box on the section's title row; the Folder column only when a script is in a subfolder). The check box at the top
     ; is the one on the Features page too (FeatureToggle); with it off the rest is grayed out
     static BuildScripts() {
-        PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true), page := PrefsForm._current
-        PrefsForm.Section("Prefs.Section.Scripts")
+        PrefsForm.BeginPage("Prefs.Page.Scripts", 146, true), page := PrefsForm._current
         grayOut := ""
         toggle := PrefsForm.FeatureToggle("Scripts", "Prefs.Toggle.Scripts", () => grayOut.Call())   ; also after a click on the Features page
-        after := page.Controls.Length
-        folder := PrefsForm.Field("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder")
-        Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)            ; empty = this folder (#802)
-        PrefsForm._y += 4
-        before := page.Controls.Length
-        PrefsForm.ShortButtons(120, ""                                      ; the script library: the website's list of ready-made scripts; 120, not the whole row (maintainer 12-16)
-            , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
-            , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
-        page.Controls[before + 2].GetPos(&bx, &by, &bw, &bh)                ; the second button
-        subfolders := PrefsForm.Add("CheckBox", "x" (bx + bw + 16), I18n.T("Prefs.ScriptSubfolders"))
-        subfolders.GetPos(, , , &ch)
-        subfolders.Move(, by + (bh - ch) // 2, PrefsForm.ContentX + PrefsForm.ContentW - (bx + bw + 16))
-        subfolders.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Scripts.Subfolders") ? 1 : 0
-        PrefsForm.Bind("Features.Scripts.Subfolders", () => subfolders.Value)
-        PrefsForm.Field("Features.Scripts.Keyword", "Prefs.ScriptKeyword", 120)
-        before := page.Controls.Length
-        PrefsForm.Section("Prefs.Section.ScriptList")
-        title := page.Controls[before + 1], line := page.Controls[before + 2]
-        title.GetPos(, &ty)
-        filterW := 160, filterX := PrefsForm.ContentX + PrefsForm.ContentW - filterW
-        filterBox := PreferencesWindow.Gui.Add("Edit", "x" filterX " y" (ty - 4) " w" filterW " r1 -Multi Hidden")   ; not Add: filtering doesn't change the settings
-        page.Controls.Push(filterBox)
-        Win.SetCueBanner(filterBox.Hwnd, I18n.T("Prefs.Filter"))
-        filterBox.OnEvent("Change", (*) => PrefsListPages._FillScripts(false))
-        title.Move(, , filterX - 8 - PrefsForm.ContentX), line.Move(, , filterX - 8 - PrefsForm.ContentX)   ; the title and its line end before the box
-        listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
-            , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.Folder"), I18n.T("Prefs.Col.File")])
-        for index, width in [105, 60, 80, 80, 130, 0, 80]   ; the Folder column only with a script in a subfolder (_FillScripts); the last one (File) fills the rest
-            listView.ModifyCol(index, width)
-        listView.OnEvent("DoubleClick", (ctrl, row) => IsObject(script := PrefsListPages._ScriptAt(row)) ? ScriptProvider.EditScript(script)
-            : (row && !ScriptProvider.Scripts.Length) ? ActionCatalog.OpenUrl(App.Website "#scripts") : "")   ; the "no scripts yet" row: the script library
-        listView.OnEvent("ItemSelect", (ctrl, row, selected) => PrefsListPages._ShowScriptDetail(selected ? row : 0))
-        listView.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => PrefsListPages._ScriptMenu(row, x, y))
-        listView.OnNotify(-12, (ctrl, lParam) => PrefsListPages._ScriptRowDraw(lParam))   ; NM_CUSTOMDRAW: a filter script that can't run is red
-        PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := "", PrefsListPages._scriptFilter := filterBox   ; created below: not the control of a window closed before
-        PrefsListPages._FillScripts()
-        PrefsForm.Below(6, listView)
-        PrefsListPages._scriptDetail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r4 " Win.GrayText " 0x180")   ; a fixed height: rows moved while the page is shown leave their old text behind;
+        after := page.Controls.Length, PrefsForm._y += 2
+        List() {
+            PrefsForm.Desc("Prefs.Section.ScriptList", PrefsForm.ContentX)
+            PrefsForm.ShortButtons(120                                      ; the script library: the website's list of ready-made scripts
+                , ["Prefs.ScriptsFolder", (*) => (ScriptProvider.OpenFolder(), PrefsListPages._FillScripts())]
+                , ["Prefs.ScriptLibrary", (*) => ActionCatalog.OpenUrl(App.Website "#scripts")])
+            PrefsForm._y += 4, top := PrefsForm._y, buttonsY := PrefsForm.ButtonY - 54   ; the buttons where the other lists have them (PrefsForm.List)
+            listView := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h126 -Multi NoSort Grid ReadOnly"
+                , [I18n.T("Prefs.Col.Name"), I18n.T("Prefs.Col.Keyword"), I18n.T("Prefs.Col.Argument"), I18n.T("Prefs.Col.Selection"), I18n.T("Prefs.Col.Mode"), I18n.T("Prefs.Col.Folder"), I18n.T("Prefs.Col.File")])
+            for index, width in [105, 60, 80, 80, 130, 0, 80]   ; the Folder column only with a script in a subfolder (_FillScripts); the last one (File) fills the rest
+                listView.ModifyCol(index, width)
+            listView.OnEvent("DoubleClick", (ctrl, row) => IsObject(script := PrefsListPages._ScriptAt(row)) ? ScriptProvider.EditScript(script)
+                : (row && !ScriptProvider.Scripts.Length) ? ActionCatalog.OpenUrl(App.Website "#scripts") : "")   ; the "no scripts yet" row: the script library
+            listView.OnEvent("ItemSelect", (ctrl, row, selected) => PrefsListPages._ShowScriptDetail(selected ? row : 0))
+            listView.OnEvent("ContextMenu", (ctrl, row, isRightClick, x, y) => PrefsListPages._ScriptMenu(row, x, y))
+            listView.OnNotify(-12, (ctrl, lParam) => PrefsListPages._ScriptRowDraw(lParam))   ; NM_CUSTOMDRAW: a filter script that can't run is red
+            PreferencesWindow.Gui.SetFont("s8")
+            detail := PrefsForm.Add("Text", "x" PrefsForm.ContentX " w" PrefsForm.ContentW " r4 " Win.GrayText " 0x180")   ; a fixed height, four lines: the list doesn't move with the text;
                                                                             ; SS_NOPREFIX: & shows as it is; SS_NOTIFY: gets the mouse, for the whole text of one cut off
-        PrefsListPages._scriptTip := InfoTip.Add([PrefsListPages._scriptDetail], PrefsListPages._scriptDetail, "", "")   ; the whole text when it is cut off (_ShowScriptDetail)
-        PrefsForm.Below(6, PrefsListPages._scriptDetail)
-        PrefsForm.Note("Prefs.ScriptsNote")
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+            PreferencesWindow.Gui.SetFont("s9")
+            detail.GetPos(, , , &detailH), detail.Move(, buttonsY - 8 - detailH), listView.Move(, , , buttonsY - 8 - detailH - 6 - top)   ; the list takes what is left
+            PrefsForm._y := buttonsY, buttons := []
+            for each in [["Action.EditFile", ScriptProvider.EditScript.Bind(ScriptProvider)], ["Action.Run", (script) => PrefsListPages._RunScript(script)]]
+                buttons.Push(button := PrefsForm.Add("Button", (A_Index = 1 ? "" : "x+8 yp ") "w80", I18n.T(each[1])))
+                , button.OnEvent("Click", ((run, *) => IsObject(script := PrefsListPages._ScriptAt(listView.GetNext())) ? run(script) : "").Bind(each[2]))
+            buttons.Push(more := PrefsForm.Add("Button", "x+8 yp w80", I18n.T("Prefs.More")))
+            PrefsForm.MenuButton(more, () => IsObject(script := PrefsListPages._ScriptAt(listView.GetNext())) ? PrefsListPages.ScriptActions(script, false) : [], "")
+            filterBox := PreferencesWindow.Gui.Add("Edit", "x" (PrefsForm.ContentX + PrefsForm.ContentW - 160) " yp+1 w160 r1 -Multi Hidden")   ; not Add: filtering doesn't change the settings
+            page.Controls.Push(filterBox)
+            Win.SetCueBanner(filterBox.Hwnd, I18n.T("Prefs.Filter"))
+            filterBox.OnEvent("Change", (*) => PrefsListPages._FillScripts(false))
+            PrefsListPages._scriptList := listView, PrefsListPages._scriptDetail := detail, PrefsListPages._scriptFilter := filterBox, PrefsListPages._scriptButtons := buttons
+            PrefsListPages._scriptTip := InfoTip.Add([detail], detail, "", "")   ; the whole text when it is cut off (_ShowScriptDetail)
+            PrefsListPages._FillScripts()
+        }
+        FolderAndSearch() {
+            PrefsForm.Section("Prefs.Section.ScriptFolder")
+            folder := PrefsForm.Row("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder").Box
+            Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)        ; empty = this folder (#802)
+            PrefsForm.Check("Features.Scripts.Subfolders", "Prefs.ScriptSubfolders")
+            PrefsForm.Section("Prefs.Section.ScriptSearch")
+            PrefsForm.Row("Features.Scripts.Keyword", "Prefs.ScriptKeyword", 190)   ; as wide as on the other pages (maintainer 12-28)
+        }
+        WriteYourOwn() {
+            PrefsForm.Section("Prefs.Section.ScriptComments")
+            for key in ["Prefs.ScriptTag.Title", "Prefs.ScriptTag.Keyword", "Prefs.ScriptTag.Argument", "Prefs.ScriptTag.Selection", "Prefs.ScriptTag.Mode"
+                , "Prefs.ScriptTag.Window", "Prefs.ScriptTag.Silent", "Prefs.ScriptTag.Output", "Prefs.ScriptTag.Filter"] {
+                top := PrefsForm._y, step := A_Index > 5 ? 16 : 0           ; what @altrun.mode can be: one step in
+                PrefsForm.Add("Text", "x" (PrefsForm.ContentX + step) " w" (200 - step) " r1 0x80", I18n.T(key)).SetFont("s9", "Consolas")
+                PrefsForm._y := top + 1, PrefsForm.Desc(key, PrefsForm.ContentX + 205), PrefsForm._y -= 3   ; the smaller text on the same baseline
+            }
+            PrefsForm._y += 12                                              ; LinkDesc starts 6 higher
+            PrefsForm.LinkDesc(I18n.T("Prefs.ScriptDetails", HelpProvider.WikiPage("Scripts") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#脚本里的设置" : "#settings-in-the-script")), PrefsForm.ContentX)
+        }
+        tab := PrefsForm.Tabs(["Prefs.Section.ScriptList", List], ["Prefs.Script.Tab.Folder", FolderAndSearch], ["Prefs.Script.Tab.Write", WriteYourOwn])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab], () => PrefsListPages._EnableScriptButtons())   ; the tabs can still be looked at while it is off
     }
-
-    static _scriptList := "", _scriptDetail := "", _scriptTip := "", _scriptFilter := "", _scriptRows := []   ; _scriptRows: each row's script (ScriptProvider.Scripts can be read again while the list is shown)
+    static _scriptList := "", _scriptDetail := "", _scriptTip := "", _scriptFilter := "", _scriptButtons := [], _scriptRows := []   ; _scriptRows: each row's script (ScriptProvider.Scripts can be read again while the list is shown)
 
     static _ScriptAt(row) => (row && row <= PrefsListPages._scriptRows.Length) ? PrefsListPages._scriptRows[row] : ""
 
@@ -607,28 +618,46 @@ class PrefsListPages {
         detail.Text := text
         tip := PrefsListPages._scriptTip, tip.Title := IsObject(script) ? script.Title : ""
         InfoTip.SetText(tip, PrefsForm.TextFits(detail, text) ? "" : text)
+        PrefsListPages._EnableScriptButtons(IsObject(script))
     }
 
-    ; Right-click on a script (also the Menu key / Shift+F10): Edit (the default, as double-click: the text editor), Edit with Windows'
-    ; program for the type when that is another one (ActionCatalog.OtherEditorFor), Run, Update to a newer library version
-    ; (an unchanged copy, ScriptUpdates), Reveal in File Manager, Copy Path.
-    ; Run: one that takes text after its keyword opens the search window with the keyword typed, as from the search box
+    ; Edit, Run and More are about the selected script: gray without one
+    static _EnableScriptButtons(on := PrefsListPages._scriptList.GetNext() && PrefsListPages._scriptRows.Length) {
+        for button in PrefsListPages._scriptButtons
+            button.Enabled := on ? true : false
+    }
+
+    ; What can be done with a script: Edit (the default, as double-click: the text editor), Edit with Windows' program for the type when
+    ; that is another one (ActionCatalog.OtherEditorFor), Run, Update to a newer library version (an unchanged copy, ScriptUpdates),
+    ; Reveal in File Manager, Copy Path. all: false = without those that have a button of their own (More)
+    static ScriptActions(script, all := true) {
+        actions := []
+        if all
+            actions.Push({Label: I18n.T("Action.EditFile"), Click: (*) => ScriptProvider.EditScript(script)})
+        if IsObject(other := ActionCatalog.OtherEditorFor(script.Path))
+            actions.Push({Label: I18n.T("Action.EditWith", StrReplace(other.Name, "&", "&&")), Click: (*) => ActionCatalog.EditFile(script.Path)})
+        if all
+            actions.Push({Label: I18n.T("Action.Run"), Click: (*) => PrefsListPages._RunScript(script)})
+        if (IsObject(update := ScriptUpdates.PendingFor(script)) && !update.Changed)
+            actions.Push({Label: I18n.T("ScriptUpdate.Action", update.Entry.Version), Click: (*) => ScriptUpdates.Install([update])})
+        if actions.Length
+            actions.Push("-")
+        actions.Push({Label: I18n.T("Action.Reveal"), Click: (*) => ActionCatalog.Reveal(script.Path)}, {Label: I18n.T("Action.CopyPath"), Click: (*) => ActionCatalog.SetClipboard(script.Path)})
+        return actions
+    }
+
+    ; One that takes text after its keyword opens the search window with the keyword typed, as from the search box
+    static _RunScript(script) => (script.Argument != "" && script.Keyword != "" && script.Mode != "filter") ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script)
+
+    ; Right-click on a script (also the Menu key / Shift+F10)
     static _ScriptMenu(row, x, y) {
         if !IsObject(script := PrefsListPages._ScriptAt(row))
             return
         PrefsListPages._scriptList.Modify(row, "Select Focus")
         popup := Menu()
-        popup.Add(I18n.T("Action.EditFile"), (*) => ScriptProvider.EditScript(script))
+        for each in PrefsListPages.ScriptActions(script)
+            IsObject(each) ? popup.Add(each.Label, each.Click) : popup.Add()
         popup.Default := I18n.T("Action.EditFile")
-        if IsObject(other := ActionCatalog.OtherEditorFor(script.Path))
-            popup.Add(I18n.T("Action.EditWith", StrReplace(other.Name, "&", "&&")), (*) => ActionCatalog.EditFile(script.Path))
-        popup.Add(I18n.T("Action.Run"), (*) => (script.Argument != "" && script.Keyword != "" && script.Mode != "filter")
-            ? SearchWindow.Show(script.Keyword " ") : ScriptProvider.Run(script))
-        if (IsObject(update := ScriptUpdates.PendingFor(script)) && !update.Changed)
-            popup.Add(I18n.T("ScriptUpdate.Action", update.Entry.Version), (*) => ScriptUpdates.Install([update]))
-        popup.Add()
-        popup.Add(I18n.T("Action.Reveal"), (*) => ActionCatalog.Reveal(script.Path))
-        popup.Add(I18n.T("Action.CopyPath"), (*) => ActionCatalog.SetClipboard(script.Path))
         popup.Show(x, y)
     }
 

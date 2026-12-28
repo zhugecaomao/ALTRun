@@ -333,7 +333,7 @@ class PreferencesTests {
         } finally
             I18n.Init(saved)
         ; refilling the list ("Open Scripts Folder") leaves no row selected: the details of the one selected before are cleared
-        savedControls := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptTip]
+        savedControls := [PrefsListPages._scriptList, PrefsListPages._scriptDetail, PrefsListPages._scriptTip], PrefsListPages._scriptButtons := []   ; (those of a window closed before)
         window := Gui()
         try {
             PrefsListPages._scriptList := window.AddListView("w300 h100", ["Name", "Keyword", "Argument", "Types", "Mode", "File"])
@@ -2012,7 +2012,8 @@ class PreferencesTests {
     }
 
     ; Preferences → Scripts in sections: the check box at the top first (the same setting as on the Features page, the two in step),
-    ; the labels left-aligned at its left edge; with it off the rest of the page is grayed out
+    ; then three tabs, the labels left-aligned; with it off the rest of the page is grayed out but the tabs. Edit, Run and More are gray
+    ; until a script is selected; the list fills the tab
     static ScriptsPage() {
         eq := (n, a, e) => TestRunner.Equal("ScriptsPage." n, a, e)
         options := AppSettings.Feature("Scripts")
@@ -2024,8 +2025,9 @@ class PreferencesTests {
             controls := page("Prefs.Page.Scripts")
             , toggle := find(controls, "CheckBox", "Prefs.Toggle.Scripts"), folder := find(controls, "Button", "Prefs.ScriptsFolder")
             , keyword := find(controls, "Text", "Prefs.ScriptKeyword")
+            , PreferencesWindow.ShowTab(2), keywordOn := IsObject(keyword) ? keyword.Enabled : "?", PreferencesWindow.ShowTab(1)   ; (AutoHotkey disables what is on a tab not shown)
             , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?")
-                . " | folder " (IsObject(folder) ? folder.Enabled : "?") " | keyword " (IsObject(keyword) ? keyword.Enabled : "?"))
+                . " | folder " (IsObject(folder) ? folder.Enabled : "?") " | keyword " keywordOn)
         try {
             options["Enabled"] := 0
             PreferencesWindow.Show("Prefs.Page.Scripts", -3000, -3000)
@@ -2038,15 +2040,15 @@ class PreferencesTests {
                 eq("controls found", found, "1 1 1")
                 if (found = "1 1 1") {
                     toggle.GetPos(&tx), folderLabel.GetPos(&fx), keyword.GetPos(&kx)
-                    eq("labels at the check box's left edge", fx " " kx, tx " " tx)
+                    eq("labels at one left edge, inside the tab", fx " " kx, Format("{1} {1}", Win.Scale(PrefsForm.ContentX + 16)))
                     eq("labels left-aligned", (ControlGetStyle(folderLabel) & 0x2) " " (ControlGetStyle(keyword) & 0x2), "0 0")   ; SS_RIGHT
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Scripts")
                 if IsObject(check)
                     press(check)
-                eq("on via Features", state(), "toggle 11 | folder 1 | keyword 1")
                 PreferencesWindow.Show("Prefs.Page.Scripts")
+                eq("on via Features", state(), "toggle 11 | folder 1 | keyword 1")
                 if IsObject(toggle)
                     press(toggle)
                 eq("off via its own page", state() " | Features " (IsObject(check) ? check.Value : "?"), "toggle 01 | folder 0 | keyword 0 | Features 0")
@@ -2055,9 +2057,43 @@ class PreferencesTests {
                 PreferencesWindow.Close()
             }
             options["Enabled"] := 1
+            root := A_Temp "\ALTRun-prefs-scripts-page", before := [ScriptProvider.Folder, ScriptProvider.Scripts]
+            try DirDelete(root, true)
+            DirCreate(root), FileAppend("; @altrun.title Backup`n", root "\backup.ahk", "UTF-8"), ScriptProvider.Folder := root
             PreferencesWindow.Show("Prefs.Page.Scripts", -3000, -3000)
-            try eq("on", state(), "toggle 11 | folder 1 | keyword 1")
-            finally PreferencesWindow.Close()
+            try {
+                eq("on", state(), "toggle 11 | folder 1 | keyword 1")
+                shown := PreferencesWindow.Pages[PreferencesWindow._page], list := PrefsListPages._scriptList, detail := PrefsListPages._scriptDetail
+                buttons() {
+                    result := ""
+                    for button in PrefsListPages._scriptButtons
+                        result .= button.Text " " button.Enabled "|"
+                    return result
+                }
+                eq("three tabs", shown.TabCount, 3)
+                eq("no script selected: nothing to edit or run", buttons(), "Edit 0|Run 0|More 0|")
+                PostMessage(0x100, 0x28, 0, list), TestUtil.WaitFor(() => detail.Text != "")   ; the Down key: a row selected by Modify raises no event
+                eq("one selected", buttons() detail.Text, "Edit 1|Run 1|More 1|" root "\backup.ahk")
+                toggle := find(shown.Controls, "CheckBox", "Prefs.Toggle.Scripts"), press(toggle)
+                eq("turned off: gray, the tabs not", buttons() list.Enabled shown.Tab.Enabled, "Edit 0|Run 0|More 0|01")
+                press(toggle), eq("on again: the script is still selected", buttons() list.Enabled, "Edit 1|Run 1|More 1|1")
+                PrefsListPages._scriptFilter.Value := "nothing like it", PrefsListPages._FillScripts(false)
+                eq("filtered out", buttons() detail.Text, "Edit 0|Run 0|More 0|")
+                list.GetPos(, &ly, , &lh), detail.GetPos(, &dy, , &dh), PrefsListPages._scriptButtons[1].GetPos(, &by)
+                TestRunner.True("ScriptsPage.the list fills the tab, the details between it and the buttons (" lh ", " dy - ly - lh ", " by - dy - dh ")"
+                    , lh > Win.Scale(250) && dy - ly - lh >= Win.Scale(4) && dy - ly - lh <= Win.Scale(8) && by - dy - dh >= Win.Scale(6) && by - dy - dh <= Win.Scale(10))
+                labels(all) {
+                    result := ""
+                    for each in PrefsListPages.ScriptActions({Path: root "\backup.ahk", Name: "backup.ahk", FileName: "backup.ahk", Title: "Backup"}, all)
+                        result .= (IsObject(each) ? each.Label : "-") "|"
+                    return result
+                }
+                eq("right-click: Edit first, Run", SubStr(labels(true), 1, 5) (InStr(labels(true), "|Run|") > 0), "Edit|1")
+                eq("More: without those two", InStr(labels(false), "Edit|") InStr(labels(false), "Run|") (SubStr(labels(false), -10) = "Copy Path|"), "001")
+            } finally {
+                PreferencesWindow.Close(), ScriptProvider.Folder := before[1], ScriptProvider.Scripts := before[2]
+                try DirDelete(root, true)
+            }
         } finally {
             options["Enabled"] := saved
         }
@@ -2983,10 +3019,10 @@ class PreferencesTests {
                         PreferencesTests._Find(controls, "Button", I18n.T("Sync.Prefs.OpenLogFolder")).GetPos(&x, , &w)
                         eq("Folder Sync: Open Log Folder under the Keep logs box", x " " (w >= Win.Scale(120)), daysX " 1")
                     case "Prefs.Page.Scripts":
-                        eq("Scripts: keyword", width(controls, "Prefs.ScriptKeyword"), Win.Scale(120))
+                        eq("Scripts: keyword, as wide as on the other pages", width(controls, "Prefs.ScriptKeyword"), Win.Scale(190))
                         PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ScriptsFolder")).GetPos(&x1, , &w1)
                         PreferencesTests._Find(controls, "Button", I18n.T("Prefs.ScriptLibrary")).GetPos(&x2, , &w2)
-                        eq("Scripts: two buttons 120 from the left, not the whole row", (x1 = Win.Scale(PrefsForm.InputX())) " " (w1 >= Win.Scale(120)) " " (w2 >= Win.Scale(120))
+                        eq("Scripts: two buttons 120 from the left, not the whole row", (x1 = Win.Scale(PrefsForm.ContentX + 16)) " " (w1 >= Win.Scale(120)) " " (w2 >= Win.Scale(120))
                             . " " (Abs(x2 - (x1 + w1 + Win.Scale(10))) <= 1) " " (x2 + w2 < right - Win.Scale(50)), "1 1 1 1 1")
                     case "Prefs.Page.Keyboard":
                         eq("Keyboard: history size, keyword", width(controls, "Prefs.HistorySize") " " width(controls, "Prefs.SearchHistoryKeyword"), Win.Scale(120) " " Win.Scale(120))
@@ -3265,7 +3301,7 @@ class PreferencesTests {
 
     ; A switch handled in the middle of a build (on Windows the page list's LVN_ITEMCHANGED came through although the build was Critical):
     ; it only notes the page, the build finishes on its own page, and then the newest page is built and shown. Building the next page
-    ; there used to put the rest of the first page into it (Scripts found and Snippets' boxes on the Usage page)
+    ; there used to put the rest of the first page into it (Scripts' sections and Snippets' boxes on the Usage page)
     static PreferencesSwitchDuringBuild() {
         eq := (n, a, e) => TestRunner.Equal("PreferencesSwitchDuringBuild." n, a, e)
         PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
@@ -3273,9 +3309,9 @@ class PreferencesTests {
         page := PreferencesWindow.Pages[scripts], builder := page.Builder
         midBuild(*) {                                                       ; two sections, a switch to Usage between them
             PrefsForm.BeginPage("Prefs.Page.Scripts", 120, true)
-            PrefsForm.Section("Prefs.Section.Scripts")
+            PrefsForm.Section("Prefs.Section.ScriptFolder")
             PreferencesWindow.SelectPage(usagePage)
-            PrefsForm.Section("Prefs.Section.ScriptList")
+            PrefsForm.Section("Prefs.Section.ScriptSearch")
         }
         PrefsPages.DefineProp("_TestMidBuild", {Call: midBuild})
         try {
@@ -3285,12 +3321,12 @@ class PreferencesTests {
             for ctrl in page.Controls
                 if (ctrl.Type = "Text" && ctrl.Text != "")
                     texts .= ctrl.Text "|"
-            eq("both sections on the page being built", texts, I18n.T("Prefs.Section.Scripts") "|" I18n.T("Prefs.Section.ScriptList") "|")
+            eq("both sections on the page being built", texts, I18n.T("Prefs.Section.ScriptFolder") "|" I18n.T("Prefs.Section.ScriptSearch") "|")
             eq("the newest page shown", PreferencesWindow._page, usagePage)
             eq("and built", PreferencesWindow.Pages[usagePage].Built, true)
             stray := 0
             for ctrl in PreferencesWindow.Pages[usagePage].Controls
-                stray += (ctrl.Text = I18n.T("Prefs.Section.ScriptList"))
+                stray += (ctrl.Text = I18n.T("Prefs.Section.ScriptSearch"))
             eq("nothing of the first page on it", stray, 0)
             others := 0
             for index, each in PreferencesWindow.Pages
