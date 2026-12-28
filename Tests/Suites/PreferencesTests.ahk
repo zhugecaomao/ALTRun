@@ -2523,6 +2523,19 @@ class PreferencesTests {
             } finally {
                 PreferencesWindow.Close()
             }
+            ; ↑ ↓ in the page list, to and from pages with tabs: the row drawn as selected is the page shown, and no other
+            PreferencesWindow.Show("Prefs.Page.FileIndex")
+            try {
+                list := PreferencesWindow.PageList.Hwnd, wrong := ""
+                for key in [0x26, 0x26, 0x26, 0x26, 0x28, 0x28, 0x28, 0x28, 0x28, 0x26] {
+                    SendMessage(0x100, key, 0x01000001, list), SendMessage(0x101, key, 0xC1000001, list), row := PreferencesWindow._page   ; WM_KEYDOWN, WM_KEYUP
+                    if !TestUtil.WaitFor(() => PreferencesTests._DrawnRows(list) = row " ", 1000)
+                        wrong .= "page " row ": row " PreferencesTests._DrawnRows(list) "; "
+                }
+                eq("keys in the page list: the row highlighted", wrong " at " PreferencesWindow.PageKeys[PreferencesWindow._page], " at Prefs.Page.FileIndex")
+            } finally {
+                PreferencesWindow.Close()
+            }
             ; a search builds every page: those not shown don't cover this one with the empty window of their tabs
             PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
             try {
@@ -2991,6 +3004,18 @@ class PreferencesTests {
                 PreferencesWindow.Close()
             }
         }
+    }
+
+    ; The rows of a list that are drawn as selected (not the ones that are): those whose right end, past the text, isn't in the window color
+    static _DrawnRows(list) {
+        DllCall("UpdateWindow", "Ptr", list), rect := Buffer(16), rows := "", dc := DllCall("GetDC", "Ptr", list, "Ptr"), back := DllCall("GetSysColor", "Int", 5, "UInt")
+        Loop SendMessage(0x1004, 0, 0, list) {                              ; LVM_GETITEMCOUNT
+            NumPut("Int", 0, rect), SendMessage(0x100E, A_Index - 1, rect, list)   ; LVM_GETITEMRECT, LVIR_BOUNDS
+            if (DllCall("GetPixel", "Ptr", dc, "Int", NumGet(rect, 8, "Int") - Win.Scale(10), "Int", (NumGet(rect, 4, "Int") + NumGet(rect, 12, "Int")) // 2, "UInt") != back)
+                rows .= A_Index " "
+        }
+        DllCall("ReleaseDC", "Ptr", list, "Ptr", dc)
+        return rows
     }
 
     static _TabSurfaces() {                                                ; the pages whose tabs' window is shown

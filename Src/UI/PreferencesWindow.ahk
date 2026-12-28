@@ -418,7 +418,7 @@ class PreferencesWindow {
     }
 
     ; Switching pages only hides the old page's controls, shows the new one's and repaints just the page area on the right:
-    ; the page list and bottom buttons aren't repainted, so switching doesn't flicker (no WM_SETREDRAW on the whole window: a top-level window that stops redrawing leaves its child controls unpainted)
+    ; the bottom buttons aren't repainted, and the page list draws itself off-screen first, so switching doesn't flicker (no WM_SETREDRAW on the whole window: a top-level window that stops redrawing leaves its child controls unpainted)
     ; Switching fast (holding ↓, quick clicks) starts a switch while another is still building or showing its page. The newest switch wins (_page),
     ; and showing is Critical and checks every control: a switch interrupted halfway used to leave part of a page on screen under the next one.
     ; A switch that arrives while a page is being built only notes the page: Critical (_BuildPage) didn't keep every switch out on Windows
@@ -454,6 +454,9 @@ class PreferencesWindow {
         ; check boxes and descriptions have a transparent background: repainting without erasing would draw the text twice, making it bold
         PreferencesWindow._ShowMarks(false)                                 ; searching: a bar beside each matching setting of this page (repainted just below)
         DllCall("RedrawWindow", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow._PageArea(), "Ptr", 0, "UInt", 0x185)   ; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW
+        ; Showing or hiding a page's tabs makes AutoHotkey switch the window's drawing off and on (WM_SETREDRAW), which drops what the list still had to
+        ; draw: switching with ↑ ↓ (inside the list's own notification) left the highlight on the old row, or on two
+        DllCall("InvalidateRect", "Ptr", PreferencesWindow._pageListHwnd, "Ptr", 0, "Int", 1)
         Critical(wasCritical)
     }
 
