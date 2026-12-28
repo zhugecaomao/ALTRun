@@ -12,7 +12,7 @@
 class ScreenshotProvider {
     static Id := "Screenshot"
     static Script := A_IsCompiled ? "*SCREENSHOT" : A_ScriptDir "\Src\Extensions\Screenshot\Screenshot.ahk"
-    static StateFile => AppSettings.DataDir "\Screenshot.ini"               ; the tool color and width and the area used last
+    static StateFile => AppSettings.DataDir "\ScreenshotState.json"         ; the tool color and width and the area used last: read and written by Screenshot.ahk alone
     static StartFn := (line) => Run(line, A_ScriptDir)                      ; (replaced by tests)
     ; system command -> [mode of Screenshot.ahk, icon]
     static Modes := Map("Screenshot", "", "ScreenshotMonitor", "screen", "ScreenshotLast", "last", "ScreenshotFree", "free", "ScreenshotDelay", "delay", "ScreenshotLong", "scroll", "ScreenshotRecord", "record"

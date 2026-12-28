@@ -3880,6 +3880,49 @@ class ProviderTests {
         }
     }
 
+    ; What the screenshot program remembers (Data\ScreenshotState.json): run in a process of its own, as its classes have names ALTRun has too
+    static ScreenshotState() {
+        eq := (n, a, e) => TestRunner.Equal("ScreenshotState." n, a, e)
+        root := A_Temp "\ALTRun-screenshot-state-test"
+        try DirDelete(root, true)
+        DirCreate(root), root := TestRunner.LongPath(root), kept := root "\ScreenshotState.json", script := root "\run.ahk", result := root "\result.txt"
+        run_(lines, stateFile := kept) {
+            for each in [script, result]
+                try FileDelete(each)
+            FileAppend("#Requires AutoHotkey v2.0`n#Include " A_ScriptDir "\..\Src\Extensions\Screenshot\Screenshot.ahk`nSay(text) => FileAppend(text, A_Args[1], `"UTF-8`")`nOnError((e, *) => (Say(`"error: `" e.Message), ExitApp(8)))`n" lines "`nExitApp(7)", script, "UTF-8")
+            EnvSet("ALTRUN_SHOT", "StateFile=" stateFile)
+            try code := RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
+            finally EnvSet("ALTRUN_SHOT")
+            return code " " (FileExist(result) ? FileRead(result, "UTF-8") : "")
+        }
+        saved() => FileExist(kept) ? RegExReplace(FileRead(kept, "UTF-8"), "\s+") : "none"
+        put(text) {
+            try FileDelete(kept)
+            FileAppend(text, kept, "UTF-8-RAW")
+        }
+        try {
+            eq("nothing yet: the default", run_('Say(Settings.Recall("Width", 3) "|" Settings.Recall("LastArea") "|" (Screenshot.LastArea() = ""))'), "7 3||1"), eq("... only reading writes nothing", saved(), "none")
+            eq("remembered: known at once, written later", run_('Settings.Remember("Width", 5), Settings.Remember("Width", 6), Say(Settings.Recall("Width") "|" (FileExist(Settings.Get("StateFile")) != ""))'), "7 6|0")
+            eq("... on the way out at the latest", saved(), '{"Width":6}')
+            eq("... by itself a moment later", run_('Settings.SaveMs := 50, Settings.Remember("Color", 255), Sleep(600), Say((InStr(FileRead(Settings.Get("StateFile")), "255") > 0) "|" Settings._changed.Count)'), "7 1|0")
+            eq("... beside the others", saved(), '{"Color":255,"Width":6}')
+            eq("another screenshot saved meanwhile: both are kept", run_('Settings.Recall("Width"), JSON.WriteFile(Settings.Get("StateFile"), Map("Width", 9, "Fill", 1)), Settings.Remember("Color", 7)') saved(), '7 {"Color":7,"Fill":1,"Width":9}')
+            put('{"LastArea": {"X": 10, "Y": 20, "W": 30, "H": 40}}'), area := 'Screenshot.W := 500, Screenshot.H := 500, area := Screenshot.LastArea(), Say(IsObject(area) ? area.X " " area.Y " " area.W " " area.H : "none")'
+            eq("the last area", run_(area), "7 10 20 30 40")
+            for text in ['{"LastArea": {"X": 10, "Y": 20, "W": 30}}', '{"LastArea": {"X": "a", "Y": 20, "W": 30, "H": 40}}', '{"LastArea": "10,20,30,40"}', '{"LastArea": [1, 2', '[]', '']
+                put(text), eq("not an area: " text, run_(area), "7 none")
+            put('{"Width": '), run_('Settings.Remember("Fill", 1)'), eq("a damaged file: starts again", saved(), '{"Fill":1}')
+            ; a file another program holds: not taken for an empty one
+            put('{"Width": 6}'), held := FileOpen(kept, "r-rwd")
+            try got := run_('SafeFile.ReadTries := 2, Say(Settings.Recall("Width", 3)), Settings.Remember("Fill", 1)')
+            finally held.Close()
+            eq("a file that can't be opened: the default, nothing is written over it", got " " saved(), '7 3 {"Width":6}')
+            eq("no file given: nothing is written", run_('Settings.Remember("Width", 4), Say(Settings.Recall("Width"))', ""), "7 4")
+        } finally {
+            DirDelete(root, true)
+        }
+    }
+
     static Screenshots() {
         eq := (n, a, e) => TestRunner.Equal("Screenshots." n, a, e), ok := (n, c) => TestRunner.True("Screenshots." n, c)
         settings := AppSettings.Feature("Screenshot"), saved := settings.Clone(), savedStart := ScreenshotProvider.StartFn, savedScript := ScreenshotProvider.Script, started := ""

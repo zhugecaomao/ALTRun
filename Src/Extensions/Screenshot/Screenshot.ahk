@@ -22,6 +22,7 @@
 #NoTrayIcon
 #Warn All, StdOut
 #Warn LocalSameAsGlobal, Off
+#Include ..\..\..\Lib\JSON.ahk
 #Include ..\..\..\Lib\TextTools.ahk
 #Include Picture.ahk
 #Include Notice.ahk
@@ -54,15 +55,48 @@ class Settings {
         return Settings._values[name]
     }
 
-    ; What is remembered from one screenshot to the next (tool color and width, the last area)
+    ;--- what is remembered from one screenshot to the next (tool color, width, mosaic and fill, the last area): Data\ScreenshotState.json ---
+    ; Not in ALTRun.json: ALTRun has that in memory and would write its own over it
+    static _state := "", _changed := Map(), SaveMs := 500
+
     static Recall(name, default := "") {
-        value := default
-        try value := IniRead(Settings.Get("StateFile"), "Screenshot", name, default)
-        return value
+        if !IsObject(Settings._state) {
+            Settings._state := Map()
+            try Settings._state := Settings._ReadState(1)
+        }
+        return Settings._state.Get(name, default)
     }
+
+    ; Saved a moment later, or when the program ends: the wheel changes a width many times in a row, and copying doesn't wait for the disk
     static Remember(name, value) {
-        if (Settings.Get("StateFile") != "")
-            try IniWrite(value, Settings.Get("StateFile"), "Screenshot", name)
+        static save := () => Settings.SaveState(), atExit := OnExit((*) => Settings.SaveState())
+        Settings.Recall(name), Settings._state[name] := Settings._changed[name] := value, SetTimer(save, -Settings.SaveMs)
+    }
+
+    ; Only what was changed here goes into what the file has now: a screenshot started meanwhile may have saved too
+    static SaveState() {
+        if (Settings.Get("StateFile") = "" || !Settings._changed.Count)
+            return
+        changed := Settings._changed.Clone()
+        try {
+            state := Settings._ReadState()
+            for name, value in changed
+                state[name] := value
+            JSON.WriteFile(Settings.Get("StateFile"), state)
+            for name, value in changed                                      ; only now: ended before that, it is written on the way out
+                if (Settings._changed[name] = value)
+                    Settings._changed.Delete(name)
+        }
+    }
+
+    ; Throws when the file is there but can't be opened: it must not be taken for an empty one and written over
+    static _ReadState(tries := SafeFile.ReadTries) {
+        file := Settings.Get("StateFile"), state := ""
+        if (file != "" && FileExist(file)) {
+            text := SafeFile.ReadText(file, , tries)
+            try state := JSON.Parse(text)                                   ; damaged: starts from the defaults
+        }
+        return (state is Map) ? state : Map()
     }
 
     static Folder() {
@@ -346,8 +380,11 @@ class Screenshot {
     }
 
     static LastArea() {
-        parts := StrSplit(Settings.Recall("LastArea"), ",")
-        return (parts.Length = 4) ? Screenshot.Inside(parts[1], parts[2], parts[1] + parts[3], parts[2] + parts[4], 1) : ""
+        area := Settings.Recall("LastArea")
+        for name in ["X", "Y", "W", "H"]
+            if !(area is Map && IsInteger(area.Get(name, "")))
+                return ""
+        return Screenshot.Inside(area["X"], area["Y"], area["X"] + area["W"], area["Y"] + area["H"], 1)
     }
 
     ;---------------------------------------------------------------------------
@@ -978,7 +1015,7 @@ class Screenshot {
     ; action: Done (copied), Save, Pin, Ocr, Scroll, Record; "": copied, then the bar
     static Taken := "", Out := ""                                           ; Out: Shot as it is copied and saved, with its border
     static Take(area, action := "") {
-        plain := Screenshot.Lasso.Length > 2, Screenshot.Taken := area, Settings.Remember("LastArea", area.X "," area.Y "," area.W "," area.H)
+        plain := Screenshot.Lasso.Length > 2, Screenshot.Taken := area, Settings.Remember("LastArea", Map("X", area.X, "Y", area.Y, "W", area.W, "H", area.H))
         shot := Screenshot.Shot := Picture(area.W, area.H), x := area.X - Screenshot.X, y := area.Y - Screenshot.Y
         if (Screenshot.Lasso.Length > 2)                                    ; white around a shape drawn by hand
             DllCall("PatBlt", "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", area.W, "Int", area.H, "UInt", 0xFF0062)
