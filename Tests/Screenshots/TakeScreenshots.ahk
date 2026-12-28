@@ -39,7 +39,7 @@ class Shots {
     static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
-                         , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
+                         , "prefs-window", "prefs-window-empty", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
     static Themes() {
@@ -126,8 +126,9 @@ class Shots {
             ["prefs-datestamp",  Shots.Theme, "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
             ["lines-editor-picker", Shots.Theme, "-Preferences DateStamp", () => Shots.SyncWindow("Edit...", "Works in", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
             ["window-pick-choice", Shots.Theme, "-Preferences DateStamp", () => Shots.PickChoice()],   ; the crosshair dragged onto Notepad: the choice of lines below it
-            ["prefs-window",     Shots.Theme, "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts
-            ["pinned-editor",    Shots.Theme, "-Preferences Window", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
+            ["prefs-window",     Shots.Theme, "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts (a tab each)
+            ["prefs-window-empty", Shots.Theme, "-Preferences Window:2", () => Shots.Preferences(), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items
+            ["pinned-editor",    Shots.Theme, "-Preferences Window:2", () => Shots.SyncWindow("Edit...", "Pinned Items", 0), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items (Edit... next to "Show pinned items")
             ["prefs-features",   Shots.Theme, "-Preferences Features", () => Shots.Preferences()],      ; Wiki: settings reference (features)
             ["prefs-applications", Shots.Theme, "-Preferences Applications", () => Shots.Preferences()],    ; Wiki: automatic app index updates
             ["prefs-clipboard",  Shots.Theme, "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
