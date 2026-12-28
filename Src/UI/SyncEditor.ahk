@@ -41,7 +41,7 @@ class SyncEditor {
                 y := "y" (by + bh + 3)
             }
             g.SetFont("s8")
-            ctrl := g.AddText(inputX " " y " w" inputW " " color, text)
+            ctrl := g.AddText(inputX " " y " 0x80 w" inputW " " color, text)   ; SS_NOPREFIX: & as it is (the log folder)
             g.SetFont("s9")
             return ctrl
         }

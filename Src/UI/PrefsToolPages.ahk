@@ -182,7 +182,7 @@ class PrefsToolPages {
         PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
         PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
         keepDays := PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", 120, "number")
-        PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8100", , SyncJobs.LogDir)
+        PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8180", , SyncJobs.LogDir)
         PrefsForm._y += 4
         openLogs := PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))
         keepDays.GetPos(&daysX, , &daysW)
@@ -249,13 +249,13 @@ class PrefsToolPages {
         PrefsForm._y := top + 134 + PrefsForm.ButtonH + 9                  ; the section title's own space above it: 22 in all, as between other sections
 
         PrefsForm.Section("Prefs.Section.Data")
-        ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS), the full path on hover
+        ; The settings file is ALTRun.json in the data folder, so no extra line; an ellipsis in the middle when the path is too long (SS_PATHELLIPSIS, SS_NOPREFIX: & as it is), the full path on hover
         ; With environment variables ("%OneDrive%\ALTRun\Data-%COMPUTERNAME%"): as written, and the folder on this PC below it
         dataDir := Path.WithRoot(AppSettings.DataDir), shown := (AppSettings.DataLocation != "") ? AppSettings.DataLocation : dataDir
-        PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8100", , dataDir)
+        PrefsForm.Info("Prefs.Group.DataFolder", shown, " r1 " Win.GrayText " 0x8180", , dataDir)
         if (AppSettings.DataLocationMissing != "" || shown != dataDir) {
             PrefsForm._y -= 2
-            here := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x8100"
+            here := PrefsForm.Add("Text", "x" PrefsForm.InputX() " w" PrefsForm.InputW() " r1 0x8180"
                 . (AppSettings.DataLocationMissing != "" ? " cC42B1C" : " " Win.GrayText)
                 , (AppSettings.DataLocationMissing != "") ? I18n.T("Prefs.DataFolderMissingNow", "%" AppSettings.DataLocationMissing "%", dataDir)
                 : I18n.T("Prefs.DataFolderHere", dataDir))
@@ -418,7 +418,7 @@ class PrefsToolPages {
         box.Text := current
         browseButton := g.AddButton("x+10 yp-1 w80", I18n.T("Prefs.DataFolderBrowse"))
         meaning := g.AddText("xm y+10 w" w " " Win.GrayText, "")
-        here := g.AddText("xm y+4 w" w " r1 0x8100", "")                  ; SS_PATHELLIPSIS: a long path keeps its end
+        here := g.AddText("xm y+4 w" w " r1 0x8180", "")                  ; SS_PATHELLIPSIS: a long path keeps its end; SS_NOPREFIX: & as it is
         g.SetFont("s8")
         g.AddText("xm y+10 w" w " " Win.GrayText, I18n.T("Prefs.DataFolderVars"))
         g.SetFont("s9")

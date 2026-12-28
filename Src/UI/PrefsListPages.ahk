@@ -132,7 +132,7 @@ class PrefsListPages {
         PrefsForm.Below(4, sample, browse)
         PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.LabelX())          ; how to use the test box: below the label, as other descriptions on a page in sections
         PrefsForm._y -= 6
-        result := window.Add("Text", "x" PrefsForm.LabelX() " y" PrefsForm._y " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) " r2 Hidden")
+        result := window.Add("Text", "x" PrefsForm.LabelX() " y" PrefsForm._y " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) " r2 0x80 Hidden")   ; SS_NOPREFIX: & as it is
         PrefsForm._current.Controls.Push(result)
         PrefsForm.Below(4, result)
         update(*) {
