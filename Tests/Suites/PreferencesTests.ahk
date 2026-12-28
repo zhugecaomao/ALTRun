@@ -3308,6 +3308,12 @@ class PreferencesTests {
             PostMessage(0x201, 1, 0x50005, g.Hwnd), PostMessage(0x202, 0, 0x50005, g.Hwnd), Sleep(100)   ; WM_LBUTTONDOWN / UP on the window itself
             eq("a click on an empty part of the window: ended, the old hotkey stays", IsObject(HotkeyBox._active) "|" HotkeyBox.Value(box) "|" A_IsSuspended "|" title(), "0|^d|0|")
             box.Focus(), Sleep(50), eq("... the box records again", HotkeyBox._active == state, true)
+            HotkeyBox.CancelActive(), list.Focus(), Sleep(50)
+            showTip := HotkeyBox.GetOwnPropDesc("_ShowTip")                 ; a slow start, and what cancels it comes meanwhile (a tab chosen with Ctrl+Page Up): nothing of it is left
+            HotkeyBox.DefineProp("_ShowTip", {Call: (self, args*) => (Sleep(150), showTip.Call.Call(self, args*))})
+            SetTimer(() => (list.Focus(), HotkeyBox.CancelActive()), -60), box.Focus(), Sleep(500)
+            HotkeyBox.DefineProp("_ShowTip", showTip)
+            eq("canceled while it starts: not recording, no keys caught, hotkeys back on, no tip", IsObject(HotkeyBox._active) "|" IsObject(HotkeyBox._hook) "|" A_IsSuspended "|" title(), "0|0|0|")
         } finally {
             HotkeyBox.CancelActive(), InfoTip.Clear(g.Hwnd)
             g.Destroy()

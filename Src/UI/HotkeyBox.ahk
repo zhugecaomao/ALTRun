@@ -107,6 +107,7 @@ class HotkeyBox {
     static Start(state) {
         if (HotkeyBox._active == state)
             return
+        Critical()                                                          ; what cancels it waits until it has started: in the middle, the rest would still catch the keys and suspend the hotkeys
         HotkeyBox._End()
         HotkeyBox._active := state
         state.Ctrl.Value := ""
