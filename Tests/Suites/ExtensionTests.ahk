@@ -1938,6 +1938,7 @@ class ExtensionTests {
             hadAddressBar := QuickSwitch._hasAddressBar
             GroupAdd("ALTRunAddressBarDialogs", "ALTRun pick probe ahk_class #32770"), QuickSwitch._hasAddressBar := true
             jumpMethod := "", open := "no dialog", shown := "", typed := "", last := "", jumpOrder := "", firstTyped := "", filled := "", fileBoxIsBar := ""
+            presses := 0, lostEnter := "", focusLeft := ""
             first := target "\One", second := target "\Two"
             DirCreate(first), DirCreate(second)
             try {
@@ -1977,6 +1978,18 @@ class ExtensionTests {
                         firstTyped := FileDialogs.LastTyped
                         Sleep(1000)
                         last := WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "the dialog closed"
+                        ; the first Enter lost: pressed once more; not when the focus has left the address bar meanwhile
+                        pressEnter := FileDialogs.GetOwnPropDesc("_PressEnter")
+                        try {
+                            FileDialogs.DefineProp("_PressEnter", {Call: (*) => ++presses > 1 && SendInput("{Enter}")})
+                            FileDialogs.SetDialogPath(first "\", dialog)
+                            lostEnter := presses " presses, " (WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "the dialog closed")
+                            presses := 0
+                            FileDialogs.DefineProp("_PressEnter", {Call: (*) => (++presses, ControlFocus("Edit1", "ahk_id " dialog))})
+                            FileDialogs.SetDialogPath(second "\", dialog)
+                            focusLeft := presses " presses, " (WinExist("ahk_id " dialog) ? FileDialogs.DialogFolder(dialog) : "the dialog closed")
+                        } finally
+                            FileDialogs.DefineProp("_PressEnter", pressEnter)
                     }
                     if (open = "open")
                         DllCall("SendMessageTimeoutW", "Ptr", dialog, "UInt", 0x111, "Ptr", 2, "Ptr", 0, "UInt", 0x2, "UInt", 3000, "Ptr", 0)   ; Cancel
@@ -1997,6 +2010,8 @@ class ExtensionTests {
             eq("address bar jump: a second jump waits for the first", InStr("|first-done second|second first-done|", "|" Trim(jumpOrder) "|") > 0, true)
             eq("address bar jump: the first one isn't typed either", firstTyped, false)
             eq("address bar jump: the dialog ends in the second folder", last, second)
+            eq("address bar jump: an Enter that did nothing is pressed again", lostEnter, "2 presses, " first)
+            eq("address bar jump: not once the focus has left the address bar", focusLeft, "1 presses, " first)
             eq("address bar jump: nothing chosen after Cancel", chosen, "[]")
             try DirDelete(target, true)
             try FileDelete(helper)
@@ -2616,8 +2631,8 @@ class ExtensionTests {
             step := (name, limit, expected, fn) => (started := A_TickCount, result := fn(), took := A_TickCount - started
                 , FileAppend("INFO HungWindows " name ": " took " ms`n", "*"), TestRunner.True("HungWindows." name ": " took " ms", took < limit)
                 , TestRunner.Equal("HungWindows." name ": result", result, expected))
-            hang(a, 6000)                                                   ; all of it during one hang
-            step("folder of the other window", 1500, "", () => FileManagers.ExplorerFolder(b))
+            hang(a, 6000)                                                   ; all of it during one hang; the first step waits ExplorerTabs.AnswerMs (1 s; 1.0 - 1.7 s on CI)
+            step("folder of the other window", 2500, "", () => FileManagers.ExplorerFolder(b))
             step("folder of the hung window", 500, "", () => FileManagers.ExplorerFolder(a))
             step("the panel's folders", 500, true, () => QuickSwitchFavorites.MenuFolders(false).Length >= 0)
             step("the windows' tabs", 500, 0, () => ExplorerTabs.WindowTabs().Count)
