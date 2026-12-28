@@ -102,16 +102,24 @@ class ScreenshotProvider {
     static SettingLines() {
         settings := AppSettings.Feature("Screenshot"), lines := ""
         for name in ["AfterChoosing", "Detect", "Snap", "Middle", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "PasteAfter", "PinAfter", "AutoSave", "CopyFile", "ShowFile", "FileName", "Format", "JpegQuality"
-                   , "PinOpacity", "PinBorder", "PinThrough", "Border", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor"]
+                   , "PinOpacity", "PinBorder", "PinThrough", "Border", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor", "RecordHideBar"]
             lines .= name "=" settings[name] "`n"
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
         lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"
-        ocr := ScriptProvider.Dir "\OCR.ahk"
+        lines .= "RecordKey=" ScreenshotProvider.HotkeyOf("ScreenshotRecord") "`n", ocr := ScriptProvider.Dir "\OCR.ahk"
         for name, color in Map("NoticeBack", "Background", "NoticeText", "Title", "NoticeEdge", "Border")   ; the notices look like ALTRun's (Hud)
             if TextTools.Match(ThemeManager.Get(color), "i)^#?([0-9a-f]{6})$", &m)
                 lines .= name "=" m[1] "`n"
         lines .= "NoticeFont=" ThemeManager.FontName() "`n"
         return lines "AltRun=" A_ScriptHwnd "`nDebugLog=" (Logger.Enabled ? 1 : 0) "`nStateFile=" ScreenshotProvider.StateFile "`nOcrScript=" (FileExist(ocr) ? ocr : "") "`nFont=" (I18n.Font != "" ? I18n.Font : "Segoe UI")
+    }
+
+    ; The hotkey of a command as it is shown ("Ctrl+Alt+R"), "" without one; not one that works only in some window
+    static HotkeyOf(id) {
+        for entry in AppSettings.Hotkeys
+            if (entry is Map && App.HotkeyActionId(entry) = id && Trim(entry.Get("Key", "")) != "" && Trim(entry.Get("WinTitle", "")) = "")
+                return Win.HotkeyLabel(entry["Key"])
+        return ""
     }
 
     static TextLines() {                                                    ; every text "Shot.Xxx" -> "Xxx=..."

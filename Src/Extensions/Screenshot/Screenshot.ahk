@@ -40,7 +40,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "BusyPixels", 10000000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "BusyPixels", 10000000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "RecordHideBar", 1, "RecordKey", "", "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
     static _values := ""
 
     static Get(name) {
