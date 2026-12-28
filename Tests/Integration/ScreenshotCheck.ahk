@@ -408,12 +408,20 @@ RecordPart() {
     note.Show("x100 y420 w640 h130"), WinWaitActive(note.Hwnd, , 3), Sleep(400), WinGetClientPos(&nx, &ny, , , note.Hwnd)
     ; by themselves, once as the picture is copied before they are found (it waits), once copied as soon as it is chosen
     for how in ["adjust", "copy"] {
-        Mode(how, "HidePrivate=1"), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125)
+        Mode(how, "HidePrivate=1`nAutoSave=1`nFileName=private-" how), A_Clipboard := "", pid := Start(), Pick(nx + 5, ny + 5, nx + 630, ny + 125)
         if (how = "adjust")
             Press("Done"), Say("INFO copied " (DllCall("IsClipboardFormatAvailable", "UInt", 8) ? "at once: it had looked already" : "later: it is still looking"))   ; how fast Windows reads; what is copied is checked below
-        ClipWaitPicture(25), Sleep(300), Shot("o-private-" how), ProcessClose(pid)
-        RunRead()
-        Check(how ": e-mail and phone hidden, the rest not", InStr(A_Clipboard, "Contact") && InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard)
+        ClipWaitPicture(25), Sleep(300), dark := gray := 0
+        Loop 24 {                                                           ; the line of the address: its first word is still there (dark), the address is one gray
+            row := 12 + A_Index
+            Loop 60
+                dark += Clip(12 + A_Index, row).Color = "000000"
+        }
+        Loop 40
+            gray += Clip(Round(110 * Scale) + A_Index * 2, Round(28 * Scale)).Color = "6E6E6E"
+        ProcessClose(pid), RunRead()
+        Check(how ": e-mail and phone hidden", InStr(A_Clipboard, "2027") && !InStr(A_Clipboard, "example") && !InStr(A_Clipboard, "4567"), A_Clipboard)
+        Check(how ": under one gray, the word before it not", dark > 20 && gray = 40, "dark " dark ", gray " gray)
     }
     note.Destroy()
     ; the page: 100 rows of 40 pixels, each with a bar whose color tells its number; the heading (50 pixels) stays
