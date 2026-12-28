@@ -1,9 +1,19 @@
 **English** · [中文](Snippets-zh)
 
 # Snippets
-Save text you use often (signatures, addresses, templates...) as snippets. Search by name, keyword or a word in the text, and `Enter` pastes it into the window you were in before opening ALTRun. Type `snip` to list all snippets, `snip xxx` to search snippets only (while typing, e.g. `sni`, a hint at the end of the list completes `snip `). To open that list with one key, set a hotkey in Preferences → Snippets (none by default). [Clipboard history](Clipboard) can list matching snippets after its items too: Preferences → Clipboard → "Also list matching snippets".
+Save text you use often (signatures, addresses, templates...) as snippets. Search by name, keyword or a word in the text, and `Enter` pastes it into the window you were in before opening ALTRun. Type `snip` to list all snippets, `snip xxx` to search snippets only (while typing, e.g. `sni`, a hint at the end of the list completes `snip `). To open that list with one key, set a hotkey in Preferences → Snippets → Search and paste (none by default). [Clipboard history](Clipboard) can list matching snippets after its items too: Preferences → Clipboard → "Also list matching snippets".
 
 ![Preferences → Snippets](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets.png)
+
+Preferences → Snippets, on three tabs:
+
+| Tab | What is there |
+|---|---|
+| **Snippets** | The list: add, edit, delete, filter, [import and export](#importing-and-exporting). Double-click a snippet to edit it |
+| **Search and paste** | The hotkey and the keyword (`snip`) that list all snippets, "Also search snippet text", and [how a snippet is pasted](#paste-mode) |
+| **Expand while typing** | Turns [snippet expansion](#snippet-expansion) on or off, its prefix (`;`), and the windows where [nothing expands](#dont-expand-in) |
+
+## Fields of a snippet
 
 | Field | Description |
 |---|---|
@@ -52,7 +62,7 @@ A line break or a tab in the text is a character: in a single-line box it is ign
 - Placeholders that put in text (`{clipboard}`...) never press keys, even when that text contains `{enter}`
 
 ## Snippet expansion
-Type `;keyword` (for example `;sig`) in any program and what you typed is deleted and replaced by the snippet text, like Alfred's snippets. The `;` prefix keeps normal typing from triggering it by accident; change it in `Features.Snippets.ExpandPrefix`. To stop a single snippet from expanding, untick "Expand automatically when typed" in its edit window (`"AutoExpand": 0`); it can still be searched. Snippets don't expand in ALTRun's own search window, in Windows password boxes, or in the windows listed under [Don't expand in](#dont-expand-in).
+Type `;keyword` (for example `;sig`) in any program and what you typed is deleted and replaced by the snippet text, like Alfred's snippets. The `;` prefix keeps normal typing from triggering it by accident; change it in Preferences → Snippets → Expand while typing → "Keyword prefix" (`Features.Snippets.ExpandPrefix`). Untick "Expand snippet keywords typed in any app" there to turn expansion off for all snippets. To stop a single snippet from expanding, untick "Expand automatically when typed" in its edit window (`"AutoExpand": 0`); it can still be searched. Snippets don't expand in ALTRun's own search window, in Windows password boxes, or in the windows listed under [Don't expand in](#dont-expand-in).
 
 To see what expands what, type `snip` in the search window: each snippet's second line starts with what you type to expand it (`;sig, ;signature · Paste snippet · ...`); Preferences → Snippets lists them too.
 
@@ -61,7 +71,9 @@ To see what expands what, type `snip` in the search window: each snippet's secon
 ![Snippet expansion: typing ;thx in Notepad expands the email reply, with the caret after "Hi"](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/demo-snippets.png)
 
 ## Don't expand in
-Preferences → Snippets → "Don't expand in" (`Features.Snippets.ExpandExclude`): typing `;keyword` in these windows doesn't expand anything. Useful for Remote Desktop, password managers, games, or programs where you really type text starting with `;`.
+![Preferences → Snippets → Expand while typing](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets-expand.png)
+
+Preferences → Snippets → Expand while typing → "Don't expand in" (`Features.Snippets.ExpandExclude`): typing `;keyword` in these windows doesn't expand anything. Useful for Remote Desktop, password managers, games, or programs where you really type text starting with `;`.
 
 - Click **Edit...** and enter one window per line, for example `ahk_exe mstsc.exe`, `ahk_exe KeePass.exe`, `ahk_class Notepad`; or drag the finder tool at its bottom left onto the window ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool))
 - Each item can be:
@@ -74,10 +86,14 @@ Preferences → Snippets → "Don't expand in" (`Features.Snippets.ExpandExclude
 - To keep a single snippet from expanding, untick "Expand automatically when typed" in its edit window instead
 
 ## Paste mode
-`Features.Snippets.PasteMode`:
+![Preferences → Snippets → Search and paste](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets-search.png)
+
+Preferences → Snippets → Search and paste → "Paste by" (`Features.Snippets.PasteMode`):
 - `Auto` (default): types single-line text of up to 100 characters (instant, leaves the clipboard alone); text with several lines, tabs, more characters or emoji goes through the clipboard
 - `Clipboard`: borrows the clipboard + `Ctrl+V`, then restores the clipboard (the default before 2026.10.14; changed to `Auto` on upgrade)
 - `Type`: types the text character by character, for programs that don't accept pasting
+
+**Restore clipboard after** (`Features.Snippets.PasteDelay`, 300 ms): a snippet that goes through the clipboard replaces what you had copied for a moment; after this time your own content is put back. Some programs read the clipboard late (slow PCs, remote desktops, large documents): when your old clipboard content gets pasted instead of the snippet, raise it, for example to 800. It doesn't matter for text that is typed.
 
 In the **console on Windows 7 / 8 / 8.1** (cmd, PowerShell: window class `ConsoleWindowClass`) `Ctrl+V` doesn't paste, it only shows `^V`, so ALTRun always types the text there, whatever the setting, for snippets and the clipboard history alike. Each line break is Enter, so a snippet with several lines runs line by line, and a Tab in the text works as the Tab key (in cmd it completes a file name). From Windows 10 on, and in other terminals (Windows Terminal, mintty, PuTTY), nothing changes.
 
@@ -88,7 +104,7 @@ The clipboard history uses the same setting, but what it pastes stays on the cli
 **Windows 11 Notepad** reads keys later than they arrive: when a whole batch is sent at once, `Ctrl+V` comes out as a single `v` and typed text as the last character over and over. In its text box (`RichEditD2DPT`) ALTRun sends the keys one by one with a short pause instead (about 20 ms per character when typing, 60 ms for `Ctrl+V`); everywhere else they go in one batch, which is faster.
 
 ## Importing and exporting
-Preferences → Snippets → "More ▾":
+Preferences → Snippets → Snippets → "More ▾":
 - **Import from a table**: paste cells copied from Excel, or click "Open File" to read a CSV / TSV file (UTF-8, or the system's default encoding). Columns: Name | Keyword | Text | Expand automatically (optional, `1` / `0`, blank = on). A header row is skipped, rows without text are skipped, and a missing name is taken from the keyword or the first line of the text
 - A row whose keyword matches an existing snippet (ignoring case; or whose name matches, when there's no keyword) updates it; other rows are added. If a keyword is too long or has spaces (so it can't expand), auto-expansion is turned off for it
 - Imported snippets are saved when you click OK or Apply in Preferences; Cancel discards them

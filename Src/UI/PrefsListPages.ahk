@@ -188,36 +188,45 @@ class PrefsListPages {
     static _selection := ""
 
     static BuildSnippets() {
-        PrefsForm.BeginPage("Prefs.Page.Snippets", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
-        PrefsForm.Section("Prefs.Section.Snippets")
-        PrefsForm.List("Snippets", 190                                      ; 30 px less for the section title
-            , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Keyword", "Keyword", 90], ["Prefs.Col.Text", "Text", 300]]
-            , SnippetProvider.EditorFields(), () => SnippetProvider.NewSnippet(), "", "", true
-            , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.SnippetKeys(item)}
-            , PrefsListPages._TableMenu({Title: "Snippet.Import.Title", Columns: "Snippet.Import.Columns", None: "Snippet.Import.None"   ; More ▾: Import / Export, then Add Examples
-                , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
-                , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))})
-            , {Duplicate: (item, items) => PrefsListPages.DuplicateSnippet(item, items)})
-        PrefsForm.Section("Prefs.Section.Options")
-        ; opening the list (the hotkey lists all snippets, #889) and searching, pasting (also for snippets run from the search window), then
-        ; auto-expansion with the rows that only matter while it is on, one step in and grayed out with it (Decisions 12-01)
-        opening := PrefsForm.Pair(["Features.Snippets.Hotkey", "Prefs.SnippetHotkey", "K", "hotkey"], ["Features.Snippets.Keyword", "Prefs.SnippetKeyword", "K"])
-        PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
-        pasting := PrefsForm.Pair(["Features.Snippets.PasteMode", "Prefs.PasteMode", "K", "choice", ["Auto", "Clipboard", "Type"], [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")]]
-            , ["Features.Snippets.PasteDelay", "Prefs.PasteDelay", "K", "number"])
-        PrefsForm.AlignPairRows(opening, pasting)                            ; "Delay (ms)" is wider than "Keyword"
-        expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
-        PrefsForm.Sub(1), from := page.Controls.Length
-        PrefsForm.Field("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", "K")
-        PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude", {Pick: "wintitle"})
-        PrefsForm.Sub(0)
-        expanding := []
-        Loop page.Controls.Length - from
-            expanding.Push(page.Controls[from + A_Index])
-        update := (*) => PrefsForm._EnableAll(expanding, expand.Value = 1)
-        update()
-        expand.OnEvent("Click", update)
-        PrefsListPages._snippetsPage := {Expand: expand, Update: update}
+        PrefsForm.BeginPage("Prefs.Page.Snippets", 146, true), page := PrefsForm._current   ; "Restore clipboard after" fits
+        boxW := 190                                                         ; one width for the boxes of all tabs, as on Appearance (maintainer 12-28)
+        List() {
+            PrefsForm.Desc("Prefs.Section.Snippets", PrefsForm.ContentX)
+            PrefsForm.List("Snippets", PrefsForm.ButtonY - 20 - PrefsForm._y    ; down to the bottom of the tab, however many lines the description takes
+                , [["Prefs.Col.Name", "Name", 150], ["Prefs.Col.Keyword", "Keyword", 90], ["Prefs.Col.Text", "Text", 300]]
+                , SnippetProvider.EditorFields(), () => SnippetProvider.NewSnippet(), "", "", true
+                , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.SnippetKeys(item)}
+                , PrefsListPages._TableMenu({Title: "Snippet.Import.Title", Columns: "Snippet.Import.Columns", None: "Snippet.Import.None"   ; More ▾: Import / Export, then Add Examples
+                    , Skipped: "Snippet.Import.Skipped", Done: "Snippet.Export.Done", FileName: "Snippets.csv", Export: (items) => SnippetProvider.ExportRows(items)
+                    , Import: (rows, items) => SnippetProvider.ImportRows(rows, items, PreferencesWindow.GetPath(PreferencesWindow.Working, "Features.Snippets.ExpandPrefix"))})
+                , {Duplicate: (item, items) => PrefsListPages.DuplicateSnippet(item, items)})
+        }
+        SearchAndPaste() {
+            PrefsForm.Section("Prefs.Section.SnippetSearch")
+            PrefsForm.Row("Features.Snippets.Hotkey", "Prefs.SnippetHotkey", boxW, "hotkey")   ; lists all snippets (#889)
+            PrefsForm.Row("Features.Snippets.Keyword", "Prefs.SnippetKeyword", boxW)
+            PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
+            PrefsForm.Section("Prefs.Section.SnippetPaste")
+            PrefsForm.Row("Features.Snippets.PasteMode", "Prefs.PasteMode", boxW, "choice", ["Auto", "Clipboard", "Type"]
+                , [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")])
+            PrefsForm.Row("Features.Snippets.PasteDelay", "Prefs.PasteDelay", boxW, "number")
+        }
+        Expanding() {                                                       ; the rows that only matter while it is on: one step in and grayed out with it (Decisions 12-01)
+            PrefsForm.Section("Prefs.Section.SnippetExpand")
+            expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
+            PrefsForm.Sub(1), from := page.Controls.Length
+            PrefsForm.Row("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", boxW)
+            PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude", {Pick: "wintitle", DescBelowBox: true})
+            PrefsForm.Sub(0)
+            rows := []
+            Loop page.Controls.Length - from
+                rows.Push(page.Controls[from + A_Index])
+            update := (*) => PrefsForm._EnableAll(rows, expand.Value = 1)
+            update()
+            expand.OnEvent("Click", update)
+            PrefsListPages._snippetsPage := {Expand: expand, Update: update}
+        }
+        PrefsForm.Tabs(["Prefs.Section.Snippets", List], ["Prefs.Snippets.Tab.Search", SearchAndPaste], ["Prefs.Section.SnippetExpand", Expanding])
     }
 
     static _snippetsPage := ""

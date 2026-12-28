@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.100]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 文字片段 分成三个标签, 列表和选项不再挤在一页. 设置一个不少, 已保存的内容不变
+  - **文字片段**: 列表加高, 从 6 行到 20 行左右; 上面说明片段是什么, 两种用法和占位符, 并链接到 Wiki
+  - **搜索和粘贴**: 每个设置一行, 说明在下面. "等待 (毫秒)" 改名 "还原剪贴板", 写明在等什么, 什么时候要加大; 粘贴方式写明多短的文字会直接输入, 以及逐字输入也能用在不能粘贴的程序里
+  - **输入时展开**: 说明怎么只让某一个片段不展开; "不展开的窗口" 补上说明: 默认有哪些程序, 远程电脑上由谁展开
+
 ## [2026.12.16.99]
 
 测试版。
@@ -3101,7 +3113,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.99...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.100...HEAD
+[2026.12.16.100]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.99...2026.12.16.100
 [2026.12.16.99]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.98...2026.12.16.99
 [2026.12.16.98]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.97...2026.12.16.98
 [2026.12.16.97]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.96...2026.12.16.97
