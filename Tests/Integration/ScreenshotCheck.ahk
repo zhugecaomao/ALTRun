@@ -440,6 +440,14 @@ RecordPart() {
     }
     ; recordings, the text, a web page with a heading that stays
     Working := "ALTRun Screenshot Recording"
+    ; its bar is there once the encoder is ready, which once took over 10 s or failed (0 bytes, no bar): how long, and what is there instead
+    Recording(name, pid) {
+        local began := A_TickCount, bar := WinWait(Working " ahk_pid " pid, , 30)
+        Say("INFO " name ": " (bar ? "recording after " : "not recording after ") (A_TickCount - began) " ms" (bar ? "" : ", " (ProcessExist(pid) ? "running" : "ended") ": " Windows(pid)))
+        if !bar
+            Shot("r-none-" name)
+        return bar
+    }
     ; a file that can be played has its index ("moov") / its end (";")
     Playable(made) {
         data := FileRead(made, "RAW")
@@ -459,19 +467,17 @@ RecordPart() {
     ; another screenshot while recording: the recording goes on; closed from outside: what there is can be played; a very small area
     for kind in ["mp4", "gif"] {
         EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=cut_" kind)
-        Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up"), WinWait(Working " ahk_pid " recorder, , 10), Sleep(600)
+        Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up"), Recording("cut_" kind, recorder), Sleep(600)
         Mode("copy"), pid := Start(), Pick(L, T, L + 199, T + 99), Check(kind ": a screenshot while recording, both work", Clipped(200, 100) && ProcessExist(recorder) && WinExist(Working " ahk_pid " recorder), Got()), ProcessClose(pid), Sleep(800)
         DetectHiddenWindows(true), WinClose("ahk_class AutoHotkey ahk_pid " recorder), DetectHiddenWindows(false), ended := !ProcessWaitClose(recorder, 5), made := LastOf("cut_" kind "*")
         Check(kind ": closed from outside, can be played", ended && made != "" && Playable(made), made != "" ? FileGetSize(made) " bytes" : ""), ProcessClose(recorder)
     }
     EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=small"), Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L, T, L + 29, T + 29), Click("Up")
-    Check("a very small area is recorded", WinWait(Working " ahk_pid " pid, , 5) != 0, Windows(pid)), Sleep(1000), DetectHiddenWindows(true), WinClose("ahk_class AutoHotkey ahk_pid " pid), DetectHiddenWindows(false), ProcessWaitClose(pid, 5), made := LastOf("small*"), Check("... and can be played", made != "" && Playable(made)), ProcessClose(pid)
+    Check("a very small area is recorded", Recording("small", pid) != 0, Windows(pid)), Sleep(1000), DetectHiddenWindows(true), WinClose("ahk_class AutoHotkey ahk_pid " pid), DetectHiddenWindows(false), ProcessWaitClose(pid, 5), made := LastOf("small*"), Check("... and can be played", made != "" && Playable(made)), ProcessClose(pid)
     for kind in ["mp4", "gif"] {
         EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=" kind "`nFileName=rec_{HHmmss}"), A_Clipboard := ""
         Run(program ' "' script '" record', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), Drag(L - 20, T - 20, L + 380, T + 220), Click("Up")
-        if !WinWait(Working " ahk_pid " pid, , 10)
-            Say("INFO no bar: " Windows(pid))
-        Shot("r-" kind)
+        Recording(kind, pid), Shot("r-" kind)
         Loop 30
             g.Move(200 + A_Index * 3), Sleep(100)
         WinGetPos(&bx, &by, &bw, , Working " ahk_pid " pid), MouseMove(bx + bw - Round(50 * Scale), by + Round(19 * Scale), 2), Sleep(100), Click(), found := ""
