@@ -1302,6 +1302,7 @@ class PreferencesTests {
         eq("below the box, lined up with it", at(InfoTip.Place(1100, 300, 24, 340, 80, area, 6)), "1100,330"), eq("not beyond the monitor", at(InfoTip.Place(1800, 300, 24, 340, 80, area, 6)), "1580,330")
         eq("no room below: above", at(InfoTip.Place(500, 980, 24, 340, 80, area, 6)), "500,894"), eq("a window half off the screen", at(InfoTip.Place(-200, 300, 24, 340, 80, area, 6)), "0,330")
         eq("no room above either: below", at(InfoTip.Place(500, 60, 24, 340, 980, area, 6)), "500,90")
+        PreferencesTests._TipOfClosingWindow(eq)
         try {
             PreferencesWindow.Show("Prefs.Page.Screenshot", -3000, -3000), page := PreferencesWindow.Pages[PreferencesWindow._page], box := "", name := ""
             for ctrl in page.Controls {
@@ -1323,6 +1324,25 @@ class PreferencesTests {
             if IsObject(PreferencesWindow.Gui)
                 PreferencesWindow.Close()
         }
+    }
+
+    ; The window closes while its tip is being built (Thread "Interrupt", 0: at any line): no error, and no tip is taken for shown
+    static _TipOfClosingWindow(eq) {
+        failed := "", stale := 0
+        Loop 12 {
+            g := Gui(, "ALTRun tip test"), box := g.AddEdit("w200"), g.Show("x-3000 y-3000 NA"), tip := InfoTip._New(box, "Title", "One`tTwo`nThree`nFour`tFive"), built := false
+            SetTimer(build, -1), SetTimer(close, -A_Index)
+            TestUtil.WaitFor(() => built && !DllCall("IsWindow", "Ptr", tip.Root)), stale += IsObject(InfoTip.Shown), InfoTip.Hide()
+        }
+        eq("the window closes while its tip is built: no error", failed, ""), eq("... and none is left as shown", stale, 0)
+        build() {
+            Thread("Interrupt", 0)
+            try InfoTip.Show(tip)
+            catch as e
+                failed := e.Message " (line " e.Line ")"
+            built := true
+        }
+        close() => (InfoTip.Clear(tip.Root), g.Destroy())
     }
 
     ; The Screenshots page on three tabs: opened at one, the search shows the tab of what it finds, the Tab key goes through them, and what depends on another box

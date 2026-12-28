@@ -80,7 +80,15 @@ class InfoTip {
             InfoTip._over := 0, SetTimer(() => (InfoTip._over && InfoTip._tips.Has(InfoTip._over) && InfoTip._tips[InfoTip._over] = InfoTip.Shown) ? 0 : IsObject(InfoTip._kept) ? InfoTip.Show(InfoTip._kept) : InfoTip.Hide(), -InfoTip.NextMs - 50)
     }
 
-    static Show(tip) {
+    static Show(tip) => InfoTip._Whole(() => InfoTip._Build(tip))
+    ; Not interrupted: closing the window halfway (Esc, its X) takes the tip's window along, and the next line about it would be an error
+    static _Whole(action) {
+        wasCritical := Critical("On")
+        try action()
+        finally Critical(wasCritical)
+    }
+
+    static _Build(tip) {
         if (InfoTip.Shown = tip)
             return
         InfoTip.Hide()
@@ -110,7 +118,8 @@ class InfoTip {
         info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
         return InfoTip.Place(x, y, boxH, w, h, {Left: NumGet(info, 20, "Int"), Top: NumGet(info, 24, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
     }
-    static Follow() {                                                       ; the window was moved: below its box again
+    static Follow() => InfoTip._Whole(() => InfoTip._Move())                 ; the window was moved: below its box again
+    static _Move() {
         if !IsObject(InfoTip.Shown)
             return
         at := InfoTip._At(InfoTip.Shown, InfoTip.Gui), WinGetPos(&x, &y, , , InfoTip.Gui.Hwnd)
