@@ -1,9 +1,10 @@
 ;===============================================================================
-; InfoTip.ahk - what a setting does, in a small window below it (AutoHotkey v2)
+; InfoTip.ahk - a hint of the moment in a small window below a control (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-;   InfoTip.Add(controls, box, "File name", "Type text and these parts:`n{HHmm}`t1630")   returns the tip, for SetText; no text: not shown
+;   InfoTip.Add(controls, box, "Folder", "This computer: C:\Pictures")   returns the tip, for SetText; no text: not shown
 ;   InfoTip.Keep(box, title, text, alert := false)   stays until Release (HotkeyBox while it records); another one comes up over it meanwhile
-; For a page without room for a description of each setting. Comes up while the mouse rests on one of the controls (a label, its box), not for
+; For what comes and goes: how to record a hotkey or drag the finder tool, a path in full. What a setting does is on the page, in gray
+; (PrefsForm.Desc). Comes up while the mouse rests on one of the controls (a label, its box), not for
 ; the focus: a box keeps that, so the tip would stay over the settings below it. Never takes the focus, clicks go through. A line with a
 ; tab: two columns. Screen readers get the text as the box's description, the search in Preferences finds it (TextOf).
 ; Not Windows' own tooltip: that has no title, wraps only at a fixed width and can't be styled while visual styles are on.
@@ -29,7 +30,7 @@ class InfoTip {
             InfoTip._tips[DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr")] := tip   ; GW_CHILD: the box the mouse is over
         if (box.Type = "ComboBox" || box.Type = "DDL")
             box.OnCommand(7, (*) => InfoTip.Hide())                         ; CBN_DROPDOWN: not over the list
-        InfoTip._Describe(box.Hwnd, StrReplace(text, "`t", ": "))
+        InfoTip.Describe(box.Hwnd, StrReplace(text, "`t", ": "))
         return tip
     }
     static _New(box, title, text, alert := false) => {Title: title, Text: text, Box: box.Hwnd, Root: DllCall("GetAncestor", "Ptr", box.Hwnd, "UInt", 2, "Ptr"), Alert: alert}   ; GA_ROOT; Alert: the title in red
@@ -37,7 +38,7 @@ class InfoTip {
     static SetText(tip, text) {                                             ; tip: from Add
         if (tip.Text = text)
             return
-        tip.Text := text, InfoTip._Describe(tip.Box, text)
+        tip.Text := text, InfoTip.Describe(tip.Box, text)
         if (InfoTip.Shown = tip)
             InfoTip.Hide(), InfoTip.Show(tip)
     }
@@ -131,7 +132,7 @@ class InfoTip {
     }
 
     ; The description a screen reader finds at the control (IAccPropServices.SetHwndPropStr); without it the tip is only for the eyes
-    static _Describe(hwnd, text) {
+    static Describe(hwnd, text) {
         static services := ""
         try {
             if (services = "")

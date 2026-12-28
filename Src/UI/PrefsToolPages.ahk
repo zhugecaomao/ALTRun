@@ -55,18 +55,18 @@ class PrefsToolPages {
         base := "Features.Screenshot.", key := "Prefs.Shot.", t := (names*) => PrefsToolPages._Texts(key, names), depends := "", grayOut := "", wide := 190, small := 60
         PrefsForm.BeginPage("Prefs.Page.Screenshot", 130, true), page := PrefsForm._current
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), toggle.Move(PrefsForm.ContentX)
-        after := page.Controls.Length, PrefsForm._y += 2
+        first := page.Controls.Length, PrefsForm._y += 2
         selects := t("Detect.Window", "Detect.Controls", "Off"), middle := t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off"), next := t("After.Adjust", "After.Copy"), kinds := t("Record.Mp4", "Record.Gif")
         for options in [selects, middle, next, kinds]
             wide := Max(wide, PrefsForm.OptionsWidth(toggle.Hwnd, options))
         row := (name, size, more*) => PrefsForm.Row(base name, key PrefsToolPages._ShotTitle(name), size, more*)
-        check := (title, names*) => PrefsForm.Checks(title = "" ? "" : key title, PrefsToolPages._ShotChecks(base, key, names)*)
+        check := (names*) => PrefsForm.Checks(PrefsToolPages._ShotChecks(base, key, names)*)
         Capture() {
             PrefsForm.Section("Prefs.Section.ShotStart")
             row("Hotkey", wide, "hotkey"), row("Keyword", wide), row("Delay", small, "number")
             PrefsForm.Section("Prefs.Section.ShotChoose")
             row("Detect", wide, "choice", ["window", "controls", "off"], selects), row("Middle", wide, "choice", ["pin", "save", "ocr", "off"], middle)
-            row("AfterChoosing", wide, "choice", ["adjust", "copy"], next), check("", "Snap", "Magnifier")
+            row("AfterChoosing", wide, "choice", ["adjust", "copy"], next), check("Snap", "Magnifier")
             PrefsForm.Section("Prefs.Section.ShotOutline")
             row("OutlineColor", wide, "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black"))
             row("OutlineWidth", small, "number"), row("Dim", small, "number")
@@ -80,22 +80,25 @@ class PrefsToolPages {
             show := (*) => example.Value := I18n.T(key "Example", TextTools.FileName(name.Value, "Notepad", "800x600", "20270115163005") "." kind())   ; (the parts as in the name's description)
             depends := (*) => PrefsForm._EnableAll(quality, kind() = "jpg")
             name.OnEvent("Change", show), kindBox.OnEvent("Change", (*) => (show(), depends())), show()   ; (one handler: a value returned by the first would skip a second)
-            check("", "AutoSave")
+            check("AutoSave")
             PrefsForm.Section("Prefs.Section.ShotPicture")
-            check("", "Cursor", "Border", "HidePrivate")
-            PrefsForm.Section("Prefs.Section.ShotAfter")
-            check("AfterCopy", "PasteAfter", "PinAfter"), check("AfterSave", "CopyFile", "ShowFile"), row("BarSeconds", small, "number")
+            check("Cursor", "Border", "HidePrivate")
+        }
+        After() {
+            PrefsForm.Section(key "AfterCopy"), check("PasteAfter", "PinAfter")
+            PrefsForm.Section(key "AfterSave"), check("CopyFile", "ShowFile")
+            PrefsForm.Section("Prefs.Section.ShotBar"), row("BarSeconds", small, "number")
         }
         More() {
             PrefsForm.Section("Prefs.Section.ShotPins")
-            row("PinOpacity", small, "number", , , "%"), PrefsToolPages._PinSwitch(page, check("", "PinBorder", "PinThrough")[2], base "PinThrough")
+            row("PinOpacity", small, "number"), PrefsToolPages._PinSwitch(page, check("PinBorder", "PinThrough")[2], base "PinThrough")
             PrefsForm.Section("Prefs.Section.ShotRecord")
-            row("RecordFormat", wide, "choice", ["mp4", "gif"], kinds), row("RecordFps", small, "number"), check("", "RecordCursor")
+            row("RecordFormat", wide, "choice", ["mp4", "gif"], kinds), row("RecordFps", small, "number"), check("RecordCursor")
             PrefsForm.Section("Prefs.Section.ShotLong")
             row("ScrollMax", small, "number")
         }
-        tab := PrefsForm.Tabs(["Prefs.Shot.Tab.Capture", Capture], ["Prefs.Shot.Tab.Save", Save], ["Prefs.Shot.Tab.More", More])
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab], depends)   ; the tabs can still be looked at while it is off
+        tab := PrefsForm.Tabs(["Prefs.Shot.Tab.Capture", Capture], ["Prefs.Shot.Tab.Save", Save], ["Prefs.Shot.Tab.After", After], ["Prefs.Shot.Tab.More", More])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, first + 1, [tab], depends)   ; the tabs can still be looked at while it is off
     }
 
     ; The texts of a setting are named by what it says, not all as in ALTRun.json: "Prefs.Shot.After" for AfterChoosing
