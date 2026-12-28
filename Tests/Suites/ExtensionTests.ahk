@@ -1857,6 +1857,14 @@ class ExtensionTests {
         eq("index hint row", hint.HasOwnProp("Hint") "|" hint.Path "|" hint.Tag, "1||")
         eq("index hint many folders", InStr(QuickSwitchPanel.IndexHint(["C:\a", "C:\b", "C:\c", "C:\d", "C:\e"]).Text, "a, b, c, d, ...") > 0, true)
         eq("index hint no folders", QuickSwitchPanel.IndexHint([]).Text, I18n.T("QuickSwitch.NoMatchIndex", "-"))
+        shown := QuickSwitchPanel._panelFolders, dialogWas := QuickSwitchPanel._panelFor, openWas := App.GetOwnPropDesc("OpenPreferences"), asked := ""
+        try {
+            QuickSwitchPanel._panelFolders := [hint], QuickSwitchPanel._panelFor := 1
+            App.DefineProp("OpenPreferences", {Call: (this, page := "", tab := 0) => asked := page})
+            QuickSwitchPanel._PanelJump(1)
+        } finally
+            App.DefineProp("OpenPreferences", openWas), QuickSwitchPanel._panelFolders := shown, QuickSwitchPanel._panelFor := dialogWas
+        eq("index hint opens the page with the folders", asked, "Prefs.Page.FileIndex")
         withFile := QuickSwitchPanel.FilterFolders(base, "tower", [{Path: "E:\Tower", IsFolder: true}, {Path: "E:\Tower\plan.dwg", IsFolder: false}])
         eq("file entry", withFile[3].IsFile "|" withFile[3].Tag, "1|" I18n.T("QuickSwitch.TagFile"))
         eq("folder entry", withFile[2].IsFile, false)
