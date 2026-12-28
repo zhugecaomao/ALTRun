@@ -1550,7 +1550,7 @@ class PreferencesTests {
                 for ctrl in page.Controls                                   ; push buttons show their whole text (Edit Online / Import Theme / Open Themes Folder share a row)
                     if (ctrl.Type = "Button" && ctrl.Text != "" && (ControlGetStyle(ctrl) & 0xF) <= 1) {     ; BS_PUSHBUTTON / BS_DEFPUSHBUTTON, not split buttons
                         ctrl.GetPos(, , &w)
-                        textW := Win.TextExtent(ctrl.Hwnd, StrReplace(ctrl.Text, "&"))
+                        textW := Ceil(Win.TextExtent(ctrl.Hwnd, StrReplace(ctrl.Text, "&")) * 96 / A_ScreenDPI)
                         TestRunner.True("PreferencesFit." lang " " page.Key " button text fits (" ctrl.Text ": " textW " + 8 <= " w ")", textW + 8 <= w)   ; 8: the border and focus rectangle
                     }
                 listButtons := Map("Prefs.Page.Hotkeys", "Prefs.AddExamples", "Prefs.Page.WebSearch", "Prefs.More"   ; the list's extra button ends before its filter box
