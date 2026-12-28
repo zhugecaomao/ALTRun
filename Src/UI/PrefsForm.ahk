@@ -119,7 +119,7 @@ class PrefsForm {
         if (text = "") {
             if !PrefsForm.HasDesc(labelKey)
                 return
-            text := I18n.T(labelKey ".Desc", PrefsForm.DescLink(labelKey))
+            text := PrefsForm.Examples.Has(labelKey) ? I18n.T(labelKey ".Desc", PrefsForm.Examples[labelKey].Call()) : I18n.T(labelKey ".Desc", PrefsForm.DescLink(labelKey))
             if PrefsForm.DescLinks.Has(labelKey)
                 controlType := "Link"                                              ; <a href="...">...</a>, opens the web page when clicked
         }
@@ -127,7 +127,11 @@ class PrefsForm {
         ctrl := PrefsForm.Add(controlType, "x" x " w" ((right ? right : PrefsForm.ContentX + PrefsForm.ContentW) - x) " " Win.GrayText, text)
         PreferencesWindow.Gui.SetFont("s9")
         PrefsForm.Below(10, ctrl)
+        return ctrl
     }
+
+    ; Settings whose description (and help of the list's window) has an example made from other settings of the page: label key -> () => {1}
+    static Examples := Map()
 
     ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text beside it (InfoTip)
     static TextFits(ctrl, text) {
@@ -357,7 +361,7 @@ class PrefsForm {
     static BelowInput(labelKey, controls*) {
         hasDesc := PrefsForm.HasDesc(labelKey)
         PrefsForm.Below(hasDesc ? 3 : 8, controls*)
-        PrefsForm.Desc(labelKey, PrefsForm.Sectioned ? PrefsForm.LabelX() : PrefsForm.InputX())
+        return PrefsForm.Desc(labelKey, PrefsForm.Sectioned ? PrefsForm.LabelX() : PrefsForm.InputX())
     }
 
     static Choice(path, labelKey, values, labels, size := "M") {
@@ -461,12 +465,13 @@ class PrefsForm {
         button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
         PrefsForm.Bind(path, () => state.Lines)
-        PrefsForm.BelowInput(labelKey, label, box, button)
+        return PrefsForm.BelowInput(labelKey, label, box, button)
     }
 
     ; check: optional, (lines) => [problem...]: on OK the problems are listed, and "No" goes back to the window with the lines as typed
     static EditLines(labelKey, state, box, summarize, parse := (lines) => lines, check := "", pick := "") {
-        help := I18n.Strings.Has(labelKey ".Help") ? I18n.T(labelKey ".Help") : I18n.T(labelKey ".Desc")
+        example := PrefsForm.Examples.Has(labelKey) ? PrefsForm.Examples[labelKey].Call() : ""
+        help := I18n.T(labelKey (I18n.Strings.Has(labelKey ".Help") ? ".Help" : ".Desc"), example)
         lines := state.Lines
         loop {
             edited := ItemEditor.EditLines(PreferencesWindow.Gui, I18n.T(labelKey), help, lines, false, pick)

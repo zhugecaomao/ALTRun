@@ -48,6 +48,7 @@
 #Include %A_ScriptDir%\..\Src\Core\ResultItem.ahk
 #Include %A_ScriptDir%\..\Src\Core\FuzzyMatcher.ahk
 #Include %A_ScriptDir%\..\Src\Core\BackgroundWork.ahk
+#Include %A_ScriptDir%\..\Src\Core\SaveRetry.ahk
 #Include %A_ScriptDir%\..\Src\Core\Knowledge.ahk
 #Include %A_ScriptDir%\..\Src\Core\Usage.ahk
 #Include %A_ScriptDir%\..\Src\Core\ActionCatalog.ahk

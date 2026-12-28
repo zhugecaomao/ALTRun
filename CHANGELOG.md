@@ -9,6 +9,19 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.89]
+
+测试版。
+
+Test build.
+
+### 新增
+- 剪贴板历史或学习排序一直存不进去时 (磁盘满了, 文件夹只读, 文件一直被别的程序占用), 过一分钟弹一次通知说明是哪一个; ALTRun 会继续重试, 存好后全部内容都在. 以前只写进日志, 要等下一次变化才再试
+
+### 改进
+- 偏好设置 → 一键加日期: 两处例子 (`Report.docx → ...`, `Checked → ...`) 跟着日期格式和分隔符马上变化, 编辑列表的窗口里也一样; 以前总是显示默认格式
+- 调试日志: 打不开 Windows 右键菜单时不再写文件的完整路径, 只写类型和数量
+
 ## [2026.12.16.88]
 
 测试版。
@@ -2975,7 +2988,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.88...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.89...HEAD
+[2026.12.16.89]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.88...2026.12.16.89
 [2026.12.16.88]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.87...2026.12.16.88
 [2026.12.16.87]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.86...2026.12.16.87
 [2026.12.16.86]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.85...2026.12.16.86

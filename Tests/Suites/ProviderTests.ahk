@@ -484,7 +484,7 @@ class ProviderTests {
         ClipboardProvider.Entries.Push(Map("Text", another, "Time", "20260929010103", "App", "c.exe"))
         realWrite := SafeFile.GetOwnPropDesc("WriteText")
         SafeFile.DefineProp("WriteText", {Call: (*) => ProviderTests._DiskFull()})
-        try ClipboardProvider.Save()
+        try eq("store: says it wasn't saved", ClipboardProvider.Save(), false)
         finally SafeFile.DefineProp("WriteText", realWrite)
         eq("store: a failed write leaves no file name", ClipboardProvider.Entries[3].Has("File"), false)
         ClipboardProvider.Save()

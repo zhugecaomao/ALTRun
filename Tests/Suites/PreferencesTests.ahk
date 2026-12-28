@@ -1966,8 +1966,29 @@ class PreferencesTests {
                 toggle.GetPos(&tx), dateLabel.GetPos(&fx)
                 eq("labels at the check box's left edge", fx, tx)
                 eq("labels left-aligned", ControlGetStyle(dateLabel) & 0x2, 0)    ; SS_RIGHT
+                ; the examples follow the format and separator, before Apply
+                examples() {
+                    texts := ""
+                    for ctrl in controls
+                        if (ctrl.Type = "Text" && InStr(ctrl.Text, " → ") > 0)
+                            texts .= ctrl.Text "`n"
+                    return texts
+                }
+                shows := (newName, added) => I18n.T("Prefs.RenameWindows.Desc", newName) "`n" I18n.T("Prefs.AppendWindows.Desc", added) "`n"
+                eq("examples", examples(), shows("Report - 16.10.2026.docx", " - 16.10.2026"))
+                formatBox := PreferencesTests._Find(controls, "Edit", "dd.MM.yyyy"), separator := PreferencesTests._Find(controls, "DDL", I18n.T("Prefs.DefaultChoice", I18n.T("Prefs.DateSep.Spaced")))
+                ControlSetText("yyyy-MM-dd", formatBox), ControlChooseIndex(3, separator)
+                TestUtil.WaitFor(() => InStr(examples(), "_2026") > 0)
+                eq("examples: another format and separator", examples(), shows("Report_2026-10-16.docx", "_2026-10-16"))
+                ControlSetText("d&M", formatBox)
+                TestUtil.WaitFor(() => InStr(examples(), "&") > 0)
+                eq("examples: an & shows", examples(), shows("Report_16&10.docx", "_16&10"))
+                ControlSetText("", formatBox)
+                TestUtil.WaitFor(() => InStr(examples(), "16.10.2026") > 0)
+                eq("examples: no format is the default one", examples(), shows("Report_16.10.2026.docx", "_16.10.2026"))
+                eq("the help of the list", PrefsForm.Examples["Prefs.AppendWindows"].Call(), "_16.10.2026")
             } finally {
-                PreferencesWindow.Close()
+                PreferencesWindow._dirty := false, PreferencesWindow.Close()
             }
         } finally {
             options["Enabled"] := saved

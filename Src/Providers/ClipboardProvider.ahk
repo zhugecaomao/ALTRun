@@ -762,9 +762,9 @@ class ClipboardProvider {
 
     static Save() {
         if !AppSettings.Feature("Clipboard")["Persist"]
-            return
+            return true
         if (ClipboardProvider._unread && !ClipboardProvider._LoadUnread())  ; the saved history still can't be read: nothing is written
-            return                                                          ; over it (tried again at the next save)
+            return false                                                    ; over it (tried again at the next save)
         try {
             DirCreate(AppSettings.DataDir)
             lines := [], keep := Map(), cache := Map()
@@ -793,8 +793,10 @@ class ClipboardProvider {
                 if (TextTools.Match(A_LoopFileName, "i)\.(txt|png|fmt)$") && !keep.Has(StrLower(A_LoopFileName)))
                     try FileDelete(A_LoopFileFullPath)
             }
+            return true
         } catch as e {
             Logger.Error("ClipboardProvider: cannot write history - " e.Message)
+            return false
         }
     }
 
@@ -861,6 +863,7 @@ class ClipboardProvider {
     static _SaveWhenIdle() {
         if !BackgroundWork.CanRun()
             return SetTimer(ClipboardProvider._saveTimer, -ClipboardProvider.SaveRetryMs)
-        ClipboardProvider.Save()
+        if (retry := SaveRetry.After("Prefs.Feature.Clipboard", ClipboardProvider.Save()))
+            SetTimer(ClipboardProvider._saveTimer, -retry)
     }
 }
