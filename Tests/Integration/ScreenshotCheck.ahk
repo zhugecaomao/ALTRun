@@ -234,12 +234,17 @@ MarksPart() {
     ; a mark selected: the second row is about it, and changes that one thing of this mark only
     BarHigh() => (WinGetPos(, , , &barH, Bar), Round(barH / Scale))
     Select(x, y) => (MouseMove(L + x, T + y, 2), Click(), Sleep(300))
+    Turn(count) {                                                           ; "WheelUp 6" would be one turn
+        Loop count
+            Click("WheelUp"), Sleep(60)
+        Sleep(300)
+    }
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Line(200, 110, 300, 170), Press("Rect"), Check("no tool, nothing selected: one row", BarHigh() = 38, BarHigh())
     Select(200, 50), Check("a mark selected: the second row", BarHigh() > 60, BarHigh()), Press(8, 2), Shot("m8-restyled"), Press(3, 2), Select(250, 95), Check("beside it: one row again", BarHigh() = 38, BarHigh())
     Press("Line"), Line(320, 20, 320, 80), Press("Done"), color := P(200, 140)
     Check("its color and width changed", P(200, 50) = "0078D7" && P(203, 50) = "0078D7", P(200, 50) " " P(203, 50)), Check("... not the other mark", color != "0078D7" && P(204, 140) != color, color " " P(204, 140)), Check("... nor the next one", P(320, 50) = color, P(320, 50))
-    pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Click("WheelUp 6"), Sleep(400), Shot("m9-wheel"), Press("Done"), Check("the wheel: wider", P(204, 140) = color, P(204, 140))
-    pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Click("WheelUp 6"), Sleep(400), Send("^z"), Sleep(200), Check("undone: one row", BarHigh() = 38, BarHigh()), Press("Done"), Check("... all turns at once, the mark stays", P(200, 140) = color && P(204, 140) != color, P(200, 140) " " P(204, 140))
+    pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Turn(6), Shot("m9-wheel"), Press("Done"), Check("the wheel: wider", P(204, 140) = color, P(204, 140))
+    pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Turn(6), Send("^z"), Sleep(200), Check("undone: one row", BarHigh() = 38, BarHigh()), Press("Done"), Check("... all turns at once, the mark stays", P(200, 140) = color && P(204, 140) != color, P(200, 140) " " P(204, 140))
     pid := Begin(), Press("Mosaic"), Press(2, 2), Line(100, 110, 260, 140), Press("Mosaic"), Select(180, 125), Press(0, 2), Press("Done"), least := Smallest(125, 101, 259), Check("mosaic made finer afterwards", least >= Floor(16 * Scale) - 2 && least < 24 * Scale, least)
     pid := Begin(), Press("Text"), Select(200, 110), SendText("MMMM"), Sleep(200), Select(420, 200), Press("Text"), MouseMove(L + 215, T + 125, 2), Click(2), Sleep(500), Check("a text typed on: the second row", BarHigh() > 60, BarHigh())
     Press(2, 2), Press(7, 2), Shot("m10-text"), Send("^{Enter}"), Sleep(300), Press("Done"), WaitPicture(), found := false
@@ -437,7 +442,12 @@ RecordPart() {
         Shot("r-" kind)
         Loop 30
             g.Move(200 + A_Index * 3), Sleep(100)
-        WinGetPos(&bx, &by, &bw, , Working " ahk_pid " pid), MouseMove(bx + bw - Round(50 * Scale), by + Round(19 * Scale), 2), Sleep(100), Click(), Sleep(1500), found := ""
+        WinGetPos(&bx, &by, &bw, , Working " ahk_pid " pid), MouseMove(bx + bw - Round(50 * Scale), by + Round(19 * Scale), 2), Sleep(100), Click(), found := ""
+        Loop 60                                                             ; copied once the file is complete: that can take seconds on a busy computer
+            if DllCall("IsClipboardFormatAvailable", "UInt", 15)
+                break
+            else Sleep(250)
+        Sleep(500)
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
