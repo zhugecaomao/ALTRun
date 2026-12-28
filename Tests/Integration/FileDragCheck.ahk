@@ -111,7 +111,7 @@ ShowSearch() {
 
 ; The list has its three rows, row 1 looks selected, and the colors are the same 100 ms later (the window has faded in)
 ListPainted(win) {
-    colors := () => (rows := RowPoints(win), RowColor(rows[1]) " " RowColor(rows[2]) " " RowColor(rows[3]))
+    colors := () => (rows := RowPoints(win), RowColor(rows[1], 3) " " RowColor(rows[2], 3) " " RowColor(rows[3], 3))   ; few points: each takes about a frame (16 ms)
     if (SendMessage(0x1004, 0, 0, "SysListView321", win) < 3)               ; LVM_GETITEMCOUNT
         return false
     before := colors(), parts := StrSplit(before, " "), Sleep(100)
@@ -282,11 +282,11 @@ RowPoints(win) {
 }
 
 ; The color most of the sampled line has
-RowColor(row) {
+RowColor(row, points := 21) {
     counts := Map(), best := 0, color := -1
     CoordMode("Pixel", "Screen")
-    Loop 21 {
-        c := PixelGetColor(row.FromX + (row.ToX - row.FromX) * (A_Index - 1) // 20, row.LineY) + 0
+    Loop points {
+        c := PixelGetColor(row.FromX + (row.ToX - row.FromX) * (A_Index - 1) // (points - 1), row.LineY) + 0
         counts[c] := (counts.Has(c) ? counts[c] : 0) + 1
         if (counts[c] > best)
             best := counts[c], color := c
