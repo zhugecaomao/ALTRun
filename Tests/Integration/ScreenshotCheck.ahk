@@ -418,7 +418,7 @@ RecordPart() {
         Run(program ' "' script '" readclip', , , &reader), Noticed("reading a text: says so", reader, ""), Shot("r0-reading"), began := A_TickCount
         while (A_TickCount - began < 20000 && DllCall("IsClipboardFormatAvailable", "UInt", 8))
             Sleep(200)
-        Sleep(300), Check("... and what it read", InStr(NoticeOf(reader), "Copied "), NoticeOf(reader)), WinGetPos(&nx, , &nw, , "ALTRun Notice ahk_pid " reader), Check("... in the middle of the screen, not at the mouse", Abs(nx + nw // 2 - A_ScreenWidth // 2) < 3, nx " " nw), Shot("r1-read"), ProcessClose(reader)
+        Sleep(300), Check("... and what it read", InStr(NoticeOf(reader), "Copied "), NoticeOf(reader)), WinGetPos(&noticeX, , &noticeW, , "ALTRun Notice ahk_pid " reader), Check("... in the middle of the screen, not at the mouse", Abs(noticeX + noticeW // 2 - A_ScreenWidth // 2) < 3, noticeX " " noticeW), Shot("r1-read"), ProcessClose(reader)
     }
     ; recordings, the text, a web page with a heading that stays
     Wait(ms) => (Sleep(ms), 0)

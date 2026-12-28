@@ -11,7 +11,7 @@ class Notice {
     ; ms: how long, 0 = until Hide; area: in the middle of it
     static Show(text, ms := 0, area := "") {
         static hide := () => Notice.Hide()
-        SetTimer(hide, 0), Notice.Hide()
+        SetTimer(hide, 0), before := Notice.Gui
         if !IsObject(at := area)
             MouseGetPos(&x, &y), at := {X: x, Y: y, W: 0, H: 0}
         work := Screenshot.MonitorAt(at.X + at.W // 2, at.Y + at.H // 2, true), s := work.Scale
@@ -21,6 +21,8 @@ class Notice {
             label.Visible := false, g.AddText("xm ym 0x80 " align " w" Round(Notice.MaxWidth * s), text)
         g.Show("Hide AutoSize"), g.GetPos(, , &w, &h), pos := Notice.Position(w, h, work, area)
         Notice.Put(g, pos.X, pos.Y), Notice.Gui := g
+        if IsObject(before)                                                 ; only now: no moment without one
+            before.Destroy()
         if ms
             SetTimer(hide, -ms)
     }
