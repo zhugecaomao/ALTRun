@@ -160,7 +160,7 @@ OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), pins := WinGetList("ahk_pid " pid), Check("pinned from the bar", pins.Length = 1 && WinGetTitle(pins[1]) = "ALTRun Pinned Picture", Windows(pid)), ProcessClose(pid)
     ; what a button does: below the bar, a moment later; gone with a click
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin", , false), Sleep(150), hint := WinExist("ahk_class tooltips_class32 ahk_pid " pid), early := hint && DllCall("IsWindowVisible", "Ptr", hint), Sleep(700), hint := WinExist("ahk_class tooltips_class32 ahk_pid " pid)
-    WinGetPos(&bx, &by, , &bh, WinExist(Bar)), ty := 0, hint && WinGetPos(&tx, &ty, , , hint), Check("a button's tip: not at once, below the bar", !early && hint && ty >= by + bh && InStr(WinGetText(hint) WinGetTitle(hint), "Pin in front"), "early " early " y " ty " bar " by + bh), Shot("a6-button-tip")
+    WinGetPos(&bx, &by, , &bh, WinExist(Bar)), ty := 0, hint && WinGetPos(&tx, &ty, , , hint), Check("a button's tip: not at once, below the bar", !early && hint && ty >= by + bh && InStr(ControlGetText(hint), "Pin in front"), "early " early " y " ty " bar " by + bh), Shot("a6-button-tip")
     Press("Rect"), Sleep(100), Check("... gone with a click", !WinExist("ahk_class tooltips_class32 ahk_pid " pid)), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(200), ProcessClose(pid)
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), began := A_TickCount, dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 25), (dialog || Shot("a5-no-dialog"))   ; the first one on a new PC: up to 2.5 s in 50 runs, more than 8 s in 2 of about 100
     Check("save dialog", dialog != 0, (A_TickCount - began) " ms " Windows(pid)), ProcessClose(pid)
