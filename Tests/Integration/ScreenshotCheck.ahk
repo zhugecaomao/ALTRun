@@ -44,6 +44,11 @@ State(name := "") {                                                         ; wh
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (-?\d+)', &m) ? m[1] : ""
 }
+; The text of a notice whose program is busy: WinGetText asks that program and waits, and by its answer the notice is gone
+TextNow(window) {
+    text := Buffer(400, 0)
+    return (hwnd := WinExist(window)) && DllCall("InternalGetWindowText", "Ptr", DllCall("GetWindow", "Ptr", hwnd, "UInt", 5, "Ptr"), "Ptr", text, "Int", 200) ? StrGet(text) : ""   ; its first child
+}
 Copied() => DllCall("IsClipboardFormatAvailable", "UInt", 8)                ; a picture is on the clipboard
 Start() {
     A_Clipboard := "", Run(program ' "' script '"', , , &pid)
@@ -579,7 +584,7 @@ RecordPart() {
             Run(program ' "' script '" scroll', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 10), Sleep(400), WinGetPos(, &webY, , &webH, web), Drag(left, top, left + 690, webY + webH - 12), Click("Up"), Sleep(2500), Shot("w-during")
             EnvSet("ALTRUN_SHOT", base "copy"), Run(program ' "' script '"', , , &other), Sleep(1500), Check("a long screenshot isn't disturbed by another one", ProcessExist(pid) && !WinExist("ALTRun Screenshot ahk_pid " other)), ProcessWaitClose(other, 4), ProcessClose(other)
             ; a big picture says that it is being copied, until it is
-            copying := WaitFor(() => InStr(TextOf("ALTRun Notice ahk_pid " pid), "Copying") > 0 || Copied(), 60000) && !Copied(), copying ? Shot("w-copying") : 0
+            copying := WaitFor(() => InStr(TextNow("ALTRun Notice ahk_pid " pid), "Copying") > 0 || Copied(), 60000) && !Copied(), copying ? Shot("w-copying") : 0
             WaitFor(Copied, 60000)
             Check("a big picture: says that it is being copied", copying), Check("gone once it is copied", WaitFor(() => !WinExist("ALTRun Notice ahk_pid " pid)))
             long := Clip(), before := 0, wrong := "", seen := 0
