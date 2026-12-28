@@ -2306,12 +2306,16 @@ class PreferencesTests {
             eq("one left edge", lefts, Format("{1} {1} {1} {1} {1} {1} ", edge))
             eq("the boxes in one column", boxes, Format("{1} {1} {1} {1} ", column))
             eq("each description below its box", descriptions, "1 1 1 1 ")
-            ; Reset Window Position belongs to "Remember the position": below it at its text, the standard button width,
+            widths := ""
+            for key in ["Prefs.Width", "Prefs.VisibleRows", "Prefs.Density"]
+                PreferencesTests._Next(controls, find("Text", key)).GetPos(, , &w), widths .= w " "
+            eq("the boxes of Size: one width", widths, Format("{1} {1} {1} ", Win.Scale(190)))
+            ; Reset Window Position belongs to "Remember the position": below it at its text, as wide as the boxes,
             ; clickable only while the position is remembered and isn't the default one
             remember := find("Checkbox", "Prefs.RememberPosition"), reset := find("Button", "Prefs.ResetPosition")
             remember.GetPos(&rx, &ry), reset.GetPos(&bx, &by, &bw)
             eq("reset at the check box's text, below it", (bx - rx) " " (by > ry), PrefsForm.CheckIndent " 1")
-            eq("reset: standard width", bw, PrefsForm.ButtonW)
+            eq("reset: as wide as the boxes of Size", bw, Win.Scale(190))
             PreferencesWindow.ShowTab(2)                                    ; what is on a hidden tab reads as disabled
             working := PreferencesWindow.Working["Appearance"]
             saved := [working["RememberPosition"], working["Position"]]
@@ -2964,8 +2968,6 @@ class PreferencesTests {
                             . " " (Abs(x2 - (x1 + w1 + Win.Scale(10))) <= 1) " " (x2 + w2 < right - Win.Scale(50)), "1 1 1 1 1")
                     case "Prefs.Page.Keyboard":
                         eq("Keyboard: history size, keyword", width(controls, "Prefs.HistorySize") " " width(controls, "Prefs.SearchHistoryKeyword"), Win.Scale(120) " " Win.Scale(120))
-                    case "Prefs.Page.Appearance":
-                        eq("Appearance: window width", width(controls, "Prefs.Width"), Win.Scale(PrefsPages.NumberW))
                     case "Prefs.Page.Window":
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
                             , Format("{1} {1} {1}", Win.Scale(PrefsPages.NumberW)))
