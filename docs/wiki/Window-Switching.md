@@ -46,7 +46,7 @@ Every tab of a File Explorer window is a result of its own, so a folder open in 
 - The list of tabs is read again with the windows (reused while you keep typing within a second)
 
 ## Switching to a program that is already running
-With Preferences → Keyboard → **Enter switches to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
+With Preferences → Search Window → Behavior → **Enter switches to a program that is already running** (off by default), `Enter` on a program that already has a window open switches to that window instead of starting the program again; `Shift+Enter` starts another one as before. The status bar says "Switch to Window" before you press `Enter`.
 
 | You have | You type | `Enter` | `Shift+Enter` |
 |---|---|---|---|

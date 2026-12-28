@@ -228,7 +228,8 @@ class ProjectTests {
         dynamic := ["Shot.", "Prefs.Shot.", "Help.", "Theme.", "Setting.", "Usage.F.", "Usage.Col.", "Prefs.Feature.", "Prefs.Status.", "Prefs.TypeShort.", "Cmd.Field.", "Sync.Problem.", "Sync.Mode.", "Sync.ModeHint.", "Sync.Preview.Copy", "Sync.Preview.Delete", "Sync.Preview.Why.", "Sync.Warn.", "EnvVar.Status."]
         unused := ""
         for key in I18n.Strings {
-            if (InStr(source, '"' key '"', true) || SubStr(key, -5) = ".Desc" || SubStr(key, -5) = ".Help")
+            if (InStr(source, '"' key '"', true) || SubStr(key, -5) = ".Desc" || SubStr(key, -5) = ".Help"
+                || SubStr(key, -5) = ".Unit" && InStr(source, '"' SubStr(key, 1, -5) '"', true))   ; the text after a box: PrefsForm.Row adds it by the label's name
                 continue
             for prefix in dynamic
                 if (SubStr(key, 1, StrLen(prefix)) == prefix)

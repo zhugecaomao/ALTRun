@@ -1496,7 +1496,7 @@ class PreferencesTests {
                             ctrl.GetPos(, , &w), widths.Push(w)
                     TestRunner.Equal("PreferencesFit." lang " date stamp widths", widths[1] " " widths[2], widths[1] " " widths[1])
                 }
-                if (page.Key = "Prefs.Page.Window") {                     ; "Keep the last search for (minutes)" is a sub-option: indented to the check box's text
+                if (page.Key = "Prefs.Page.Window") {                     ; "Keep the last search for" is a sub-option: indented to the check box's text
                     checkX := "", labelX := ""
                     for ctrl in page.Controls {
                         if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.KeepLastQuery"))
@@ -1505,7 +1505,7 @@ class PreferencesTests {
                             ctrl.GetPos(&labelX)
                     }
                     TestRunner.Equal("PreferencesFit." lang " keep minutes indented", labelX, checkX = "" ? "?" : checkX + PrefsForm.CheckIndent)
-                    ; the empty search box (#514, #670): Edit... / Clear... / Clear... each on its check box's row, ending at the right edge of the content; the number
+                    ; the empty search box (#514, #670): Edit... / Clear... / Clear... each on its check box's row, ending at the right edge of the tab; the number
                     ; boxes in the column of the placeholder box above; nothing running into the buttons; the number labels indented like "Keep the last search for".
                     ; The two Clear... have the same text: the frequent items' one comes first
                     found := Map()
@@ -1526,7 +1526,7 @@ class PreferencesTests {
                             ctrl.GetPos(&x, &y, &w, &h), pos[key] := {X: x, Y: y, R: x + w, M: y + h / 2}
                         boxes[2].GetPos(&placeholderX), boxes[3].GetPos(&frequentX, &frequentY, , &frequentH), boxes[4].GetPos(&countX, &countY, , &countH)
                         editPos := pos["Prefs.EditList"], clearPos := pos["Prefs.ClearRecent"], clearFreqPos := pos["Prefs.ClearFrequent"]
-                        edge := PrefsForm.ContentX + PrefsForm.ContentW
+                        edge := PrefsForm.ContentX + PrefsForm.ContentW - 16
                         TestRunner.True("PreferencesFit." lang " empty box buttons at the right edge, numbers under the placeholder box ("
                             editPos.R " " clearFreqPos.R " " clearPos.R " " placeholderX " " countX " " frequentX ")"
                             , editPos.R = edge && clearFreqPos.R = edge && clearPos.R = edge && countX = placeholderX && frequentX = placeholderX)
@@ -2462,6 +2462,38 @@ class PreferencesTests {
         }
     }
 
+    ; Preferences → Search Window on two tabs: what is on each, and the rows that depend on a check box grayed out with it, their labels too
+    static SearchWindowPage() {
+        eq := (n, a, e) => TestRunner.Equal("SearchWindowPage." n, a, e)
+        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        window := AppSettings.Window, saved := Map()
+        for name in ["KeepLastQuery", "ShowFrequent", "ShowRecent", "RecentCount"]
+            saved[name] := window[name]
+        try {
+            window["KeepLastQuery"] := 0, window["ShowFrequent"] := 1, window["ShowRecent"] := 0, window["RecentCount"] := 0
+            PreferencesWindow.Show("Prefs.Page.Window", -3000, -3000)
+            try {
+                page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls, on := ""
+                for key in ["Prefs.HideOnDeactivate", "Prefs.KeepLastQuery", "Prefs.SingleClick", "Prefs.SwitchToRunning", "Prefs.MenuIcon", "Prefs.StatusBar", "Prefs.ShowTips", "Prefs.ShowPinned", "Prefs.ShowFrequent", "Prefs.ShowRecent"]
+                    on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
+                eq("what is on each tab", on, "1111112222")
+                state(key) => (label := find(controls, "Text", key), label.Enabled PreferencesTests._Next(controls, label).Enabled)
+                eq("minutes grayed with the check box", state("Prefs.KeepLastQueryMinutes"), "00")
+                PreferencesWindow.ShowTab(2)
+                eq("numbers grayed with their check boxes", state("Prefs.FrequentCount") " " state("Prefs.RecentCount"), "11 00")
+                SendMessage(0xF5, 0, 0, find(controls, "CheckBox", "Prefs.ShowRecent"))   ; BM_CLICK
+                TestUtil.WaitFor(() => state("Prefs.RecentCount") = "11", 2000)
+                eq("ticked with no number: the default", state("Prefs.RecentCount") " " PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RecentCount")).Value
+                    , "11 " AppSettings.Defaults()["Window"]["RecentCount"])
+            } finally {
+                PreferencesWindow.Close()
+            }
+        } finally {
+            for name, value in saved
+                window[name] := value
+        }
+    }
+
     ; Preferences → File Search on two tabs, one setting per row: all boxes at one left edge in two widths (text / numbers), each description
     ; below its box; the rows that only matter with files in normal results one step in and grayed out with it, their labels too
     static FileSearchPage() {
@@ -2885,7 +2917,7 @@ class PreferencesTests {
                         eq("Keyboard: history size, keyword", width(controls, "Prefs.HistorySize") " " width(controls, "Prefs.SearchHistoryKeyword"), Win.Scale(120) " " Win.Scale(120))
                     case "Prefs.Page.Window":
                         eq("Search Window: minutes, frequent, recent", width(controls, "Prefs.KeepLastQueryMinutes") " " width(controls, "Prefs.FrequentCount") " " width(controls, "Prefs.RecentCount")
-                            , Format("{1} {1} {1}", Win.Scale(120)))
+                            , Format("{1} {1} {1}", Win.Scale(PrefsPages.NumberW)))
                     case "Prefs.Page.Features":
                         ; the four keyword boxes: from the last column up to the right edge of Hidden commands' box (maintainer 12-18)
                         PreferencesTests._Next(controls, PreferencesTests._Find(controls, "Text", I18n.T("Prefs.SysHidden"))).GetPos(&hx, , &hw)

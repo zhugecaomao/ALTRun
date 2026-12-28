@@ -303,39 +303,6 @@ class PrefsForm {
                 entry.OnChange.Call()
     }
 
-    ; A label directly followed by an input box (for pages arranged in sections, without the left column): "Search history entries [30]".
-    ; indent: a sub-option of the check box above, the label aligned with that check box's text
-    static InlineField(path, labelKey, size, kind := "text", indent := false) {
-        x := PrefsForm.InputX() + (indent ? PrefsForm.CheckIndent : 0)
-        PrefsForm._y += 3
-        label := PrefsForm.Add("Text", "x" x, I18n.T(labelKey))
-        PrefsForm._y -= 3
-        label.GetPos(, , &labelW)
-        value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
-        ctrl := PrefsForm.Add("Edit", "x" (x + labelW + 8) " w" PrefsForm.Width(size) " r1 -Multi" (kind = "number" ? " Number" : ""), value)
-        if (kind = "number")
-            PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
-        else
-            PrefsForm.Bind(path, () => ctrl.Value)
-        PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 3 : 8, label, ctrl)
-        PrefsForm.Desc(labelKey, x)
-        return ctrl
-    }
-
-    ; Aligns the left edges of several controls (the input boxes of InlineField rows) to the rightmost one
-    static AlignLeft(controls*) {
-        left := 0
-        for ctrl in controls {
-            ctrl.GetPos(&x)
-            left := Max(left, x)
-        }
-        for ctrl in controls {
-            ctrl.GetPos(&x)
-            if (x < left)
-                ctrl.Move(left)
-        }
-    }
-
     ; kind: text / number / file / folder; size: "S" / "M" / "L" (see Width)
     static Field(path, labelKey, size, kind := "text") {
         label := PrefsForm.Label(labelKey)

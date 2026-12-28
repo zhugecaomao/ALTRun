@@ -14,6 +14,8 @@ Before you type anything, the search window lists your pinned items and, if you 
 
 They are listed in this order, and each item shows once, in the first list it belongs to: a pinned item isn't listed again among the frequent or recent items, and a frequent one isn't listed again among the recent ones.
 
+![Preferences → Search Window → Empty search box](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-window-empty.png)
+
 ## Pinned items
 - **Pin**: on any result, press `→` to open the action panel and choose **Pin to Empty Search Box** (also on a recent item in the empty search box)
 - **Unpin**: select it in the empty search box and press `Ctrl+Del` (it asks first), or `→` → **Unpin**
@@ -23,7 +25,7 @@ They are listed in this order, and each item shows once, in the first list it be
 ![Preferences → Search Window → Edit...: the pinned items](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/pinned-editor.png)
 
 ## Frequently used items
-- Turn on Preferences → Search Window → Empty search box → "Show frequently used items"; the row below, "Number of frequent items to show", sets how many (5 by default)
+- Turn on Preferences → Search Window → Empty search box → "Show frequently used items"; the row below, "Frequent items to show", sets how many (5 by default)
 - Counted: each time you open an item from the search window (`Enter`, an action in the action panel, the right-click menu), in a search or in the empty search box. An item counts as frequently used once it has been opened **twice**: opened once may only have been a look
 - Order: the most often opened first; with the same count, the one opened more recently first
 - When you update to the version with this feature, the items already in the recent list start from how often each was chosen before (the learned ranking); any other item starts counting the first time you open it
@@ -39,7 +41,7 @@ Example, with 3 frequent and 2 recent items to show:
 | Report.docx ×5, Notepad ×3, Budget.xlsx ×2, Paint ×1, Calculator ×1 | Report.docx, Notepad, Budget.xlsx (frequent), then Calculator, Paint (recent) |
 
 ## Recently opened items
-- Turn on Preferences → Search Window → Empty search box → "Show recently used items"; the row below, "Number of recent items to show", sets how many (5 by default)
+- Turn on Preferences → Search Window → Empty search box → "Show recently used items"; the row below, "Recent items to show", sets how many (5 by default)
 - Opening an item again moves it to the top
 - **Remove one**: select it and press `Ctrl+Del`
 - **Forget all of them**: **Clear...** next to the check box. The frequent items are cleared too, as their counts are kept with the recent items; the pinned items stay. Preferences → Advanced → "Reset Learned Ranking" clears them too

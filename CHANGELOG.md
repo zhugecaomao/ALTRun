@@ -12,6 +12,19 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.94]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 搜索窗口: 分成两个标签, "行为" (窗口, 结果, 窗口里显示什么) 和 "空搜索框" (框里的文字, 框下面的项目), 不再挤满一页. "回车切换到已在运行的程序" 从键盘页移到这里, 和 "单击打开结果" 放在一起; "显示使用提示" 和它代替的提示文字放在一起. 设置本身没有变
+- 偏好设置 → 搜索窗口: 补上缺的说明 (菜单图标打开什么, 不勾 "单击打开结果" 时怎样打开, 怎样置顶, 打开几次算常用), 太长的说明缩短; 依赖别的勾选框的行, 没用时连名称一起变灰
+
+### 修复
+- 偏好设置 → 搜索窗口: "显示状态栏" 的说明写着会显示 `Ctrl+Enter` 和 `F3`, 实际只显示 `Enter` 和 `→`
+
 ## [2026.12.16.93]
 
 测试版。
@@ -3032,7 +3045,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.93...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.94...HEAD
+[2026.12.16.94]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.93...2026.12.16.94
 [2026.12.16.93]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.92...2026.12.16.93
 [2026.12.16.92]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.91...2026.12.16.92
 [2026.12.16.91]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.90...2026.12.16.91

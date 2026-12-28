@@ -14,6 +14,8 @@
 
 按这个顺序列出, 每个项目只显示一次, 在它所属的第一段里: 已经置顶的不会在常用或最近使用里再列一次, 常用里有的也不会在最近使用里再列。
 
+![偏好设置 → 搜索窗口 → 空搜索框](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-window-empty.png)
+
 ## 置顶的项目
 - **置顶**: 任意一个结果按 `→` 打开操作面板, 选 **置顶到空搜索框** (空搜索框里最近使用的项目也可以)
 - **取消置顶**: 在空搜索框里选中按 `Ctrl+Del` (会先确认), 或 `→` → **取消置顶**
