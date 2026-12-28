@@ -59,7 +59,7 @@ The outline stays and a bar appears below it.
 - **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
 - **Auto-redact emails and phones** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
-- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
+- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color and width (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too. Drag it to move it, `Delete` removes it. What you draw next keeps the color and width of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
 | Finish with | |

@@ -5,7 +5,7 @@
 ; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
 ;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
-; While a drawing tool is chosen (Marks.Tool) a second row has the widths and colors, for mosaic and blur three sizes.
+; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths and colors, for mosaic and blur three sizes.
 ;===============================================================================
 class Toolbar {
     static Bars := Map(), Icons := ""
@@ -44,11 +44,11 @@ class Toolbar {
             items.Push({Id: id, X: x, Y: pad, W: size, H: size}), x += size
         }
         this.W := x + pad, this.H := size + 2 * pad
-        if (Marks.Tool != "" && this.HasTools()) {
+        if (Marks.Type != "" && this.HasTools()) {
             x := pad, y := this.H, small := Round(24 * s)
-            if Marks.CanFill(Marks.Tool)
+            if Marks.CanFill(Marks.Type)
                 items.Push({Id: "Fill", X: x, Y: y, W: small, H: small}), x += small
-            hides := Marks.Hides(Marks.Tool)
+            hides := Marks.Hides(Marks.Type)
             for width in (hides ? Marks.Blocks : Marks.Widths)
                 items.Push({Id: (hides ? "Block" : "Width") width, X: x, Y: y, W: small, H: small}), x += small
             if !hides {
@@ -148,7 +148,7 @@ class Toolbar {
                 Gdip.Line(g, Gdip.Pen(0xD0D0D0, 1), item.X, item.Y + 5 * s, item.X, item.Y + item.H - 5 * s)
                 continue
             }
-            on := id = Marks.Tool || id = "Fill" && Marks.Fill || id = "Width" Marks.Width || id = "Block" Marks.Block || id = "Color" Marks.Color
+            on := id = Marks.Tool || id = "Fill" && Marks.Style("Fill") || id = "Width" Marks.Style("Width") || id = "Block" Marks.Style("Block") || id = "Color" Marks.Style("Color")
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length

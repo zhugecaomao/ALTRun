@@ -405,7 +405,7 @@ class Screenshot {
                 case "^s":    return Screenshot.Do("Save")
                 case "^z":    return Screenshot.Do("Undo")
                 case "^y", "^+z": return Screenshot.Do("Redo")
-                case "Del":   return Marks.Selected ? (Marks.Remove(Marks.Selected), Screenshot.RedrawAll()) : 0
+                case "Del":   return Marks.Selected ? (Marks.Remove(Marks.Selected), Screenshot.RedrawAll(), Screenshot.RefreshBar()) : 0
                 case "c", "r", "f", "^a": return
             }
             return Screenshot.KeyAdjust(name, shift, ctrl ? 10 : 1)
@@ -479,7 +479,7 @@ class Screenshot {
             return 0
         }
         if Marks.Selected
-            Marks.Selected := 0, Screenshot.Redraw()
+            Marks.Selected := 0, Screenshot.Redraw(), Screenshot.RefreshBar()
         if (part != "")
             Screenshot.Grab := {Part: part, X: x, Y: y, Area: Screenshot.Area.Clone()}
         else
@@ -593,22 +593,22 @@ class Screenshot {
         else {
             DllCall("ReleaseCapture"), Screenshot.Grab := "", Screenshot.Leave()
             MouseGetPos(&x, &y), Screenshot.Mouse := {X: x, Y: y}
-            Screenshot.Start := "", Screenshot.Area := "", Screenshot.Lasso := [], Screenshot.Hover := Screenshot.TargetAt(x, y)
+            Screenshot.Start := "", Screenshot.Area := "", Marks.Selected := 0, Screenshot.Lasso := [], Screenshot.Hover := Screenshot.TargetAt(x, y)
         }
         Screenshot.RedrawAll()
         return 0
     }
 
-    ; Choosing: the window around it / the control inside it; with a tool: its width
+    ; Choosing: the window around it / the control inside it; with a tool or a mark selected: its width
     static OnWheel(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
         up := (wParam << 32 >> 48) > 0
         if Screenshot.Adjusting {
-            if Marks.Hides(Marks.Tool)
-                Marks.Block := Marks.NextBlock(up), Settings.Remember("Block", Marks.Block), Screenshot.RefreshBar()
-            else if (Marks.Tool != "")
-                Marks.Width := Min(Max(Marks.Width + (up ? 1 : -1), 1), Marks.MaxWidth), Settings.Remember("Width", Marks.Width), Screenshot.RefreshBar()
+            if Marks.Hides(Marks.Type)
+                Screenshot.Restyle("Block", Marks.NextBlock(Marks.Style("Block"), up), true)
+            else if (Marks.Type != "")
+                Screenshot.Restyle("Width", Min(Max(Marks.Style("Width") + (up ? 1 : -1), 1), Marks.MaxWidth), true)
             return 0
         }
         Screenshot.Level += up ? -1 : 1, Screenshot.Hover := Screenshot.TargetAt(Screenshot.Mouse.X, Screenshot.Mouse.Y), Screenshot.Redraw()
@@ -696,14 +696,14 @@ class Screenshot {
     ; A button of the bar, or its key
     static Do(id) {
         if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
-            return (Marks.%m[1]% := Integer(m[2]), Settings.Remember(m[1], m[2]), Screenshot.Restyle(), Screenshot.RefreshBar())
+            return Screenshot.Restyle(m[1], Integer(m[2]))
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
                 return (Screenshot.RedrawAll(), Screenshot.RefreshBar())
             }
         switch id {
-            case "Fill":   Marks.Fill := !Marks.Fill, Settings.Remember("Fill", Marks.Fill ? 1 : 0), Screenshot.Restyle(), Screenshot.RefreshBar()
+            case "Fill":   Screenshot.Restyle("Fill", Marks.Style("Fill") ? 0 : 1)
             case "More":   Screenshot.PickColor()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
@@ -719,12 +719,16 @@ class Screenshot {
         }
     }
 
-    ; A new color or width: for the text being typed or the mark selected too
-    static Restyle() {
+    ; A new color, width, size or fill: for the text being typed or the mark selected; with a tool chosen for what is drawn next too
+    static Restyle(name, value, wheel := false) {
+        if (Marks.Tool != "")
+            Marks.%name% := value, Settings.Remember(name, value)
+        part := (name = "Block") ? "Width" : name
         if IsObject(Screenshot.Editor)
-            Screenshot.Editor.Restyle()
-        if Marks.Selected
-            Marks.Remember(), Marks.List[Marks.Selected].Fill := Marks.Fill && Marks.CanFill(Marks.List[Marks.Selected].Type), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.WidthOf(Marks.List[Marks.Selected].Type), Marks.Rebuild(), Screenshot.RedrawAll()
+            Screenshot.Editor.Mark.%part% := value, Screenshot.Editor.Restyle()
+        else if Marks.Selected
+            Marks.Change(part, value, wheel), Screenshot.RedrawAll()
+        Screenshot.RefreshBar()
     }
 
     ;---------------------------------------------------------------------------
@@ -801,12 +805,12 @@ class Screenshot {
 
     static PickColor() {
         static custom := Buffer(64, 0xFF)
-        cc := Buffer(72, 0), bgr := (Marks.Color & 255) << 16 | Marks.Color & 0xFF00 | Marks.Color >> 16
+        cc := Buffer(72, 0), rgb := Marks.Style("Color"), bgr := (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16
         NumPut("UInt", 72, cc), NumPut("Ptr", Screenshot.Overlay.Hwnd, cc, 8), NumPut("UInt", bgr, cc, 24), NumPut("Ptr", custom.Ptr, cc, 32), NumPut("UInt", 0x103, cc, 40)
         Screenshot.KeysOn(false)
         if DllCall("comdlg32\ChooseColorW", "Ptr", cc)
             bgr := NumGet(cc, 24, "UInt"), Screenshot.Do("Color" ((bgr & 255) << 16 | bgr & 0xFF00 | bgr >> 16))
-        Screenshot.KeysOn(true)
+        IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
     }
 
     ;---------------------------------------------------------------------------
@@ -814,8 +818,8 @@ class Screenshot {
     ;---------------------------------------------------------------------------
     static TypeText(mark, index := 0) {
         if index
-            Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild(), Screenshot.RedrawAll(), Marks.Color := mark.Color, Marks.Width := mark.Width
-        Screenshot.KeysOn(false), Screenshot.Editor := TextEditor(mark)
+            Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild(), Screenshot.RedrawAll()
+        Screenshot.KeysOn(false), Screenshot.Editor := TextEditor(mark), index ? Screenshot.RefreshBar() : 0
     }
     ; Ends it, the text becomes a mark; false when none was being typed
     static EndText(keep := true) {
@@ -1142,9 +1146,8 @@ class TextEditor {
         SendMessage(0xB1, -1, -1, this.Edit), SendMessage(0xB1, StrLen(mark.Text), StrLen(mark.Text), this.Edit)
     }
     Restyle() {
-        this.Mark.Color := Marks.Color, this.Mark.Width := Marks.Width
-        size := Marks.TextSize(Marks.Width), light := ((Marks.Color >> 16 & 255) * 299 + (Marks.Color >> 8 & 255) * 587 + (Marks.Color & 255) * 114) / 1000 > 200
-        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", Marks.Color), Marks.Font), this.Edit.Opt("Background" (light ? "404040" : "FFFFFF")), this.Fit()
+        color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), light := ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > 200
+        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", color), Marks.Font), this.Edit.Opt("Background" (light ? "404040" : "FFFFFF")), this.Fit()
     }
     Fit() {
         this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width}), line := Marks.TextSize(this.Mark.Width) * 1.4

@@ -17,8 +17,13 @@ class Marks {
     static Widths := [2, 4, 8], MaxWidth := 40
     static Blocks := [2, 4, 8]                                              ; of Mosaic and Blur, apart from the width: a thin line doesn't make them fine. The first is larger than a character (Hide)
     static Hides(type) => type = "Mosaic" || type = "Blur"
-    static NextBlock(larger) => larger ? (Marks.Block = 2 ? 4 : 8) : (Marks.Block = 8 ? 4 : 2)
+    static NextBlock(size, larger) => larger ? (size = 2 ? 4 : 8) : (size = 8 ? 4 : 2)
     static WidthOf(type) => Marks.Hides(type) ? Marks.Block : Marks.Width
+
+    ; The second row of the bar is about the text being typed or the mark selected (Active), else about the tool: its type, and its color, width...
+    static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : Marks.Selected ? Marks.List[Marks.Selected] : ""
+    static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
+    static Style(name) => IsObject(Marks.Active) ? Marks.Active.%(name = "Block") ? "Width" : name% : Marks.%name%
 
     ; The picture with the marks: the untouched one while there are none
     static Picture => Marks.List.Length ? Marks.Layer : Marks.Source
@@ -55,6 +60,17 @@ class Marks {
     }
     static Remove(index) {
         Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild()
+    }
+
+    ; One thing of the mark selected (Color, Width, Fill); turns of the wheel one after the other are undone together
+    static Change(name, value, wheel := false) {
+        static turned := "", at := 0
+        if (Marks.List[Marks.Selected].%name% = value)
+            return
+        if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = Marks.Selected)
+            Marks.Remember()
+        turned := wheel ? Marks.Past[-1] : "", at := Marks.Selected
+        Marks.List[Marks.Selected].%name% := value, Marks.Rebuild()
     }
 
     static Rebuild() {
