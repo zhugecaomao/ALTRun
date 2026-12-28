@@ -569,7 +569,7 @@ AltrunPart() {
     Rest(names["Window (default)"]), Check("... from there to its box: the same one", InStr(Tip(), "The wheel goes"), Tip()), Click(), Sleep(500), Check("not over the open list", Tip() = "", Tip()), Shot("t3-list"), Send("{Esc}"), Sleep(200)
     WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing a file name: still there", InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", Tip()), Shot("t4-typing")
     MouseMove(wx + 40, by, 2), Sleep(500), Check("... the mouse elsewhere too", InStr(Tip(), "{window}")), Send("{Tab}"), Sleep(500), Check("Tab: the next one", InStr(Tip(), "without asking"), Tip()), Shot("t5-tab")
-    iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{618736E0-3C3D-11CF-810C-00AA00389B71}", "Ptr", iid), found := ""   ; IAccessible
+    DllCall("LoadLibrary", "Str", "oleacc.dll", "Ptr"), iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{618736E0-3C3D-11CF-810C-00AA00389B71}", "Ptr", iid), found := ""   ; (loaded for good: its object is used after the call); IAccessible
     if !DllCall("oleacc\AccessibleObjectFromWindow", "Ptr", border, "UInt", 0xFFFFFFFC, "Ptr", iid, "Ptr*", &pacc := 0)
         try acc := ComValue(9, pacc), found := acc.accDescription(0)
     Check("a screen reader finds it", InStr(found, "It is added outside"), found)
