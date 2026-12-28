@@ -605,7 +605,7 @@ AltrunPart() {
     Send("a"), Sleep(300), Check("... a key that needs Ctrl", InStr(Tip(), "A needs Ctrl, Alt or Win") && ControlGetFocus(prefs) = keyBox, Tip()), Shot("t7-needs")
     Rest(border), Sleep(200), Check("... the mouse on another setting: that one", InStr(Tip(), "It is added outside"), Tip()), MouseMove(wx + ww // 2, top - 20, 2), Sleep(500), Check("... the mouse away: how to record again", InStr(Tip(), "A needs"), Tip())
     Click(), Sleep(400), Check("... a click on an empty part: ended, the old hotkey stays", Tip() = "" && ControlGetText(keyBox) = "PrintScreen" && ControlGetFocus(prefs) != keyBox, ControlGetText(keyBox) " " Tip())
-    MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(400), Check("... it records again", InStr(Tip(), "Press a shortcut"), Tip()), Send("{Esc}"), Sleep(300), Check("... Esc: ended, Preferences still open", ControlGetText(keyBox) = "PrintScreen" && WinExist(prefs))
+    WinGetPos(&bx, &by, &bw, &bh, keyBox), MouseMove(bx + 40, by + bh // 2, 2), Click(), Sleep(400), Check("... it records again", InStr(Tip(), "Press a shortcut"), Tip()), Send("{Esc}"), Sleep(300), Check("... Esc: ended, Preferences still open", ControlGetText(keyBox) = "PrintScreen" && WinExist(prefs))
     ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
     WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
     PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))
