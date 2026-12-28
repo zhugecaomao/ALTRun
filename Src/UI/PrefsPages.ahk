@@ -12,31 +12,45 @@
 ;===============================================================================
 
 class PrefsPages {
+    ; On two tabs: how ALTRun is opened and starts / its language, the programs it opens things with, and where it adds itself in Windows
     static BuildGeneral() {
-        PrefsForm.BeginPage("Prefs.Page.General", 120, true)
-        PrefsForm.Section("Prefs.Section.Opening")
-        PrefsForm.Pair(["General.Hotkey", "Prefs.Hotkey", "K", "hotkey"], ["General.SecondaryHotkey", "Prefs.SecondaryHotkey", "K", "hotkey"])
-        sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")    ; how the hotkey boxes record, on every page: takes effect at once
-        sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
-        PrefsForm.Pair(["General.DoubleTap", "Prefs.DoubleTap", "K", "choice", ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
-                , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]]
-            , ["General.Language", "Prefs.Language", "K", "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels()])
-        PrefsForm.Check("General.DoubleTapNotInGames", "Prefs.DoubleTapNotInGames")
-        PrefsForm.Section("Prefs.Section.Startup")
-        for row in [["LaunchAtLogin", "Prefs.LaunchAtLogin"], ["ShowTrayIcon", "Prefs.ShowTrayIcon"], ["SendToMenu", "Prefs.SendToMenu"]
-                   , ["StartMenuShortcut", "Prefs.StartMenu"], ["CheckForUpdates", "Prefs.CheckUpdates"]] {  ; writing the debug log is under Advanced → Diagnostics
-            scoop := (row[1] = "StartMenuShortcut" && App.ScoopShortcut() != "")   ; Scoop's shortcut is used instead (App.ScoopShortcut): the setting is kept for other installs
-            ctrl := PrefsForm.Check("General." row[1], row[2], , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
-            if scoop
-                ctrl.Enabled := false
+        PrefsForm.BeginPage("Prefs.Page.General", 130, true)
+        Opening() {
+            PrefsForm.Section("Prefs.Section.Opening")
+            PrefsForm.Row("General.Hotkey", "Prefs.Hotkey", 190, "hotkey")
+            PrefsForm.Row("General.SecondaryHotkey", "Prefs.SecondaryHotkey", 190, "hotkey")
+            sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")   ; how the hotkey boxes record, on every page: takes effect at once
+            sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
+            PrefsForm.Section("Prefs.Section.DoubleTap")
+            keys := ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], labels := [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
+                , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]
+            doubleTap := PrefsForm.Row("General.DoubleTap", "Prefs.DoubleTap", 190, "choice", keys, labels).Box
+            PrefsForm.Sub(1), notInGames := PrefsForm.Check("General.DoubleTapNotInGames", "Prefs.DoubleTapNotInGames"), PrefsForm.Sub(0)
+            singleTap := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.SingleTap") != ""   ; only in ALTRun.json: ignored in games by the same setting
+            update := (*) => notInGames.Enabled := singleTap || doubleTap.Value > 1
+            update(), doubleTap.OnEvent("Change", update)
+            PrefsForm.Section("Prefs.Section.Startup")
+            PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
+            PrefsForm.Check("General.CheckForUpdates", "Prefs.CheckUpdates")
+            PrefsForm.Check("General.ShowTrayIcon", "Prefs.ShowTrayIcon")
         }
-        PrefsForm.Section("Prefs.Section.Programs")
-        PrefsForm.Field("General.FileManager", "Prefs.FileManager", "L", "file")
-        PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab")
-        browser := PrefsForm.Field("General.Browser", "Prefs.Browser", "L", "file")
-        Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))          ; empty = the default browser (the parameters are explained in the wiki)
-        editor := PrefsForm.Field("General.Editor", "Prefs.TextEditor", "L", "file")   ; scripts, ALTRun.json and logs (#908; on the Scripts page before)
-        Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.TextEditor.Empty"))        ; empty = Windows' program for the type, else Notepad (ActionCatalog.EditText)
+        Programs() {
+            PrefsForm.Section("Prefs.Section.Language")
+            PrefsForm.Row("General.Language", "Prefs.Language", 190, "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels())
+            PrefsForm.Section("Prefs.Section.Programs")
+            PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file")
+            PrefsForm.Sub(1), PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            browser := PrefsForm.Row("General.Browser", "Prefs.Browser", "L", "file").Box
+            Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))      ; empty = the default browser (the parameters are explained in the wiki)
+            editor := PrefsForm.Row("General.Editor", "Prefs.TextEditor", "L", "file").Box   ; scripts, ALTRun.json and logs (#908)
+            Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.TextEditor.Empty"))    ; empty = Windows' program for the type, else Notepad (ActionCatalog.EditText)
+            PrefsForm.Section("Prefs.Section.InWindows")
+            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
+            scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
+            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
+            startMenu.Enabled := !scoop
+        }
+        PrefsForm.Tabs(["Prefs.General.Tab.Opening", Opening], ["Prefs.General.Tab.Programs", Programs])
     }
 
     ; Search window (the Window group of the settings), on two tabs: how it behaves and what it shows / the empty search box
@@ -259,7 +273,7 @@ class PrefsPages {
             , ["Prefs.ImportTheme", (*) => PrefsPages._ImportTheme(gallery, themes)]
             , ["Prefs.OpenThemes", (*) => PrefsPages.OpenFolder(ThemeManager.UserDir)])
         PrefsForm.Section("Prefs.Section.Size")
-        ; two boxes alike, as the hotkeys on the General page (shortened alike when the right one wouldn't fit), and Density below as wide
+        ; two boxes alike (shortened alike when the right one wouldn't fit), and Density below as wide
         ; as the left one: one column
         size := PrefsForm.Pair(["Appearance.Width", "Prefs.Width", "K", "number"]
             , ["Appearance.VisibleRows", "Prefs.VisibleRows", "K", "choice", [1, 2, 3, 4, 5, 6, 7, 8, 9], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]])   ; a list: nothing out of range to type

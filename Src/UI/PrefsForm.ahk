@@ -308,18 +308,7 @@ class PrefsForm {
         label := PrefsForm.Label(labelKey)
         if (kind = "hotkey")
             return PrefsForm.BelowInput(labelKey, label, PrefsForm.HotkeyField(PrefsForm.InputX(), path, IsInteger(size) ? size : 0))
-        value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
-        browseKind := (kind = "file" || kind = "folder")
-        ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.Width(size, browseKind) " r1 -Multi" (kind = "number" ? " Number" : ""), value)
-        if browseKind {
-            browse := PrefsForm.Add("Button", "x+4 yp-1 w30", I18n.T("Prefs.Browse"))
-            browseFn := ItemEditor._Browser(ctrl, kind, PreferencesWindow.Gui)
-            browse.OnEvent("Click", (p*) => (browseFn(p*), PreferencesWindow.MarkDirty()))
-        }
-        if (kind = "number")
-            PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
-        else
-            PrefsForm.Bind(path, () => ctrl.Value)
+        ctrl := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind)
         PrefsForm.BelowInput(labelKey, label, ctrl)
         return ctrl
     }
@@ -642,7 +631,18 @@ class PrefsForm {
             }
         } finally
             tab.UseTab(), PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
+        ; AutoHotkey puts the controls of a Tab3 in a window of their own and shows it even while the tab is hidden: a page built but not shown yet (a
+        ; search builds them all) then covered the page shown with an empty one. Showing and hiding the tab does the same to that window from then on
+        if (surface := PrefsForm.TabSurface(page))
+            DllCall("ShowWindow", "Ptr", surface, "Int", 0)
         return tab
+    }
+
+    ; The window the controls on the tabs of page are in, 0: none
+    static TabSurface(page) {
+        for hwnd in page.TabOf
+            return (surface := DllCall("GetParent", "Ptr", hwnd, "Ptr")) = PreferencesWindow.Gui.Hwnd ? 0 : surface
+        return 0
     }
 
     ; A list or frame that goes down to the bottom of the page ends on the same row of pixels as the page list on the left. In pixels: at 150 %
@@ -673,7 +673,7 @@ class PrefsForm {
     ; Screen readers say the description with the box: going from box to box they skip the gray text
     static _Describe(box, labelKey) {
         if PrefsForm.HasDesc(labelKey)
-            InfoTip.Describe(box.Hwnd, I18n.T(labelKey ".Desc"))
+            InfoTip.Describe(box.Hwnd, TextTools.Replace(I18n.T(labelKey ".Desc"), "<[^>]*>"))   ; without the tags of a link
     }
 
     ; Where files go: an editable list of typical places, written with environment variables so one setting works on every PC (as the data
@@ -724,7 +724,7 @@ class PrefsForm {
         return unit
     }
 
-    ; A single input control (without a label) bound to path; kind as in Pair
+    ; A single input control (without a label) bound to path; kind as in Pair, or file / folder: a box with "..." beside it to choose one
     static Input(x, path, labelKey, size, kind := "text", values := "", labels := "") {
         current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         if (kind = "hotkey")
@@ -733,8 +733,12 @@ class PrefsForm {
             return PrefsForm.DropDown(x, path, values, labels, size)
         if (kind = "combo")
             return PrefsForm.Combo(x, path, values, labels, size)
-        text := (kind = "csv" || kind = "numbers") ? TextTools.JoinList(current) : current
-        ctrl := PrefsForm.Add("Edit", "x" x " w" PrefsForm.Width(size) " r1 -Multi" (kind = "number" ? " Number" : ""), text)
+        text := (kind = "csv" || kind = "numbers") ? TextTools.JoinList(current) : current, browses := (kind = "file" || kind = "folder")
+        ctrl := PrefsForm.Add("Edit", "x" x " w" PrefsForm.Width(size, browses) " r1 -Multi" (kind = "number" ? " Number" : ""), text)
+        if browses {
+            browse := PrefsForm.Add("Button", "x+4 yp-1 w30", I18n.T("Prefs.Browse")), browseFn := ItemEditor._Browser(ctrl, kind, PreferencesWindow.Gui)
+            browse.OnEvent("Click", (p*) => (browseFn(p*), PreferencesWindow.MarkDirty()))
+        }
         switch kind {
             case "number": PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
             case "csv":    PrefsForm.Bind(path, () => TextTools.SplitList(ctrl.Value))
