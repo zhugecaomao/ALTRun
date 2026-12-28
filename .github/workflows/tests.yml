@@ -207,13 +207,14 @@ jobs:
       - name: Run the library's OCR script on a picture of text (offline Windows OCR; with a made-up key, the online call fails and it falls back)
         shell: pwsh
         run: |
-          # A path with a space, an apostrophe and Chinese: the engines get it through -EncodedCommand
+          # A path with a space, an apostrophe and Chinese: the online engine gets it through -EncodedCommand
           $dir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP "ocr 测试 it's") -Force
           $png = Join-Path $dir 'text.png'
           Add-Type -AssemblyName System.Drawing
-          $bmp = [Drawing.Bitmap]::new(900, 160); $g = [Drawing.Graphics]::FromImage($bmp)
+          $bmp = [Drawing.Bitmap]::new(900, 260); $g = [Drawing.Graphics]::FromImage($bmp)
           $g.Clear([Drawing.Color]::White); $g.TextRenderingHint = 'AntiAliasGridFit'
           $g.DrawString('Hello ALTRun 2026', [Drawing.Font]::new('Arial', 48), [Drawing.Brushes]::Black, 20, 40)
+          $g.DrawString('Second line', [Drawing.Font]::new('Arial', 48), [Drawing.Brushes]::Black, 20, 140)
           $bmp.Save($png, [Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
           function Invoke-Ocr([hashtable]$vars) {
             $vars['ALTRUN_OCR_IMAGE'] = $png
@@ -236,7 +237,7 @@ jobs:
             $hasOcr = $false
           } else {
             if ($r.Code -ne 0 -or $r.Out -notmatch '^OCR copied \d+ chars - result on clipboard$') { throw "Offline OCR: $($r.Out)" }
-            if ($r.Clip -notmatch 'Hello\s*ALTRun\s*2026') { throw "Offline OCR recognized: $($r.Clip)" }
+            if ($r.Clip -notmatch 'Hello\s*ALTRun\s*2026\r\nSecond line') { throw "Offline OCR recognized: $($r.Clip)" }
             $hasOcr = $true
           }
           # Made-up keys: Volcengine refuses them (or can't be reached); the reason is in the notification
