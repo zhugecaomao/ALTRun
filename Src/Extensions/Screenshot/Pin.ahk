@@ -166,7 +166,7 @@ class Pin {
     }
 
     static Copy() {
-        if Screenshot.Copy(Pin.Shot)
+        if Screenshot.Copy(Pin.Shot, "")
             Notice.Show(Words.Get("Copied", Pin.Shot.W " × " Pin.Shot.H), 1500)
     }
     static Read() {                                                         ; the pin stays: a process of its own reads it

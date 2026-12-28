@@ -40,7 +40,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "BusyPixels", 10000000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
     static _values := ""
 
     static Get(name) {
@@ -1030,6 +1030,8 @@ class Screenshot {
             WinSetTitle("ALTRunScreenshot", A_ScriptHwnd)
         Screenshot.Out := plain ? shot : Screenshot.Bordered(shot)
         Marks.Source := Marks.Layer := Screenshot.Screen := Screenshot.Dim := "", Marks.Tool := "", Marks.List := []   ; the pictures of the whole screen aren't needed any more
+        if (action = "" || action = "Done")
+            Screenshot.ShowCopying(Screenshot.Out, area)
         if (action != "Scroll" && action != "Record")
             Screenshot.AutoSave()
         if (action != "")
@@ -1073,9 +1075,13 @@ class Screenshot {
         return framed
     }
 
+    ; Making the PNG of a very big picture takes about 1 s for 20 million pixels: says so, or it looks as if nothing happened. Up to
+    ; Settings.BusyPixels it is over before anyone could read it (a whole 4K screen has 8.3 million). area: in the middle of it, "" = by the mouse
+    static ShowCopying(size, area) => (size.W * size.H >= Settings.Get("BusyPixels")) ? Notice.Show(Words.Get("Copying"), 0, area) : 0
+
     ; Onto the clipboard. While another program keeps that open, asks in front of the other windows: the picture isn't lost
-    static Copy(shot) {
-        while !shot.ToClipboard()
+    static Copy(shot, area := Screenshot.Taken) {
+        while !(Screenshot.ShowCopying(shot, area), copied := shot.ToClipboard(), Notice.Hide(), copied)
             if (MsgBox(Words.Get("ClipboardBusy") (Clip.Holder != "" ? " (" Clip.Holder ")" : ""), "ALTRun", 0x50035) != "Retry")   ; Retry / Cancel, topmost
                 return false
         Clip.Step("copied: " shot.Size)

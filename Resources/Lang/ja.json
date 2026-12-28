@@ -658,6 +658,7 @@
   "Prefs.Other.DateStamp": "日付を追加",
   "Shot.Failed": "スクリーンショットに失敗しました: {1}",
   "Shot.Copied": "コピーしました {1}",
+  "Shot.Copying": "スクリーンショットをコピーしています...",
   "Shot.ClipboardBusy": "クリップボードは他のプログラムが使用中です。もう一度お試しください",
   "Shot.ColorCopied": "{1} をコピーしました",
   "Shot.MagnifierHint": "C: 色をコピー",
