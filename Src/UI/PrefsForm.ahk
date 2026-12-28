@@ -129,13 +129,6 @@ class PrefsForm {
         PrefsForm.Below(10, ctrl)
     }
 
-    ; The description in a small window (InfoTip) instead of on the page: "<labelKey>.Tip" in I18n, nothing if there is none; {1} in it: TipNames
-    static Tip(labelKey, controls, box) {
-        if I18n.Strings.Has(labelKey ".Tip")
-            InfoTip.Add(controls, box, I18n.T(labelKey), I18n.T(labelKey ".Tip", PrefsForm.TipNames.Has(labelKey) ? I18n.T(PrefsForm.TipNames[labelKey]) : ""))
-    }
-    static TipNames := Map("Prefs.Shot.Delay", "Sys.ShotDelay")
-
     ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text beside it (InfoTip)
     static TextFits(ctrl, text) {
         ctrl.GetPos(, , &w, &h)
@@ -675,23 +668,23 @@ class PrefsForm {
     }
 
     ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n, or unit), with the description
-    ; beside it (Tip). Returns {Box, All: its controls}
+    ; below the box. Returns {Box, All: its controls}
     static Row(path, labelKey, size, kind := "text", values := "", labels := "", unit := "") {
         label := PrefsForm.Label(labelKey), box := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind, values, labels), all := [label, box]
         if (unit != "" || I18n.Strings.Has(labelKey ".Unit"))
             all.Push(PrefsForm.Unit(box, unit != "" ? unit : labelKey ".Unit"))
-        PrefsForm.Tip(labelKey, all, box), PrefsForm.Below(8, box)
+        PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 3 : 8, box), PrefsForm.Desc(labelKey, PrefsForm.InputX())
         return {Box: box, All: all}
     }
 
-    ; Check boxes below each other, lined up with the boxes, each [path, labelKey], with their descriptions beside them (Tip); titleKey: what they
+    ; Check boxes below each other, lined up with the boxes, each [path, labelKey], each with its description below it; titleKey: what they
     ; have in common, in the left column ("" = none)
     static Checks(titleKey, checks*) {
         boxes := []
         if (titleKey != "")
             PrefsForm.Label(titleKey, 1)
         for each in checks
-            boxes.Push(box := PrefsForm.Check(each[1], each[2], PrefsForm.InputX())), PrefsForm.Tip(each[2], [box], box)
+            boxes.Push(PrefsForm.Check(each[1], each[2], PrefsForm.InputX()))
         PrefsForm._y += (titleKey != "") ? 4 : 0
         return boxes
     }

@@ -55,7 +55,7 @@ class PrefsToolPages {
         base := "Features.Screenshot.", key := "Prefs.Shot.", t := (names*) => PrefsToolPages._Texts(key, names), depends := "", grayOut := "", wide := 190, small := 60
         PrefsForm.BeginPage("Prefs.Page.Screenshot", 130, true), page := PrefsForm._current
         toggle := PrefsForm.FeatureToggle("Screenshot", "Prefs.Toggle.Screenshot", () => grayOut.Call()), toggle.Move(PrefsForm.ContentX)
-        PrefsToolPages._TipsHint(toggle), after := page.Controls.Length, PrefsForm._y += 2
+        after := page.Controls.Length, PrefsForm._y += 2
         selects := t("Detect.Window", "Detect.Controls", "Off"), middle := t("Middle.Pin", "Middle.Save", "Middle.Ocr", "Off"), next := t("After.Adjust", "After.Copy"), kinds := t("Record.Mp4", "Record.Gif")
         for options in [selects, middle, next, kinds]
             wide := Max(wide, PrefsForm.OptionsWidth(toggle.Hwnd, options))
@@ -69,13 +69,13 @@ class PrefsToolPages {
             row("AfterChoosing", wide, "choice", ["adjust", "copy"], next), check("", "Snap", "Magnifier")
             PrefsForm.Section("Prefs.Section.ShotOutline")
             row("OutlineColor", wide, "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black"))
-            row("OutlineWidth", small, "number"), row("Dim", small, "number", , , "%")
+            row("OutlineWidth", small, "number"), row("Dim", small, "number")
         }
         Save() {
             PrefsForm.Section("Prefs.Section.ShotFile")
             PrefsForm.PlaceRow(base "Folder", key "Where", ScreenshotProvider.Places())
-            name := row("FileName", PrefsForm.InputW()).Box, PrefsForm._y -= 4, example := PrefsToolPages._ExampleLine()
-            kindBox := row("Format", wide, "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]).Box, quality := row("JpegQuality", small, "number", , , "%").All
+            name := row("FileName", PrefsForm.InputW()).Box, PrefsForm._y -= 8, example := PrefsToolPages._ExampleLine()
+            kindBox := row("Format", wide, "choice", ["png", "jpg", "bmp"], ["PNG", "JPG", "BMP"]).Box, quality := row("JpegQuality", small, "number").All
             kind := () => PreferencesWindow.BoundValue(base "Format")
             show := (*) => example.Value := I18n.T(key "Example", TextTools.FileName(name.Value, "Notepad", "800x600", "20270115163005") "." kind())   ; (the parts as in the name's description)
             depends := (*) => PrefsForm._EnableAll(quality, kind() = "jpg")
@@ -108,15 +108,6 @@ class PrefsToolPages {
         for name in names
             checks.Push([base name, key name])
         return checks
-    }
-
-    ; "Rest the mouse on a setting...", at the right end of the row of the page's on / off check box
-    static _TipsHint(toggle) {
-        toggle.GetPos(&x, &y, , &h), right := PrefsForm.ContentX + PrefsForm.ContentW
-        PreferencesWindow.Gui.SetFont("s8")
-        hint := PrefsForm.Add("Text", Win.GrayText, I18n.T("Prefs.TipsHint")), hint.GetPos(, , &w, &hintH), hint.Move(right - w, y + (h - hintH) // 2)
-        PreferencesWindow.Gui.SetFont("s9")
-        toggle.Move(, , Ceil(Win.TextExtent(toggle.Hwnd, toggle.Text) * 96 / A_ScreenDPI) + PrefsForm.CheckIndent + 6)
     }
 
     ; One gray line below a box that shows what it makes: cut off with "..." when it is too long
