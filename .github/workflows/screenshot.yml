@@ -73,8 +73,14 @@ jobs:
       - name: Check
         shell: pwsh
         run: |
-          $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AutoHotkey64.exe"
-          if ("${{ matrix.part }}" -ne "altrun") { New-Item $key -Force | Out-Null; Set-ItemProperty $key GlobalFlag 0x02000000 -Type DWord; Set-ItemProperty $key PageHeapFlags 3 -Type DWord }   # ALTRun itself would start too slowly
+          if ("${{ matrix.part }}" -ne "altrun") {   # ALTRun itself would start too slowly
+            $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AutoHotkey64.exe"; New-Item $key -Force | Out-Null
+            # Only blocks up to 4000 bytes (0x80: by size). With larger ones page heap has a fault of its own: after a block of several pages was
+            # made smaller in place (AutoHotkey does that with long texts) and freed, it hands out memory that isn't zero though zero was asked for,
+            # and Windows' save dialog crashes
+            $flags = @{ GlobalFlag = 0x02000000; PageHeapFlags = 0x83; PageHeapSizeRangeStart = 0; PageHeapSizeRangeEnd = 4000 }
+            foreach ($name in $flags.Keys) { Set-ItemProperty $key $name $flags[$name] -Type DWord }
+          }
           Set-ItemProperty "HKCU:\Control Panel\Keyboard" PrintScreenKeyForSnippingEnabled 1 -Type DWord   # as on a new Windows 11: PrintScreen opens its own
           $proc = Start-Process tools/ahk/AutoHotkey64.exe -ArgumentList '/ErrorStdOut', 'Tests\Integration\ScreenshotCheck.ahk', '${{ matrix.part }}', 'C:\ScreenshotCheck'${{ inputs.build && ', ''C:\Package\ALTRun''' || '' }} `
                   -PassThru -NoNewWindow -RedirectStandardOutput check.log -RedirectStandardError check.err
