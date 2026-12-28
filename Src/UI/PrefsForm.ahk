@@ -111,7 +111,8 @@ class PrefsForm {
         , "Prefs.SelectionOpenHotkey", ["Content-Types", "#用它打开选中的文件-直接打开热键", "#opening-a-selected-file-with-it-the-open-hotkey"]
         , "Prefs.FileManager", ["File-Managers", "#选择文件管理器", "#choosing-the-file-manager"]
         , "Prefs.Toggle.TypeToSearch", ["File-Search", "#打字即搜面板", "#the-type-to-search-panel"]
-        , "Prefs.Section.ContentTypes", ["Usage", "#自己的操作-内容类型", "#your-own-actions-for-a-selection"])
+        , "Prefs.Section.ContentTypes", ["Usage", "#自己的操作-内容类型", "#your-own-actions-for-a-selection"]
+        , "Prefs.Section.Snippets", ["Snippets", "", ""])
 
     ; The small gray description below a setting ("<labelKey>.Desc" in I18n); nothing if there is none. x: aligned with the left of the control above;
     ; right: where it ends (0 = the right edge of the page)

@@ -1456,7 +1456,7 @@ class PreferencesTests {
                 }
                 for right in editButtons
                     TestRunner.True("PreferencesFit." lang " " page.Key " Edit... aligned (" right ")", rights.Has(right))
-                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey + Keyword, Paste by + Delay, Keyword prefix: five boxes alike, the three left ones in one column, the two right ones in another
+                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey, Keyword, Paste by, Restore clipboard after, Keyword prefix: five boxes alike in one column
                     boxes := []
                     for ctrl in page.Controls {
                         if !((ctrl.Type = "Edit" && !(ControlGetStyle(ctrl) & 0x804)) || ctrl.Type = "DDL")   ; not read-only, not multi-line
@@ -1466,7 +1466,7 @@ class PreferencesTests {
                     }
                     grid := (boxes.Length >= 5) ? [boxes[boxes.Length - 4], boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
                     TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[4].W = grid[5].W
-                        && grid[1].X = grid[3].X && grid[3].X = grid[5].X && grid[2].X = grid[4].X && grid[2].X > grid[1].X && grid[1].Y = grid[2].Y && grid[3].Y = grid[4].Y)
+                        && grid[1].X = grid[2].X && grid[2].X = grid[3].X && grid[3].X = grid[4].X && grid[4].X = grid[5].X && grid[1].Y < grid[2].Y && grid[3].Y < grid[4].Y)
                 }
                 if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." at the right edge, as on other pages (Decisions 12-16)
                     lineEnd := 0
@@ -2607,8 +2607,8 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Snippets in sections: a title above the list, no group labels; Keyword prefix and Don't expand in one step in under
-    ; auto-expansion and grayed out with it
+    ; Preferences → Snippets on three tabs: the list with its description (a link), searching and pasting, then auto-expansion with Keyword
+    ; prefix and Don't expand in one step in and grayed out with it
     static SnippetsPage() {
         eq := (n, a, e) => TestRunner.Equal("SnippetsPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2625,22 +2625,31 @@ class PreferencesTests {
             }
             p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
             eq("auto-expansion's rows one step in", lefts, Format("{1} {1} {1} {1} {2} {2}", p0, step))
-            title := find(controls, "Text", "Prefs.Section.Snippets"), list := ""
-            for ctrl in controls
-                if (ctrl.Type = "ListView")
+            page := PreferencesWindow.Pages[PreferencesWindow._page], link := "", list := "", on := ""
+            for ctrl in controls {
+                if (ctrl.Type = "Link")
+                    link := ctrl
+                else if (ctrl.Type = "ListView")
                     list := ctrl
-            title.GetPos(, &ty), list.GetPos(, &ly)
-            eq("title above the list", ty < ly, true)
-            hotkeyEdit := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetHotkey")), hotkeyEdit.GetPos(, &hy)
-            keywordBox := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword")), keywordBox.GetPos(, &ky)
-            eq("hotkey and keyword on one row (#889)", hy = ky, true)
+            }
+            link.GetPos(, &linkY, , &linkH), list.GetPos(, &listY, , &listH), page.Tab.GetPos(, &tabY, , &tabH)
+            eq("the description above the list, the list most of the tab", (linkY + linkH <= listY) " " (listH > tabH * 0.7), "1 1")
+            eq("the description's placeholders are not filled in, its link is", RegExReplace(link.Text, "s).*(\{date\}).*(\{cursor\}).*(https://[^`"]+).*", "$1 $2 $3"), "{date} {cursor} " HelpProvider.WikiPage("Snippets"))
+            for ctrl in [list, find(controls, "Text", "Prefs.SnippetHotkey"), find(controls, "CheckBox", "Prefs.SnippetSearchText"), find(controls, "Text", "Prefs.PasteDelay"), find(controls, "CheckBox", "Prefs.SnippetAutoExpand"), find(controls, "Text", "Prefs.ExpandExclude")]
+                on .= PreferencesWindow.TabOf(page, ctrl)
+            eq("what is on each tab", on, "122233")
+            rows := ""                                                      ; each description under its box
+            for key in ["Prefs.SnippetHotkey", "Prefs.SnippetKeyword", "Prefs.PasteMode", "Prefs.PasteDelay", "Prefs.ExpandPrefix", "Prefs.ExpandExclude"]
+                PreferencesTests._Next(controls, find(controls, "Text", key)).GetPos(&x, &y, , &h), find(controls, "Text", key ".Desc").GetPos(&noteX, &noteY), rows .= Abs(noteX - x) <= 1 && noteY >= y + h
+            eq("each description below its box", rows, "111111")
             ui := PrefsListPages._snippetsPage, saved := ui.Expand.Value
             prefix := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.ExpandPrefix"))
             keyword := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword"))
             try {
                 for value in [1, 0] {
-                    ui.Expand.Value := value, ui.Update.Call()
-                    eq("grayed with auto-expansion (" value ")", prefix.Enabled " " keyword.Enabled, value " 1")
+                    PreferencesWindow.ShowTab(3), ui.Expand.Value := value, ui.Update.Call(), enabled := prefix.Enabled   ; (AutoHotkey disables what is on a tab not shown)
+                    PreferencesWindow.ShowTab(2), enabled .= " " keyword.Enabled, PreferencesWindow.ShowTab(3)
+                    eq("grayed with auto-expansion (" value ")", enabled " " prefix.Enabled, value " 1 " value)
                 }
             } finally {
                 ui.Expand.Value := saved, ui.Update.Call()

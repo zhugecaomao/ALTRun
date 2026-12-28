@@ -217,10 +217,10 @@
 | 键 | 默认 | 说明 |
 |---|---|---|
 | Keyword | `snip` | 只搜索片段的关键字 |
-| Hotkey | (无) | 打开搜索窗口并列出全部片段的热键 (偏好设置 → 文字片段) |
+| Hotkey | (无) | 打开搜索窗口并列出全部片段的热键 (偏好设置 → 文字片段 → 搜索和粘贴) |
 | SearchText | 1 | 也搜索正文 (至少输入 3 个字符, 每个词都要出现; 只有正文匹配的排在后面) |
 | PasteMode | `Auto` | `Auto` = 100 个字符以内的单行文字直接输入, 其它用剪贴板; `Clipboard` = 剪贴板 + Ctrl+V; `Type` = 逐字输入。Windows 7 / 8 / 8.1 的控制台总是逐字输入 ([粘贴方式](Snippets-zh#粘贴方式)) |
-| PasteDelay | 300 | 粘贴后等待多少毫秒再还原剪贴板 |
+| PasteDelay | 300 | 粘贴后等待多少毫秒再还原剪贴板 ("还原剪贴板"; [什么时候要加大](Snippets-zh#粘贴方式)) |
 | AutoExpand | 1 | 在任何程序里输入 前缀 + 关键字 自动展开 |
 | ExpandPrefix | `;` | 自动展开的前缀 |
 | ExpandExclude | `["ahk_exe mstsc.exe", "ahk_exe ToDesk.exe", "ahk_exe SunloginClient.exe", "ahk_exe AnyDesk.exe", "ahk_exe TeamViewer.exe", "ahk_exe rustdesk.exe", "ahk_exe KeePass.exe", "ahk_exe KeePassXC.exe"]` | 这些窗口里不自动展开 (每一项: `ahk_exe`、`ahk_class` 或标题的一部分); 密码输入框里总是不展开 |
