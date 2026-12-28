@@ -257,7 +257,7 @@ class Clip {
     static Failed(what, e) {
         try Clip.Tell(Clip.FailedText(what, e))
     }
-    static FailedText(what, e) => what ": " TextTools.Replace(Trim(TextTools.WithoutPaths(e.Message), " `t`r`n"), "\s*\R\s*", " ") " (" Type(e) (e.What != "" ? " in " TextTools.WithoutPaths(e.What) : "") ", " TextTools.Replace(e.File, ".*[\\/]") " " e.Line ")"
+    static FailedText(what, e) => what ": " TextTools.Replace(Trim(TextTools.WithoutPaths(e.Message), " `t`r`n"), "\s+", " ") " (" Type(e) (e.What != "" ? " in " TextTools.WithoutPaths(e.What) : "") ", " TextTools.Replace(e.File, ".*[\\/]") " " e.Line ")"
 
     ; A line for ALTRun's log, or with "-ScreenshotProblem" also a notice of it on the screen (log: what the log says then): WM_COPYDATA to its window (App._OnCopyData). Not written to the file here: ALTRun keeps that open
     static Tell(what, kind := "-ScreenshotNote", log := "") {
