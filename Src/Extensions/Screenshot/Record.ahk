@@ -6,7 +6,7 @@
 ;===============================================================================
 class Record {
     static Title := "ALTRun Screenshot Recording"                          ; of its bar
-    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", TellMs := 2000, _tickTimer := ""
+    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", TellMs := 2000, Step := 0, Due := 0, _tickTimer := ""
 
     static Begin(area) {
         gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
@@ -22,7 +22,8 @@ class Record {
             return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
         Record.Border := Border(area), Border.NotSeen(Record.Bar.Hwnd, Settings.Get("RecordHideBar")), Record.PlaceBar()
-        Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
+        DllCall("winmm\timeBeginPeriod", "UInt", 1)                         ; until this program ends: timers to the millisecond, not in steps of 15.6 ms
+        Record.Frames := 0, Record.Step := 1000 / fps, Record.Due := 0, Record.Started := Record.Now(), SetTimer(Record._tickTimer := () => Record.Tick(), 1), Record.Tick()
         Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
     }
 
@@ -41,14 +42,22 @@ class Record {
     }
     static _Frame() {
         static shown := ""
-        if !IsObject(Record.Writer)
+        if !IsObject(Record.Writer) || (at := Record.Now() - Record.Started) < Record.Due
             return
+        Record.Due := Record.NextDue(Record.Due, at, Record.Step), at := Round(at)
         area := Record.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), Record.Shot.Copy(dc, area.X, area.Y), DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
         if Settings.Get("RecordCursor")
             Screenshot.DrawCursor(Record.Shot.Dc, area.X, area.Y)
-        DllCall("GdiFlush"), at := A_TickCount - Record.Started, Record.Writer.Add(Record.Shot, at), Record.Frames++
+        DllCall("GdiFlush"), Record.Writer.Add(Record.Shot, at), Record.Frames++
         if ((time := Format("{}:{:02}", at // 60000, Mod(at // 1000, 60))) != shown)
             shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.PlaceBar()
+    }
+    ; When the next picture is due. A timer of 1000 // fps came late each time, by up to 15 ms: 21 pictures a second instead of 30. So the timer
+    ; looks often, and one that came late doesn't move those after it; after a longer stop (a busy computer) those missed aren't made up for
+    static NextDue(due, at, step) => Max(due + step, at - step)
+    static Now() {                                                          ; ms, exact (A_TickCount goes in steps of 15.6)
+        static perMs := (DllCall("QueryPerformanceFrequency", "Int64*", &n := 0), n / 1000)
+        return (DllCall("QueryPerformanceCounter", "Int64*", &count := 0), count / perMs)
     }
     static PlaceBar() {
         Record.Bar.Place(Record.Area, Record.Monitor())
@@ -72,7 +81,7 @@ class Record {
     static Finish(how := "ended from outside") {
         if !IsObject(writer := Record.Writer)
             return
-        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(time := A_TickCount - Record.Started)
+        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(time := Round(Record.Now() - Record.Started))
         Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames")
     }
 
