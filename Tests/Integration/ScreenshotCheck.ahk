@@ -255,6 +255,7 @@ MarksPart() {
         Check("mosaic size " size + 1 ": squares of " cell " or more", least >= Floor(cell * Scale) - 2 && least < 100, least), ProcessWaitClose(pid, 3)
     }
     Check("... remembered apart from the line", IniRead(out "\state.ini", "Screenshot", "Block", "") = 8 && IniRead(out "\state.ini", "Screenshot", "Width", "") = 2, IniRead(out "\state.ini", "Screenshot", , "")), IniDelete(out "\state.ini", "Screenshot", "Width")
+    color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
 }
 
 EditPart() {
@@ -284,8 +285,7 @@ EditPart() {
         found := found || Clip(200 + A_Index, 132).Color = "0078D7"
     Check("... its color changed", found)
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
-    ; remembered: the last area and color
-    color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
+    ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
     A_Clipboard := "", Run(program ' "' script '" screen', , , &pid), WaitPicture(), r := Clip(), Check("the monitor at once", r.W = A_ScreenWidth, r.W " x " r.H), ProcessClose(pid)
     ; the control under the mouse, the window around it with the wheel, every monitor, a mark's color changed
@@ -427,8 +427,8 @@ AfterPart() {
     With("ShowFile=1`nFileName=Shown dialog`nAltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 25), WinWaitActive(dialog, , 5), Sleep(700), Check("not before it is saved", told = "", told)
     Send("{Enter}"), WinWaitClose(dialog, , 5), Check("saved, and shown in its folder", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown dialog.png")), told), ProcessClose(pid)
     for how in ["copy", "adjust"] {
-        told := "", With("AutoSave=1`nShowFile=1`nFileName=Shown " how "`nAltRun=" A_ScriptHwnd, how), Pick(L, T, L + 199, T + 99), (how = "adjust") ? Send("{Enter}") : 0, WaitPicture()
-        Check("saved by itself, copied and shown (" how ")", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown " how ".png")) && Clipped(200, 100), told " " Got()), ProcessClose(pid)
+        told := "", With("AutoSave=1`nShowFile=1`nFileName=Shown " how "`nAltRun=" A_ScriptHwnd, how), saved := "Shown " how ".png", Pick(L, T, L + 199, T + 99), (how = "adjust") ? Send("{Enter}") : 0, WaitPicture()
+        Check("saved by itself, copied and shown (" how ")", WaitFor(() => InStr(told, "-ScreenshotShow`n") && InStr(told, saved)) && Clipped(200, 100), told " " Got()), ProcessClose(pid)
     }
     told := "", With("AutoSave=1`nFileName=Not shown`nAltRun=" A_ScriptHwnd), Pick(L, T, L + 199, T + 99), WaitPicture(), Sleep(500), Check("not shown by default", !InStr(told, "-ScreenshotShow"), told), ProcessClose(pid), OnMessage(0x4A, tell, 0)
 }
