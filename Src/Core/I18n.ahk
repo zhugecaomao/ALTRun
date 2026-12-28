@@ -299,7 +299,7 @@ class I18n {
         s["Help.FileTypes.Key"]        := "{1} + name"
         s["Help.FileTypes.Text"]       := "search one type of file only (documents, archives, CAD...)"
         s["Prefs.TypeFilters"]         := "File types"
-        s["Prefs.TypeFilters.Desc"]    := '"doc report" finds only documents, "pic logo" only pictures. Edit... changes the keywords and their file extensions.'
+        s["Prefs.TypeFilters.Desc"]    := '"doc report" finds only documents, "pic logo" only pictures.'
         s["Prefs.TypeFilters.NotRule"] := '"{1}": not keyword = file extensions (one word before "=")'
         s["Prefs.TypeFilters.NoExtensions"] := '"{1}": no file extensions after "="'
         s["Prefs.TypeFilters.Twice"]   := '"{1}": {2} is on an earlier line, which is the one used'
@@ -1149,11 +1149,10 @@ class I18n {
         s["Prefs.FolderKeywords"]       := "Folder keywords"
         s["Prefs.FolderKeywords.Desc"] := '"folder projects" finds only folders.'
         s["Prefs.RecentKeywords"]       := "Recent keywords"
-        s["Prefs.RecentKeywords.Desc"] := '"recent report" finds files and folders you opened recently. "recent" and a space lists the newest.'
+        s["Prefs.RecentKeywords.Desc"] := '"recent " (with a space) lists the newest, "recent report" searches them.'
         s["Prefs.RecentWindows"]       := "Include Windows recent items"
-        s["Prefs.RecentWindows.Desc"]  := "Files and folders opened in any program."
         s["Prefs.RecentFileManager"]   := "Include folders left in Total Commander"
-        s["Prefs.RecentFileManager.Desc"] := "ALTRun notes the folders you leave there. The file manager on the General page must be Total Commander."
+        s["Prefs.RecentFileManager.Desc"] := 'Needs Total Commander as the file manager on the General page.'
         s["Prefs.QuotePrefix"]         := "Start with ' (apostrophe) to search files"
         s["Prefs.QuotePrefix.Desc"]    := "Type 'report to find files and folders whose names contain `"report`"."
         s["Prefs.SpacePrefix"]         := "Press Space in the empty search box to search files"
