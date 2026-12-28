@@ -15,22 +15,23 @@ Capture an area, a window or the whole screen, draw on it, then copy, save or pi
 | Screenshot: Whole Monitor | The monitor the mouse is on, at once |
 | Screenshot: Last Area Again | The same area as last time |
 | Screenshot: Any Shape | Draw around what you want; the rest is white |
-| Screenshot: After a Delay | After 3 seconds (**Delay**), for menus and tooltips that close when you press a key |
+| Screenshot: After a Delay | After 3 seconds (**Delay (s)**), for menus and tooltips that close when you press a key. The seconds are counted down at the top of the screen, `Esc` cancels |
 | Long Screenshot | Choose an area; it scrolls down by itself and joins the pictures |
 | Record the Screen | Choose an area; recorded as MP4 or GIF |
 | Read Text on the Screen (OCR) | Choose an area; its text is copied |
 | Screenshot and Pin It | Choose an area; it stays in front of the other windows |
 | Pin the Clipboard on the Screen | The picture, text or color (`#FF8800`) on the clipboard |
 | Let Pinned Pictures Be Clicked Again / Close All Pinned Pictures | See [Pinned pictures](#pinned-pictures) |
+| Open the Screenshots Folder | The folder set in [Save in](#where-they-are-saved) |
 
 ## Choosing
 The screen stops as it is, open menus too.
 
 | Do this | To choose |
 |---|---|
-| Drag | An area; the magnifier shows the exact pixel. Near the edge of a window (8 pixels) the outline goes to it; not while `Alt` is held |
+| Drag | An area; the magnifier shows the exact pixel. Near the edge of a window or the monitor (8 pixels, more on a scaled display) the outline goes to it (**Snap to window edges**); not while `Alt` is held |
 | Click | The outlined window; the mouse wheel goes to the whole monitor |
-| Middle button | Pins the outlined window on the screen at once |
+| Middle button | Pins the outlined window on the screen at once; **Middle click** can also save it, read its text or do nothing |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
 | `F` | Draw any shape by hand, and back to rectangles |
@@ -44,7 +45,7 @@ Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (
 
 | Choice | What is outlined |
 |---|---|
-| Windows (default) | The whole window |
+| Window (default) | The whole window |
 | Also controls | Buttons, lists and other controls in a window; the wheel goes to what is around it (a larger control, the window, the monitor) and back in. The outline goes to the edges of controls too |
 | Nothing | Nothing: a click takes no picture, only dragging does |
 
@@ -56,7 +57,7 @@ The outline stays and a bar appears below it.
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. `Shift` makes squares, circles and straight lines. The color and width are remembered
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
-- **Hide e-mails and phone numbers** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and puts a mosaic over each (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving or pinning before that waits for it, and another area is looked at again. To show one after all, click its mosaic and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
+- **Hide e-mails and phones** (off by default, in Preferences → Screenshots): looks for them as soon as an area is chosen and puts a mosaic over each (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its mosaic and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
 - **Change a mark**: with no tool chosen (click the tool again, or `Esc`), drag a mark to move it, `Delete` removes it, a color or width in the bar changes it
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
@@ -64,7 +65,7 @@ The outline stays and a bar appears below it.
 |---|---|
 | `Enter`, double-click, `Ctrl+C` or ✓ | Copy |
 | `Ctrl+S` or the disk | Save as PNG, JPG or BMP |
-| The pin or the middle button | Keep it in front of the other windows (**Middle button** can also save, read the text or do nothing) |
+| The pin or the middle button | Keep it in front of the other windows (**Middle click** can also save, read the text or do nothing) |
 | OCR | Copy its text |
 | The up-down arrows / the camera | Long screenshot / record this area |
 
@@ -75,8 +76,8 @@ Three more steps can follow by themselves, all off by default, in Preferences �
 | Setting | |
 |---|---|
 | Paste after copying | Goes back to the window you came from and presses `Ctrl+V` once; not on the desktop or the taskbar |
-| Also pin after copying | Copies it and keeps one in front of the other windows, see [Pinned pictures](#pinned-pictures) |
-| Copy the saved file | The saved file can be pasted as an attachment or into a folder |
+| Also pin after copying | Copies it and keeps one in front of the other windows, see [Pinned pictures](#pinned-pictures). [The bar](#the-bar-after-a-screenshot) doesn't come up then |
+| Copy the saved file | A picture you save yourself (`Ctrl+S`, the disk) is copied as a file, to paste it as an attachment or into a folder. Not the files that **Save every screenshot** writes |
 
 A long screenshot is only copied, not pasted or pinned.
 
@@ -139,36 +140,108 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Longest (px)**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. Pages with moving pictures or videos in them may not join.
 
 ## Recording
-The red frame and the bar aren't in the recording. The stop button ends it: the file is saved in the screenshots folder and copied, so it can be pasted into a chat or a folder. There is no sound. MP4 is smaller and smoother; GIF (at most 10 pictures a second) plays everywhere. Windows N editions need the Media Feature Pack for MP4.
+Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time; neither is in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound.
+
+| Button | |
+|---|---|
+| Stop | Ends it: the file is saved in the [screenshots folder](#where-they-are-saved) and copied, so it can be pasted into a chat or a folder |
+| ✕ | Throws the recording away, nothing is saved |
+
+`Esc` doesn't end a recording, use the buttons.
+
+Three settings are for recordings, all in Preferences → Screenshots, in the last section. They count from the next recording.
+
+### MP4 or GIF
+**Record as** (`RecordFormat`) is the kind of file:
+
+| | MP4 (default) | GIF |
+|---|---|---|
+| Good for | Most recordings, above all long ones and ones with much movement | A few seconds that should play by themselves, in a web page, a document or an issue |
+| Pictures a second | As set, up to 30 | As set, but never more than 10 |
+| Colors | All | At most 256 in each picture, so photos and soft shadows look coarser |
+| Largest size | 4096 × 2304; a larger area is made smaller | The area as it is |
+| File | Smaller and smoother | Larger; while nothing changes on the screen it hardly grows |
+| Plays | In a video player, once | Wherever pictures are shown, again and again |
+| Needs | On Windows N editions the Media Feature Pack | Nothing |
+
+### Frames per second
+**Frames/s** (`RecordFps`) is how many pictures are taken in a second: 1 to 30, 15 by default. With more of them movement looks smoother, but the file gets larger and the PC has more to do. It doesn't change the speed: 10 seconds on the screen are 10 seconds in the recording.
+
+| Frames/s | For |
+|---|---|
+| 5 to 10 | Slides, forms, typing: little moves, the file stays small |
+| 15 (default) | Showing how something is done: menus, windows, clicking |
+| 25 to 30 | Scrolling, dragging, animations |
+
+With GIF a number above 10 counts as 10. If a GIF gets too large, record a smaller area or set 5.
+
+About how large one minute of MP4 gets, worked out from the data rate ALTRun asks Windows for (the real size depends on what is on the screen):
+
+| Area | 15 frames/s | 30 frames/s |
+|---|---|---|
+| 800 × 600 | 7 MB | 14 MB |
+| 1920 × 1080 | 29 MB | 58 MB |
+| 3840 × 2160 | 90 MB | 90 MB (the most there is) |
+
+### The pointer in a recording
+**Record the pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is **Include the pointer** (`Cursor`), off by default.
 
 ## Reading text
 Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. ALTRun calls it directly, without saving the picture. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder and your key for its online recognition (`VOLC_AK`, `VOLC_SK` in Preferences → Variables), that script reads online instead.
 
 ## Settings
-Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`:
+Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. The tables follow the page from top to bottom, a row for each setting. For a check box, 1 is on and 0 is off. A number outside its range is set to the nearest one allowed. A change counts from the next screenshot; pictures already pinned stay as they are (except with **Clicks go through pins**).
 
-| Setting | Default | |
-|---|---|---|
-| `Enabled`, `Hotkey`, `Keyword` | 1, `PrintScreen`, `screenshot` | |
-| `AfterChoosing` (**Next step**) | `adjust` | `copy`: copied at once |
-| `OutlineColor`, `OutlineWidth` | `0078D7`, 2 | Any color as `RRGGBB` |
-| `Dim` | 45 | How much the screen is darkened, in % |
-| `Delay` | 3 | Seconds |
-| `Detect` | `window` | `controls`: also the controls in a window; `off`: nothing |
-| `Snap` | 1 | The outline goes to the edges of windows while dragging |
-| `Middle` | `pin` | The middle button: `pin`, `save`, `ocr` or `off` |
-| `Magnifier`, `Cursor` | 1, 0 | The mouse pointer in the picture |
-| `Folder`, `FileName` | empty, `Screenshot_{yyyyMMdd}_{HHmmss}` | Empty: Pictures\Screenshots. `%OneDrive%\Screenshots` = OneDrive. See [Where they are saved](#where-they-are-saved) and [File names](#file-names) |
-| `Format`, `JpegQuality` | `png`, 90 | `png`, `jpg` or `bmp` |
-| `AutoSave`, `CopyFile` | 0, 0 | Save every screenshot without asking; copy the file after saving it |
-| `PasteAfter`, `PinAfter` | 0, 0 | After copying: paste into the last window; also pin it |
-| `BarSeconds` (**Bar stays (s)**) | 5 | Seconds, see [The bar after a screenshot](#the-bar-after-a-screenshot) |
-| `RecordFormat`, `RecordFps` (**Frames/s**), `RecordCursor` | `mp4`, 15, 1 | |
-| `Border` | 0 | A border around the picture that is copied or saved, in the color and width of the outline (`OutlineColor`, `OutlineWidth`). It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have `PinBorder`) and text recognition |
-| `HidePrivate` | 0 | Hide e-mail addresses and phone numbers by itself |
-| `PinOpacity`, `PinBorder` | 100, 1 | |
-| `PinThrough` | 0 | Clicks go through every new pinned picture, see [Pinned pictures](#pinned-pictures) |
-| `ScrollMax` (**Longest (px)**) | 20000 | The longest long screenshot, in pixels |
+### 1. Screenshots
+
+| In Preferences | In `ALTRun.json` | Default | Values | What it does |
+|---|---|---|---|---|
+| Turn on screenshots | `Enabled` | 1 | 0, 1 | All of it. Off: the hotkey is free for Windows or another program again, and the keyword and the commands aren't in the results |
+| Hotkey | `Hotkey` | `PrintScreen` | A hotkey, or empty | Starts a screenshot, see [Starting](#starting). Empty: no hotkey, the commands still work |
+| Keyword | `Keyword` | `screenshot` | A word, or empty | The word and a space list the screenshot commands. A short one, such as `cap`, is quicker to type. Empty: no list, the commands are still found by their names |
+| Delay (s) | `Delay` | 3 | 1 to 60 seconds | How long "Screenshot: After a Delay" waits; the other commands don't wait. Set more when opening the menu takes longer |
+
+### 2. Choosing
+
+| In Preferences | In `ALTRun.json` | Default | Values | What it does |
+|---|---|---|---|---|
+| Detect | `Detect` | `window` | `window`, `controls`, `off` | What is outlined and taken with a click: Window, Also controls, Nothing. See [Choosing](#choosing) |
+| Next step | `AfterChoosing` | `adjust` | `adjust`, `copy` | What comes after choosing. Adjust and draw: the outline stays, to change it and draw on the picture. Copy at once: copied right away, for when you rarely draw. `Ctrl` while letting go takes the other one, once |
+| Outline | `OutlineColor` | `0078D7` (blue) | A color as `RRGGBB` | The color of the outline while choosing, also of the border around pinned pictures (**Outline around pins**) and around the picture (**Border**). Preferences lists six colors; any other can be written in `ALTRun.json`, for example `FF00FF`. Choose one that stands out from what you usually capture |
+| Width | `OutlineWidth` | 2 | 1 to 10 pixels | How thick the outline is, and the **Border** around the picture. The outline is drawn outside the area, so it covers nothing in it |
+| Darken % | `Dim` | 45 | 0 to 90 | How much the screen around the area is darkened while choosing. 0: not at all; more makes the area stand out. The picture itself isn't darkened |
+| Snap to window edges | `Snap` | 1 | 0, 1 | While you drag, the outline goes to an edge of a window or monitor that is near (with **Detect** on Also controls, of a control too). Turn it off if you often take areas just beside an edge; `Alt` turns it off for one drag |
+| Show a magnifier | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position and the color. `C` copies the color with the magnifier off too |
+| Include the pointer | `Cursor` | 0 | 0, 1 | The mouse pointer is in the picture, where it was when the screen stopped. For instructions that show where to click. Not in long screenshots; recordings have **Record the pointer** |
+
+### 3. Copying and saving
+
+| In Preferences | In `ALTRun.json` | Default | Values | What it does |
+|---|---|---|---|---|
+| Format | `Format` | `png` | `png`, `jpg`, `bmp` | The file type of saved pictures. PNG: exact, best for windows and text. JPG: smaller for photos, slightly blurred. BMP: exact but very large, for programs that take nothing else. When you save a picture yourself, another ending in the file name (`.jpg`) goes before this |
+| Save in | `Folder` | empty | A folder | Where files go, recordings too. Empty is the Screenshots folder in Pictures. See [Where they are saved](#where-they-are-saved) |
+| JPG quality | `JpegQuality` | 90 | 10 to 100 | Only for JPG: higher is sharper and larger. 90 is hard to tell from the original; about 70 makes smaller files to send |
+| File name | `FileName` | `Screenshot_{yyyyMMdd}_{HHmmss}` | Text with `{...}` | How files are named, recordings too. See [File names](#file-names) |
+| Save every screenshot | `AutoSave` | 0 | 0, 1 | Every screenshot is also written to the folder, without asking: long ones, and ones you pin or read the text of, too. With Adjust and draw that is when you finish, with what you drew; a cancelled one isn't saved. Turn it on to look back at them later. Recordings are always saved |
+| Copy the saved file | `CopyFile` | 0 | 0, 1 | After you save a picture (`Ctrl+S`, the disk), its file is on the clipboard, to paste it as an attachment or into a folder. Not with **Save every screenshot** |
+| Paste after copying | `PasteAfter` | 0 | 0, 1 | After a screenshot is copied, goes back to the window you came from and presses `Ctrl+V` once, for putting many pictures into a chat or a document. Not on the desktop or the taskbar, and not with long screenshots |
+| Hide e-mails and phones | `HidePrivate` | 0 | 0, 1 | Puts a mosaic over e-mail addresses and phone numbers it finds; takes about 2 seconds for each picture. See [Adjusting and drawing](#adjusting-and-drawing) |
+| Border (as the outline) | `Border` | 0 | 0, 1 | A border around the picture that is copied or saved, in the color and width of the outline (**Outline**, **Width**), for example for a white window on a white page. It is added outside, so the picture gets that much larger. Not for a shape drawn by hand, pinned pictures (they have **Outline around pins**), text recognition and recordings |
+| Also pin after copying | `PinAfter` | 0 | 0, 1 | A copied picture is also pinned in front of the other windows, to keep it in sight. Not with long screenshots. See [Pinned pictures](#pinned-pictures) |
+
+### 4. Pinned pictures, long screenshots, recording
+
+| In Preferences | In `ALTRun.json` | Default | Values | What it does |
+|---|---|---|---|---|
+| Middle click | `Middle` | `pin` | `pin`, `save`, `ocr`, `off` | What the middle button does with the outlined window, or with the area while adjusting: Pin, Save, Read text, Nothing |
+| Opacity % | `PinOpacity` | 100 | 20 to 100 | How solid a new pinned picture is: 100 hides what is behind it, less lets it show through, for example to compare or trace. `Ctrl`+wheel changes one picture |
+| Longest (px) | `ScrollMax` | 20000 | 1000 to 60000 pixels | A long screenshot ends at about this height. Set more for very long pages; such pictures need more memory, and not every program can open them |
+| Record as | `RecordFormat` | `mp4` | `mp4`, `gif` | The kind of file of a recording. See [MP4 or GIF](#mp4-or-gif) |
+| Frames/s | `RecordFps` | 15 | 1 to 30 (GIF: at most 10) | How many pictures a second a recording has: more is smoother and larger. See [Frames per second](#frames-per-second) |
+| Bar stays (s) | `BarSeconds` | 5 | 1 to 60 seconds | How long the bar beside a finished picture or recording stays. Set more if it is gone before you get to it. See [The bar after a screenshot](#the-bar-after-a-screenshot) |
+| Outline around pins | `PinBorder` | 1 | 0, 1 | A line of 1 pixel around pinned pictures, in the color of the outline, so that they stand out from the window below. It isn't in the picture when that is copied or saved |
+| Clicks go through pins | `PinThrough` | 0 | 0, 1 | New pinned pictures let the mouse through to the window under them. Also a switch for the ones on the screen, see [Pinned pictures](#pinned-pictures) |
+| Record the pointer | `RecordCursor` | 1 | 0, 1 | The mouse pointer is in the recording. See [The pointer in a recording](#the-pointer-in-a-recording) |
 
 ## When something goes wrong
 - **It doesn't react**: press the hotkey again; a screenshot that hangs is ended and a new one starts. ALTRun itself isn't affected
