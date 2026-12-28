@@ -547,6 +547,7 @@ class AppSettings {
         ["Features.Applications"  , "Depth"               , 0, 10],
         ["Features.Snippets"      , "PasteDelay"          , 0, 10000],
         ["Features.Clipboard"     , "MaxItems"            , 1, 10000],
+        ["Features.Clipboard"     , "KeepDays"            , 0, 3650],      ; 0 = never deleted for their age
         ["Features.Clipboard"     , "MaxItemLength"       , 1, 10000000],
         ["Features.Clipboard"     , "LocalFiles"          , 0, 2],
         ["Features.Clipboard"     , "MaxImages"           , 0, 1000],
@@ -761,6 +762,7 @@ class AppSettings {
                     "Keyword"      , "clip",
                     "Hotkey"       , "^!c",                                 ; opens the clipboard history directly
                     "MaxItems"     , 200,
+                    "KeepDays"     , 0,                                     ; entries not used for this many days are deleted (not pinned ones); 0 = never
                     "MaxItemLength", 100000,                                ; content longer than this many characters isn't recorded
                     "Persist"      , 1,                                     ; 0 = in memory only, cleared on exit
                     "Images"       , 1,                                     ; record images too (saved as Clipboard\*.png, needs Persist = 1)

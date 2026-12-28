@@ -3424,6 +3424,66 @@ class ProviderTests {
         try DirDelete(root, true)
     }
 
+    ; KeepDays: entries not copied or pasted for that many days go (their files with the next save), pinned ones and those without a valid
+    ; time stay; 0 = never. After a copy, at start-up (_DeleteExpired) and when a history that couldn't be read is read
+    static ClipboardExpiry() {
+        eq := (n, a, e) => TestRunner.Equal("ClipboardExpiry." n, a, e)
+        root := A_Temp "\ALTRun-clip-expiry-test"
+        try DirDelete(root, true)
+        DirCreate(root "\Clipboard")
+        saved := [ClipboardProvider.File, ClipboardProvider.Folder, ClipboardProvider.Entries]
+        options := AppSettings.Feature("Clipboard"), savedDays := options["KeepDays"], savedPersist := options["Persist"]
+        eq("off by default", AppSettings.Defaults()["Features"]["Clipboard"]["KeepDays"], 0)
+        ClipboardProvider.File := root "\ClipboardHistory.json", ClipboardProvider.Folder := root "\Clipboard"
+        options["Persist"] := 1
+        ago := (days, minutes := 0) => DateAdd(DateAdd(A_Now, -days, "Days"), minutes, "Minutes")
+        fill() {
+            FileAppend("png", root "\Clipboard\old.png"), FileAppend("png", root "\Clipboard\new.png")
+            image := (name, time) => Map("Type", "image", "Image", name, "Width", 1, "Height", 1, "Text", "", "Time", time, "App", "")
+            text := (value, time) => Map("Text", value, "Time", time, "App", "")
+            ClipboardProvider.Entries := [text("today", A_Now), image("new.png", ago(6)), text("just inside", ago(7, 5)), text("just outside", ago(7, -5))
+                , text("pinned", ago(300)), image("old.png", ago(8)), text("no time", ""), text("old", ago(300))]
+            ClipboardProvider.Entries[5]["Pinned"] := 1
+        }
+        list() {
+            names := ""
+            for entry in ClipboardProvider.Entries
+                names .= (ClipboardProvider.TypeOf(entry) = "image" ? entry["Image"] : entry["Text"]) "|"
+            return RTrim(names, "|")
+        }
+        all := "today|new.png|just inside|just outside|pinned|old.png|no time|old", kept := "today|new.png|just inside|pinned|no time"
+        try {
+            fill(), options["KeepDays"] := 0
+            ClipboardProvider._DeleteExpired(), ClipboardProvider._Trim()
+            eq("0: nothing deleted", list(), all)
+            options["KeepDays"] := 7
+            ClipboardProvider._DeleteExpired()
+            eq("7 days: the older ones deleted, pinned kept", list(), kept)
+            ClipboardProvider.Save()
+            eq("their files too", (FileExist(root "\Clipboard\old.png") ? 1 : 0) " " (FileExist(root "\Clipboard\new.png") ? 1 : 0), "0 1")
+            fill(), ClipboardProvider.Add("copied")
+            eq("when something is copied", list(), "copied|" kept)
+
+            fill(), options["KeepDays"] := 0
+            ClipboardProvider.Save(), ClipboardProvider.Entries := [], ClipboardProvider._Load(), options["KeepDays"] := 7
+            ClipboardProvider._DeleteExpired()
+            eq("from the saved file", list(), kept)
+            fill(), ClipboardProvider.Save()                                 ; the file has them all; it couldn't be read at start-up
+            ClipboardProvider.Entries := [], ClipboardProvider._unread := true
+            ClipboardProvider._LoadUnread()
+            eq("from a file read late", list(), kept)
+
+            fill(), ClipboardProvider._MoveToTop(ClipboardProvider.Entries[8])   ; as pasting does: its days start again
+            ClipboardProvider._DeleteExpired()
+            eq("pasted: kept", list(), "old|" kept)
+        } finally {
+            SetTimer(ClipboardProvider._saveTimer, 0)
+            ClipboardProvider.File := saved[1], ClipboardProvider.Folder := saved[2], ClipboardProvider.Entries := saved[3], ClipboardProvider._unread := false
+            options["KeepDays"] := savedDays, options["Persist"] := savedPersist
+            try DirDelete(root, true)
+        }
+    }
+
     ; Save reuses the JSON of entries that didn't change (_Line): what is written stays what the entries are after a pin, a move to the
     ; top, a removal and a long entry getting its file; the file keeps the format JSON.Stringify writes
     static ClipboardSaveCache() {

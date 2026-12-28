@@ -73,7 +73,25 @@ Rules and limits:
 - The clipboard is read about 0.15 s after a copy and closed right away (images are saved as PNG after it is closed), so screen capture tools and other programs that use the clipboard again right after writing it are not blocked
 - Add other programs you don't want recorded in Preferences → Clipboard → Opening and recording → **Never record from** (`Features.Clipboard.IgnoreApps`, one program name per line, such as `KeePass.exe`); the finder tool at the bottom left of its **Edit...** window adds the program of the window you drag it onto ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool))
 - With `Persist = 0` the history is kept in memory only and is gone when ALTRun quits (no images either); turning it off in Preferences asks whether to delete the history saved so far too; otherwise it's saved on this PC only, in `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json` (very long items, images and formatting separately in `%LOCALAPPDATA%\ALTRun\Clipboard\`), so it doesn't travel with a synced or portable Data folder. Preferences → Clipboard → Keeping and saving → "Save in" can keep the text history in the Data folder instead (`LocalFiles = 1`), or everything (`LocalFiles = 0`)
+- Old items can be deleted automatically, see [Delete items after some days](#delete-items-after-some-days)
 - Preferences → Clipboard → Keeping and saving → "Clear History Now" clears the history: it first says how many items it deletes, then does it right away, without OK or Apply; pinned items are kept
+
+### Delete items after some days
+Off by default: items stay until there are more than "Keep items". To have old ones deleted, set Preferences → Clipboard → Keeping and saving → "Delete after" to a number of days (`Features.Clipboard.KeepDays`, up to 3650); 0 turns it off again.
+
+| "Delete after" | What happens |
+|---|---|
+| 0 (default) | Nothing is deleted for its age |
+| 1 | Items not used for 24 hours are deleted |
+| 30 | Items not used for 30 days are deleted |
+
+- The days count from when an item was last copied or pasted from the history: what you still use stays. The time is the one shown under the item
+- Texts, files and images alike; the saved images, long texts and formatting are deleted from the disk too. Copied files: only the item goes, never the files themselves
+- Pinned items are always kept
+- ALTRun checks at startup, whenever something is copied, and once an hour, so an item can stay up to an hour longer than set
+- After OK or Apply, what is already older is deleted right away, without asking, and can't be brought back; pin what you want to keep first
+- "Keep items" and "Keep images" still apply: whichever limit is reached first
+- While "Record the clipboard history" is off nothing is deleted; "Clear History Now" still works
 
 ## Settings
 Preferences → Clipboard, on two tabs:
@@ -81,7 +99,7 @@ Preferences → Clipboard, on two tabs:
 | Tab | What is there |
 |---|---|
 | **Opening and recording** | The hotkey and the keyword (`clip`) that open the history; what its list shows: matching snippets, how thumbnails look; what is recorded: the longest text, the programs never recorded, `Ctrl+C` twice |
-| **Keeping and saving** | How many items are kept, "Clear History Now"; whether the history is kept after ALTRun quits, where it is saved, images and how many |
+| **Keeping and saving** | How many items are kept and for how many days, "Clear History Now"; whether the history is kept after ALTRun quits, where it is saved, images and how many |
 
 ![Preferences → Clipboard → Opening and recording](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard.png)
 
@@ -98,6 +116,7 @@ Clipboard history itself is turned on and off with "Record the clipboard history
 | `Hotkey` | `^!c` (`Ctrl+Alt+C`) | Opens the history directly |
 | `Keyword` | `clip` | Keyword that lists the history |
 | `MaxItems` | 200 | Items kept; the oldest unpinned ones go first |
+| `KeepDays` | 0 | Delete items not copied or pasted for this many days; 0 = never ([more](#delete-items-after-some-days)) |
 | `Images` / `MaxImages` | 1 / 50 | Record images, and how many |
 | `Persist` / `LocalFiles` | 1 / 2 | Keep the history after quitting, and where (see above) |
 | `MergeDoubleCopy` | 0 | `Ctrl+C` twice appends to the previous item |
