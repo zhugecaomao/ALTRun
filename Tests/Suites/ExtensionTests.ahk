@@ -1636,6 +1636,12 @@ class ExtensionTests {
         burst := {Count: 0}
         QuickSwitch._checkTimer := () => (burst.Count++, QuickSwitch._checkDueSince := 0), QuickSwitch.CheckDelayMs := 100, QuickSwitch._checkDueSince := 0
         try {
+            ; The log's time starts with an event that leads to a check, not with one of the caret (OBJID_CARET, -8) or a part of a control
+            QuickSwitch._eventAt := 0
+            QuickSwitch._OnEvent(0, 0x8002, 0x5678, -8, 0, 0, A_TickCount), QuickSwitch._OnEvent(0, 0x8002, 0x5678, 0, 1, 0, A_TickCount)
+            eq("event time: not from the caret", QuickSwitch._eventAt, 0)
+            QuickSwitch._NoteEvent(A_TickCount - 40), first := QuickSwitch._eventAt, lag := QuickSwitch._eventLag, Sleep(20), QuickSwitch._NoteEvent(A_TickCount)
+            eq("event time: the first one", (first > 0) " " (QuickSwitch._eventAt = first) " " (lag >= 40 && lag < 1000), "1 1 1")
             QuickSwitch._OnEvent(0, 0x8002, 0x5678, 0, 0, 0, A_TickCount), Sleep(60)   ; EVENT_OBJECT_SHOW
             QuickSwitch._OnEvent(0, 0x8002, 0x5679, 0, 0, 0, A_TickCount), Sleep(70)
             eq("burst: checked after the first event, not put off", burst.Count, 1)

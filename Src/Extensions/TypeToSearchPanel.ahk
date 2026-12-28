@@ -61,7 +61,7 @@ class TypeToSearchPanel {
         TypeToSearchPanel._Build()
         TypeToSearchPanel._SetText(typed)
         TypeToSearchPanel._Refresh(true)
-        Logger.Debug("TypeToSearchPanel: opened on " source.Folder " in " (Logger.Ms() - start) " ms")
+        Logger.Debug("TypeToSearchPanel: opened on " source.Folder " in " Round(Logger.Ms() - start) " ms")
     }
 
     ; -DPIScale: placed by the list's rectangle in real pixels; sizes are converted with Win.Scale

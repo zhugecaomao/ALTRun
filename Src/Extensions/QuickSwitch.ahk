@@ -171,9 +171,8 @@ class QuickSwitch {
     }
 
     static _Event(event, hwnd, idObject, idChild, time) {
-        if (!QuickSwitch._eventAt && event != 0xA && event != 0xB && event != 0x800B)
-            QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := (A_TickCount - time) & 0xFFFFFFFF   ; the event's time is GetTickCount's, 32 bits
         if (event = 0x3) {                                                  ; EVENT_SYSTEM_FOREGROUND
+            QuickSwitch._NoteEvent(time)
             if (QuickSwitch._cameToFront.Length >= 8)
                 QuickSwitch._cameToFront.RemoveAt(1)
             QuickSwitch._cameToFront.Push(hwnd)
@@ -188,8 +187,14 @@ class QuickSwitch {
             return
         if (event = 0x800B)                                                 ; EVENT_OBJECT_LOCATIONCHANGE while the dialog is dragged
             return (hwnd = QuickSwitchPanel._panelFor) ? SetTimer(QuickSwitch._placeTimer, -1) : 0
+        QuickSwitch._NoteEvent(time)
         if (A_TickCount - QuickSwitch._checkDueSince > QuickSwitch.CheckDelayMs + 500)   ; a check is already to come: not put off (see "candidate"
             QuickSwitch._checkDueSince := A_TickCount, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)   ; above); one long due didn't run: again
+    }
+    ; Only an event that leads to a check: one of the caret, long before, made the panel look 0.9 s late in the log (12-28)
+    static _NoteEvent(time) {
+        if !QuickSwitch._eventAt
+            QuickSwitch._eventAt := Logger.Ms(), QuickSwitch._eventLag := (A_TickCount - time) & 0xFFFFFFFF   ; the event's time is GetTickCount's, 32 bits
     }
     static _checkDueSince := 0                                              ; when the check to come was set (A_TickCount; 0 = none)
 

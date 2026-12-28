@@ -9,6 +9,15 @@
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Timer** 脚本 (`timer`): 计时提醒. `timer 25m`, `timer 1h30m 煮饭`, `timer 15:30 交图` (已经过了就是明天), 回车开始计时; 到时弹出置顶的小窗口, 带提示音, 不抢键盘焦点, 可以 "知道了" 或 "5 分钟后再提醒". `timer ` (带空格) 列出正在计时的提醒和剩余时间, 回车取消. 每个提醒在自己的后台小程序里等待, ALTRun 退出也不影响; Windows 重启或注销后提醒就没有了. 不联网. Wiki (脚本) 加了例子
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 新增 **Color Picker** 脚本 (`color`): 取色器. `color ` 回车后鼠标旁边出现放大镜, 单击取色并复制 HEX, 方向键移动 1 个像素, Esc 取消; 最近 10 个颜色带色块列在下面. `color #FF8800` (也认 `#F80`、`rgb(...)`、`hsl(...)`、`255 136 0`) 换算成 HEX、RGB、HSL、AutoHotkey 和 COLORREF, 回车复制. 不联网. Wiki (脚本) 加了例子
 
+## [2026.12.16.84]
+
+测试版。
+
+Test build.
+
+### 修复
+- 调试日志: 对话框旁面板 "多少毫秒后显示 / 隐藏" 的计时从真正引起它的窗口事件算起 (之前可能从光标事件算起, 多出近 1 秒); 两处毫秒数取整
+
 ## [2026.12.16.83]
 
 测试版。
@@ -2925,7 +2934,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.83...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.84...HEAD
+[2026.12.16.84]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.83...2026.12.16.84
 [2026.12.16.83]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.82...2026.12.16.83
 [2026.12.16.82]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.81...2026.12.16.82
 [2026.12.16.81]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.80...2026.12.16.81

@@ -119,6 +119,18 @@ Say("INFO scale " Scale ", screen " A_ScreenWidth " x " A_ScreenHeight ", " prog
 ; Chosen: its bar has come (one from before is hidden while the mouse drags), or the picture is copied
 Pick(x1, y1, x2, y2) => (Drag(x1, y1, x2, y2), WaitFor(() => !WinExist(Bar), 1000), Click("Up"), WaitFor(() => WinExist(Bar) || Copied()), Sleep(100))
 Hold(x1, y1, x2, y2) => (MouseMove(x1, y1, 3), Sleep(60), Click("Down"), MouseMove((x1 + x2) // 2, (y1 + y2) // 2, 4), MouseMove(x2, y2, 4), Sleep(60))
+; The outline dragged by a corner: on a slow computer the bar can still be at its old place, or come back there, when the button is let go;
+; a click on it then went nowhere (12-28). So: until it is at another place
+BarAt() {
+    try return (WinGetPos(&bx, &by, , , Bar), bx " " by)
+    return ""
+}
+Corner(x1, y1, x2, y2, name := "") {
+    old := BarAt(), Hold(x1, y1, x2, y2), (name != "") ? Shot(name) : 0, Click("Up")
+    if !WaitFor(() => (at := BarAt()) != "" && at != old)
+        Say("INFO the bar is still at " old ", now " BarAt())
+    Sleep(100)
+}
 Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1, down := true) {                                                        ; a real click on a button of the bar
     if !(hwnd := WaitFor(() => WinExist(Bar)))                              ; after a drag it can take a moment on a slow computer
@@ -161,7 +173,7 @@ Say(failed " failed"), ExitApp(failed)
 OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !Copied(), Windows(pid)), Shot("a1-adjust")
-    Hold(L + 200, T + 100, L + 250, T + 130), Shot("a2-resize"), Check("the bar is out of the way", !WinExist(Bar)), Click("Up"), began := A_TickCount, back := WinWait(Bar, , 5), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
+    Hold(L + 200, T + 100, L + 250, T + 130), Check("the bar is out of the way", WaitFor(() => !WinExist(Bar))), Shot("a2-resize"), Click("Up"), began := A_TickCount, back := WaitFor(() => WinExist(Bar)), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     Check("the area is remembered", State("X") = L && State("Y") = T && State("W") = 250 && State("H") = 130, State())
     A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Check("the last area: chosen again", WaitFor(() => WinExist(Bar)) != 0), Sleep(100), Press("Done"), Check("... and copied", Clipped(250, 130), Got())
@@ -172,7 +184,7 @@ OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Right}{Down}"), Sleep(60), Send("^{Right}"), Sleep(60), Send("+{Left}"), Sleep(60), Send("^+{Down}"), Sleep(100), Send("{Enter}")
     Check("keys: moved 11, 1; size -1, +10", Clipped(199, 110, "3366CC") && Clip(9, 19).Color = "FF8800" && Clip(8, 19).Color = "3366CC", Got(9, 19))
     pid := Start(), Pick(L, T, L + 199, T + 99), Pick(L + 230, T + 30, L + 289, T + 69), Press("Done"), Check("drawn anew outside", Clipped(60, 40), Got())
-    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, L - 50, T - 10), Click("Up"), Sleep(100), Press("Done"), Check("corner pulled past the other", Clipped(50, 10), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Corner(L + 200, T + 100, L - 50, T - 10), Press("Done"), Check("corner pulled past the other", Clipped(50, 10), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), MouseMove(L + 100, T + 50, 2), Click(2), Check("double-click copies", Clipped(200, 100) && !ProcessWaitClose(pid, 3), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Click("Right"), Check("right click: choosing again", WaitFor(() => !WinExist(Bar)) && ProcessExist(pid)), Sleep(200), Click("Right"), Check("again: cancelled", !ProcessWaitClose(pid, 3))
     pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Esc}"), Check("Esc: cancelled", !ProcessWaitClose(pid, 3))
@@ -365,7 +377,7 @@ OptionsPart() {
     With(""), Pick(fx + 5, fy - 4, fx + fw + 4, fy + fh - 6), Check("snaps to the window", Clipped(fw, fh), Got() ", window " fw " x " fh), ProcessClose(pid)
     With(""), Drag(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Send("{Alt down}"), MouseMove(fx + fw - 5, fy + fh - 5, 2), Sleep(100), Click("Up"), Sleep(100), Send("{Alt up}"), Check("not with Alt", Clipped(fw - 9, fh - 9), Got()), ProcessClose(pid)
     With("Snap=0"), Pick(fx + 5, fy + 5, fx + fw - 6, fy + fh - 6), Check("not when turned off", Clipped(fw - 10, fh - 10), Got()), ProcessClose(pid)
-    With("", "adjust"), Pick(L, T, L + 199, T + 99), Hold(L + 200, T + 100, fx + fw - 5, fy + fh + 5), Shot("s2-snap"), Click("Up"), Sleep(150), Press("Done"), Check("a corner dragged snaps", Clipped(fx + fw - L, fy + fh - T), Got())
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), Corner(L + 200, T + 100, fx + fw - 5, fy + fh + 5, "s2-snap"), Press("Done"), Check("a corner dragged snaps", Clipped(fx + fw - L, fy + fh - T), Got())
     cover := Gui("-DPIScale +AlwaysOnTop -Caption", "Cover"), cover.BackColor := "EEEEEE", cover.Show("NoActivate x" (fx + fw - 100) " y" (fy + 60) " w200 h150"), Sleep(300)
     With(""), Pick(L, T, fx + fw - 100 + 40, T + 99), WaitPicture(), r := Clip(), Check("no edge near", r.W = fx + fw - 100 + 41 - L, Got()), ProcessClose(pid)
     With(""), Pick(L, fy + 100, fx + fw - 5, fy + 180), WaitPicture(), r := Clip(), Check("an edge behind another window doesn't count", r.W = fx + fw - 4 - L, Got()), ProcessClose(pid), cover.Destroy(), Sleep(200)

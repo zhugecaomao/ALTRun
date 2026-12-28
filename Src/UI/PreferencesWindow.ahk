@@ -522,7 +522,7 @@ class PreferencesWindow {
                 if !IsObject(PreferencesWindow.Gui)                         ; closed while building (see _BuildPage)
                     return
                 PreferencesWindow._searchTexts := PreferencesWindow.SearchTexts(PreferencesWindow.Pages)
-                Logger.Debug("Perf: Preferences search: " PreferencesWindow.Pages.Length " pages built in " (Logger.Ms() - start) " ms")
+                Logger.Debug("Perf: Preferences search: " PreferencesWindow.Pages.Length " pages built in " Round(Logger.Ms() - start) " ms")
             }
             PreferencesWindow._matches := PreferencesWindow.PageMatches(PreferencesWindow._searchTexts, text)
             if (PreferencesWindow._matches.Count && !PreferencesWindow._matches.Has(PreferencesWindow._page))
