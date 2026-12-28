@@ -1,6 +1,6 @@
 # Screenshots on a real Windows desktop (Tests\Integration\ScreenshotCheck.ahk): choosing, drawing, pinning, long pictures, recording. With
 # Windows' heap checks on (page heap), so a memory error ends the program at once instead of showing up now and then somewhere else.
-# On pull requests that change it, on main, and by hand
+# On pull requests that change it, on main, and by hand: a new check first on its own (part), another scale once before merging
 name: Screenshots
 
 on:
@@ -23,13 +23,17 @@ on:
         description: "Scale of the screen"
         type: choice
         options: ["100", "125", "150"]
+      part:
+        description: "Only this part (see ScreenshotCheck.ahk)"
+        type: choice
+        options: [all, outline, marks, edit, pins, options, after, record, altrun]
 
 permissions:
   contents: read
   actions: read                                    # the packaged ALTRun of another run
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.scale }}-${{ inputs.part }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -40,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [outline, marks, pins, options, record, altrun]
+        part: ${{ fromJSON(inputs.part && inputs.part != 'all' && format('["{0}"]', inputs.part) || '["outline", "marks", "edit", "pins", "options", "after", "record", "altrun"]') }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -80,7 +84,7 @@ jobs:
           if ($proc.ExitCode -ne 0) { throw "$($proc.ExitCode) check(s) failed" }
 
       - name: Pictures (of a failed check, and always of ALTRun and the long page)
-        if: ${{ failure() || matrix.part == 'altrun' || matrix.part == 'record' || inputs.scale != '' }}
+        if: ${{ failure() || matrix.part == 'altrun' || matrix.part == 'record' || github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v7
         with:
           name: screenshots-${{ matrix.part }}
