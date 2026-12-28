@@ -5,6 +5,7 @@
 ; second, a picture like the one before only makes that one longer. The file is written while it records, under a name of its own.
 ;===============================================================================
 class Record {
+    static Title := "ALTRun Screenshot Recording"                          ; of its bar
     static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", _tickTimer := ""
 
     static Begin(area) {
@@ -16,8 +17,8 @@ class Record {
         catch as e
             return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
-        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), "ALTRun Screenshot Recording"), Border.NotSeen(Record.Bar.Hwnd)
-        Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true))
+        Record.Border := Border(area), Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), Record.Title), Border.NotSeen(Record.Bar.Hwnd), Record.PlaceBar()
+        OnMessage(Record.StopMessage, (*) => (SetTimer(() => Record.End(true), -1), 0))
         Record.Started := A_TickCount, Record.Frames := 0, SetTimer(Record._tickTimer := () => Record.Tick(), 1000 // fps), Record.Tick()
         Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
     }
@@ -31,7 +32,20 @@ class Record {
             Screenshot.DrawCursor(Record.Shot.Dc, area.X, area.Y)
         DllCall("GdiFlush"), at := A_TickCount - Record.Started, Record.Writer.Add(Record.Shot, at), Record.Frames++
         if ((time := Format("{}:{:02}", at // 60000, Mod(at // 1000, 60))) != shown)
-            shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.Bar.Refresh()
+            shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.PlaceBar()
+    }
+    static PlaceBar() {
+        area := Record.Area, Record.Bar.Place(area, Screenshot.MonitorAt(area.X + area.W - 1, area.Y + area.H - 1, true)), Border.KeepOut(Record.Bar.Hwnd, area)
+    }
+
+    ; "Record the Screen" while one is recording: that one is finished, as with its button -> whether there was one
+    static StopMessage := DllCall("RegisterWindowMessageW", "Str", "ALTRun.StopRecording", "UInt")
+    static StopRunning() {
+        stopped := false
+        for hwnd in WinGetList(Record.Title)
+            if !DllCall("IsHungAppWindow", "Ptr", hwnd)
+                PostMessage(Record.StopMessage, 0, 0, , hwnd), stopped := true
+        return stopped
     }
 
     ; The file is completed: an MP4 without its end can't be played at all
@@ -43,6 +57,8 @@ class Record {
     }
 
     static End(keep) {
+        if !IsObject(Record.Writer)                                         ; asked twice
+            return
         Record.Bar.Close(), Record.Border.Close(), Record.Finish(keep ? "stopped" : "cancelled")
         if !keep
             return (Record._Delete(), ExitApp())

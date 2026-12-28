@@ -166,6 +166,8 @@ class Screenshot {
         }
         if ((busy := WinExist(Scroll.Title)) && !DllCall("IsHungAppWindow", "Ptr", busy))   ; the two would take the mouse from each other
             return (Notice.Show(Words.Get("StillScrolling")), Border.NotSeen(Notice.Gui.Hwnd), SetTimer(() => ExitApp(), -2500))   ; not in its pictures
+        if (mode = "record" && Record.StopRunning())
+            return ExitApp()
         Screenshot.EndOthers(), WinSetTitle(Screenshot.CapturingTitle, A_ScriptHwnd)
         OnExit((*) => IsObject(Screenshot.Taken) ? 0 : Clip.Step("ended without a picture"))   ; a start with nothing after it in the log: it crashed or was ended
         if (mode = "delay")
