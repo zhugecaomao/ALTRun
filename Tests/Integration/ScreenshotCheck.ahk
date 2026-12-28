@@ -213,6 +213,24 @@ MarksPart() {
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), Hold(L + 200, T + 50, L + 230, T + 90), Click("Up"), Sleep(150), Shot("m3-moved"), Send("{Enter}"), Sleep(700)
     color := P(230, 90), Check("moved by its line", color != "3366CC" && P(200, 50) = "FF8800", color " " P(200, 50))
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), MouseMove(L + 200, T + 50, 2), Click(), Sleep(150), Send("{Delete}"), Sleep(150), Send("{Enter}"), Sleep(700), Check("deleted", P(200, 50) = "FF8800", P(200, 50))
+    ; mosaic has sizes of its own: a thin line chosen before doesn't make it fine
+    Smallest(y, x1, x2) {                                                   ; the narrowest run of one color in a row of the picture
+        local length := 0, narrowest := 9999, last := "", now
+        WaitPicture()
+        Loop x2 - x1 {
+            now := Clip(x1 + A_Index - 1, y).Color
+            if (now != last && last != "")
+                narrowest := Min(narrowest, length), length := 0
+            length++, last := now
+        }
+        return Min(narrowest, length)
+    }
+    for size, cell in Map(0, 16, 1, 24, 2, 40) {
+        pid := Begin(), Press("Rect"), Press(1, 2)                          ; Fill is 0: the thinnest line
+        Press("Mosaic"), Press(size, 2), Line(100, 110, 260, 140), (size = 2) ? Shot("m5-mosaic") : 0, Press("Done"), least := Smallest(125, 101, 259)
+        Check("mosaic size " size + 1 ": squares of " cell " or more", least >= Floor(cell * Scale) - 2 && least < 100, least), ProcessWaitClose(pid, 3)
+    }
+    Check("... remembered apart from the line", IniRead(out "\state.ini", "Screenshot", "Block", "") = 8 && IniRead(out "\state.ini", "Screenshot", "Width", "") = 2, IniRead(out "\state.ini", "Screenshot", , "")), IniDelete(out "\state.ini", "Screenshot", "Width")
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Sleep(300), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
     ; remembered: the last area and color
     color := IniRead(out "\state.ini", "Screenshot", "Color", ""), Check("color remembered", color != "", color)
@@ -343,6 +361,15 @@ OptionsPart() {
     ; saved with the dialog: the file is on the clipboard
     With("CopyFile=1`nFileName=Plan dialog", "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 8), Sleep(700), Send("{Enter}"), WinWaitClose(dialog, , 5), Sleep(700)
     Check("saved, and the file copied", FileExist(out "\Plan dialog.png") && DllCall("IsClipboardFormatAvailable", "UInt", 15), Windows(pid)), ProcessClose(pid)
+    ; shown in its folder, by ALTRun (this script takes its place): one saved with the dialog, one saved by itself once it is copied; not by default
+    told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
+    With("ShowFile=1`nFileName=Shown dialog`nAltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 199, T + 99), Send("^s"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 8), Sleep(700), Check("not before it is saved", told = "", told)
+    Send("{Enter}"), WinWaitClose(dialog, , 5), Sleep(700), Check("saved, and shown in its folder", InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown dialog.png"), told), ProcessClose(pid)
+    for how in ["copy", "adjust"] {
+        told := "", With("AutoSave=1`nShowFile=1`nFileName=Shown " how "`nAltRun=" A_ScriptHwnd, how), Pick(L, T, L + 199, T + 99), (how = "adjust") ? Send("{Enter}") : 0, WaitPicture(), Sleep(700)
+        Check("saved by itself, copied and shown (" how ")", InStr(told, "-ScreenshotShow`n") && InStr(told, "Shown " how ".png") && Clipped(200, 100), told " " Got()), ProcessClose(pid)
+    }
+    told := "", With("AutoSave=1`nFileName=Not shown`nAltRun=" A_ScriptHwnd), Pick(L, T, L + 199, T + 99), WaitPicture(), Sleep(500), Check("not shown by default", !InStr(told, "-ScreenshotShow"), told), ProcessClose(pid), OnMessage(0x4A, tell, 0)
 }
 
 RecordPart() {
@@ -530,6 +557,22 @@ AltrunPart() {
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), Sleep(1500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
+    ; what a setting does: beside it when the mouse rests on it or its name, and while a box is typed in; a screen reader finds it too
+    Rest(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 30, by + bh // 2, 3), Sleep(50), MouseMove(bx + 33, by + bh // 2, 2), WinWait("ALTRun Info ahk_pid " appPid, , 2))
+    Tip() => WinExist("ALTRun Info ahk_pid " appPid) ? WinGetText("ALTRun Info ahk_pid " appPid) : ""
+    WinActivate(prefs), WinWaitActive(prefs, , 3), border := ControlGetHwnd("Add a border", prefs), names := Map(), nameBox := 0
+    for hwnd in WinGetControlsHwnd(prefs)
+        names[ControlGetText(hwnd)] := hwnd, nameBox := (ControlGetText(hwnd) = "Screenshot_{yyyyMMdd}_{HHmmss}") ? hwnd : nameBox
+    Rest(border), Check("the mouse on a check box: what it does", InStr(Tip(), "It is added outside"), Tip()), Shot("t1-check"), WinGetPos(&tx, &ty, &tw, , "ALTRun Info"), WinGetPos(&bx, &by, , , border), WinGetPos(&wx, , &ww, , prefs)
+    Check("... below it, inside the window", ty > by && tx >= wx && tx + tw <= wx + ww, tx " " ty " " tw), Check("... the window keeps the focus", WinActive(prefs) != 0)
+    MouseMove(wx + 40, by, 2), Check("... gone with the mouse", WinWaitClose("ALTRun Info", , 2)), Rest(names["Click takes"]), Check("the mouse on a name", InStr(Tip(), "The wheel goes"), Tip()), Shot("t2-name")
+    Rest(names["Window (default)"]), Check("... from there to its box: the same one", InStr(Tip(), "The wheel goes"), Tip()), Click(), Sleep(500), Check("not over the open list", Tip() = "", Tip()), Shot("t3-list"), Send("{Esc}"), Sleep(200)
+    WinGetPos(&bx, &by, &bw, &bh, nameBox), WinActivate(prefs), MouseMove(bx + 60, by + bh // 2, 2), Click(), Sleep(700), Send("{End}x"), Sleep(300), Check("typing a file name: still there", InStr(Tip(), "{window}") && SubStr(ControlGetText(nameBox), -1) = "x", Tip()), Shot("t4-typing")
+    MouseMove(wx + 40, by, 2), Sleep(500), Check("... the mouse elsewhere too", InStr(Tip(), "{window}")), Send("{Tab}"), Sleep(500), Check("Tab: the next one", InStr(Tip(), "without asking"), Tip()), Shot("t5-tab")
+    iid := Buffer(16), DllCall("ole32\CLSIDFromString", "Str", "{618736E0-3C3D-11CF-810C-00AA00389B71}", "Ptr", iid), found := ""   ; IAccessible
+    if !DllCall("oleacc\AccessibleObjectFromWindow", "Ptr", border, "UInt", 0xFFFFFFFC, "Ptr", iid, "Ptr*", &pacc := 0)
+        try acc := ComValue(9, pacc), found := acc.accDescription(0)
+    Check("a screen reader finds it", InStr(found, "It is added outside"), found)
     ; a pinned picture that lets clicks through: the box is ticked, unticking it gives the picture back
     WinActivate(g.Hwnd), Sleep(300), ToAltrun("{PrintScreen}"), WinWait("ALTRun Screenshot", , 8), Sleep(500), Pick(L, T, L + 199, T + 99), Press("Pin"), pin := WinWait("ALTRun Pinned Picture", , 5)
     PostMessage(DllCall("RegisterWindowMessageW", "Str", "ALTRun.Pin", "UInt"), 3, 0, , pin), Sleep(500), Check("a pin lets clicks through", pin && (WinGetExStyle(pin) & 0x20))

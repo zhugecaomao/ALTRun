@@ -10,11 +10,15 @@
 ;===============================================================================
 class Marks {
     static List := [], Past := [], Future := [], Layer := "", Source := "", Current := "", Selected := 0
-    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Scale := 1.0, Font := "Microsoft YaHei UI"
+    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0, Font := "Microsoft YaHei UI"
     static Tools := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
     static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse"
     static Colors := [0xE81123, 0xFF8C00, 0xFFD400, 0x16A34A, 0x0078D7, 0x8E44AD, 0x000000, 0xFFFFFF]
     static Widths := [2, 4, 8], MaxWidth := 40
+    static Blocks := [2, 4, 8]                                              ; of Mosaic and Blur, apart from the width: a thin line doesn't make them fine. The first is larger than a character (Hide)
+    static Hides(type) => type = "Mosaic" || type = "Blur"
+    static NextBlock(larger) => larger ? (Marks.Block = 2 ? 4 : 8) : (Marks.Block = 8 ? 4 : 2)
+    static WidthOf(type) => Marks.Hides(type) ? Marks.Block : Marks.Width
 
     ; The picture with the marks: the untouched one while there are none
     static Picture => Marks.List.Length ? Marks.Layer : Marks.Source
@@ -71,7 +75,7 @@ class Marks {
 
     ;--- one mark -----------------------------------------------------------
     static New(x, y) {
-        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.Width, Fill: Marks.Fill && Marks.CanFill(Marks.Tool)}
+        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool), Fill: Marks.Fill && Marks.CanFill(Marks.Tool)}
         if (mark.Type = "Pen" || mark.Type = "Marker")
             mark.Points := [[x, y]]
         if (mark.Type = "Number")
@@ -185,7 +189,7 @@ class Marks {
 
     ;--- drawing ------------------------------------------------------------
     static Draw(target, mark) {
-        if (mark.Type = "Mosaic" || mark.Type = "Blur")
+        if Marks.Hides(mark.Type)
             return Marks.Hide(target.Dc, target.Dc, mark)
         target.Graphics((g) => Marks.Paint(g, mark))
     }

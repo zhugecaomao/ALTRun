@@ -2056,6 +2056,13 @@ class CoreTests {
             eq("a note of a screenshot goes to the log", Logger.Recent.Length && InStr(Logger.Recent[-1], "Screenshot: the clipboard is kept open by X.exe") > 0, true)
             App._HandleCommandLine(["-ScreenshotProblem", "not saved: C:\x.png"], true)
             eq("a screenshot that wasn't saved: logged, and shown", InStr(Logger.Recent[-1], "Screenshot: not saved: C:\x.png") > 0, true), Hud.Hide()
+            shown := "", savedReveal := ActionCatalog.GetOwnPropDesc("Reveal"), ActionCatalog.DefineProp("Reveal", {Call: (self, target) => shown .= target "|"})
+            picture := A_Temp "\ALTRun shot.png", program := A_Temp "\ALTRun shot.cmd", FileAppend("", picture), FileAppend("", program)
+            try {
+                for target in [picture, program, A_Temp "\ALTRun not there.png", A_Temp, "shot.png"]
+                    App._HandleCommandLine(["-ScreenshotShow", target], true)
+                eq("a saved screenshot is shown in its folder; nothing else is", shown, picture "|")
+            } finally ActionCatalog.DefineProp("Reveal", savedReveal), FileDelete(picture), FileDelete(program)
             App._HandleCommandLine(["-Update"])
             App._HandleCommandLine(["-Update"], true)
             eq("-Update: at start-up / handed over", checks.Length = 2 ? checks[1] "|" checks[2] : checks.Length, "10|00")

@@ -37,7 +37,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 1, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
-        , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
+        , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
         , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "RecordFormat", "mp4", "RecordFps", 15, "RecordCursor", 1, "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "AltRun", 0)
     static _values := ""
 
@@ -117,7 +117,7 @@ class Words {
             result := StrReplace(result, "{" A_Index "}", value)
         return result
     }
-    static Tip(id) => TextTools.Match(id, "^(Width|Color)(\d+)$", &m) ? Words.Get("Tip." m[1]) : Words.Get("Tip." id)
+    static Tip(id) => TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m) ? Words.Get("Tip." m[1]) : Words.Get("Tip." id)
 }
 
 class Screenshot {
@@ -605,7 +605,9 @@ class Screenshot {
             return
         up := (wParam << 32 >> 48) > 0
         if Screenshot.Adjusting {
-            if (Marks.Tool != "")
+            if Marks.Hides(Marks.Tool)
+                Marks.Block := Marks.NextBlock(up), Settings.Remember("Block", Marks.Block), Screenshot.RefreshBar()
+            else if (Marks.Tool != "")
                 Marks.Width := Min(Max(Marks.Width + (up ? 1 : -1), 1), Marks.MaxWidth), Settings.Remember("Width", Marks.Width), Screenshot.RefreshBar()
             return 0
         }
@@ -626,6 +628,7 @@ class Screenshot {
             return Screenshot.TakeHidden(area)
         Marks.Fill := Settings.Recall("Fill", 0) = 1, Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
+        block := Settings.Recall("Block"), Marks.Block := (block = 2 || block = 8) ? Integer(block) : 4
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
@@ -692,7 +695,7 @@ class Screenshot {
 
     ; A button of the bar, or its key
     static Do(id) {
-        if TextTools.Match(id, "^(Width|Color)(\d+)$", &m)
+        if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
             return (Marks.%m[1]% := Integer(m[2]), Settings.Remember(m[1], m[2]), Screenshot.Restyle(), Screenshot.RefreshBar())
         for tool in Marks.Tools
             if (tool = id) {
@@ -721,7 +724,7 @@ class Screenshot {
         if IsObject(Screenshot.Editor)
             Screenshot.Editor.Restyle()
         if Marks.Selected
-            Marks.Remember(), Marks.List[Marks.Selected].Fill := Marks.Fill && Marks.CanFill(Marks.List[Marks.Selected].Type), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.Width, Marks.Rebuild(), Screenshot.RedrawAll()
+            Marks.Remember(), Marks.List[Marks.Selected].Fill := Marks.Fill && Marks.CanFill(Marks.List[Marks.Selected].Type), Marks.List[Marks.Selected].Color := Marks.Color, Marks.List[Marks.Selected].Width := Marks.WidthOf(Marks.List[Marks.Selected].Type), Marks.Rebuild(), Screenshot.RedrawAll()
     }
 
     ;---------------------------------------------------------------------------
@@ -913,7 +916,7 @@ class Screenshot {
     ; The mark being drawn, only inside the area
     static PaintMark(dc, mark, area, left, top) {
         DllCall("IntersectClipRect", "Ptr", dc, "Int", area.X, "Int", area.Y, "Int", area.X + area.W, "Int", area.Y + area.H)
-        if (mark.Type = "Mosaic" || mark.Type = "Blur")
+        if Marks.Hides(mark.Type)
             Marks.Hide(dc, Marks.Picture.Dc, mark)
         else {
             DllCall("SetViewportOrgEx", "Ptr", dc, "Int", 0, "Int", 0, "Ptr", 0), g := 0, Gdip.Start()
@@ -1006,10 +1009,25 @@ class Screenshot {
 
     ; Also into the folder (Settings.AutoSave). When that fails ALTRun says so: there may be no bar here that could
     static AutoSave() {
-        if (!Settings.Get("AutoSave") || Screenshot.Out.Save(file := Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality")))
+        if !Settings.Get("AutoSave")
             return
+        if Screenshot.Out.Save(file := Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
+            return Screenshot.Saved := file
         try FileDelete(file)                                                ; half of it, when the disk is full
         Clip.Tell(Words.Get("NotSaved", file), "-ScreenshotProblem")
+    }
+
+    ; The file that was saved by itself, in its folder (Settings.ShowFile): once the picture is copied and pasted, as another window comes to the
+    ; front then. By ALTRun, in the file manager set there
+    static Saved := ""
+    static ShowSaved() {
+        if (Screenshot.Saved != "" && Settings.Get("ShowFile"))
+            Screenshot.ShowFile(Screenshot.Saved)
+        Screenshot.Saved := ""
+    }
+    static ShowFile(file) {
+        DllCall("AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)             ; ASFW_ANY: the new window may come to the front
+        Settings.Get("AltRun") ? Clip.Tell(file, "-ScreenshotShow") : Run('explorer.exe /select,"' file '"')
     }
 
     ; The picture with a border around it (Settings.Border), as the outline while choosing: its color and width. Outside, so nothing is covered.
@@ -1043,6 +1061,7 @@ class Screenshot {
     static AfterCopy(copied) {
         if (copied && Settings.Get("PasteAfter"))
             Screenshot.Paste()
+        Screenshot.ShowSaved()
         if Settings.Get("PinAfter")
             Pin.Show(Screenshot.Shot, Screenshot.Taken.X, Screenshot.Taken.Y)
         return Settings.Get("PinAfter")
@@ -1084,9 +1103,9 @@ class Screenshot {
                 shot := Screenshot.Out, copied := Screenshot.Copy(shot), Screenshot.Note("copied " shot.W " x " shot.H)
                 if !Screenshot.AfterCopy(copied)
                     (copied ? (Sleep(Screenshot.KeepMs), Screenshot.Keep(shot)) : 0), ExitApp()
-            case "Save":   Screenshot.Save(Screenshot.Out), ExitApp()
-            case "Pin":    Pin.Show(shot, area.X, area.Y)
-            case "Ocr":    Reader.Read(shot, area)
+            case "Save":   Screenshot.Save(Screenshot.Out) ? 0 : Screenshot.ShowSaved(), ExitApp()
+            case "Pin":    Screenshot.ShowSaved(), Pin.Show(shot, area.X, area.Y)
+            case "Ocr":    Screenshot.ShowSaved(), Reader.Read(shot, area)
             case "Scroll": Scroll.Begin(area)
             case "Record": Record.Begin(area)
             default:       ExitApp()
@@ -1105,9 +1124,8 @@ class Screenshot {
         if (FileExist(file) && MsgBox(Words.Get("Replace", file), Words.Get("SaveTitle"), 0x134) != "Yes")
             return false
         if !shot.Save(file, Settings.Get("JpegQuality"))
-            MsgBox(Words.Get("CantWrite", file), Words.Get("SaveTitle"), 48)
-        else if Settings.Get("CopyFile")
-            Record.ToClipboard(file)
+            return (MsgBox(Words.Get("CantWrite", file), Words.Get("SaveTitle"), 48), true)
+        Settings.Get("CopyFile") ? Record.ToClipboard(file) : 0, Settings.Get("ShowFile") ? Screenshot.ShowFile(file) : 0
         return true
     }
 }

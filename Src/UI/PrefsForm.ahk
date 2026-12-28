@@ -128,6 +128,13 @@ class PrefsForm {
         PrefsForm.Below(10, ctrl)
     }
 
+    ; The description in a small window (InfoTip) instead of on the page: "<labelKey>.Tip" in I18n, nothing if there is none; {1} in it: TipNames
+    static Tip(labelKey, controls, box) {
+        if I18n.Strings.Has(labelKey ".Tip")
+            InfoTip.Add(controls, box, I18n.T(labelKey), I18n.T(labelKey ".Tip", PrefsForm.TipNames.Has(labelKey) ? I18n.T(PrefsForm.TipNames[labelKey]) : ""))
+    }
+    static TipNames := Map("Prefs.Shot.Delay", "Sys.ShotDelay")
+
     ; Whether text fits in the control as it is (wrapped at its width), e.g. a fixed-height note that shows a longer text in a tooltip
     static TextFits(ctrl, text) {
         ctrl.GetPos(, , &w, &h)
@@ -677,9 +684,9 @@ class PrefsForm {
         for cell in cells {
             cell := cell.Clone(), from := PrefsForm._columns[cell.RemoveAt(1)], to := IsInteger(cell[1]) ? PrefsForm._columns[cell.RemoveAt(1)] : from
             push := Max(end + 10 - from.Label, 0), PrefsForm._y += 3
-            controls.Push(PrefsForm.Add("Text", "x" (from.Label + push), I18n.T(cell[2])))
+            controls.Push(label := PrefsForm.Add("Text", "x" (from.Label + push), I18n.T(cell[2])))
             PrefsForm._y -= 3
-            boxes.Push(box := PrefsForm.Input(from.Box + push, cell[1], cell[2], to.Box + to.W - from.Box - push, SubArray(cell, 3)*)), controls.Push(box)
+            boxes.Push(box := PrefsForm.Input(from.Box + push, cell[1], cell[2], to.Box + to.W - from.Box - push, SubArray(cell, 3)*)), controls.Push(box), PrefsForm.Tip(cell[2], [label, box], box)
             box.GetPos(&x, , &w), end := x + w
             if (box.Type = "DDL" && boxes.Length > 1 && (short := PrefsForm.ChoiceWidth(box) - w) > 0)
                 box.Move(x - short, , w + short), controls[controls.Length - 1].Move(from.Label + push - short), boxes[boxes.Length - 1].GetPos(, , &before), boxes[boxes.Length - 1].Move(, , before - short)
@@ -699,7 +706,7 @@ class PrefsForm {
         top := PrefsForm._y, below := top, row := PrefsForm._columns, boxes := []
         for check in checks {
             x := row[A_Index].Label, end := (A_Index < row.Length) ? row[A_Index + 1].Label - 8 : PrefsForm.ContentX + PrefsForm.ContentW
-            PrefsForm._y := top, boxes.Push(PrefsForm.Check(check[1], check[2], x, , , end - x)), below := Max(below, PrefsForm._y)
+            PrefsForm._y := top, boxes.Push(PrefsForm.Check(check[1], check[2], x, , , end - x)), below := Max(below, PrefsForm._y), PrefsForm.Tip(check[2], [boxes[A_Index]], boxes[A_Index])
         }
         PrefsForm._y := below
         return boxes
@@ -714,13 +721,13 @@ class PrefsForm {
         box := PrefsForm.Add("ComboBox", "x" at.Box " w" (right - 30 - at.Box), places), box.Text := (current = "") ? places[1] : current
         button := PrefsForm.Add("Button", "x" (right - 26) " yp-1 w26", I18n.T("Prefs.Browse"))
         SendMessage(0x160, Round(PrefsForm.ChoiceWidth(box) * A_ScreenDPI / 96), 0, box)   ; CB_SETDROPPEDWIDTH: the list shows each place in full
-        inner := DllCall("GetWindow", "Ptr", box.Hwnd, "UInt", 5, "Ptr"), tip := Win.AddTooltip(inner, "")   ; GW_CHILD: the box the mouse is over
+        tip := InfoTip.Add([label, box], box, I18n.T(labelKey), "")
         read := () => (box.Text = "" || PrefsForm.SamePlace(box.Text, places[1])) ? "" : Trim(box.Text)
         show() {
-            if !DllCall("IsWindow", "Ptr", inner)                           ; the timer can come after Preferences was closed
+            if !DllCall("IsWindow", "Ptr", tip.Box)                         ; the timer can come after Preferences was closed
                 return
             missing := Path.MissingEnv(box.Text), box.SetFont(missing != "" ? "cC42B1C" : "cDefault")
-            Win.SetTooltipText(tip, inner, missing != "" ? I18n.T("Prefs.DataFolderMissing", "%" missing "%") : I18n.T("Prefs.DataFolderHere", Path.Full(read() = "" ? places[1] : read())))
+            InfoTip.SetText(tip, missing != "" ? I18n.T("Prefs.DataFolderMissing", "%" missing "%") : I18n.T("Prefs.DataFolderHere", Path.Full(read() = "" ? places[1] : read())))
         }
         choose(*) {
             PreferencesWindow.Gui.Opt("+OwnDialogs"), start := (Path.MissingEnv(box.Text) = "") ? Path.Full(box.Text = "" ? places[1] : box.Text) : ""

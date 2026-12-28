@@ -868,6 +868,7 @@ class AppSettings {
                     "PinAfter"     , 0,                                     ; ... and pinned
                     "CopyFile"     , 0,                                     ; a saved file is copied, to paste it as an attachment
                     "AutoSave"     , 0,
+                    "ShowFile"     , 0,                                     ; a saved file is shown in its folder, in the file manager
                     "PinOpacity"   , 100,
                     "PinBorder"    , 1,
                     "PinThrough"   , 0,                                     ; clicks go to what is under a pinned picture (until "Let Pinned Pictures Be Clicked Again")
