@@ -35,7 +35,7 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 In standard Open / Save dialogs, ALTRun puts the folder into the file name box and presses OK: a normal dialog that gets OK with a folder in that box goes to the folder. Some programs take that as "this folder is chosen" instead: the send-file dialog of WeCom (`WXWork.exe`) adds the folder to the chat rather than opening it (#600). The send-file dialog of QQ (`QQ.exe`) also needs this jump (#1010).
 
-Dialogs of such programs jump through the address bar: ALTRun presses `Alt+D` to go to the address bar, puts the whole folder path into it at once (it is typed only if that fails) and presses Enter. Enter in the address bar only goes to the folder, it never chooses it.
+Dialogs of such programs jump through the address bar: ALTRun presses `Alt+D` to go to the address bar, puts the whole folder path into it at once (it is typed only if that fails) and presses Enter. If the dialog is still where it was a second later, with the path still in the address bar and the cursor there, Enter is pressed once more. Enter in the address bar only goes to the folder, it never chooses it.
 
 One jump at a time: if you click another folder in the panel while a jump is still going on, the second jump waits until the first is done, so the two paths never get mixed up.
 
