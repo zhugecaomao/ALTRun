@@ -99,7 +99,8 @@ Shot(name) {
     DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", out "\" name ".png", "Ptr", enc, "Ptr", 0), DllCall("gdiplus\GdipDisposeImage", "Ptr", image)
     DllCall("DeleteDC", "Ptr", dc), DllCall("DeleteObject", "Ptr", bm), DllCall("ReleaseDC", "Ptr", 0, "Ptr", screen)
 }
-EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
+; no snapping but in the "options" part: another window that happens to have an edge near (the console of the CI) would change the area
+EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nSnap=0`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
 Texts() {
     lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
@@ -229,6 +230,11 @@ OutlinePart() {
     Loop Parse, FileRead(logged), "`n"
         if RegExMatch(A_LoopField, "chosen (.*)$", &m)
             (m[1] = "200 x 100") ? exact++ : (wrong++, sizes .= m[1] ", ")
+    ; the move to where the button goes down doesn't come (as on a busy computer), and the drag ends where the one before did: still that area
+    Mode("adjust"), EnvSet("ALTRUN_SHOT_LOG", logged := out "\drag.txt"), FileExist(logged) && FileDelete(logged), pid := Start(), overlay := WinExist("ALTRun Screenshot ahk_pid " pid)
+    Mouse(message, held, x, y) => (PostMessage(message, held, (y & 0xFFFF) << 16 | (x & 0xFFFF), , overlay), Sleep(150))
+    Mouse(0x200, 0, 299, 199), Mouse(0x201, 1, 100, 100), Mouse(0x200, 1, 299, 199), Mouse(0x202, 0, 299, 199), WaitFor(() => WinExist(Bar)), told := FileExist(logged) ? FileRead(logged) : ""
+    EnvSet("ALTRUN_SHOT_LOG"), Check("a drag to where the last one ended", RegExMatch(told, "chosen [^\r\n]*", &chose) && chose[0] = "chosen 200 x 100", chose ? chose[0] : told), ProcessClose(pid)
     ; a drag while the program is busy (held up here), as right after it has started on a slow PC
     Mode("copy"), WinGetPos(, , &gw, &gh, g.Hwnd), A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
     MouseMove(5, A_ScreenHeight - 5, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), MouseMove(L + 40, T + 40, 0), Sleep(30), Click(), Sleep(30), MouseMove(5, A_ScreenHeight - 5, 0)
@@ -373,7 +379,7 @@ OptionsPart() {
     rect := Buffer(16), DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", g.Hwnd, "UInt", 9, "Ptr", rect, "UInt", 16) && DllCall("GetWindowRect", "Ptr", g.Hwnd, "Ptr", rect)
     fx := NumGet(rect, 0, "Int"), fy := NumGet(rect, 4, "Int"), fw := NumGet(rect, 8, "Int") - fx, fh := NumGet(rect, 12, "Int") - fy
     PinOf(pid) => WinExist("ALTRun Pinned Picture ahk_pid " pid)
-    With(more, how := "copy") => (Mode(how, more), pid := Start())
+    With(more, how := "copy") => (Mode(how, "Snap=1`n" more), pid := Start())
     ; under the mouse: the window, not the control in it; nothing
     With(""), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Click(), Check("the window, not the control", Clipped(fw, fh), Got()), ProcessClose(pid)
     With("Detect=off"), MouseMove(cx + 80, cy + 60, 2), Sleep(150), Shot("s1-off"), Click(), Sleep(400), Check("nothing found: a click takes nothing", ProcessExist(pid) && Clipped(0, 0), Got())
@@ -474,6 +480,7 @@ AfterPart() {
 }
 
 RecordPart() {
+    global failed
     RunRead() {                                                             ; the text of the picture on the clipboard takes its place
         Run(program ' "' script '" readclip', , , &reader), Noticed("reading a text: says so", reader, ""), Shot("r0-reading"), WaitFor(() => !Copied(), 20000)
         Check("... and what it read", WaitFor(() => InStr(NoticeOf(reader), "Copied ")), NoticeOf(reader)), WinGetPos(&noticeX, , &noticeW, , "ALTRun Notice ahk_pid " reader), Check("... in the middle of the screen, not at the mouse", Abs(noticeX + noticeW // 2 - A_ScreenWidth // 2) < 3, noticeX " " noticeW), Shot("r1-read"), ProcessClose(reader)
@@ -504,6 +511,8 @@ RecordPart() {
             found := A_LoopFileFullPath
         return found
     }
+    if (package = "")                                                       ; ended at the worst moment
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\RecordStopCheck.ahk" "' out '\stopped.txt"'), Say(RTrim(FileRead(out "\stopped.txt"), "`n"))
     ; the frame and the bar with the stop button can be seen in a picture of the screen, so also over remote control programs, but aren't in the recording
     Hidden(hwnd) => (DllCall("GetWindowDisplayAffinity", "Ptr", hwnd, "UInt*", &affinity := 0), affinity = 0x11)
     EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=seen"), Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L, T, L + 299, T + 199), Click("Up"), bar := Recording("seen", recorder)

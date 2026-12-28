@@ -10,6 +10,7 @@ on:
       - Src/Extensions/Screenshot/**
       - Tests/Integration/ScreenshotCheck.ahk
       - Tests/Integration/ScrollCheck.ahk
+      - Tests/Integration/RecordStopCheck.ahk
       - .github/workflows/screenshot.yml
       - .github/actions/setup-ahk/**
   pull_request:

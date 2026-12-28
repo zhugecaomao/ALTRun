@@ -10,7 +10,7 @@
 #Include ..\..\Src\Extensions\Screenshot\Screenshot.ahk
 
 EnvSet("ALTRUN_SHOT", "ScrollMax=20000"), failed := 0, results := A_Args.Length ? A_Args[1] : "*"
-if FileExist(results)
+if (A_Args.Length && FileExist(results))                                    ; (not "*": that would be every file of the folder)
     FileDelete(results)
 for name, plan in Map("nothing wrong", {}, "the first picture is wrong", {Wrong: [1, 2]}, "the first one, and the start of the scrolling", {Wrong: [1, 2, 3, 4]}
     , "one in the middle", {Wrong: [14, 15]}, "a program slow to answer at first", {Deaf: [1, 2]}, "... and later", {Deaf: [4, 5]})
