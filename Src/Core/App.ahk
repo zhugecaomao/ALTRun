@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.90"
+    static Version := "2026.12.16.91"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -321,8 +321,11 @@ class App {
     ; Commands (tray menu / system commands / hotkeys)
     ;---------------------------------------------------------------------------
     ; page: page number, or the page's key (e.g. "Prefs.Page.Advanced"); "" = the first page, or the one shown if Preferences is open
-    static OpenPreferences(page := "") {
+    ; tab: which tab of a page with tabs, 0 = the first, or the one shown
+    static OpenPreferences(page := "", tab := 0) {
         PreferencesWindow.Show(page)
+        if tab
+            PreferencesWindow.ShowTab(tab)
     }
 
     ; Edit Data\ALTRun.json directly, in the text editor (ActionCatalog.EditText, #908); reloads after saving

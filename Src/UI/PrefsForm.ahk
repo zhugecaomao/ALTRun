@@ -1120,7 +1120,7 @@ class PrefsForm {
         if (actions.Length = 1) {                                           ; spaced and sized like Add / Edit / Delete; wider only for a longer text
             action := actions[1]
             actionButton := PrefsForm.Add("Button", "x+8 yp w80", action.Label)
-            actionButton.Move(, , Max(80, Win.TextExtent(actionButton.Hwnd, action.Label) + 24))
+            actionButton.Move(, , Max(80, PrefsForm.ButtonTextW(actionButton) + 8))
             actionButton.OnEvent("Click", (button, *) => action.Click.Call(list, button))
         } else if actions.Length {
             PrefsForm.MenuButton(actionButton := PrefsForm.Add("Button", "x+8 yp w80", I18n.T("Prefs.More")), actions, list)

@@ -852,7 +852,10 @@ class I18n {
         s["Prefs.Section.FeatureOptions"] := "Feature options"
         s["Prefs.Section.AppIndex"]       := "Index"
         s["Prefs.Section.AppResults"]     := "In search results"
-        s["Prefs.Section.FileStart"]      := "Starting a file search"
+        s["Prefs.File.Tab.Start"]         := "Starting a search"
+        s["Prefs.File.Tab.Results"]       := "Results and browsing"
+        s["Prefs.Section.FileStart"]      := "In the search box"
+        s["Prefs.Section.FileKeywords"]   := "Keywords"
         s["Prefs.Section.FileResults"]    := "Results"
         s["Prefs.Section.Browse"]         := "Browsing and searching folders"
         s["Prefs.BrowseFolders"]          := 'Type a folder path such as C:\ or ~\ to browse it folder by folder. <a href="{1}">How it works</a>'

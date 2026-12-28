@@ -21,12 +21,12 @@ Everything's search syntax can be used as is and is passed straight to Everythin
 
 At most 30 results are shown; when nothing is found you can continue in Everything or Windows Search with one key. When a normal search finds nothing at all, a "Search files" fallback item is offered at the end as well.
 
-To show files in normal searches too, without pressing Space first: in Preferences → File Search, tick "Also show matching files and folders in normal results". They show below apps and commands, at most 6 ("Files in normal results"), once you've typed 2 letters ("Min. letters"). "Match" decides which names count:
+To show files in normal searches too, without pressing Space first: in Preferences → File Search → **Results and browsing**, tick "Also show matching files and folders in normal results". They show below apps and commands, at most 6 ("Files in normal results"), once you've typed 2 letters ("Min. letters"). "Match" decides which names count:
 
 - **Start of the name or of a word** (default): `budget` finds `2026-Budget.xlsx`, `udge` doesn't. Short inputs don't pull in long lists of unrelated names
 - **Anywhere in the name**: `udge` finds it too, as in file search. Best when the built-in index covers only your own folders (Preferences → Search Sources); with Everything, which searches the whole disk, short inputs can bring in many unrelated files
 
-![Preferences → File Search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-filesearch.png)
+![Preferences → File Search → Results and browsing](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-filesearch-results.png)
 
 Folders you use often work better as [custom commands](Custom-Commands): custom commands also match their target's folder name, so a normal search finds them.
 
@@ -57,7 +57,7 @@ These are the defaults; change them as described above. The leading dot is optio
 
 **Setting it up**:
 1. Preferences → General → **File manager**: Total Commander, e.g. `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (see [File managers](File-Managers#choosing-the-file-manager))
-2. Preferences → File Search, below "Recent keywords": tick **Folders left in Total Commander** (off by default). Untick **Windows recent items** if you want only these folders
+2. Preferences → File Search → **Starting a search**, below "Recent keywords": tick **Folders left in Total Commander** (off by default). Untick **Windows recent items** if you want only these folders
 3. Click OK. From then on ALTRun notes the folders you leave in Total Commander
 
 The two check boxes below "Recent keywords" are the sources of `recent`, each on its own:
@@ -220,7 +220,7 @@ From two letters typed after the path, the folder's own items are followed by th
 
 **Search Current Folder** (system command `SearchHere`): from File Explorer (or Total Commander, Directory Opus, Arke, ZSDesk), open ALTRun and run it, or give it a hotkey: Preferences → Hotkeys → add one with the action `SearchHere` and the window `ahk_class CabinetWClass` (only in Explorer; see [Hotkeys](Hotkeys)). ALTRun opens with that folder's path in the box; type to search in it. It has no hotkey by default.
 
-**Type to Search** (off by default; Preferences → File Search → Browsing and searching folders): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens Type to Search's own small panel over the list with what you typed, and searches that folder, as in Listary (see [the Type to Search panel](#the-type-to-search-panel) below). It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens the panel on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer: Control Panel, Programs and Features and the like aren't folders of files, so no panel opens there and Explorer's own typing jumps to a name as usual; to filter them, use the window's own search box (`Ctrl+F` or `Ctrl+E`), or search for the program in the ALTRun search window. Lists in other programs (not File Explorer) keep their own typing too. In folders with a path, Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the first key, so switch it to English mode (or type pinyin, which matches as above); in the panel itself the input method is off.
+**Type to Search** (off by default; Preferences → File Search → Results and browsing): with it on, typing a letter or digit (the numpad's digits too, with NumLock on) in the file list of a File Explorer window opens Type to Search's own small panel over the list with what you typed, and searches that folder, as in Listary (see [the Type to Search panel](#the-type-to-search-panel) below). It only starts in the file list itself: not while renaming, in the address bar or search box, in a menu, or with `Ctrl`, `Alt` or `Win` held. In "This PC", a drive letter opens the panel on that drive (`q` → `Q:\`; what you type next searches in it), since Explorer's own typing matches the drive's name, not its letter; other keys, and a drive that isn't there or isn't ready (a card reader or DVD drive without a disc, a network drive that doesn't answer), go to Explorer. Libraries and other folders without a path are left to Explorer: Control Panel, Programs and Features and the like aren't folders of files, so no panel opens there and Explorer's own typing jumps to a name as usual; to filter them, use the window's own search box (`Ctrl+F` or `Ctrl+E`), or search for the program in the ALTRun search window. Lists in other programs (not File Explorer) keep their own typing too. In folders with a path, Explorer's own typing to jump to a name doesn't work while it is on. Keys are not seen in Explorer windows running as administrator unless ALTRun runs as administrator too. With a Chinese input method in Chinese mode, Explorer gets the first key, so switch it to English mode (or type pinyin, which matches as above); in the panel itself the input method is off.
 
 #### The Type to Search panel
 Typing in File Explorer's file list opens a small panel of its own over the list's bottom right corner, as in Listary, not the search window: the list stays in view, and the search window keeps what it had. The result you choose is selected in the list as you type and move, so the list follows the panel.
@@ -272,7 +272,16 @@ Installing Everything and letting it start with Windows (Everything's "Options �
 
 ![Preferences → Search Sources](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-searchsources.png)
 
-Preferences → File Search (on / off, the same switch as "File search" on the Features page; how a search starts, file types, number of results; Type to Search) and Search Sources (Everything, built-in index), or `ALTRun.json` → `Features.FileSearch`:
+Preferences → File Search has the switch **Turn on file search** at the top (the same as "File search" on the Features page; with it off the rest is grayed out) and two tabs:
+
+| Tab | What is there |
+|---|---|
+| **Starting a search** | `Space` and `'` in the search box; the keywords for files, folders and recent files, what `recent` lists; File types (`doc`, `pic`...) |
+| **Results and browsing** | How many results; files in normal results, and how they match; browsing folders; Type to Search in File Explorer |
+
+![Preferences → File Search → Starting a search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-filesearch.png)
+
+"Type to Search Settings..." in the menu of the Type to Search panel opens the second tab. Everything and the built-in index are on the page **Search Sources**. The same settings in `ALTRun.json` → `Features.FileSearch`:
 
 | Setting | Default | Description |
 |---|---|---|
