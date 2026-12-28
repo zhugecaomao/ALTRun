@@ -36,7 +36,7 @@ class Shots {
     static SettleMs := 1200                                         ; after start-up, before a scene starts (see Launch)
 
     static Theme := "Frost"                                         ; the theme of the screenshots (maintainer 12-18: Light was white on white); the theme-... scenes show each theme
-    static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
+    static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-appearance", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
                          , "prefs-window", "prefs-variables", "pinned-editor", "prefs-features", "prefs-applications", "prefs-clipboard", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
@@ -107,7 +107,8 @@ class Shots {
             ["prefs-snippets",   Shots.Theme, "-Preferences Snippets", () => Shots.Preferences()],
             ["prefs-calculator", Shots.Theme, "-Preferences Calculator", () => Shots.Preferences()],
             ["prefs-scripts",    Shots.Theme, "-Preferences Scripts", () => Shots.PrefsScripts()],
-            ["prefs-filesearch", Shots.Theme, "-Preferences FileSearch", () => Shots.Preferences(), () => Shots.FilesInNormalResults()],   ; Wiki: file search (files in normal results)
+            ["prefs-filesearch", Shots.Theme, "-Preferences FileSearch", () => Shots.Preferences()],   ; Wiki: file search (a tab each)
+            ["prefs-filesearch-results", Shots.Theme, "-Preferences FileSearch:2", () => Shots.Preferences(), () => Shots.FilesInNormalResults()],   ; Wiki: file search (files in normal results)
             ["prefs-searchsources", Shots.Theme, "-Preferences FileIndex", () => Shots.Preferences()],   ; Wiki: file search
             ["prefs-keyboard",   Shots.Theme, "-Preferences Keyboard", () => Shots.Preferences()],      ; Wiki: Custom Hotkeys (Caps Lock)
             ["prefs-hotkeys",    Shots.Theme, "-Preferences Hotkeys", () => Shots.Preferences()],     ; Wiki: custom hotkeys
@@ -1151,7 +1152,7 @@ class Shots {
         FileAppend(JSON.Stringify(settings, 4), settingsFile, "UTF-8")
     }
 
-    ; The File Search page with "Also show matching files and folders in normal results" ticked, so its options aren't grayed out
+    ; The File Search page (Results and browsing) with "Also show matching files and folders in normal results" ticked, so its options aren't grayed out
     static FilesInNormalResults() {
         settingsFile := Shots.AppDir "\Data\ALTRun.json"
         settings := JSON.Parse(FileRead(settingsFile, "UTF-8"))

@@ -457,7 +457,7 @@ class QuickSwitchPanel {
     static _EverythingInUse() => AppSettings.Feature("FileSearch")["UseEverything"] && Everything.IsRunning()
 
     ; The row shown when a search finds nothing and Everything isn't used: the built-in index covers only the ScopeFolders, so the
-    ; folder looked for may simply be outside it. Choosing the row (click or Enter) opens Preferences -> File Search to add folders
+    ; folder looked for may simply be outside it. Choosing the row (click or Enter) opens Preferences -> Search Sources to add folders
     static IndexHint(scopeFolders) {
         names := "", count := 0
         for folder in scopeFolders {
@@ -528,7 +528,7 @@ class QuickSwitchPanel {
             return
         entry := QuickSwitchPanel._panelFolders[row]
         if entry.HasOwnProp("Hint")
-            return App.OpenPreferences("Prefs.Page.FileSearch")
+            return App.OpenPreferences("Prefs.Page.FileIndex")
         if (entry.HasOwnProp("IsFile") && entry.IsFile) {
             dialog := QuickSwitchPanel._panelFor
             QuickSwitchPanel._BackToDialog()
