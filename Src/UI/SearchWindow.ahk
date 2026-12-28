@@ -1312,13 +1312,20 @@ class SearchWindow {
         return IsObject(paths := ResultActions.ShellMenuPaths(ResultActions.ShellMenuTargets(item, marked))) ? {Item: item, Paths: paths} : ""
     }
 
+    ; What the paths are, for the log: a log sent with a report shows no names ("1 item, a .docx file")
+    static PathsForLog(paths) {
+        SplitPath(paths[1], , , &ext)
+        kind := !(attributes := FileExist(paths[1])) ? "not there" : InStr(attributes, "D") ? "a folder" : "a ." ext " file"
+        return paths.Length (paths.Length = 1 ? " item, " : " items, the first ") kind
+    }
+
     ; The Windows context menu of the file(s) (Lib\ShellContextMenu.ahk), shown at the selected row over the window, as Explorer shows it
     ; at the selected item (Shift: Explorer's extended items too). The window closes once an item is chosen, before it runs (an Open
     ; or a dialog comes to the front); closing the menu without choosing goes back to the window as it was
     static ShellMenu(source, paths) {
         try shellMenu := ShellContextMenu(paths)
         catch as e {                                                        ; e.g. the file was deleted meanwhile, or a shell item Windows can't parse
-            Logger.Warn("SearchWindow: no context menu for " paths[1] " - " e.Message)
+            Logger.Warn("SearchWindow: no context menu for " SearchWindow.PathsForLog(paths) " - " TextTools.WithoutPaths(e.Message))
             return App.Notify(I18n.T("Action.ShellMenu.None"))
         }
         query := SearchWindow._CurrentQuery()
@@ -1326,7 +1333,7 @@ class SearchWindow {
         SearchWindow._PaintForMenu()                                        ; also lets the menu messages (submenus) through while the menu shows
         try id := SearchWindow._KeepOpenFor(() => shellMenu.Track(SearchWindow.Gui.Hwnd, x, y, GetKeyState("Shift")))
         catch as e {                                                        ; QueryContextMenu failed or gave an empty menu
-            Logger.Warn("SearchWindow: context menu for " paths[1] " - " e.Message)
+            Logger.Warn("SearchWindow: context menu for " SearchWindow.PathsForLog(paths) " - " TextTools.WithoutPaths(e.Message))
             SearchWindow.AfterMenu()
             return App.Notify(I18n.T("Action.ShellMenu.None"))
         }

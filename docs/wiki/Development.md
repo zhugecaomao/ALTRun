@@ -24,7 +24,8 @@ Src\Core\           App (startup, single instance, shutdown), ErrorHandler (unca
                     AppSettings + SchemaMigration + SettingsMerge (settings, version upgrades, two changed copies),
                     SearchQuery / ResultItem (search model), FuzzyMatcher (match scoring),
                     Knowledge (learned ranking), Usage (usage statistics), ActionCatalog (running results: open, copy, paste...),
-                    ProviderRegistry, FileIndex, BackgroundWork (when background work may run)
+                    ProviderRegistry, FileIndex, BackgroundWork (when background work may run),
+                    SaveRetry (data saved in the background that can't be written: when to try again, when to say so)
 Src\UI\             SearchWindow (+ SearchSession, SearchKeys, ResultRows, SearchReader, SearchStatusBar, TypeAhead, SearchInputLanguage,
                     WindowFade), ResultActions (actions panel, edit, delete), PreferencesWindow (+ PrefsPages, PrefsSearchPages, PrefsListPages, PrefsToolPages: the pages by group,
                     PrefsForm: form helpers and layout constants), ItemEditor, HotkeyEditor (the custom hotkey window), CommandPicker (choosing a hotkey's command), HotkeyBox, InfoTip (hints of the moment beside a control), LargeType, Hud (short notices),

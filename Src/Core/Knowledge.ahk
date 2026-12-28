@@ -40,7 +40,6 @@ class Knowledge {
     static Version     := 2          ; the version this ALTRun writes (see the top); a newer file keeps its own
     static FileVersion := 2          ; the version of the file loaded
     static V1BackupFile => TextTools.Replace(Knowledge.File, "i)\.json$", ".v1.backup.json")   ; Knowledge.v1.backup.json next to it
-    static UnreadRetryMs := 30000
     static _saveTimer  := "", _unread := false                              ; the file is there but couldn't be read: nothing is written over it until it was
 
     ; A file held by another program (a sync folder, antivirus software) is read again when saving; what this run learned meanwhile is added to it
@@ -264,16 +263,19 @@ class Knowledge {
     }
     static Hows := Map("", 1, "ctrl", 1, "alt", 1, "shift", 1, "admin", 1)
 
+    ; -> whether it was saved
     static Save() {
         if !Knowledge.ReadUnread()                                          ; nothing is written over a file that still can't be read
-            return
+            return false
         Knowledge.Prune()
         try {
             JSON.WriteFile(Knowledge.File, Map("Version", Max(Knowledge.Version, Knowledge.FileVersion), "Picks", Knowledge.Picks
                 , "QueryPicks", Knowledge.QueryPicks, "History", Knowledge.History, "HistoryRuns", Knowledge.Runs, "Recent", Knowledge.Recent
                 , "EverythingExe", Knowledge.EverythingExe))
+            return true
         } catch as e {
             Logger.Error("Knowledge.Save: " e.Message)
+            return false
         }
     }
 
@@ -482,8 +484,7 @@ class Knowledge {
     static _SaveWhenIdle() {
         if !BackgroundWork.CanRun()
             return SetTimer(Knowledge._saveTimer, -2000)
-        Knowledge.Save()
-        if Knowledge._unread
-            SetTimer(Knowledge._saveTimer, -Knowledge.UnreadRetryMs)
+        if (retry := SaveRetry.After("Save.Learned", Knowledge.Save()))
+            SetTimer(Knowledge._saveTimer, -retry)
     }
 }

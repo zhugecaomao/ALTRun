@@ -3658,6 +3658,41 @@ Func | PTTools | PT Tools (AHK)=99
             FileDelete(tempFile)
     }
 
+    ; Data that can't be saved: tried again soon, one notification after a minute of it, then less often; saved once, it starts over
+    static SaveRetries() {
+        eq := (n, a, e) => TestRunner.Equal("SaveRetries." n, a, e)
+        tell := SaveRetry.Tell, told := [], after := (saved, now) => SaveRetry.After("Save.Learned", saved, now)
+        SaveRetry.Tell := (text) => told.Push(text)
+        try {
+            eq("saved", after(true, 1000) "|" told.Length, "0|0")
+            eq("first failure", after(false, 1000) "|" told.Length, SaveRetry.SoonMs "|0")
+            eq("three failures in some seconds: a file kept open", after(false, 3000) after(false, 9000) "|" told.Length, SaveRetry.SoonMs SaveRetry.SoonMs "|0")
+            eq("another one has its own time", SaveRetry.After("Prefs.Feature.Clipboard", false, 61000) "|" told.Length, SaveRetry.SoonMs "|0")
+            eq("after a minute", after(false, 61000) "|" told.Length, SaveRetry.LaterMs "|1")
+            eq("the text", told[1], I18n.T("Save.Failing", I18n.T("Save.Learned")))
+            eq("told once", after(false, 400000) "|" told.Length, SaveRetry.LaterMs "|1")
+            eq("saved again", after(true, 500000), 0)
+            eq("the next time from the start", after(false, 600000) after(false, 661000) "|" told.Length, SaveRetry.SoonMs SaveRetry.LaterMs "|2")
+        } finally {
+            SaveRetry.Tell := tell, SaveRetry._failing.Clear()
+        }
+        ; a history that can't be written says so to its timer
+        savedFile := Knowledge.File, blocker := A_Temp "\ALTRun-save-retry-test"
+        try DirDelete(blocker, true)
+        try FileDelete(blocker)
+        FileAppend("not a folder", blocker)
+        try {
+            Knowledge.File := blocker "\Knowledge.json"
+            eq("knowledge: not saved", Knowledge.Save(), false)
+            FileDelete(blocker)
+            eq("knowledge: saved", Knowledge.Save(), true)
+        } finally {
+            Knowledge.File := savedFile
+            try FileDelete(blocker)
+            try DirDelete(blocker, true)
+        }
+    }
+
     static ShellMenu() {
         eq := (n, a, e) => TestRunner.Equal("ShellMenu." n, a, e)
         root := A_Temp "\ALTRun-shell-menu-test"
@@ -3665,6 +3700,8 @@ Func | PTTools | PT Tools (AHK)=99
         DirCreate(root "\sub")
         FileAppend("a", root "\a.txt"), FileAppend("b", root "\b.txt"), FileAppend("c", root "\sub\c.txt")
         try {
+            eq("for the log: no names", SearchWindow.PathsForLog([root "\a.txt"]) " / " SearchWindow.PathsForLog([root "\sub", root "\a.txt"]) " / " SearchWindow.PathsForLog([root "\gone.txt"])
+                , "1 item, a .txt file / 2 items, the first a folder / 1 item, not there")
             eq("one file", ShellContextMenu.CanShow([root "\a.txt"]), true)
             eq("same folder", ShellContextMenu.CanShow([root "\a.txt", root "\b.txt", root "\sub"]), true)
             eq("other folder", ShellContextMenu.CanShow([root "\a.txt", root "\sub\c.txt"]), false)

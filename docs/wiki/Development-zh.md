@@ -24,7 +24,8 @@ Src\Core\           App (启动、单实例、退出), ErrorHandler (未捕获�
                     AppSettings + SchemaMigration + SettingsMerge (设置, 版本升级, 合并两份改动),
                     SearchQuery / ResultItem (搜索模型), FuzzyMatcher (匹配打分),
                     Knowledge (学习排序), Usage (使用统计), ActionCatalog (执行结果: 打开、复制、粘贴...),
-                    ProviderRegistry, FileIndex, BackgroundWork (后台任务什么时候可以运行)
+                    ProviderRegistry, FileIndex, BackgroundWork (后台任务什么时候可以运行),
+                    SaveRetry (后台保存的数据存不进去: 什么时候再试, 什么时候提示)
 Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRows 结果行绘制、SearchReader 读屏软件、SearchStatusBar 状态栏、TypeAhead、
                     SearchInputLanguage、WindowFade), ResultActions (操作面板、编辑、删除), PreferencesWindow (+ PrefsPages、PrefsSearchPages、PrefsListPages、PrefsToolPages 按分组的各个页面、
                     PrefsForm 表单工具和布局尺寸), ItemEditor, HotkeyEditor (自定义热键窗口), CommandPicker (选择热键的命令), HotkeyBox, InfoTip (控件旁边的临时提示), LargeType, Hud (简短提示),

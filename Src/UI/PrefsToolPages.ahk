@@ -146,14 +146,31 @@ class PrefsToolPages {
         toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.AutoDate")
         after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.RenameHotkey", "K", "hotkey")            ; one hotkey: the window decides between the two below
-        PrefsForm.Field(base "DateFormat", "Prefs.DateFormat", "K")            ; as wide as the hotkey box above
-        PrefsForm.Choice(base "Separator", "Prefs.DateSeparator", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
+        formatBox := PrefsForm.Field(base "DateFormat", "Prefs.DateFormat", "K")  ; as wide as the hotkey box above
+        separatorBox := PrefsForm.Choice(base "Separator", "Prefs.DateSeparator", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
             , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")], "K")
         PrefsForm.Section("Prefs.Section.DateRename")
-        PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle"})
+        PrefsForm.Examples["Prefs.RenameWindows"] := () => PrefsToolPages._DateExample(true)
+        PrefsForm.Examples["Prefs.AppendWindows"] := () => PrefsToolPages._DateExample(false)
+        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle"})
         PrefsForm.Section("Prefs.Section.DateAppend")
-        PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle"})
+        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle"})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+        Show(*) {                                                           ; the examples as the two boxes are now
+            for key, desc in Map("Prefs.RenameWindows", rename, "Prefs.AppendWindows", append)
+                desc.Value := I18n.T(key ".Desc", PrefsForm.Examples[key].Call())
+        }
+        for desc in [rename, append]
+            desc.Opt("+0x80")                                               ; SS_NOPREFIX: a format can have an &
+        formatBox.OnEvent("Change", Show), separatorBox.OnEvent("Change", Show)
+    }
+
+    ; What the date stamp makes with the format and separator in the boxes: a file's new name, or what is added at the end of a line. Always
+    ; the same day: one with two digits, so the day and the month can't be mixed up
+    static _DateExample(rename) {
+        value := (name) => PreferencesWindow.BoundValue("Extensions.AutoDate." name) ""
+        dateFormat := (value("DateFormat") != "") ? value("DateFormat") : "dd.MM.yyyy", day := FormatTime("20261016", dateFormat)
+        return rename ? AutoDate.AddDateToName("Report.docx", day, dateFormat, value("Separator")) : value("Separator") day
     }
 
     ; Folder sync tasks: the list with its buttons (Duplicate, and Sync... for the task's window: previewing, running and stopping are

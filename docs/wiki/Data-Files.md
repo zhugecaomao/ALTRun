@@ -36,6 +36,8 @@ Preferences → Advanced → Data → "Open Data Folder" opens it.
 | `Update.json` | Time of the last update check, skipped versions (of ALTRun and of library scripts) | Checked again at the next start |
 | `Icons\` | Web search icons saved by "Download Site Icon" | Those engines use the default icon |
 
+When the clipboard history or `Knowledge.json` can't be saved (the disk is full, the folder is read-only, another program keeps the file open), ALTRun tries again every 30 seconds. After a minute a notification says which one it is, once; from then on it is tried every 5 minutes. What is new meanwhile is still there and works, but only in memory: it is lost if ALTRun quits before a save works. Free some space, or check that the folder can be written to, and the next try saves everything.
+
 Apart from `ALTRun.json`, every file is created at runtime and simply rebuilt if deleted.
 
 ## Files outside the Data folder
