@@ -2639,15 +2639,15 @@ class PreferencesTests {
                     p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
                     if (value = 1) {
                         eq("dependent rows one step in", lefts, Format("{1} {1} {1} {2} {2}", p0, step))
-                        rows := "", texts := Map(), numbers := Map()
-                        for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileDefaultMatch", "Prefs.FileMaxResults", "Prefs.FileMinLength", "Prefs.FileDefaultLimit"] {
+                        rows := "", wide := Map(), alone := Map()   ; those below each other are equally wide, a number by itself is small
+                        for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileDefaultMatch", "Prefs.FileMinLength", "Prefs.FileDefaultLimit", "Prefs.FileMaxResults"] {
                             box := PreferencesTests._Next(controls, find(controls, "Text", key)), note := find(controls, "Text", key ".Desc")
                             box.GetPos(&x, &y, &w, &h), note.GetPos(&noteX, &noteY)
                             rows .= (x = Win.Scale(PrefsForm.ContentX + 16 + PrefsForm.LabelW) && Abs(noteX - x) <= 1 && noteY >= y + h ? 1 : key " ")
-                            (A_Index <= 4 ? texts : numbers)[w] := true
+                            (A_Index <= 6 ? wide : alone)[w] := true
                         }
                         eq("each box in the column, its description below it", rows, "1111111")
-                        eq("two box widths", texts.Count " " numbers.Count " " numbers.Has(Win.Scale(60)), "1 1 1")
+                        eq("equally wide below each other, a number by itself small", wide.Count " " wide.Has(Win.Scale(60)) " " alone.Has(Win.Scale(60)), "1 0 1")
                         summary := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.TypeFilters")), editButton := PreferencesTests._Next(controls, summary)
                         if (IsObject(summary) && IsObject(editButton)) {
                             summary.GetPos(&sx, , &sw), editButton.GetPos(&ex, , &ew)

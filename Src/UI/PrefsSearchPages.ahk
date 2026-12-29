@@ -39,7 +39,7 @@ class PrefsSearchPages {
         toggle := PrefsForm.FeatureToggle("FileSearch", "Prefs.Toggle.FileSearch", () => grayOut.Call())   ; the Features page's File search: also after a click there
         after := page.Controls.Length, PrefsForm._y += 2
         matches := [I18n.T("Prefs.FileDefaultMatch.Start"), I18n.T("Prefs.FileDefaultMatch.Contains")]
-        wide := Max(190, PrefsForm.OptionsWidth(toggle.Hwnd, matches))      ; one setting per row, two box widths, as on the Screenshots page: this one / numbers
+        wide := Max(190, PrefsForm.OptionsWidth(toggle.Hwnd, matches))      ; one setting per row; boxes below each other in a section equally wide, a number by itself: small
         Start() {
             PrefsForm.Section("Prefs.Section.FileStart")
             PrefsForm.Check(base "SpacePrefix", "Prefs.SpacePrefix")
@@ -64,8 +64,8 @@ class PrefsSearchPages {
             inNormal := PrefsForm.Check(base "InDefaultResults", "Prefs.FileInDefault")
             PrefsForm.Sub(1)                                                ; only used with files in normal results: one step in (Decisions 12-01)
             dependent := PrefsForm.Row(base "DefaultResultsMatch", "Prefs.FileDefaultMatch", wide, "choice", ["Start", "Contains"], matches).All
-            dependent.Push(PrefsForm.Row(base "MinQueryLength", "Prefs.FileMinLength", small, "number").All*)
-            dependent.Push(PrefsForm.Row(base "DefaultResultsLimit", "Prefs.FileDefaultLimit", small, "number").All*)
+            dependent.Push(PrefsForm.Row(base "MinQueryLength", "Prefs.FileMinLength", wide, "number").All*)
+            dependent.Push(PrefsForm.Row(base "DefaultResultsLimit", "Prefs.FileDefaultLimit", wide, "number").All*)
             PrefsForm.Sub(0)
             update := (*) => PrefsForm._EnableAll(dependent, inNormal.Value = 1)
             update(), inNormal.OnEvent("Click", update)
