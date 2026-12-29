@@ -200,7 +200,9 @@ class Marks {
         s := Marks.Scale, line := Max(Round(2 * s), 1), handles := Marks.Handles(mark)
         if (mark.Type != "Line" && mark.Type != "Arrow") {
             b := Marks.Bounds(mark), x := b.X + 2 - line / 2, y := b.Y + 2 - line / 2, w := b.W - 4 + line, h := b.H - 4 + line
+            DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 3), DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 4)   ; whole pixels, or the short dashes blur
             Gdip.Rect(g, Gdip.Pen(0xC0DCF5, line), x, y, w, h), Gdip.Rect(g, Gdip.Pen(0x1883DC, line, , [1, 1]), x, y, w, h)
+            DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4), DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 3)
         }
         Loop handles.Length {                                               ; the corners last: on a small mark they are above the sides
             handle := handles[handles.Length + 1 - A_Index], half := Round((StrLen(handle.Id) = 1 ? 4 : 5) * s), size := 2 * half, x := handle.X - half, y := handle.Y - half
