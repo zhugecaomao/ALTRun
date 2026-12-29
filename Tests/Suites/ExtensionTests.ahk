@@ -3309,8 +3309,26 @@ class ExtensionTests {
         eq("renamed exe replaced", read(dest "\Launcher.exe") "|" read(dest "\Launcher.exe.old"), "new exe|renamed old")
         eq("no extra ALTRun.exe", read(dest "\ALTRun.exe"), "<missing>")
 
+        ; the old program still runs (a picture pinned before the last update): it stays, the update goes on under another name
+        running := FileOpen(dest "\Launcher.exe.old", "r -rwd")
+        write(dest "\Launcher.exe.old2", "stale"), write(dest "\Launcher.exe.old-mine", "user file")
+        UpdateChecker.Apply(src, dest, "Launcher.exe")
+        eq("old program in use: updated all the same", read(dest "\Launcher.exe") "|" read(dest "\Launcher.exe.old2"), "new exe|new exe")
+        eq("old program in use: left", UpdateChecker.DeleteOld(dest "\Launcher.exe") "|" (FileExist(dest "\Launcher.exe.old") != "") "|" read(dest "\Launcher.exe.old2"), "1|1|<missing>")
+        running.Close()
+        eq("old program ended: deleted", UpdateChecker.DeleteOld(dest "\Launcher.exe") "|" read(dest "\Launcher.exe.old") "|" read(dest "\Launcher.exe.old-mine"), "0|<missing>|user file")
+        FileDelete(dest "\Launcher.exe.old-mine")
+        ; the same with a program that really runs, through two updates
+        FileCopy(A_AhkPath, dest "\Launcher.exe", true), write(root "\wait.ahk", "#NoTrayIcon`nPersistent()")
+        Run('"' dest '\Launcher.exe" "' root '\wait.ahk"', , , &runs)
+        try {
+            UpdateChecker.Apply(src, dest, "Launcher.exe"), left := UpdateChecker.DeleteOld(dest "\Launcher.exe")
+            UpdateChecker.Apply(src, dest, "Launcher.exe"), left .= "|" UpdateChecker.DeleteOld(dest "\Launcher.exe")
+            eq("a running one: two updates", read(dest "\Launcher.exe") "|" left "|" (ProcessExist(runs) ? "runs" : "ended"), "new exe|1|1|runs")
+        } finally ProcessClose(runs), ProcessWaitClose(runs, 5)
+        eq("a running one: deleted once it ended", TestUtil.WaitFor(() => !UpdateChecker.DeleteOld(dest "\Launcher.exe")) ? 1 : 0, 1)
+
         FileDelete(src "\ALTRun.exe")
-        FileDelete(dest "\Launcher.exe.old")
         failed := false
         try UpdateChecker.Apply(src, dest, "Launcher.exe")
         catch
