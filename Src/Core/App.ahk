@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.115"
+    static Version := "2026.12.16.116"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -120,10 +120,10 @@ class App {
         App._HandleCommandLine(A_Args)
     }
 
-    ; Temporary files that saving left behind (SafeFile): in the data folder and, for the clipboard history, on this PC. Whatever the clipboard's
-    ; storage setting is now, both places are looked at: a leftover there can hold copied text
+    ; Temporary files that saving left behind (SafeFile): in its own folder on this PC, in the data folder and, for the clipboard history, on
+    ; this PC. Whatever the clipboard's storage setting is now, both places are looked at: a leftover there can hold copied text
     static _CleanUpTempFiles(folders := "") {
-        count := 0
+        count := (folders || SafeFile.LocalDir = "") ? 0 : SafeFile.CleanUp(SafeFile.LocalDir, ".")
         for folder in (folders || [AppSettings.DataDir, ClipboardProvider.LocalDir])
             if (folder != "")
                 count += SafeFile.CleanUp(folder, PrefsToolPages.DataFilePattern) + SafeFile.CleanUp(folder "\Clipboard", ClipboardProvider.LongEntryPattern)

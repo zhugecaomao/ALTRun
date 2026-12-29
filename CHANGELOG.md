@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.116]
+
+测试版。
+
+Test build.
+
+### 改进
+- 数据文件夹在 OneDrive 里时, 保存用的临时文件 (例如 `Knowledge.json.29888.9.tmp`) 改放在这台电脑的 `%LOCALAPPDATA%\ALTRun\Temp`, 不再出现在 OneDrive 文件夹里, 也不会因为 OneDrive 正占着而留下来. 数据文件夹在其他位置, 或者 OneDrive 在另一个盘时和以前一样. 以前留下的, 超过 1 天后 ALTRun 启动时会删掉
+
 ## [2026.12.16.115]
 
 测试版。
@@ -3274,7 +3283,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.115...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.116...HEAD
+[2026.12.16.116]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.115...2026.12.16.116
 [2026.12.16.115]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.114...2026.12.16.115
 [2026.12.16.114]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.113...2026.12.16.114
 [2026.12.16.113]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.112...2026.12.16.113

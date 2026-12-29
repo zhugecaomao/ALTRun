@@ -15,6 +15,10 @@
 ; keeps that newer content and drops its own instead of putting older content over it. A temporary file that has gone
 ; (ERROR_FILE_NOT_FOUND / ERROR_PATH_NOT_FOUND) isn't retried: it can't come back
 ;
+; In a OneDrive folder the temporary file is written in LocalDir on this PC and moved over: OneDrive holds the ones in its folder, which then
+; stay behind. Only there, as a file moved keeps the permissions of the folder it was made in: in a folder other users of the PC share they
+; couldn't open it any more. Next to the file as elsewhere when that folder is on another drive (a move there isn't one step) or can't be used
+;
 ; A temporary file stays behind when the program is ended before the rename, or when another program still holds it after the last try
 ; (it can't be deleted then either): CleanUp deletes the old ones
 ;
@@ -30,7 +34,9 @@
 
 class SafeFile {
     static MoveTries := 20
+    static LocalDir := EnvGet("LOCALAPPDATA") != "" ? EnvGet("LOCALAPPDATA") "\ALTRun\Temp" : ""
     static _count := 0, _saved := Map()                                    ; writes started; file -> number of the last write that replaced it
+    static _beside := Map()                                                ; OneDrive folders LocalDir doesn't work for
 
     static WriteText(file, text) {
         bytes := Buffer(StrPut(text, "UTF-8")), size := bytes.Size - 1      ; without the terminating 0
@@ -57,16 +63,24 @@ class SafeFile {
 
     static flushFn := (handle) => DllCall("FlushFileBuffers", "Ptr", handle) ? 0 : A_LastError   ; 0 or the error's number; replaced in the tests
 
+    static moveFn := (from, target) => DllCall("MoveFileEx", "Str", from, "Str", target, "UInt", 0x9) ? 0 : A_LastError   ; MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH; the same
+
     ; writer(out) writes the content into out, a File object open for writing (UTF-8 without BOM for text; RawWrite for binary data);
     ; size: how many bytes that is. Throws when fewer (or more) are in the file
     static Write(file, writer, size) {
-        SplitPath(file, , &dir)
+        SplitPath(file, &name, &dir)
         if (dir != "")
             DirCreate(dir)
-        seq := ++SafeFile._count, key := StrLower(file)
-        tmpFile := file "." DllCall("GetCurrentProcessId", "UInt") "." seq ".tmp"
-        if !(out := FileOpen(tmpFile, "w", "UTF-8-RAW"))
-            throw OSError(A_LastError, -1, tmpFile)
+        seq := ++SafeFile._count, key := StrLower(file), isLocal := SafeFile._InOneDrive(file) && !SafeFile._beside.Has(StrLower(dir))
+        if isLocal
+            try DirCreate(SafeFile.LocalDir)
+        tmpFile := (isLocal ? SafeFile.LocalDir "\" name : file) "." DllCall("GetCurrentProcessId", "UInt") "." seq ".tmp"
+        try out := FileOpen(tmpFile, "w", "UTF-8-RAW")
+        catch OSError as e {
+            if isLocal
+                return SafeFile._WriteBeside(dir, file, writer, size)
+            throw e
+        }
         try {
             writer(out)
             code := SafeFile.flushFn.Call(out.Handle)                       ; reading Handle writes AutoHotkey's buffer to the file; then Windows' cache to the disk
@@ -85,17 +99,29 @@ class SafeFile {
                 try FileDelete(tmpFile)
                 return
             }
-            if DllCall("MoveFileEx", "Str", tmpFile, "Str", file, "UInt", 0x9) {  ; MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+            if !(code := SafeFile.moveFn.Call(tmpFile, file)) {
                 SafeFile._saved[key] := seq
                 return
             }
-            code := A_LastError
+            if (isLocal && code = 17) {                                    ; ERROR_NOT_SAME_DEVICE
+                try FileDelete(tmpFile)
+                return SafeFile._WriteBeside(dir, file, writer, size)
+            }
             if (A_Index = SafeFile.MoveTries || code = 2 || code = 3) {
                 try FileDelete(tmpFile)
                 throw OSError(code, -1, file)
             }
             Sleep(100)
         }
+    }
+
+    static _WriteBeside(dir, file, writer, size) => (SafeFile._beside[StrLower(dir)] := true, SafeFile.Write(file, writer, size))
+
+    static _InOneDrive(file) {
+        for name in ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"]  ; environment variables OneDrive sets: the last one used, personal, work
+            if (SafeFile.LocalDir != "" && (root := RTrim(EnvGet(name), "\")) != "" && InStr(file, root "\") = 1)
+                return true
+        return false
     }
 
     ; Deletes the temporary files that writes left behind in folder (not its subfolders) and returns how many. Only of the files whose name

@@ -3339,6 +3339,41 @@ Func | PTTools | PT Tools (AHK)=99
             eq("temporary file gone: fails at once, content kept", code "|" (A_TickCount - start < 1500) "|" FileRead(overlap, "UTF-8"), "2|1|second")
         DirDelete(dir, true)
 
+        ; In OneDrive the temporary file is on this PC, not in the synced folder; next to the file outside OneDrive, on another drive, and when
+        ; the folder on this PC can't be used
+        env := [EnvGet("OneDrive"), EnvGet("OneDriveConsumer"), EnvGet("OneDriveCommercial")], localWas := SafeFile.LocalDir, besideWas := SafeFile._beside, move := SafeFile.moveFn, place := ""
+        DirCreate(dir "\Cloud\Data"), DirCreate(dir "\Clouds"), FileAppend("x", dir "\a file")
+        Where(file, text) {
+            Seen(out) {
+                place .= (FileExist(file ".*.tmp") ? "beside " : "") (FileExist(dir "\Temp\*.tmp") ? "local " : "")
+                out.Write(text)
+            }
+            place := "", SafeFile.Write(file, Seen, StrLen(text))
+            return place FileRead(file, "UTF-8") ((FileExist(file ".*.tmp") || FileExist(dir "\Temp\*.tmp")) ? " tmp left" : "")
+        }
+        try {
+            EnvSet("OneDrive", ""), EnvSet("OneDriveConsumer", ""), EnvSet("OneDriveCommercial", dir "\Cloud\"), SafeFile.LocalDir := dir "\Temp", SafeFile._beside := Map()
+            eq("OneDrive: written on this PC, new and replaced", Where(dir "\Cloud\Data\a.json", "one") "|" Where(dir "\Cloud\Data\a.json", "two"), "local one|local two")
+            eq("OneDrive: another folder", Where(dir "\Clouds\a.json", "one"), "beside one")
+            locked := FileOpen(dir "\Cloud\Data\a.json", "r -rwd"), tries := SafeFile.MoveTries, SafeFile.MoveTries := 2, code := ""
+            try SafeFile.WriteText(dir "\Cloud\Data\a.json", "lost")
+            catch OSError as e
+                code := e.Number
+            locked.Close(), SafeFile.MoveTries := tries
+            if (code != "")                                                 ; Wine may not support exclusive opening
+                eq("OneDrive: held too long, the old one kept, no tmp left", FileRead(dir "\Cloud\Data\a.json", "UTF-8") (FileExist(dir "\Temp\*.tmp") ? " tmp left" : ""), "two")
+            SafeFile.LocalDir := dir "\a file\Temp"
+            eq("OneDrive: this PC's folder can't be made", Where(dir "\Cloud\Data\b.json", "one"), "beside one")
+            SafeFile.LocalDir := dir "\Temp", SafeFile._beside := Map()
+            SafeFile.moveFn := (from, target) => InStr(from, dir "\Temp\") ? 17 : move(from, target)   ; ERROR_NOT_SAME_DEVICE
+            eq("OneDrive on another drive: then beside, at once the next time", Where(dir "\Cloud\Data\c.json", "one") "|" Where(dir "\Cloud\Data\c.json", "two"), "local beside one|beside two")
+            SafeFile.moveFn := move, FileAppend("x", dir "\Temp\Any.json.8.1.tmp"), FileSetTime(DateAdd(A_Now, -25, "Hours"), dir "\Temp\Any.json.8.1.tmp")
+            App._CleanUpTempFiles(), eq("OneDrive: left behind on this PC, deleted", FileExist(dir "\Temp\Any.json.8.1.tmp"), "")
+        } finally {
+            EnvSet("OneDrive", env[1]), EnvSet("OneDriveConsumer", env[2]), EnvSet("OneDriveCommercial", env[3]), SafeFile.LocalDir := localWas, SafeFile._beside := besideWas, SafeFile.moveFn := move
+            DirDelete(dir, true)
+        }
+
         ; Temporary files a killed ALTRun left behind: only ALTRun's own, a day old or more, in the folder itself and in Clipboard
         old := ["Knowledge.json.31784.22.tmp", "FileIndex.bin.8.1.tmp", "ALTRun.json.bak.8.2.tmp", "Clipboard\20261218102000-123456.txt.8.3.tmp"]
         kept := ["Knowledge.json", "Knowledge.json.tmp", "Knowledge.json.22.tmp", "Knowledge.json.31784.22.tmp.txt", "other.json.31784.22.tmp", "31784.22.tmp"
