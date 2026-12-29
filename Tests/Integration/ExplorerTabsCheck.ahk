@@ -67,6 +67,11 @@ Main() {
     check("explorer window", hwnd != 0)
     if !hwnd
         ExitApp(failures)
+    ready() => ExplorerTabs.AllAnswer(ExplorerTabs.OpenAnswerMs) && ExplorerTabs.SameFolder(ShownPath(hwnd), root)
+    started := A_TickCount                                                 ; on a slow runner it takes a while to answer: everything after it failed (12-29)
+    while !(answers := ready()) && A_TickCount - started < 30000
+        Sleep(100)
+    check("explorer window answers, at its folder", answers, (A_TickCount - started) " ms")
     Sleep(1500)
     front := Gui("+AlwaysOnTop", "ExplorerTabsCheck front")                ; Explorer isn't the window in front
     front.Show("w300 h80")
