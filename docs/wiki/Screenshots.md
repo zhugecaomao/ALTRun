@@ -61,7 +61,7 @@ Some programs (browsers, Office...) draw their buttons themselves, where Windows
 ## Adjusting and drawing
 The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key; on the button the middle button of the mouse stands for (**Middle click**, the pin unless you change it), that too.
 
-- **Outline**: it now has eight cream handles, larger at the corners. Drag a handle, an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
+- **Outline**: it now has eight cream handles, larger at the corners. Drag a handle to change its size, the outline between the handles to move it (the mouse becomes four arrows there); drag outside to choose again. Dragging inside doesn't move it, so a mark that is missed by a little stays where it is, and so does the area. A side shorter than 32 pixels (more on a scaled display) has no handle in its middle, so that some of it is left to move the area by. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, cloud, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic, blur and spotlight. A second row has the width and color, for a shape one for its border and one for its inside; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. What you choose in the second row is remembered
 - **The second row**: its buttons depend on the tool
 
@@ -108,17 +108,27 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 
   The box and frame go out a little around the letters, which stay where you typed them. While you type, the outline and frame aren't shown yet; they appear when you are done. Without a choice the text has the font of the notices of ALTRun. A font that is no longer on the PC is replaced by that one too. Font and look are remembered for the next text
 - **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Picture and file): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
-- **Move it, change its size**: a mark just drawn is selected: it has a blue dashed frame and cream handles, larger at the corners (the outline of the screenshot has the same handles, but is a plain line). They are only on the screen, not in the picture. The tool stays chosen. Drag a handle to change its size, the mark itself to move it (the arrow keys move it by 1 pixel, with `Ctrl` by 10), `Delete` removes it. Drag anywhere else to draw the next one; to start the next one on the mark just drawn, hold `Ctrl`
+- **Move it, change its size**: a mark just drawn is selected: it has a blue dashed frame and cream handles, larger at the corners (the outline of the screenshot has the same handles, but is a plain line). They are only on the screen, not in the picture. The tool stays chosen. Drag a handle to change its size, its border to move it (the arrow keys move it by 1 pixel, with `Ctrl` by 10), `Delete` removes it. Drag anywhere else to draw the next one
 
   | Mark | Handles |
   |---|---|
-  | Rectangle, rounded rectangle, ellipse, cloud, mosaic, blur, spotlight | Eight: corners and sides. `Shift` with a corner: a square or circle |
+  | Rectangle, rounded rectangle, ellipse, cloud, mosaic, blur, spotlight | Eight: corners and sides (a side shorter than 32 pixels has none in its middle). `Shift` with a corner: a square or circle |
   | Line, arrow | Both ends. `Shift`: level, upright or at 45 degrees |
   | Text, number | One at the lower right: the letters become larger or smaller |
-  | Pen, highlighter | None, as the next stroke often starts on the last one. They can be moved with no tool chosen |
+  | Pen, highlighter | None, as the next stroke often starts on the last one. They are moved by their line, with any other tool or none |
 
-  The second row stays that of the tool: a color you click there is for the next mark, not for the one just drawn
-- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its colors, width, opacity and so on (mosaic and blur: its size; spotlight: its shape and how dark the rest is), and what you click there changes only that, and only this mark (how dark: all spotlights). The wheel changes its width too, `Ctrl`+wheel its opacity. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the settings of the tool. A text you double-click can be changed the same way while you type
+  The second row stays that of the tool: a color you click there is for the next mark, not for the one selected
+- **Move an earlier mark**: with the tool still chosen, go near its border: the mouse becomes four arrows, and dragging moves that mark instead of drawing. Where it is a cross, a new one is drawn
+
+  | What | Where you take it |
+  |---|---|
+  | Rectangle, rounded rectangle, ellipse, cloud, spotlight | Its border. A filled one anywhere, with no tool chosen |
+  | Mosaic, blur | The edge of the block; anywhere, with no tool chosen. So you can draw and type on it with a tool |
+  | Line, arrow, pen, highlighter | The line |
+  | Text, number | Anywhere |
+
+  To draw from the border of a mark, such as an arrow that starts at a box, hold `Ctrl`: marks are left alone then. The pen and the highlighter always draw, also with no key held
+- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its colors, width, opacity and so on (mosaic and blur: its size; spotlight: its shape and how dark the rest is), and what you click there changes only that, and only this mark (how dark: all spotlights). The wheel changes its width too, `Ctrl`+wheel its opacity. It has the same handles: drag them to change its size, drag it as above to move it, `Delete` removes it. What you draw next keeps the settings of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
 | Finish with | |

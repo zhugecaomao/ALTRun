@@ -200,9 +200,11 @@ OutlinePart() {
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     Check("the area is remembered", State("X") = L && State("Y") = T && State("W") = 250 && State("H") = 130, State())
     A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Check("the last area: chosen again", WaitFor(() => WinExist(Bar)) != 0), Sleep(100), Press("Done"), Check("... and copied", Clipped(250, 130), Got())
-    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 100, T + 50, L + 120, T + 70), Click("Up"), Sleep(150), Send("{Enter}")
-    Check("moved: same size, other place", Clipped(200, 100, "FF8800"), Got())
-    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L, T + 50, L + 20, T + 60), Click("Up"), Sleep(100), Hold(L + 100, T, L + 100, T + 20), Click("Up"), Sleep(150), Send("^c")
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 60, T + 50, L + 80, T + 70), inside := A_Cursor, Click("Up"), Sleep(150), Send("{Enter}")
+    Check("dragged inside: stays", Clipped(200, 100, "3366CC") && Clip(20, 20).Color = "FF8800" && Clip(19, 19).Color = "3366CC", Got(20, 20)), Check("... an arrow", inside = "Arrow", inside)
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L + 60, T - 1, L + 80, T + 19), border := A_Cursor, Click("Up"), Sleep(150), Send("{Enter}")
+    Check("moved by its outline: same size, other place", Clipped(200, 100, "FF8800"), Got()), Check("... four arrows", border = "SizeAll", border)
+    pid := Start(), Pick(L, T, L + 199, T + 99), Hold(L, T + 50, L + 20, T + 60), Click("Up"), Sleep(100), Hold(L + 110, T, L + 110, T + 20), Click("Up"), Sleep(150), Send("^c")
     Check("left and top edge", Clipped(180, 80, "FF8800"), Got())
     pid := Start(), Pick(L, T, L + 199, T + 99), Send("{Right}{Down}"), Sleep(60), Send("^{Right}"), Sleep(60), Send("+{Left}"), Sleep(60), Send("^+{Down}"), Sleep(100), Send("{Enter}")
     Check("keys: moved 11, 1; size -1, +10", Clipped(199, 110, "3366CC") && Clip(9, 19).Color = "FF8800" && Clip(8, 19).Color = "3366CC", Got(9, 19))
@@ -355,6 +357,12 @@ EditPart() {
     Check("Ctrl: drawn from its corner", P(300, 50) = color && P(300, 100) = color && P(360, 100) = color, P(300, 50) " " P(300, 100) " " P(360, 100))
     pid := Begin(), Press("Line"), Line(320, 40, 400, 40), Line(400, 40, 400, 120), Line(320, 180, 400, 180), Send("{Delete}"), Sleep(200), Press("Pen"), Line(200, 200, 260, 200), Line(230, 200, 230, 240), Shot("m13-ends"), Press("Done")
     Check("a line's end pulled", P(360, 80) = color && P(360, 40) = "3366CC", P(360, 80) " " P(360, 40)), Check("Delete: the one just drawn", P(360, 180) = "3366CC", P(360, 180)), Check("a stroke on another", P(210, 200) = color && P(230, 230) = color, P(210, 200) " " P(230, 230))
+    ; with a tool chosen a mark drawn earlier is moved by its line; beside it, and inside it, the next one is drawn. On a mosaic too, and with the pen from a line
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Line(330, 20, 420, 80), MouseMove(L + 200, T + 65, 2), Sleep(100), Shot("m34-older"), over := A_Cursor, Line(200, 65, 190, 75), MouseMove(L + 250, T + 110, 2), Sleep(100), beside := A_Cursor
+    Line(230, 50, 260, 70), Press("Done"), Check("an earlier mark moved, the tool still chosen", P(190, 60) = color && P(200, 60) = "FF8800" && P(330, 50) = color && P(230, 60) = color, P(190, 60) " " P(200, 60) " " P(330, 50) " " P(230, 60))
+    Check("... four arrows on it, a cross beside it", over = "SizeAll" && beside = "Cross", over " " beside)
+    pid := Begin(), Press("Mosaic"), Line(200, 110, 300, 170), Press("Line"), Line(230, 140, 280, 140), Press("Rect"), Line(330, 110, 420, 170), Press("Pen"), Line(330, 125, 370, 145), Press("Done")
+    Check("drawn on a mosaic, a stroke from a line", P(250, 140) = color && P(350, 135) = color && P(330, 160) = color, P(250, 140) " " P(350, 135) " " P(330, 160))
     pid := Begin(), Press("Text"), Select(200, 110), TypeIn("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
     ; a cloud, how see-through, dashes, the heads of an arrow. At: a click in the second row, x pixels from its left; there the opacity follows
     ; after the widths, the colors, More and two lines (it is 40 wide), then dashed and the heads
