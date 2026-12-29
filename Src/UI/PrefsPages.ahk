@@ -12,7 +12,7 @@
 ;===============================================================================
 
 class PrefsPages {
-    ; On two tabs: how ALTRun is opened and starts / its language, the programs it opens things with, and where it adds itself in Windows
+    ; On two tabs: how ALTRun is opened, starts and adds itself to Windows / its language and the programs it opens things with
     static BuildGeneral() {
         PrefsForm.BeginPage("Prefs.Page.General", 130, true)
         Opening() {
@@ -33,6 +33,10 @@ class PrefsPages {
             PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
             PrefsForm.Check("General.CheckForUpdates", "Prefs.CheckUpdates")
             PrefsForm.Check("General.ShowTrayIcon", "Prefs.ShowTrayIcon")
+            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
+            scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
+            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
+            startMenu.Enabled := !scoop
         }
         Programs() {
             PrefsForm.Section("Prefs.Section.Language")
@@ -48,11 +52,6 @@ class PrefsPages {
             Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))      ; empty = the default browser (the parameters are explained in the wiki)
             editor := PrefsForm.Row("General.Editor", "Prefs.TextEditor", "L", "file").Box   ; scripts, ALTRun.json and logs (#908)
             Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.TextEditor.Empty"))    ; empty = Windows' program for the type, else Notepad (ActionCatalog.EditText)
-            PrefsForm.Section("Prefs.Section.InWindows")
-            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
-            scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
-            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
-            startMenu.Enabled := !scoop
         }
         PrefsForm.Tabs(["Prefs.General.Tab.Opening", Opening], ["Prefs.General.Tab.Programs", Programs])
     }

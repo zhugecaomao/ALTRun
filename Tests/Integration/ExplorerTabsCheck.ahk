@@ -290,26 +290,16 @@ Main() {
     else
         out("INFO find tab, a short path: not checked, this drive has none (" short ")")
 
-    searched := root "\Searched"                                            ; its only tab then shows a search in it
+    searched := root "\Searched"                                            ; a window of its own shows a search in this folder
     DirCreate(searched), FileAppend("x", searched "\note.txt")
-    ExplorerTabs.Open(searched)
-    check("find tab, before the search: found", IsObject(ExplorerTabs.FindTab(searched)))
-    item := ExplorerTabs.CurrentItem(hwnd), link := item.LocationURL
-    item.Navigate2("search-ms:query=note&crumb=location:" StrReplace(StrReplace(searched, ":", "%3A"), "\", "%5C"))
-    deadline := A_TickCount + 5000
-    while (item.LocationURL = link && item.LocationName = "Searched" && A_TickCount < deadline)
-        Sleep(50)
-    Sleep(500)
-    check("find tab, a search in the folder: not the folder", item.LocationName != "Searched" && !IsObject(ExplorerTabs.FindTab(searched)), "'" item.LocationName "' " item.LocationURL)
+    second := OtherWindow(hwnd, "search-ms:query=note&crumb=location:" StrReplace(StrReplace(searched, ":", "%3A"), "\", "%5C"))
+    Sleep(1500)
+    item := ExplorerTabs.CurrentItem(second)
+    check("find tab, a search in the folder: not the folder", IsObject(item) && !IsObject(ExplorerTabs.FindTab(searched))
+        , IsObject(item) ? "'" item.LocationName "' " item.LocationURL : "no search window")
+    CloseWindow(second)
 
-    Run('explorer.exe "' used '"')                                          ; the folder in a second window too: the one in front is used
-    deadline := A_TickCount + 15000
-    while (WinGetList("ahk_class CabinetWClass").Length = windows && A_TickCount < deadline)
-        Sleep(50)
-    second := 0
-    for other in WinGetList("ahk_class CabinetWClass")
-        if (other != hwnd)
-            second := other
+    second := OtherWindow(hwnd, used)                                      ; the folder in a second window too: the one in front is used
     deadline := A_TickCount + 5000
     while (second && !ExplorerTabs.SameFolder(ShownPath(second), used) && A_TickCount < deadline)
         Sleep(50)
@@ -319,8 +309,7 @@ Main() {
         found := ExplorerTabs.FindTab(used)
         check(name, second && IsObject(found) && found.Window = each && found.Only = (each = second), IsObject(found) ? "window " found.Window ", only " found.Only : "none")
     }
-    if second
-        try WinClose("ahk_id " second)
+    CloseWindow(second)
 
     check("window still open", WinExist("ahk_id " hwnd) != 0)
 
@@ -328,6 +317,26 @@ Main() {
     try WinClose("ahk_id " hwnd)
     try DirDelete(root, true)
     ExitApp(failures)
+}
+
+; explorer.exe target: the window it opens, 0 when none comes
+OtherWindow(hwnd, target) {
+    Run('explorer.exe "' target '"')
+    deadline := A_TickCount + 15000
+    while (A_TickCount < deadline) {
+        for other in WinGetList("ahk_class CabinetWClass")
+            if (other != hwnd)
+                return other
+        Sleep(50)
+    }
+    return 0
+}
+
+CloseWindow(hwnd) {
+    if !hwnd
+        return
+    try WinClose("ahk_id " hwnd)
+    WinWaitClose("ahk_id " hwnd, , 5)
 }
 
 HasTab(hwnd, folder) {

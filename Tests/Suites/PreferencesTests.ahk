@@ -2520,7 +2520,7 @@ class PreferencesTests {
                     on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
                 for key in ["Prefs.Hotkey", "Prefs.SecondaryHotkey", "Prefs.DoubleTap", "Prefs.Language", "Prefs.FileManager", "Prefs.Browser", "Prefs.TextEditor"]
                     on .= PreferencesWindow.TabOf(page, find(controls, "Text", key))
-                eq("what is on each tab", on, "111112222" "1112222")
+                eq("what is on each tab", on, "111112211" "1112222")
                 games := find(controls, "CheckBox", "Prefs.DoubleTapNotInGames")
                 box := ""
                 for ctrl in controls

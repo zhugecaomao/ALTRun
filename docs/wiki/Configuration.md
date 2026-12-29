@@ -112,7 +112,7 @@ While the box has text, Move Up / Move Down are grayed (see above). Clear the bo
 `DataLocation` only works in the file at the default location (`Data\ALTRun.json`, or `%APPDATA%\ALTRun\Data\ALTRun.json`): when it's there, ALTRun uses the settings and data in that folder, and the file at the default location only points the way. Normally you set it in Preferences → Advanced → Settings and data → Change Location... rather than by hand; environment variables work (`%COMPUTERNAME%` gives each PC its own folder; a variable a PC doesn't have makes that PC use the default folder), and relative paths start from the program folder. A drive root is written with its backslash (`"D:\\"`). When you later move the data from a drive root to another folder, only ALTRun's own files, its clipboard history and the icons your settings use are copied, not the rest of the drive.
 
 ## General
-Preferences → General, on two tabs: **Opening and startup** (hotkeys, double-tap, launch at login, updates, tray icon) and **Language and programs** (language, file manager, browser, text editor, the "Send to" and Start menus). `SelectionHotkey` and `SelectionOpenHotkey` are on the "Content Types" page.
+Preferences → General, on two tabs: **Opening and startup** (hotkeys, double-tap, launch at login, updates, tray icon, the "Send to" and Start menus) and **Language and programs** (language, file manager, browser, text editor). `SelectionHotkey` and `SelectionOpenHotkey` are on the "Content Types" page.
 
 ![Preferences → General → Opening and startup](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
 

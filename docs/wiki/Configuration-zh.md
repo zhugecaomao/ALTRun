@@ -112,7 +112,7 @@
 `DataLocation` 只在默认位置 (`Data\ALTRun.json`, 或 `%APPDATA%\ALTRun\Data\ALTRun.json`) 的文件里起作用: 有这一项时, ALTRun 改用那个文件夹里的设置和数据, 默认位置的文件只用来指路。一般在 偏好设置 → 高级 → 数据 → 更改位置 里设置, 不用手动写; 可以用环境变量 (加上 `%COMPUTERNAME%` 每台电脑各用一个文件夹; 某台电脑没有这个变量时, 那台电脑用默认位置), 相对路径从程序目录算起。磁盘根目录要带反斜杠 (`"D:\\"`)。以后从磁盘根目录换到别的文件夹时, 只复制 ALTRun 自己的文件、剪贴板历史和设置里用到的图标, 不复制盘上的其他内容。
 
 ## General 通用
-偏好设置 → 通用, 分两个标签: **打开和启动** (热键, 双击呼出, 开机自动启动, 检查更新, 托盘图标) 和 **语言和程序** (界面语言, 文件管理器, 浏览器, 文本编辑器, "发送到" 菜单和开始菜单). `SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页.
+偏好设置 → 通用, 分两个标签: **打开和启动** (热键, 双击呼出, 开机自动启动, 检查更新, 托盘图标, "发送到" 菜单和开始菜单) 和 **语言和程序** (界面语言, 文件管理器, 浏览器, 文本编辑器). `SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页.
 
 ![偏好设置 → 通用 → 打开和启动](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
 
