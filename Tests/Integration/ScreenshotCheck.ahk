@@ -35,6 +35,13 @@ WaitFor(test, ms := 5000) {
         Sleep(20)
     return result
 }
+; Typed into a text of the screenshot, once its box is there and has the focus: on a slow computer letters sent earlier went nowhere (12-29)
+TypeIn(text) {
+    box := "ALTRun Screenshot Text"
+    if !WaitFor(() => WinActive(box) && ControlGetFocus(box))
+        Say("INFO no text box for " text)
+    SendText(text)
+}
 TextOf(window) {                                                            ; "" when there is none, also when it goes just now
     try return WinGetText(window)
     return ""
@@ -272,7 +279,7 @@ MarksPart() {
     pid := Begin()
     Press("Rect"), Line(200, 20, 300, 80), Press("Ellipse"), Line(320, 20, 420, 80), Press("Line"), Line(200, 110, 300, 150), Press("Arrow"), Line(320, 150, 420, 110)
     Press("Pen"), Line(200, 180, 300, 200), Press("Marker"), Line(320, 190, 420, 190), Press("Number"), MouseMove(L + 220, T + 230, 2), Click(), Sleep(100), MouseMove(L + 260, T + 230, 2), Click(), Sleep(150)
-    Press("Mosaic"), Line(70, 105, 180, 135), Press("Blur"), Line(70, 20, 130, 60), Press("Text"), MouseMove(L + 320, T + 215, 2), Click(), Sleep(400), SendText("Hi 26"), Sleep(200), Shot("m1-typing")
+    Press("Mosaic"), Line(70, 105, 180, 135), Press("Blur"), Line(70, 20, 130, 60), Press("Text"), MouseMove(L + 320, T + 215, 2), Click(), Sleep(400), TypeIn("Hi 26"), Sleep(200), Shot("m1-typing")
     MouseMove(L + 440, T + 245, 2), Click(), Sleep(250), Shot("m2-marks"), Press("Done"), r := Clip()
     Check("copied with the marks", r.W = W && r.H = H && !ProcessWaitClose(pid, 3), Got())
     Check("rectangle", P(200, 50) = "E81123", P(200, 50)), Check("ellipse", P(320, 50) = "E81123", P(320, 50)), Check("line", P(250, 130) = "E81123", P(250, 130)), Check("arrow's head", P(415, 112) = "E81123", P(415, 112))
@@ -316,12 +323,15 @@ EditPart() {
     pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Turn(6), Shot("m9-wheel"), Press("Done"), Check("the wheel: wider", P(204, 140) = color, P(204, 140))
     pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Turn(6), Send("^z"), Rows("undone: one row", false), Press("Done"), Check("... all turns at once, the mark stays", P(200, 140) = color && P(204, 140) != color, P(200, 140) " " P(204, 140))
     pid := Begin(), Press("Mosaic"), Press(2, 2), Line(100, 110, 260, 140), Press("Mosaic"), Select(180, 125), Press(0, 2), Press("Done"), least := Smallest(125, 101, 259), Check("mosaic made finer afterwards", least >= Floor(16 * Scale) - 2 && least < 24 * Scale, least)
-    pid := Begin(), Press("Text"), Select(200, 110), SendText("MMMM"), Sleep(200), Select(420, 200), Press("Text"), MouseMove(L + 215, T + 125, 2), Click(2), Rows("a text typed on: the second row", true), Sleep(100)
+    pid := Begin(), Press("Text"), Select(200, 110), TypeIn("MMMM"), Sleep(200), Select(420, 200), Press("Text"), MouseMove(L + 215, T + 125, 2), Click(2), Rows("a text typed on: the second row", true), Sleep(100)
     Press(2, 2), Press(7, 2), Shot("m10-text"), Send("^{Enter}"), Sleep(300), Press("Done"), WaitPicture(), found := false
     Loop 80
         found := found || Clip(200 + A_Index, 132).Color = "0078D7"
     Check("... its color changed", found)
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
+    ; selected: a handle isn't one of the white squares of the area's outline. Only on the screen, not in the picture
+    pid := Begin(), Press("Rect"), Line(330, 180, 420, 220), MouseMove(L + 250, T + 60, 2), Sleep(150), Shot("m30-selected"), handle := SubStr(PixelGetColor(L + 420, T + 220), 3), square := SubStr(PixelGetColor(L + W - 1, T + H - 1), 3), Press("Undo"), Press("Done")
+    Check("selected: its handles cream, those of the area white", handle ~= "^F[0-9A-F][C-F][0-9A-F][5-D]" && square = "FFFFFF", handle " " square), Check("... none left in the picture", P(420, 220) = "3366CC", P(420, 220))
     ; just drawn: selected with the tool still chosen. A corner makes it larger, its line moves it, another is drawn inside it; undone one by one
     Send("{Esc}"), color := "", pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Shot("m11-drawn"), Line(300, 80, 340, 100), Shot("m12-larger"), Line(200, 40, 190, 40), Line(230, 40, 270, 70), Press("Done"), color := P(190, 60)
     Check("just drawn: larger by its corner, moved by its line, the next one inside", color != "3366CC" && color != "FF8800" && P(330, 60) = color && P(250, 100) = color && P(230, 60) = color && P(300, 60) = "3366CC" && P(200, 60) = "FF8800", P(190, 60) " " P(330, 60) " " P(250, 100) " " P(230, 60) " " P(300, 60) " " P(200, 60))
@@ -332,7 +342,7 @@ EditPart() {
     Check("Ctrl: drawn from its corner", P(300, 50) = color && P(300, 100) = color && P(360, 100) = color, P(300, 50) " " P(300, 100) " " P(360, 100))
     pid := Begin(), Press("Line"), Line(320, 40, 400, 40), Line(400, 40, 400, 120), Line(320, 180, 400, 180), Send("{Delete}"), Sleep(200), Press("Pen"), Line(200, 200, 260, 200), Line(230, 200, 230, 240), Shot("m13-ends"), Press("Done")
     Check("a line's end pulled", P(360, 80) = color && P(360, 40) = "3366CC", P(360, 80) " " P(360, 40)), Check("Delete: the one just drawn", P(360, 180) = "3366CC", P(360, 180)), Check("a stroke on another", P(210, 200) = color && P(230, 230) = color, P(210, 200) " " P(230, 230))
-    pid := Begin(), Press("Text"), Select(200, 110), SendText("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
+    pid := Begin(), Press("Text"), Select(200, 110), TypeIn("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
     ; a cloud, how see-through, dashes, the heads of an arrow. At: a click in the second row, x pixels from its left; there the opacity follows
     ; after the widths, the colors, More and two lines (it is 40 wide), then dashed and the heads. A shape has "filled" first
     At(x) => (WinGetPos(&bx, &by, , , Bar), MouseMove(bx + Round(x * Scale), by + Round(50 * Scale), 2), Sleep(60), Click(), Sleep(350))
@@ -358,7 +368,7 @@ EditPart() {
     ; the looks of a text, after its font (32 wide): what is left of the letters, and whether there is white in them
     FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     for look in ["Plain", "Outline", "Box", "Frame"] {
-        pid := Begin(), Press("Text"), Press(2, 2), At(after + 72 + 24 * A_Index - 12), Select(200, 110), SendText("HHHH"), Sleep(200), Shot("m19-typing-" look), Press("Done")
+        pid := Begin(), Press("Text"), Press(2, 2), At(after + 72 + 24 * A_Index - 12), Select(200, 110), TypeIn("HHHH"), Sleep(200), Shot("m19-typing-" look), Press("Done")
         beside := P(200 - Round(6 * Scale), 110 + Round(20 * Scale)), white := 0
         Loop 60
             white += Clip(200 + A_Index, 110 + Round(20 * Scale)).Color = "FFFFFF"
@@ -366,16 +376,16 @@ EditPart() {
     }
     pid := Begin(), Press("Text"), Press(1, 2)
     for look in ["Plain", "Outline", "Box", "Frame"]
-        At(after + 72 + 24 * A_Index - 12), Select(200, 60 * A_Index - 40), SendText(look " 123"), Sleep(150), Select(420, 240)
+        At(after + 72 + 24 * A_Index - 12), Select(200, 60 * A_Index - 40), TypeIn(look " 123"), Sleep(150), Select(420, 240)
     Press("Text"), Select(210, 32), Shot("m19-done"), At(after + 72 + 24 * 3 - 12), Shot("m19-selected"), Press("Done"), beside := P(200 - Round(4 * Scale), 20 + Round(14 * Scale))
     Check("a text selected: another look, the others as they were", beside = color && P(200 - Round(4 * Scale), 80 + Round(14 * Scale)) = "3366CC" && P(200 - Round(4 * Scale), 200 + Round(14 * Scale)) = "FFFFFF", beside)
     ; its font: from the menu for what is typed next, then while typing, and any other one from the list of all
     FontMenu(keys, name := "") => (At(after + 56), opened := WaitFor(() => WinExist("ahk_class #32768 ahk_pid " pid)), Sleep(200), (name != "") && Shot(name), Send(keys), Sleep(300), opened)
     Typed() => ControlGetText("Edit1", "ALTRun Screenshot Text ahk_pid " pid)
-    pid := Begin(), Press("Text"), Press(2, 2), first := FontMenu("{Down 4}{Enter}", "m20-fonts"), Select(200, 40), SendText("Font"), Sleep(200), Shot("m21-consolas"), second := FontMenu("{Down 3}{Enter}"), SendText("ab"), Sleep(200), typed_ := Typed(), Shot("m22-font"), Press("Done")
+    pid := Begin(), Press("Text"), Press(2, 2), first := FontMenu("{Down 4}{Enter}", "m20-fonts"), Select(200, 40), TypeIn("Font"), Sleep(200), Shot("m21-consolas"), second := FontMenu("{Down 3}{Enter}"), TypeIn("ab"), Sleep(200), typed_ := Typed(), Shot("m22-font"), Press("Done")
     Check("the menu of fonts, typing goes on", first && second && typed_ = "Fontab" && State("Font") = "Times New Roman", typed_ " " State())
-    pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), SendText("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-list"), Send("{Esc}")
-    closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), Shot("m24-other-font"), Press("Done"), WaitPicture()
+    pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), TypeIn("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-list"), Send("{Esc}")
+    closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), TypeIn("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), Shot("m24-other-font"), Press("Done"), WaitPicture()
     Check("any other font: closed, then chosen", dialog && closed && typed_ = "Fontcd" && State("Font") = "Arial", typed_ " " State())
     ; a spotlight, alone in its row: two shapes, a line, how dark (24 wide each). The rest gets darker, not the other marks
     DarkBy(seen, percent, of := "3366CC") {

@@ -997,12 +997,7 @@ class Screenshot {
                         if Screenshot.Adjusting
                             Screenshot.Squares(memory, part, accent)
                     case "Size":      Screenshot.Label(memory, part, part.Caption)
-                    case "Selected":
-                        handles := Marks.Handles(Marks.List[Marks.Selected])
-                        if (handles.Length < 2)
-                            Screenshot.Dotted(memory, part)
-                        for handle in handles
-                            Screenshot.Square(memory, handle.X, handle.Y, Max(part.Edge // 2, 3), accent)
+                    case "Selected":  Screenshot.Smooth(memory, left, top, (g) => Marks.PaintSelected(g, Marks.List[Marks.Selected]))
                     case "Magnifier": Screenshot.Magnify(memory, part)
                 }
             origin(0, 0), DllCall("BitBlt", "Ptr", dc, "Int", left, "Int", top, "Int", w, "Int", h, "Ptr", memory, "Int", 0, "Int", 0, "UInt", 0xCC0020)
@@ -1033,19 +1028,18 @@ class Screenshot {
             Marks.Hide(dc, Marks.Picture.Dc, mark)
         else if (Marks.Of(mark, "Opacity") < 100)
             Marks.Fade(dc, mark, area)
-        else {
-            DllCall("SetViewportOrgEx", "Ptr", dc, "Int", 0, "Int", 0, "Ptr", 0), g := 0, Gdip.Start()
-            DllCall("gdiplus\GdipCreateFromHDC", "Ptr", dc, "Ptr*", &g), DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4)
-            DllCall("gdiplus\GdipTranslateWorldTransform", "Ptr", g, "Float", -left, "Float", -top, "Int", 0)
-            Marks.Paint(g, mark), DllCall("gdiplus\GdipDeleteGraphics", "Ptr", g)
-            DllCall("SetViewportOrgEx", "Ptr", dc, "Int", -left, "Int", -top, "Ptr", 0)
-        }
+        else
+            Screenshot.Smooth(dc, left, top, (g) => Marks.Paint(g, mark))
         DllCall("SelectClipRgn", "Ptr", dc, "Ptr", 0)
     }
 
-    static Dotted(dc, part) {
-        rect := Buffer(16), NumPut("Int", part.X, "Int", part.Y, "Int", part.X + part.W, "Int", part.Y + part.H, rect)
-        DllCall("SetTextColor", "Ptr", dc, "UInt", 0), DllCall("SetBkColor", "Ptr", dc, "UInt", 0xFFFFFF), DllCall("DrawFocusRect", "Ptr", dc, "Ptr", rect)
+    ; fn(graphics) on a DC whose viewport is moved by left, top (GDI+ wants to move it itself)
+    static Smooth(dc, left, top, fn) {
+        DllCall("SetViewportOrgEx", "Ptr", dc, "Int", 0, "Int", 0, "Ptr", 0), g := 0, Gdip.Start()
+        DllCall("gdiplus\GdipCreateFromHDC", "Ptr", dc, "Ptr*", &g), DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4)
+        DllCall("gdiplus\GdipTranslateWorldTransform", "Ptr", g, "Float", -left, "Float", -top, "Int", 0)
+        fn(g), DllCall("gdiplus\GdipDeleteGraphics", "Ptr", g)
+        DllCall("SetViewportOrgEx", "Ptr", dc, "Int", -left, "Int", -top, "Ptr", 0)
     }
 
     ; The eight squares to change the outline by
