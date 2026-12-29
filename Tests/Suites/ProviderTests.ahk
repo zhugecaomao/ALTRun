@@ -4159,7 +4159,7 @@ class ProviderTests {
             Say((Pulled("Text", "SE", 60, 20) > 4) "|" (Pulled("Text", "SE", -30, -10) < 4) "|" Pulled("Text", "SE", 0, 0) "|" Pulled("Text", "SE", -900, -900) "|" Pulled("Text", "SE", 9000, 9000))
             Say(Pulled("Number", "SE", 15, 15) "|" Pulled("Number", "SE", 0, 0) "|" Pulled("Number", "SE", -90, -90))
             box := {Type: "Rect", X1: 10, Y1: 20, X2: 110, Y2: 70, Width: 4}, small := {Type: "Blur", X1: 10, Y1: 20, X2: 16, Y2: 26, Width: 4}
-            Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26))
+            Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26) "|" Marks.HandleAt(box, 3, 45) "|" Marks.HandleAt(box, 10, 53))
             Say(Ids(box) "|" Ids({Type: "Arrow", X1: 1, Y1: 1, X2: 9, Y2: 9}) "|" Ids({Type: "Pen", Points: [[1, 1], [9, 9]]}) "|" Ids({Type: "Rect", X1: 10, Y1: 20, X2: 41, Y2: 70}))
             ; a mark half see-through: half of what is below it, half its color, also where a shape and its outline cross; a cloud stays in its box
             Marks.Source := Picture(200, 120), Marks.Source.Graphics((g) => Gdip.FillRect(g, Gdip.Brush(0x0000FF), -1, -1, 202, 122))
@@ -4274,7 +4274,7 @@ class ProviderTests {
             for each in [["corner and side of a shape", "10,20 130,80|110,70 30,30|10,20 130,70|10,70 110,30"], ["drawn from its lower right corner; a side pulled past the other", "10,20 130,80|110,20 160,70"]
                 , ["Shift: a circle; not for a side", "10,20 110,120|10,20 130,70"], ["nothing left: as it was", "10,20 110,70"]
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
-                , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which; in the middle only of a long side", "NW NE SW SE N S W E|Start End||NW NE SW SE W E"]
+                , ["found near it, the nearest on a small one", "SE|N|||SE|W|"], ["which; in the middle only of a long side", "NW NE SW SE N S W E|Start End||NW NE SW SE W E"]
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
                 , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]

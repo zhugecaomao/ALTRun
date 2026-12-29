@@ -211,8 +211,8 @@ class Marks {
     static HasMiddle(side) => side >= 32 * Marks.Scale
     static HandleAt(mark, x, y) {                                           ; the nearest: on a small mark they are close together
         found := "", best := 7 * Marks.Scale + 1
-        for handle in Marks.Handles(mark)                                   ; in the middle of a side less far, when it is short
-            if ((away := Max(Abs(x - handle.X), Abs(y - handle.Y))) < best && (StrLen(handle.Id) != 1 || away <= ((handle.Id = "N" || handle.Id = "S") ? Abs(mark.X2 - mark.X1) : Abs(mark.Y2 - mark.Y1)) // 8))
+        for handle in Marks.Handles(mark)                                   ; in the middle of a short side less far along it
+            if ((away := Max(Abs(x - handle.X), Abs(y - handle.Y))) < best && (StrLen(handle.Id) != 1 || ((handle.Id = "N" || handle.Id = "S") ? Abs(x - handle.X) <= Abs(mark.X2 - mark.X1) // 8 : Abs(y - handle.Y) <= Abs(mark.Y2 - mark.Y1) // 8)))
                 found := handle.Id, best := away
         return found
     }
