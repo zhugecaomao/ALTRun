@@ -29,8 +29,23 @@ class FileDialogs {
             return true
         if (QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd) && FileDialogs.ExtractPathBox(hwnd))
             return true
+        if FileDialogs.IsWpsDialog(hwnd)
+            return true
         return QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) && FileDialogs.LooksLikeFileDialog(winClass, controls, title)
     }
+
+    ; WPS Office draws its Open / Save As dialogs itself: no controls, and in the international version (12.2) no title either, so
+    ; LooksLikeFileDialog can't tell them; the Chinese version (12.1) has 打开文件 / 另存为. Its other windows differ: Print, Font, Find... are
+    ; Qt5QWindow, its message boxes have the title "WPS Office" (Windows CI, 2026-12).
+    ; (Its accessibility tree isn't read: that hung)
+    static IsWpsDialog(hwnd) {
+        if !QuickSwitch._Matches("ahk_group ALTRunWpsDialogs", hwnd)
+            return false
+        try return FileDialogs.LooksLikeWpsDialog(WinGetClass(hwnd), WinGetTitle(hwnd), QuickSwitch.ClassOf(DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr")))   ; GW_OWNER
+        return false
+    }
+
+    static LooksLikeWpsDialog(winClass, title, ownerClass) => winClass = "Qt5QWindowIcon" && ownerClass = "OpusApp" && (title = "" || TextTools.Match(title, "^(打开|另存)") > 0)
 
     ; Decided by the window's controls (independent of the system language). #32770 is a system dialog: it needs Explorer's file view to count;
     ; one with only a plain list (e.g. the main window of "System Information" msinfo32, with a find box, a list and buttons) doesn't.
@@ -424,11 +439,41 @@ class FileDialogs {
                 return FileDialogs._WaitForFolder(folder, dialog, box)
             }
         }
+        if (method = "wps") {                                               ; Enter with the focus anywhere else would save or open
+            if !FileDialogs._FocusWpsName(dialog) {
+                Logger.Warn("QuickSwitch: no jump, the caret isn't in the file name box of the WPS dialog")
+                return false
+            }
+            SendInput("^a")
+        }
         FileDialogs.LastTyped := true
         SendText(folder)                                                    ; dialogs a program draws itself (WPS / Qt, GTK, Java...): the
         SendInput("{Enter}")                                                ; file name box has the focus; a folder path + Enter goes there
         if (method = "address")
             return FileDialogs._WaitForFolder(folder, dialog)
+    }
+
+    ; Puts the focus into the file name box of a WPS dialog; false when the caret didn't get there. The box is drawn like the rest of the
+    ; dialog, always at the same distance from the bottom right corner, and the thread has a caret once a text box was clicked. (Without
+    ; this, after a click in the file list, Enter pressed Save: the file was saved where the dialog was)
+    static WpsBox := {Right: 300, Bottom: 110, Half: 20}                    ; at 100 %: a point in it, and half its height with some room
+
+    static _FocusWpsName(dialog) {
+        if !(rect := Win.PhysicalWindowRect(dialog))                        ; as large as its client area: it has no frame
+            return false
+        zoom := DllCall("GetDpiForWindow", "Ptr", dialog, "UInt") / 96, box := FileDialogs.WpsBox
+        x := rect.Right - rect.Left - Round(box.Right * zoom), y := rect.Bottom - rect.Top - Round(box.Bottom * zoom), half := Round(box.Half * zoom)
+        if (x < 0 || y < 0)
+            return false
+        for message in [0x201, 0x202]                                       ; WM_LBUTTONDOWN, WM_LBUTTONUP: the mouse stays where it is
+            DllCall("PostMessageW", "Ptr", dialog, "UInt", message, "Ptr", message = 0x201, "Ptr", (y << 16) | x)
+        started := A_TickCount
+        while (A_TickCount - started < 1000) {
+            if ((guiThread := Win.GuiThreadInfo(dialog)) && guiThread.Caret = dialog && Abs(guiThread.CaretY - y) <= half)
+                return true
+            Sleep(10)
+        }
+        return false
     }
 
     ; After Enter in the address bar: wait until the dialog shows the folder (at most WaitForFolderMs), so the jump is over when Jump returns.
@@ -640,12 +685,14 @@ class FileDialogs {
     }
 
     ; How the folder goes into this dialog, see JumpMethod; "browse" = a folder tree dialog (SelectInBrowseDialog), "fill" = an extract
-    ; window (FillExtractPath)
+    ; window (FillExtractPath), "wps" = a WPS Office dialog: typed like "type", once the caret is in the file name box
     static DialogJumpMethod(dialog) {
         if FileDialogs.ExtractPathBox(dialog)
             return "fill"
         if FileDialogs.IsBrowseWindow(dialog)
             return "browse"
+        if FileDialogs.IsWpsDialog(dialog)
+            return "wps"
         className := "", hasEdit := false
         try className := WinGetClass("ahk_id " dialog)
         if (className = "#32770" && QuickSwitch._hasAddressBar && QuickSwitch._Matches("ahk_group ALTRunAddressBarDialogs", dialog))

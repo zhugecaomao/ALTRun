@@ -1536,6 +1536,11 @@ class ExtensionTests {
         eq("msinfo32 main window", FileDialogs.LooksLikeFileDialog("#32770", msinfo), false)
         eq("other app with a plain list", FileDialogs.LooksLikeFileDialog("TMyOpenDialog", msinfo), true)
         eq("no controls: title", FileDialogs.LooksLikeFileDialog("Qt5QWindowIcon", [], "Open File") " " FileDialogs.LooksLikeFileDialog("Qt5QWindowIcon", [], "Writer"), "1 0")
+        ; WPS Office's: no controls, no title (international) or a Chinese one; its message boxes are called "WPS Office", Print and Font are another class
+        wps := (winClass, title, ownerClass) => FileDialogs.LooksLikeWpsDialog(winClass, title, ownerClass)
+        eq("WPS: Open / Save As", wps("Qt5QWindowIcon", "", "OpusApp") wps("Qt5QWindowIcon", "另存为", "OpusApp") wps("Qt5QWindowIcon", "打开文件", "OpusApp"), "111")
+        eq("WPS: other windows", wps("Qt5QWindowIcon", "WPS Office", "OpusApp") wps("Qt5QWindow", "Print", "OpusApp") wps("Qt5QWindow", "", "OpusApp") wps("Qt5QWindowIcon", "", ""), "0000")
+        eq("WPS dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["WpsDialogs"], 1)
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)
         newStyle := ["Static1", "SHBrowseForFolder ShellNameSpace Control1", "SysTreeView321", "Static2", "Edit1", "Button1", "Button2", "Button3"]
         classic := ["SysTreeView321", "Static1", "Static2", "Static3", "Edit1", "Button1", "Button2", "Button3"]

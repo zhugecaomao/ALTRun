@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); dialogs that programs draw themselves go in **Other dialogs** (**Edit...**, one per line), for example WPS's `ahk_class Qt5QWindowIcon` (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Windows in **Never in** never switch (these lists are edited with **Edit...** too, one window per line; the finder tool at the bottom left adds a window by dragging it onto the window, see [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)); **No auto jump in** disables only automatic switching, and the hotkeys still work there.
+Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs** (**Edit...**, one per line), for example `ahk_class SunAwtDialog` for Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Windows in **Never in** never switch (these lists are edited with **Edit...** too, one window per line; the finder tool at the bottom left adds a window by dragging it onto the window, see [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)); **No auto jump in** disables only automatic switching, and the hotkeys still work there.
 
 ## Browse for Folder dialogs
 
@@ -30,6 +30,18 @@ Many programs still pick a folder with the older "Browse for Folder" dialog: a f
 ## WinRAR and 7-Zip extract windows
 
 The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Works in** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
+
+## WPS Office
+
+WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` and automatic switching work there like in any other dialog, in Writer, Spreadsheets and Presentation, in the international version (wps.com) and the Chinese one (wps.cn): ALTRun puts the caret into the **File Name** box, types the folder and presses Enter, and WPS goes there. The name in the Save As dialog stays.
+
+- ALTRun only types once the caret is in the **File Name** box. When it doesn't get there, nothing is typed and the dialog stays where it is, so a jump never saves or opens a file by mistake.
+- Other WPS windows (Print, Font, Find and Replace, messages) are left alone.
+- In the Chinese version, when you aren't signed in and Save As shows the page that asks you to sign in to WPS Cloud, WPS doesn't go to a typed folder. Click a place under **本地位置** (local places) first, for example **此电脑**; the file name comes back, and the jump works.
+- The panel's search finds folders here, not files.
+- Not in WPS running as administrator.
+
+Untick **WPS Office dialogs (international / Chinese version)** under **Works in** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
 
 ## WeCom and similar: jumping through the address bar
 
@@ -81,6 +93,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `DialogWindows` | Other dialogs where Quick Switch works (dialogs programs draw themselves), a list of window conditions, default `[]` |
 | `BrowseDialogs` | `1` = also in "Browse for Folder" dialogs (folder tree only) |
 | `ExtractDialogs` | `1` = also in the extract windows of WinRAR / 7-Zip: only the destination box is filled (see above); default `1` |
+| `WpsDialogs` | `1` = also in the Open / Save As dialogs of WPS Office (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |

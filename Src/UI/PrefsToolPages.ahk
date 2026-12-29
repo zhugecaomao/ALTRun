@@ -19,6 +19,7 @@ class PrefsToolPages {
         PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard")       ; ahk_class #32770
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
+        PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
         PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle"})
         PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle"})

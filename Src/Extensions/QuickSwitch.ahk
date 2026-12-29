@@ -17,7 +17,7 @@
 ;
 ; Settings (ALTRun.json -> Extensions.QuickSwitch):
 ;   Enabled / Hotkey (the jump hotkey, for all three) / MenuHotkey / Favorites (folder paths, environment variables allowed) / RecentFolders / ShowPanel / PanelSearch / AutoSwitch / AutoSwitchOnOpen /
-;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / DialogWindows / ExcludeWindows / AutoSwitchExclude /
+;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / WpsDialogs / DialogWindows / ExcludeWindows / AutoSwitchExclude /
 ;   AddressBarDialogs (standard dialogs that jump through the address bar, see FileDialogs.DialogJumpMethod; not in Preferences)
 ;   The window lists are arrays of window conditions (ahk_class / ahk_exe / part of the title)
 ;
@@ -64,6 +64,9 @@ class QuickSwitch {
             GroupAdd("ALTRunDialogs", window)
         for exe in ["7zG.exe", "7zFM.exe", "WinRAR.exe"]                    ; their extract windows (FileDialogs.ExtractPathBox)
             GroupAdd("ALTRunExtractDialogs", "ahk_class #32770 ahk_exe " exe)
+        if options["WpsDialogs"]
+            for exe in ["wps.exe", "et.exe", "wpp.exe"]                     ; Writer, Spreadsheets, Presentation (FileDialogs.LooksLikeWpsDialog)
+                GroupAdd("ALTRunWpsDialogs", "ahk_class Qt5QWindowIcon ahk_exe " exe)
         QuickSwitch._hasExclude := false
         for window in options["ExcludeWindows"]
             GroupAdd("ALTRunDialogExclude", window), QuickSwitch._hasExclude := true
@@ -279,7 +282,7 @@ class QuickSwitch {
         if !(hwnd := hwnd || DllCall("GetForegroundWindow", "Ptr"))
             return false
         browse := QuickSwitch.Options.Has("BrowseDialogs") && QuickSwitch.Options["BrowseDialogs"]
-        if !(QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
+        if !(QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunWpsDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
             || QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd))
             return false
         return !(QuickSwitch._hasExclude && QuickSwitch._Matches("ahk_group ALTRunDialogExclude", hwnd))
