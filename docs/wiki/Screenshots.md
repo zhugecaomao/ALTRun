@@ -39,7 +39,7 @@ The screen stops as it is, open menus too.
 | `C` | Copy the color under the mouse (`#3366CC`); a notice low on the screen says so |
 | `Esc` or right click | Cancel |
 
-What comes next is set in Preferences → Screenshot → Capture → **After choosing**. Hold `Ctrl` as you let go of the mouse to use the other one, just this once:
+What comes next is set in Preferences → Screenshots → Capture → **After choosing**. Hold `Ctrl` as you let go of the mouse to use the other one, just this once:
 
 | After choosing | Let go | Let go with `Ctrl` held |
 |---|---|---|
