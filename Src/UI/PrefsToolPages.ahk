@@ -62,6 +62,7 @@ class PrefsToolPages {
         row := (name, size, more*) => PrefsForm.Row(base name, key PrefsToolPages._ShotTitle(name), size, more*)
         check := (names*) => PrefsForm.Checks(PrefsToolPages._ShotChecks(base, key, names)*)
         Capture() {
+            gap := PrefsForm.SectionGap, PrefsForm.SectionGap -= 2           ; the fullest tab: the taller lines of Chinese fit too
             PrefsForm.Section("Prefs.Section.ShotStart")
             row("Hotkey", wide, "hotkey"), row("Keyword", wide), row("Delay", small, "number")
             PrefsForm.Section("Prefs.Section.ShotChoose")
@@ -70,6 +71,7 @@ class PrefsToolPages {
             PrefsForm.Section("Prefs.Section.ShotOutline")
             row("OutlineColor", wide, "choice", ["0078D7", "E81123", "16A34A", "FF8C00", "8E44AD", "000000"], t("Blue", "Red", "Green", "Orange", "Purple", "Black"))
             row("OutlineWidth", small, "number"), row("Dim", small, "number")
+            PrefsForm.SectionGap := gap
         }
         Save() {
             PrefsForm.Section("Prefs.Section.ShotFile")

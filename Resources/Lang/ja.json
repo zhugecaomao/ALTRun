@@ -833,7 +833,7 @@
   "Prefs.Section.ShotLong": "縦長の画像",
   "Prefs.Shot.Keyword.Unit": "すべてのコマンドを表示",
   "Prefs.Shot.After": "選択後",
-  "Prefs.Shot.After.Unit": "Ctrl でもう一方",
+  "Prefs.Shot.After.Desc": "マウスを離すときに Ctrl を押していると、その回だけもう一方になります。",
   "Prefs.Shot.After.Adjust": "先に調整・書き込み",
   "Prefs.Shot.After.Copy": "すぐにコピー",
   "Prefs.Shot.Color": "色",

@@ -834,7 +834,7 @@
   "Prefs.Section.ShotLong": "長截圖",
   "Prefs.Shot.Keyword.Unit": "列出全部截圖命令",
   "Prefs.Shot.After": "選好之後",
-  "Prefs.Shot.After.Unit": "按住 Ctrl 用另一種",
+  "Prefs.Shot.After.Desc": "放開滑鼠時按住 Ctrl, 只這一次用另一種.",
   "Prefs.Shot.After.Adjust": "先調整邊框和標註",
   "Prefs.Shot.After.Copy": "馬上複製",
   "Prefs.Shot.Color": "顏色",
