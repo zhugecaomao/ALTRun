@@ -500,8 +500,7 @@ class PrefsPages {
             options(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value   ; the other browsers' folders: read for bookmarks and history
                 , () => PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines), DescBelowBox: true}))
             PrefsForm.Section("Prefs.Section.WindowsMenus")
-            options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))
-                , PrefsForm.Sub(1), PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"), PrefsForm.Sub(0)))
+            options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))))
             options("Menu", () => Keyword("Menu", "Prefs.MenuKeyword"))
         }
         Shell() {                                                           ; one of the list, or a program path with parameters: "..." picks the program
@@ -515,8 +514,9 @@ class PrefsPages {
             PrefsForm.Section("Prefs.Section.Terminal")
             options("Terminal", Shell)
             PrefsForm.Section("Prefs.Section.System")
-            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")
-                , PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true})))
+            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")))
+            options("Windows", () => PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"))   ; the command Hide Window is part of window switching
+            options("System", () => PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true}))
         }
         PrefsForm.Tabs(["Prefs.Features.Tab.Switches", Switches], ["Prefs.Features.Tab.Windows", BrowserAndWindows], ["Prefs.Features.Tab.System", TerminalAndSystem])
         update := () => PrefsPages._GrayFeatureOptions(groups)

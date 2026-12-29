@@ -550,7 +550,7 @@
   "Prefs.WindowsKeyword.Desc": "切换到已经打开的窗口, 最小化的也可以. 输入关键字, 空格和标题或程序名的一部分, 例如 \"w excel\", 再按 Enter. 关键字加空格列出全部打开的窗口和文件资源管理器标签页",
   "Prefs.ShowInNormal.Windows": "标题匹配得好的窗口, 排在应用和命令后面, 最多 3 个",
   "Prefs.HideNotice": "隐藏窗口后提示",
-  "Prefs.HideNotice.Desc": "提示怎样重新显示. 关闭后, 只有隐藏失败时才提示",
+  "Prefs.HideNotice.Desc": "用 \"隐藏窗口\" 隐藏后, 提示输入什么可以重新显示. 关闭后, 只有隐藏失败时才提示",
   "Prefs.MenuKeyword": "菜单关键字",
   "Prefs.MenuKeyword.Desc": "执行呼出 ALTRun 之前那个程序的菜单命令. 输入关键字, 空格和命令名的一部分, 例如 \"m save\", 再按 Enter. 关键字加空格列出全部菜单命令. 菜单命令只能用这个关键字搜索",
   "Prefs.EnglishInput": "呼出时切换到英文",

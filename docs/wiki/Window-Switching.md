@@ -48,7 +48,7 @@ A window you want to keep open but not see can be hidden: it leaves the screen, 
 The rules:
 - **How it comes back**: in the same place and size, maximized or minimized as it was. Once shown, it is off the hidden list
 - **Windows that belong to it**: tool palettes and dialogs of a window are hidden and shown with it. With a dialog or palette in front, **Hide Window** hides the window it belongs to
-- **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back. To see one only when a window couldn't be hidden, turn off **Say when a window was hidden** in Preferences → Features → Bookmarks and windows
+- **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back. To see one only when a window couldn't be hidden, turn off **Say when a window was hidden** in Preferences → Features → Terminal and system
 - **Only windows hidden with ALTRun are listed**. Programs have many hidden windows of their own; showing those could disturb them
 - **When you quit ALTRun**, every hidden window is shown again. When ALTRun restarts (saving Preferences, an update), they stay hidden and stay on the list. If ALTRun is ended by force or crashes, they are shown the next time it starts
 - **A program that brings its hidden window to the front itself** (you start it again, or open a file with it): the window is shown and leaves the list. Firefox doesn't do that: with its window hidden, a web address you open goes into the hidden window. Show it from the list
