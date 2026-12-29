@@ -370,12 +370,15 @@ EditPart() {
     same := (color = "E81123") ? "Red" : "Purple", pid := Begin(), Press("Rect"), Press(2, 2), PressShape("Opacity"), PressShape("Opacity"), PressShape("Fill"), PressShape(same), PressShape("Opacity"), PressShape("Opacity"), PressShape("Dash")
     Line(220, 20, 320, 80), Shot("m17-opacity"), Press("Done"), seen := P(270, 50)
     Check("filled, half see-through, remembered", Mixed(seen, color) && State("Opacity") = 50 && State("FillOpacity") = 50 && State("Dash") = 0, seen " with " color " " State()), Check("... its outline no darker", P(221, 50) = seen, P(221, 50))
+    wide := State("Width"), pid := Begin(), Press("Line"), MouseMove(L + 250, T + 60, 2), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
     ; ... a light inside within a solid border; the inside alone; without either the border is back
-    pid := Begin(), Press("Rect"), PressShape("Opacity"), PressShape("Opacity"), PressShape("Fill"), PressShape("Yellow"), Line(200, 20, 290, 80), Shot("m31-inside"), PressShape("Border"), PressShape("None"), Line(320, 20, 410, 80), Shot("m32-no-border")
+    pid := Begin(), Press("Rect")
+    Loop 4                                                                  ; 80, 75, 50, 25, 100%
+        PressShape("Opacity")
+    PressShape("Fill"), PressShape("Yellow"), Line(200, 20, 290, 80), Shot("m31-inside"), PressShape("Border"), PressShape("None"), Line(320, 20, 410, 80), Shot("m32-no-border")
     Press("Ellipse"), PressShape("Fill"), PressShape("None"), Line(200, 110, 290, 170), Shot("m33-not-filled"), Press("Done")
     Check("a light inside, a solid border", Mixed(P(245, 50), "FFD400") && P(200, 50) = color, P(245, 50) " " P(200, 50)), Check("no border", Mixed(P(365, 50), "FFD400") && P(317, 50) = "3366CC" && Mixed(P(322, 50), "FFD400"), P(365, 50) " " P(317, 50) " " P(322, 50))
     Check("not filled: with a border again, remembered", P(245, 140) = "3366CC" && P(200, 140) = color && State("FillColor") = -1 && State("Border") = 1, P(245, 140) " " P(200, 140) " " State())
-    wide := State("Width"), pid := Begin(), Press("Line"), MouseMove(L + 250, T + 60, 2), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
     for head in ["Solid", "Hollow", "Open", "Both"] {
         pid := Begin(), Press("Arrow"), Press(2, 2), At(after + 40 + 24 * A_Index + 12), Line(200, 130, 300, 130), Shot("m18-" head), Press("Done")
         tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
