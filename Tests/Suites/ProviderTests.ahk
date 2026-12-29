@@ -4156,12 +4156,12 @@ class ProviderTests {
             Drawn(mark) => (Marks.List := [mark], Marks.Rebuild(), Marks.Layer)
             Hex(x, y) => Format("{:06X}", Marks.Layer.Pixel(x, y))
             Half(x, y) => (c := Marks.Layer.Pixel(x, y), Abs((c >> 16) - 128) < 4 && Abs((c & 255) - 128) < 4)
-            Drawn({Type: "Rect", X1: 20, Y1: 20, X2: 120, Y2: 80, Color: 0xFF0000, Width: 8, Fill: true, Opacity: 50}), Say(Half(70, 50) " " Half(22, 50) " " Half(18, 50) " " Hex(10, 50))
-            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, Fill: false}), out := 0
+            Drawn({Type: "Rect", X1: 20, Y1: 20, X2: 120, Y2: 80, Color: 0xFF0000, Width: 8, FillColor: 0xFF0000, FillOpacity: 50, Opacity: 50}), Say(Half(70, 50) " " Half(22, 50) " " Half(18, 50) " " Hex(10, 50))
+            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2}), out := 0
             Loop 200
                 out += Marks.Layer.Pixel(A_Index - 1, 17) != 0xFF, out += Marks.Layer.Pixel(A_Index - 1, 103) != 0xFF
             Say(out " " Hex(100, 60) " " Marks.At(100, 60) " " Marks.At(22, 60))
-            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, Fill: true}), Say(Hex(100, 60) " " Marks.At(100, 60))
+            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, FillColor: 0xFF0000}), Say(Hex(100, 60) " " Marks.At(100, 60))
             Say(Marks.NextOpacity(100) " " Marks.NextOpacity(75) " " Marks.NextOpacity(60) " " Marks.NextOpacity(50) " " Marks.NextOpacity(20) "|" Marks.Of({Type: "Rect"}, "Opacity"))
             Say(Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8, Head: "Both"})) "|" Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8})))
             ; the looks of a text: left of its letters the box, the frame's inside or nothing; how many white pixels its outline leaves
@@ -4175,14 +4175,38 @@ class ProviderTests {
             Say(seen)
             Say(Hex(60, 5) " " Format("{:06X} {:06X} {:06X}", Marks.Against(0xFFD400), Marks.Against(0x0078D7), Marks.Against(0xFFFFFF)) " " (Marks.FontOf({Type: "Text"}) = Words.Font) " " Marks.FontOf({Font: "Arial"}) " " (Gdip.FontName("No Such Font") = "") " " (Gdip.FontNames().Length > 0) " " (Gdip.FontName(Gdip.FontNames()[1]) = Gdip.FontNames()[1]))
             ; a spotlight: the rest darker, two together, below a mark drawn before it; found by its edge; how dark: for all of them, undone together
-            Marks.List := [{Type: "Rect", X1: 150, Y1: 20, X2: 190, Y2: 60, Color: 0xFF0000, Width: 2, Fill: true}]
-            Marks.Add({Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}), Say(Hex(50, 60) " " Hex(20, 60) " " Hex(19, 60) " " Hex(80, 60) " " Hex(120, 60) " " Hex(170, 40))
-            Marks.Add({Type: "Spot", X1: 70, Y1: 20, X2: 130, Y2: 100, Width: 1, Fill: false, Shape: "Ellipse", Dark: 60}), Say(Hex(50, 60) " " Hex(75, 60) " " Hex(100, 60) " " Hex(127, 23) " " Marks.At(50, 60) " " Marks.At(20, 60) " " Marks.At(130, 60))
-            Marks.Change("Dark", 80), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark " " Marks.Style("Dark")), Marks.Undo(), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark)
+            Marks.List := [{Type: "Rect", X1: 150, Y1: 20, X2: 190, Y2: 60, Color: 0xFF0000, Width: 2, FillColor: 0xFF0000}]
+            Marks.Add({Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Shape: "Round", Dark: 60}), Say(Hex(50, 60) " " Hex(20, 60) " " Hex(19, 60) " " Hex(80, 60) " " Hex(120, 60) " " Hex(170, 40))
+            Marks.Add({Type: "Spot", X1: 70, Y1: 20, X2: 130, Y2: 100, Width: 1, Shape: "Ellipse", Dark: 60}), Say(Hex(50, 60) " " Hex(75, 60) " " Hex(100, 60) " " Hex(127, 23) " " Marks.At(50, 60) " " Marks.At(20, 60) " " Marks.At(130, 60))
+            Marks.Change({Dark: 80}), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark " " Marks.Style("Dark")), Marks.Undo(), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark)
             Marks.Remove(3), Marks.Remove(2), Say(Hex(140, 60) " " Hex(170, 40))
-            Marks.List := [], Marks.Current := {Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}, Marks.Rebuild(), drawing := Format("{:06X} {:06X}", Marks.Picture.Pixel(50, 60), Marks.Picture.Pixel(120, 60))
+            Marks.List := [], Marks.Current := {Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Shape: "Round", Dark: 60}, Marks.Rebuild(), drawing := Format("{:06X} {:06X}", Marks.Picture.Pixel(50, 60), Marks.Picture.Pixel(120, 60))
             Marks.Current := "", Say(drawing " " Format("{:06X}", Marks.Picture.Pixel(120, 60)))
             Say(Marks.NextDark(60, true) " " Marks.NextDark(60, false) " " Marks.NextDark(90, true) " " Marks.NextDark(10, false) " " Marks.NextDark(45, true) " " Marks.NextDark(45, false))
+            ; the inside and the border: a light inside half see-through within a solid border; the inside alone, in its box; seldom both the same
+            Marks.Source := Picture(200, 120), Marks.Source.Graphics((g) => Gdip.FillRect(g, Gdip.Brush(0x0000FF), -1, -1, 202, 122)), Marks.Selected := 0, Marks.Layer := ""
+            Shape(type, more) {
+                mark := {Type: type, X1: 20, Y1: 20, X2: 120, Y2: 80, Color: 0xFF0000, Width: 8}
+                for name, value in more.OwnProps()
+                    mark.%name% := value
+                return mark
+            }
+            seen := ""
+            for kind in ["Rect", "Round", "Ellipse", "Cloud"]
+                Drawn(Shape(kind, {FillColor: 0xFFFF00, FillOpacity: 50})), c := Marks.Layer.Pixel(70, 50), seen .= (Abs((c >> 16) - 128) < 4 && Abs((c >> 8 & 255) - 128) < 4 && Abs((c & 255) - 128) < 4) " " (kind = "Cloud" ? "" : Hex(70, 20)) "|"
+            Say(seen), seen := ""
+            for kind in ["Rect", "Ellipse", "Cloud"]
+                Drawn(alone := Shape(kind, {FillColor: 0x00FF00, Border: false})), b := Marks.Bounds(alone), seen .= Hex(70, 50) " " Hex(70, 18) " " b.X " " b.W " " Marks.At(70, 50) "|"
+            Say(seen), seen := ""
+            ; the buttons: the inside chosen, a color, its opacity; no border, no inside either: the border is back; no border first: filled with its color
+            Marks.List := [], Marks.Tool := "Rect", Marks.Target := "Border", Marks.Border := true, Marks.FillColor := -1, Marks.Color := 0xFF0000, Marks.Opacity := Marks.FillOpacity := 100
+            for button in ["Color255", "Fill", "Color65535", "Opacity", "Border", "NoneBorder", "Opacity", "Fill", "NoneFill", "Border", "NoneBorder", "Color128"]
+                Screenshot.Do(button), seen .= Marks.Color " " Marks.Border " " Marks.FillColor " " Marks.Opacity "/" Marks.FillOpacity "|"
+            Say(seen)
+            ; of a mark selected: only that one, undone in one step
+            Marks.Tool := "", Marks.Target := "Border", Marks.List := [Shape("Rect", {}), Shape("Rect", {})], Marks.Selected := 1, Marks.Past := [], Screenshot.Do("NoneBorder"), mark := Marks.List[1]
+            Say(mark.Border " " Format("{:X}", mark.FillColor) " " Marks.Of(Marks.List[2], "Border") " " Marks.Of(Marks.List[2], "FillColor") " " Marks.Color), Marks.Undo(), Say(Marks.Past.Length " " Marks.Of(Marks.List[1], "Border") " " Marks.Of(Marks.List[1], "FillColor"))
+            Marks.Tool := "Line", Marks.Target := "Fill", Screenshot.Do("Color7"), Say(Marks.Color " " (Marks.FillColor != 7) " " Marks.OpacityName), Marks.Tool := ""
             ; selected: the frame beside the mark, blue and light blue; a corner's handle larger than a side's, cream inside; a line has no frame
             Marks.Source := Picture(200, 120), Shown(mark) => (Marks.List := [], Marks.Layer := Picture(200, 120), Marks.Layer.Graphics((g) => Marks.PaintSelected(g, mark)))
             Cream(x, y) => (c := Marks.Layer.Pixel(x, y), (c >> 16) > 0xF0 && (c >> 8 & 255) > 0xC8 && (c & 255) > 0x50 && (c & 255) < 0xE8)
@@ -4213,7 +4237,9 @@ class ProviderTests {
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
                 , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
-                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
+                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["a light inside in a solid border", "1 FF0000|1 FF0000|1 FF0000|1 |"], ["the inside alone, in its box", "00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|"]
+                , ["the buttons: border and inside apart, never both none", "255 1 -1 100/100|255 1 -1 100/100|255 1 65535 100/100|255 1 65535 100/75|255 1 65535 100/75|255 0 65535 100/75|255 0 65535 100/50|255 0 65535 100/50|255 1 -1 100/50|255 1 -1 100/50|255 0 255 100/100|128 1 255 100/100|"]
+                , ["no border for the mark selected only", "0 FF0000 1 -1 128"], ["... undone at once", "0 1 -1"], ["a line: its color, whatever was chosen for shapes", "7 1 Opacity"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
@@ -4298,7 +4324,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth", "Font", "LookPlain", "LookOutline", "LookBox", "LookFrame", "Spot", "SpotRound", "SpotEllipse", "Dark"]
+        for id in ["Rect", "Round", "Border", "Fill", "NoneBorder", "NoneFill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth", "Font", "LookPlain", "LookOutline", "LookBox", "LookFrame", "Spot", "SpotRound", "SpotEllipse", "Dark"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

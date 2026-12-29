@@ -161,6 +161,11 @@ Press(id, row := 1, down := true) {                                             
     if down
         Sleep(60), Click(), (id = "Done") ? WaitFor(Copied) : Sleep(350)
 }
+; ... of the second row for a rectangle, rounded rectangle, ellipse or cloud: after the widths a line, border and inside, a line, then their colors
+PressShape(id) {
+    static places := Map("Border", 93, "Fill", 117, "None", 146, "Red", 170, "Yellow", 218, "Blue", 266, "Purple", 290, "Opacity", 399, "Dash", 431)
+    WinGetPos(&bx, &by, , , Bar), MouseMove(bx + Round(places[id] * Scale), by + Round(50 * Scale), 2), Sleep(60), Click(), Sleep(350)
+}
 ; ALTRun's notice of a process, on the monitor's middle (or of an area)
 NoticeOf(pid) => TextOf("ALTRun Notice ahk_pid " pid)
 Noticed(name, pid, expected) => Check(name, WaitFor(() => (expected = "") ? NoticeOf(pid) != "" : InStr(NoticeOf(pid), expected), 8000), NoticeOf(pid))
@@ -286,7 +291,7 @@ MarksPart() {
     Check("pen", P(250, 190) = "E81123", P(250, 190)), Check("highlighter: see-through", !(P(370, 190) ~= "E81123|3366CC"), P(370, 190)), Check("numbers", P(210, 230) = "E81123" && P(250, 230) = "E81123", P(210, 230) " " P(250, 230))
     Check("nothing beside them", P(250, 50) = "3366CC", P(250, 50))
     ; undo, redo, another color and width, a mark moved and deleted
-    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press(1 + 3 + 5, 2) ; Fill, widths 3, then a line (5 pixels), colors: the fifth is blue
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), PressShape("Purple")
     Sleep(100), Line(200, 110, 300, 170), Press("Undo"), Press("Undo"), Press("Redo"), Press("Done")
     Check("undo twice, redo once", P(200, 50) = "E81123" && P(200, 140) = "3366CC", P(200, 50) " " P(200, 140))
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), Hold(L + 200, T + 50, L + 230, T + 90), Click("Up"), Sleep(150), Shot("m3-moved"), Send("{Enter}")
@@ -294,7 +299,7 @@ MarksPart() {
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Press("Rect"), MouseMove(L + 200, T + 50, 2), Click(), Sleep(150), Send("{Delete}"), Sleep(150), Send("{Enter}"), Check("deleted", P(200, 50) = "FF8800", P(200, 50))
     ; mosaic has sizes of its own: a thin line chosen before doesn't make it fine
     for size, cell in Map(0, 16, 1, 24, 2, 40) {
-        pid := Begin(), Press("Rect"), Press(1, 2)                          ; Fill is 0: the thinnest line
+        pid := Begin(), Press("Rect"), Press(0, 2)                          ; the thinnest line
         Press("Mosaic"), Press(size, 2), Line(100, 110, 260, 140), (size = 2) ? Shot("m5-mosaic") : 0, Press("Done"), least := Smallest(125, 101, 259)
         Check("mosaic size " size + 1 ": squares of " cell " or more", least >= Floor(cell * Scale) - 2 && least < 100, least), ProcessWaitClose(pid, 3)
     }
@@ -317,7 +322,7 @@ EditPart() {
         Sleep(300)
     }
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Line(200, 110, 300, 170), Press("Rect"), Rows("no tool, nothing selected: one row", false)
-    Select(200, 50), Rows("a mark selected: the second row", true), Press(8, 2), Shot("m8-restyled"), Press(3, 2), Select(250, 95), Rows("beside it: one row again", false)
+    Select(200, 50), Rows("a mark selected: the second row", true), PressShape("Blue"), Shot("m8-restyled"), Press(2, 2), Select(250, 95), Rows("beside it: one row again", false)
     Press("Line"), Line(320, 20, 320, 80), Press("Done"), color := P(200, 140)
     Check("its color and width changed", P(200, 50) = "0078D7" && P(203, 50) = "0078D7", P(200, 50) " " P(203, 50)), Check("... not the other mark", color != "0078D7" && P(204, 140) != color, color " " P(204, 140)), Check("... nor the next one", P(320, 50) = color, P(320, 50))
     pid := Begin(), Press("Rect"), Line(200, 110, 300, 170), Press("Rect"), Select(200, 140), Turn(6), Shot("m9-wheel"), Press("Done"), Check("the wheel: wider", P(204, 140) = color, P(204, 140))
@@ -344,7 +349,7 @@ EditPart() {
     Check("a line's end pulled", P(360, 80) = color && P(360, 40) = "3366CC", P(360, 80) " " P(360, 40)), Check("Delete: the one just drawn", P(360, 180) = "3366CC", P(360, 180)), Check("a stroke on another", P(210, 200) = color && P(230, 230) = color, P(210, 200) " " P(230, 230))
     pid := Begin(), Press("Text"), Select(200, 110), TypeIn("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
     ; a cloud, how see-through, dashes, the heads of an arrow. At: a click in the second row, x pixels from its left; there the opacity follows
-    ; after the widths, the colors, More and two lines (it is 40 wide), then dashed and the heads. A shape has "filled" first
+    ; after the widths, the colors, More and two lines (it is 40 wide), then dashed and the heads
     At(x) => (WinGetPos(&bx, &by, , , Bar), MouseMove(bx + Round(x * Scale), by + Round(50 * Scale), 2), Sleep(60), Click(), Sleep(350))
     after := 4 + 12 * 24 + 10, kept := FileRead(out "\state.json", "UTF-8")
     Changes(y) {                                                            ; how often the color changes along a line across
@@ -355,11 +360,25 @@ EditPart() {
     }
     pid := Begin(), Press("Cloud"), Line(200, 20, 300, 100), Press("Line"), Press(0, 2), At(after + 52), Line(200, 130, 300, 130), Shot("m16-cloud"), Press("Done"), inside := P(250, 60)
     Check("a cloud: arcs around it, nothing inside", inside = "3366CC" && Changes(24) >= 6, inside " " Changes(24)), Check("dashed, remembered", Changes(130) >= 8 && State("Dash") = 1, Changes(130) " " State())
-    pid := Begin(), Press("Rect"), Press(0, 2), Press(2 + 1, 2), At(after + 44), At(after + 44), At(after + 76), Line(220, 20, 320, 80), Shot("m17-opacity"), Press("Done"), seen := P(270, 50), near := true
-    for place in [1, 3, 5]
-        near := near && Abs(Integer("0x" SubStr(seen, place, 2)) - (Integer("0x" SubStr(color, place, 2)) + Integer("0x" SubStr("3366CC", place, 2))) / 2) <= 3
-    Check("filled, half see-through, remembered", near && State("Opacity") = 50 && State("Dash") = 0, seen " with " color " " State()), Check("... its outline no darker", P(221, 50) = seen, P(221, 50))
+    Mixed(seen, of) {                                                       ; half that color, half the window's blue
+        for place in [1, 3, 5]
+            if (Abs(Integer("0x" SubStr(seen, place, 2)) - (Integer("0x" SubStr(of, place, 2)) + Integer("0x" SubStr("3366CC", place, 2))) / 2) > 3)
+                return false
+        return true
+    }
+    ; border and inside: the same color and opacity
+    same := (color = "E81123") ? "Red" : "Purple", pid := Begin(), Press("Rect"), Press(2, 2), PressShape("Opacity"), PressShape("Opacity"), PressShape("Fill"), PressShape(same), PressShape("Opacity"), PressShape("Opacity"), PressShape("Dash")
+    Line(220, 20, 320, 80), Shot("m17-opacity"), Press("Done"), seen := P(270, 50)
+    Check("filled, half see-through, remembered", Mixed(seen, color) && State("Opacity") = 50 && State("FillOpacity") = 50 && State("Dash") = 0, seen " with " color " " State()), Check("... its outline no darker", P(221, 50) = seen, P(221, 50))
     wide := State("Width"), pid := Begin(), Press("Line"), MouseMove(L + 250, T + 60, 2), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
+    ; ... a light inside within a solid border; the inside alone; without either the border is back
+    pid := Begin(), Press("Rect")
+    Loop 4                                                                  ; 80, 75, 50, 25, 100%
+        PressShape("Opacity")
+    PressShape("Fill"), PressShape("Yellow"), Line(200, 20, 290, 80), Shot("m31-inside"), PressShape("Border"), PressShape("None"), Line(320, 20, 410, 80), Shot("m32-no-border")
+    Press("Ellipse"), PressShape("Fill"), PressShape("None"), Line(200, 110, 290, 170), Shot("m33-not-filled"), Press("Done")
+    Check("a light inside, a solid border", Mixed(P(245, 50), "FFD400") && P(200, 50) = color, P(245, 50) " " P(200, 50)), Check("no border", Mixed(P(365, 50), "FFD400") && P(317, 50) = "3366CC" && Mixed(P(322, 50), "FFD400"), P(365, 50) " " P(317, 50) " " P(322, 50))
+    Check("not filled: with a border again, remembered", P(245, 140) = "3366CC" && P(200, 140) = color && State("FillColor") = -1 && State("Border") = 1, P(245, 140) " " P(200, 140) " " State())
     for head in ["Solid", "Hollow", "Open", "Both"] {
         pid := Begin(), Press("Arrow"), Press(2, 2), At(after + 40 + 24 * A_Index + 12), Line(200, 130, 300, 130), Shot("m18-" head), Press("Done")
         tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
@@ -417,7 +436,7 @@ EditPart() {
     pid := Start(), Send("^a"), Check("every monitor", Clipped(SysGet(78), SysGet(79)), Got()), ProcessClose(pid)
     Mode("adjust"), pid := Begin(), Press("Rect"), Line(240, 20, 300, 80), Press("Rect"), MouseMove(L + 240, T + 50, 2), Click(), Sleep(150), Shot("m5-selected"), Send("{Esc}"), Check("Esc ends", !ProcessWaitClose(pid, 3))
     ; round corners, filled; an area of any shape
-    pid := Begin(), Press("Round"), Line(200, 20, 300, 80), Press(0, 2), Line(320, 20, 420, 80), Sleep(100), Shot("m6-round"), Press("Done"), color := P(250, 20)
+    pid := Begin(), Press("Round"), Line(200, 20, 300, 80), PressShape("Fill"), PressShape((color = "E81123") ? "Red" : "Purple"), Line(320, 20, 420, 80), Sleep(100), Shot("m6-round"), Press("Done"), color := P(250, 20)
     Check("round corners", color != "3366CC" && color != "FF8800" && P(200, 20) = "FF8800" && P(250, 50) = "3366CC", color " " P(200, 20) " " P(250, 50)), Check("filled", P(370, 50) = color && P(320, 20) = "3366CC", P(370, 50) " " P(320, 20))
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" free', , , &pid), WinWait("ALTRun Screenshot ahk_pid " pid, , 8), Sleep(400)
     MouseMove(cx + 300, cy + 20, 2), Click("Down"), MouseMove(cx + 400, cy + 120, 6), MouseMove(cx + 300, cy + 220, 6), MouseMove(cx + 200, cy + 120, 6), MouseMove(cx + 295, cy + 25, 6), Sleep(100), Shot("m7-free"), Click("Up"), WaitPicture()

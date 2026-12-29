@@ -5,8 +5,8 @@
 ; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
 ;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
-; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths, colors and opacity, whether it is
-; filled or dashed, an arrow's heads, the font and look of a text; for mosaic and blur three sizes, for a spotlight its shape and how dark the rest is.
+; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths, colors and opacity (for a shape first whether
+; those are for its border or its inside), whether it is dashed, an arrow's heads, the font and look of a text; for mosaic and blur three sizes, for a spotlight its shape and how dark the rest is.
 ;===============================================================================
 class Toolbar {
     static Bars := Map(), Icons := ""
@@ -47,8 +47,6 @@ class Toolbar {
         this.W := x + pad, this.H := size + 2 * pad
         if (Marks.Type != "" && this.HasTools()) {
             x := pad, y := this.H, small := Round(24 * s)
-            if Marks.CanFill(Marks.Type)
-                items.Push({Id: "Fill", X: x, Y: y, W: small, H: small}), x += small
             hides := Marks.Hides(Marks.Type), spot := Marks.Type = "Spot"
             if spot {
                 for shape in Marks.Shapes
@@ -59,6 +57,9 @@ class Toolbar {
                 items.Push({Id: (hides ? "Block" : spot ? "Dark" : "Width") width, X: x, Y: y, W: small, H: small}), x += small
             if (!hides && !spot) {
                 items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1
+                if Marks.CanFill(Marks.Type)
+                    for id in ["Border", "Fill", "|", "None" Marks.Target]
+                        (id = "|") ? (items.Push({Id: id, X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1) : (items.Push({Id: id, X: x, Y: y, W: small, H: small}), x += small)
                 for color in Marks.Colors
                     items.Push({Id: "Color" color, X: x, Y: y, W: small, H: small}), x += small
                 items.Push({Id: "More", X: x, Y: y, W: small, H: small}), x += small
@@ -188,8 +189,8 @@ class Toolbar {
                 Gdip.Line(g, Gdip.Pen(0xD0D0D0, 1), item.X, item.Y + 5 * s, item.X, item.Y + item.H - 5 * s)
                 continue
             }
-            on := id = Marks.Tool || id = "Fill" && Marks.Style("Fill") || id = "Width" Marks.Style("Width") || id = "Block" Marks.Style("Block") || id = "Color" Marks.Style("Color")
-                || id = "Dash" && Marks.Style("Dash") || id = "Head" Marks.Style("Head") || id = "Look" Marks.Style("Look") || id = "Spot" Marks.Style("Shape") || id = "Dark" Marks.Style("Dark") || id = "Opacity" && Marks.Style("Opacity") < 100
+            on := id = Marks.Tool || id = Marks.Target || id = "Width" Marks.Style("Width") || id = "Block" Marks.Style("Block") || id = "Color" Marks.ColorNow || id = "None" Marks.Target && Marks.ColorNow = -1
+                || id = "Dash" && Marks.Style("Dash") || id = "Head" Marks.Style("Head") || id = "Look" Marks.Style("Look") || id = "Spot" Marks.Style("Shape") || id = "Dark" Marks.Style("Dark") || id = "Opacity" && Marks.Style(Marks.OpacityName) < 100
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
@@ -221,13 +222,19 @@ class Toolbar {
         switch id {
             case "Rect":    return Gdip.Rect(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
             case "Round":   return Gdip.Round(g, pen, 0, x - r, y - r * 0.8, 2 * r, r * 1.6, 4 * s)
-            case "Fill":    return (Gdip.FillRect(g, Gdip.Brush(color), x - r + 2 * s, y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r))
+            case "Border", "Fill", "NoneBorder", "NoneFill":                ; a ring or what is in one, in the color it has now; none: a red line across
+                shown := (id = "Fill") ? Marks.Style("FillColor") : (id = "Border" && Marks.Style("Border")) ? Marks.Style("Color") : -1
+                Square(half, rgb, edge := 0x909090) => (Gdip.FillRect(g, Gdip.Brush(rgb), x - half, y - half, 2 * half, 2 * half), Gdip.Rect(g, Gdip.Pen(edge, 1), x - half, y - half, 2 * half, 2 * half))
+                Square(r, (shown = -1 || id = "Fill") ? 0xFFFFFF : shown, (id = "Fill") ? color : 0x909090)
+                if (id = "Border" || id = "Fill")
+                    Square(r - 3 * s, (id = "Border") ? 0xFAFAFA : (shown = -1) ? 0xFFFFFF : shown)
+                return (shown = -1) ? Gdip.Line(g, Gdip.Pen(0xE81123, 1.5 * s), x - r + s, y + r - s, x + r - s, y - r + s) : 0
             case "Ellipse": return Gdip.Ellipse(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
             case "Spot":    return (Gdip.Round(g, 0, Gdip.Brush(color), x - r * 1.05, y - r * 0.9, r * 2.1, r * 1.8, 2 * s), Gdip.FillEllipse(g, Gdip.Brush(0xFFFFFF), x - r * 0.65, y - r * 0.5, r * 1.3, r))
             case "SpotRound":   return Gdip.Round(g, pen, 0, x - r, y - r * 0.7, 2 * r, r * 1.4, 2.5 * s)
             case "SpotEllipse": return Gdip.Ellipse(g, pen, x - r, y - r * 0.7, 2 * r, r * 1.4)
             case "Cloud":   return Gdip.Cloud(g, Gdip.Pen(color, 1.5 * s), 0, x - r * 1.1, y - r * 0.9, r * 2.2, r * 1.8, 5 * s, 1.8 * s)
-            case "Opacity": return Gdip.Text(g, Marks.Style("Opacity") "%", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1)
+            case "Opacity": return Gdip.Text(g, Marks.Style(Marks.OpacityName) "%", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1)
             case "Dash":    return Gdip.Line(g, Gdip.Pen(color, 1.8 * s, , [2.2, 1.6]), x - r, y, x + r, y)
             case "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth": return this._Arrow(g, SubStr(id, 5), x, y, r, s, color)
             case "Font":    return Gdip.Text(g, "Aa", Marks.FontOf({Font: Marks.Style("Font")}), 14 * s, Gdip.Brush(color), x, y, 1)

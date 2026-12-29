@@ -183,7 +183,7 @@ class Gdip {
     static Round(g, pen, brush, x, y, w, h, radius) {                       ; a rectangle with round corners; brush 0: not filled, pen 0: no line
         d := 2 * Min(radius, w / 2, h / 2), path := 0
         if (d < 1)
-            return pen ? Gdip.Rect(g, pen, x, y, w, h) : Gdip.FillRect(g, brush, x, y, w, h)
+            return (brush ? Gdip.FillRect(g, brush, x, y, w, h) : 0, pen ? Gdip.Rect(g, pen, x, y, w, h) : 0)
         DllCall("gdiplus\GdipCreatePath", "Int", 0, "Ptr*", &path)
         for corner in [[x, y, 180], [x + w - d, y, 270], [x + w - d, y + h - d, 0], [x, y + h - d, 90]]
             DllCall("gdiplus\GdipAddPathArc", "Ptr", path, "Float", corner[1], "Float", corner[2], "Float", d, "Float", d, "Float", corner[3], "Float", 90)
@@ -195,7 +195,7 @@ class Gdip {
         DllCall("gdiplus\GdipDeletePath", "Ptr", path)
     }
 
-    ; Arcs around a rectangle, inside x, y, w, h: each about so long, going out so far
+    ; Arcs around a rectangle, inside x, y, w, h: each about so long, going out so far; pen and brush as with Round
     static Cloud(g, pen, brush, x, y, w, h, length, out) {
         path := 0, DllCall("gdiplus\GdipCreatePath", "Int", 0, "Ptr*", &path), left := x + out, top := y + out, w -= 2 * out, h -= 2 * out
         for side in [{X: left, Y: top, Dx: 1, Dy: 0, Size: w}, {X: left + w, Y: top, Dx: 0, Dy: 1, Size: h}, {X: left + w, Y: top + h, Dx: -1, Dy: 0, Size: w}, {X: left, Y: top + h, Dx: 0, Dy: -1, Size: h}] {
@@ -209,7 +209,9 @@ class Gdip {
         DllCall("gdiplus\GdipClosePathFigure", "Ptr", path)
         if brush
             DllCall("gdiplus\GdipFillPath", "Ptr", g, "Ptr", brush, "Ptr", path)
-        DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", pen, "Ptr", path), DllCall("gdiplus\GdipDeletePath", "Ptr", path)
+        if pen
+            DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", pen, "Ptr", path)
+        DllCall("gdiplus\GdipDeletePath", "Ptr", path)
     }
 
     static Points(list) {                                                   ; [[x, y]...] -> PointF array

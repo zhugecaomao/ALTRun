@@ -57,7 +57,7 @@ class Settings {
         return Settings._values[name]
     }
 
-    ;--- what is remembered from one screenshot to the next (tool color, width, mosaic and fill, the last area): Data\ScreenshotState.json ---
+    ;--- what is remembered from one screenshot to the next (colors, width, mosaic size, the last area...): Data\ScreenshotState.json ---
     ; Not in ALTRun.json: ALTRun has that in memory and would write its own over it
     static _state := "", _changed := Map(), SaveMs := 500
 
@@ -673,15 +673,15 @@ class Screenshot {
         if Screenshot.Adjusting {
             if (Marks.Type = "")
                 return 0
-            name := (Marks.Type = "Spot") ? "Dark" : Marks.Hides(Marks.Type) ? "Block" : (wParam & 8) ? "Opacity" : "Width", value := Marks.Style(name)   ; MK_CONTROL
+            name := (Marks.Type = "Spot") ? "Dark" : Marks.Hides(Marks.Type) ? "Block" : (wParam & 8) ? Marks.OpacityName : "Width", value := Marks.Style(name)   ; MK_CONTROL
             Loop Abs(turns)
                 switch name {
                     case "Dark":    value := Marks.NextDark(value, up)
                     case "Block":   value := Marks.NextBlock(value, up)
-                    case "Opacity": value := Min(Max((up ? value // 10 + 1 : Ceil(value / 10) - 1) * 10, 10), 100)
+                    case "Opacity", "FillOpacity": value := Min(Max((up ? value // 10 + 1 : Ceil(value / 10) - 1) * 10, 10), 100)
                     case "Width":   value := Min(Max(value + (up ? 1 : -1), 1), Marks.MaxWidth)
                 }
-            Screenshot.Restyle(name, value, true)
+            Screenshot.Restyle({%name%: value}, true)
             return 0
         }
         Screenshot.Level -= turns, Screenshot.Hover := Screenshot.TargetAt(Screenshot.Mouse.X, Screenshot.Mouse.Y), Screenshot.Redraw()
@@ -699,10 +699,12 @@ class Screenshot {
             return Screenshot.TakeHidden(area, Screenshot.Then)
         if ((Settings.Get("AfterChoosing") = "adjust") = ctrl)       ; Ctrl: the other way (not that of Ctrl+A)
             return Screenshot.TakeHidden(area)
-        Marks.Fill := Settings.Recall("Fill", 0) = 1, Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
+        Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
         block := Settings.Recall("Block"), Marks.Block := (block = 2 || block = 8) ? Integer(block) : 4, Marks.Dash := Settings.Recall("Dash", 0) = 1
         opacity := Settings.Recall("Opacity", 100), Marks.Opacity := IsInteger(opacity) ? Min(Max(Integer(opacity), 10), 100) : 100
+        fill := Settings.Recall("FillColor", -1), Marks.FillColor := IsInteger(fill) ? Min(Max(Integer(fill), -1), 0xFFFFFF) : -1, Marks.Border := Marks.FillColor = -1 || Settings.Recall("Border", 1) != 0
+        opacity := Settings.Recall("FillOpacity", 100), Marks.FillOpacity := IsInteger(opacity) ? Min(Max(Integer(opacity), 10), 100) : 100
         for head in Marks.Heads
             Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
         for look in Marks.Looks
@@ -786,20 +788,23 @@ class Screenshot {
 
     ; A button of the bar, or its key
     static Do(id) {
-        if TextTools.Match(id, "^(Width|Block|Color|Dark)(\d+)$", &m)
-            return Screenshot.Restyle(m[1], Integer(m[2]))
+        if TextTools.Match(id, "^(Width|Block|Dark)(\d+)$", &m)
+            return Screenshot.Restyle({%m[1]%: Integer(m[2])})
+        if TextTools.Match(id, "^(Color(\d+)|None\w+)$", &m)
+            return Screenshot.Restyle(Marks.Colored((m[2] = "") ? -1 : Integer(m[2])))
         if TextTools.Match(id, "^(Head|Look)(\w+)$", &m)
-            return Screenshot.Restyle(m[1], m[2])
+            return Screenshot.Restyle({%m[1]%: m[2]})
         if TextTools.Match(id, "^Spot(\w+)$", &m)
-            return Screenshot.Restyle("Shape", m[1])
+            return Screenshot.Restyle({Shape: m[1]})
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
                 return (Screenshot.RedrawAll(), Screenshot.RefreshBar())
             }
         switch id {
-            case "Fill", "Dash": Screenshot.Restyle(id, Marks.Style(id) ? 0 : 1)
-            case "Opacity": Screenshot.Restyle(id, Marks.NextOpacity(Marks.Style(id)))
+            case "Border", "Fill": Marks.Target := id, Screenshot.RefreshBar()
+            case "Dash":   Screenshot.Restyle({Dash: Marks.Style(id) ? 0 : 1})
+            case "Opacity": Screenshot.Restyle({%Marks.OpacityName%: Marks.NextOpacity(Marks.Style(Marks.OpacityName))})
             case "More":   Screenshot.PickColor()
             case "Font":   Screenshot.PickFont()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
@@ -816,15 +821,19 @@ class Screenshot {
         }
     }
 
-    ; A new color, width, size, opacity...: for the text being typed or the mark selected; with a tool chosen for what is drawn next too
-    static Restyle(name, value, wheel := false) {
+    ; Another color, width, size, opacity... ({Color: ...}): for the text being typed or the mark selected; with a tool chosen for what is drawn next too
+    static Restyle(values, wheel := false) {
         if (Marks.Tool != "")
-            Marks.%name% := value, Settings.Remember(name, value)
-        part := (name = "Block") ? "Width" : name
-        if IsObject(Screenshot.Editor)
-            Screenshot.Editor.Mark.%part% := value, Screenshot.Editor.Restyle()
-        else if (IsObject(Marks.Active) || name = "Dark" && Marks.Spots.Length)   ; how dark: seen at once, also with the tool chosen
-            Marks.Change(part, value, wheel), Screenshot.RedrawAll()
+            for name, value in values.OwnProps()
+                Marks.%name% := value, Settings.Remember(name, value)
+        if values.HasOwnProp("Block")                                       ; a mark has it as its width
+            values := {Width: values.Block}
+        if IsObject(Screenshot.Editor) {
+            for name, value in values.OwnProps()
+                Screenshot.Editor.Mark.%name% := value
+            Screenshot.Editor.Restyle()
+        } else if (IsObject(Marks.Active) || values.HasOwnProp("Dark") && Marks.Spots.Length)   ; how dark: seen at once, also with the tool chosen
+            Marks.Change(values, wheel), Screenshot.RedrawAll()
         Screenshot.RefreshBar()
     }
 
@@ -892,7 +901,7 @@ class Screenshot {
         if fresh.Length {
             Marks.Remember()
             for box in fresh
-                Marks.List.Push({Type: "Rect", X1: box.X, Y1: box.Y, X2: box.X + box.W, Y2: box.Y + box.H, Color: 0x6E6E6E, Width: 1, Fill: true})
+                Marks.List.Push({Type: "Rect", X1: box.X, Y1: box.Y, X2: box.X + box.W, Y2: box.Y + box.H, Color: 0x6E6E6E, Width: 1, FillColor: 0x6E6E6E})
             Marks.Rebuild(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
         }
         return true
@@ -902,7 +911,7 @@ class Screenshot {
 
     static PickColor() {
         static custom := Buffer(64, 0xFF)
-        cc := Buffer(72, 0), rgb := Marks.Style("Color"), bgr := (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16
+        cc := Buffer(72, 0), rgb := (Marks.ColorNow = -1) ? Marks.Style("Color") : Marks.ColorNow, bgr := (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16
         NumPut("UInt", 72, cc), NumPut("Ptr", Screenshot.Overlay.Hwnd, cc, 8), NumPut("UInt", bgr, cc, 24), NumPut("Ptr", custom.Ptr, cc, 32), NumPut("UInt", 0x103, cc, 40)
         Screenshot.KeysOn(false)
         if DllCall("comdlg32\ChooseColorW", "Ptr", cc)
@@ -913,7 +922,7 @@ class Screenshot {
     static PickFont() {                                                     ; "": the usual one
         Screenshot.KeysOn(false), name := FontPicker.Pick(Marks.FontOf({Font: Marks.Style("Font")}))
         if (name != "")
-            Screenshot.Restyle("Font", (name = FontPicker.Usual) ? "" : name)
+            Screenshot.Restyle({Font: (name = FontPicker.Usual) ? "" : name})
         IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
     }
 
@@ -1026,10 +1035,9 @@ class Screenshot {
         DllCall("IntersectClipRect", "Ptr", dc, "Int", area.X, "Int", area.Y, "Int", area.X + area.W, "Int", area.Y + area.H)
         if Marks.Hides(mark.Type)
             Marks.Hide(dc, Marks.Picture.Dc, mark)
-        else if (Marks.Of(mark, "Opacity") < 100)
-            Marks.Fade(dc, mark, area)
         else
-            Screenshot.Smooth(dc, left, top, (g) => Marks.Paint(g, mark))
+            for part in Marks.Parts(mark)
+                (Marks.Of(part, "Opacity") < 100) ? Marks.Fade(dc, part, area) : Screenshot.Smooth(dc, left, top, ObjBindMethod(Marks, "_PaintOn", part))
         DllCall("SelectClipRgn", "Ptr", dc, "Ptr", 0)
     }
 
