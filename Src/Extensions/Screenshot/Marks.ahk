@@ -6,38 +6,50 @@
 ;   Rect Round Ellipse Cloud Line Arrow   from X1, Y1 to X2, Y2   Pen Marker   Points [[x, y]...]        Fill: the first four are filled
 ;   Text                      its top left corner          Number       its middle
 ;   Mosaic Blur               the rectangle made unreadable
+;   Spot                      a spotlight: what is in it stays as it is, the rest gets darker. Below every other mark, whatever its place in the list
 ; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent, Look of a text (Marks.Looks) and its Font ("": Words.Font)
 ; The marks are kept as a list and drawn over the untouched picture into Marks.Layer, so any of them can be changed later.
 ;===============================================================================
 class Marks {
-    static List := [], Past := [], Future := [], Layer := "", Source := "", Current := "", Selected := 0
+    static List := [], Past := [], Future := [], Layer := "", Source := "", Darker := "", Current := "", Selected := 0
     static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0
-    static Head := "Solid", Dash := false, Opacity := 100, Look := "Plain", Font := ""
-    static Tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+    static Head := "Solid", Dash := false, Opacity := 100, Look := "Plain", Font := "", Shape := "Round", Dark := 60
+    static Tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Spot"]
     static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Cloud"
     static CanDash(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Line" || type = "Arrow"
     static Heads := ["Solid", "Hollow", "Open", "Both"]                     ; a full head, an outlined one, two lines, a full one at each end
     static Looks := ["Plain", "Outline", "Box", "Frame"]                    ; the letters alone, with a line around them, on a box of the color, in a frame of it
+    static Shapes := ["Round", "Ellipse"], Darks := [40, 60, 80]            ; of a spotlight; how dark the rest is, in percent: one for the whole picture
     static Colors := [0xE81123, 0xFF8C00, 0xFFD400, 0x16A34A, 0x0078D7, 0x8E44AD, 0x000000, 0xFFFFFF]
     static Widths := [2, 4, 8], MaxWidth := 40
     static Blocks := [2, 4, 8]                                              ; of Mosaic and Blur, apart from the width: a thin line doesn't make them fine. The first is larger than a character (Hide)
     static Hides(type) => type = "Mosaic" || type = "Blur"
     static NextBlock(size, larger) => larger ? (size = 2 ? 4 : 8) : (size = 8 ? 4 : 2)
+    static NextDark(percent, darker) => Min(Max((darker ? percent // 10 + 1 : Ceil(percent / 10) - 1) * 10, 10), 90)
     static NextOpacity(percent) => percent > 75 ? 75 : percent > 50 ? 50 : percent > 25 ? 25 : 100   ; a click; the wheel goes by tens
-    static WidthOf(type) => Marks.Hides(type) ? Marks.Block : Marks.Width
+    static WidthOf(type) => Marks.Hides(type) ? Marks.Block : (type = "Spot") ? 1 : Marks.Width
 
     ; The second row of the bar is about the text being typed or the mark selected (Active), else about the tool: its type, and its color, width...
     ; With a tool chosen the mark just drawn is selected too, to move it or change its size; the row stays that of the tool, for what is drawn next
     static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : (Marks.Selected && Marks.Tool = "") ? Marks.List[Marks.Selected] : ""
     static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
-    static Style(name) => IsObject(Marks.Active) ? Marks.Of(Marks.Active, (name = "Block") ? "Width" : name) : Marks.%name%
+    static Style(name) => (name = "Dark" && Marks.Spots.Length) ? Marks.Spots[1].Dark : IsObject(Marks.Active) ? Marks.Of(Marks.Active, (name = "Block") ? "Width" : name) : Marks.%name%
     static Of(mark, name) {
-        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100, Look: "Plain", Font: ""}
+        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100, Look: "Plain", Font: "", Shape: "Round", Dark: 60}
         return mark.HasOwnProp(name) ? mark.%name% : plain.%name%
     }
 
     ; The picture with the marks: the untouched one while there are none
-    static Picture => Marks.List.Length ? Marks.Layer : Marks.Source
+    static Picture => (Marks.List.Length || Marks.Lit) ? Marks.Layer : Marks.Source
+    static Lit => IsObject(Marks.Current) && Marks.Current.Type = "Spot" && Marks.IsThere(Marks.Current)   ; a spotlight is being drawn: it changes the whole picture
+    static Spots {
+        get {
+            spots := []
+            for mark in Marks.List
+                (mark.Type = "Spot") && spots.Push(mark)
+            return spots
+        }
+    }
 
     static FontOf(mark) => ((font := Marks.Of(mark, "Font")) != "") ? font : Words.Font
     static Light(color, limit := 160) => ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > limit
@@ -68,7 +80,7 @@ class Marks {
 
     static Add(mark) {
         Marks.Remember(), Marks.List.Push(mark)
-        if (Marks.List.Length = 1)
+        if (Marks.List.Length = 1 || mark.Type = "Spot")
             return Marks.Rebuild()
         Marks.Draw(Marks.Layer, mark)
     }
@@ -76,23 +88,33 @@ class Marks {
         Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild()
     }
 
-    ; One thing of the mark selected (Color, Width, Fill, Opacity...); turns of the wheel one after the other are undone together
+    ; One thing of the mark selected (Color, Width, Fill, Opacity...), or of all spotlights (Dark); turns of the wheel one after the other are undone together
     static Change(name, value, wheel := false) {
         static turned := "", at := ""
-        if (Marks.Of(Marks.List[Marks.Selected], name) = value)
+        changed := (name = "Dark") ? Marks.Spots : [Marks.List[Marks.Selected]]
+        if (Marks.Of(changed[1], name) = value)
             return
         if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = name Marks.Selected)
             Marks.Remember()
         turned := wheel ? Marks.Past[-1] : "", at := name Marks.Selected
-        Marks.List[Marks.Selected].%name% := value, Marks.Rebuild()
+        for mark in changed
+            mark.%name% := value
+        Marks.Rebuild()
     }
 
     static Rebuild() {
         if !IsObject(Marks.Layer)
             Marks.Layer := Picture(Marks.Source.W, Marks.Source.H)
-        Marks.Layer.Copy(Marks.Source.Dc)
+        spots := Marks.Spots
+        if Marks.Lit
+            spots.Push(Marks.Current)
+        if spots.Length
+            Marks.Spotlight(Marks.Layer, spots)
+        else
+            Marks.Layer.Copy(Marks.Source.Dc)
         for mark in Marks.List
-            Marks.Draw(Marks.Layer, mark)
+            if (mark.Type != "Spot")
+                Marks.Draw(Marks.Layer, mark)
     }
 
     static NextNumber() {
@@ -106,7 +128,9 @@ class Marks {
     ;--- one mark -----------------------------------------------------------
     static New(x, y) {
         mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool), Fill: Marks.Fill && Marks.CanFill(Marks.Tool)
-            , Head: Marks.Head, Dash: Marks.Dash && Marks.CanDash(Marks.Tool), Opacity: Marks.Hides(Marks.Tool) ? 100 : Marks.Opacity}
+            , Head: Marks.Head, Dash: Marks.Dash && Marks.CanDash(Marks.Tool), Opacity: (Marks.Hides(Marks.Tool) || Marks.Tool = "Spot") ? 100 : Marks.Opacity}
+        if (mark.Type = "Spot")
+            mark.Shape := Marks.Shape, mark.Dark := Marks.Style("Dark")
         if (mark.Type = "Pen" || mark.Type = "Marker")
             mark.Points := [[x, y]]
         if (mark.Type = "Number")
@@ -233,7 +257,7 @@ class Marks {
                 continue
             near := Marks.Stroke(mark) / 2 + 5 * Marks.Scale
             switch mark.Type {
-                case "Rect", "Round", "Ellipse", "Cloud":
+                case "Rect", "Round", "Ellipse", "Cloud", "Spot":
                     box := Marks.Box(mark), near += (mark.Type = "Cloud") ? Marks._Arcs(mark).Out : 0
                     if (!mark.Fill && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
                         continue
@@ -347,6 +371,30 @@ class Marks {
                 r := Marks._Radius(mark), Gdip.FillEllipse(g, Gdip.Brush(mark.Color), mark.X1 - r, mark.Y1 - r, 2 * r, 2 * r)
                 Gdip.Text(g, mark.N, "Segoe UI", r * (mark.N > 99 ? 0.9 : 1.2), Gdip.Brush(Marks.Against(mark.Color)), mark.X1, mark.Y1, 1, true)
         }
+    }
+
+    ; The whole picture darker, and what the spotlights show as it was: by filling their shapes with it, so their edges are smooth.
+    ; The darker picture is kept: made again for every move of the mouse, a large screen would lag behind
+    static Spotlight(target, spots) {
+        dark := spots[1].Dark
+        if (!IsObject(Marks.Darker) || Marks.Darker.Dark != dark) {
+            Marks.Darker := Picture(Marks.Source.W, Marks.Source.H), Marks.Darker.Dark := dark   ; new: black
+            DllCall("msimg32\AlphaBlend", "Ptr", Marks.Darker.Dc, "Int", 0, "Int", 0, "Int", target.W, "Int", target.H, "Ptr", Marks.Source.Dc, "Int", 0, "Int", 0, "Int", target.W, "Int", target.H, "UInt", Round((100 - dark) * 2.55) << 16)
+        }
+        target.Copy(Marks.Darker.Dc)
+        for spot in spots {
+            box := Marks.Box(spot), ellipse := Marks.Of(spot, "Shape") = "Ellipse"
+            if (box.W < 1 || box.H < 1)
+                continue
+            below := Picture(box.W, box.H).Copy(Marks.Source.Dc, box.X, box.Y)
+            below._Image((image) => target.Graphics((g) => Marks._Show(g, image, box, ellipse)))
+        }
+    }
+    static _Show(g, image, box, ellipse) {
+        DllCall("gdiplus\GdipCreateTexture", "Ptr", image, "Int", 0, "Ptr*", &brush := 0), DllCall("gdiplus\GdipTranslateTextureTransform", "Ptr", brush, "Float", box.X, "Float", box.Y, "Int", 0)
+        DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 4)      ; a pixel begins at its corner: the edges are at whole pixels
+        ellipse ? Gdip.FillEllipse(g, brush, box.X, box.Y, box.W, box.H) : Gdip.Round(g, 0, brush, box.X, box.Y, box.W, box.H, 6 * Marks.Scale)
+        DllCall("gdiplus\GdipDeleteBrush", "Ptr", brush)
     }
 
     ; Mosaic: squares of one color; Blur: made very small and large again, softly. From one DC to another at the same place

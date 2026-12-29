@@ -4174,6 +4174,17 @@ class ProviderTests {
             }
             Say(seen)
             Say(Hex(60, 5) " " Format("{:06X} {:06X} {:06X}", Marks.Against(0xFFD400), Marks.Against(0x0078D7), Marks.Against(0xFFFFFF)) " " (Marks.FontOf({Type: "Text"}) = Words.Font) " " Marks.FontOf({Font: "Arial"}) " " (Gdip.FontName("No Such Font") = "") " " (Gdip.FontNames().Length > 0) " " (Gdip.FontName(Gdip.FontNames()[1]) = Gdip.FontNames()[1]))
+            ; a spotlight: the rest darker, two together, below a mark drawn before it; found by its edge; how dark: for all of them, undone together
+            Marks.List := [{Type: "Rect", X1: 150, Y1: 20, X2: 190, Y2: 60, Color: 0xFF0000, Width: 2, Fill: true}]
+            Marks.Add({Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}), Say(Hex(50, 60) " " Hex(20, 60) " " Hex(19, 60) " " Hex(80, 60) " " Hex(120, 60) " " Hex(170, 40))
+            Marks.Add({Type: "Spot", X1: 70, Y1: 20, X2: 130, Y2: 100, Width: 1, Fill: false, Shape: "Ellipse", Dark: 60}), Say(Hex(50, 60) " " Hex(75, 60) " " Hex(100, 60) " " Hex(127, 23) " " Marks.At(50, 60) " " Marks.At(20, 60) " " Marks.At(130, 60))
+            Marks.Change("Dark", 80), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark " " Marks.Style("Dark")), Marks.Undo(), Say(Hex(140, 60) " " Marks.List[2].Dark " " Marks.List[3].Dark)
+            Marks.Remove(3), Marks.Remove(2), Say(Hex(140, 60) " " Hex(170, 40))
+            Marks.List := [], Marks.Current := {Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}, Marks.Rebuild(), drawing := Format("{:06X} {:06X}", Marks.Picture.Pixel(50, 60), Marks.Picture.Pixel(120, 60))
+            Marks.Current := "", Say(drawing " " Format("{:06X}", Marks.Picture.Pixel(120, 60)))
+            Say(Marks.NextDark(60, true) " " Marks.NextDark(60, false) " " Marks.NextDark(90, true) " " Marks.NextDark(10, false) " " Marks.NextDark(45, true) " " Marks.NextDark(45, false))
+            ; turns of the wheel: one, five in one message with Ctrl, two halves, a half and then the other way
+            Say(Screenshot.Turns(120 << 16) " " Screenshot.Turns(-600 << 16 & 0xFFFFFFFF | 8) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(-120 << 16 & 0xFFFFFFFF))
         )", script, "UTF-8")
         try {
             RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
@@ -4183,7 +4194,9 @@ class ProviderTests {
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
                 , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
-                , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]]
+                , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
+                , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
+                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
@@ -4268,7 +4281,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth", "Font", "LookPlain", "LookOutline", "LookBox", "LookFrame"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth", "Font", "LookPlain", "LookOutline", "LookBox", "LookFrame", "Spot", "SpotRound", "SpotEllipse", "Dark"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

@@ -128,11 +128,11 @@ class Pin {
     static OnWheel(wParam, lParam, msg, hwnd) {
         if !Pin.Is(hwnd)
             return
-        up := (wParam << 32 >> 48) > 0
+        turns := Screenshot.Turns(wParam)
         if (wParam & 8)                                                     ; MK_CONTROL
-            Pin.Alpha := Min(Max(Pin.Alpha + (up ? 20 : -20), 55), 255), WinSetTransparent(Pin.Alpha, hwnd)
+            Pin.Alpha := Min(Max(Pin.Alpha + turns * 20, 55), 255), WinSetTransparent(Pin.Alpha, hwnd)
         else
-            Pin.ZoomTo(Pin.Zoom * (up ? 1.1 : 1 / 1.1))
+            Pin.ZoomTo(Pin.Zoom * 1.1 ** turns)
         return 0
     }
 
