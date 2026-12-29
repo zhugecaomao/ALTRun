@@ -45,6 +45,7 @@ Apart from `ALTRun.json`, every file is created at runtime and simply rebuilt if
 |---|---|
 | `%LOCALAPPDATA%\ALTRun\IconCache\` | Icon cache (`Icons-<size>.bin`) so icons show at once after a restart; one per PC, rebuilt automatically if deleted |
 | `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`, `%LOCALAPPDATA%\ALTRun\Clipboard\` | Clipboard history, with its images, very long items and formatting in `Clipboard\` (kept here by default so it doesn't follow a sync folder or USB stick); with "Images and long items on this PC only", only `Clipboard\` is here |
+| `%LOCALAPPDATA%\ALTRun\HiddenWindows.json` | The windows [hidden with ALTRun](Window-Switching#hiding-windows), so they can be shown again if ALTRun is ended by force; only there while windows are hidden. Holds window and process numbers, no titles. Don't delete it while windows are hidden |
 | `Themes\` in the program folder (`%APPDATA%\ALTRun\Themes\` if it isn't writable) | Your own themes, see [Themes](Themes#custom-themes) |
 | `Scripts\` in the program folder (`%APPDATA%\ALTRun\Scripts\` if it isn't writable) | Your own scripts, see [Scripts](Scripts) |
 | `%Temp%\ALTRun.log` | Debug log, written only with Preferences → Advanced → "Write a debug log" on; an unexpected error (with where it happened) is written even when it is off |

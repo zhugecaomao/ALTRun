@@ -10,6 +10,7 @@ Type a window title or program name and `Enter` switches to that open window (re
 | `w ` (`w` and a space) | Every window, front to back (the one you used last first) |
 | `w excel` | Windows of Excel, and windows with "excel" in the title |
 | `w quote` | Windows whose title contains "quote", such as `Quote 2026-118.xlsx - Excel` |
+| `w hidden` | Only the windows you [hid with ALTRun](#hiding-windows) |
 | `w bjb` | Pinyin initials of the title work too: a window titled `笔记本` |
 | `quote` (no keyword) | Apps and commands first, then at most 3 windows whose title matches well (from 2 characters on) |
 
@@ -21,12 +22,48 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
   - **Window Info**: its title, class, program, path and more (see [System commands](System-Commands#window-info));
   - **Copy ahk_exe …** / **Copy ahk_class …**: the line a window list in Preferences or a hotkey's "Works in" takes;
   - **Copy Title**, **Copy Path** (the program), **Reveal in File Manager** (the program);
+  - **Hide Window**: takes it off the screen and the taskbar until you want it again (see [Hiding windows](#hiding-windows));
   - **Close Window**: closed the normal way, as with its × button, so a program with unsaved changes still asks first
 - When the window was closed in the meantime, a notification says "That window has been closed"
 
 ![The actions of a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-actions.png)
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
+
+## Hiding windows
+A window you want to keep open but not see can be hidden: it leaves the screen, the taskbar and `Alt+Tab`, and its program goes on running. ALTRun remembers it and brings it back.
+
+| You want to | Do this |
+|---|---|
+| Hide the window you are in | Open ALTRun over it, type `hide window`, `Enter`; or a hotkey (below) |
+| Hide another window | `w` + its title, `→`, **Hide Window** |
+| Show one again | `w ` lists the hidden windows after the open ones, with "(Hidden)" after the title and a crossed-out eye on the icon; `Enter` shows it and switches to it. `w` + part of its title finds it too |
+| See only the hidden ones | `w hidden`, or the command `hidden windows`; `w hidden report` searches among them |
+| Show all of them | `show all hidden windows`: each in its old place, without switching to one |
+
+![w and a space: the hidden window is listed last](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows-hidden.png)
+
+**With a hotkey**: Preferences → Hotkeys → Add, choose the system command **Hide Window** (`HideWindow`). It hides the window in front, without opening ALTRun; holding the keys down hides only that one. **Hidden Windows** (`HiddenWindows`) and **Show All Hidden Windows** (`ShowHiddenWindows`) can have one too. An example: `Ctrl+Alt+H` hides the window you are in, `Ctrl+Alt+J` lists the hidden ones, `Enter` brings the first one back, which is the one hidden last.
+
+The rules:
+- **How it comes back**: in the same place and size, maximized or minimized as it was. Once shown, it is off the hidden list
+- **Windows that belong to it**: tool palettes and dialogs of a window are hidden and shown with it. With a dialog or palette in front, **Hide Window** hides the window it belongs to
+- **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back
+- **Only windows hidden with ALTRun are listed**. Programs have many hidden windows of their own; showing those could disturb them
+- **When you quit ALTRun**, every hidden window is shown again. When ALTRun restarts (saving Preferences, an update), they stay hidden and stay on the list. If ALTRun is ended by force or crashes, they are shown the next time it starts
+- **A program that brings its hidden window to the front itself** (you start it again, or open a file with it): the window is shown and leaves the list. Firefox doesn't do that: with its window hidden, a web address you open goes into the hidden window. Show it from the list
+- **File Explorer tabs**: hiding a tab hides its whole window with all its tabs. Hidden, it is one entry with the window's own title (`Projects and 2 more tabs - File Explorer`)
+- **Closing a hidden window** (`→`, **Close Window**) shows it first, since its program may ask about unsaved changes
+- The hidden list is about one Windows session: after signing out or a restart of the PC there is nothing left to show
+
+| What can't be hidden | You see |
+|---|---|
+| The desktop, the taskbar, ALTRun's own windows, windows without a title | "There is no window here that can be hidden" |
+| Windows of programs running as administrator, while ALTRun isn't | "Can't hide ...: Windows doesn't allow it..." |
+| A window whose program isn't responding | "Not hidden: ... isn't responding"; it stays as it is |
+| One document of a program that shows its documents inside one window (such as AutoCAD drawings) | The whole program window is hidden, not the single document |
+
+The commands need window switching to be on and to have a keyword (Preferences → Features), as a hidden window couldn't be found again otherwise. When both are set but you turn window switching off later, the hidden windows are shown as ALTRun restarts.
 
 ## File Explorer tabs
 Every tab of a File Explorer window is a result of its own, so a folder open in a tab behind another can be found by its name.
@@ -57,7 +94,7 @@ With Preferences → Search Window → Behavior → **Enter switches to a progra
 The rules:
 - **Which results**: applications, files found and [custom commands](Custom-Commands) that start an `.exe` as it is: the `.exe` itself, a name found on PATH or under App Paths (`notepad`, `chrome`), or a shortcut (`.lnk`) to an `.exe` without arguments. Pinned and recently used items, `Ctrl+1` - `Ctrl+9` and a single click (with "Open a result with a single click") do the same as `Enter`
 - **Not switched, started as before**: anything with arguments (a shortcut or command with arguments asks the program to do something, such as open a file), `{query}` commands, documents, folders, web addresses, scripts, Store apps (`shell:AppsFolder\...`), targets with `*RunAs ` and commands run from a [hotkey](Hotkeys)
-- **Which window**: one of the [listed windows](#which-windows-are-listed) whose program file is the same `.exe` (the full path, so two copies of a portable program in different folders are told apart); with several, the one in front, which is the one you used last. A program whose windows are all hidden (in the tray) or on another virtual desktop has no listed window, so it starts again: many programs that run only once then bring their own window back
+- **Which window**: one of the [listed windows](#which-windows-are-listed) whose program file is the same `.exe` (the full path, so two copies of a portable program in different folders are told apart); with several, the one in front, which is the one you used last. A window [hidden with ALTRun](#hiding-windows) is shown again when the program has no other. A program whose windows are all hidden (in the tray) or on another virtual desktop has no listed window, so it starts again: many programs that run only once then bring their own window back
 - **Programs running as administrator**: while ALTRun isn't running as administrator, Windows doesn't tell it which program such a window belongs to, so the program starts again, as before
 - **`Ctrl+Shift+Enter`** (run as administrator) and the action panel's **Open** always start the program
 - When the window closed just before (within a second), the program starts as usual
@@ -93,11 +130,11 @@ Step by step:
 - Another way to get the lines: `w` + the window's title, `→`, **Copy ahk_exe …** or **Copy ahk_class …** (see [Switching and closing](#switching-and-closing)).
 
 ## Which windows are listed
-The same windows as on the taskbar:
+The same windows as on the taskbar, and those you hid:
 
 | Listed | Not listed |
 |---|---|
-| Visible windows with a title, on the current virtual desktop | Hidden windows, windows without a title, tool windows (floating palettes), dialogs owned by another window, windows on other virtual desktops, suspended Store apps, the desktop, ALTRun's own windows |
+| Visible windows with a title, on the current virtual desktop; after them the windows [hidden with ALTRun](#hiding-windows) | Windows a program has hidden itself, windows without a title, tool windows (floating palettes), dialogs owned by another window, windows on other virtual desktops, suspended Store apps, the desktop, ALTRun's own windows |
 
 The list is read again for each search (reused while you keep typing within a second), so a window opened a moment ago shows up. Windows are never added to the [recent items](Recent) and the learned ranking doesn't apply to them: a window is there only while it is open.
 
@@ -114,4 +151,5 @@ To keep windows out of your normal results, turn off "Show in normal search" and
 
 ## Related pages
 - [Search and shortcuts](Usage): keywords and how results are ranked
+- [System commands](System-Commands): Hide Window, Hidden Windows, Show All Hidden Windows and the others
 - [Custom hotkeys](Hotkeys): a hotkey with the action "Search in ALTRun" and the search text `w ` lists the windows with one key

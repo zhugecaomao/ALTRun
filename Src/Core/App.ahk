@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.109"
+    static Version := "2026.12.16.110"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -107,6 +107,7 @@ class App {
         if AppSettings.General["CheckForUpdates"]
             UpdateChecker.Schedule()                                        ; checked in the background (see UpdateChecker); a new version shows in the search window
         SyncJobs.Adopt()                                                    ; sync tasks a restart left running
+        HiddenWindows.Init()                                                ; windows hidden before a restart, or shown again after a crash
 
         Logger.Time("startup: total", started)
         Logger.Flush(), Logger.Immediate := true                            ; from now on each log line is written at once (kept even if the program hangs and is killed)
@@ -1032,6 +1033,9 @@ class App {
             Logger.Debug(App.ExitNote(reason, App._exitBy, App.HeldKeys(), SearchWindow.ForegroundText()))
         try ErrorHandler.WriteCounts()                                     ; uncaught errors counted but not written yet
         AdminHelper.Stop()
+        try HiddenWindows.Shutdown(App._exitBy)                            ; quitting shows the hidden windows, a restart hands them over; early, before the slower saves
+        catch as e
+            Logger.Error("App: cannot show the hidden windows on exit - " e.Message)
         try SyncPreview.SaveOnExit()                                       ; where an open sync window is (closing one saves it, quitting doesn't close them)
         catch as e
             Logger.Error("App: cannot save the sync window's place on exit - " e.Message)

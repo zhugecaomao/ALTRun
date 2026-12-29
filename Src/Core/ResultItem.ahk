@@ -31,6 +31,7 @@
 ;   Source       the settings entry the result comes from (the Map of a custom command / snippet / search engine), for editing and deleting
 ;   Exclusive    true = a keyword-mode result ("clip " / "g xxx" / ">cmd"); when there are such results only they are shown
 ;   Pinned       true = a pinned result (clipboard, empty search box); a pin is drawn at the icon's bottom right
+;   Badge        another mark there: the name of an icon in Resources\Icons ("Hidden", a hidden window), "" = none
 ;   KeepWindow   for an action: run it with the search window still open (it shows something over the window first and closes the window itself,
 ;                e.g. the Windows context menu); otherwise the window closes before the action runs
 ;   WaitKeysUp   true = the window stays until Enter is let go before it closes and runs it: for commands that open no window of their own
@@ -73,6 +74,7 @@ class ResultItem {
         this.Ordered      := false
         this.Exclusive    := false
         this.Pinned       := false
+        this.Badge        := ""
         this.KeepWindow   := false
         this.WaitKeysUp   := false
         this.Source       := ""

@@ -6,6 +6,8 @@ Icons:
     Sync    two white arrows going round on a blue disc (Folder Sync in the search results)
     Copy    a white sheet with lines over a blue one (Copy Path / Copy File in the actions panel)
     Cut     scissors with blue handles (Cut File in the actions panel)
+    Hidden  a crossed-out eye on a gray disc (the badge of a hidden window, as Pinned.ico)
+    HideWindow, ShowWindow    a window with that eye, or an open one on a green disc, at its corner
 
 Like make_icon.py, everything is drawn from simple shapes (no fonts, no third-party artwork), and
 small sizes get thicker strokes instead of being scaled down from the large one. A feature icon of
@@ -16,7 +18,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_icon import SIZES, SS, write_ico   # noqa: E402  (same folder)
@@ -84,7 +86,69 @@ def design_cut(n, weight):
     return img
 
 
-DESIGNS = {'Sync': design_sync, 'Copy': design_copy, 'Cut': design_cut}
+GREEN = (15, 159, 110, 255)
+
+
+def eye(n, weight, color, crossed):
+    """A white eye on a disc: the part two circles share, its pupil in the disc's color; crossed: a stroke through it, with a gap beside it."""
+    img = disc(n, color)
+    c, half, height = n / 2, n * 0.35, n * 0.235                   # half its width, half its height
+    r = (half * half + height * height) / (2 * height)
+    lens = None
+    for cy in (c + r - height, c - r + height):
+        mask = Image.new('L', (n, n), 0)
+        ImageDraw.Draw(mask).ellipse([c - r, cy - r, c + r, cy + r], fill=255)
+        lens = mask if lens is None else ImageChops.multiply(lens, mask)
+    img.paste('white', (0, 0, n, n), lens)
+    d = ImageDraw.Draw(img)
+    pupil = n * 0.125
+    d.ellipse([c - pupil, c - pupil, c + pupil, c + pupil], fill=color)
+    if crossed:
+        width, a, b = n * 0.085 * weight, n * 0.25, n * 0.77
+        reach = n * 0.04                                           # the gap goes on past the stroke's ends
+        d.line([(a - reach, b + reach), (b + reach, a - reach)], fill=color, width=int(width + n * 0.12))
+        d.line([(a, b), (b, a)], fill='white', width=int(width))
+        for x, y in ((a, b), (b, a)):
+            d.ellipse([x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill='white')
+    return img
+
+
+def design_hidden(n, weight):
+    return eye(n, weight, STEEL, True)
+
+
+def window_with(n, weight, color, crossed):
+    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    border, radius = n * 0.05 * weight, n * 0.08
+    d.rounded_rectangle([n * 0.03, n * 0.08, n * 0.91, n * 0.80], radius, fill='white', outline=DARK_BLUE, width=int(border))
+    d.rounded_rectangle([n * 0.03 + border, n * 0.08 + border, n * 0.91 - border, n * 0.30], radius * 0.5, fill=BLUE)
+    dot = n * 0.03 * weight
+    for x in (0.18, 0.30):
+        d.ellipse([n * x - dot, n * 0.205 - dot, n * x + dot, n * 0.205 + dot], fill='white')
+    line = n * 0.06 * weight
+    for y, right in ((0.44, 0.52), (0.60, 0.36)):
+        d.line([(n * 0.18, n * y), (n * right, n * y)], fill=GRAY, width=int(line))
+        for x in (0.18, right):                                    # round ends
+            d.ellipse([n * x - line / 2, n * y - line / 2, n * x + line / 2, n * y + line / 2], fill=GRAY)
+    size = int(n * 0.56)
+    left, gap = n - size, n * 0.05
+    d.ellipse([left - gap, left - gap, n + gap, n + gap], fill=(0, 0, 0, 0))   # cut out around the eye: it fits any background
+    badge = eye(size, weight, color, crossed)
+    img.paste(badge, (left, left), badge)
+    return img
+
+
+def design_hide_window(n, weight):
+    return window_with(n, weight, STEEL, True)
+
+
+def design_show_window(n, weight):
+    return window_with(n, weight, GREEN, False)
+
+
+DESIGNS = {'Sync': design_sync, 'Copy': design_copy, 'Cut': design_cut, 'Hidden': design_hidden, 'HideWindow': design_hide_window,
+           'ShowWindow': design_show_window}
 
 
 def render(design, size):

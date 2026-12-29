@@ -114,6 +114,7 @@
 #Include %A_ScriptDir%\..\Src\Extensions\DialogList.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FileManagers.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FolderHistory.ahk
+#Include %A_ScriptDir%\..\Src\Extensions\HiddenWindows.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\AutoDate.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\TypeToSearch.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\TypeToSearchPanel.ahk

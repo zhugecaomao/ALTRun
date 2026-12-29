@@ -113,12 +113,13 @@ class ResultRows {
         return CDRF_SKIPDEFAULT
     }
 
-    ; the pin mark Resources\Icons\Pinned.ico, read once per size (0 = no such file)
-    static _PinBadge(size) {
-        static icons := Map(), file := A_ScriptDir "\Resources\Icons\Pinned.ico"
-        if !icons.Has(size)
-            icons[size] := FileExist(file) ? DllCall("LoadImageW", "Ptr", 0, "WStr", file, "UInt", 1, "Int", size, "Int", size, "UInt", 0x10, "Ptr") : 0   ; IMAGE_ICON, LR_LOADFROMFILE
-        return icons[size]
+    ; the mark Resources\Icons\<name>.ico ("Pinned", "Hidden"), read once per size (0 = no such file)
+    static _Badge(name, size) {
+        static icons := Map()
+        iconFile := A_ScriptDir "\Resources\Icons\" name ".ico", key := name size
+        if !icons.Has(key)
+            icons[key] := FileExist(iconFile) ? DllCall("LoadImageW", "Ptr", 0, "WStr", iconFile, "UInt", 1, "Int", size, "Int", size, "UInt", 0x10, "Ptr") : 0   ; IMAGE_ICON, LR_LOADFROMFILE
+        return icons[key]
     }
 
     static _PaintRow(hdc, rect, item, selected, visibleRow, hovered := false) {
@@ -149,7 +150,8 @@ class ResultRows {
         iconY := top + (rowH - iconSize) // 2
         if (hIcon := IconCache.Get(item.Icon))
             DllCall("DrawIconEx", "Ptr", hdc, "Int", left + pad, "Int", iconY, "Ptr", hIcon, "Int", iconSize, "Int", iconSize, "UInt", 0, "Ptr", 0, "UInt", 3)
-        if (item.Pinned && (hBadge := ResultRows._PinBadge(badge := Max(Win.Scale(13), Round(iconSize * 0.55))))) {     ; pinned: a pin at the bottom right
+        badgeName := item.Pinned ? "Pinned" : item.Badge
+        if (badgeName != "" && (hBadge := ResultRows._Badge(badgeName, badge := Max(Win.Scale(13), Round(iconSize * 0.55))))) {     ; at the bottom right
             offset := iconSize - badge + Win.Scale(3)
             DllCall("DrawIconEx", "Ptr", hdc, "Int", left + pad + offset, "Int", iconY + offset, "Ptr", hBadge, "Int", badge, "Int", badge, "UInt", 0, "Ptr", 0, "UInt", 3)
         }

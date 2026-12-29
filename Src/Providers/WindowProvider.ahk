@@ -4,6 +4,7 @@
 ; Like PowerToys Run's Window Walker and Raycast's Switch Windows: type a window title or program name,
 ; Enter switches to it (restoring it first if minimized).
 ;   "w word" (Keyword)     searches windows only; only "w " lists all windows (in z-order)
+;   "w hidden word"        only the windows hidden with ALTRun (HiddenWindows); "w " lists them after the open ones
 ;   typing directly        with InDefaultResults = 1, windows whose title matches well show too (after applications and commands, at most 3)
 ; Actions panel (→, built when it opens: Actions): Window Info, copy the lines a window list takes (ahk_exe program.exe / ahk_class
 ; Class), the title or the program's path, show the program in the file manager, close the window. Every window is a result of its own (three documents open in Word: three results).
@@ -34,10 +35,15 @@ class WindowProvider {
         } else if (!options["InDefaultResults"] || StrLen(query.Text) < 2) {
             return []
         }
+        hiddenOnly := exclusive && HiddenWindows.IsListTerm(term, &hiddenTerm)
+        if hiddenOnly
+            term := hiddenTerm
         windows := WindowProvider.List()
         needle := StrLower(Trim(term))
         scores := Map()
         for index, window in windows {
+            if (hiddenOnly && !window.HasProp("Hidden"))
+                continue
             score := (needle = "") ? 100 - index * 0.01 : FuzzyMatcher.BestKey(needle, window.Keys)
             if (score > 0 && (exclusive || score >= 60))                   ; only good matches in the default results, to avoid a pile of browser tabs
                 scores[index] := score
@@ -52,8 +58,10 @@ class WindowProvider {
 
     static ItemFor(window, score, exclusive := false) {
         hwnd := window.Hwnd, tab := window.HasProp("Tab") ? window.Tab : 0
+        hidden := window.HasProp("Hidden")
         subtitle := tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process)
-        return ResultItem(window.Title, subtitle, {
+        return ResultItem(hidden ? I18n.T("Win.HiddenTitle", window.Title) : window.Title, subtitle, {
+            Badge: hidden ? "Hidden" : "",                                 ; (the word at the end of a long title is cut off)
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
             Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
             OnRun: (*) => WindowProvider.Activate(hwnd, tab)
@@ -66,9 +74,7 @@ class WindowProvider {
         window := item.Source, hwnd := window.Hwnd, list := []
         add(title, subtitle, icon, fn) => list.Push(ResultItem(title, subtitle, {Icon: icon, OnRun: fn}))
         add(I18n.T("Sys.WindowInfo"), I18n.T("Action.WindowInfoHint"), WindowInfo.Icon, (*) => WindowInfo.Show(hwnd))
-        className := ""
-        try className := WinGetClass("ahk_id " hwnd)
-        for line in WindowPicker.Lines({Exe: window.Process, Class: className, Title: ""})   ; ahk_exe / ahk_class
+        for line in WindowPicker.Lines({Exe: window.Process, Class: window.Class, Title: ""})   ; ahk_exe / ahk_class
             add(I18n.T("Action.CopyLine", line.Line), WindowPicker.KindText(line.Kind), ResultActions.CopyIcon, ((text, *) => ActionCatalog.CopyText(text)).Bind(line.Line))
         add(I18n.T("Action.CopyTitle"), window.Title, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Title))
         if window.HasProp("Tab") {                                          ; an Explorer tab: its folder, not explorer.exe
@@ -78,37 +84,48 @@ class WindowProvider {
             add(I18n.T("Action.CopyPath"), window.Path, ResultActions.CopyIcon, (*) => ActionCatalog.CopyText(window.Path))
             add(I18n.T("Action.Reveal"), window.Path, "folder:", (*) => ActionCatalog.Reveal(window.Path))
         }
+        if !window.HasProp("Hidden")
+            add(I18n.T("Sys.HideWindow"), window.Title, HiddenWindows.Icon, (*) => HiddenWindows.Hide(hwnd))
         add(I18n.T("Action.CloseWindow"), window.Title, "res:imageres.dll,-98", (*) => WindowProvider.Close(hwnd))
         return list
     }
 
     ; The windows on the taskbar, in z-order (frontmost first): [{Hwnd, Title, Process, Path, Keys}]; an Explorer window's tabs
-    ; each take its place (ExpandTabs), with Tab (the tab view handle) and Folder too
+    ; each take its place (ExpandTabs), with Tab (the tab view handle) and Folder too. Last, the windows hidden with ALTRun (Hidden: true)
     static List() {
         if (A_TickCount - WindowProvider._listTime < WindowProvider.CacheMs)
             return WindowProvider._list
         list := [], explorer := false
         for hwnd in WinGetList() {
-            if !WindowProvider.IsSwitchable(hwnd)
+            if (!WindowProvider.IsSwitchable(hwnd) || !IsObject(window := WindowProvider._Describe(hwnd)))
                 continue
-            try {
-                title := WinGetTitle("ahk_id " hwnd), process := WinGetProcessName("ahk_id " hwnd)
-            } catch {
-                continue
-            }
-            exePath := ""
-            try exePath := WinGetProcessPath("ahk_id " hwnd)
-            name := TextTools.Replace(process, "i)\.exe$")
-            className := ""
-            try className := WinGetClass("ahk_id " hwnd)
-            explorer := explorer || className = "CabinetWClass"
-            list.Push({Hwnd: hwnd, Title: title, Process: process, Path: exePath, Class: className
-                , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(name), FuzzyMatcher.PinyinKey(title)]})
+            explorer := explorer || window.Class = "CabinetWClass"
+            list.Push(window)
         }
         if explorer                                                         ; Shell.Application is asked only when an Explorer window is open
             list := WindowProvider.ExpandTabs(list, ExplorerTabs.WindowTabs(), (h) => ExplorerTabs.CurrentTab(h))
+        for entry in HiddenWindows.List()
+            if IsObject(window := WindowProvider._Describe(entry.Hwnd))
+                window.Hidden := true, list.Push(window)
         WindowProvider._list := list, WindowProvider._listTime := A_TickCount
         return list
+    }
+
+    ; The next search lists the windows again
+    static Forget() {
+        WindowProvider._listTime := 0
+    }
+
+    ; A window as List gives it, "" when it is gone. The handle itself, not "ahk_id": that wouldn't find a hidden window
+    static _Describe(hwnd) {
+        try title := WinGetTitle(hwnd), process := WinGetProcessName(hwnd)
+        catch
+            return ""
+        exePath := "", className := ""
+        try exePath := WinGetProcessPath(hwnd)
+        try className := WinGetClass(hwnd)
+        return {Hwnd: hwnd, Title: title, Process: process, Path: exePath, Class: className
+            , Keys: [FuzzyMatcher.Key(title), FuzzyMatcher.Key(TextTools.Replace(process, "i)\.exe$")), FuzzyMatcher.PinyinKey(title)]}
     }
 
     ; Each Explorer window (Class CabinetWClass) in list replaced by its tabs (tabs: ExplorerTabs.WindowTabs), the tab shown first
@@ -162,6 +179,8 @@ class WindowProvider {
 
     ; tab: an Explorer tab to show first (a tab closed meanwhile: the window as it is)
     static Activate(hwnd, tab := 0) {
+        if (IsObject(entry := HiddenWindows.Find(hwnd)) && DllCall("IsWindow", "Ptr", hwnd))
+            return HiddenWindows.Show(entry)
         if !WinExist("ahk_id " hwnd)
             return App.Notify(I18n.T("Win.Gone"))
         if tab {
@@ -176,7 +195,8 @@ class WindowProvider {
     ; Keyboard.SwitchToRunning: the window to switch to instead of running item, 0 to run it. Only a program started as it is: a file result
     ; (an application, a file found, a custom command) for an .exe or a shortcut to one, without arguments (with them it is asked to do
     ; something, such as open a file) and without its own OnRun. Its frontmost window on the taskbar (List, z-order). A program running
-    ; as administrator isn't found while ALTRun isn't (its path can't be read): it starts again, as before. fresh: list the windows again
+    ; as administrator isn't found while ALTRun isn't (its path can't be read): it starts again, as before. One hidden with ALTRun is
+    ; shown when the program has no other. fresh: list the windows again
     ; (Enter: one closed in the last second isn't switched to)
     static ProgramWindow(item, fresh := false) {
         if (!AppSettings.Keyboard["SwitchToRunning"] || !IsObject(item) || item.Kind != "file" || IsObject(item.OnRun) || item.WindowArgs
@@ -214,6 +234,8 @@ class WindowProvider {
     }
 
     static Close(hwnd) {
+        if IsObject(entry := HiddenWindows.Find(hwnd))                      ; shown first: its program may ask about unsaved changes
+            HiddenWindows.Show(entry)
         if WinExist("ahk_id " hwnd)
             WinClose("ahk_id " hwnd)
         WindowProvider._listTime := 0
