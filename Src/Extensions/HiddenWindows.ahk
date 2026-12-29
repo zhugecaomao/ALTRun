@@ -28,7 +28,8 @@
 
 class HiddenWindows {
     static File := (ClipboardProvider.LocalDir != "" ? ClipboardProvider.LocalDir : AppSettings.DataDir) "\HiddenWindows.json"
-    static Icon := "res:imageres.dll,-110"
+    static Icon => IconCache.Own("HideWindow", "res:imageres.dll,-110")
+    static ShowIcon => IconCache.Own("ShowWindow", "res:imageres.dll,-110")
     static WaitMs := 1000                                                   ; for a window to be hidden or shown
     static Entries := []                                                    ; {Hwnd, Pid, Started (its process), Owned: [the windows hidden with it], At (tick)}
     static _hook := 0, _callback := 0, _unread := false, _working := false

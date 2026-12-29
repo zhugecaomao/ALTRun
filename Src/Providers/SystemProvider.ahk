@@ -272,13 +272,13 @@ class SystemProvider {
         shot("ScreenshotFolder" , "Sys.ShotFolder")
 
         ; --- Hiding windows (HiddenWindows); part of window switching: not listed while that is off ---
-        hiding(id, titleKey, fn, subtitleKey) {
-            add(id, titleKey, HiddenWindows.Icon, fn, false, subtitleKey)
+        hiding(id, titleKey, icon, fn, subtitleKey) {
+            add(id, titleKey, icon, fn, false, subtitleKey)
             list[list.Length]["IsHiding"] := true
         }
-        hiding("HideWindow"       , "Sys.HideWindow"       , () => HiddenWindows.HideCommand()   , "Sys.HideWindowHint")
-        hiding("HiddenWindows"    , "Sys.HiddenWindows"    , () => HiddenWindows.OpenList()      , "Sys.HiddenWindowsHint")
-        hiding("ShowHiddenWindows", "Sys.ShowHiddenWindows", () => HiddenWindows.ShowAllCommand(), "Sys.ShowHiddenWindowsHint")
+        hiding("HideWindow"       , "Sys.HideWindow"       , HiddenWindows.Icon    , () => HiddenWindows.HideCommand()   , "Sys.HideWindowHint")
+        hiding("HiddenWindows"    , "Sys.HiddenWindows"    , HiddenWindows.ShowIcon, () => HiddenWindows.OpenList()      , "Sys.HiddenWindowsHint")
+        hiding("ShowHiddenWindows", "Sys.ShowHiddenWindows", HiddenWindows.ShowIcon, () => HiddenWindows.ShowAllCommand(), "Sys.ShowHiddenWindowsHint")
 
         ; --- System ---
         add("Lock"        , "Sys.Lock"        , "res:imageres.dll,-59"  , () => DllCall("LockWorkStation"))

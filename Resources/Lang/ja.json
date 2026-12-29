@@ -1803,7 +1803,7 @@
   "Web.SearchClipboard": "{1} でクリップボードを検索",
   "Web.ClipboardEmpty": "クリップボードに文字がありません",
   "Web.SearchFor": "{1} で '{2}' を検索",
-  "Win.HiddenSubtitle": "非表示 - {1} - 表示してこのウィンドウに切り替え",
+  "Win.HiddenTitle": "{1} (非表示)",
   "Hidden.Word": "非表示",
   "Hidden.Done": "隠しました: {1}\n再表示するには次を入力: {2} 非表示",
   "Hidden.None": "隠したウィンドウはありません",

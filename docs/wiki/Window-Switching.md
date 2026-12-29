@@ -37,7 +37,7 @@ A window you want to keep open but not see can be hidden: it leaves the screen, 
 |---|---|
 | Hide the window you are in | Open ALTRun over it, type `hide window`, `Enter`; or a hotkey (below) |
 | Hide another window | `w` + its title, `→`, **Hide Window** |
-| Show one again | `w ` lists the hidden windows after the open ones, with "Hidden - program - show and switch to this window" below the title; `Enter` shows it and switches to it. `w` + part of its title finds it too |
+| Show one again | `w ` lists the hidden windows after the open ones, with "(Hidden)" after the title and a crossed-out eye on the icon; `Enter` shows it and switches to it. `w` + part of its title finds it too |
 | See only the hidden ones | `w hidden`, or the command `hidden windows`; `w hidden report` searches among them |
 | Show all of them | `show all hidden windows`: each in its old place, without switching to one |
 

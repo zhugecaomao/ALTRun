@@ -1804,7 +1804,7 @@
   "Web.SearchClipboard": "用 {1} 搜尋剪貼簿",
   "Web.ClipboardEmpty": "剪貼簿裡沒有文字",
   "Web.SearchFor": "用 {1} 搜尋 '{2}'",
-  "Win.HiddenSubtitle": "已隱藏 - {1} - 顯示並切換到這個視窗",
+  "Win.HiddenTitle": "{1} (已隱藏)",
   "Hidden.Word": "隱藏",
   "Hidden.Done": "已隱藏: {1}\n重新顯示請輸入: {2} 隱藏",
   "Hidden.None": "沒有隱藏的視窗",

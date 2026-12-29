@@ -58,8 +58,10 @@ class WindowProvider {
 
     static ItemFor(window, score, exclusive := false) {
         hwnd := window.Hwnd, tab := window.HasProp("Tab") ? window.Tab : 0
-        subtitle := window.HasProp("Hidden") ? I18n.T("Win.HiddenSubtitle", window.Process) : tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process)
-        return ResultItem(window.Title, subtitle, {
+        hidden := window.HasProp("Hidden")
+        subtitle := tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process)
+        return ResultItem(hidden ? I18n.T("Win.HiddenTitle", window.Title) : window.Title, subtitle, {
+            Badge: hidden ? "Hidden" : "",                                 ; (the word at the end of a long title is cut off)
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
             Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
             OnRun: (*) => WindowProvider.Activate(hwnd, tab)

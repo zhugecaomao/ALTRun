@@ -1803,7 +1803,7 @@
   "Web.SearchClipboard": "用 {1} 搜索剪贴板",
   "Web.ClipboardEmpty": "剪贴板里没有文字",
   "Web.SearchFor": "用 {1} 搜索 '{2}'",
-  "Win.HiddenSubtitle": "已隐藏 - {1} - 显示并切换到这个窗口",
+  "Win.HiddenTitle": "{1} (已隐藏)",
   "Hidden.Word": "隐藏",
   "Hidden.Done": "已隐藏: {1}\n重新显示请输入: {2} 隐藏",
   "Hidden.None": "没有隐藏的窗口",

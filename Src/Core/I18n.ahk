@@ -552,7 +552,7 @@ class I18n {
         s["Script.OutputCut"]          := "(More was printed; only the first {1} MB is shown)"
         s["Script.CantWriteOutput"]    := "Can't write the output to a file: {1}"
         s["Win.Subtitle"]              := "{1} - switch to this window"
-        s["Win.HiddenSubtitle"]        := "Hidden - {1} - show and switch to this window"
+        s["Win.HiddenTitle"]           := "{1} (Hidden)"
         s["Hidden.Word"]               := "hidden"
         s["Hidden.Done"]               := "Hidden: {1}`nTo show it again, type: {2} hidden"
         s["Hidden.None"]               := "No hidden windows"

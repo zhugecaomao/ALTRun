@@ -3081,7 +3081,7 @@ class ProviderTests {
         FileAppend('#NoTrayIcon`ng := Gui("+Resize", "' title '")`ng.Show("x40 y40 w300 h120")'
             . '`np := Gui("+ToolWindow +Owner" g.Hwnd, "' title ' palette")`np.Show("x60 y60 w120 h60 NA")'
             . '`nd := Gui("+Owner" g.Hwnd, "' title ' dialog")`nd.Show("Hide w120 h60")'
-            . '`ns := Gui(, "' title ' second")`ns.Show("x400 y40 w300 h120")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
+            . '`ns := Gui(, "' title ' second")`ns.OnEvent("Close", (*) => s.Destroy())`ns.Show("x400 y40 w300 h120")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
         Run('"' A_AhkPath '" "' script '"', , , &pid)
         exact := A_TitleMatchMode, SetTitleMatchMode(3), notices := []
         savedFile := HiddenWindows.File, savedNotify := App.GetOwnPropDesc("Notify"), options := AppSettings.Feature("Windows")
@@ -3103,7 +3103,7 @@ class ProviderTests {
                 WindowProvider.Forget(), out := ""
                 for item in WindowProvider.Search(SearchQuery(text))
                     if (InStr(item.Title, title) = 1)
-                        out .= SubStr(item.Title, StrLen(title) + 2) "(" (item.Source.HasProp("Hidden") ? "hidden" : "open") ")"
+                        out .= SubStr(item.Source.Title, StrLen(title) + 2) "(" (item.Source.HasProp("Hidden") ? "hidden" : "open") ")"
                 return out
             }
 
@@ -3117,7 +3117,12 @@ class ProviderTests {
             hiddenItem := ""
             for item in WindowProvider.Search(SearchQuery("w hidden"))
                 hiddenItem := item
-            eq("subtitle", hiddenItem.Subtitle, I18n.T("Win.HiddenSubtitle", hiddenItem.Source.Process))
+            eq("marked, else as the other windows", hiddenItem.Title "|" hiddenItem.Badge "|" hiddenItem.Subtitle, I18n.T("Win.HiddenTitle", title) "|Hidden|" I18n.T("Win.Subtitle", hiddenItem.Source.Process))
+            eq("an open one isn't", WindowProvider.Search(SearchQuery("w " title " second"))[1].Badge, "")
+            copied := ""
+            for action in WindowProvider.Actions(hiddenItem)
+                copied .= (action.Title = I18n.T("Action.CopyTitle")) ? action.Subtitle : ""
+            eq("Copy Title: the window's own title", copied, title)
             titles := ""
             for action in WindowProvider.Actions(hiddenItem)
                 titles .= action.Title "|"
@@ -3161,6 +3166,9 @@ class ProviderTests {
                 eq(name ": nothing taken over", HiddenWindows.Entries.Length, 0)
                 try FileDelete(HiddenWindows.File)
             }
+
+            HiddenWindows.Hide(second), WinClose(second)
+            eq("closed while hidden: off the list", TestUtil.WaitFor(() => !DllCall("IsWindow", "Ptr", second)) "|" search("w ") "|" HiddenWindows.Entries.Length, "1|(open)|0")
 
             HiddenWindows.Hide(main), HiddenWindows.ShowAllCommand()
             eq("Show All", TestUtil.WaitFor(() => shown(main) = "1") "|" notices[notices.Length], "1|" I18n.T("Hidden.AllShown", 1))
