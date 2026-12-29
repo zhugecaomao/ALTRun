@@ -137,7 +137,7 @@ Corner(x1, y1, x2, y2, name := "") {
         Say("INFO the bar is still at " old ", now " BarAt())
     Sleep(100)
 }
-Ids := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
+Ids := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Spot", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1, down := true) {                                                        ; a real click on a button of the bar
     if !(hwnd := WaitFor(() => WinExist(Bar)))                              ; after a drag it can take a moment on a slow computer
         return Say("INFO no bar for " id)
@@ -377,6 +377,20 @@ EditPart() {
     pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), SendText("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-list"), Send("{Esc}")
     closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), Shot("m24-other-font"), Press("Done"), WaitPicture()
     Check("any other font: closed, then chosen", dialog && closed && typed_ = "Fontcd" && State("Font") = "Arial", typed_ " " State())
+    ; a spotlight, alone in its row: two shapes, a line, how dark (24 wide each). The rest gets darker, not the other marks
+    DarkBy(seen, percent, of := "3366CC") {
+        for place in [1, 3, 5]
+            if (Abs(Integer("0x" SubStr(seen, place, 2)) - Integer("0x" SubStr(of, place, 2)) * (100 - percent) / 100) > 2)
+                return false
+        return true
+    }
+    pid := Begin(), Press("Rect"), Line(230, 100, 290, 150), Press("Spot"), Shot("m25-spot-tool"), Hold(L + 320, T + 160, L + 440, T + 230), Shot("m26-spot-drawing"), Click("Up"), Sleep(300), Shot("m27-spot"), Press("Done")
+    Check("a spotlight: the rest darker", P(380, 195) = "3366CC" && DarkBy(P(250, 195), 60) && DarkBy(P(380, 245), 60) && DarkBy(P(150, 50), 60, "FF8800"), P(380, 195) " " P(250, 195) " " P(380, 245) " " P(150, 50)), Check("... a mark drawn before it isn't", P(230, 125) = color, P(230, 125))
+    pid := Begin(), Press("Spot"), Line(320, 160, 440, 230), At(117), At(40), Line(100, 160, 200, 230), Shot("m28-spots"), Press("Done")
+    Check("two: an ellipse, darker, remembered", P(380, 195) = "3366CC" && P(150, 195) = "3366CC" && DarkBy(P(104, 163), 80) && DarkBy(P(250, 195), 80) && State("Dark") = 80 && State("Shape") = "Ellipse", P(380, 195) " " P(150, 195) " " P(104, 163) " " P(250, 195) " " State())
+    pid := Begin(), Press("Spot"), At(16), Line(320, 160, 440, 230), Click("WheelDown"), Sleep(100), Click("WheelDown"), Sleep(300), Press("Spot"), Select(320, 195), Shot("m29-spot-selected"), Line(320, 195, 290, 195), Press("Done")
+    Check("the wheel: less dark; its side pulled", P(300, 195) = "3366CC" && P(380, 195) = "3366CC" && DarkBy(P(250, 195), 60) && State("Dark") = 60, P(300, 195) " " P(380, 195) " " P(250, 195) " " State())
+    pid := Begin(), Press("Spot"), Line(320, 160, 440, 230), Send("{Delete}"), Sleep(200), Press("Done"), Check("deleted: nothing darker", P(250, 195) = "3366CC", P(250, 195))
     FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)

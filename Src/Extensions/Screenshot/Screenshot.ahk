@@ -144,7 +144,7 @@ class Words {
     }
     ; What a button does and its keys; while choosing also the middle button, on the one it stands for (Settings.Middle)
     static Tip(id) {
-        tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)\d+$", &m) ? m[1] : id))
+        tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color|Dark)\d+$", &m) ? m[1] : id))
         if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
             return (id = "Font") ? tip ": " Marks.FontOf({Font: Marks.Style("Font")}) : tip
         return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
@@ -547,7 +547,7 @@ class Screenshot {
             return
         dx := x - Screenshot.Mouse.X, dy := y - Screenshot.Mouse.Y, Screenshot.Mouse := {X: x, Y: y}
         if IsObject(Marks.Current)
-            Marks.Stretch(Marks.Current, x - Screenshot.X, y - Screenshot.Y, GetKeyState("Shift"))
+            Marks.Stretch(Marks.Current, x - Screenshot.X, y - Screenshot.Y, GetKeyState("Shift")), (Marks.Current.Type = "Spot") && Marks.Rebuild()
         else if IsObject(grab := Screenshot.Grab) {
             if (grab.Part = "Mark") {
                 if (!grab.Moved && Abs(x - grab.X) + Abs(y - grab.Y) < Screenshot.DragPx)
@@ -589,6 +589,8 @@ class Screenshot {
             Marks.Current := ""
             if Marks.IsThere(mark)
                 Screenshot.AddMark(mark)
+            else if (mark.Type = "Spot")
+                Marks.Rebuild()
             Screenshot.RedrawAll(), Screenshot.RefreshBar()
         } else if IsObject(Screenshot.Grab)
             Screenshot.Grab := "", Screenshot.Redraw(), Screenshot.ShowBarNow(true), Screenshot.RefreshBar(), Screenshot.HideSoon()
@@ -639,7 +641,7 @@ class Screenshot {
         if Screenshot.EndText()
             return 0
         if IsObject(Marks.Current)
-            Marks.Current := "", DllCall("ReleaseCapture")
+            Marks.Current := "", Marks.Rebuild(), DllCall("ReleaseCapture")
         else if (Marks.Tool != "")                                          ; puts the tool away
             SetTimer(() => Screenshot.Do(Marks.Tool), -1)
         else if (!IsObject(Screenshot.Start) && !Screenshot.Adjusting)
@@ -659,7 +661,9 @@ class Screenshot {
             return
         up := (wParam << 32 >> 48) > 0
         if Screenshot.Adjusting {
-            if Marks.Hides(Marks.Type)
+            if (Marks.Type = "Spot")
+                Screenshot.Restyle("Dark", Marks.NextDark(Marks.Style("Dark"), up), true)
+            else if Marks.Hides(Marks.Type)
                 Screenshot.Restyle("Block", Marks.NextBlock(Marks.Style("Block"), up), true)
             else if (Marks.Type != "" && wParam & 8)                        ; MK_CONTROL
                 Screenshot.Restyle("Opacity", Min(Max((up ? Marks.Style("Opacity") // 10 + 1 : Ceil(Marks.Style("Opacity") / 10) - 1) * 10, 10), 100), true)
@@ -690,6 +694,7 @@ class Screenshot {
             Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
         for look in Marks.Looks
             Marks.Look := (Settings.Recall("Look") = look) ? look : Marks.Look
+        dark := Settings.Recall("Dark", 60), Marks.Dark := IsInteger(dark) ? Min(Max(Integer(dark), 10), 90) : 60, Marks.Shape := (Settings.Recall("Shape") = "Ellipse") ? "Ellipse" : "Round"
         font := Settings.Recall("Font"), Marks.Font := IsObject(font) ? "" : Gdip.FontName(font)
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
@@ -768,10 +773,12 @@ class Screenshot {
 
     ; A button of the bar, or its key
     static Do(id) {
-        if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
+        if TextTools.Match(id, "^(Width|Block|Color|Dark)(\d+)$", &m)
             return Screenshot.Restyle(m[1], Integer(m[2]))
         if TextTools.Match(id, "^(Head|Look)(\w+)$", &m)
             return Screenshot.Restyle(m[1], m[2])
+        if TextTools.Match(id, "^Spot(\w+)$", &m)
+            return Screenshot.Restyle("Shape", m[1])
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
@@ -803,7 +810,7 @@ class Screenshot {
         part := (name = "Block") ? "Width" : name
         if IsObject(Screenshot.Editor)
             Screenshot.Editor.Mark.%part% := value, Screenshot.Editor.Restyle()
-        else if IsObject(Marks.Active)
+        else if (IsObject(Marks.Active) || name = "Dark" && Marks.Spots.Length)   ; how dark: seen at once, also with the tool chosen
             Marks.Change(part, value, wheel), Screenshot.RedrawAll()
         Screenshot.RefreshBar()
     }
@@ -971,7 +978,7 @@ class Screenshot {
                     case "Area":
                         area := part                                        ; (a function made in a for loop doesn't see the loop's variable)
                         Screenshot.InLasso(memory, 0, 0, () => copy(Marks.Picture.Dc, area.X, area.Y, area.W, area.H), left, top)
-                        if IsObject(mark := Marks.Current)
+                        if (IsObject(mark := Marks.Current) && mark.Type != "Spot")   ; (that one is in the picture already)
                             Screenshot.PaintMark(memory, mark, part, left, top)
                         Screenshot.Frame(memory, part, accent, Settings.Get("OutlineWidth"))
                         if Screenshot.Adjusting
@@ -1093,7 +1100,7 @@ class Screenshot {
         else
             WinSetTitle("ALTRunScreenshot", A_ScriptHwnd)
         Screenshot.Out := plain ? shot : Screenshot.Bordered(shot)
-        Marks.Source := Marks.Layer := Screenshot.Screen := Screenshot.Dim := "", Marks.Tool := "", Marks.List := []   ; the pictures of the whole screen aren't needed any more
+        Marks.Source := Marks.Layer := Marks.Darker := Screenshot.Screen := Screenshot.Dim := "", Marks.Tool := "", Marks.List := []   ; the pictures of the whole screen aren't needed any more
         if (action = "" || action = "Done")
             Screenshot.ShowCopying(Screenshot.Out, area)
         if (action != "Scroll" && action != "Record")
