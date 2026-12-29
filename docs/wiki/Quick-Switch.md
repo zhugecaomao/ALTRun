@@ -37,6 +37,7 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 
 - ALTRun only types once the caret is in the **File Name** box. When it doesn't get there, nothing is typed and the dialog stays where it is, so a jump never saves or opens a file by mistake.
 - Other WPS windows (Print, Font, Find and Replace, messages) are left alone.
+- In the Chinese version, when you aren't signed in and Save As shows the page that asks you to sign in to WPS Cloud, WPS doesn't go to a typed folder. Click a place under **本地位置** (local places) first, for example **此电脑**; the file name comes back, and the jump works.
 - The panel's search finds folders here, not files.
 - Not in WPS running as administrator.
 
