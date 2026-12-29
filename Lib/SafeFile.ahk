@@ -22,7 +22,7 @@
 ;   SafeFile.WriteText("x.txt", text)
 ;   SafeFile.Write("x.bin", (out) => out.RawWrite(buf, buf.Size), buf.Size)   writer gets the File object (opened as UTF-8 without BOM);
 ;                                            then how many bytes it writes
-;   count := SafeFile.CleanUp(folder, "i)^x\.txt$")   deletes temporary files left behind in folder by writes of the files that match, a day old or more
+;   count := SafeFile.CleanUp(folder, "i)^x\.txt$")   deletes temporary files left behind in folder by writes of the files that match, 10 minutes old or more
 ;   text := SafeFile.ReadText("x.txt")       tries again while the file is busy, then throws; never "" for a file that couldn't be read
 ;===============================================================================
 
@@ -99,14 +99,15 @@ class SafeFile {
     }
 
     ; Deletes the temporary files that writes left behind in folder (not its subfolders) and returns how many. Only of the files whose name
-    ; matches filePattern: the folder may hold other programs' files. Only from days ago: a write of another running copy may be going on
-    static CleanUp(folder, filePattern, days := 1) {
+    ; matches filePattern: the folder may hold other programs' files. Only when minutes old: a write of another running copy may be
+    ; going on (it takes seconds: MoveTries)
+    static CleanUp(folder, filePattern, minutes := 10) {
         count := 0
         Loop Files RTrim(folder, "\") "\*.tmp", "F" {
             if (!TextTools.Match(A_LoopFileName, "i)^(.+)\.\d+\.\d+\.tmp$", &m) || !TextTools.Match(m[1], filePattern)
-                || DateDiff(A_Now, A_LoopFileTimeModified, "Hours") < days * 24)
+                || DateDiff(A_Now, A_LoopFileTimeModified, "Minutes") < minutes)
                 continue
-            try FileDelete(A_LoopFilePath), count++                         ; still held: the next start tries again
+            try FileDelete(A_LoopFilePath), count++                         ; still held: the next time tries again
         }
         return count
     }
