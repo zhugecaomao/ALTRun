@@ -141,7 +141,13 @@ class Words {
             result := StrReplace(result, "{" A_Index "}", value)
         return result
     }
-    static Tip(id) => TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m) ? Words.Get("Tip." m[1]) : Words.Get("Tip." id)
+    ; What a button does and its keys; while choosing also the middle button, on the one it stands for (Settings.Middle)
+    static Tip(id) {
+        tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m) ? m[1] : id))
+        if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
+            return tip
+        return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
+    }
 }
 
 class Screenshot {

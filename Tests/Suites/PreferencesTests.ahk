@@ -1755,9 +1755,9 @@ class PreferencesTests {
                 if (ctrl.Type = "Text")
                     texts .= ctrl.Text "`n"
             }
-            eq("four links", StrSplit(link.Text, "<a ").Length - 1, 4)
+            eq("three links", StrSplit(link.Text, "<a ").Length - 1, 3)
             eq("no bare website address", InStr(link.Text, ">zhugecaomao.github.io"), 0)
-            eq("issues link", InStr(link.Text, App.RepoUrl "/issues/new/choose") > 0, true)
+            eq("no issues link: Report a Problem... is below", InStr(link.Text, "/issues"), 0)
             eq("copyright", InStr(texts, "© 2013–" SubStr(App.Version, 1, 4) " zhugecaomao") > 0, true)
             eq("settings file row removed", InStr(texts, AppSettings.File), 0)
             eq("data folder: one line, path ellipsis", IsObject(folder) && (ControlGetStyle(folder) & 0x8100) = 0x8100, true)
