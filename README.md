@@ -62,6 +62,14 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Your own commands first for a Markdown file"></td>
 </tr>
 <tr>
+<td width="50%" align="center"><b>Screenshots</b>: <code>PrintScreen</code> takes an area, a window or the whole screen; add arrows, text or a mosaic, then copy, save or pin it in front (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots">more</a>)</td>
+<td width="50%" align="center"><b>Long screenshots and recording</b>: scroll a whole page into one picture, record as MP4 or GIF, or read the text in a picture, all offline (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots#long-screenshots">more</a>)</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/screenshot-marks.png" alt="A screenshot with a highlight, a mosaic, a frame, a text and an arrow, and its toolbar"></td>
+<td width="50%"><img src="docs/images/screenshots/screenshot-recording.png" alt="Recording an area: its frame, and the bar with the time and Stop"></td>
+</tr>
+<tr>
 <td width="50%" align="center"><b>Clipboard history</b>: <code>Ctrl+Alt+C</code> brings back copied text (with its formatting), files and images; filter and paste (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard">more</a>)</td>
 <td width="50%" align="center"><b>Snippets</b>: type <code>;thx</code> in any program to expand a reply, a signature or an address (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Snippets">more</a>)</td>
 </tr>
@@ -117,7 +125,6 @@ The screenshots are made automatically by [Tests/Screenshots](Tests/Screenshots/
 ## More features
 - **Search**: browser bookmarks and history, recent files, pinned, frequent and recent items, system commands and 40+ Windows Settings pages, a terminal (`>ipconfig`), large type
 - **Customize**: custom commands with arguments, environment variables for paths, content types, custom hotkeys, Send to ALTRun from Explorer, a [script library](https://zhugecaomao.github.io/ALTRun/#scripts)
-- **Screenshots**: drawing, pinned pictures, long screenshots, recording (MP4 / GIF), reading text, all offline ([more](https://github.com/zhugecaomao/ALTRun/wiki/Screenshots))
 - **Tools**: date stamp while renaming (`Ctrl+D`), folder sync with robocopy, delayed start, Caps Lock to switch the input method, PT Tools for structural engineers
 - **Interface**: English, Simplified Chinese, Traditional Chinese and Japanese
 

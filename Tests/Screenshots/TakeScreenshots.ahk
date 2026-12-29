@@ -92,6 +92,8 @@ class Shots {
             ["spf2m",       Shots.Theme, "", () => Shots.ToolWindow("SPF2M.ahk", "SPF2M")],
             ["demo",        Shots.Theme, "", () => Shots.Demo(), () => Shots.PrepareDemo()],
             ["demo-dark",   "Dark",  "", () => Shots.Demo("demo-dark"), () => Shots.PrepareDemo()],   ; the same in the Dark theme: the README shows it in GitHub's dark mode
+            ["screenshot-marks", Shots.Theme, "", () => Shots.ScreenshotMarks()],    ; README: a screenshot being drawn on, with its toolbar
+            ["screenshot-recording", Shots.Theme, "", () => Shots.ScreenshotRecording()],   ; README: an area being recorded
             ["demo-quickswitch", Shots.Theme, "", () => Shots.DemoQuickSwitch(), () => Shots.WriteRecentFolders()],   ; feature animations (README, site, Wiki)
             ["demo-clipboard",   Shots.Theme, "", () => Shots.DemoClipboard(), () => Shots.WriteClipboard()],
             ["demo-snippets",    Shots.Theme, "", () => Shots.DemoSnippets()],
@@ -770,6 +772,8 @@ class Shots {
             if pid
                 try ProcessClose(pid)
         Shots.HelperPid := 0, Shots.SamplePids := []
+        if IsObject(Shots.Page)                                             ; the page of the screenshot scenes
+            Shots.Page.Destroy(), Shots.Page := ""
         if Shots.DemoTasks {                                                ; the delayed start scenes' tasks
             try DelayedStart.Sync([])
             Shots.DemoTasks := false
@@ -1067,6 +1071,92 @@ class Shots {
         DllCall("SetWindowRgn", "Ptr", hwnd, "Ptr", rgn, "Int", true)      ; the window owns the region now
         Sleep(500)
         return [note, hwnd]
+    }
+
+    ; A screenshot of a sample page being drawn on: highlighter, mosaic over an address, a frame, a text and an arrow, the toolbar below it.
+    ; The extension is started by itself with its default settings; the mouse draws as a user does. Points are in units of the page
+    static ScreenshotMarks() {
+        page := Shots.SamplePage("Annual Report 2026")
+        page.SetFont("s16 bold"), page.AddText("x34 y50", "Visitors in 2026"), page.SetFont("s9 norm c666666")
+        page.AddText("x34 y84", "In thousands: open days, guided tours and school groups")
+        for month, count in Map(1, 12, 2, 15, 3, 21, 4, 18, 5, 26, 6, 34, 7, 31, 8, 22) {
+            x := 40 + (month - 1) * 76, h := count * 5
+            page.AddText("x" x " y" 314 - h " w44 h" h " Background" (month = 6 ? "2F6FDE" : "9DBDF0"))
+            page.AddText("x" x " y" 296 - h " w44 Center", count), page.AddText("x" x " y318 w44 Center", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"][month])
+        }
+        page.AddText("x34 y346", "Questions? Anna Miller, anna.miller@example.com, +1 555 0100")
+        Shots.StartScreenshot("", "AfterChoosing=adjust")
+        Shots.Drag(page, 16, 36, 664, 372)
+        if !(bar := WinWait("ALTRun Screenshot Bar", , 10))
+            throw Error("no toolbar")
+        Sleep(300), tools := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+        press(name) {
+            WinGetPos(&x, &y, , , bar)
+            for index, tool in tools
+                if (tool = name)
+                    MouseMove(x + Round((4 + index * 30 - 15) * Shots.Scale), y + Round(19 * Shots.Scale), 2), Sleep(100), Click(), Sleep(400)
+        }
+        press("Marker"), Shots.Drag(page, 36, 64, 186, 64)
+        press("Mosaic"), Shots.Drag(page, 157, 342, 420, 366)
+        press("Rect"), Shots.Drag(page, 412, 116, 472, 338)
+        press("Text"), Shots.PagePoint(page, 550, 94, &x, &y), MouseMove(x, y, 2), Click(), Sleep(500), SendText("Best month"), Sleep(300)
+        Shots.PagePoint(page, 640, 240, &x, &y), MouseMove(x, y, 2), Click(), Sleep(400)      ; (a click beside a text ends it)
+        press("Arrow"), Shots.Drag(page, 544, 114, 478, 132)
+        Sleep(800)
+        return page.Hwnd
+    }
+
+    ; An area of a sample page being recorded: its frame, and the bar with the time. GIF: it starts at once, the MP4 encoder can take seconds
+    static ScreenshotRecording() {
+        page := Shots.SamplePage("Paper Plane")
+        page.SetFont("s16 bold"), page.AddText("x34 y50", "A paper plane in four steps"), page.SetFont("s9 norm c666666")
+        page.AddText("x34 y84", "One sheet of A4 paper, no scissors, about two minutes")
+        for step in [["Fold it in half", "Lengthwise, then open it again", "2F6FDE"], ["Fold the corners", "Both upper ones to the middle", "0F9F6E"], ["Fold the sides", "To the middle again, press well", "D97706"], ["Fold the wings", "Down on both sides, level", "7C3AED"]] {
+            y := 120 + (A_Index - 1) * 62
+            page.AddText("x34 y" y " w612 h52 BackgroundF1F4F9"), page.AddText("x34 y" y " w6 h52 Background" step[3])
+            page.SetFont("s16 bold c" step[3]), page.AddText("x56 y" y + 10 " w30 BackgroundTrans", A_Index)
+            page.SetFont("s11 bold c222222"), page.AddText("x96 y" y + 6 " w500 BackgroundTrans", step[1])
+            page.SetFont("s9 norm c666666"), page.AddText("x96 y" y + 28 " w500 BackgroundTrans", step[2])
+        }
+        Shots.StartScreenshot("record", "AfterChoosing=copy`nRecordFormat=gif`nRecordHideBar=0")
+        Shots.Drag(page, 16, 36, 664, 382)
+        if !WinWait("ALTRun Screenshot Recording", , 30)
+            throw Error("not recording")
+        Sleep(7500)
+        return page.Hwnd
+    }
+
+    ; A page with made-up content in front of the backdrop, 680 units wide; closed by CloseHelpers. The search window shown at start-up is hidden
+    static Page := ""
+    static SamplePage(title) {
+        search := Shots.SearchWindow(), ControlSend("{Esc}", "Edit1", search)
+        if !WinWaitClose(search, , 5)
+            throw Error("search window not hidden")
+        Shots.Page := page := Gui("+AlwaysOnTop", title), page.BackColor := "FFFFFF", page.SetFont("c222222", "Segoe UI")
+        SendMessage(0x80, 0, LoadPicture("imageres.dll", "Icon15 h" Round(16 * Shots.Scale), &imageType), page)   ; WM_SETICON: not AutoHotkey's
+        page.Show("w680 h460")
+        return page
+    }
+
+    ; The screenshot extension on its own, as ALTRun starts it, with English texts (ScreenshotCheck.ahk does the same)
+    static StartScreenshot(mode, settings) {
+        texts := "", source := FileRead(Shots.RepoDir "\Src\Core\I18n.ahk", "UTF-8"), pos := 1
+        while (pos := RegExMatch(source, 's\["Shot\.([\w.]+)"\] := "(.*)"', &m, pos))
+            texts .= m[1] "=" StrReplace(StrReplace(m[2], "``n", "\n"), '``"', '"') "`n", pos += m.Len
+        try FileDelete(A_Temp "\ALTRun-shots-state.json")
+        EnvSet("ALTRUN_SHOT_TEXT", texts), EnvSet("ALTRUN_SHOT", settings "`nFolder=" A_Temp "`nStateFile=" A_Temp "\ALTRun-shots-state.json")
+        Sleep(500), Run('"' A_AhkPath '" "' Shots.RepoDir '\Src\Extensions\Screenshot\Screenshot.ahk" ' mode, , , &pid), Shots.SamplePids.Push(pid)
+        EnvSet("ALTRUN_SHOT_TEXT"), EnvSet("ALTRUN_SHOT")
+        if !WinWait("ALTRun Screenshot ahk_pid " pid, , 15)
+            throw Error("no overlay")
+        Sleep(600)
+    }
+
+    static PagePoint(page, x, y, &screenX, &screenY) => (WinGetClientPos(&left, &top, , , page), screenX := left + Round(x * Shots.Scale), screenY := top + Round(y * Shots.Scale))
+    static Drag(page, x1, y1, x2, y2) {
+        SendMode("Event"), CoordMode("Mouse", "Screen"), SetMouseDelay(15)
+        Shots.PagePoint(page, x1, y1, &fromX, &fromY), Shots.PagePoint(page, x2, y2, &toX, &toY)
+        MouseMove(fromX, fromY, 3), Sleep(80), Click("Down"), MouseMove((fromX + toX) // 2, (fromY + toY) // 2, 4), MouseMove(toX, toY, 4), Sleep(80), Click("Up"), Sleep(300)
     }
 
     ; The search window shown over Notepad (the sample notes): a second start brings the running ALTRun's search window over it,

@@ -152,11 +152,14 @@ jobs:
         shell: pwsh
         timeout-minutes: 10                              # usually seconds; once it hung for 15 minutes waiting on pip (a network hang on the runner)
         run: |
-          Wait-Process -Id $env:PIP_PID -Timeout 300 -ErrorAction SilentlyContinue   # the background install (above), at most 5 minutes
-          if (Get-Process -Id $env:PIP_PID -ErrorAction SilentlyContinue) {
+          # The background install (above), at most 5 minutes. Only a process called python: once pip has ended, Windows gives its ID to another
+          # process, and when that was this step's own shell, the step stopped itself (exit code -1, 2026-12-29)
+          $pip = { Get-Process -Id $env:PIP_PID -ErrorAction SilentlyContinue | Where-Object Name -like "python*" }
+          & $pip | Wait-Process -Timeout 300 -ErrorAction SilentlyContinue
+          if (& $pip) {
             Write-Host "::warning::The background pip install didn't finish in 5 minutes; installing again"
             Get-Content pip.log, pip.err -ErrorAction SilentlyContinue
-            Stop-Process -Id $env:PIP_PID -Force -ErrorAction SilentlyContinue
+            & $pip | Stop-Process -Force -ErrorAction SilentlyContinue
           }
           python -m pip install --quiet --disable-pip-version-check --timeout 30 pillow   # makes sure it's there
           python Tests/Screenshots/RoundCorners.py docs/images/screenshots
