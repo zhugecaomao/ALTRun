@@ -53,6 +53,7 @@ The rules:
 - **When you quit ALTRun**, every hidden window is shown again. When ALTRun restarts (saving Preferences, an update), they stay hidden and stay on the list. If ALTRun is ended by force or crashes, they are shown the next time it starts
 - **A program that brings its hidden window to the front itself** (you start it again, or open a file with it): the window is shown and leaves the list. Firefox doesn't do that: with its window hidden, a web address you open goes into the hidden window. Show it from the list
 - **File Explorer tabs**: hiding a tab hides its whole window with all its tabs. Hidden, it is one entry with the window's own title (`Projects and 2 more tabs - File Explorer`)
+- **AutoCAD**: if the taskbar buttons of the drawings stay after hiding (reported for AutoCAD 2020), type `TASKBAR` on the AutoCAD command line and set it to 0: all drawings then share one taskbar button, which goes and comes back with the window. 1, a button for each drawing, is AutoCAD's default
 - **Closing a hidden window** (`→`, **Close Window**) shows it first, since its program may ask about unsaved changes
 - The hidden list is about one Windows session: after signing out or a restart of the PC there is nothing left to show
 
