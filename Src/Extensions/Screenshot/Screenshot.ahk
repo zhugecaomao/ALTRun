@@ -613,12 +613,11 @@ class Screenshot {
         Screenshot.MouseThen(lParam, &x, &y), index := Marks.At(x - Screenshot.X, y - Screenshot.Y)
         if ((Marks.Tool = "" || index && index = Marks.Selected) && Screenshot.PartAt(x, y) = "Move") {
             if (index && Marks.List[index].Type = "Text")                   ; a text: typed on
-                SetTimer(() => Screenshot.TypeText(Marks.List[index].Clone(), index), -1)
-            else if !index
-                SetTimer(() => Screenshot.Do("Done"), -1)
-            return 0
+                return (SetTimer(() => Screenshot.TypeText(Marks.List[index].Clone(), index), -1), 0)
+            if (!index && Screenshot.MarkPartAt(x, y) = "")                 ; (its handles go out a little further than the mark)
+                return (SetTimer(() => Screenshot.Do("Done"), -1), 0)
         }
-        return Screenshot.OnDown(wParam, lParam, msg, hwnd)
+        return Screenshot.OnDown(wParam, lParam, msg, hwnd)                 ; also any other mark: selected with a click, then pulled at once
     }
 
     ; The middle button (Settings.Middle): pins, saves or reads the area, or the window under the mouse

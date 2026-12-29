@@ -1080,13 +1080,13 @@ class Shots {
         page.SetFont("s16 bold"), page.AddText("x34 y50", "Visitors in 2026"), page.SetFont("s9 norm c666666")
         page.AddText("x34 y84", "In thousands: open days, guided tours and school groups")
         for month, count in Map(1, 12, 2, 15, 3, 21, 4, 18, 5, 26, 6, 34, 7, 31, 8, 22) {
-            x := 40 + (month - 1) * 76, h := count * 5
+            x := 40 + (month - 1) * 82, h := count * 5
             page.AddText("x" x " y" 314 - h " w44 h" h " Background" (month = 6 ? "2F6FDE" : "9DBDF0"))
             page.AddText("x" x " y" 296 - h " w44 Center", count), page.AddText("x" x " y318 w44 Center", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"][month])
         }
         page.AddText("x34 y346", "Questions? Anna Miller, anna.miller@example.com, +1 555 0100")
         Shots.StartScreenshot("", "AfterChoosing=adjust")
-        Shots.Drag(page, 16, 36, 664, 372)
+        Shots.Drag(page, 16, 36, 694, 372)
         if !(bar := WinWait("ALTRun Screenshot Bar", , 10))
             throw Error("no toolbar")
         Sleep(300), tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Spot"]
@@ -1098,10 +1098,10 @@ class Shots {
         }
         press("Marker"), Shots.Drag(page, 36, 64, 186, 64)
         press("Mosaic"), Shots.Drag(page, 157, 342, 420, 366)
-        press("Rect"), Shots.Drag(page, 412, 116, 472, 338)
-        press("Text"), Shots.PagePoint(page, 550, 94, &x, &y), MouseMove(x, y, 2), Click(), Sleep(500), SendText("Best month"), Sleep(300)
-        Shots.PagePoint(page, 640, 240, &x, &y), MouseMove(x, y, 2), Click(), Sleep(400)      ; (a click beside a text ends it)
-        press("Arrow"), Shots.Drag(page, 544, 114, 478, 132)
+        press("Rect"), Shots.Drag(page, 442, 116, 502, 338)
+        press("Text"), Shots.PagePoint(page, 580, 94, &x, &y), MouseMove(x, y, 2), Click(), Sleep(500), SendText("Best month"), Sleep(300)
+        Shots.PagePoint(page, 670, 240, &x, &y), MouseMove(x, y, 2), Click(), Sleep(400)      ; (a click beside a text ends it)
+        press("Arrow"), Shots.Drag(page, 574, 114, 508, 132)
         Sleep(800)
         return page.Hwnd
     }
@@ -1113,20 +1113,20 @@ class Shots {
         page.AddText("x34 y84", "One sheet of A4 paper, no scissors, about two minutes")
         for step in [["Fold it in half", "Lengthwise, then open it again", "2F6FDE"], ["Fold the corners", "Both upper ones to the middle", "0F9F6E"], ["Fold the sides", "To the middle again, press well", "D97706"], ["Fold the wings", "Down on both sides, level", "7C3AED"]] {
             y := 120 + (A_Index - 1) * 62
-            page.AddText("x34 y" y " w612 h52 BackgroundF1F4F9"), page.AddText("x34 y" y " w6 h52 Background" step[3])
+            page.AddText("x34 y" y " w642 h52 BackgroundF1F4F9"), page.AddText("x34 y" y " w6 h52 Background" step[3])
             page.SetFont("s16 bold c" step[3]), page.AddText("x56 y" y + 10 " w30 BackgroundTrans", A_Index)
             page.SetFont("s11 bold c222222"), page.AddText("x96 y" y + 6 " w500 BackgroundTrans", step[1])
             page.SetFont("s9 norm c666666"), page.AddText("x96 y" y + 28 " w500 BackgroundTrans", step[2])
         }
         Shots.StartScreenshot("record", "AfterChoosing=copy`nRecordFormat=gif`nRecordHideBar=0")
-        Shots.Drag(page, 16, 36, 664, 382)
+        Shots.Drag(page, 16, 36, 694, 382)
         if !WinWait("ALTRun Screenshot Recording", , 30)
             throw Error("not recording")
         Sleep(7500)
         return page.Hwnd
     }
 
-    ; A page with made-up content in front of the backdrop, 680 units wide; closed by CloseHelpers. The search window shown at start-up is hidden
+    ; A page with made-up content in front of the backdrop, 710 units wide (the toolbar of a screenshot fits); closed by CloseHelpers. The search window shown at start-up is hidden
     static Page := ""
     static SamplePage(title) {
         search := Shots.SearchWindow(), ControlSend("{Esc}", "Edit1", search)
@@ -1134,7 +1134,7 @@ class Shots {
             throw Error("search window not hidden")
         Shots.Page := page := Gui("+AlwaysOnTop", title), page.BackColor := "FFFFFF", page.SetFont("c222222", "Segoe UI")
         SendMessage(0x80, 0, LoadPicture("imageres.dll", "Icon15 h" Round(16 * Shots.Scale), &imageType), page)   ; WM_SETICON: not AutoHotkey's
-        page.Show("w680 h460")
+        page.Show("w710 h460")
         return page
     }
 
