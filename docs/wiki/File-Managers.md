@@ -20,12 +20,32 @@ Preferences → General → **File manager**: the program, optionally followed b
 
 **Open folders in a new tab** (below it, `General.FolderNewTab`, off by default) opens folders in a new tab of a window already open instead of a new window.
 
+### Folders that are already open
+**Switch to a folder that is already open** (below **File manager**, `General.SwitchToOpenFolder`, on by default) saves you a second window of the same folder. It works with File Explorer; ALTRun can't find out which tabs other file managers have open, so the option is grayed out when one is set.
+
+| You are in `D:\Projects` and press `Enter` on `D:\Reports` in ALTRun | What happens |
+|---|---|
+| `D:\Reports` is open in another tab of the window | that tab is shown |
+| it is open in another window, also a minimized one | that window comes to the front, with the tab shown |
+| it is open several times | the frontmost window is used, and in it the tab already shown before the others |
+| it isn't open | it opens as before: in a new window, or in a new tab with **Open folders in a new tab** |
+
+`Ctrl+Enter` (Reveal in File Manager) works the same way: when the file's folder is open, ALTRun switches to it and selects the file there.
+
+- ALTRun only switches between tabs. The tab with `D:\Projects` stays where it is, with its folder and selection. (Searching *inside* a folder is different: [Search Current Folder and Type to Search](File-Search#searching-the-current-folder) show a result in the tab you started from.)
+- Windows on another virtual desktop and windows hidden with [Hide Window](Window-Switching#hiding-windows) aren't used; the folder is opened again on this desktop
+- A folder reached in two ways (`N:\Data` and `\\server\share\Data`, or a link and its target) counts as two folders
+- A tab that shows search results isn't taken for the folder that was searched
+- When File Explorer doesn't answer or the tab can't be shown, the folder opens as before
+- To have the same folder in two windows, press `Ctrl+N` in File Explorer, or untick the option
+
 ## What works with each file manager
 
 | | File Explorer | Total Commander | Directory Opus | Arke 0.8.0+ | ZSDesk 0.3.6+ | Others |
 |---|---|---|---|---|---|---|
 | Open a folder (`Enter` on a folder, folder commands) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Reveal in File Manager (`Ctrl+Enter`): the folder, with the item selected | ✓ | ✓ (ALTRun adds `/P`) | the folder only | with "new tab": ✓; else the folder only | ✓ (`/select,`) | the folder only ([Pulse](#pulse): ✓) |
+| Switch to a folder that is already open | ✓ | - | - | - | - | - |
 | Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | ✓ (asked through its interface) | its own settings | its own parameters |
 | `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | ✓ | - |
 | Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window | the tab shown of every window | - |

@@ -38,8 +38,12 @@ class PrefsPages {
             PrefsForm.Section("Prefs.Section.Language")
             PrefsForm.Row("General.Language", "Prefs.Language", 190, "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels())
             PrefsForm.Section("Prefs.Section.Programs")
-            PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file")
-            PrefsForm.Sub(1), PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            manager := PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file").Box
+            PrefsForm.Sub(1)
+            switchToOpen := PrefsForm.Check("General.SwitchToOpenFolder", "Prefs.SwitchToOpenFolder")
+            PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            onlyExplorer := (*) => switchToOpen.Enabled := ActionCatalog.IsExplorerSetting(manager.Value)   ; other file managers don't list their tabs
+            onlyExplorer(), manager.OnEvent("Change", onlyExplorer)
             browser := PrefsForm.Row("General.Browser", "Prefs.Browser", "L", "file").Box
             Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))      ; empty = the default browser (the parameters are explained in the wiki)
             editor := PrefsForm.Row("General.Editor", "Prefs.TextEditor", "L", "file").Box   ; scripts, ALTRun.json and logs (#908)

@@ -1059,6 +1059,16 @@ class CoreTests {
             general["FolderNewTab"] := saved
         eq("default off", AppSettings.Defaults()["General"]["FolderNewTab"], 0)
 
+        ; A folder open already (General.SwitchToOpenFolder): which tab of a window, short paths, only with File Explorer
+        eq("switch to an open folder: default on", AppSettings.Defaults()["General"]["SwitchToOpenFolder"], 1)
+        tabs := [{Tab: 11, Name: "A", Path: "C:\A"}, {Tab: 12, Name: "B", Path: "C:\B"}, {Tab: 13, Name: "B", Path: "c:\b"}, {Tab: 14, Name: "Home", Path: ""}]
+        eq("open folder: the tab shown first", ExplorerTabs.PickTab(tabs, 13, "C:\B\"), 13)
+        eq("open folder: else the first with it", ExplorerTabs.PickTab(tabs, 11, "C:\B"), 12)
+        eq("open folder: none / Home / a subfolder", ExplorerTabs.PickTab(tabs, 14, "C:\C") "|" ExplorerTabs.PickTab(tabs, 14, "") "|" ExplorerTabs.PickTab(tabs, 11, "C:\A\x"), "0|0|0")
+        eq("long path: without ~ / a share / missing: unchanged", ExplorerTabs.LongPath("C:\A") "|" ExplorerTabs.LongPath("\\nas\a~1") "|" ExplorerTabs.LongPath("C:\no such~1"), "C:\A|\\nas\a~1|C:\no such~1")
+        eq("file manager setting: Explorer", ActionCatalog.IsExplorerSetting("") "|" ActionCatalog.IsExplorerSetting("explorer.exe") "|" ActionCatalog.IsExplorerSetting('"C:\Windows\Explorer.exe" /e')
+            "|" ActionCatalog.IsExplorerSetting("C:\Apps\TotalCMD64\TOTALCMD64.exe /O"), "1|1|1|0")
+
         ; Ctrl+Enter on a custom command whose program is given by name: the program's own folder (PATH, then App Paths)
         appKey := "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ALTRunTestReveal.exe"
         try {
@@ -1073,7 +1083,9 @@ class CoreTests {
         eq("reveal a full path: unchanged", ActionCatalog.RevealPath(A_WinDir "\no such file.txt"), A_WinDir "\no such file.txt")
 
         ; When a new tab isn't used: normal cases only to the debug log; Explorer failing once a run to the log even when it is off
-        logged := []
+        logged := [], savedGeneral := Map(), savedShow := ExplorerTabs.GetOwnPropDesc("ShowOpen")
+        for key in ["FileManager", "FolderNewTab", "SwitchToOpenFolder"]
+            savedGeneral[key] := general[key]
         savedOpen := ExplorerTabs.GetOwnPropDesc("Open"), savedRecord := Logger.GetOwnPropDesc("Record"), savedDebug := Logger.GetOwnPropDesc("Debug")
         savedWarned := ActionCatalog._tabWarned, savedError := ExplorerTabs.LastError, savedExpected := ExplorerTabs.LastErrorExpected, savedInfo := ExplorerTabs.SelectInfo
         fake := {Ok: false, Error: "", Expected: false, Info: ""}
@@ -1094,8 +1106,26 @@ class CoreTests {
             eq("tab but file not selected: written", ActionCatalog._InExplorerTab("C:\Demo", "report.pdf") "|" logged.Length "|" InStr(logged[4], "WRN: ActionCatalog: the file was not selected in the new Explorer tab (failed after 30 tries"), "1|4|1")
             fake.Info := "ok after 2 tries, 150 ms"
             eq("tab and file selected: nothing", ActionCatalog._InExplorerTab("C:\Demo", "report.pdf") "|" logged.Length, "1|4")
+
+            ; An open folder is shown before a new tab is asked for; not open: a new tab (when on), nothing logged
+            open := {Ok: true, Error: "", Expected: true}, calls := ""
+            ExplorerTabs.DefineProp("ShowOpen", {Call: (cls, folder, file := "") => (calls .= "show " folder ">" file " ", ExplorerTabs.LastError := open.Error, ExplorerTabs.LastErrorExpected := open.Expected, ExplorerTabs.SelectInfo := "", open.Ok)})
+            ExplorerTabs.DefineProp("Open", {Call: (cls, folder, file := "", *) => (calls .= "tab " folder ">" file " ", ExplorerTabs.SelectInfo := "", true)})
+            general["FileManager"] := "explorer.exe", general["FolderNewTab"] := 1, general["SwitchToOpenFolder"] := 1
+            ActionCatalog.OpenFolder(A_WinDir), ActionCatalog.Reveal(A_WinDir "\win.ini")
+            eq("open already: shown, no new tab", calls, "show " A_WinDir "> show " A_WinDir ">win.ini ")
+            calls := "", open.Ok := false, open.Error := "the folder isn't open"
+            ActionCatalog.OpenFolder(A_WinDir), ActionCatalog.Reveal(A_WinDir "\win.ini")
+            eq("not open: a new tab", calls "|" logged.Length, "show " A_WinDir "> tab " A_WinDir "> show " A_WinDir ">win.ini tab " A_WinDir ">win.ini |4")
+            calls := "", general["SwitchToOpenFolder"] := 0
+            ActionCatalog.OpenFolder(A_WinDir), ActionCatalog.Reveal(A_WinDir "\win.ini")
+            eq("setting off: not looked for", calls, "tab " A_WinDir "> tab " A_WinDir ">win.ini ")
+            ActionCatalog._tabWarned := false, open.Expected := false, open.Error := "UI Automation: x"
+            eq("the tab can't be shown: opened again, written", ActionCatalog._InOpenTab("C:\Demo") "|" logged.Length "|" InStr(logged[5], "WRN: ActionCatalog: switching to the open Explorer tab failed (UI Automation: x)"), "0|5|1")
         } finally {
-            ExplorerTabs.DefineProp("Open", savedOpen), Logger.DefineProp("Record", savedRecord), Logger.DefineProp("Debug", savedDebug)
+            for key, value in savedGeneral
+                general[key] := value
+            ExplorerTabs.DefineProp("ShowOpen", savedShow), ExplorerTabs.DefineProp("Open", savedOpen), Logger.DefineProp("Record", savedRecord), Logger.DefineProp("Debug", savedDebug)
             ActionCatalog._tabWarned := savedWarned, ExplorerTabs.LastError := savedError, ExplorerTabs.LastErrorExpected := savedExpected, ExplorerTabs.SelectInfo := savedInfo
         }
     }

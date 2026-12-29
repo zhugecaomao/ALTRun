@@ -167,6 +167,7 @@ class ActionCatalog {
     ; The context menu's commands of a packaged app (replaced in the tests: on a CI runner, which has no desktop shell, the Apps folder doesn't answer)
     static AppVerbs := (target) => ShellContextMenu([target]).Verbs()
 
+    ; General.SwitchToOpenFolder: with File Explorer, a folder open in a window or tab already is shown there (ExplorerTabs.ShowOpen).
     ; General.FolderNewTab: File Explorer opens the folder in a new tab of a window already open (ExplorerTabs; a new window as
     ; before when there is none or it fails), Total Commander gets /O /T (see TabArgs), Arke is asked for a new tab through its
     ; interface (its command line has no switch for it; when no Arke window answers, the command line as before); other file
@@ -175,6 +176,8 @@ class ActionCatalog {
         resolved := Path.WithRoot(Path.Resolve(target))
         manager := ActionCatalog.FileManagerCommand(AppSettings.General["FileManager"])
         if manager.Explorer {
+            if (AppSettings.General["SwitchToOpenFolder"] && ActionCatalog._InOpenTab(resolved))
+                return
             if (AppSettings.General["FolderNewTab"] && ActionCatalog._InExplorerTab(resolved))
                 return
             return Run('explorer.exe "' resolved '"')
@@ -212,6 +215,8 @@ class ActionCatalog {
         resolved := ActionCatalog.RevealPath(target)
         manager := ActionCatalog.FileManagerCommand(AppSettings.General["FileManager"])
         if manager.Explorer {
+            if (AppSettings.General["SwitchToOpenFolder"] && ActionCatalog._InOpenTab(ActionCatalog.ParentDir(resolved), Path.Leaf(resolved)))
+                return
             if (AppSettings.General["FolderNewTab"] && ActionCatalog._InExplorerTab(ActionCatalog.ParentDir(resolved), Path.Leaf(resolved)))
                 return
             return Run('explorer.exe /select,"' resolved '"')
@@ -286,6 +291,18 @@ class ActionCatalog {
         return resolved
     }
 
+    ; The Explorer window or tab where the folder is open already; false = open it as without the setting
+    static _InOpenTab(folder, file := "") {
+        if ExplorerTabs.ShowOpen(folder, file) {
+            if (file != "" && InStr(ExplorerTabs.SelectInfo, "failed") = 1)
+                ActionCatalog._TabProblem("the file was not selected in the open Explorer tab (" ExplorerTabs.SelectInfo ")")
+            return true
+        }
+        if !ExplorerTabs.LastErrorExpected
+            ActionCatalog._TabProblem("switching to the open Explorer tab failed (" ExplorerTabs.LastError "), opened the folder again instead")
+        return false
+    }
+
     ; A new tab of an Explorer window already open: the one in front before ALTRun was shown first; false = open a new window
     static _InExplorerTab(folder, file := "") {
         if ExplorerTabs.Open(folder, file, App.PreviousWindow) {
@@ -329,11 +346,17 @@ class ActionCatalog {
     static FileManagerCommand(setting) {
         parts := ActionCatalog.SplitCommand(setting)
         manager := {Exe: "", Args: parts.Args, Explorer: true}
-        if (parts.Program = "" || Path.Leaf(parts.Program) = "explorer.exe" || parts.Program = "explorer")
+        if ActionCatalog.IsExplorerSetting(setting)
             return manager
         if ((exe := ActionCatalog.ProgramPath(parts.Program, "file manager", "using File Explorer")) != "")
             manager.Exe := exe, manager.Explorer := false
         return manager
+    }
+
+    ; The FileManager setting names File Explorer (or nothing)
+    static IsExplorerSetting(setting) {
+        program := ActionCatalog.SplitCommand(setting).Program
+        return program = "" || Path.Leaf(program) = "explorer.exe" || program = "explorer"
     }
 
     ; The Browser setting -> {Exe, Args}: the program that opens web pages and its parameters (see SplitCommand / ProgramPath);

@@ -690,6 +690,7 @@ class AppSettings {
                 "LaunchAtLogin"       , 1,
                 "ShowTrayIcon"        , 1,
                 "FileManager"         , "explorer.exe",
+                "SwitchToOpenFolder"  , 1,                                  ; File Explorer: a folder open in a window or tab already is shown there, not opened again
                 "FolderNewTab"        , 0,                                  ; open folders in a new tab: File Explorer (Windows 11 22H2+, a window already open) / Total Commander (/O /T)
                 "Browser"             , "",                                 ; program that opens web pages, parameters can follow; "" = the default browser
                 "Editor"              , "",                                 ; text editor for scripts, ALTRun.json and logs, parameters can follow; "" = Windows' program for the type, else Notepad (#908)

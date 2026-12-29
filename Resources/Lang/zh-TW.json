@@ -628,6 +628,8 @@
   "Prefs.FileKeywords.Desc": "\"open 報告\" 搜尋名稱含 \"報告\" 的檔案和資料夾",
   "Prefs.FileManager": "檔案管理員",
   "Prefs.FileManager.Desc": "開啟資料夾用的程式, 例如 Total Commander、Directory Opus、Arke 或 ZSDesk; 可帶參數, {path} 代表路徑。預設: explorer.exe。<a href=\"{1}\">範例</a>",
+  "Prefs.SwitchToOpenFolder": "切換到已經開啟的資料夾",
+  "Prefs.SwitchToOpenFolder.Desc": "只用於檔案總管: 資料夾已經在某個視窗或索引標籤裡開啟時, 直接切換過去, 不再另外開啟. 其他索引標籤保持不變",
   "Prefs.FolderNewTab": "在新索引標籤中開啟資料夾",
   "Prefs.FolderNewTab.Desc": "檔案總管 (Windows 11 22H2+) 和 Arke (0.8.0+): 在最近用過的視窗裡開新索引標籤. Total Commander: 加 /O /T. 其他: 在上面填它的參數",
   "Prefs.Browser": "瀏覽器",

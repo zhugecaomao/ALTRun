@@ -144,7 +144,7 @@ A panel next to the dialog lists every open and recently used folder, with your 
 ![Dialog folder panel](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/quickswitch-favorites.png)
 
 ### File managers
-Open folders in Total Commander, Directory Opus, Arke or ZSDesk instead of File Explorer, in a new tab if you like. [More](File-Managers)
+Open folders in Total Commander, Directory Opus, Arke or ZSDesk instead of File Explorer, in a new tab if you like. In File Explorer, a folder that is already open is switched to instead of being opened again. [More](File-Managers)
 
 ### Type to Search and Search Current Folder
 With **Type to Search** on (off by default, Preferences → File Search), typing in File Explorer's file list opens a small panel over the list that searches the folder and its subfolders, and the chosen result is selected in the list as you go, as in Listary; in "This PC" a drive letter goes to that drive. The system command **Search Current Folder** (`SearchHere`), run from File Explorer, Total Commander, Directory Opus or Arke or given a hotkey, searches the current folder in the search window. [More](File-Search#searching-the-current-folder)

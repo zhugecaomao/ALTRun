@@ -627,6 +627,8 @@
   "Prefs.FileKeywords.Desc": "\"open 報告書\" で名前に \"報告書\" を含むファイルとフォルダーを検索します。",
   "Prefs.FileManager": "ファイルマネージャー",
   "Prefs.FileManager.Desc": "フォルダーを開くプログラム (例: Total Commander、Directory Opus、Arke、ZSDesk)。引数可、{path} はパス。既定: explorer.exe。<a href=\"{1}\">例</a>",
+  "Prefs.SwitchToOpenFolder": "すでに開いているフォルダーに切り替える",
+  "Prefs.SwitchToOpenFolder.Desc": "エクスプローラーのみ: ウィンドウやタブで開いているフォルダーは、もう一度開かずにそこへ切り替えます。ほかのタブはそのままです。",
   "Prefs.FolderNewTab": "フォルダーを新しいタブで開く",
   "Prefs.FolderNewTab.Desc": "エクスプローラー (Windows 11 22H2+) と Arke (0.8.0+): 最後に使ったウィンドウに新しいタブ。Total Commander: /O /T を追加。その他: 上の欄に独自のパラメーター。",
   "Prefs.Browser": "ブラウザー",

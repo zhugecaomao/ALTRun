@@ -15,6 +15,9 @@
 ;     folder the window's title shows, also with the window behind another one (the first item of the window is the first tab)
 ;   - WindowTabs lists every tab with its name and folder; SelectTab ("w", Enter on a tab) shows a tab with the window behind another,
 ;     minimized and in front, the first of 20 tabs, and one of two tabs with the same title (by its place)
+;   - ShowOpen (Enter on a folder that is open already): its tab is shown, with the window behind another and minimized, no tab or window is
+;     added and the tab left keeps its folder; a file is selected in it with Ctrl still held; the frontmost of two windows; a short path
+;     (PROGRA~1) is the same folder; a search in the folder isn't the folder; one that isn't open returns false
 ;   - ShowIn ("Search Current Folder", Enter on a result): the tab shown goes to a file's folder and selects it, no new tab; a file
 ;     in the folder already shown is only selected; a folder: the tab goes there; a window that is gone returns false
 ; Prints PASS / FAIL lines; the exit code is the number of failures. On a system without Explorer tabs it prints SKIP and exits 0
@@ -247,6 +250,77 @@ Main() {
     }
     check("select tab, already shown: true", ExplorerTabs.SelectTab(hwnd, ExplorerTabs.CurrentTab(hwnd)), ExplorerTabs.LastError)
     check("select tab, closed: false, expected", !ExplorerTabs.SelectTab(hwnd, 0x7FFF0001) && ExplorerTabs.LastErrorExpected, ExplorerTabs.LastError)
+
+    ; ShowOpen: a folder open already is shown where it is, and the tab that was in use keeps its folder (it is never sent elsewhere)
+    used := folders[1], wanted := folders[4]
+    windows := WinGetList("ahk_class CabinetWClass").Length, before := ExplorerTabs._Tabs(hwnd).Length
+    for each in ["in front", "behind", "minimized"] {
+        name := "show open, " each ": "
+        ExplorerTabs.SelectTab(hwnd, listed[place(used)].Tab)
+        WinActivate("ahk_id " hwnd), WinWaitActive("ahk_id " hwnd, , 3)
+        usedTab := ExplorerTabs.CurrentTab(hwnd)
+        if (each = "behind")
+            front.Show(), Sleep(200)
+        else if (each = "minimized")
+            WinMinimize("ahk_id " hwnd), Sleep(500)
+        t0 := A_TickCount
+        shown := ExplorerTabs.ShowOpen(wanted)
+        elapsed := A_TickCount - t0
+        check(name "done", shown, elapsed " ms, " ExplorerTabs.SelectInfo " " ExplorerTabs.LastError)
+        check(name "that folder is shown, in front", ExplorerTabs.SameFolder(ShownPath(hwnd), wanted) && WinActive("ahk_id " hwnd), "'" ShownPath(hwnd) "'")
+        check(name "the tab in use keeps its folder", usedTab != ExplorerTabs.CurrentTab(hwnd) && ExplorerTabs.SameFolder(ExplorerTabs._Path(hwnd, usedTab), used)
+            , "'" ExplorerTabs._Path(hwnd, usedTab) "'")
+        check(name "no tab or window more", ExplorerTabs._Tabs(hwnd).Length = before && WinGetList("ahk_class CabinetWClass").Length = windows
+            , ExplorerTabs._Tabs(hwnd).Length " tabs, " WinGetList("ahk_class CabinetWClass").Length " windows")
+    }
+    FileAppend("x", used "\second.txt")
+    Send("{Ctrl down}")                                                     ; Reveal is Ctrl+Enter
+    try shown := ExplorerTabs.ShowOpen(used, "second.txt")
+    finally
+        Send("{Ctrl up}")
+    check("show open, a file, Ctrl held: selected", shown && Selected(hwnd, used) = "second.txt", Selected(hwnd, used) "; " ExplorerTabs.SelectInfo " " ExplorerTabs.LastError)
+    check("show open, not open: false, expected", !ExplorerTabs.ShowOpen(root "\Pair 10 A\none") && ExplorerTabs.LastErrorExpected, ExplorerTabs.LastError)
+    check("show open, not open: no tab more", ExplorerTabs._Tabs(hwnd).Length = before, ExplorerTabs._Tabs(hwnd).Length " tabs")
+
+    short := Buffer(1024)
+    DllCall("GetShortPathNameW", "Str", ctrlFolder, "Ptr", short, "UInt", 512, "UInt")
+    short := StrGet(short, "UTF-16")
+    if InStr(short, "~")
+        check("find tab, a short path", IsObject(ExplorerTabs.FindTab(short)), short)
+    else
+        out("INFO find tab, a short path: not checked, this drive has none (" short ")")
+
+    searched := root "\Searched"                                            ; its only tab then shows a search in it
+    DirCreate(searched), FileAppend("x", searched "\note.txt")
+    ExplorerTabs.Open(searched)
+    check("find tab, before the search: found", IsObject(ExplorerTabs.FindTab(searched)))
+    item := ExplorerTabs.CurrentItem(hwnd), link := item.LocationURL
+    item.Navigate2("search-ms:query=note&crumb=location:" StrReplace(StrReplace(searched, ":", "%3A"), "\", "%5C"))
+    deadline := A_TickCount + 5000
+    while (item.LocationURL = link && item.LocationName = "Searched" && A_TickCount < deadline)
+        Sleep(50)
+    Sleep(500)
+    check("find tab, a search in the folder: not the folder", item.LocationName != "Searched" && !IsObject(ExplorerTabs.FindTab(searched)), "'" item.LocationName "' " item.LocationURL)
+
+    Run('explorer.exe "' used '"')                                          ; the folder in a second window too: the one in front is used
+    deadline := A_TickCount + 15000
+    while (WinGetList("ahk_class CabinetWClass").Length = windows && A_TickCount < deadline)
+        Sleep(50)
+    second := 0
+    for other in WinGetList("ahk_class CabinetWClass")
+        if (other != hwnd)
+            second := other
+    deadline := A_TickCount + 5000
+    while (second && !ExplorerTabs.SameFolder(ShownPath(second), used) && A_TickCount < deadline)
+        Sleep(50)
+    for each in [second, hwnd] {
+        name := "find tab, two windows, " (each = second ? "the new one" : "the first") " in front"
+        WinActivate("ahk_id " each), WinWaitActive("ahk_id " each, , 3)
+        found := ExplorerTabs.FindTab(used)
+        check(name, second && IsObject(found) && found.Window = each && found.Only = (each = second), IsObject(found) ? "window " found.Window ", only " found.Only : "none")
+    }
+    if second
+        try WinClose("ahk_id " second)
 
     check("window still open", WinExist("ahk_id " hwnd) != 0)
 

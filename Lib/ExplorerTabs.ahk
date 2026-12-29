@@ -27,6 +27,8 @@
 ;   ExplorerTabs.Supported()                          Windows 11 22H2 or later
 ;   ExplorerTabs.Open(folder [, file, preferred])     true = shown in a new tab of an open window (file selected in it);
 ;                                                     preferred: an Explorer window to use first (e.g. the one in front before)
+;   ExplorerTabs.ShowOpen(folder [, file])            true = the folder was open in a window or tab, which is shown now (file selected in
+;                                                     it); no tab changes its folder. false = not open (Windows 10 too: its windows)
 ;   ExplorerTabs.ShowIn(hwnd, folder [, file])        the tab shown in that window goes to the folder (unless it is there) and
 ;                                                     selects the file ("Search Current Folder"); no tabs needed (Windows 10 too)
 ;   ExplorerTabs.Reachable(folder)                    false when a network folder doesn't answer within NetworkTimeout
@@ -92,6 +94,58 @@ class ExplorerTabs {
             if (ExplorerTabs._running = 0)
                 ExplorerTabs._claimed.Clear()
         }
+    }
+
+    ; A folder that is open already: its window comes to the front with its tab shown, and file is selected in it. Tabs are only switched, never
+    ; sent elsewhere. Windows doesn't do this itself: explorer.exe "folder" always opens another window, ShellExecute only finds a tab that is
+    ; shown (probed on CI 2026-12-29). false: not open (expected), or the tab couldn't be shown (LastError)
+    static ShowOpen(folder, file := "") {
+        ExplorerTabs.LastError := "", ExplorerTabs.LastErrorExpected := false, ExplorerTabs.SelectInfo := ""
+        if !(found := ExplorerTabs.FindTab(folder))
+            return ExplorerTabs._Fail("the folder isn't open", true)
+        if !(found.Only || ExplorerTabs.SelectTab(found.Window, found.Tab))
+            return false                                                    ; SelectTab set LastError
+        ExplorerTabs._Show(found.Window)
+        if (file != "")
+            ExplorerTabs._Select(found.Window, found.Tab, file)
+        return true
+    }
+
+    ; {Window, Tab, Only: the window's only tab} of the tab showing folder, "" when none does: the frontmost window first, in it the tab shown
+    ; first. Windows on another virtual desktop don't count, nor do hidden ones. Two ways to one place (a mapped drive and its share, a link
+    ; and its target) are two folders, as in Explorer's address bar. About 16 ms with 6 tabs on CI
+    static FindTab(folder) {
+        if !WinExist("ahk_class CabinetWClass")
+            return ""
+        folder := ExplorerTabs.LongPath(folder), all := ExplorerTabs.WindowTabs()
+        for hwnd in WinGetList("ahk_class CabinetWClass") {                ; in Z-order, frontmost first
+            if !(all.Has(hwnd) && ExplorerTabs._Usable(hwnd))
+                continue
+            if (tab := ExplorerTabs.PickTab(all[hwnd], ExplorerTabs.CurrentTab(hwnd), folder))
+                return {Window: hwnd, Tab: tab, Only: all[hwnd].Length = 1}
+        }
+        return ""
+    }
+
+    ; The tab view of the tab showing folder in a window's tabs (WindowTabs): the one shown when it does, else the first; 0 = none
+    static PickTab(tabs, shown, folder) {
+        first := 0
+        for each in tabs {
+            if !ExplorerTabs.SameFolder(each.Path, folder)
+                continue
+            if (each.Tab = shown)
+                return shown
+            first := first ? first : each.Tab
+        }
+        return first
+    }
+
+    ; C:\PROGRA~1 -> C:\Program Files, as Explorer names it. Only a local path with ~ is asked about: a server that is offline would be waited for
+    static LongPath(folder) {
+        if (!InStr(folder, "~") || ExplorerTabs.IsNetwork(folder))
+            return folder
+        buf := Buffer(65536)
+        return DllCall("GetLongPathNameW", "Str", folder, "Ptr", buf, "UInt", 32768, "UInt") ? StrGet(buf, "UTF-16") : folder
     }
 
     ; The tab shown in the window goes to folder (Navigate2, which keeps it in that tab) and selects file in it: the result of

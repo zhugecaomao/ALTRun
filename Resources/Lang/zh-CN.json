@@ -627,6 +627,8 @@
   "Prefs.FileKeywords.Desc": "\"open 报告\" 搜索名称含 \"报告\" 的文件和文件夹",
   "Prefs.FileManager": "文件管理器",
   "Prefs.FileManager.Desc": "打开文件夹用的程序, 例如 Total Commander、Directory Opus、Arke 或 ZSDesk; 可带参数, {path} 代表路径。默认: explorer.exe。<a href=\"{1}\">示例</a>",
+  "Prefs.SwitchToOpenFolder": "切换到已经打开的文件夹",
+  "Prefs.SwitchToOpenFolder.Desc": "只用于资源管理器: 文件夹已经在某个窗口或标签页里打开时, 直接切换过去, 不再另外打开. 其他标签页保持不变",
   "Prefs.FolderNewTab": "在新标签页中打开文件夹",
   "Prefs.FolderNewTab.Desc": "资源管理器 (Windows 11 22H2+) 和 Arke (0.8.0+): 在最近用过的窗口里开新标签. Total Commander: 加 /O /T. 其他: 在上面填它的参数",
   "Prefs.Browser": "浏览器",

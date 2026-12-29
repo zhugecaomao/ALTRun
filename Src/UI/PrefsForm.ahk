@@ -751,7 +751,7 @@ class PrefsForm {
         ctrl := PrefsForm.Add("Edit", "x" x " w" PrefsForm.Width(size, browses) " r1 -Multi" (kind = "number" ? " Number" : ""), text)
         if browses {
             browse := PrefsForm.Add("Button", "x+4 yp-1 w30", I18n.T("Prefs.Browse")), browseFn := ItemEditor._Browser(ctrl, kind, PreferencesWindow.Gui)
-            browse.OnEvent("Click", (p*) => (browseFn(p*), PreferencesWindow.MarkDirty()))
+            browse.OnEvent("Click", (p*) => (browseFn(p*), PreferencesWindow.MarkDirty(), PrefsForm.Changed(ctrl)))
         }
         switch kind {
             case "number": PrefsForm.Bind(path, () => IsInteger(ctrl.Value) ? Integer(ctrl.Value) : 0)
@@ -761,6 +761,10 @@ class PrefsForm {
         }
         return ctrl
     }
+
+    ; Runs an Edit box's Change handlers: setting Value in code (Browse) doesn't
+    static Changed(box) => SendMessage(0x111, 0x300 << 16 | (DllCall("GetDlgCtrlID", "Ptr", box.Hwnd) & 0xFFFF), box.Hwnd   ; WM_COMMAND, EN_CHANGE
+        , DllCall("GetParent", "Ptr", box.Hwnd, "Ptr"))
 
     ; The hotkey recording box: not through Add (the program changing its text isn't a change); marked as changed only when a new hotkey is recorded
     static HotkeyField(x, path, width := 0) {
