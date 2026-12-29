@@ -490,9 +490,9 @@ class Screenshot {
     static OnCursor(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        static shapes := Map("", 32515, "Move", 32646, "NW", 32642, "SE", 32642, "NE", 32643, "SW", 32643, "N", 32645, "S", 32645, "W", 32644, "E", 32644, "Mark", 32649, "Start", 32649, "End", 32649)   ; IDC_...
+        static shapes := Map("", 32515, "Move", 32646, "NW", 32642, "SE", 32642, "NE", 32643, "SW", 32643, "N", 32645, "S", 32645, "W", 32644, "E", 32644, "Mark", 32646, "Start", 32646, "End", 32646, "Inside", 32512)   ; IDC_...
         MouseGetPos(&x, &y), part := IsObject(grab := Screenshot.Grab) ? (grab.Part = "Mark" ? grab.Handle : grab.Part) : Screenshot.MarkPartAt(x, y)
-        if (part = "" && (part := Screenshot.PartAt(x, y)) = "Move" && Marks.Tool != "")
+        if (part = "" && (part := Screenshot.PartAt(x, y)) = "Inside" && Marks.Tool != "")   ; a cross: draws
             part := ""
         DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", shapes[part], "Ptr"))
         return 1
@@ -512,13 +512,13 @@ class Screenshot {
             return 0
         DllCall("SetCapture", "Ptr", hwnd), part := Screenshot.PartAt(x, y)
         if ((handle := Screenshot.MarkPartAt(x, y)) != "") {                ; a mark: selected, and moved or its size changed
-            index := (handle = "Mark") ? Marks.At(px, py) : Marks.Selected
+            index := (handle = "Mark") ? Screenshot.MarkAt(x, y) : Marks.Selected
             if (Marks.Selected != index)
                 Marks.Selected := index, Screenshot.Redraw()
             Screenshot.Grab := {Part: "Mark", Handle: handle, From: Marks.List[index].Clone(), X: x, Y: y, Moved: false}
             return 0
         }
-        if (part = "Move" && Marks.Tool != "") {
+        if (part = "Inside" && Marks.Tool != "") {
             Marks.Selected := 0
             if (Marks.Tool = "Text") {
                 DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Look: Marks.Look, Font: Marks.Font, Text: ""}), -1)
@@ -529,6 +529,8 @@ class Screenshot {
         }
         if Marks.Selected
             Marks.Selected := 0, Screenshot.Redraw(), Screenshot.RefreshBar()
+        if (part = "Inside")                                                ; the area is moved by its outline only, as a mark
+            return 0
         if (part != "")
             Screenshot.Grab := {Part: part, X: x, Y: y, Area: Screenshot.Area.Clone()}
         else
@@ -610,8 +612,8 @@ class Screenshot {
     static OnDouble(wParam, lParam, msg, hwnd) {                            ; the second press of a double-click
         if !Screenshot.IsOverlay(hwnd)
             return
-        Screenshot.MouseThen(lParam, &x, &y), index := Marks.At(x - Screenshot.X, y - Screenshot.Y)
-        if ((Marks.Tool = "" || index && index = Marks.Selected) && Screenshot.PartAt(x, y) = "Move") {
+        Screenshot.MouseThen(lParam, &x, &y), index := Screenshot.MarkAt(x, y)
+        if ((Marks.Tool = "" || index && index = Marks.Selected) && Screenshot.PartAt(x, y) = "Inside") {
             if (index && Marks.List[index].Type = "Text")                   ; a text: typed on
                 return (SetTimer(() => Screenshot.TypeText(Marks.List[index].Clone(), index), -1), 0)
             if (!index && Screenshot.MarkPartAt(x, y) = "")                 ; (its handles go out a little further than the mark)
@@ -723,32 +725,32 @@ class Screenshot {
             Screenshot.Adjusting := false, Screenshot.Wanted := "", Screenshot.CloseBar(), Screenshot.Level := 0, Screenshot.Area := "", Screenshot.Lasso := Screenshot.Free ? [[Screenshot.Start ? Screenshot.Start.X - Screenshot.X : 0, Screenshot.Start ? Screenshot.Start.Y - Screenshot.Y : 0]] : []
     }
 
-    ; What the mouse is over while the outline can be changed: an edge or corner ("NW", "N"...), "Move" inside, "" outside.
-    ; With a tool chosen only the eight handles change the outline, so it can be drawn up to the edge
+    ; What the mouse is over while the outline can be changed: one of its eight handles ("NW", "N"...), "Move" the outline between them,
+    ; "Inside", "" outside. With a tool chosen the outline is only taken from outside, so it can be drawn up to the edge
     static PartAt(x, y) {
         if !Screenshot.Adjusting
             return ""
-        a := Screenshot.Area, near := Round(8 * Screenshot.MonitorAt(x, y).Scale), inner := Min(near, Min(a.W, a.H) // 4)
-        if (x < a.X - near || y < a.Y - near || x > a.X + a.W + near || y > a.Y + a.H + near)
+        a := Screenshot.Area, s := Screenshot.MonitorAt(x, y).Scale, near := Round(8 * s), inner := Min(near, Min(a.W, a.H) // 4), out := Max(near, Settings.Get("OutlineWidth"))
+        if (x < a.X - out || y < a.Y - out || x > a.X + a.W + out || y > a.Y + a.H + out)
             return ""
         part := (y <= a.Y + inner ? "N" : y >= a.Y + a.H - inner ? "S" : "") (x <= a.X + inner ? "W" : x >= a.X + a.W - inner ? "E" : "")
-        if (Marks.Tool != "" && StrLen(part) = 1 && ((part = "N" || part = "S") ? Abs(x - a.X - a.W // 2) : Abs(y - a.Y - a.H // 2)) > near)
-            part := (x >= a.X && y >= a.Y && x < a.X + a.W && y < a.Y + a.H) ? "Move" : ""
-        else if (part = "")
-            part := "Move"
-        return part
+        if (StrLen(part) = 2 || (part = "N" || part = "S") && Marks.HasMiddle(a.W) && Abs(x - a.X - a.W // 2) <= Min(near, a.W // 8) || (part = "W" || part = "E") && Marks.HasMiddle(a.H) && Abs(y - a.Y - a.H // 2) <= Min(near, a.H // 8))
+            return part
+        return Screenshot.IsInside(x, y, (Marks.Tool = "") ? Round(3 * s) : 0) ? "Inside" : "Move"
     }
+    static IsInside(x, y, by := 0) => (a := Screenshot.Area, x >= a.X + by && y >= a.Y + by && x < a.X + a.W - by && y < a.Y + a.H - by)
 
-    ; What the mouse would take of the marks: a handle of the one selected (its Id), "Mark" to move one, "" neither. With a tool chosen only the
-    ; one just drawn, so that others can be drawn over, and with Ctrl none: the next one can start on it
+    ; What the mouse would take of the marks: a handle of the one selected (its Id), "Mark" to move one, "" neither. A mark there comes before
+    ; drawing another, except with Ctrl, and with the pen and the highlighter: the next stroke often starts on the one before
     static MarkPartAt(x, y) {
-        px := x - Screenshot.X, py := y - Screenshot.Y
-        if (!Screenshot.Adjusting || Marks.Tool != "" && (!Marks.Selected || GetKeyState("Ctrl")))
+        if (!Screenshot.Adjusting || Marks.Tool != "" && GetKeyState("Ctrl") || Marks.Tool = "Pen" || Marks.Tool = "Marker")
             return ""
-        if (Marks.Selected && (id := Marks.HandleAt(Marks.List[Marks.Selected], px, py)) != "")
+        if (Marks.Selected && (id := Marks.HandleAt(Marks.List[Marks.Selected], x - Screenshot.X, y - Screenshot.Y)) != "")
             return id
-        return (Screenshot.PartAt(x, y) = "Move" && (index := Marks.At(px, py)) && (Marks.Tool = "" || index = Marks.Selected)) ? "Mark" : ""
+        part := Screenshot.PartAt(x, y)
+        return ((part = "Inside" || part = "Move" && Screenshot.IsInside(x, y)) && Screenshot.MarkAt(x, y)) ? "Mark" : ""
     }
+    static MarkAt(x, y) => Marks.At(x - Screenshot.X, y - Screenshot.Y, Marks.Tool != "")
 
     ; The area with a part of it moved by dx, dy: never smaller than a pixel, never off the screen; an edge pulled past the other turns it over
     static Changed(area, part, dx, dy) {
@@ -1053,8 +1055,8 @@ class Screenshot {
     ; The eight handles of the area chosen, in the middle of its outline
     static PaintHandles(g, area) {
         out := Settings.Get("OutlineWidth") // 2, left := area.X - out, top := area.Y - out, right := area.X + area.W + out, bottom := area.Y + area.H + out
-        for at in [[area.X + area.W // 2, top], [area.X + area.W // 2, bottom], [left, area.Y + area.H // 2], [right, area.Y + area.H // 2]]
-            Marks.PaintHandle(g, at[1], at[2], false)
+        for at in [[area.X + area.W // 2, top, area.W], [area.X + area.W // 2, bottom, area.W], [left, area.Y + area.H // 2, area.H], [right, area.Y + area.H // 2, area.H]]
+            Marks.HasMiddle(at[3]) && Marks.PaintHandle(g, at[1], at[2], false)
         for at in [[left, top], [right, top], [left, bottom], [right, bottom]]
             Marks.PaintHandle(g, at[1], at[2], true)
     }

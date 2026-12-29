@@ -12,6 +12,17 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.128]
+
+测试版。
+
+Test build.
+
+### 改进
+- 截图标注: 选着工具时也能移动以前画的标注. 鼠标靠近它的边框变成四向箭头, 直接拖走; 别的地方照常画新的. 按住 `Ctrl` 从标注的边框上开始画新的; 画笔和荧光笔总是直接画
+- 截图: 移动截图区域改成拖边框, 和标注一样. 在区域里面拖不再移动它, 改大小拖控制点
+- 截图标注: 椭圆按它的线来选中和拖动, 不再按外面的方框; 移动标注时鼠标是四向箭头, 不再是小手; 很小的标注或区域, 短边中间不显示控制点, 留出地方拖动
+
 ## [2026.12.16.127]
 
 测试版。
@@ -3390,7 +3401,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.127...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.128...HEAD
+[2026.12.16.128]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.127...2026.12.16.128
 [2026.12.16.127]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.126...2026.12.16.127
 [2026.12.16.126]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.125...2026.12.16.126
 [2026.12.16.125]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.124...2026.12.16.125

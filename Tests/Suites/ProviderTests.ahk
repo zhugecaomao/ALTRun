@@ -4159,8 +4159,8 @@ class ProviderTests {
             Say((Pulled("Text", "SE", 60, 20) > 4) "|" (Pulled("Text", "SE", -30, -10) < 4) "|" Pulled("Text", "SE", 0, 0) "|" Pulled("Text", "SE", -900, -900) "|" Pulled("Text", "SE", 9000, 9000))
             Say(Pulled("Number", "SE", 15, 15) "|" Pulled("Number", "SE", 0, 0) "|" Pulled("Number", "SE", -90, -90))
             box := {Type: "Rect", X1: 10, Y1: 20, X2: 110, Y2: 70, Width: 4}, small := {Type: "Blur", X1: 10, Y1: 20, X2: 16, Y2: 26, Width: 4}
-            Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26))
-            Say(Ids(box) "|" Ids({Type: "Arrow", X1: 1, Y1: 1, X2: 9, Y2: 9}) "|" Ids({Type: "Pen", Points: [[1, 1], [9, 9]]}))
+            Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26) "|" Marks.HandleAt(box, 3, 45) "|" Marks.HandleAt(box, 10, 53))
+            Say(Ids(box) "|" Ids({Type: "Arrow", X1: 1, Y1: 1, X2: 9, Y2: 9}) "|" Ids({Type: "Pen", Points: [[1, 1], [9, 9]]}) "|" Ids({Type: "Rect", X1: 10, Y1: 20, X2: 41, Y2: 70}))
             ; a mark half see-through: half of what is below it, half its color, also where a shape and its outline cross; a cloud stays in its box
             Marks.Source := Picture(200, 120), Marks.Source.Graphics((g) => Gdip.FillRect(g, Gdip.Brush(0x0000FF), -1, -1, 202, 122))
             Drawn(mark) => (Marks.List := [mark], Marks.Rebuild(), Marks.Layer)
@@ -4234,6 +4234,37 @@ class ProviderTests {
             Loop 100
                 left += Marks.Layer.Pixel(49 + A_Index, 27) != 0
             Say(Cream(30, 30) " " Cream(170, 90) " " left)
+            ; what is taken at a point of a row or column: nothing (-) or the mark, as from:what. First each kind of mark, then one filled, also with a tool
+            Row(what, from, to) {
+                seen := "", last := ""
+                Loop to - from + 1
+                    if ((now := what(from + A_Index - 1)) != last)
+                        seen .= (seen = "" ? "" : " ") (from + A_Index - 1) ":" (last := now)
+                return seen
+            }
+            Hits(mark, edge := false, y := 60) => (Marks.List := [mark], Row((x) => Marks.At(x, y, edge) ? "yes" : "-", 0, 100))
+            Framed(type, more := {}) {
+                mark := {Type: type, X1: 20, Y1: 20, X2: 180, Y2: 100, Width: 4}
+                for name, value in more.OwnProps()
+                    mark.%name% := value
+                return mark
+            }
+            Marks.Selected := 0, Say(Hits(Framed("Rect")) "|" Hits(Framed("Rect", {FillColor: 0xFF0000})) "|" Hits(Framed("Rect", {FillColor: 0xFF0000}), true) "|" Hits(Framed("Mosaic")) "|" Hits(Framed("Mosaic"), true))
+            ; an ellipse: by its line, also between the sides, not in the empty corner of its box; selected: by the frame around it too
+            Say(Hits(Framed("Ellipse"), , 32) "|" Hits(Framed("Ellipse", {FillColor: 0xFF0000}), , 32) "|" Hits(Framed("Ellipse"), , 20) "|" (Marks.Selected := 1, Hits(Framed("Ellipse"), , 32)))
+            ; the area chosen, 100, 100 to 300, 200, along its top, down its left side and in a row across; a small one; then with a tool
+            Marks.List := [], Marks.Selected := 0, Screenshot.X := Screenshot.Y := 0, Screenshot.Adjusting := true, Screenshot.DefineProp("MonitorAt", {Call: (*) => {Scale: 1}})
+            Part(x, y) => (part := Screenshot.PartAt(x, y)) = "" ? "-" : part
+            for tool in ["", "Rect"]
+                Marks.Tool := tool, Screenshot.Area := {X: 100, Y: 100, W: 200, H: 100}, Say(Row((x) => Part(x, 99), 90, 310) "|" Row((y) => Part(99, y), 90, 210) "|" Row((x) => Part(x, 130), 90, 310))
+            Screenshot.Area := {X: 100, Y: 100, W: 24, H: 24}, Say(Row((x) => Part(x, 99), 90, 134))
+            ; a mark on the area's edge comes first; Ctrl aside, the pen and the highlighter take none
+            Screenshot.Area := {X: 0, Y: 0, W: 200, H: 120}, Marks.List := [Framed("Rect"), Framed("Rect", {X1: 1, X2: 90, Y1: 40})], seen := ""
+            for tool in ["", "Rect", "Text", "Pen", "Marker"]
+                Marks.Tool := tool, seen .= Screenshot.MarkPartAt(1, 40) "," Screenshot.MarkPartAt(180, 70) "," Screenshot.MarkPartAt(140, 70) " "
+            Say(seen), Marks.Tool := "", Screenshot.Adjusting := false
+            ; a small mark, 24 wide: its line between the handles moves it
+            Say(Row((x) => (id := Marks.HandleAt(Framed("Rect", {X2: 44, Y2: 44}), x, 20)) = "" ? "-" : id, 10, 54))
             ; turns of the wheel: one, five in one message with Ctrl, two halves, a half and then the other way
             Say(Screenshot.Turns(120 << 16) " " Screenshot.Turns(-600 << 16 & 0xFFFFFFFF | 8) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(-120 << 16 & 0xFFFFFFFF))
         )", script, "UTF-8")
@@ -4243,13 +4274,21 @@ class ProviderTests {
             for each in [["corner and side of a shape", "10,20 130,80|110,70 30,30|10,20 130,70|10,70 110,30"], ["drawn from its lower right corner; a side pulled past the other", "10,20 130,80|110,20 160,70"]
                 , ["Shift: a circle; not for a side", "10,20 110,120|10,20 130,70"], ["nothing left: as it was", "10,20 110,70"]
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
-                , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]
+                , ["found near it, the nearest on a small one", "SE|N|||SE|W|"], ["which; in the middle only of a long side", "NW NE SW SE N S W E|Start End||NW NE SW SE W E"]
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
                 , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
                 , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["a light inside in a solid border", "1 FF0000|1 FF0000|1 FF0000|1 |"], ["the inside alone, in its box", "00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|"]
                 , ["the buttons: border and inside apart, never both none", "255 1 -1 100/100|255 1 -1 100/100|255 1 65535 100/100|255 1 65535 100/75|255 1 65535 100/75|255 0 65535 100/75|255 0 65535 100/50|255 0 65535 100/50|255 1 -1 100/50|255 1 -1 100/50|255 0 255 100/100|128 1 255 100/100|"]
-                , ["no border for the mark selected only", "0 FF0000 1 -1 128"], ["... undone at once", "0 1 -1"], ["a line: its color, whatever was chosen for shapes", "7 1 Opacity"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
+                , ["no border for the mark selected only", "0 FF0000 1 -1 128"], ["... undone at once", "0 1 -1"], ["a line: its color, whatever was chosen for shapes", "7 1 Opacity"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"]
+                , ["taken: by the line of a shape, by its border with a tool", "0:- 13:yes 28:-|0:- 13:yes|0:- 13:yes 28:-|0:- 13:yes|0:- 13:yes 28:-"]
+                , ["an ellipse: by its line, selected by its frame too", "0:- 30:yes 62:-|0:- 30:yes|0:- 54:yes|0:- 13:yes 28:- 30:yes 62:-"]
+                , ["the area: handles, moved between them, its inside", "90:- 92:NW 109:Move 192:N 209:Move 292:NE 309:-|90:- 92:NW 109:Move 142:W 159:Move 192:SW 209:-|90:- 92:Move 103:Inside 297:Move 309:-"]
+                , ["... with a tool: only from outside", "90:- 92:NW 109:Move 192:N 209:Move 292:NE 309:-|90:- 92:NW 109:Move 142:W 159:Move 192:SW 209:-|90:- 92:Move 100:Inside 300:Move 309:-"]
+                , ["... a short side: no handle in its middle", "90:- 92:NW 107:Move 118:NE 133:-"]
+                , ["a mark at its edge comes first; with a pen none", "Mark,Mark, Mark,Mark, Mark,Mark, ,, ,, "]
+                , ["a small mark: moved between its corners", "10:- 13:NW 28:- 37:NE 52:-"]
+                , ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)

@@ -203,13 +203,16 @@ class Marks {
         }
         box := Marks.Box(mark), handles := []
         for id in ["NW", "NE", "SW", "SE", "N", "S", "W", "E"]
-            handles.Push({Id: id, X: box.X + (InStr(id, "W") ? 0 : InStr(id, "E") ? box.W : box.W // 2), Y: box.Y + (InStr(id, "N") ? 0 : InStr(id, "S") ? box.H : box.H // 2)})
+            if (StrLen(id) = 2 || Marks.HasMiddle((id = "N" || id = "S") ? box.W : box.H))
+                handles.Push({Id: id, X: box.X + (InStr(id, "W") ? 0 : InStr(id, "E") ? box.W : box.W // 2), Y: box.Y + (InStr(id, "N") ? 0 : InStr(id, "S") ? box.H : box.H // 2)})
         return handles
     }
+    ; A short side has no handle in its middle: there it is taken to move the mark, or the area chosen
+    static HasMiddle(side) => side >= 32 * Marks.Scale
     static HandleAt(mark, x, y) {                                           ; the nearest: on a small mark they are close together
         found := "", best := 7 * Marks.Scale + 1
-        for handle in Marks.Handles(mark)
-            if ((away := Max(Abs(x - handle.X), Abs(y - handle.Y))) < best)
+        for handle in Marks.Handles(mark)                                   ; in the middle of a short side less far along it
+            if ((away := Max(Abs(x - handle.X), Abs(y - handle.Y))) < best && (StrLen(handle.Id) != 1 || ((handle.Id = "N" || handle.Id = "S") ? Abs(x - handle.X) <= Abs(mark.X2 - mark.X1) // 8 : Abs(y - handle.Y) <= Abs(mark.Y2 - mark.Y1) // 8)))
                 found := handle.Id, best := away
         return found
     }
@@ -291,17 +294,21 @@ class Marks {
         return {X: box.X - edge, Y: box.Y - edge, W: box.W + 2 * edge, H: box.H + 2 * edge}
     }
 
-    ; The topmost mark at a point (0 = none); an empty shape counts only near its line
-    static At(x, y) {
+    ; The topmost mark at a point (0 = none), a little beside it too; an empty shape counts only near its line. edge: a filled one, a mosaic or blur
+    ; too, so that others can be drawn and typed on it
+    static At(x, y, edge := false) {
         Loop Marks.List.Length {
-            index := Marks.List.Length + 1 - A_Index, mark := Marks.List[index], b := Marks.Bounds(mark)
-            if (x < b.X || y < b.Y || x >= b.X + b.W || y >= b.Y + b.H)
+            index := Marks.List.Length + 1 - A_Index, mark := Marks.List[index], b := Marks.Bounds(mark), out := 3 * Marks.Scale
+            if (x < b.X - out || y < b.Y - out || x >= b.X + b.W + out || y >= b.Y + b.H + out)
                 continue
             near := Marks.Stroke(mark) / 2 + 5 * Marks.Scale
             switch mark.Type {
-                case "Rect", "Round", "Ellipse", "Cloud", "Spot":
-                    box := Marks.Box(mark), near += (mark.Type = "Cloud") ? Marks._Arcs(mark).Out : 0
-                    if (Marks.Of(mark, "FillColor") = -1 && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
+                case "Rect", "Round", "Ellipse", "Cloud", "Spot", "Mosaic", "Blur":
+                    box := Marks.Box(mark), near += (mark.Type = "Cloud") ? Marks._Arcs(mark).Out : 0, solid := !edge && (Marks.Hides(mark.Type) || Marks.Of(mark, "FillColor") != -1)
+                    frame := Max(box.X - x, x - box.X - box.W, box.Y - y, y - box.Y - box.H), off := frame   ; how far outside, inside less than 0
+                    if (mark.Type = "Ellipse" || mark.Type = "Spot" && Marks.Of(mark, "Shape") = "Ellipse")
+                        off := Marks._OffEllipse(box, x, y)
+                    if ((off > near || off < -near && !solid) && !(index = Marks.Selected && Abs(frame) <= near))   ; selected: by the frame around it too
                         continue
                 case "Line", "Arrow":
                     if (Marks._Distance(x, y, mark.X1, mark.Y1, mark.X2, mark.Y2) > near)
@@ -320,6 +327,11 @@ class Marks {
             return index
         }
         return 0
+    }
+    ; How far a point is outside an ellipse (inside: less than 0), nearly
+    static _OffEllipse(box, x, y) {
+        a := Max(box.W, 1) / 2, b := Max(box.H, 1) / 2, u := (x - box.X - a) / a, v := (y - box.Y - b) / b, k := Sqrt(u * u + v * v)
+        return (k < 0.01) ? -Min(a, b) : (k - 1) * k / Sqrt((u / a) ** 2 + (v / b) ** 2)
     }
     static _Distance(x, y, x1, y1, x2, y2) {
         length := (x2 - x1) ** 2 + (y2 - y1) ** 2
