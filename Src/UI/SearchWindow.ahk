@@ -59,7 +59,8 @@ class SearchWindow {
     static _searchTimer := "", _hideTimer := ""
     static _shownRows := -1                                                 ; how many result rows the window is currently sized for
     static _tip := ""                                                       ; the usage tip for this showing (HelpProvider.NextTip)
-    static LastArea := "", HiddenAt := 0                                    ; work area of the screen at the last hide, and its time (for Hud)
+    static LastArea := "", HiddenAt := 0                                    ; work area of the screen at the last hide, and its time (RecentArea)
+    static RecentMs := 3000
     static _keepOpen := false                                               ; don't hide on focus loss during a context menu / delete confirmation (see _KeepOpenFor)
 
     ;---------------------------------------------------------------------------
@@ -78,6 +79,7 @@ class SearchWindow {
         IconCache.Size := SearchWindow.IconSize
         IconCache.OnLoaded := () => SearchWindow._Repaint()
         BackgroundWork.IsBusy := () => !SearchWindow._AllowsBackgroundWork()
+        Win.OpenerArea := () => SearchWindow.RecentArea()
         ResultRows.CreateGdi()
 
         w := SearchWindow.Width, pad := SearchWindow.Padding
@@ -464,6 +466,18 @@ class SearchWindow {
         AppSettings.Save()
     }
 
+    ; Work area of the screen the search window is on, or was on when it hid within RecentMs, else "": what it opens (Preferences, dialogs,
+    ; notices) shows there. The window active before may be on another screen
+    static RecentArea() {
+        if SearchWindow.IsVisible() {
+            try {
+                WinGetPos(&x, &y, &w, &h, "ahk_id " SearchWindow.Gui.Hwnd)
+                return Win.WorkAreaAt(x + w // 2, y + SearchWindow.InputHeight // 2)
+            }
+        }
+        return (IsObject(SearchWindow.LastArea) && A_TickCount - SearchWindow.HiddenAt < SearchWindow.RecentMs) ? SearchWindow.LastArea : ""
+    }
+
     ; reason: for the log ("run", "Esc", "hotkey", "deactivated by ..."); when the search box seems to empty itself
     ; (2026-10, appinn), the log shows whether the window was hidden and shown again in between
     static Hide(reason := "") {
@@ -473,10 +487,8 @@ class SearchWindow {
                 Logger.Debug("SearchWindow: hide" (reason != "" ? " (" reason ")" : ""))
             if (reason = "run")
                 SearchWindow._AllowForeground()
-            try {                                                           ; a notice right after hiding (e.g. "Pinned") shows on the same screen, see Hud
-                WinGetPos(&x, &y, &w, &h, "ahk_id " SearchWindow.Gui.Hwnd)
-                SearchWindow.LastArea := Win.WorkAreaAt(x + w // 2, y + SearchWindow.InputHeight // 2), SearchWindow.HiddenAt := A_TickCount
-            }
+            if IsObject(area := SearchWindow.RecentArea())                  ; what opens right after hiding shows on the same screen
+                SearchWindow.LastArea := area, SearchWindow.HiddenAt := A_TickCount
             SearchWindow._RememberQuery()
             SearchInputLanguage.Restore()
             if AppSettings.Appearance["Fade"]

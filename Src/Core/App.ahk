@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.112"
+    static Version := "2026.12.16.113"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -323,8 +323,9 @@ class App {
     ;---------------------------------------------------------------------------
     ; page: page number, or the page's key (e.g. "Prefs.Page.Advanced"); "" = the first page, or the one shown if Preferences is open
     ; tab: which tab of a page with tabs, 0 = the first, or the one shown
-    static OpenPreferences(page := "", tab := 0) {
-        PreferencesWindow.Show(page)
+    ; area: the work area to open on, "" = the search window's screen or the active window's
+    static OpenPreferences(page := "", tab := 0, area := "") {
+        PreferencesWindow.Show(page, , , area)
         if tab
             PreferencesWindow.ShowTab(tab)
     }
@@ -524,7 +525,7 @@ class App {
         tray := A_TrayMenu
         tray.Delete()
         tray.Add(I18n.T("Tray.Show"), (*) => SetTimer(() => SearchWindow.Show(), -100))
-        tray.Add(I18n.T("Tray.Preferences"), (*) => App.OpenPreferences())
+        tray.Add(I18n.T("Tray.Preferences"), (*) => App.OpenPreferences(, , Win.WorkAreaAtMouse()))   ; on the screen of the tray icon clicked
         tray.Add()
         tray.Add(I18n.T("Tray.RebuildIndex"), (*) => App.RebuildIndex())
         tray.Add(I18n.T("Tray.CheckUpdate"), (*) => UpdateChecker.Check())

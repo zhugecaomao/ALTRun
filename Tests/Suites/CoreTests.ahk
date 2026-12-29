@@ -804,6 +804,18 @@ class CoreTests {
             TestRunner.True("dialog in the middle of its owner " a.X "," a.Y " " b.X "," b.Y, Abs(a.X - b.X) <= 1 && Abs(a.Y - b.Y) <= 1)
             WinMove(90, workTop + 90, , , dialog.Hwnd), Win.ShowOnScreen(dialog), WinGetPos(&x, , , , dialog.Hwnd), eq("... open already: not moved", x, 90)
         } finally owner.Destroy()
+        ; Without an owner on the screen: in the middle of the screen it is opened from (here a part of the work area), else of the active window's
+        MonitorGetWorkArea(MonitorGetPrimary(), &workLeft, , &workRight), savedOpener := Win.OpenerArea
+        part := {Left: workLeft, Top: workTop, Right: workRight - 200, Bottom: workBottom - 100}
+        for step in [["opened from", () => part], ["not known", () => ""]] {
+            Win.OpenerArea := step[2], dialog := Gui(), dialog.AddText("w200 h100")
+            try {
+                active := Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr")), expected := IsObject(Win.OpenerArea.Call()) ? part : active
+                Win.ShowOnScreen(dialog), b := middle(dialog.Hwnd)
+                if IsObject(expected)                                       ; (no window active: Windows places it)
+                    TestRunner.True("dialog without an owner, " step[1] " " b.X "," b.Y, Abs(b.X - (expected.Left + expected.Right) // 2) <= 1 && Abs(b.Y - (expected.Top + expected.Bottom) // 2) <= 1)
+            } finally dialog.Destroy(), Win.OpenerArea := savedOpener
+        }
         eq("wt: semicolon kept in the text", TerminalProvider.WtText('"D:\a;b\\"'), '"D:\a\;b\\"')
         ; Terminal program: one of the four names (as before), or a program with arguments; the file name says which shell it is (#688)
         parsed(text) => (t := TerminalProvider.Parse(text), t.Kind "|" t.Program "|" t.Args)

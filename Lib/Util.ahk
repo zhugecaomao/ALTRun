@@ -523,12 +523,21 @@ class Win {
         try g.Show()                                                        ; closed meanwhile (a timer): nothing left to show
     }
 
-    ; A hidden window to the middle of its owner; without one on the screen (opened from the search window), of the monitor of the active window
-    static CenterOnOwner(hwnd) {
+    ; Work area of the screen a window without an owner is opened from, "" when not known: a function, set by the search window (SearchWindow.Create)
+    static OpenerArea := () => ""
+
+    ; The work area for a window without an owner: of the search window it was opened from, else (a hotkey) of the active window; "" = neither
+    static AreaForWindow() {
+        area := Win.OpenerArea.Call()
+        return IsObject(area) ? area : Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr"))
+    }
+
+    ; A hidden window to the middle of its owner; without one on the screen, of area (default: AreaForWindow)
+    static CenterOnOwner(hwnd, area := "") {
         owner := DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr"), rect := Buffer(16, 0)   ; GW_OWNER
         if (owner && DllCall("IsWindowVisible", "Ptr", owner) && !DllCall("IsIconic", "Ptr", owner) && DllCall("GetWindowRect", "Ptr", owner, "Ptr", rect))
             area := {Left: NumGet(rect, 0, "Int"), Top: NumGet(rect, 4, "Int"), Right: NumGet(rect, 8, "Int"), Bottom: NumGet(rect, 12, "Int")}
-        else if !IsObject(area := Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr")))
+        else if (!IsObject(area) && !IsObject(area := Win.AreaForWindow()))
             return
         DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rect), w := NumGet(rect, 8, "Int") - NumGet(rect, 0, "Int"), h := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
         DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", (area.Left + area.Right - w) // 2, "Int", (area.Top + area.Bottom - h) // 2, "Int", 0, "Int", 0, "UInt", 0x15)   ; SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE

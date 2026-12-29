@@ -2471,7 +2471,7 @@ class SearchWindowTests {
         savedArea := SearchWindow.LastArea, savedAt := SearchWindow.HiddenAt, savedShowOn := AppSettings.Appearance["ShowOn"]
         SearchWindow.LastArea := second, SearchWindow.HiddenAt := A_TickCount                          ; the search window just hid on the second screen
         eq("just hidden: same screen", Hud._Anchor().Area.Left, 1920)
-        SearchWindow.HiddenAt := A_TickCount - Hud.RecentWindowMs - 1
+        SearchWindow.HiddenAt := A_TickCount - SearchWindow.RecentMs - 1
         AppSettings.Appearance["ShowOn"] := "Primary"
         primary := Win.WorkArea(MonitorGetPrimary())                        ; (or the monitor of a window of ours that is active: here the same)
         eq("later: ShowOn primary", Hud._Anchor().Area.Left "," Hud._Anchor().Area.Top, primary.Left "," primary.Top)
