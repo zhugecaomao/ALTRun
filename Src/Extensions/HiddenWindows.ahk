@@ -219,7 +219,7 @@ class HiddenWindows {
         owned := []
         for each in WinGetList() {
             if (each != hwnd && HiddenWindows._IsOwnedBy(each, hwnd) && HiddenWindows._IsShown(each)) {
-                try if !(WinGetClass(each) ~= "^(tooltips_class32|PseudoConsoleWindow)$")
+                try if ((class_ := WinGetClass(each)) != "tooltips_class32" && class_ != "PseudoConsoleWindow")
                     owned.Push(each)
             }
         }
