@@ -6,17 +6,18 @@
 ;   Rect Round Ellipse Cloud Line Arrow   from X1, Y1 to X2, Y2   Pen Marker   Points [[x, y]...]        Fill: the first four are filled
 ;   Text                      its top left corner          Number       its middle
 ;   Mosaic Blur               the rectangle made unreadable
-; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent
+; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent, Look of a text (Marks.Looks) and its Font ("": Words.Font)
 ; The marks are kept as a list and drawn over the untouched picture into Marks.Layer, so any of them can be changed later.
 ;===============================================================================
 class Marks {
     static List := [], Past := [], Future := [], Layer := "", Source := "", Current := "", Selected := 0
-    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0, Font := "Microsoft YaHei UI"
-    static Head := "Solid", Dash := false, Opacity := 100
+    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0
+    static Head := "Solid", Dash := false, Opacity := 100, Look := "Plain", Font := ""
     static Tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
     static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Cloud"
     static CanDash(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Line" || type = "Arrow"
     static Heads := ["Solid", "Hollow", "Open", "Both"]                     ; a full head, an outlined one, two lines, a full one at each end
+    static Looks := ["Plain", "Outline", "Box", "Frame"]                    ; the letters alone, with a line around them, on a box of the color, in a frame of it
     static Colors := [0xE81123, 0xFF8C00, 0xFFD400, 0x16A34A, 0x0078D7, 0x8E44AD, 0x000000, 0xFFFFFF]
     static Widths := [2, 4, 8], MaxWidth := 40
     static Blocks := [2, 4, 8]                                              ; of Mosaic and Blur, apart from the width: a thin line doesn't make them fine. The first is larger than a character (Hide)
@@ -31,13 +32,16 @@ class Marks {
     static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
     static Style(name) => IsObject(Marks.Active) ? Marks.Of(Marks.Active, (name = "Block") ? "Width" : name) : Marks.%name%
     static Of(mark, name) {
-        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100}
+        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100, Look: "Plain", Font: ""}
         return mark.HasOwnProp(name) ? mark.%name% : plain.%name%
     }
 
     ; The picture with the marks: the untouched one while there are none
     static Picture => Marks.List.Length ? Marks.Layer : Marks.Source
 
+    static FontOf(mark) => ((font := Marks.Of(mark, "Font")) != "") ? font : Words.Font
+    static Light(color, limit := 160) => ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > limit
+    static Against(color) => Marks.Light(color) ? 0 : 0xFFFFFF             ; black or white, whichever can be read on it
     static TextSize(width) => Round((10 + width * 3) * Marks.Scale)
     static Stroke(mark) => mark.Width * Marks.Scale
 
@@ -216,7 +220,7 @@ class Marks {
             case "Number":
                 r := Ceil(Marks._Radius(mark)), box := {X: mark.X1 - r, Y: mark.Y1 - r, W: 2 * r, H: 2 * r}
             case "Text":
-                size := Marks._TextArea(mark), box := {X: mark.X1, Y: mark.Y1, W: Ceil(size.W), H: Ceil(size.H)}
+                size := Marks._TextArea(mark), pad := Marks._TextPad(mark), box := {X: mark.X1 - pad.X, Y: mark.Y1 - pad.Y, W: Ceil(size.W) + 2 * pad.X, H: Ceil(size.H) + 2 * pad.Y}
         }
         return {X: box.X - edge, Y: box.Y - edge, W: box.W + 2 * edge, H: box.H + 2 * edge}
     }
@@ -271,7 +275,9 @@ class Marks {
         return Gdip.Pen(mark.Color, stroke, , (!plain && Marks.Of(mark, "Dash")) ? [Max(3, 8 * Marks.Scale / stroke), Max(2, 5 * Marks.Scale / stroke)] : 0)
     }
     static _Radius(mark) => (9 + mark.Width * 1.5) * Marks.Scale
-    static _TextArea(mark) => Gdip.Measure(mark.Text, Marks.Font, Marks.TextSize(mark.Width))
+    static _TextArea(mark) => Gdip.Measure(mark.Text, Marks.FontOf(mark), Marks.TextSize(mark.Width))
+    ; How far a box or frame goes out around the letters: those stay where they are with another look
+    static _TextPad(mark) => (size := Marks.TextSize(mark.Width), look := Marks.Of(mark, "Look"), (look = "Box" || look = "Frame") ? {X: Round(size * 0.35), Y: Round(size * 0.15)} : {X: 0, Y: 0})
 
     ;--- drawing ------------------------------------------------------------
     static Draw(target, mark) {
@@ -332,11 +338,14 @@ class Marks {
                 if (kind = "Both")
                     Gdip.FillPolygon(g, Gdip.Brush(mark.Color), [at(0), at(head, wide), at(head, -wide)])
             case "Text":
-                Gdip.Text(g, mark.Text, Marks.Font, Marks.TextSize(mark.Width), Gdip.Brush(mark.Color), mark.X1, mark.Y1)
+                look := Marks.Of(mark, "Look"), size := Marks.TextSize(mark.Width), against := Marks.Against(mark.Color)
+                if (look = "Box" || look = "Frame")
+                    b := Marks._TextArea(mark), pad := Marks._TextPad(mark), Gdip.Round(g, Gdip.Pen(mark.Color, (look = "Box") ? 1 : Max(1.5 * Marks.Scale, size * 0.07))
+                        , Gdip.Brush((look = "Box") ? mark.Color : against), mark.X1 - pad.X, mark.Y1 - pad.Y, b.W + 2 * pad.X, b.H + 2 * pad.Y, size * 0.22)
+                Gdip.Text(g, mark.Text, Marks.FontOf(mark), size, Gdip.Brush((look = "Box") ? against : mark.Color), mark.X1, mark.Y1, , , (look = "Outline") ? Gdip.Pen(against, Max(2 * Marks.Scale, size * 0.16)) : 0)
             case "Number":
                 r := Marks._Radius(mark), Gdip.FillEllipse(g, Gdip.Brush(mark.Color), mark.X1 - r, mark.Y1 - r, 2 * r, 2 * r)
-                light := ((mark.Color >> 16 & 255) * 299 + (mark.Color >> 8 & 255) * 587 + (mark.Color & 255) * 114) / 1000 > 160
-                Gdip.Text(g, mark.N, "Segoe UI", r * (mark.N > 99 ? 0.9 : 1.2), Gdip.Brush(light ? 0 : 0xFFFFFF), mark.X1, mark.Y1, 1, true)
+                Gdip.Text(g, mark.N, "Segoe UI", r * (mark.N > 99 ? 0.9 : 1.2), Gdip.Brush(Marks.Against(mark.Color)), mark.X1, mark.Y1, 1, true)
         }
     }
 

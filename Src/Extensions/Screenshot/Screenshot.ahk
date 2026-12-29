@@ -145,7 +145,7 @@ class Words {
     static Tip(id) {
         tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)\d+$", &m) ? m[1] : id))
         if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
-            return tip
+            return (id = "Font") ? tip ": " Marks.FontOf({Font: Marks.Style("Font")}) : tip
         return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
     }
 }
@@ -248,7 +248,7 @@ class Screenshot {
         DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), Screenshot.Note("captured")
         if Settings.Get("Cursor")
             Screenshot.DrawCursor(Screenshot.Screen.Dc, Screenshot.X, Screenshot.Y)
-        Marks.Source := Screenshot.Screen, Marks.Font := Words.Font
+        Marks.Source := Screenshot.Screen
     }
 
     ; The mouse pointer onto a picture whose top left corner is at left, top on the screen
@@ -520,7 +520,7 @@ class Screenshot {
         if (part = "Move" && Marks.Tool != "") {
             Marks.Selected := 0
             if (Marks.Tool = "Text") {
-                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Text: ""}), -1)
+                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Look: Marks.Look, Font: Marks.Font, Text: ""}), -1)
                 return 0
             }
             Marks.Current := Marks.New(px, py), Screenshot.Redraw()
@@ -687,6 +687,9 @@ class Screenshot {
         opacity := Settings.Recall("Opacity", 100), Marks.Opacity := IsInteger(opacity) ? Min(Max(Integer(opacity), 10), 100) : 100
         for head in Marks.Heads
             Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
+        for look in Marks.Looks
+            Marks.Look := (Settings.Recall("Look") = look) ? look : Marks.Look
+        font := Settings.Recall("Font"), Marks.Font := (!IsObject(font) && font != "" && Gdip.HasFont(font)) ? font : ""
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
@@ -766,8 +769,8 @@ class Screenshot {
     static Do(id) {
         if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
             return Screenshot.Restyle(m[1], Integer(m[2]))
-        if TextTools.Match(id, "^Head(\w+)$", &m)
-            return Screenshot.Restyle("Head", m[1])
+        if TextTools.Match(id, "^(Head|Look)(\w+)$", &m)
+            return Screenshot.Restyle(m[1], m[2])
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
@@ -777,6 +780,7 @@ class Screenshot {
             case "Fill", "Dash": Screenshot.Restyle(id, Marks.Style(id) ? 0 : 1)
             case "Opacity": Screenshot.Restyle(id, Marks.NextOpacity(Marks.Style(id)))
             case "More":   Screenshot.PickColor()
+            case "Font":   Screenshot.PickFont()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Cancel": ExitApp()
@@ -883,6 +887,44 @@ class Screenshot {
         if DllCall("comdlg32\ChooseColorW", "Ptr", cc)
             bgr := NumGet(cc, 24, "UInt"), Screenshot.Do("Color" ((bgr & 255) << 16 | bgr & 0xFF00 | bgr >> 16))
         IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
+    }
+
+    ; The font of a text: a menu of common ones this PC has, the usual one first ("": that of the notices, Words.Font), or any other
+    static Fonts := ["Segoe UI", "Arial", "Times New Roman", "Consolas", "Comic Sans MS", "Segoe Print", "Microsoft YaHei UI", "DengXian", "SimHei", "SimSun", "KaiTi", "Microsoft JhengHei UI", "Yu Gothic UI"]
+    static PickFont() {
+        now := Marks.FontOf({Font: Marks.Style("Font")}), names := [Words.Font]
+        if (now != Words.Font)
+            names.Push(now)
+        for name in Screenshot.Fonts
+            if (name != Words.Font && name != now && Gdip.HasFont(name))
+                names.Push(name)
+        Screenshot.KeysOn(false), chosen := Screenshot.AskFont(names, now)
+        if (chosen = names.Length + 1)
+            name := Screenshot.OtherFont(now)
+        else
+            name := chosen ? names[chosen] : ""
+        if (name != "")
+            Gdip.HasFont(name) ? Screenshot.Restyle("Font", (name = Words.Font) ? "" : name) : Notice.Show(Words.Get("NoFont", name), 4000)
+        IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
+    }
+    ; -> which of them, one more: another font, 0: none. Not a Menu object: what was chosen would come only after Show returned
+    static AskFont(names, now) {
+        list := DllCall("CreatePopupMenu", "Ptr"), owner := IsObject(Screenshot.Editor) ? Screenshot.Editor.Gui.Hwnd : Screenshot.Overlay.Hwnd
+        for name in names
+            DllCall("AppendMenuW", "Ptr", list, "UInt", (name = now) ? 8 : 0, "Ptr", A_Index, "Str", StrReplace(name, "&", "&&"))   ; MF_CHECKED
+        DllCall("AppendMenuW", "Ptr", list, "UInt", 0x800, "Ptr", 0, "Ptr", 0), DllCall("AppendMenuW", "Ptr", list, "UInt", 0, "Ptr", names.Length + 1, "Str", Words.Get("Menu.OtherFont"))
+        WinGetPos(&x, &y, , &h, Screenshot.Bar.Hwnd), WinActivate(owner)    ; a menu of a window behind doesn't close with a click elsewhere
+        for item in Screenshot.Bar.Items
+            x += (item.Id = "Font") ? item.X : 0
+        chosen := DllCall("TrackPopupMenu", "Ptr", list, "UInt", 0x100, "Int", x, "Int", y + h, "Int", 0, "Ptr", owner, "Ptr", 0)   ; TPM_RETURNCMD
+        DllCall("DestroyMenu", "Ptr", list)
+        return chosen
+    }
+    static OtherFont(now) {                                                 ; the font dialog -> a name, "" when closed
+        font := Buffer(92, 0), NumPut("UChar", 1, font, 23), StrPut(SubStr(now, 1, 31), font.Ptr + 28, "UTF-16")   ; LOGFONT: any character set, its name
+        cf := Buffer(104, 0), NumPut("UInt", 104, cf), NumPut("Ptr", Screenshot.Overlay.Hwnd, cf, 8), NumPut("Ptr", font.Ptr, cf, 24)
+        NumPut("UInt", 0x1B50041, cf, 36)                                   ; screen fonts, TrueType only, this one chosen, must exist; no style, size, script, none for writing down the page
+        return DllCall("comdlg32\ChooseFontW", "Ptr", cf) ? StrGet(font.Ptr + 28, "UTF-16") : ""
     }
 
     ;---------------------------------------------------------------------------
@@ -1234,11 +1276,11 @@ class TextEditor {
         SendMessage(0xB1, -1, -1, this.Edit), SendMessage(0xB1, StrLen(mark.Text), StrLen(mark.Text), this.Edit)
     }
     Restyle() {
-        color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), light := ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > 200
-        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", color), Marks.Font), this.Edit.Opt("Background" (light ? "404040" : "FFFFFF")), this.Fit()
+        color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), look := Marks.Of(this.Mark, "Look"), back := (look = "Box") ? color : (look = "Frame") ? Marks.Against(color) : Marks.Light(color, 200) ? 0x404040 : 0xFFFFFF
+        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", (look = "Box") ? Marks.Against(color) : color), Marks.FontOf(this.Mark)), this.Edit.Opt("Background" Format("{:06X}", back)), this.Fit()
     }
     Fit() {
-        this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width}), line := Marks.TextSize(this.Mark.Width) * 1.4
+        this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width, Font: Marks.Of(this.Mark, "Font")}), line := Marks.TextSize(this.Mark.Width) * 1.4
         lines := StrSplit(this.Mark.Text, "`n").Length, w := Ceil(Max(size.W, line * 3)) + 8, h := Ceil(Max(line * Max(lines, 1), size.H)) + 6
         this.Edit.Move(0, 0, w, h)
         DllCall("SetWindowPos", "Ptr", this.Gui.Hwnd, "Ptr", -1, "Int", Screenshot.X + this.Mark.X1 - 2, "Int", Screenshot.Y + this.Mark.Y1 - 1, "Int", w, "Int", h, "UInt", 0x50)

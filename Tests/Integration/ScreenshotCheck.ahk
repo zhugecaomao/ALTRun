@@ -355,6 +355,22 @@ EditPart() {
         tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
         Check("arrowhead: " head ", remembered", tip = (head != "Hollow") && (head = "Hollow" || wing = (head != "Open")) && tail = (head = "Both") && InStr(State(), '"' head '"'), tip " " wing " " tail " " State())
     }
+    ; the looks of a text, after its font (32 wide): what is left of the letters, and whether there is white in them
+    for look in ["Plain", "Outline", "Box", "Frame"] {
+        pid := Begin(), Press("Text"), Press(2, 2), At(after + 72 + 24 * A_Index - 12), Select(200, 110), SendText("HHHH"), Sleep(200), Shot("m19-typing-" look), Press("Done")
+        beside := P(200 - Round(6 * Scale), 110 + Round(20 * Scale)), white := 0
+        Loop 60
+            white += Clip(200 + A_Index, 110 + Round(20 * Scale)).Color = "FFFFFF"
+        Check("a text: " look ", remembered", beside = (look = "Box" ? color : look = "Frame" ? "FFFFFF" : "3366CC") && (white > 0) = (look != "Plain") && State("Look") = look, beside " " white " " State())
+    }
+    ; its font: from the menu for what is typed next, then while typing, and any other one from the font dialog
+    FontMenu(keys, name := "") => (At(after + 56), opened := WaitFor(() => WinExist("ahk_class #32768 ahk_pid " pid)), Sleep(200), (name != "") && Shot(name), Send(keys), Sleep(300), opened)
+    Typed() => ControlGetText("Edit1", "ALTRun Screenshot Text ahk_pid " pid)
+    pid := Begin(), Press("Text"), Press(2, 2), first := FontMenu("{Down 4}{Enter}", "m20-fonts"), Select(200, 40), SendText("Font"), Sleep(200), Shot("m21-serif"), second := FontMenu("{Down 3}{Enter}"), SendText("ab"), Sleep(200), typed_ := Typed(), Shot("m22-font"), Press("Done")
+    Check("the menu of fonts, typing goes on", first && second && typed_ = "Fontab" && State("Font") = "Segoe UI", typed_ " " State())
+    pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), SendText("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("ahk_class #32770 ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-dialog"), Send("{Esc}")
+    closed := WinWaitClose("ahk_class #32770 ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("ahk_class #32770 ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("ahk_class #32770 ahk_pid " pid, , 5), Sleep(200), Press("Done"), WaitPicture()
+    Check("any other font: closed, then chosen", dialog && closed && typed_ = "Fontcd" && State("Font") = "Arial", typed_ " " State())
     FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)

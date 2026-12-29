@@ -6,7 +6,7 @@
 ;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
 ; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths, colors and opacity, whether it is
-; filled or dashed, an arrow's heads; for mosaic and blur three sizes.
+; filled or dashed, an arrow's heads, the font and look of a text; for mosaic and blur three sizes.
 ;===============================================================================
 class Toolbar {
     static Bars := Map(), Icons := ""
@@ -64,6 +64,11 @@ class Toolbar {
                 if (Marks.Type = "Arrow")
                     for head in Marks.Heads
                         items.Push({Id: "Head" head, X: x, Y: y, W: small, H: small}), x += small
+                if (Marks.Type = "Text") {
+                    items.Push({Id: "Font", X: x, Y: y, W: Round(32 * s), H: small}), x += Round(32 * s)
+                    for look in Marks.Looks
+                        items.Push({Id: "Look" look, X: x, Y: y, W: small, H: small}), x += small
+                }
             }
             this.W := Max(this.W, x + pad), this.H := y + small + pad
         }
@@ -179,7 +184,7 @@ class Toolbar {
                 continue
             }
             on := id = Marks.Tool || id = "Fill" && Marks.Style("Fill") || id = "Width" Marks.Style("Width") || id = "Block" Marks.Style("Block") || id = "Color" Marks.Style("Color")
-                || id = "Dash" && Marks.Style("Dash") || id = "Head" Marks.Style("Head") || id = "Opacity" && Marks.Style("Opacity") < 100
+                || id = "Dash" && Marks.Style("Dash") || id = "Head" Marks.Style("Head") || id = "Look" Marks.Style("Look") || id = "Opacity" && Marks.Style("Opacity") < 100
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
@@ -213,6 +218,12 @@ class Toolbar {
             case "Opacity": return Gdip.Text(g, Marks.Style("Opacity") "%", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1)
             case "Dash":    return Gdip.Line(g, Gdip.Pen(color, 1.8 * s, , [2.2, 1.6]), x - r, y, x + r, y)
             case "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth": return this._Arrow(g, SubStr(id, 5), x, y, r, s, color)
+            case "Font":    return Gdip.Text(g, "Aa", Marks.FontOf({Font: Marks.Style("Font")}), 14 * s, Gdip.Brush(color), x, y, 1)
+            case "LookPlain", "LookOutline", "LookBox", "LookFrame":
+                if (id = "LookBox" || id = "LookFrame")
+                    Gdip.Round(g, Gdip.Pen(color, 1.2 * s), (id = "LookBox") ? Gdip.Brush(color) : 0, x - r, y - r, 2 * r, 2 * r, 2.5 * s)
+                bright := id = "LookBox" || id = "LookOutline"
+                return Gdip.Text(g, "A", "Segoe UI", (id = "LookPlain") ? 15 * s : (id = "LookOutline") ? 16 * s : 11 * s, Gdip.Brush(bright ? 0xFFFFFF : color), x, y, 1, true, (id = "LookOutline") ? Gdip.Pen(color, 2.4 * s) : 0)
             case "Line":    return Gdip.Line(g, pen, x - r, y + r, x + r, y - r)
             case "Arrow":   return (Gdip.Line(g, pen, x - r, y + r, x + r, y - r), Gdip.Lines(g, pen, [[x - r * 0.1, y - r], [x + r, y - r], [x + r, y + r * 0.1]]))
             case "Text":    return Gdip.Text(g, "A", "Segoe UI", 18 * s, Gdip.Brush(color), x, y, 1)

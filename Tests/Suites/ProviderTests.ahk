@@ -4164,6 +4164,16 @@ class ProviderTests {
             Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, Fill: true}), Say(Hex(100, 60) " " Marks.At(100, 60))
             Say(Marks.NextOpacity(100) " " Marks.NextOpacity(75) " " Marks.NextOpacity(60) " " Marks.NextOpacity(50) " " Marks.NextOpacity(20) "|" Marks.Of({Type: "Rect"}, "Opacity"))
             Say(Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8, Head: "Both"})) "|" Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8})))
+            ; the looks of a text: left of its letters the box, the frame's inside or nothing; how many white pixels its outline leaves
+            seen := ""
+            for look in Marks.Looks {
+                text := {Type: "Text", X1: 60, Y1: 40, X2: 60, Y2: 40, Color: 0xE81123, Width: 8, Look: look, Text: "HH"}, Drawn(text), b := Marks.Bounds(text), white := 0
+                Loop 60
+                    white += Marks.Layer.Pixel(59 + A_Index, 60) = 0xFFFFFF
+                seen .= (A_Index > 1 ? "|" : "") Hex(54, 60) " " (white > 0) " " Hex(b.X, 60) " " Marks.At(50, 60)
+            }
+            Say(seen)
+            Say(Hex(60, 5) " " Format("{:06X} {:06X} {:06X}", Marks.Against(0xFFD400), Marks.Against(0x0078D7), Marks.Against(0xFFFFFF)) " " (Marks.FontOf({Type: "Text"}) = Words.Font) " " Marks.FontOf({Font: "Arial"}) " " Gdip.HasFont("No Such Font"))
         )", script, "UTF-8")
         try {
             RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
@@ -4172,7 +4182,8 @@ class ProviderTests {
                 , ["Shift: a circle; not for a side", "10,20 110,120|10,20 130,70"], ["nothing left: as it was", "10,20 110,70"]
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
                 , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]
-                , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]]
+                , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
+                , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 0"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
@@ -4257,7 +4268,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth", "Font", "LookPlain", "LookOutline", "LookBox", "LookFrame"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))
