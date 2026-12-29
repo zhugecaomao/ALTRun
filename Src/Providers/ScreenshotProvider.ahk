@@ -102,7 +102,7 @@ class ScreenshotProvider {
     static SettingLines() {
         settings := AppSettings.Feature("Screenshot"), lines := ""
         for name in ["AfterChoosing", "Detect", "Snap", "Middle", "Magnifier", "Dim", "OutlineWidth", "Cursor", "Delay", "BarSeconds", "HidePrivate", "PasteAfter", "PinAfter", "AutoSave", "CopyFile", "ShowFile", "FileName", "Format", "JpegQuality"
-                   , "PinOpacity", "PinBorder", "PinThrough", "Border", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor", "RecordHideBar"]
+                   , "PinOpacity", "PinBorder", "PinThrough", "Border", "ScrollMax", "RecordFormat", "RecordFps", "RecordCursor", "RecordSound", "RecordHideBar"]
             lines .= name "=" settings[name] "`n"
         lines .= "OutlineColor=0x" (TextTools.Match(settings["OutlineColor"], "i)^#?([0-9a-f]{6})$", &m) ? m[1] : "0078D7") "`n"
         lines .= "Folder=" ScreenshotProvider.FolderOf(settings["Folder"]) "`n"

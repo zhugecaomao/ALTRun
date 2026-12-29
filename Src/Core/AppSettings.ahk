@@ -880,6 +880,7 @@ class AppSettings {
                     "RecordFormat" , "mp4",                                 ; mp4 / gif (at most 10 pictures a second)
                     "RecordFps"    , 30,
                     "RecordCursor" , 1,
+                    "RecordSound"  , 1,                                     ; what the speakers play, in an MP4
                     "RecordHideBar", 1                                      ; its bar isn't in the recording where it lies on the area; then not on a remote screen either
                 ),
                 "Sync", Map(

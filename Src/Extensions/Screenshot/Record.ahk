@@ -1,12 +1,13 @@
 ;===============================================================================
-; Record.ahk - an area as a video (MP4, H.264) or a GIF, without sound (AutoHotkey v2)
+; Record.ahk - an area as a video (MP4, H.264) with sound (Sound.ahk) or a GIF (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; MP4: Media Foundation's sink writer (part of Windows, not of its N editions). GIF: Windows Imaging Component; at most 10 pictures a
+; MP4: Media Foundation's sink writer (part of Windows, not of its N editions), H.264 and AAC. GIF: Windows Imaging Component; at most 10 pictures a
 ; second, a picture like the one before only makes that one longer. The file is written while it records, under a name of its own.
 ;===============================================================================
 class Record {
     static Title := "ALTRun Screenshot Recording"                          ; of its bar
     static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", TellMs := 2000, Step := 0, Due := 0, _tickTimer := ""
+    static Track := "", SoundDue := 0, SoundNote := ""                      ; the sound (SoundTrack), "" without; what the log says of it
 
     static Begin(area) {
         gif := Settings.Get("RecordFormat") = "gif", fps := Min(Max(Settings.Get("RecordFps"), 1), gif ? 10 : 30)
@@ -17,14 +18,35 @@ class Record {
         Record.Bar := Toolbar(["|", "Stop", "Cancel"], 0, (id) => Record.End(id = "Stop"), Words.Get("Recording", "0:00"), Record.Title)
         if (Settings.Get("RecordHideBar") && Border.Overlap(Record.Bar.Where(area, Record.Monitor()), area))
             Record.TellHowToStop()
-        try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Mp4Writer(Record.File, area.W, area.H, fps)
+        try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Record._Mp4(area.W, area.H, fps)
         catch as e
             return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
         Record.Border := Border(area), Border.NotSeen(Record.Bar.Hwnd, Settings.Get("RecordHideBar")), Record.PlaceBar()
         DllCall("winmm\timeBeginPeriod", "UInt", 1)                         ; until this program ends: timers to the millisecond, not in steps of 15.6 ms
-        Record.Frames := 0, Record.Step := 1000 / fps, Record.Due := 0, Record.Started := Record.Now(), SetTimer(Record._tickTimer := () => Record.Tick(), 1), Record.Tick()
-        Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h)
+        Record.Frames := 0, Record.Step := 1000 / fps, Record.Due := 0, Record.SoundDue := 0, Record.Started := Record.Now()
+        if IsObject(Record.Track)
+            Record.Track.Start(Record.Started)
+        SetTimer(Record._tickTimer := () => Record.Tick(), 1), Record.Tick()
+        Clip.Step("recording: " (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h Record.SoundNote)
+    }
+
+    ; Without sound when there can't be any: the pictures matter more
+    static _Mp4(w, h, fps) {
+        Record.SoundNote := ", without sound"
+        if Settings.Get("RecordSound") {
+            try {
+                source := SpeakerSound(), writer := Mp4Writer(Record.File, w, h, fps, true)
+                Record.Track := SoundTrack(writer, source), Record.SoundNote := ", with sound"
+                return writer
+            } catch as e {
+                if (e is OSError && (e.Number & 0xFFFFFFFF) = SpeakerSound.NoDevice)
+                    Record.SoundNote .= " (nothing here plays sound)"
+                else
+                    Clip.Failed("no sound in the recording", e)
+            }
+        }
+        return Mp4Writer(Record.File, w, h, fps)
     }
 
     ; The bar can't be seen over a remote control program when it is kept out of the recording (Border.KeepOut): said before it starts, so it isn't in it
@@ -42,7 +64,12 @@ class Record {
     }
     static _Frame() {
         static shown := ""
-        if !IsObject(Record.Writer) || (at := Record.Now() - Record.Started) < Record.Due
+        if !IsObject(Record.Writer)
+            return
+        at := Record.Now() - Record.Started
+        if (IsObject(Record.Track) && at >= Record.SoundDue)
+            Record.Track.Pump(at), Record.SoundDue := at + 50
+        if (at < Record.Due)
             return
         Record.Due := Record.NextDue(Record.Due, at, Record.Step), at := Round(at)
         area := Record.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), Record.Shot.Copy(dc, area.X, area.Y), DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
@@ -81,8 +108,10 @@ class Record {
     static Finish(how := "ended from outside") {
         if !IsObject(writer := Record.Writer)
             return
-        SetTimer(Record._tickTimer, 0), Record.Writer := "", writer.Close(time := Round(Record.Now() - Record.Started))
-        Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames")
+        SetTimer(Record._tickTimer, 0), Record.Writer := "", time := Round(Record.Now() - Record.Started), heard := ""
+        if IsObject(Record.Track)
+            Record.Track.Close(time), heard := ", " Round(Record.Track.Heard / 1000, 1) " s of sound", Record.Track := ""
+        writer.Close(time), Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames" heard)
     }
 
     static End(keep) {
@@ -115,9 +144,9 @@ Guid(text) {
 }
 
 class Mp4Writer {
-    Writer := 0
+    Writer := 0, SoundStream := ""
     __Delete() => this.Writer ? ObjRelease(this.Writer) : 0                 ; it could not start: lets go of the file, so it can be deleted
-    __New(file, w, h, fps) {
+    __New(file, w, h, fps, sound := false) {
         if !DllCall("LoadLibraryW", "Str", "mfreadwrite", "Ptr") || !DllCall("LoadLibraryW", "Str", "mfplat", "Ptr")
             throw Error("Media Foundation")
         this.Scale := Min(1, 4096 / w, 2304 / h), this.InW := w, this.InH := h, w := Round(w * this.Scale) & ~1, h := Round(h * this.Scale) & ~1   ; the encoder's limits
@@ -127,8 +156,14 @@ class Mp4Writer {
         out := this._Type(w, h, fps, "{34363248-0000-0010-8000-00AA00389B71}"), from := this._Type(w, h, fps, "{00000016-0000-0010-8000-00AA00389B71}")   ; H.264 from RGB32
         ComCall(21, out, "Ptr", Guid("{20332624-FB0D-4D9E-BD0D-CBF6786C102E}"), "UInt", Min(Max(w * h * fps // 8, 800000), 12000000))   ; MF_MT_AVG_BITRATE
         ComCall(21, from, "Ptr", Guid("{644B4E48-1E02-4516-B0EB-C01CA9D49AC6}"), "UInt", w * 4)   ; MF_MT_DEFAULT_STRIDE: the top row first
-        ComCall(3, writer, "Ptr", out, "UInt*", &stream := 0), ComCall(4, writer, "UInt", stream, "Ptr", from, "Ptr", 0), ComCall(5, writer), this.Stream := stream
+        ComCall(3, writer, "Ptr", out, "UInt*", &stream := 0), ComCall(4, writer, "UInt", stream, "Ptr", from, "Ptr", 0), this.Stream := stream
         ObjRelease(out), ObjRelease(from), this.Last := -1
+        if sound {
+            out := this._SoundType("{00001610-0000-0010-8000-00AA00389B71}", 20000), from := this._SoundType("{00000001-0000-0010-8000-00AA00389B71}", SoundTrack.Rate * 4)   ; AAC (160 kbit/s) from PCM
+            ComCall(3, writer, "Ptr", out, "UInt*", &stream := 0), ComCall(4, writer, "UInt", stream, "Ptr", from, "Ptr", 0), this.SoundStream := stream
+            ObjRelease(out), ObjRelease(from)
+        }
+        ComCall(5, writer)
     }
     _Type(w, h, fps, kind) {
         DllCall("mfplat\MFCreateMediaType", "Ptr*", &type := 0, "HRESULT")
@@ -139,15 +174,33 @@ class Mp4Writer {
             ComCall(22, type, "Ptr", Guid(id), "Int64", value)              ; size, pictures a second, square pixels
         return type
     }
+    _SoundType(kind, bytes) {                                               ; 16 bits, stereo
+        DllCall("mfplat\MFCreateMediaType", "Ptr*", &type := 0, "HRESULT")
+        ComCall(24, type, "Ptr", Guid("{48EBA18E-F8C9-4687-BF11-0A74C9F96A8F}"), "Ptr", Guid("{73647561-0000-0010-8000-00AA00389B71}"))   ; major type: audio
+        ComCall(24, type, "Ptr", Guid("{F7E34C9A-42E8-4714-B74B-CB29D72C35E5}"), "Ptr", Guid(kind))
+        for id, value in Map("{37E48BF5-645E-4C5B-89DE-ADA9E29B696A}", 2, "{5FAEEAE7-0290-4C31-9E8A-C534F68D9DBA}", SoundTrack.Rate, "{F2DEB57F-40FA-4764-AA33-ED4F2D1FF669}", 16, "{1AAB75C8-CFEF-451C-AB95-AC034B8E1731}", bytes)
+            ComCall(21, type, "Ptr", Guid(id), "UInt", value)               ; channels, samples a second, bits, bytes a second
+        if (kind = "{00000001-0000-0010-8000-00AA00389B71}")
+            ComCall(21, type, "Ptr", Guid("{322DE230-9EEB-43BD-AB7A-FF412251541D}"), "UInt", 4)   ; bytes of one sample of both channels
+        return type
+    }
     Add(shot, ms) {
         if IsObject(this.Small)
             DllCall("SetStretchBltMode", "Ptr", this.Small.Dc, "Int", 4), DllCall("StretchBlt", "Ptr", this.Small.Dc, "Int", 0, "Int", 0, "Int", this.W, "Int", this.H, "Ptr", shot.Dc, "Int", 0, "Int", 0, "Int", shot.W, "Int", shot.H, "UInt", 0xCC0020), DllCall("GdiFlush"), shot := this.Small
-        size := this.W * this.H * 4, at := Max(ms * 10000, this.Last + 1)
+        at := Max(ms * 10000, this.Last + 1), this._Write(this.Stream, shot.Bits, this.W * this.H * 4, at, this.Step), this.Last := at
+    }
+    AddSound(p, frames, ms) => this._Write(this.SoundStream, p, frames * 4, Round(ms * 10000), Round(frames * 10000000 / SoundTrack.Rate))   ; p 0: silence
+    _Write(stream, from, size, at, long) {
         DllCall("mfplat\MFCreateMemoryBuffer", "UInt", size, "Ptr*", &memory := 0, "HRESULT")
-        ComCall(3, memory, "Ptr*", &p := 0, "Ptr", 0, "Ptr", 0), DllCall("RtlMoveMemory", "Ptr", p, "Ptr", shot.Bits, "UPtr", size), ComCall(4, memory), ComCall(6, memory, "UInt", size)
+        ComCall(3, memory, "Ptr*", &p := 0, "Ptr", 0, "Ptr", 0)
+        if from
+            DllCall("RtlMoveMemory", "Ptr", p, "Ptr", from, "UPtr", size)
+        else
+            DllCall("RtlZeroMemory", "Ptr", p, "UPtr", size)
+        ComCall(4, memory), ComCall(6, memory, "UInt", size)
         DllCall("mfplat\MFCreateSample", "Ptr*", &sample := 0, "HRESULT")
-        ComCall(42, sample, "Ptr", memory), ComCall(36, sample, "Int64", at), ComCall(38, sample, "Int64", this.Step), ComCall(6, this.Writer, "UInt", this.Stream, "Ptr", sample)
-        ObjRelease(sample), ObjRelease(memory), this.Last := at
+        ComCall(42, sample, "Ptr", memory), ComCall(36, sample, "Int64", at), ComCall(38, sample, "Int64", long), ComCall(6, this.Writer, "UInt", stream, "Ptr", sample)
+        ObjRelease(sample), ObjRelease(memory)
     }
     Close(ms) {
         if (this.Last >= 0)

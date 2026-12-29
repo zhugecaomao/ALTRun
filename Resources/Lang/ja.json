@@ -903,6 +903,8 @@
   "Prefs.Shot.Middle.Save": "保存",
   "Prefs.Shot.Middle.Ocr": "文字認識",
   "Prefs.Shot.RecordCursor": "マウスポインターも写す",
+  "Prefs.Shot.RecordSound": "パソコンの音も録音する",
+  "Prefs.Shot.RecordSound.Desc": "スピーカーやヘッドホンで再生される音です。MP4 のみで、GIF に音はありません。マイクは録音しません。",
   "Prefs.Shot.RecordHideBar": "ツールバーを録画に入れない",
   "Prefs.Shot.RecordHideBar.Desc": "画面全体など、範囲の横に置く場所がないときの設定です。オン: 動画には入りませんが、Chrome Remote Desktop などの遠隔操作では見えません。もう一度「画面を録画」を実行して止めます。オフ: いつも見えて、動画にも入ります。",
   "Sync.Keyword": "フォルダー同期タスク",
