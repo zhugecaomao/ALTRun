@@ -62,6 +62,14 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Markdown 文件: 自己的命令排在最前"></td>
 </tr>
 <tr>
+<td width="50%" align="center"><b>截图</b>: 按 <code>PrintScreen</code> 截取区域、窗口或整个屏幕, 加上箭头、文字、马赛克, 然后复制、保存或贴在屏幕最前面 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh">说明</a>)</td>
+<td width="50%" align="center"><b>长截图和录屏</b>: 自动滚动把整页拼成一张图, 录成 MP4 或 GIF, 还能识别图片里的文字, 都不联网 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh#长截图">说明</a>)</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/screenshots/screenshot-marks.png" alt="截图标注: 高亮、马赛克、方框、文字和箭头, 下面是工具条"></td>
+<td width="50%"><img src="docs/images/screenshots/screenshot-recording.png" alt="录屏: 红框里是录制的区域, 旁边是时间和停止按钮"></td>
+</tr>
+<tr>
 <td width="50%" align="center"><b>剪贴板历史</b>: <code>Ctrl+Alt+C</code> 找回复制过的文字 (带格式)、文件和图片, 筛选后粘贴 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard-zh">详情</a>)</td>
 <td width="50%" align="center"><b>文字片段</b>: 在任何程序里输入 <code>;thx</code>, 展开成回复、签名或地址 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Snippets-zh">详情</a>)</td>
 </tr>
@@ -117,7 +125,6 @@
 ## 更多功能
 - **搜索**: 浏览器书签和历史记录、最近的文件、置顶、常用和最近使用、系统命令和 40 多个 Windows 设置页面、终端 (`>ipconfig`)、大字显示
 - **自定义**: 带参数的自定义命令、路径用的环境变量、内容类型、自定义热键、在资源管理器里 "发送到 ALTRun"、[脚本库](https://zhugecaomao.github.io/ALTRun/#scripts)
-- **截图**: 标注、贴图、长截图、录屏 (MP4 / GIF)、识别文字, 不联网 ([说明](https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh))
 - **工具**: 重命名时一键加日期 (`Ctrl+D`)、用 robocopy 同步文件夹、延迟启动、CapsLock 切换输入法、给结构工程师的 PT 工具箱
 - **界面**: 简体中文、繁體中文、English、日本語
 
