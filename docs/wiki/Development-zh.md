@@ -34,7 +34,7 @@ Src\Providers\      搜索功能, 每个功能一个类
 Src\Extensions\     搜索窗口以外的功能: SnippetExpander, QuickSwitch (文件对话框; + QuickSwitchPanel、QuickSwitchFavorites、
                     FileDialogs、FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), DialogList (在打开对话框的列表里选中文件, 用单独的进程), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (脚本库脚本的新版本),
-                    RoboSync + SyncJobs + SyncProgress (folder sync with robocopy)
+                    RoboSync + SyncJobs + SyncProgress (folder sync with robocopy), HiddenWindows (隐藏窗口, 需要时再显示)
                     Screenshot\ (截图、长截图、录屏、贴图、识别文字: 独立的脚本。编译后是 ALTRun.exe 里的第二个脚本 (资源 SCREENSHOT),
                     由 ScreenshotProvider 用单独的进程运行; 不在 ALTRun.ahk 里 #Include, 两边不共用类)
 Resources\          随程序发布的数据 (Kanji.txt, Pinyin.txt, PinyinReadings.txt, Themes\*.json, Lang\*.json, Icons\*.ico)
@@ -92,6 +92,7 @@ site\               官网模板和生成脚本 (发布到 GitHub Pages)
 - `SearchWindow` 接收输入; `SearchQuery` 解析关键字和前缀; `ProviderRegistry` 调用已启用的 Provider 并合并结果。
 - `ResultItem` 统一结果数据; `FuzzyMatcher` 计算匹配分数; `Knowledge` 调整学习排序; `ActionCatalog` 执行打开、复制、运行等操作。
 - `PreferencesWindow` 在设置副本上编辑, 保存后由程序重新载入, 避免控件直接修改运行中的设置对象。
+- `HiddenWindows` (Extensions) 给 `WindowProvider` 和三个系统命令隐藏、显示窗口。它用 `ShowWindowAsync` (`ShowWindow` 会等没有响应的程序), 把当时可见的从属窗口一起隐藏, 并且自己切换焦点: Windows 会把焦点留在隐藏的窗口上。查隐藏的窗口要直接用句柄 (`WinGetTitle(hwnd)`): `"ahk_id " hwnd` 找不到它。退出时全部显示, `App.Restart` 通过 `HiddenWindows.json` 把名单交给新的进程。
 - `FileSearchProvider` (`recent 报告`) 和 `QuickSwitch` (最近的文件夹) 通过 `Lib\WindowsRecent.ahk` 读 Windows 的 "最近使用的项目"。`recent` 还列出 Total Commander 里离开的文件夹, 由 `FolderHistory` (Extensions) 记录: 它看前台窗口 (`EVENT_SYSTEM_FOREGROUND`), 只在 TC 处于前台时用 `WinTimer` 通过 `FileManagers.TotalCmdAsk` 问它的两个窗格; 测试里替换 `askFn` / `existsFn`。
 - `FileManagers` (Extensions) 读 Total Commander、Directory Opus、Arke 和资源管理器当前的文件夹。Arke 的接口客户端是 `Lib\Arke.ahk`, 放在 Core 下面, 因为 `ActionCatalog.OpenFolder` / `Reveal` (Core) 也要请 Arke 开新标签页, 和资源管理器用 `Lib\ExplorerTabs.ahk` 一样; 单元测试用 `Tests\FakeArke.ahk` (带 Arke 窗口类名的小窗口) 模拟 Arke 回复。
 - `ApplicationProvider` 与 `FileIndex` 共用 `Lib\FolderWatcher.ahk` 监视索引目录; 索引重建在后台进行, 新索引完成前继续使用旧索引。检查要索引或监视的文件夹在不在用 `FolderWatcher.IsThere(folder)`, 不用 `DirExist`: 网络文件夹要在 `ExplorerTabs.NetworkTimeout` 内回应 (服务器不在线时会让线程等约 21 秒); 不回应的, 监视器先留作停止的监视, 回来后报 `"*"`。用 `Logger.Watch` 包的后台任务一次运行到 `Logger.StallMs` 以上时, App 重新安装键盘钩子 (`Logger.OnStall`)。

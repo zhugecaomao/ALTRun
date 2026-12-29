@@ -82,6 +82,7 @@ class Shots {
             ["quickswitch-favorites", Shots.Theme, "", () => Shots.QuickSwitchFavorites(), () => Shots.WriteRecentFolders()],   ; Wiki: the panel's star menu
             ["quickswitch-maximized", Shots.Theme, "", () => Shots.QuickSwitchMaximized(), () => Shots.WriteRecentFolders()],   ; Wiki: only the search box, over the middle of the title bar (#693)
             ["windows",     Shots.Theme, "", () => Shots.Windows()],                 ; window switching (w + Space)
+            ["windows-hidden", Shots.Theme, "", () => Shots.WindowsHidden()],        ; Wiki: hiding windows (w + Space with a hidden one)
             ["window-actions", Shots.Theme, "", () => Shots.WindowActions()],        ; Wiki: window switching (→ on a window: Window Info, the lines to copy...)
             ["menu-search", Shots.Theme, "", () => Shots.MenuSearch(), () => Shots.SmallWindow()],   ; Wiki: menu search (m + Space over Notepad: its menu bar)
             ["window-info", Shots.Theme, "", () => Shots.WindowInfo()],              ; Wiki: system commands (Window Info, opened over Notepad)
@@ -994,6 +995,35 @@ class Shots {
             throw Error("not all sample windows shown")
         WinActivate(hwnd)
         Shots.SetQuery(hwnd, "w ")
+        return hwnd
+    }
+
+    ; The same with Character Map hidden by the Hide Window command, called over it as with the hotkey (a second start shows the running
+    ; ALTRun's search window)
+    static WindowsHidden() {
+        search := Shots.SearchWindow()
+        if Shots.OpenSampleWindows()
+            throw Error("not all sample windows shown")
+        ControlSend("{Esc}", "Edit1", search)
+        if !WinWaitClose(search, , 5)
+            throw Error("search window not hidden")
+        for query in ["hide window", "w "] {
+            if (A_Index = 1) {
+                charMap := WinExist("Character Map"), WinActivate(charMap)
+                if !WinWaitActive(charMap, , 5)
+                    throw Error("Character Map not in front")
+            }
+            Run('"' A_AhkPath '" "' Shots.AppDir '\ALTRun.ahk"', Shots.AppDir)
+            if !(hwnd := WinWaitActive("ALTRun ahk_class AutoHotkeyGUI ahk_pid " Shots.Pid, , 10))
+                throw Error("search window not shown")
+            Shots.SetQuery(hwnd, query)
+            if (A_Index = 1) {
+                ControlSend("{Enter}", "Edit1", hwnd)
+                if !WinWaitClose(charMap, , 5)
+                    throw Error("Character Map not hidden")
+                Sleep(4000)                                                 ; (the notice about it is gone)
+            }
+        }
         return hwnd
     }
 

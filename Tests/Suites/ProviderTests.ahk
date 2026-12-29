@@ -3053,7 +3053,7 @@ class ProviderTests {
             exe := item.Source.Process
             eq("actions panel: Enter switches (named so, no Run row)", SubStr(titles, 1, StrLen(I18n.T("Action.SwitchWindow")) + 1) "|" InStr(titles, I18n.T("Action.Run") "|"), I18n.T("Action.SwitchWindow") "||0")
             eq("actions panel", InStr(titles, I18n.T("Sys.WindowInfo") "|" I18n.T("Action.CopyLine", "ahk_exe " exe) "|" I18n.T("Action.CopyLine", "ahk_class AutoHotkeyGUI") "|"
-                . I18n.T("Action.CopyTitle") "|" I18n.T("Action.CopyPath") "|" I18n.T("Action.Reveal") "|" I18n.T("Action.CloseWindow") "|") > 0, true)
+                . I18n.T("Action.CopyTitle") "|" I18n.T("Action.CopyPath") "|" I18n.T("Action.Reveal") "|" I18n.T("Sys.HideWindow") "|" I18n.T("Action.CloseWindow") "|") > 0, true)
             actions := WindowProvider.Actions(item)
             saved := ClipboardAll()
             try {
@@ -3070,6 +3070,132 @@ class ProviderTests {
         AppSettings.Feature("Windows")["InDefaultResults"] := 0
         eq("default results off", WindowProvider.Search(SearchQuery("ALTRun Window")).Length, 0)
         AppSettings.Feature("Windows")["InDefaultResults"] := 1
+    }
+
+    ; Hide Window (HiddenWindows), on the windows of another process: one with a palette it owns and a dialog it keeps hidden itself, and
+    ; a second one. Hidden with its palette, listed last, shown as it was; handed over by a restart, shown again after quitting or a crash
+    static HideWindow() {
+        eq := (n, a, e) => TestRunner.Equal("HideWindow." n, a, e)
+        script := A_Temp "\ALTRun-hide-test.ahk", title := "ALTRun Hide Test " A_TickCount
+        try FileDelete(script)
+        FileAppend('#NoTrayIcon`ng := Gui("+Resize", "' title '")`ng.Show("x40 y40 w300 h120")'
+            . '`np := Gui("+ToolWindow +Owner" g.Hwnd, "' title ' palette")`np.Show("x60 y60 w120 h60 NA")'
+            . '`nd := Gui("+Owner" g.Hwnd, "' title ' dialog")`nd.Show("Hide w120 h60")'
+            . '`ns := Gui(, "' title ' second")`ns.Show("x400 y40 w300 h120")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
+        Run('"' A_AhkPath '" "' script '"', , , &pid)
+        exact := A_TitleMatchMode, SetTitleMatchMode(3), notices := []
+        savedFile := HiddenWindows.File, savedNotify := App.GetOwnPropDesc("Notify"), options := AppSettings.Feature("Windows")
+        HiddenWindows.File := A_Temp "\ALTRun-hide-test.json", HiddenWindows.Entries := []
+        App.DefineProp("Notify", {Call: (this, text, *) => notices.Push(text)})
+        try {
+            try FileDelete(HiddenWindows.File)
+            second := WinWait(title " second", , 10), main := WinExist(title), palette := WinExist(title " palette")
+            DetectHiddenWindows(true), dialog := WinExist(title " dialog"), DetectHiddenWindows(false)
+            eq("test windows", (main && palette && dialog && second) != 0, true)
+            shown := (hwnds*) => HideShown(hwnds)
+            HideShown(hwnds) {
+                text := ""
+                for hwnd in hwnds
+                    text .= DllCall("IsWindowVisible", "Ptr", hwnd) ? 1 : 0
+                return text
+            }
+            search(text) {
+                WindowProvider.Forget(), out := ""
+                for item in WindowProvider.Search(SearchQuery(text))
+                    if (InStr(item.Title, title) = 1)
+                        out .= SubStr(item.Title, StrLen(title) + 2) "(" (item.Source.HasProp("Hidden") ? "hidden" : "open") ")"
+                return out
+            }
+
+            WinMaximize(main)
+            eq("the palette hides the window it belongs to", HiddenWindows.Hide(palette), true)
+            eq("hidden with its palette", TestUtil.WaitFor(() => shown(main, palette, dialog, second) = "0001"), true)
+            eq("notice", notices.Length ? InStr(notices[notices.Length], title) > 0 : "none", true)
+            eq("another window has the keyboard", DllCall("IsWindowVisible", "Ptr", DllCall("GetForegroundWindow", "Ptr")), 1)
+            eq("listed last", search("w ") "/" search("w second"), "second(open)(hidden)/second(open)")
+            eq("only hidden ones", search("w hidden") "/" search("w hidden second") "/" search("w HIDDEN " title), "(hidden)//(hidden)")
+            hiddenItem := ""
+            for item in WindowProvider.Search(SearchQuery("w hidden"))
+                hiddenItem := item
+            eq("subtitle", hiddenItem.Subtitle, I18n.T("Win.HiddenSubtitle", hiddenItem.Source.Process))
+            titles := ""
+            for action in WindowProvider.Actions(hiddenItem)
+                titles .= action.Title "|"
+            eq("no Hide Window on a hidden one", InStr(titles, I18n.T("Sys.HideWindow") "|"), 0)
+            hiddenItem.OnRun.Call()
+            eq("Enter shows it, the dialog stays hidden", TestUtil.WaitFor(() => shown(main, palette, dialog) = "110"), true)
+            eq("still maximized", WinGetMinMax(main), 1)
+            eq("off the list", HiddenWindows.List().Length "|" FileExist(HiddenWindows.File) "|" HiddenWindows._hook, "0||0")
+            eq("the word without hidden windows is an ordinary one", HiddenWindows.IsListTerm("hidden", &rest), false)
+
+            HiddenWindows.Hide(main)
+            entry := HiddenWindows.Entries[1]
+            HiddenWindows.CameToFront(main, (entry.At - 50) & 0xFFFFFFFF)
+            eq("in front before it was hidden: stays hidden", HiddenWindows.Entries.Length "|" shown(main), "1|0")
+            HiddenWindows.CameToFront(second, A_TickCount & 0xFFFFFFFF)
+            eq("another window in front: stays hidden", HiddenWindows.Entries.Length "|" shown(main), "1|0")
+            HiddenWindows.CameToFront(main, A_TickCount & 0xFFFFFFFF)
+            eq("its program brings it to the front: shown", TestUtil.WaitFor(() => shown(main, palette) = "11") "|" HiddenWindows.Entries.Length, "1|0")
+
+            HiddenWindows.Hide(main)
+            DllCall("ShowWindow", "Ptr", main, "Int", 8)                      ; as its program would (Chrome does)
+            eq("shown by its program: off the list, the palette too", HiddenWindows.List().Length "|" TestUtil.WaitFor(() => shown(main, palette) = "11"), "0|1")
+
+            HiddenWindows.Hide(main), HiddenWindows.Hide(second)
+            HiddenWindows.Shutdown("restart -Reloaded")
+            eq("a restart hands them over", shown(main, second) "|" JSON.Parse(FileRead(HiddenWindows.File, "UTF-8"))["HandedOver"], "00|1")
+            HiddenWindows.Entries := [], HiddenWindows.Init()
+            eq("taken over, still hidden", shown(main, second) "|" HiddenWindows.List().Length "|" JSON.Parse(FileRead(HiddenWindows.File, "UTF-8"))["HandedOver"], "00|2|0")
+            HiddenWindows.Entries := [], HiddenWindows.Init()                 ; no hand-over this time: ALTRun was killed
+            eq("after a crash: shown", TestUtil.WaitFor(() => shown(main, palette, second) = "111") "|" HiddenWindows.Entries.Length "|" FileExist(HiddenWindows.File), "1|0|")
+            HiddenWindows.Hide(main)
+            HiddenWindows.Shutdown("quit")
+            eq("quitting shows them", TestUtil.WaitFor(() => shown(main, palette) = "11") "|" FileExist(HiddenWindows.File), "1|")
+
+            HiddenWindows.Hide(main)
+            text := StrReplace(FileRead(HiddenWindows.File, "UTF-8"), HiddenWindows.Entries[1].Started, "1")
+            HiddenWindows.ShowAll(), TestUtil.WaitFor(() => shown(main) = "1")
+            for name, content in Map("another process with that handle", text, "a damaged file", "{", "other data", '{"Windows": [1, {"Hwnd": "a"}]}') {
+                FileAppend(content, HiddenWindows.File, "UTF-8")
+                HiddenWindows.Init()
+                eq(name ": nothing taken over", HiddenWindows.Entries.Length, 0)
+                try FileDelete(HiddenWindows.File)
+            }
+
+            HiddenWindows.Hide(main), HiddenWindows.ShowAllCommand()
+            eq("Show All", TestUtil.WaitFor(() => shown(main) = "1") "|" notices[notices.Length], "1|" I18n.T("Hidden.AllShown", 1))
+            HiddenWindows.OpenList()
+            eq("Hidden Windows without any", notices[notices.Length], I18n.T("Hidden.None"))
+            mine := Gui(, "ALTRun own window " A_TickCount), mine.Show("w200 h80")
+            for name, hwnd in Map("no window", 0, "ALTRun's own", mine.Hwnd, "the desktop", DllCall("GetDesktopWindow", "Ptr"))
+                eq("not hidden: " name, HiddenWindows.Hide(hwnd) "|" notices[notices.Length], "0|" I18n.T("Hidden.NoWindow"))
+            mine.Destroy()
+
+            for name, key in Map("^!h", "h", "#F9", "F9", "CapsLock & j", "j", "~*LWin", "LWin", "^+", "+", "$h up", "h", "", "")
+                eq("key of " name, HiddenWindows.KeyOf(name), key)
+            commands := 0
+            for command in SystemProvider.Commands()
+                commands += command.Has("IsHiding")
+            eq("commands", commands, 3)
+            found := (*) => HideFound()
+            HideFound() {
+                for item in SystemProvider.Search(SearchQuery("hide window"))
+                    if (item.Source["Id"] = "HideWindow")
+                        return true
+                return false
+            }
+            options["Enabled"] := 0
+            eq("window switching off: nothing hidden", found() "|" HiddenWindows.Hide(main) "|" shown(main) "|" notices[notices.Length], "0|0|1|" I18n.T("Hidden.Off"))
+            options["Enabled"] := 1
+            eq("on: the command is found", found(), true)
+        } finally {
+            options["Enabled"] := 1, SetTitleMatchMode(exact), DetectHiddenWindows(false)
+            HiddenWindows.ShowAll()
+            HiddenWindows.File := savedFile, App.DefineProp("Notify", savedNotify)
+            try ProcessClose(pid)
+            try FileDelete(script)
+            try FileDelete(A_Temp "\ALTRun-hide-test.json")
+        }
     }
 
     ; File Explorer tabs in the window list (WindowProvider.ExpandTabs): every tab a result, the tab shown first, then the tab bar's

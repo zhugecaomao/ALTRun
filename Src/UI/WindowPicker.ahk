@@ -290,9 +290,9 @@ class WindowPicker {
         try WinGetPos(&x, &y, &w, &h, hwnd), info.X := x, info.Y := y, info.W := w, info.H := h
         if (atMouse && (control := WindowPicker.ControlAt(hwnd)))
             try info.Control := ControlGetClassNN(control)
-        try info.Class := WinGetClass("ahk_id " hwnd)
-        try info.Title := WinGetTitle("ahk_id " hwnd)
-        try info.Controls := WinGetControls("ahk_id " hwnd).Length
+        try info.Class := WinGetClass(hwnd)                                 ; (the handle itself, not "ahk_id": also a hidden window)
+        try info.Title := WinGetTitle(hwnd)
+        try info.Controls := WinGetControls(hwnd).Length
         info.SelfDrawn := info.Controls = 0
         return info
     }

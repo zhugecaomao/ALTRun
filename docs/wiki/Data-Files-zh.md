@@ -45,6 +45,7 @@
 |---|---|
 | `%LOCALAPPDATA%\ALTRun\IconCache\` | 图标缓存 (`Icons-<尺寸>.bin`), 重启后图标马上显示; 每台电脑各一份, 删掉自动重建 |
 | `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json`、`%LOCALAPPDATA%\ALTRun\Clipboard\` | 剪贴板历史, 图片、很长的条目和格式在 `Clipboard\` 里 (默认存在这里, 不跟着同步盘或 U 盘走); "图片和长条目只存本机" 时只有 `Clipboard\` 在这里 |
+| `%LOCALAPPDATA%\ALTRun\HiddenWindows.json` | [用 ALTRun 隐藏的窗口](Window-Switching-zh#隐藏窗口), ALTRun 被强行结束后靠它恢复显示; 有隐藏的窗口时才有这个文件. 只有窗口和进程的编号, 没有标题. 有隐藏的窗口时不要删 |
 | 程序目录的 `Themes\` (程序目录不能写入时 `%APPDATA%\ALTRun\Themes\`) | 自己做的主题, 见 [主题](Themes-zh#自定义主题) |
 | 程序目录的 `Scripts\` (程序目录不能写入时 `%APPDATA%\ALTRun\Scripts\`) | 自己的脚本, 见 [脚本扩展](Scripts-zh) |
 | `%Temp%\ALTRun.log` | 调试日志, 只在 偏好设置 → 高级 → "写入调试日志" 打开时写; 意外错误 (和出错的位置) 在关闭时也会写入 |

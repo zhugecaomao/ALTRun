@@ -26,6 +26,9 @@
 | `MonitorOff` | 关闭显示器 |
 | `ShowIP` | 显示 IP 地址 |
 | `WindowInfo` | 窗口信息: 前台窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小; 把查找工具拖到别的窗口上可以换成那个窗口 (还显示鼠标下的控件); 可以全部复制、打开程序所在文件夹。配置偏好设置里的窗口列表和快捷键的 "Works in" 时用得上 |
+| `HideWindow` | 隐藏窗口: 隐藏最前面的窗口, 需要时再显示 (见 [隐藏窗口](Window-Switching-zh#隐藏窗口)) |
+| `HiddenWindows` | 已隐藏的窗口: 列出用 ALTRun 隐藏的窗口, 按 `Enter` 重新显示 |
+| `ShowHiddenWindows` | 显示所有隐藏的窗口 |
 | `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke、ZSDesk; 见 [文件管理器](File-Managers-zh)) |
 | `SearchHere` | 搜索当前文件夹: 在前台窗口当前的文件夹和子文件夹里搜索; 从资源管理器开始时 `Enter` 在那个窗口里显示结果 (见 [搜索当前文件夹](File-Search-zh#搜索当前文件夹)) |
 | **剪贴板文字** (处理后放回剪贴板) | |
