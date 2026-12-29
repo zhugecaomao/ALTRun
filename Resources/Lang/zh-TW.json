@@ -551,7 +551,7 @@
   "Prefs.WindowsKeyword.Desc": "切換到已經開啟的視窗, 最小化的也可以. 輸入關鍵字, 空格和標題或程式名稱的一部分, 例如 \"w excel\", 再按 Enter. 關鍵字加空格列出全部開啟的視窗和檔案總管分頁",
   "Prefs.ShowInNormal.Windows": "標題相符程度高的視窗, 排在應用程式和指令後面, 最多 3 個",
   "Prefs.HideNotice": "隱藏視窗後提示",
-  "Prefs.HideNotice.Desc": "用 \"隱藏視窗\" 隱藏後, 提示輸入什麼可以重新顯示. 關閉後, 只有隱藏失敗時才提示",
+  "Prefs.HideNotice.Desc": "提示怎樣重新顯示. 關閉後, 只有隱藏失敗時才提示",
   "Prefs.MenuKeyword": "選單關鍵字",
   "Prefs.MenuKeyword.Desc": "執行叫出 ALTRun 之前那個程式的選單命令. 輸入關鍵字, 空格和命令名稱的一部分, 例如 \"m save\", 再按 Enter. 關鍵字加空格列出全部選單命令. 選單命令只能用這個關鍵字搜尋",
   "Prefs.EnglishInput": "呼出時切換到英文",
