@@ -29,8 +29,16 @@ class FileDialogs {
             return true
         if (QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd) && FileDialogs.ExtractPathBox(hwnd))
             return true
+        if (QuickSwitch._Matches("ahk_group ALTRunWpsDialogs", hwnd)
+            && FileDialogs.LooksLikeWpsDialog(winClass, title, QuickSwitch.ClassOf(DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr"))))   ; GW_OWNER
+            return true
         return QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) && FileDialogs.LooksLikeFileDialog(winClass, controls, title)
     }
+
+    ; WPS Office draws its Open / Save As dialogs itself: no controls and an empty title, so LooksLikeFileDialog can't tell them. Its other
+    ; windows differ (WPS 12.2, probe 12-30): Print, Font, Find... are Qt5QWindow with a title, its message boxes have the title "WPS Office".
+    ; (Its accessibility tree isn't read: that hung)
+    static LooksLikeWpsDialog(winClass, title, ownerClass) => winClass = "Qt5QWindowIcon" && title = "" && ownerClass = "OpusApp"
 
     ; Decided by the window's controls (independent of the system language). #32770 is a system dialog: it needs Explorer's file view to count;
     ; one with only a plain list (e.g. the main window of "System Information" msinfo32, with a find box, a list and buttons) doesn't.
