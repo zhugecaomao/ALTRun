@@ -332,6 +332,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 
 ## When something goes wrong
 - **It doesn't react**: press the hotkey again; a screenshot that hangs is ended and a new one starts. ALTRun itself isn't affected
+- **It opens slowly**: with "Write a debug log" on (Preferences → Advanced → Troubleshooting) the log says how long it took, counted from the hotkey: "opened, ms from the hotkey: program 45, captured 90, shown 140, 1920 x 1080". **program**: Windows started the screenshot program (slow when a virus scanner checks it first, or on a busy PC); **captured**: the screen was copied; **shown**: the screenshot is on the screen. The line is written with the next step, e.g. when the picture is copied or the screenshot is cancelled
 - **A program running as administrator is in front**: the hotkey may not reach ALTRun
 - **Black areas**: protected videos can't be captured
 - **Colors too bright on an HDR screen**: HDR isn't converted

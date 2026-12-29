@@ -496,6 +496,10 @@ AfterPart() {
     ; the steps, for the debug log: only when it is on; an error nothing caught: told before its message, without the path in it
     told := "", With("DebugLog=1`nAutoSave=1`nFileName=My title`nAltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), Send("{Enter}"), ProcessWaitClose(pid, 5)
     Check("steps for the log", told = "-ScreenshotStep`nsaved by itself: png, 150 x 100`n-ScreenshotStep`ncopied: 150 x 100`n", told)
+    ; how long it took to open, counted from when ALTRun was asked: with the first step
+    DllCall("QueryPerformanceFrequency", "Int64*", &perSecond := 0), DllCall("QueryPerformanceCounter", "Int64*", &count := 0)
+    told := "", With("DebugLog=1`nAltRun=" A_ScriptHwnd "`nAsked=" Round(count * 1000 / perSecond), "adjust"), Send("{Esc}"), ProcessWaitClose(pid, 5)
+    Check("how long opening took", RegExMatch(told, "^-ScreenshotStep`nopened, ms from the hotkey: program (\d+), captured (\d+), shown (\d+), \d+ x \d+`n-ScreenshotStep`nended without a picture`n$", &ms) && ms[1] > 0 && ms[1] < ms[2] && ms[2] < ms[3], told)
     told := "", With("DebugLog=1`nAltRun=" A_ScriptHwnd, "adjust"), Send("{Esc}"), ProcessWaitClose(pid, 5), Check("... cancelled", told = "-ScreenshotStep`nended without a picture`n", told)
     told := "", With("AltRun=" A_ScriptHwnd, "adjust"), Pick(L, T, L + 149, T + 99), Send("{Enter}"), ProcessWaitClose(pid, 5), Check("... none with the debug log off", told = "" && Clipped(150, 100), told " " Got())
     fails := out "\fails.ahk", FileExist(fails) && FileDelete(fails)

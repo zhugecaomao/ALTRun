@@ -269,8 +269,11 @@ class Clip {
     ; Step: something that went well, only while the debug log is on. Failed: what went wrong, also when it is off ("Report a Problem" has it);
     ; told before a message box is shown, which may stay there for long
     static Step(what) {
-        if Settings.Get("DebugLog")
-            Clip.Tell(what, "-ScreenshotStep")
+        if !Settings.Get("DebugLog")
+            return
+        if (Screenshot.Opened != "" && Settings.Get("Asked"))               ; with the first step, not when it opened: ALTRun may take a while to answer
+            Clip.Tell(Screenshot.Opened, "-ScreenshotStep"), Screenshot.Opened := ""
+        Clip.Tell(what, "-ScreenshotStep")
     }
     static Failed(what, e) {
         try Clip.Tell(Clip.FailedText(what, e))
