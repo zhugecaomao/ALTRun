@@ -349,7 +349,7 @@ EditPart() {
     for place in [1, 3, 5]
         near := near && Abs(Integer("0x" SubStr(seen, place, 2)) - (Integer("0x" SubStr(color, place, 2)) + Integer("0x" SubStr("3366CC", place, 2))) / 2) <= 3
     Check("filled, half see-through, remembered", near && State("Opacity") = 50 && State("Dash") = 0, seen " with " color " " State()), Check("... its outline no darker", P(221, 50) = seen, P(221, 50))
-    wide := State("Width"), pid := Begin(), Press("Line"), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
+    wide := State("Width"), pid := Begin(), Press("Line"), MouseMove(L + 250, T + 60, 2), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
     for head in ["Solid", "Hollow", "Open", "Both"] {
         pid := Begin(), Press("Arrow"), Press(2, 2), At(after + 40 + 24 * A_Index + 12), Line(200, 130, 300, 130), Shot("m18-" head), Press("Done")
         tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
