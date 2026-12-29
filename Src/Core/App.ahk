@@ -27,7 +27,7 @@
 
 class App {
     static Name    := "ALTRun"
-    static Version := "2026.12.16.119"
+    static Version := "2026.12.16.120"
     static RepoUrl := "https://github.com/zhugecaomao/ALTRun"
     static Website := "https://zhugecaomao.github.io/ALTRun/"
     static IconFile := A_ScriptDir "\Resources\ALTRun.ico"                    ; tray, windows, shortcuts (the compiled exe has the same icon)
@@ -104,7 +104,7 @@ class App {
         SetTimer(() => (IconCache.LoadDisk(), ProviderRegistry.WarmUp(), SearchWindow._PrepareLater()), -500)   ; before the first input: load the icon cache, compute the search keys, prepare the empty search box
         SetTimer(() => IconCache.Prefetch(ProviderRegistry.IconSpecs()), -SearchWindow.IconPrefetchDelay)   ; then read the common items' icons in the background
         SetTimer(() => App._CleanUpTempFiles(), -10000)                     ; not urgent: after the busy first seconds
-        WinTimer.Set(() => App._CleanUpTempFiles(), 3600000)                ; and every hour: ALTRun may run for weeks
+        WinTimer.Set(() => (App._CleanUpTempFiles(), UpdateChecker.DeleteOld()), 3600000)   ; and every hour: ALTRun may run for weeks
         if AppSettings.General["CheckForUpdates"]
             UpdateChecker.Schedule()                                        ; checked in the background (see UpdateChecker); a new version shows in the search window
         SyncJobs.Adopt()                                                    ; sync tasks a restart left running

@@ -166,6 +166,8 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 | Double-click or `Esc` | Close |
 | Right click | All of these, read the text, let clicks through |
 
+A pinned picture is a program of its own: it stays on the screen when ALTRun is quit, reloaded or [updated](Installation#one-key-updates). "Close All Pinned Pictures" closes all of them. After Windows restarts they are gone.
+
 **Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back. With **Let clicks go through to the window below** in Preferences → Screenshots → Pins and recording every new pinned picture starts that way. That box is a switch for the pictures on the screen too: it is ticked while one of them lets clicks through, and changing it (**Apply** or **OK**) is for all of them at once.
 
 ## Long screenshots

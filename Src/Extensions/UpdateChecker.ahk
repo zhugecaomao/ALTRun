@@ -34,7 +34,8 @@
 ;   2. extract to a temporary folder next to the program (Update.tmp, deleted afterwards), copy the files other than the exe first (Resources\ etc.), then rename the running
 ;      ALTRun.exe to ALTRun.exe.old (a running exe can't be overwritten but can be renamed) and copy the new exe;
 ;      overwritten files are backed up first, and any failing step restores everything. Data\ (with ALTRun.json) and Themes\ aren't in the zip and stay untouched
-;   3. start the new version (-Updated), which deletes ALTRun.exe.old at start-up
+;   3. start the new version (-Updated), which deletes ALTRun.exe.old at start-up, or later (every hour) while something still runs from it: a pinned
+;      picture is a program of its own that stays on the screen. With that one still there the next update takes .old2, .old3...
 ; Installed with Scoop / winget: show the matching upgrade command (Enter in the search window copies it); running the source: suggest
 ; git pull or downloading the new version; when the program folder isn't writable or the Release has no SHA256, open the download page.
 ;
@@ -580,17 +581,15 @@ class UpdateChecker {
         newExe := src "\" UpdateChecker.PackageExe
         if !FileExist(newExe)
             throw Error(UpdateChecker.PackageExe " is missing from the update package.")
-        exe := dest "\" exeName, old := exe UpdateChecker.OldSuffix
+        exe := dest "\" exeName, old := ""
         backup := src ".backup"
         try DirDelete(backup, true)
         changes := {Replaced: [], Created: [], Dirs: []}
         movedExe := false
         try {
             UpdateChecker._CopyTree(src, dest, backup, changes, UpdateChecker.PackageExe)
-            if FileExist(old)
-                FileDelete(old)                                             ; left by the last update: stop if it can't be deleted
             if FileExist(exe) {
-                FileMove(exe, old)
+                FileMove(exe, old := UpdateChecker._OldName(exe))
                 movedExe := true
             }
             FileCopy(newExe, exe)
@@ -649,15 +648,38 @@ class UpdateChecker {
             try DirDelete(changes.Dirs[changes.Dirs.Length - A_Index + 1])
     }
 
+    ; The name the program is moved to: .old, or .old2, .old3... An earlier one that still runs can't be deleted or replaced
+    static _OldName(exe) {
+        loop {
+            old := exe UpdateChecker.OldSuffix (A_Index > 1 ? A_Index : "")
+            try FileDelete(old)
+            if !FileExist(old)
+                return old
+        }
+    }
+
+    ; Deletes the old programs that nothing runs any more -> how many are left. Every hour too (App.Start)
+    static DeleteOld(exe := "") {
+        if (exe = "" && !A_IsCompiled)                                      ; the source isn't updated: such a file there isn't ours
+            return 0
+        exe := (exe != "") ? exe : A_ScriptFullPath, found := [], left := 0
+        Loop Files exe UpdateChecker.OldSuffix "*", "F"
+            if TextTools.Match(A_LoopFileName, "i)\.old\d*$")
+                found.Push(A_LoopFileFullPath)
+        for old in found {
+            try FileDelete(old)
+            left += FileExist(old) ? 1 : 0
+        }
+        return left
+    }
+
     ; At the new version's start-up: deletes the renamed old program (the old process may not have exited yet; retried a little later) and the downloaded temporary files
     static CleanUp(attempt := 1) {
-        old := A_ScriptFullPath UpdateChecker.OldSuffix
-        if FileExist(old) {
-            try FileDelete(old)
-            if FileExist(old) && (attempt < 10)
+        if (left := UpdateChecker.DeleteOld()) {
+            if (attempt < 10)
                 SetTimer(() => UpdateChecker.CleanUp(attempt + 1), -1000)
-            else if FileExist(old)
-                Logger.Warn("UpdateChecker: could not delete " old " (still in use?); it can be deleted by hand")
+            else
+                Logger.Debug("UpdateChecker: " left " old program(s) still running, e.g. a picture pinned before the update: deleted later")
         }
         if (attempt = 1)
             for dir in [UpdateChecker.TempDir, UpdateChecker.OldTempDir]

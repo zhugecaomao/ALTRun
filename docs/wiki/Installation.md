@@ -87,13 +87,15 @@ To try a fix or a new feature before the next release (for example when asked to
 
 If anything goes wrong during an update (network, checksum, write permission), the old program is left as it was and you're offered the download page to update by hand. The command line `ALTRun.exe -Update` checks for and installs an update without asking when ALTRun isn't running yet; when it is already running, it asks first, as a check from the tray menu does.
 
+Pinned pictures, a recording and scripts that wait in the background (such as Timer) are programs of their own: they stay as they are during an update, and the update goes on. They keep running from the old program file, so `ALTRun.exe.old` (or `ALTRun.exe.old2`, `.old3`...) stays in the program folder until they are closed. ALTRun deletes it by itself then, at the next start or within an hour.
+
 One-key updates aren't possible in these cases; the item in the search window tells you what to do instead:
 - Installed with winget / Scoop: `Enter` copies the upgrade command (`winget upgrade zhugecaomao.ALTRun` / `scoop update altrun`); quit ALTRun and run it in a terminal
 - Running the source `ALTRun.ahk`: update with `git pull`, or press `Enter` to open the download page
 - The program is in a folder you can't write to: `Enter` opens the download page
 
 ### Updating by hand
-Copy the new version over the program folder; your settings and data are not affected. If the settings file format has changed, ALTRun upgrades it at startup and backs up the original first.
+Quit ALTRun and close pinned pictures and scripts that still run (Windows doesn't let a running program be replaced). Then copy the new version over the program folder; your settings and data are not affected. If the settings file format has changed, ALTRun upgrades it at startup and backs up the original first.
 
 ### Upgrading from 2.x (v2026.08.12 and earlier) to 3.0
 1. Tray icon → quit the old version
