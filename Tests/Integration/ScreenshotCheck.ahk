@@ -370,7 +370,7 @@ EditPart() {
     pid := Begin(), Press("Text"), Press(2, 2), first := FontMenu("{Down 4}{Enter}", "m20-fonts"), Select(200, 40), SendText("Font"), Sleep(200), Shot("m21-consolas"), second := FontMenu("{Down 3}{Enter}"), SendText("ab"), Sleep(200), typed_ := Typed(), Shot("m22-font"), Press("Done")
     Check("the menu of fonts, typing goes on", first && second && typed_ = "Fontab" && State("Font") = "Times New Roman", typed_ " " State())
     pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), SendText("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-list"), Send("{Esc}")
-    closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), Press("Done"), WaitPicture()
+    closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Shot("m24-typed"), Say("INFO before Enter " WinGetTitle("A") " " Windows(pid)), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5) || Say("INFO after Enter " WinGetTitle("A") " " Windows(pid)), Shot("m25-after"), Sleep(200), Press("Done"), WaitPicture()
     Check("any other font: closed, then chosen", dialog && closed && typed_ = "Fontcd" && State("Font") = "Arial", typed_ " " State())
     FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     ; remembered: the last area
