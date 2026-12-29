@@ -1823,7 +1823,7 @@ class I18n {
         s["Prefs.QSExtract"]            := "WinRAR / 7-Zip extract windows (fills in the folder only)"
         s["Prefs.QSAdmin"]              := "Dialogs of programs running as administrator"
         s["Prefs.QSAdmin.Desc"]         := "A small helper with administrator rights does the jump (confirm once; shared with Caps Lock). ALTRun itself keeps normal rights."
-        s["Prefs.QSWps"]                := "WPS Office dialogs"
+        s["Prefs.QSWps"]                := "WPS Office dialogs (international / Chinese version)"
         s["Prefs.QSOtherDialogs"]       := "Other dialogs"
         s["Prefs.QSOtherDialogs.Desc"]  := "Open / Save dialogs that programs draw themselves, e.g. in Java programs."
         s["Prefs.QSOtherDialogs.Help"]  := "Open / Save dialogs that programs draw themselves (Qt, GTK, Java...), one per line, for example ahk_class SunAwtDialog for Java programs. Write ahk_class ClassName, ahk_exe program.exe or part of the title.`n`nALTRun types the folder path into the file name box and presses Enter, which works in most such dialogs. Standard Windows dialogs and Browse for Folder have their own checkboxes on the page."

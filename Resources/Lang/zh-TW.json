@@ -1181,7 +1181,7 @@
   "Prefs.QSMenu": "熱鍵",
   "Prefs.QSMenuSection": "鍵盤操作",
   "Prefs.QSMenuSection.Desc": "在對話框裡按熱鍵, 游標跳到面板的搜尋框; ↑ ↓ 選擇, Enter 跳轉, Esc 回到對話框。沒有開啟自動顯示面板時也可以用",
-  "Prefs.QSWps": "WPS Office 的對話框",
+  "Prefs.QSWps": "WPS Office 的對話框 (國際版 / 中國版)",
   "Prefs.QSOtherDialogs": "其它對話框",
   "Prefs.QSOtherDialogs.Desc": "程式自己畫的開啟 / 儲存對話框, 例如 Java 程式",
   "Prefs.QSOtherDialogs.Help": "程式自己畫的開啟 / 儲存對話框 (Qt、GTK、Java 等), 每行一個, 例如 Java 程式的 ahk_class SunAwtDialog。寫 ahk_class 視窗類別名稱、ahk_exe 程式.exe 或者標題的一部分。\n\nALTRun 把資料夾路徑輸入到檔名框裡再按 Enter, 大多數這類對話框都能這樣跳轉。標準的 Windows 對話框和瀏覽資料夾對話框在設定頁上有單獨的核取方塊。",

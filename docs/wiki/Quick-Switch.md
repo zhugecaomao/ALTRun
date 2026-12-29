@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs** (**Edit...**, one per line), for example `ahk_class SunAwtDialog` for Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Windows in **Never in** never switch (these lists are edited with **Edit...** too, one window per line; the finder tool at the bottom left adds a window by dragging it onto the window, see [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)); **No auto jump in** disables only automatic switching, and the hotkeys still work there.
+Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs** (**Edit...**, one per line), for example `ahk_class SunAwtDialog` for Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Windows in **Never in** never switch (these lists are edited with **Edit...** too, one window per line; the finder tool at the bottom left adds a window by dragging it onto the window, see [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)); **No auto jump in** disables only automatic switching, and the hotkeys still work there.
 
 ## Browse for Folder dialogs
 
@@ -33,7 +33,7 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 ## WPS Office
 
-WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` and automatic switching work there like in any other dialog, in Writer, Spreadsheets and Presentation: ALTRun puts the caret into the **File Name** box, types the folder and presses Enter, and WPS goes there. The name in the Save As dialog stays.
+WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` and automatic switching work there like in any other dialog, in Writer, Spreadsheets and Presentation, in the international version (wps.com) and the Chinese one (wps.cn): ALTRun puts the caret into the **File Name** box, types the folder and presses Enter, and WPS goes there. The name in the Save As dialog stays.
 
 - ALTRun only types once the caret is in the **File Name** box. When it doesn't get there, nothing is typed and the dialog stays where it is, so a jump never saves or opens a file by mistake.
 - Other WPS windows (Print, Font, Find and Replace, messages) are left alone.
@@ -41,7 +41,7 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 - The panel's search finds folders here, not files.
 - Not in WPS running as administrator.
 
-Untick **WPS Office dialogs** under **Works in** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
+Untick **WPS Office dialogs (international / Chinese version)** under **Works in** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
 
 ## WeCom and similar: jumping through the address bar
 

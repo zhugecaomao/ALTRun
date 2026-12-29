@@ -1180,7 +1180,7 @@
   "Prefs.QSMenu": "ホットキー",
   "Prefs.QSMenuSection": "キーボード操作",
   "Prefs.QSMenuSection.Desc": "ダイアログでホットキーを押すとパネルの検索ボックスに移動します。↑ ↓ で選択、Enter で移動、Esc でダイアログに戻ります。パネルを自動表示しない場合も使えます。",
-  "Prefs.QSWps": "WPS Office のダイアログ",
+  "Prefs.QSWps": "WPS Office のダイアログ (国際版 / 中国版)",
   "Prefs.QSOtherDialogs": "その他のダイアログ",
   "Prefs.QSOtherDialogs.Desc": "プログラムが独自に描く開く / 保存ダイアログ (例: Java プログラム)。",
   "Prefs.QSOtherDialogs.Help": "プログラムが独自に描く開く / 保存ダイアログ (Qt、GTK、Java など)。1 行に 1 つ (例: Java プログラムの ahk_class SunAwtDialog)。ahk_class クラス名、ahk_exe プログラム.exe、またはタイトルの一部を書きます。\n\nALTRun はファイル名の欄にフォルダーのパスを入力して Enter を押します。多くのダイアログはこれでジャンプできます。標準の Windows ダイアログとフォルダーの参照ダイアログは、ページに専用のチェックボックスがあります。",
