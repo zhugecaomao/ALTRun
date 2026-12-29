@@ -1383,6 +1383,16 @@ class PreferencesTests {
             name.Value := "Plan & {window} {size}", ControlSend("x", name), TestUtil.WaitFor(() => InStr(example.Text, "x")), eq("another name", InStr(example.Text, "Notepad 800x600") > 0, true)
             ; off: the boxes gray, the tabs can still be looked at; on again: the quality as the format says
             toggle := Find(I18n.T("Prefs.Toggle.Screenshot")), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => !name.Enabled), eq("off", tab.Enabled "|" name.Enabled "|" quality.Enabled, "1|0|0"), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => name.Enabled), eq("on again", name.Enabled "|" quality.Enabled, "1|1")
+            ; a GIF has no sound (a control on a tab not shown counts as disabled)
+            P.ShowTab(4), record := "", sound := Find(T("RecordSound"), "CheckBox"), last := BoxOf("ScrollMax")
+            for ctrl in P.Pages[P._page].Controls
+                if (ctrl.Type = "DDL" && InStr(ctrl.Text, T("Record.Mp4")))
+                    record := ctrl
+            TestUtil.WaitFor(() => last.Enabled && sound.Enabled), eq("MP4: with sound, as set", sound.Enabled "|" sound.Value, "1|1")
+            pick := (n) => (record.Choose(n), SendMessage(0x111, 0x10000 | (DllCall("GetDlgCtrlID", "Ptr", record.Hwnd) & 0xFFFF), record.Hwnd, DllCall("GetParent", "Ptr", record.Hwnd, "Ptr")))
+            pick(2), TestUtil.WaitFor(() => !sound.Enabled), eq("GIF: no sound to choose", sound.Enabled, 0)
+            SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => !last.Enabled), SendMessage(0xF5, 0, 0, toggle), TestUtil.WaitFor(() => last.Enabled), TestUtil.WaitFor(() => !sound.Enabled), eq("... off and on again: still not", sound.Enabled, 0)
+            pick(1), TestUtil.WaitFor(() => sound.Enabled), eq("MP4 again: it can be chosen", sound.Enabled, 1)
             ; the search
             P.ShowTab(1), Search(T("ScrollMax")), eq("search: the tab with the match, a bar beside it", tab.Value "|" Bars(), "4|1"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("Enter: the focus in its box", DllCall("GetFocus", "Ptr"), BoxOf("ScrollMax").Hwnd)
             P.ShowTab(1), eq("the user goes to a tab without a match: no bar", tab.Value "|" Bars(), "1|0"), P._OnSearchKey(0x0D, P._searchBox.Hwnd), eq("... Enter: back to it", tab.Value "|" (DllCall("GetFocus", "Ptr") = BoxOf("ScrollMax").Hwnd), "4|1")
@@ -1396,7 +1406,7 @@ class PreferencesTests {
                 if (IsObject(ctrl) && ctrl = P._helpButton)
                     break
             }
-            eq("the Tab key", order, "tabs 4 4 4 4 4 4 4 4 help")
+            eq("the Tab key", order, "tabs 4 4 4 4 4 4 4 4 4 help")
         } finally {
             settings["Format"] := saved, P._dirty := false
             if IsObject(P.Gui)

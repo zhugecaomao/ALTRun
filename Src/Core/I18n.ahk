@@ -1623,6 +1623,8 @@ class I18n {
         s["Prefs.Shot.Middle.Save"] := "Save"
         s["Prefs.Shot.Middle.Ocr"] := "Read the text"
         s["Prefs.Shot.RecordCursor"] := "Include the mouse pointer"
+        s["Prefs.Shot.RecordSound"] := "Record the computer's sound"
+        s["Prefs.Shot.RecordSound.Desc"] := "What the speakers or headphones play, in MP4 recordings. GIF has no sound. The microphone isn't recorded."
         s["Prefs.Shot.RecordHideBar"] := "Keep the bar out of the recording"
         s["Prefs.Shot.RecordHideBar.Desc"] := "Matters when there is no room beside the area, as with the whole screen. On: it isn't in the video, but over Chrome Remote Desktop and the like you can't see it; run `"Record the Screen`" again to stop. Off: you always see it, and it is in the video."
 

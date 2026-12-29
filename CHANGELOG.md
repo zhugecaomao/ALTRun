@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.114]
+
+测试版。
+
+Test build.
+
+### 新增
+- 录屏带声音: MP4 会录下电脑正在播放的声音 (扬声器或耳机里的), 和画面同步. 新选项 "录下电脑播放的声音" (偏好设置 → 截图录屏 → 贴图和录屏), 默认勾选, 更新后录屏就有声音; 后台的音乐和提示音也会录进去, 不想要就取消勾选. 不录麦克风, GIF 没有声音. 没有声音设备, 或录的时候拔掉耳机, 画面照常录完
+
+### 改进
+- 偏好设置左侧的 "截图" 改名为 "截图录屏"
+
 ## [2026.12.16.113]
 
 测试版。
@@ -3249,7 +3261,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.113...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.114...HEAD
+[2026.12.16.114]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.113...2026.12.16.114
 [2026.12.16.113]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.112...2026.12.16.113
 [2026.12.16.112]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.111...2026.12.16.112
 [2026.12.16.111]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.110...2026.12.16.111

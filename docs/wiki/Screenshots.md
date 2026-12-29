@@ -149,7 +149,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Maximum height**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. A very long picture takes a moment to copy (about 1 second for 1000 × 20000 pixels): **Copying the screenshot...** shows in the middle of the area until it is on the clipboard, then the small bar says that it was copied. Pages with moving pictures or videos in them may not join.
 
 ## Recording
-Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time and the stop button. They are outside the area, so they aren't in the recording. The area stays where it is, it doesn't follow a window that is moved. There is no sound. Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
+Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time and the stop button. They are outside the area, so they aren't in the recording. The area stays where it is, it doesn't follow a window that is moved. An MP4 has [the sound the computer plays](#sound). Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
 
 | Button | |
 |---|---|
@@ -160,7 +160,7 @@ Another way to stop: run "Record the Screen (MP4 / GIF)" again while it records 
 
 When there is no room for the bar beside the area, as with the whole screen, see [Recording the whole screen](#recording-the-whole-screen).
 
-Four settings are for recordings, all in Preferences → Screenshots → Pins and recording, under **Recording**. They count from the next recording.
+Five settings are for recordings, all in Preferences → Screenshots → Pins and recording, under **Recording**. They count from the next recording.
 
 ### MP4 or GIF
 **Format** (`RecordFormat`) is the kind of file:
@@ -169,6 +169,7 @@ Four settings are for recordings, all in Preferences → Screenshots → Pins an
 |---|---|---|
 | Good for | Most recordings, above all long ones and ones with much movement | A few seconds that should play by themselves, in a web page, a document or an issue |
 | Pictures a second | As set, up to 30 | As set, but never more than 10 |
+| Sound | What the computer plays, see [Sound](#sound) | None |
 | Colors | All | At most 256 in each picture, so photos and soft shadows look coarser |
 | Largest size | 4096 × 2304; a larger area is made smaller | The area as it is |
 | File | Smaller and smoother | Larger; while nothing changes on the screen it hardly grows |
@@ -195,6 +196,21 @@ About how large one minute of MP4 gets, worked out from the data rate ALTRun ask
 | 800 × 600 | 7 MB | 14 MB |
 | 1920 × 1080 | 29 MB | 58 MB |
 | 3840 × 2160 | 90 MB | 90 MB (the most there is) |
+
+Sound adds about 1 MB a minute.
+
+### Sound
+**Record the computer's sound** (`RecordSound`, on by default) puts what the speakers or headphones play into the recording, together with the picture. It is for MP4; a GIF can't have sound, so the box is grayed out while **Format** is GIF.
+
+| | |
+|---|---|
+| What is recorded | Everything this computer plays on its default device: the video in the area, but also music in the background and the sounds of notifications. It can't be only one program's. Pause the music first, or turn the setting off |
+| The microphone | Isn't recorded, and Windows doesn't ask for permission to use it |
+| Nothing plays | The recording is silent there, the rest stays in step with the picture |
+| No sound device | The recording is made without sound |
+| The device goes away while recording, for example headphones are unplugged | The picture goes on, from there without sound. The next recording uses the device Windows plays on then |
+
+With "Write a debug log" on (Preferences → Advanced → Troubleshooting) the log says whether there was sound: "recording: mp4, 30 fps, 800 x 600, with sound" and, at the end, "12.3 s, 369 frames, 8.1 s of sound". 0.0 s means that nothing played.
 
 ### The pointer in a recording
 **Include the mouse pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is another **Include the mouse pointer** (`Cursor`), on the tab **Picture and file** under **Picture**, off by default.
@@ -287,6 +303,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Recording: Format | `RecordFormat` | `mp4` | `mp4`, `gif` | The kind of file of a recording: MP4 video or GIF animation. See [MP4 or GIF](#mp4-or-gif) |
 | Recording: Frame rate | `RecordFps` | 30 | 1 to 30 (GIF: at most 10) | How many pictures a second a recording has: more is smoother and larger. See [Frames per second](#frames-per-second) |
 | Recording: Include the mouse pointer | `RecordCursor` | 1 | 0, 1 | The mouse pointer is in the recording. See [The pointer in a recording](#the-pointer-in-a-recording) |
+| Recording: Record the computer's sound | `RecordSound` | 1 | 0, 1 | What the speakers or headphones play is in the recording. Only in MP4; not the microphone. See [Sound](#sound) |
 | Recording: Keep the bar out of the recording | `RecordHideBar` | 1 | 0, 1 | Matters only when there is no room for the bar beside the area, as with the whole screen. 1: it isn't in the video, and can't be seen on a remote screen. 0: it can always be seen, and is in the video. See [Recording the whole screen](#recording-the-whole-screen) |
 | Long screenshots: Maximum height | `ScrollMax` | 20000 | 1000 to 60000 pixels | A long screenshot ends at about this height. Set more for very long pages; such pictures need more memory, and not every program can open them |
 

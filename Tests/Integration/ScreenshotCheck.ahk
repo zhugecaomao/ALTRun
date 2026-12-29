@@ -515,8 +515,10 @@ RecordPart() {
             found := A_LoopFileFullPath
         return found
     }
-    if (package = "")                                                       ; ended at the worst moment
+    if (package = "") {                                                     ; ended at the worst moment; the sound
         failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\RecordStopCheck.ahk" "' out '\stopped.txt"'), Say(RTrim(FileRead(out "\stopped.txt"), "`n"))
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\SoundCheck.ahk" "' out '\sound.txt"'), Say(RTrim(FileRead(out "\sound.txt"), "`n"))
+    }
     ; the frame and the bar with the stop button can be seen in a picture of the screen, so also over remote control programs, but aren't in the recording
     Hidden(hwnd) => (DllCall("GetWindowDisplayAffinity", "Ptr", hwnd, "UInt*", &affinity := 0), affinity = 0x11)
     EnvSet("ALTRUN_SHOT", base "copy`nRecordFormat=mp4`nFileName=seen"), Run(program ' "' script '" record', , , &recorder), WinWait("ALTRun Screenshot ahk_pid " recorder, , 10), Sleep(400), Drag(L, T, L + 299, T + 199), Click("Up"), told := NoticeOf(recorder), bar := Recording("seen", recorder)
@@ -566,7 +568,7 @@ RecordPart() {
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
-        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", (30|10) fps, \d+ x \d+`n-ScreenshotStep`nrecording stopped: ([\d.]+) s, (\d+) frames`n$", &m), told)
+        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", (30|10) fps, \d+ x \d+" (kind = "gif" ? "" : "(?:, with sound|, without sound \(nothing here plays sound\))") "`n-ScreenshotStep`nrecording stopped: ([\d.]+) s, (\d+) frames(?:, [\d.]+ s of sound)?`n$", &m), told)
         ; with a timer of 1000 // fps it was 21 instead of 30 at best (8 instead of 10); some room for a busy computer
         Check(kind ": about as many pictures as set", IsObject(m) && m[3] / m[2] > m[1] * 0.8, IsObject(m) ? Round(m[3] / m[2], 1) " a second, set " m[1] : "")
     }

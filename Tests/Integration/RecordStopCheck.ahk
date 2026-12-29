@@ -51,8 +51,8 @@ SlowCopy(this, args*) {
     DllCall("Sleep", "UInt", 40)
 }
 Stop() {
-    Record.End(true), made := CountedFrames.Last
-    Result(made.Frames = stopAt && made.Closed = 1, "copied " copies ", written " made.Frames ", closed " made.Closed)
+    Record.End(true), made := CountedFrames.Last                             ; (on a slow computer another frame can be due before this runs)
+    Result(copies >= stopAt && made.Frames = copies && made.Closed = 1, "copied " copies ", written " made.Frames ", closed " made.Closed)
 }
 ; From a timer, as from its button: Critical in the thread that starts a script would become the default of every thread
 SetTimer(() => Record.Begin({X: 100, Y: 100, W: 200, H: 120}), -10), SetTimer(() => Result(false, "not ended after 10 s"), -10000)
