@@ -112,7 +112,7 @@
 `DataLocation` 只在默认位置 (`Data\ALTRun.json`, 或 `%APPDATA%\ALTRun\Data\ALTRun.json`) 的文件里起作用: 有这一项时, ALTRun 改用那个文件夹里的设置和数据, 默认位置的文件只用来指路。一般在 偏好设置 → 高级 → 数据 → 更改位置 里设置, 不用手动写; 可以用环境变量 (加上 `%COMPUTERNAME%` 每台电脑各用一个文件夹; 某台电脑没有这个变量时, 那台电脑用默认位置), 相对路径从程序目录算起。磁盘根目录要带反斜杠 (`"D:\\"`)。以后从磁盘根目录换到别的文件夹时, 只复制 ALTRun 自己的文件、剪贴板历史和设置里用到的图标, 不复制盘上的其他内容。
 
 ## General 通用
-偏好设置 → 通用, 分两个标签: **打开和启动** (热键, 双击呼出, 开机自动启动, 检查更新, 托盘图标) 和 **语言和程序** (界面语言, 文件管理器, 浏览器, 文本编辑器, "发送到" 菜单和开始菜单). `SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页.
+偏好设置 → 通用, 分两个标签: **打开和启动** (热键, 双击呼出, 开机自动启动, 检查更新, 托盘图标, "发送到" 菜单和开始菜单) 和 **语言和程序** (界面语言, 文件管理器, 浏览器, 文本编辑器). `SelectionHotkey` 和 `SelectionOpenHotkey` 在 "内容类型" 页.
 
 ![偏好设置 → 通用 → 打开和启动](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-general.png)
 
@@ -132,6 +132,7 @@
 | LaunchAtLogin | 1 | 开机自动启动 (新安装第一次启动时询问, 点 "是" 之前为关) |
 | ShowTrayIcon | 1 | 显示托盘图标; 不显示时, 在搜索窗口里按 `F2` 或点菜单图标打开偏好设置 |
 | FileManager | `explorer.exe` | 打开文件夹用的程序, 后面可以带参数, 例如 `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` (Total Commander: `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板) 或 `C:\Apps\Arke\arke.exe`; 各文件管理器支持什么: [文件管理器](File-Managers-zh); 程序路径有空格时加引号。参数里的 `{path}` 指定路径放在哪里: 打开文件夹时是这个文件夹; 在文件管理器中显示 (`Ctrl+Enter`) 时, Total Commander 是那个文件或文件夹本身 (ALTRun 自动加 `/P`, Total Commander 打开所在的文件夹并选中它), 其他文件管理器是所在的文件夹。例如 Total Commander 总在右侧面板打开: `TOTALCMD64.exe /O /T /R={path}`。路径有空格时自动加引号, `{path}` 已经写在引号里时不再加, 所以 `/R={path}` 和 `/R="{path}"` 都可以。不写 `{path}` 时和以前一样把路径加在参数后面。可以用环境变量, 例如 `%OneDrive%\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S`; 找不到这个程序时用资源管理器打开文件夹 (记在日志里) |
+| SwitchToOpenFolder | `1` | 1 = 文件夹已经在资源管理器的某个窗口或标签页里打开时, 切换过去, 不再另外打开 (偏好设置 → 通用 → "切换到已经打开的文件夹"); "在文件管理器中显示" 时在那里选中文件。先于 FolderNewTab。只在 FileManager 是资源管理器时有效; 见 [文件管理器](File-Managers-zh#已经打开的文件夹) |
 | FolderNewTab | `0` | 1 = 在新标签页中打开文件夹 (偏好设置 → 通用 → "在新标签页中打开文件夹")。资源管理器: 在最近用过的资源管理器窗口 (显示 ALTRun 之前在前台的那个, 没有就用当前虚拟桌面上最前面的那个) 里开新标签页, "在文件管理器中显示" 时选中那个文件; 要 Windows 11 22H2 及以上, 没有打开的资源管理器窗口、网络文件夹 0.5 秒内没有响应 (服务器离线) 或者不成功时, 和以前一样新开窗口。Total Commander: 参数里没有 `/O /T` 时自动加上。Arke (0.8.0 及以上, FileManager 的文件名是 `arke.exe`): 通过 Arke 的接口, 在显示 ALTRun 之前在前台的 Arke 窗口 (没有就用最近用过的那个) 里开新标签页, "在文件管理器中显示" 时选中文件; 没有打开的 Arke 窗口或它没有回应时照旧运行 `arke.exe "文件夹"` (见 [文件管理器](File-Managers-zh#arke))。其他文件管理器: 在 FileManager 里填它自己的参数 |
 | Browser | 空 | 打开网页 (书签、浏览器历史记录、网页搜索、网址类的自定义命令、选中文字里的链接、帮助页面) 用的程序, 后面可以带参数, 例如 `"C:\Apps\Vivaldi\vivaldi.exe" --new-window`; 路径有空格时加引号。可以用环境变量。留空 = 默认浏览器; 找不到这个程序时用默认浏览器打开 (记在日志里)。只有 `http` / `https` 网址用它, 其他链接 (`mailto:`、`ms-settings:` 等) 交给 Windows 登记的程序。网页结果显示这个浏览器的图标 |
 | Editor | `""` | 文本编辑器 (偏好设置 → 通用 → "文本编辑器"): 编辑脚本 (`F3`, 偏好设置 → 脚本 里双击) 和 `ALTRun.json` (`F4`, 偏好设置 → 高级 → "编辑 ALTRun.json..."), 打开 ALTRun 的日志, 同步任务的日志和 `output` 脚本的输出. 可以带参数, 例如 `"C:\Program Files\Microsoft VS Code\Code.exe" --reuse-window`; 路径有空格要加引号; 可以用环境变量. 空, 或者找不到这个程序 (记在日志里) 时: 编辑用 Windows 为该文件类型登记的 **Edit** 程序 (`.json` 一般没有), 没有就用记事本; 日志和输出用该类型的默认程序打开, 没有就用记事本. 以前的版本放在 `Features.Scripts.Editor` (偏好设置 → 脚本 → "编辑程序"), 载入时自动搬过来 |

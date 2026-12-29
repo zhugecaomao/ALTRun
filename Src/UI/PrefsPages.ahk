@@ -12,7 +12,7 @@
 ;===============================================================================
 
 class PrefsPages {
-    ; On two tabs: how ALTRun is opened and starts / its language, the programs it opens things with, and where it adds itself in Windows
+    ; On two tabs: how ALTRun is opened, starts and adds itself to Windows / its language and the programs it opens things with
     static BuildGeneral() {
         PrefsForm.BeginPage("Prefs.Page.General", 130, true)
         Opening() {
@@ -21,7 +21,6 @@ class PrefsPages {
             PrefsForm.Row("General.SecondaryHotkey", "Prefs.SecondaryHotkey", 190, "hotkey")
             sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")   ; how the hotkey boxes record, on every page: takes effect at once
             sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
-            PrefsForm.Section("Prefs.Section.DoubleTap")
             keys := ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], labels := [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
                 , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]
             doubleTap := PrefsForm.Row("General.DoubleTap", "Prefs.DoubleTap", 190, "choice", keys, labels).Box
@@ -33,22 +32,25 @@ class PrefsPages {
             PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
             PrefsForm.Check("General.CheckForUpdates", "Prefs.CheckUpdates")
             PrefsForm.Check("General.ShowTrayIcon", "Prefs.ShowTrayIcon")
+            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
+            scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
+            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
+            startMenu.Enabled := !scoop
         }
         Programs() {
             PrefsForm.Section("Prefs.Section.Language")
             PrefsForm.Row("General.Language", "Prefs.Language", 190, "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels())
             PrefsForm.Section("Prefs.Section.Programs")
-            PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file")
-            PrefsForm.Sub(1), PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            manager := PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file").Box
+            PrefsForm.Sub(1)
+            switchToOpen := PrefsForm.Check("General.SwitchToOpenFolder", "Prefs.SwitchToOpenFolder")
+            PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            onlyExplorer := (*) => switchToOpen.Enabled := ActionCatalog.IsExplorerSetting(manager.Value)   ; other file managers don't list their tabs
+            onlyExplorer(), manager.OnEvent("Change", onlyExplorer)
             browser := PrefsForm.Row("General.Browser", "Prefs.Browser", "L", "file").Box
             Win.SetCueBanner(browser.Hwnd, I18n.T("Prefs.Browser.Empty"))      ; empty = the default browser (the parameters are explained in the wiki)
             editor := PrefsForm.Row("General.Editor", "Prefs.TextEditor", "L", "file").Box   ; scripts, ALTRun.json and logs (#908)
             Win.SetCueBanner(editor.Hwnd, I18n.T("Prefs.TextEditor.Empty"))    ; empty = Windows' program for the type, else Notepad (ActionCatalog.EditText)
-            PrefsForm.Section("Prefs.Section.InWindows")
-            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
-            scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
-            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
-            startMenu.Enabled := !scoop
         }
         PrefsForm.Tabs(["Prefs.General.Tab.Opening", Opening], ["Prefs.General.Tab.Programs", Programs])
     }

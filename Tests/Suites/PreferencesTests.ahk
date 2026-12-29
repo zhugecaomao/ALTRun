@@ -2516,11 +2516,11 @@ class PreferencesTests {
             PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
             try {
                 page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls, on := ""
-                for key in ["Prefs.HotkeySides", "Prefs.DoubleTapNotInGames", "Prefs.LaunchAtLogin", "Prefs.CheckUpdates", "Prefs.ShowTrayIcon", "Prefs.FolderNewTab", "Prefs.SendToMenu", "Prefs.StartMenu"]
+                for key in ["Prefs.HotkeySides", "Prefs.DoubleTapNotInGames", "Prefs.LaunchAtLogin", "Prefs.CheckUpdates", "Prefs.ShowTrayIcon", "Prefs.SwitchToOpenFolder", "Prefs.FolderNewTab", "Prefs.SendToMenu", "Prefs.StartMenu"]
                     on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
                 for key in ["Prefs.Hotkey", "Prefs.SecondaryHotkey", "Prefs.DoubleTap", "Prefs.Language", "Prefs.FileManager", "Prefs.Browser", "Prefs.TextEditor"]
                     on .= PreferencesWindow.TabOf(page, find(controls, "Text", key))
-                eq("what is on each tab", on, "11111222" "1112222")
+                eq("what is on each tab", on, "111112211" "1112222")
                 games := find(controls, "CheckBox", "Prefs.DoubleTapNotInGames")
                 box := ""
                 for ctrl in controls
@@ -2532,6 +2532,14 @@ class PreferencesTests {
                 eq("double-tap on: games", games.Enabled, 1)
                 PreferencesWindow.ShowTab(2)
                 manager := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.FileManager")), browse := PreferencesTests._Next(controls, manager)
+                switchToOpen := find(controls, "CheckBox", "Prefs.SwitchToOpenFolder")
+                eq("File Explorer: switching to an open folder", switchToOpen.Enabled, 1)
+                manager.Value := "C:\Apps\TotalCMD64\TOTALCMD64.exe /O", PrefsForm.Changed(manager)   ; as Browse does
+                TestUtil.WaitFor(() => !switchToOpen.Enabled, 2000)
+                eq("another file manager: grayed", switchToOpen.Enabled, 0)
+                ControlSetText("explorer.exe", manager)                     ; as typed
+                TestUtil.WaitFor(() => switchToOpen.Enabled, 2000)
+                eq("File Explorer again", switchToOpen.Enabled, 1)
                 manager.GetPos(&x, , &w), browse.GetPos(&browseX, , &browseW)
                 eq("file manager: the box, then its button to the right edge", manager.Value " " browse.Type " " (browseX - x - w) " " (Abs(browseX + browseW - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW - 16)) <= 1), "explorer.exe Button " Win.Scale(4) " 1")
             } finally {

@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.112]
+
+测试版。
+
+Test build.
+
+### 新增
+- 打开已经开着的文件夹时直接切换过去, 不再开出第二个窗口: 在 ALTRun 里对文件夹按回车, 它在资源管理器的哪个窗口或标签页里开着就切到哪里, 最小化的也算; Ctrl+Enter 定位文件时, 在开着的标签页里选中它. 只切换标签页, 正在用的标签页不会换成别的文件夹. 偏好设置 → 通用 → 语言和程序 → **切换到已经打开的文件夹**, 默认开启, 只用于资源管理器
+
+### 改进
+- 偏好设置 → 通用: "添加到资源管理器 '发送到' 菜单" 和 "添加到开始菜单" 移到 **打开和启动** 标签页, 和开机自动启动放在一起; "双击呼出" 和热键放在同一节
+
 ## [2026.12.16.111]
 
 测试版。
@@ -3228,7 +3240,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.111...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.112...HEAD
+[2026.12.16.112]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.111...2026.12.16.112
 [2026.12.16.111]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.110...2026.12.16.111
 [2026.12.16.110]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.109...2026.12.16.110
 [2026.12.16.109]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.108...2026.12.16.109
