@@ -724,7 +724,7 @@ class Screenshot {
     }
 
     ; What the mouse is over while the outline can be changed: an edge or corner ("NW", "N"...), "Move" inside, "" outside.
-    ; With a tool chosen only the eight squares change the outline, so it can be drawn up to the edge
+    ; With a tool chosen only the eight handles change the outline, so it can be drawn up to the edge
     static PartAt(x, y) {
         if !Screenshot.Adjusting
             return ""
@@ -958,7 +958,7 @@ class Screenshot {
         DllCall("UpdateWindow", "Ptr", Screenshot.Overlay.Hwnd)
     }
     static Invalidate(part) {
-        edge := part.HasOwnProp("Edge") ? part.Edge : 3                     ; the outline and its squares are outside the area
+        edge := part.HasOwnProp("Edge") ? part.Edge : 3                     ; the outline and its handles are outside the area
         rect := Buffer(16), NumPut("Int", part.X - edge, "Int", part.Y - edge, "Int", part.X + part.W + edge, "Int", part.Y + part.H + edge, rect)
         DllCall("InvalidateRect", "Ptr", Screenshot.Overlay.Hwnd, "Ptr", rect, "Int", 0)
     }
@@ -967,7 +967,7 @@ class Screenshot {
     static Parts() {
         area := IsObject(Screenshot.Area) ? Screenshot.Area : Screenshot.Hover, mouse := Screenshot.Mouse, grab := Screenshot.Grab
         monitor := Screenshot.MonitorAt(mouse.X, mouse.Y), s := monitor.Scale, parts := []
-        box := {X: area.X - Screenshot.X, Y: area.Y - Screenshot.Y, W: area.W, H: area.H, Edge: Round(8 * s), Is: "Area"}
+        box := {X: area.X - Screenshot.X, Y: area.Y - Screenshot.Y, W: area.W, H: area.H, Edge: Max(Round(8 * s), Settings.Get("OutlineWidth") // 2 + Round(6 * Marks.Scale)), Is: "Area"}
         labelW := Round(100 * s), labelH := Round(22 * s)
         if area.W                                                           ; (nothing under the mouse is taken: Settings.Detect = "off")
             parts := [box, {X: box.X, Y: (area.Y - labelH - 6 >= monitor.Y) ? box.Y - labelH - 6 : box.Y + 6, W: labelW, H: labelH, Is: "Size", Caption: area.W " × " area.H, Scale: s}]
@@ -994,7 +994,7 @@ class Screenshot {
             old := DllCall("SelectObject", "Ptr", memory, "Ptr", bitmap, "Ptr")
             origin := (x, y) => DllCall("SetViewportOrgEx", "Ptr", memory, "Int", x, "Int", y, "Ptr", 0)   ; drawn in the overlay's coordinates
             copy := (from, x, y, w, h) => DllCall("BitBlt", "Ptr", memory, "Int", x, "Int", y, "Int", w, "Int", h, "Ptr", from, "Int", x, "Int", y, "UInt", 0xCC0020)
-            origin(-left, -top), copy(Screenshot.Dim.Dc, left, top, w, h), accent := Screenshot.Bgr(Settings.Get("OutlineColor"))
+            origin(-left, -top), copy(Screenshot.Dim.Dc, left, top, w, h)
             for part in Screenshot.Painted := Screenshot.Parts()
                 switch part.Is {
                     case "Area":
@@ -1002,9 +1002,10 @@ class Screenshot {
                         Screenshot.InLasso(memory, 0, 0, () => copy(Marks.Picture.Dc, area.X, area.Y, area.W, area.H), left, top)
                         if (IsObject(mark := Marks.Current) && mark.Type != "Spot")   ; (that one is in the picture already)
                             Screenshot.PaintMark(memory, mark, part, left, top)
-                        Screenshot.Frame(memory, part, accent, Settings.Get("OutlineWidth"))
-                        if Screenshot.Adjusting
-                            Screenshot.Squares(memory, part, accent)
+                        if Screenshot.Adjusting                             ; chosen: as a mark selected
+                            Screenshot.Dashes(memory, part, Settings.Get("OutlineColor"), Settings.Get("OutlineWidth")), Screenshot.Smooth(memory, left, top, (g) => Screenshot.PaintHandles(g, area))
+                        else
+                            Screenshot.Frame(memory, part, Screenshot.Bgr(Settings.Get("OutlineColor")), Settings.Get("OutlineWidth"))
                     case "Size":      Screenshot.Label(memory, part, part.Caption)
                     case "Selected":  Screenshot.Smooth(memory, left, top, (g) => Marks.PaintSelected(g, Marks.List[Marks.Selected]))
                     case "Magnifier": Screenshot.Magnify(memory, part)
@@ -1050,17 +1051,13 @@ class Screenshot {
         DllCall("SetViewportOrgEx", "Ptr", dc, "Int", -left, "Int", -top, "Ptr", 0)
     }
 
-    ; The eight squares to change the outline by
-    static Squares(dc, part, color) {
-        for x in [part.X, part.X + part.W // 2, part.X + part.W]
-            for y in [part.Y, part.Y + part.H // 2, part.Y + part.H]
-                if (x != part.X + part.W // 2 || y != part.Y + part.H // 2)
-                    Screenshot.Square(dc, x, y, Max(part.Edge // 2, 3), color)
-    }
-    static Square(dc, x, y, half, color) {
-        rect := Buffer(16), NumPut("Int", x - half, "Int", y - half, "Int", x + half, "Int", y + half, rect)
-        DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", DllCall("GetStockObject", "Int", 0, "Ptr"))   ; white
-        Screenshot.Frame(dc, {X: x - half + 1, Y: y - half + 1, W: 2 * half - 2, H: 2 * half - 2}, color, 1)
+    ; The eight handles of the area chosen, in the middle of its outline
+    static PaintHandles(g, area) {
+        out := Settings.Get("OutlineWidth") // 2, left := area.X - out, top := area.Y - out, right := area.X + area.W + out, bottom := area.Y + area.H + out
+        for at in [[area.X + area.W // 2, top], [area.X + area.W // 2, bottom], [left, area.Y + area.H // 2], [right, area.Y + area.H // 2]]
+            Marks.PaintHandle(g, at[1], at[2], false)
+        for at in [[left, top], [right, top], [left, bottom], [right, bottom]]
+            Marks.PaintHandle(g, at[1], at[2], true)
     }
 
     ; An outline of n pixels around a part, outside it
@@ -1069,6 +1066,24 @@ class Screenshot {
         Loop n {
             NumPut("Int", part.X - A_Index, "Int", part.Y - A_Index, "Int", part.X + part.W + A_Index, "Int", part.Y + part.H + A_Index, rect)
             DllCall("FrameRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
+        }
+        DllCall("DeleteObject", "Ptr", brush)
+    }
+
+    ; The same, dashed: rgb and a light one of it in turn, so it is seen on any background. Lines of n pixels filled with a brush of
+    ; n x n checks (on a 4K screen the dashed pen of GDI+ takes 4 ms, this 0.1)
+    static Dashes(dc, part, rgb, n) {
+        light := 0, size := 2 * n, checks := Buffer(40 + 4 * size * size, 0), NumPut("UInt", 40, "Int", size, "Int", size, "UShort", 1, "UShort", 32, checks)
+        for shift in [16, 8, 0]
+            one := rgb >> shift & 255, light |= one + Round((255 - one) * 0.72) << shift
+        Loop size * size
+            NumPut("UInt", (Mod(A_Index - 1, size) // n + (A_Index - 1) // size // n) & 1 ? light : rgb, checks, 36 + 4 * A_Index)
+        brush := DllCall("CreateDIBPatternBrushPt", "Ptr", checks, "UInt", 0, "Ptr"), rect := Buffer(16), origin := Buffer(8), DllCall("GetViewportOrgEx", "Ptr", dc, "Ptr", origin)
+        left := part.X - n, top := part.Y - n, right := part.X + part.W, bottom := part.Y + part.H
+        for at in [[left, top], [right, bottom]] {                          ; the checks begin at the corner where the two lines meet
+            DllCall("SetBrushOrgEx", "Ptr", dc, "Int", NumGet(origin, 0, "Int") + at[1], "Int", NumGet(origin, 4, "Int") + at[2], "Ptr", 0)
+            for line in [[left, at[2], right + n, at[2] + n], [at[1], top, at[1] + n, bottom + n]]
+                NumPut("Int", line[1], "Int", line[2], "Int", line[3], "Int", line[4], rect), DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
         }
         DllCall("DeleteObject", "Ptr", brush)
     }

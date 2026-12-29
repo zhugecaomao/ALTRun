@@ -4224,6 +4224,19 @@ class ProviderTests {
             Loop 100
                 left += Marks.Layer.Pixel(49 + A_Index, 27) != 0
             Say(Cream(30, 30) " " Cream(170, 90) " " left)
+            ; the area chosen: dashes of the outline's width and color on each side, outside the area, the same when only a part is drawn
+            seen := ""
+            for n in [1, 2, 3] {
+                p := Picture(100, 100), q := Picture(100, 100), Screenshot.Dashes(p.Dc, {X: 10, Y: 10, W: 71, H: 62}, 0xE81123, n), same := bad := 0
+                DllCall("SetViewportOrgEx", "Ptr", q.Dc, "Int", -7, "Int", -5, "Ptr", 0), Screenshot.Dashes(q.Dc, {X: 10, Y: 10, W: 71, H: 62}, 0xE81123, n)
+                for line in [[12, 9, 1, 0], [12, 72 + n - 1, 1, 0], [9, 12, 0, 1], [81 + n - 1, 12, 0, 1]]
+                    Loop 40 {
+                        x := line[1] + line[3] * A_Index, y := line[2] + line[4] * A_Index, c := p.Pixel(x, y), next := p.Pixel(x + n * line[3], y + n * line[4])
+                        bad += !(c = 0xE81123 && next = 0xF9BCC1 || c = 0xF9BCC1 && next = 0xE81123), same += q.Pixel(x - 7, y - 5) = c
+                    }
+                seen .= bad " " same " " p.Pixel(10, 10) p.Pixel(80, 71) p.Pixel(9 - n, 9 - n) p.Pixel(81 + n, 72 + n) "|"
+            }
+            Say(seen)
             ; turns of the wheel: one, five in one message with Ctrl, two halves, a half and then the other way
             Say(Screenshot.Turns(120 << 16) " " Screenshot.Turns(-600 << 16 & 0xFFFFFFFF | 8) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(-120 << 16 & 0xFFFFFFFF))
         )", script, "UTF-8")
@@ -4239,7 +4252,7 @@ class ProviderTests {
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
                 , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["a light inside in a solid border", "1 FF0000|1 FF0000|1 FF0000|1 |"], ["the inside alone, in its box", "00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|00FF00 0000FF 18 104 1|"]
                 , ["the buttons: border and inside apart, never both none", "255 1 -1 100/100|255 1 -1 100/100|255 1 65535 100/100|255 1 65535 100/75|255 1 65535 100/75|255 0 65535 100/75|255 0 65535 100/50|255 0 65535 100/50|255 1 -1 100/50|255 1 -1 100/50|255 0 255 100/100|128 1 255 100/100|"]
-                , ["no border for the mark selected only", "0 FF0000 1 -1 128"], ["... undone at once", "0 1 -1"], ["a line: its color, whatever was chosen for shapes", "7 1 Opacity"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
+                , ["no border for the mark selected only", "0 FF0000 1 -1 128"], ["... undone at once", "0 1 -1"], ["a line: its color, whatever was chosen for shapes", "7 1 Opacity"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["the area chosen: dashed outside it", "0 160 0000|0 160 0000|0 160 0000|"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
