@@ -46,7 +46,11 @@ TextOf(window) {                                                            ; ""
     try return WinGetText(window)
     return ""
 }
+global started := 0                                                         ; the last screenshot program
 State(name := "") {                                                         ; what the program remembers: a value ("" when there is none), or all of it in one line
+    global started
+    if started                                                              ; it writes a little later, or when it ends
+        ProcessWaitClose(started, 5)
     text := ""
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (?:(-?\d+)|"([^"]*)")', &m) ? m[1] m[2] : ""
@@ -58,7 +62,8 @@ TextNow(window) {
 }
 Copied() => DllCall("IsClipboardFormatAvailable", "UInt", 8)                ; a picture is on the clipboard
 Start() {
-    A_Clipboard := "", Run(program ' "' script '"', , , &pid)
+    global started
+    A_Clipboard := "", Run(program ' "' script '"', , , &pid), started := pid
     if !WinWait("ALTRun Screenshot ahk_pid " pid, , 10)
         Say("INFO no overlay; windows of the process: " Windows(pid))
     Sleep(300), pids.Push(pid)
