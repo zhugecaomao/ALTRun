@@ -48,11 +48,12 @@ A window you want to keep open but not see can be hidden: it leaves the screen, 
 The rules:
 - **How it comes back**: in the same place and size, maximized or minimized as it was. Once shown, it is off the hidden list
 - **Windows that belong to it**: tool palettes and dialogs of a window are hidden and shown with it. With a dialog or palette in front, **Hide Window** hides the window it belongs to
-- **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back
+- **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back. To see one only when a window couldn't be hidden, turn off **Say when a window was hidden** in Preferences → Features → Terminal and system
 - **Only windows hidden with ALTRun are listed**. Programs have many hidden windows of their own; showing those could disturb them
 - **When you quit ALTRun**, every hidden window is shown again. When ALTRun restarts (saving Preferences, an update), they stay hidden and stay on the list. If ALTRun is ended by force or crashes, they are shown the next time it starts
 - **A program that brings its hidden window to the front itself** (you start it again, or open a file with it): the window is shown and leaves the list. Firefox doesn't do that: with its window hidden, a web address you open goes into the hidden window. Show it from the list
 - **File Explorer tabs**: hiding a tab hides its whole window with all its tabs. Hidden, it is one entry with the window's own title (`Projects and 2 more tabs - File Explorer`)
+- **AutoCAD**: if the taskbar buttons of the drawings stay after hiding (reported for AutoCAD 2020), type `TASKBAR` on the AutoCAD command line and set it to 0: all drawings then share one taskbar button, which goes and comes back with the window. 1, a button for each drawing, is AutoCAD's default
 - **Closing a hidden window** (`→`, **Close Window**) shows it first, since its program may ask about unsaved changes
 - The hidden list is about one Windows session: after signing out or a restart of the PC there is nothing left to show
 
@@ -61,6 +62,7 @@ The rules:
 | The desktop, the taskbar, ALTRun's own windows, windows without a title | "There is no window here that can be hidden" |
 | Windows of programs running as administrator, while ALTRun isn't | "Can't hide ...: Windows doesn't allow it..." |
 | A window whose program isn't responding | "Not hidden: ... isn't responding"; it stays as it is |
+| A window that its program shows again within a second | "Not hidden: ... has shown itself again"; it isn't on the hidden list |
 | One document of a program that shows its documents inside one window (such as AutoCAD drawings) | The whole program window is hidden, not the single document |
 
 The commands need window switching to be on and to have a keyword (Preferences → Features), as a hidden window couldn't be found again otherwise. When both are set but you turn window switching off later, the hidden windows are shown as ALTRun restarts.

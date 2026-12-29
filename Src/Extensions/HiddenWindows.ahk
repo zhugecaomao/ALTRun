@@ -10,6 +10,8 @@
 ;     were visible are shown again
 ;   - hiding the window in front leaves the keyboard with it, though it can't be seen: the next window is brought to the front
 ;   - ShowWindow waits for a program that doesn't answer (18 s): ShowWindowAsync, then a look whether it happened (WaitMs)
+;   - Windows Terminal owns an unseen window for each tab (class PseudoConsoleWindow): with that hidden too it takes itself for
+;     minimized and is back on the taskbar 0.2 s later
 ;   - the window of a program with more rights (as administrator) can't be hidden: access denied
 ;   - a program that brings its hidden window to the front (a second start, a file opened) gets the keyboard but stays hidden: seen
 ;     through EVENT_SYSTEM_FOREGROUND, the window is shown. Some show it themselves (Chrome, Edge): taken off the list. Firefox does
@@ -110,8 +112,18 @@ class HiddenWindows {
         entry.At := A_TickCount
         HiddenWindows.Entries.Push(entry), HiddenWindows._Changed(false)
         Logger.Debug("HiddenWindows: hidden, with " entry.Owned.Length " owned window(s)")
-        App.Notify(I18n.T("Hidden.Done", title, AppSettings.Feature("Windows")["Keyword"]), 3000)
+        SetTimer(() => HiddenWindows._CheckStays(entry, title), -HiddenWindows.WaitMs)
+        if AppSettings.Feature("Windows")["HideNotice"]
+            App.Notify(I18n.T("Hidden.Done", title, AppSettings.Feature("Windows")["Keyword"]), 3000)
         return true
+    }
+
+    ; Its program may have shown it again right away
+    static _CheckStays(entry, title) {
+        if (HiddenWindows.Find(entry.Hwnd) != entry || !HiddenWindows._SameWindow(entry) || !HiddenWindows._IsShown(entry.Hwnd))
+            return
+        Logger.Debug("HiddenWindows: shown again by its program right after it was hidden")
+        HiddenWindows.Show(entry, false), App.Notify(I18n.T("Hidden.Back", title), 5000)
     }
 
     ; "Hidden Windows": the search window with only them
@@ -201,12 +213,13 @@ class HiddenWindows {
         return target
     }
 
-    ; The visible windows hwnd owns, directly or through another one. Not tooltips: they go by themselves, and would come back as a leftover
+    ; The visible windows hwnd owns, directly or through another one. Not tooltips: they go by themselves, and would come back as a
+    ; leftover; nor those of Windows Terminal (see the top)
     static OwnedBy(hwnd) {
         owned := []
         for each in WinGetList() {
             if (each != hwnd && HiddenWindows._IsOwnedBy(each, hwnd) && HiddenWindows._IsShown(each)) {
-                try if (WinGetClass(each) != "tooltips_class32")
+                try if ((class_ := WinGetClass(each)) != "tooltips_class32" && class_ != "PseudoConsoleWindow")
                     owned.Push(each)
             }
         }

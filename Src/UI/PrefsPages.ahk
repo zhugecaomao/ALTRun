@@ -514,8 +514,9 @@ class PrefsPages {
             PrefsForm.Section("Prefs.Section.Terminal")
             options("Terminal", Shell)
             PrefsForm.Section("Prefs.Section.System")
-            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")
-                , PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true})))
+            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")))
+            options("Windows", () => PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"))   ; the command Hide Window is part of window switching
+            options("System", () => PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true}))
         }
         PrefsForm.Tabs(["Prefs.Features.Tab.Switches", Switches], ["Prefs.Features.Tab.Windows", BrowserAndWindows], ["Prefs.Features.Tab.System", TerminalAndSystem])
         update := () => PrefsPages._GrayFeatureOptions(groups)

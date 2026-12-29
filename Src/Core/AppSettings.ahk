@@ -903,7 +903,8 @@ class AppSettings {
                 "Windows", Map(
                     "Enabled"         , 1,
                     "Keyword"         , "w",                                ; "w title" searches open windows only, "w " lists them all
-                    "InDefaultResults", 1                                   ; also show windows whose title matches well when typing (at most 3)
+                    "InDefaultResults", 1,                                  ; also show windows whose title matches well when typing (at most 3)
+                    "HideNotice"      , 1                                   ; "Hide Window" says so, and how to show it again; 0: only when it failed (#1071)
                 ),
                 "Menu", Map(
                     "Enabled", 1,

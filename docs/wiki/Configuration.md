@@ -193,7 +193,7 @@ Preferences → Appearance, on two tabs: **Theme** (the themes, and the buttons 
 ## Features
 Every feature has `Enabled` (1 = on).
 
-Preferences → Features, on three tabs: **Turn on or off** (every feature with a short description; "Large type" and "Windows context menu" belong to the action panel), **Bookmarks and windows** (the keywords of bookmarks, browser history, windows and menu search, "Show in normal search" for bookmarks and windows, other browsers) and **Terminal and system** (terminal prefix and shell, confirming system actions, Windows Settings pages, hidden commands). The options of a feature that is turned off are grayed out. Applications, File Search, Web Search, Calculator, Clipboard, Snippets, Scripts and Screenshots have a page of their own.
+Preferences → Features, on three tabs: **Turn on or off** (every feature with a short description; "Large type" and "Windows context menu" belong to the action panel), **Bookmarks and windows** (the keywords of bookmarks, browser history, windows and menu search, "Show in normal search" for bookmarks and windows, other browsers) and **Terminal and system** (terminal prefix and shell, confirming system actions, Windows Settings pages, the notification after hiding a window, hidden commands). The options of a feature that is turned off are grayed out. Applications, File Search, Web Search, Calculator, Clipboard, Snippets, Scripts and Screenshots have a page of their own.
 
 ![Preferences → Features → Turn on or off](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-features.png)
 
@@ -303,8 +303,9 @@ Recently opened items are kept in `Data\Knowledge.json`, see [Pinned, frequent a
 |---|---|---|
 | Keyword | `w` | Keyword that searches open windows only; `w ` alone lists all windows |
 | InDefaultResults | 1 | Also show windows whose title matches well when you type directly (after apps and commands, at most 3) |
+| HideNotice | 1 | 1 = after [hiding a window](Window-Switching#hiding-windows) a notification says so, and what to type to show it again; 0 = only when it couldn't be hidden |
 
-Also in Preferences → Features → Bookmarks and windows. Only windows you can see on the taskbar are listed (no tool windows, dialogs, windows on other virtual desktops or ALTRun's own windows).
+Also in Preferences → Features → Bookmarks and windows; `HideNotice` is on the tab Terminal and system (**Say when a window was hidden**). Only windows you can see on the taskbar are listed (no tool windows, dialogs, windows on other virtual desktops or ALTRun's own windows).
 
 ### WebSearch
 | Key | Description |
