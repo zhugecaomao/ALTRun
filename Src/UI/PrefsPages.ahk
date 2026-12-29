@@ -500,7 +500,8 @@ class PrefsPages {
             options(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value   ; the other browsers' folders: read for bookmarks and history
                 , () => PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines), DescBelowBox: true}))
             PrefsForm.Section("Prefs.Section.WindowsMenus")
-            options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))))
+            options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))
+                , PrefsForm.Sub(1), PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"), PrefsForm.Sub(0)))
             options("Menu", () => Keyword("Menu", "Prefs.MenuKeyword"))
         }
         Shell() {                                                           ; one of the list, or a program path with parameters: "..." picks the program

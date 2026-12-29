@@ -303,6 +303,7 @@ Recently opened items are kept in `Data\Knowledge.json`, see [Pinned, frequent a
 |---|---|---|
 | Keyword | `w` | Keyword that searches open windows only; `w ` alone lists all windows |
 | InDefaultResults | 1 | Also show windows whose title matches well when you type directly (after apps and commands, at most 3) |
+| HideNotice | 1 | 1 = after [hiding a window](Window-Switching#hiding-windows) a notification says so, and what to type to show it again; 0 = only when it couldn't be hidden |
 
 Also in Preferences → Features → Bookmarks and windows. Only windows you can see on the taskbar are listed (no tool windows, dialogs, windows on other virtual desktops or ALTRun's own windows).
 

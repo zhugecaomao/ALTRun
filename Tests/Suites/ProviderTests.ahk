@@ -3081,6 +3081,8 @@ class ProviderTests {
         FileAppend('#NoTrayIcon`ng := Gui("+Resize", "' title '")`ng.Show("x40 y40 w300 h120")'
             . '`np := Gui("+ToolWindow +Owner" g.Hwnd, "' title ' palette")`np.Show("x60 y60 w120 h60 NA")'
             . '`nd := Gui("+Owner" g.Hwnd, "' title ' dialog")`nd.Show("Hide w120 h60")'
+            . '`nc := Buffer(80, 0), NumPut("UInt", 80, c), NumPut("Ptr", DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "user32", "Ptr"), "AStr", "DefWindowProcW", "Ptr"), c, 8), NumPut("Ptr", StrPtr(n := "PseudoConsoleWindow"), c, 64)'
+            . '`nDllCall("RegisterClassExW", "Ptr", c), DllCall("CreateWindowExW", "UInt", 0x80, "Str", n, "Ptr", 0, "UInt", 0x90000000, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "Ptr", g.Hwnd, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr")'
             . '`ns := Gui(, "' title ' second")`ns.OnEvent("Close", (*) => s.Destroy())`ns.Show("x400 y40 w300 h120")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
         Run('"' A_AhkPath '" "' script '"', , , &pid)
         exact := A_TitleMatchMode, SetTitleMatchMode(3), notices := []
@@ -3111,6 +3113,8 @@ class ProviderTests {
             eq("the palette hides the window it belongs to", HiddenWindows.Hide(palette), true)
             eq("hidden with its palette", TestUtil.WaitFor(() => shown(main, palette, dialog, second) = "0001"), true)
             eq("notice", notices.Length ? InStr(notices[notices.Length], title) > 0 : "none", true)
+            console := WinExist("ahk_class PseudoConsoleWindow ahk_pid " pid)
+            eq("the window Windows Terminal owns for a tab isn't hidden", console && shown(console), 1)
             eq("another window has the keyboard", DllCall("IsWindowVisible", "Ptr", DllCall("GetForegroundWindow", "Ptr")), 1)
             eq("listed last", search("w ") "/" search("w second"), "second(open)(hidden)/second(open)")
             eq("only hidden ones", search("w hidden") "/" search("w hidden second") "/" search("w HIDDEN " title), "(hidden)//(hidden)")
@@ -3170,6 +3174,12 @@ class ProviderTests {
             HiddenWindows.Hide(second), WinClose(second)
             eq("closed while hidden: off the list", TestUtil.WaitFor(() => !DllCall("IsWindow", "Ptr", second)) "|" search("w ") "|" HiddenWindows.Entries.Length, "1|(open)|0")
 
+            count := notices.Length, options["HideNotice"] := 0, HiddenWindows.Hide(main)
+            eq("no notice when turned off", TestUtil.WaitFor(() => shown(main) = "0") "|" (notices.Length - count), "1|0")
+            DllCall("ShowWindowAsync", "Ptr", main, "Int", 7)                ; SW_SHOWMINNOACTIVE, as Windows Terminal did
+            eq("... but when it shows itself again: off the list, its palette too", TestUtil.WaitFor(() => notices.Length > count) "|" notices[notices.Length] "|" HiddenWindows.Entries.Length "|" TestUtil.WaitFor(() => shown(main, palette) = "11")
+                , "1|" I18n.T("Hidden.Back", title) "|0|1")
+            options["HideNotice"] := 1
             HiddenWindows.Hide(main), HiddenWindows.ShowAllCommand()
             eq("Show All", TestUtil.WaitFor(() => shown(main) = "1") "|" notices[notices.Length], "1|" I18n.T("Hidden.AllShown", 1))
             HiddenWindows.OpenList()
@@ -3197,7 +3207,7 @@ class ProviderTests {
             options["Enabled"] := 1
             eq("on: the command is found", found(), true)
         } finally {
-            options["Enabled"] := 1, SetTitleMatchMode(exact), DetectHiddenWindows(false)
+            options["Enabled"] := options["HideNotice"] := 1, SetTitleMatchMode(exact), DetectHiddenWindows(false)
             HiddenWindows.ShowAll()
             HiddenWindows.File := savedFile, App.DefineProp("Notify", savedNotify)
             try ProcessClose(pid)
