@@ -12,6 +12,16 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.130]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 对话框跳转: "其它对话框"、"不生效的窗口"、"不自动跳转的对话框" 旁边新增 **检测...** 按钮: 点一下按钮再点那个窗口 (或者从按钮拖到窗口上), 自动加进列表, 不用自己写 `ahk_exe`、`ahk_class`; 已经支持的、已经在列表里的、不像打开 / 另存为的窗口会说明原因, 不会乱加
+- 这三个列表在页面上只显示程序名; 原来的 **编辑...** 改名为 **高级...**, 里面和以前一样, 可以自己写规则
+
 ## [2026.12.16.129]
 
 测试版。
@@ -3410,7 +3420,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.129...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.130...HEAD
+[2026.12.16.130]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.129...2026.12.16.130
 [2026.12.16.129]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.128...2026.12.16.129
 [2026.12.16.128]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.127...2026.12.16.128
 [2026.12.16.127]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.126...2026.12.16.127

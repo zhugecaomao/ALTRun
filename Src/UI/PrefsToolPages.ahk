@@ -8,7 +8,7 @@
 class PrefsToolPages {
     ; Quick switch for dialogs (Listary's Quick Switch), in sections; with it off (the check box at the top) the rest is grayed out
     static BuildQuickSwitch() {
-        base := "Extensions.QuickSwitch."
+        base := "Extensions.QuickSwitch.", programs := (lines) => PrefsToolPages.ProgramNames(lines)
         PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.QuickSwitch")
         toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.QuickSwitch")
@@ -21,14 +21,51 @@ class PrefsToolPages {
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
         PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
-        PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle"})
-        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle"})
+        PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectDialog(info, lines)})
+        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectProgram(info, lines)})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
         PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
-        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle"})
+        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectProgram(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+
+    ; The lists of Quick Switch as the page shows them: the programs' names; other lines as they are. The two lines "Never in" starts with
+    ; keep Quick Switch out of Explorer's own windows and mean nothing to the user: only "Advanced..." shows them
+    static ProgramNames(lines) {
+        shown := []
+        for line in lines
+            if !(line = "ahk_class SysListView32" || line = "ahk_exe Explorer.exe")
+                shown.Push(TextTools.Match(line, "i)\bahk_exe\s+(\S.*?)\s*$", &found) ? found[1] : line)
+        return shown.Length ? TextTools.JoinList(shown) : I18n.T("Prefs.QSNone")
+    }
+
+    ; "Detect..." of "Other dialogs": the dialog's program and class, so its other windows aren't taken for one. Not added: a dialog one of the
+    ; check boxes is for, one listed already, a window Quick Switch wouldn't take for an Open / Save dialog anyway
+    static DetectDialog(info, lines) {
+        if (key := FileDialogs.CheckBoxFor(info))
+            return {Note: I18n.T("Prefs.QSDetect.Covered", I18n.T(key))}
+        if (line := PrefsToolPages._Listed(info, lines))
+            return {Note: I18n.T("Prefs.QSDetect.Listed", line)}
+        if !FileDialogs.CanBeAdded(info)
+            return {Note: I18n.T("Prefs.QSDetect.NotDialog", info.Exe)}
+        return {Line: "ahk_class " info.Class " ahk_exe " info.Exe}
+    }
+
+    ; "Detect..." of "Never in" and "No auto jump in": the program
+    static DetectProgram(info, lines) {
+        if (line := PrefsToolPages._Listed(info, lines))
+            return {Note: I18n.T("Prefs.QSDetect.Listed", line)}
+        return {Line: (info.Exe != "") ? "ahk_exe " info.Exe : "ahk_class " info.Class}
+    }
+
+    ; The line of the list the window already matches ("": none)
+    static _Listed(info, lines) {
+        for line in lines
+            if (Trim(line) != "" && QuickSwitch._Matches(line, info.Hwnd))
+                return line
+        return ""
     }
 
     ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard.

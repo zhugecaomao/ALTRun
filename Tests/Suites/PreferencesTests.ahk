@@ -1481,6 +1481,8 @@ class PreferencesTests {
                 }
                 editButtons := [], rights := Map(), previous := ""         ; every list's "Edit..." (after its read-only summary) ends where something else does
                 for ctrl in page.Controls {
+                    if (Trim(ctrl.Text) = I18n.T("WindowPicker.Detect"))         ; between the summary and "Advanced...", which is at the edge then
+                        continue
                     ctrl.GetPos(&x, , &w)
                     if (ctrl.Type = "Button" && IsObject(previous) && previous.Type = "Edit" && (ControlGetStyle(previous) & 0x800))   ; ES_READONLY
                         editButtons.Push(x + w)
@@ -2989,6 +2991,110 @@ class PreferencesTests {
         GiveUp() {
             if (hwnd := Shown())
                 WinClose("ahk_id " hwnd)
+        }
+    }
+
+    ; Quick Switch's lists as the page shows them, and what "Detect..." makes of a window
+    static DetectRules() {
+        eq := (n, a, e) => TestRunner.Equal("DetectRules." n, a, e)
+        names := (lines*) => PrefsToolPages.ProgramNames(lines), none := I18n.T("Prefs.QSNone")
+        eq("nothing listed", names(), none)
+        eq("the lines Never in starts with aren't shown", names(AppSettings.Defaults()["Extensions"]["QuickSwitch"]["ExcludeWindows"]*), none)
+        eq("programs by name, other lines as they are", names("ahk_exe Teams.exe", "ahk_class SysListView32", "ahk_class Qt5QWindowIcon ahk_exe my app.exe ", "ahk_class SunAwtDialog", "Pick a File")
+            , "Teams.exe, my app.exe, ahk_class SunAwtDialog, Pick a File")
+        exe := ProcessGetName(ProcessExist()), g := Gui(, "Save As"), result := (r) => r.HasOwnProp("Line") ? r.Line : "note: " r.Note
+        try {
+            dialog := (lines*) => result(PrefsToolPages.DetectDialog(WindowPicker.Info(g.Hwnd), lines)), program := (lines*) => result(PrefsToolPages.DetectProgram(WindowPicker.Info(g.Hwnd), lines))
+            eq("a dialog: its class and program", dialog("ahk_exe other.exe"), "ahk_class AutoHotkeyGUI ahk_exe " exe)
+            eq("a dialog listed already, by any line", dialog("ahk_class AutoHotkeyGUI"), "note: " I18n.T("Prefs.QSDetect.Listed", "ahk_class AutoHotkeyGUI"))
+            eq("Never in: the program", program("ahk_exe other.exe"), "ahk_exe " exe)
+            eq("Never in: listed already", program("ahk_exe other.exe", "ahk_exe " exe), "note: " I18n.T("Prefs.QSDetect.Listed", "ahk_exe " exe))
+            g.Title := "Document 1"
+            eq("not an Open / Save dialog: not added", dialog(), "note: " I18n.T("Prefs.QSDetect.NotDialog", exe))
+            eq("a window without a program's name", result(PrefsToolPages.DetectProgram({Hwnd: g.Hwnd, Exe: "", Class: "Locked"}, [])), "ahk_class Locked")
+        } finally
+            g.Destroy()
+    }
+
+    ; "Detect..." with the real mouse, on the window of another program: a click on the button and one on the window, or a drag onto it. The
+    ; click must not reach that program (its window counts them in its title); Esc and a right click pick nothing. Then a real Save dialog
+    static DetectButton() {
+        eq := (n, a, e) => TestRunner.Equal("DetectButton." n, a, e)
+        script := A_Temp "\ALTRun-detect-test.ahk", mode := A_CoordModeMouse, level := A_SendLevel
+        try FileDelete(script)
+        FileAppend("
+        (
+            #Requires AutoHotkey v2
+            #SingleInstance Off
+            SetTimer(ExitApp, -60000)
+            if (A_Args[1] = "dialog")
+                FileSelect("S", , "ALTRun detect test: Save"), ExitApp()
+            g := Gui("+AlwaysOnTop -Caption", "Save As 0"), clicks := 0
+            Clicked(*) {
+                global clicks
+                g.Title := "Save As " (clicks += 1)
+            }
+            OnMessage(0x201, Clicked), OnMessage(0x204, Clicked)
+            g.Show("x10 y10 w150 h90 NA")
+        )", script, "UTF-8")
+        CoordMode("Mouse", "Screen"), MouseGetPos(&mouseX, &mouseY)
+        pids := [], exe := ProcessGetName(ProcessExist()), idle := () => !IsObject(WindowPicker._drag)
+        start := (arg) => (Run('"' A_AhkPath '" "' script '" ' arg, , , &pid), pids.Push(pid), pid)
+        try {
+            pid := start("window"), title := () => WinExist("ahk_class AutoHotkeyGUI ahk_pid " pid) ? WinGetTitle() : ""
+            if !TestUtil.WaitFor(() => title() != "", 8000)
+                return eq("the other program's window shown", title(), "Save As 0")
+            PreferencesWindow.Show("Prefs.Page.QuickSwitch", 180, 20)
+            window := PreferencesWindow.Gui.Hwnd, controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls, buttons := [], boxes := [], detectX := 0
+            WinActivate("ahk_id " window), Sleep(200)
+            for ctrl in controls {
+                if (ctrl.Type = "Button" && Trim(ctrl.Text) = I18n.T("WindowPicker.Detect"))
+                    buttons.Push(ctrl), boxes.Push(controls[A_Index - 1])
+                if (ctrl.Type = "Button" && ctrl.Text = I18n.T("Prefs.AdvancedList") && buttons.Length = 1 && !detectX) {
+                    buttons[1].GetPos(&detectX, &detectY, &detectW, &detectH), ctrl.GetPos(&advancedX, &advancedY, &advancedW, &advancedH)
+                    eq("beside Advanced..., alike in size", advancedX - detectX - detectW "|" advancedY - detectY "|" advancedW - detectW "|" advancedH - detectH, "8|0|0|0")
+                }
+            }
+            eq("three buttons", buttons.Length, 3)
+            if (buttons.Length != 3)
+                return
+            covered := () => IsObject(WindowPicker._drag) && IsObject(WindowPicker._drag.Cover)
+            over(ctrl) {
+                WinGetPos(&x, &y, &w, &h, ctrl)
+                MouseMove(x + w // 2, y + h // 2, 0), Sleep(50)
+            }
+            toWindow := () => (MouseMove(60, 50, 0), TestUtil.WaitFor(() => IsObject(WindowPicker._drag) && WindowPicker._drag.Over = WinExist("ahk_class AutoHotkeyGUI ahk_pid " pid)))
+            over(buttons[1]), Click()
+            eq("a click on the button: waiting for the next one, Preferences out of the way", TestUtil.WaitFor(covered) "|" WinGetTransparent(window), "1|0")
+            eq("the window under the mouse is found", toWindow(), true)
+            Click()
+            eq("a click on the window: picked", TestUtil.WaitFor(idle) "|" TestUtil.WaitFor(() => boxes[1].Value = exe) "|" boxes[1].Value, "1|1|" exe)
+            eq("the click didn't reach the program", title(), "Save As 0")
+            eq("Preferences back, in front, with a change to apply", WinGetTransparent(window) "|" (WinActive("ahk_id " window) != 0) "|" PreferencesWindow._dirty, "|1|1")
+            over(buttons[2]), Click("Down")
+            eq("a drag: the window under the mouse is found", toWindow() "|" covered(), "1|0")
+            Click("Up")
+            eq("a drag: picked", TestUtil.WaitFor(() => boxes[2].Value = exe) "|" boxes[2].Value "|" idle(), "1|" exe "|1")
+            over(buttons[3]), Click(), TestUtil.WaitFor(covered), toWindow()
+            SendLevel(1), Send("{Escape}"), SendLevel(level)
+            eq("Esc: nothing picked, Preferences stays open", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" WinGetTransparent(window) "|" DllCall("IsWindowVisible", "Ptr", window), "1|" I18n.T("Prefs.QSNone") "||1")
+            buttons[3].Focus(), Send("{Space}")
+            eq("the keyboard: as a click", TestUtil.WaitFor(covered), true)
+            toWindow(), Click("Right")
+            eq("a right click: nothing picked, not passed on", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" title(), "1|" I18n.T("Prefs.QSNone") "|Save As 0")
+            dialogPid := start("dialog"), dialog := () => WinExist("ALTRun detect test: Save ahk_class #32770 ahk_pid " dialogPid)
+            eq("a Save dialog shown", TestUtil.WaitFor(() => dialog() && ControlGetHwnd("Edit1"), 10000), true)
+            Sleep(500)
+            eq("a standard dialog: its check box is named", (dialog() ? FileDialogs.CheckBoxFor(WindowPicker.Info(dialog())) : ""), "Prefs.QSStandard")
+        } finally {
+            SendLevel(level)
+            if !idle()
+                WindowPicker._OnKey(27)
+            for each in pids
+                try ProcessClose(each)
+            MouseMove(mouseX, mouseY, 0), CoordMode("Mouse", mode)
+            PreferencesWindow.Close()
+            try FileDelete(script)
         }
     }
 

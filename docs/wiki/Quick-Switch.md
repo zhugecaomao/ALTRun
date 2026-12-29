@@ -21,15 +21,39 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs** (**Edit...**, one per line), for example `ahk_class SunAwtDialog` for Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Windows in **Never in** never switch (these lists are edited with **Edit...** too, one window per line; the finder tool at the bottom left adds a window by dragging it onto the window, see [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)); **No auto jump in** disables only automatic switching, and the hotkeys still work there.
+Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+
+## Adding a program with Detect
+
+**Other dialogs**, **Never in** and **No auto jump in** each have a **Detect...** button, so you don't have to know a window's class or program name:
+
+1. Open the window to add. For **Other dialogs** that is the program's Open or Save dialog itself, not its main window.
+2. Click **Detect...**. ALTRun's windows turn transparent, the window under the mouse gets a red frame, and its program and title are shown beside the mouse. When the window you want is behind others, bring it to the front with `Alt+Tab`.
+3. Click the window: its program is in the list. That click only picks the window, the program doesn't get it. `Esc` or a right click cancels.
+4. Click **OK** or **Apply** to keep the change.
+
+Dragging works too: press the button, keep the mouse button down, release it over the window. With the keyboard, `Space` on the button is the same as a click.
+
+| List | What Detect adds | Applies to |
+|---|---|---|
+| **Other dialogs** | The window class and the program, for example `ahk_class SunAwtDialog ahk_exe javaw.exe` | That program's dialogs of this kind |
+| **Never in**, **No auto jump in** | The program, for example `ahk_exe Teams.exe` | Every window of that program |
+
+When there is nothing to add, a message says why:
+
+- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office). If it doesn't work, see whether that box is ticked.
+- **This window is in the list already**: with the line it matches.
+- **Doesn't look like an Open or Save dialog** (**Other dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
+
+The page shows only the programs' names, and **(none)** for an empty list. **Advanced...** opens the list itself, one condition per line, to remove a program or to write a rule by hand (`ahk_exe program.exe`, `ahk_class ClassName`, part of the title, or several together), with the [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at the bottom left. Two lines that **Never in** starts with (`ahk_class SysListView32` and `ahk_exe Explorer.exe`) are only shown there: they keep Quick Switch out of File Explorer's own windows.
 
 ## Browse for Folder dialogs
 
-Many programs still pick a folder with the older "Browse for Folder" dialog: a folder tree with OK / Cancel and no file list. The folder panel and `Ctrl+G` work there too: the tree expands to the folder and selects it, and you still click OK yourself (pressing Enter in that dialog would mean OK). Untick **Browse for Folder dialogs** under **Works in** to leave these dialogs alone (`BrowseDialogs`). In programs running as administrator, see below.
+Many programs still pick a folder with the older "Browse for Folder" dialog: a folder tree with OK / Cancel and no file list. The folder panel and `Ctrl+G` work there too: the tree expands to the folder and selects it, and you still click OK yourself (pressing Enter in that dialog would mean OK). Untick **Browse for Folder dialogs** under **Dialogs** to leave these dialogs alone (`BrowseDialogs`). In programs running as administrator, see below.
 
 ## WinRAR and 7-Zip extract windows
 
-The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Works in** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
+The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Dialogs** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
 
 ## WPS Office
 
@@ -41,7 +65,7 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 - The panel's search finds folders here, not files.
 - Not in WPS running as administrator.
 
-Untick **WPS Office dialogs (international / Chinese version)** under **Works in** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
+Untick **WPS Office dialogs (international / Chinese version)** under **Dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
 
 ## WeCom and similar: jumping through the address bar
 
