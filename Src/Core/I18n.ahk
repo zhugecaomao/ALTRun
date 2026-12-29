@@ -851,7 +851,6 @@ class I18n {
         s["Prefs.Page.Usage"]          := "Usage"
         ; group labels in the left column of two-column forms
         s["Prefs.Section.Opening"]       := "Hotkeys"
-        s["Prefs.Section.DoubleTap"] := "Double-tap"
         s["Prefs.Section.Startup"]       := "Startup and Windows"
         s["Prefs.Section.Language"] := "Language"
         s["Prefs.Section.Programs"]      := "Programs"

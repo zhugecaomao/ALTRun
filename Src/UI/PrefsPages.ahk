@@ -21,7 +21,6 @@ class PrefsPages {
             PrefsForm.Row("General.SecondaryHotkey", "Prefs.SecondaryHotkey", 190, "hotkey")
             sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")   ; how the hotkey boxes record, on every page: takes effect at once
             sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
-            PrefsForm.Section("Prefs.Section.DoubleTap")
             keys := ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], labels := [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
                 , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]
             doubleTap := PrefsForm.Row("General.DoubleTap", "Prefs.DoubleTap", 190, "choice", keys, labels).Box
