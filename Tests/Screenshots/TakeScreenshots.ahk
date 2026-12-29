@@ -1089,7 +1089,7 @@ class Shots {
         Shots.Drag(page, 16, 36, 664, 372)
         if !(bar := WinWait("ALTRun Screenshot Bar", , 10))
             throw Error("no toolbar")
-        Sleep(300), tools := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+        Sleep(300), tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
         press(name) {
             WinGetPos(&x, &y, , , bar)
             for index, tool in tools

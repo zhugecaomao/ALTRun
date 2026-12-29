@@ -4151,6 +4151,19 @@ class ProviderTests {
             box := {Type: "Rect", X1: 10, Y1: 20, X2: 110, Y2: 70, Width: 4}, small := {Type: "Blur", X1: 10, Y1: 20, X2: 16, Y2: 26, Width: 4}
             Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26))
             Say(Ids(box) "|" Ids({Type: "Arrow", X1: 1, Y1: 1, X2: 9, Y2: 9}) "|" Ids({Type: "Pen", Points: [[1, 1], [9, 9]]}))
+            ; a mark half see-through: half of what is below it, half its color, also where a shape and its outline cross; a cloud stays in its box
+            Marks.Source := Picture(200, 120), Marks.Source.Graphics((g) => Gdip.FillRect(g, Gdip.Brush(0x0000FF), -1, -1, 202, 122))
+            Drawn(mark) => (Marks.List := [mark], Marks.Rebuild(), Marks.Layer)
+            Hex(x, y) => Format("{:06X}", Marks.Layer.Pixel(x, y))
+            Half(x, y) => (c := Marks.Layer.Pixel(x, y), Abs((c >> 16) - 128) < 4 && Abs((c & 255) - 128) < 4)
+            Drawn({Type: "Rect", X1: 20, Y1: 20, X2: 120, Y2: 80, Color: 0xFF0000, Width: 8, Fill: true, Opacity: 50}), Say(Half(70, 50) " " Half(22, 50) " " Half(18, 50) " " Hex(10, 50))
+            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, Fill: false}), out := 0
+            Loop 200
+                out += Marks.Layer.Pixel(A_Index - 1, 17) != 0xFF, out += Marks.Layer.Pixel(A_Index - 1, 103) != 0xFF
+            Say(out " " Hex(100, 60) " " Marks.At(100, 60) " " Marks.At(22, 60))
+            Drawn({Type: "Cloud", X1: 20, Y1: 20, X2: 180, Y2: 100, Color: 0xFF0000, Width: 2, Fill: true}), Say(Hex(100, 60) " " Marks.At(100, 60))
+            Say(Marks.NextOpacity(100) " " Marks.NextOpacity(75) " " Marks.NextOpacity(60) " " Marks.NextOpacity(50) " " Marks.NextOpacity(20) "|" Marks.Of({Type: "Rect"}, "Opacity"))
+            Say(Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8, Head: "Both"})) "|" Round(Marks._HeadLength({Type: "Arrow", X1: 0, Y1: 0, X2: 20, Y2: 0, Width: 8})))
         )", script, "UTF-8")
         try {
             RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
@@ -4158,7 +4171,8 @@ class ProviderTests {
             for each in [["corner and side of a shape", "10,20 130,80|110,70 30,30|10,20 130,70|10,70 110,30"], ["drawn from its lower right corner; a side pulled past the other", "10,20 130,80|110,20 160,70"]
                 , ["Shift: a circle; not for a side", "10,20 110,120|10,20 130,70"], ["nothing left: as it was", "10,20 110,70"]
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
-                , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]]
+                , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]
+                , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
@@ -4242,7 +4256,7 @@ class ProviderTests {
         pos := 1
         while (pos := RegExMatch(code, 'Words\.Get\("([\w.]+)"[,)]', &m, pos))
             missing .= I18n.Strings.Has("Shot." m[1]) ? "" : m[1] " ", pos += m.Len
-        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color"]
+        for id in ["Rect", "Round", "Fill", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Undo", "Redo", "Scroll", "Record", "Ocr", "Pin", "Save", "Cancel", "Done", "Stop", "Folder", "More", "Width", "Block", "Color", "Cloud", "Opacity", "Dash", "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth"]
             missing .= I18n.Strings.Has("Shot.Tip." id) ? "" : "Tip." id " "
         eq("texts that are missing", missing, "")
         ok("a line for each text", InStr(ScreenshotProvider.TextLines(), "`nTip.Rect=") && InStr(ScreenshotProvider.TextLines(), "\n"))

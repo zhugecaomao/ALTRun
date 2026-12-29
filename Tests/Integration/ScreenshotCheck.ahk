@@ -137,7 +137,7 @@ Corner(x1, y1, x2, y2, name := "") {
         Say("INFO the bar is still at " old ", now " BarAt())
     Sleep(100)
 }
-Ids := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
+Ids := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done"]
 Press(id, row := 1, down := true) {                                                        ; a real click on a button of the bar
     if !(hwnd := WaitFor(() => WinExist(Bar)))                              ; after a drag it can take a moment on a slow computer
         return Say("INFO no bar for " id)
@@ -333,6 +333,29 @@ EditPart() {
     pid := Begin(), Press("Line"), Line(320, 40, 400, 40), Line(400, 40, 400, 120), Line(320, 180, 400, 180), Send("{Delete}"), Sleep(200), Press("Pen"), Line(200, 200, 260, 200), Line(230, 200, 230, 240), Shot("m13-ends"), Press("Done")
     Check("a line's end pulled", P(360, 80) = color && P(360, 40) = "3366CC", P(360, 80) " " P(360, 40)), Check("Delete: the one just drawn", P(360, 180) = "3366CC", P(360, 180)), Check("a stroke on another", P(210, 200) = color && P(230, 230) = color, P(210, 200) " " P(230, 230))
     pid := Begin(), Press("Text"), Select(200, 110), SendText("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
+    ; a cloud, how see-through, dashes, the heads of an arrow. At: a click in the second row, x pixels from its left; there the opacity follows
+    ; after the widths, the colors, More and two lines (it is 40 wide), then dashed and the heads. A shape has "filled" first
+    At(x) => (WinGetPos(&bx, &by, , , Bar), MouseMove(bx + Round(x * Scale), by + Round(50 * Scale), 2), Sleep(60), Click(), Sleep(350))
+    after := 4 + 12 * 24 + 10, kept := FileRead(out "\state.json", "UTF-8")
+    Changes(y) {                                                            ; how often the color changes along a line across
+        count := 0, before := ""
+        Loop 90
+            now := Clip(204 + A_Index, y).Color, count += before != "" && now != before, before := now
+        return count
+    }
+    pid := Begin(), Press("Cloud"), Line(200, 20, 300, 100), Press("Line"), Press(0, 2), At(after + 52), Line(200, 130, 300, 130), Shot("m16-cloud"), Press("Done"), inside := P(250, 60)
+    Check("a cloud: arcs around it, nothing inside", inside = "3366CC" && Changes(24) >= 6, inside " " Changes(24)), Check("dashed, remembered", Changes(130) >= 8 && State("Dash") = 1, Changes(130) " " State())
+    pid := Begin(), Press("Rect"), Press(0, 2), Press(2 + 1, 2), At(after + 44), At(after + 44), At(after + 76), Line(220, 20, 320, 80), Shot("m17-opacity"), Press("Done"), seen := P(270, 50), near := true
+    for place in [1, 3, 5]
+        near := near && Abs(Integer("0x" SubStr(seen, place, 2)) - (Integer("0x" SubStr(color, place, 2)) + Integer("0x" SubStr("3366CC", place, 2))) / 2) <= 3
+    Check("filled, half see-through, remembered", near && State("Opacity") = 50 && State("Dash") = 0, seen " with " color " " State()), Check("... its outline no darker", P(221, 50) = seen, P(221, 50))
+    wide := State("Width"), pid := Begin(), Press("Line"), MouseMove(L + 250, T + 60, 2), Send("{Ctrl down}"), Turn(3), Send("{Ctrl up}"), Press("Done"), Check("Ctrl+wheel: the opacity, not the width", WaitFor(() => State("Opacity") = 80) && State("Width") = wide, State())
+    for head in ["Solid", "Hollow", "Open", "Both"] {
+        pid := Begin(), Press("Arrow"), Press(2, 2), At(after + 40 + 24 * A_Index + 12), Line(200, 130, 300, 130), Shot("m18-" head), Press("Done")
+        tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
+        Check("arrowhead: " head ", remembered", tip = (head != "Hollow") && (head = "Hollow" || wing = (head != "Open")) && tail = (head = "Both") && InStr(State(), '"' head '"'), tip " " wing " " tail " " State())
+    }
+    FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
     A_Clipboard := "", Run(program ' "' script '" screen', , , &pid), WaitPicture(), r := Clip(), Check("the monitor at once", r.W = A_ScreenWidth, r.W " x " r.H), ProcessClose(pid)

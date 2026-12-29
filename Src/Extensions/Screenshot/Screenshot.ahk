@@ -143,7 +143,7 @@ class Words {
     }
     ; What a button does and its keys; while choosing also the middle button, on the one it stands for (Settings.Middle)
     static Tip(id) {
-        tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m) ? m[1] : id))
+        tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)\d+$", &m) ? m[1] : id))
         if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
             return tip
         return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
@@ -512,7 +512,7 @@ class Screenshot {
         if (part = "Move" && Marks.Tool != "") {
             Marks.Selected := 0
             if (Marks.Tool = "Text") {
-                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Fill: false, Text: ""}), -1)
+                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Text: ""}), -1)
                 return 0
             }
             Marks.Current := Marks.New(px, py), Screenshot.Redraw()
@@ -644,7 +644,7 @@ class Screenshot {
         return 0
     }
 
-    ; Choosing: the window around it / the control inside it; with a tool or a mark selected: its width
+    ; Choosing: the window around it / the control inside it; with a tool or a mark selected: its width, with Ctrl its opacity
     static OnWheel(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
@@ -652,6 +652,8 @@ class Screenshot {
         if Screenshot.Adjusting {
             if Marks.Hides(Marks.Type)
                 Screenshot.Restyle("Block", Marks.NextBlock(Marks.Style("Block"), up), true)
+            else if (Marks.Type != "" && wParam & 8)                        ; MK_CONTROL
+                Screenshot.Restyle("Opacity", Min(Max((up ? Marks.Style("Opacity") // 10 + 1 : Ceil(Marks.Style("Opacity") / 10) - 1) * 10, 10), 100), true)
             else if (Marks.Type != "")
                 Screenshot.Restyle("Width", Min(Max(Marks.Style("Width") + (up ? 1 : -1), 1), Marks.MaxWidth), true)
             return 0
@@ -673,7 +675,10 @@ class Screenshot {
             return Screenshot.TakeHidden(area)
         Marks.Fill := Settings.Recall("Fill", 0) = 1, Marks.Color := Settings.Recall("Color", Marks.Color), Marks.Width := Settings.Recall("Width", Marks.Width)
         Marks.Color := IsInteger(Marks.Color) ? Integer(Marks.Color) : 0xE81123, Marks.Width := IsInteger(Marks.Width) ? Min(Max(Integer(Marks.Width), 1), Marks.MaxWidth) : 3
-        block := Settings.Recall("Block"), Marks.Block := (block = 2 || block = 8) ? Integer(block) : 4
+        block := Settings.Recall("Block"), Marks.Block := (block = 2 || block = 8) ? Integer(block) : 4, Marks.Dash := Settings.Recall("Dash", 0) = 1
+        opacity := Settings.Recall("Opacity", 100), Marks.Opacity := IsInteger(opacity) ? Min(Max(Integer(opacity), 10), 100) : 100
+        for head in Marks.Heads
+            Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
@@ -753,13 +758,16 @@ class Screenshot {
     static Do(id) {
         if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
             return Screenshot.Restyle(m[1], Integer(m[2]))
+        if TextTools.Match(id, "^Head(\w+)$", &m)
+            return Screenshot.Restyle("Head", m[1])
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
                 return (Screenshot.RedrawAll(), Screenshot.RefreshBar())
             }
         switch id {
-            case "Fill":   Screenshot.Restyle("Fill", Marks.Style("Fill") ? 0 : 1)
+            case "Fill", "Dash": Screenshot.Restyle(id, Marks.Style(id) ? 0 : 1)
+            case "Opacity": Screenshot.Restyle(id, Marks.NextOpacity(Marks.Style(id)))
             case "More":   Screenshot.PickColor()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
@@ -775,7 +783,7 @@ class Screenshot {
         }
     }
 
-    ; A new color, width, size or fill: for the text being typed or the mark selected; with a tool chosen for what is drawn next too
+    ; A new color, width, size, opacity...: for the text being typed or the mark selected; with a tool chosen for what is drawn next too
     static Restyle(name, value, wheel := false) {
         if (Marks.Tool != "")
             Marks.%name% := value, Settings.Remember(name, value)
@@ -983,6 +991,8 @@ class Screenshot {
         DllCall("IntersectClipRect", "Ptr", dc, "Int", area.X, "Int", area.Y, "Int", area.X + area.W, "Int", area.Y + area.H)
         if Marks.Hides(mark.Type)
             Marks.Hide(dc, Marks.Picture.Dc, mark)
+        else if (Marks.Of(mark, "Opacity") < 100)
+            Marks.Fade(dc, mark, area)
         else {
             DllCall("SetViewportOrgEx", "Ptr", dc, "Int", 0, "Int", 0, "Ptr", 0), g := 0, Gdip.Start()
             DllCall("gdiplus\GdipCreateFromHDC", "Ptr", dc, "Ptr*", &g), DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4)

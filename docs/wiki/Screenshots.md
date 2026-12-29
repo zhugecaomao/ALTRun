@@ -62,7 +62,20 @@ Some programs (browsers, Office...) draw their buttons themselves, where Windows
 The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key; on the button the middle button of the mouse stands for (**Middle click**, the pin unless you change it), that too.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
-- **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. The color and width are remembered
+- **Tools**: rectangle, rounded rectangle, ellipse, cloud, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. What you choose in the second row is remembered
+- **The second row**: its buttons depend on the tool
+
+  | Button | For | What it does |
+  |---|---|---|
+  | Filled | Rectangle, rounded rectangle, ellipse, cloud | Its inside has the color too |
+  | Width | All but mosaic and blur | Thin, medium, thick; the wheel changes it by 1, up to 40. For a text or number it is the size of the letters |
+  | Color | All but mosaic and blur | Eight, or **More colors...** |
+  | Opacity (`100%`) | All but mosaic and blur | Each click goes on: 100%, 75%, 50%, 25%, then 100% again; `Ctrl`+wheel changes it by 10%, down to 10%. The button is highlighted while it isn't 100%. What is below can be seen through it, so don't cover a password with such a mark |
+  | Dashed | Rectangle, rounded rectangle, ellipse, line, arrow | Draws the line in dashes; the head of an arrow stays whole |
+  | Arrowhead | Arrow | Full, outlined, of two lines, or full ones at both ends |
+  | Size | Mosaic, blur | Small, medium, large |
+
+- **Cloud**: the revision cloud of technical drawings. Drag from one corner to the other: arcs go around that rectangle, curving outwards. A thicker line has larger arcs; they stay inside the rectangle you dragged
 - **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
 - **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Picture and file): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
@@ -70,13 +83,13 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 
   | Mark | Handles |
   |---|---|
-  | Rectangle, rounded rectangle, ellipse, mosaic, blur | Eight: corners and sides. `Shift` with a corner: a square or circle |
+  | Rectangle, rounded rectangle, ellipse, cloud, mosaic, blur | Eight: corners and sides. `Shift` with a corner: a square or circle |
   | Line, arrow | Both ends. `Shift`: level, upright or at 45 degrees |
   | Text, number | One at the lower right: the letters become larger or smaller |
   | Pen, highlighter | None, as the next stroke often starts on the last one. They can be moved with no tool chosen |
 
   The second row stays that of the tool: a color you click there is for the next mark, not for the one just drawn
-- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color and width (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the color and width of the tool. A text you double-click can be changed the same way while you type
+- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color, width, opacity and so on (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too, `Ctrl`+wheel its opacity. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the settings of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
 | Finish with | |
