@@ -38,21 +38,23 @@ class FontPicker {
 
     ; Every font, with a sample; in the middle of the area
     static _List(now) {
-        area := Screenshot.Area, work := Screenshot.MonitorAt(area.X + area.W // 2, area.Y + area.H // 2, true), s := work.Scale, chosen := "", points := (size) => "s" Round(size * s * 96 / A_ScreenDPI, 1)
+        area := Screenshot.Area, work := Screenshot.MonitorAt(area.X + area.W // 2, area.Y + area.H // 2, true), s := work.Scale, chosen := "", ended := false, points := (size) => "s" Round(size * s * 96 / A_ScreenDPI, 1)
         g := Gui("-MinimizeBox -MaximizeBox +AlwaysOnTop -DPIScale +Owner" Screenshot.Overlay.Hwnd, Words.Get("FontTitle"))
         g.MarginX := g.MarginY := Round(12 * s), g.SetFont(points(9), Words.Font), wide := Round(280 * s), half := (wide - Round(8 * s)) // 2
         list := g.AddListBox("Sort r14 w" wide, Gdip.FontNames()), sample := g.AddText("Center 0x200 w" wide " h" Round(44 * s), "AaBb 123 " Words.Get("Tip.Text"))   ; SS_CENTERIMAGE
-        show_ := (*) => sample.SetFont(points(16), list.Text), use := (*) => (chosen := list.Text, done()), others := [Screenshot.Overlay.Hwnd, Screenshot.Bar.Hwnd]
+        show_ := (*) => sample.SetFont(points(16), list.Text), use := (*) => (chosen := list.Text, ended := true), leave := (*) => (ended := true), others := [Screenshot.Overlay.Hwnd, Screenshot.Bar.Hwnd]
         if IsObject(Screenshot.Editor)
             others.Push(Screenshot.Editor.Gui.Hwnd)
         enable := (on) => (WinSetEnabled(on, others[1]), WinSetEnabled(on, others[2]), (others.Length > 2) && WinSetEnabled(on, others[3]))
-        done := (*) => (enable(true), g.Destroy())                          ; first enabled again, or Windows would bring another program to the front
         list.OnEvent("Change", show_), list.OnEvent("DoubleClick", use)
-        g.AddButton("Default w" half, Words.Get("Ok")).OnEvent("Click", use), g.AddButton("x+" (wide - 2 * half) " yp w" half, Words.Get("Cancel")).OnEvent("Click", done)
-        g.OnEvent("Close", done), g.OnEvent("Escape", done)
+        g.AddButton("Default w" half, Words.Get("Ok")).OnEvent("Click", use), g.AddButton("x+" (wide - 2 * half) " yp w" half, Words.Get("Cancel")).OnEvent("Click", leave)
+        g.OnEvent("Close", leave), g.OnEvent("Escape", leave)
         try list.Choose(now)
         show_(), g.Show("Hide"), WinGetPos(, , &w, &h, g.Hwnd), pos := Notice.Position(w, h, work, area)
-        enable(false), hwnd := g.Hwnd, g.Show("x" pos.X " y" pos.Y), list.Focus(), WinWaitClose(hwnd)
+        enable(false), g.Show("x" pos.X " y" pos.Y), list.Focus()
+        while !ended                                                        ; destroyed here, not in an event of its own: that would free the function still running
+            Sleep(20)
+        enable(true), g.Destroy()                                           ; first enabled again, or Windows would bring another program to the front
         return chosen
     }
 }
