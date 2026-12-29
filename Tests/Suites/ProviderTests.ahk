@@ -4183,6 +4183,23 @@ class ProviderTests {
             Marks.List := [], Marks.Current := {Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}, Marks.Rebuild(), drawing := Format("{:06X} {:06X}", Marks.Picture.Pixel(50, 60), Marks.Picture.Pixel(120, 60))
             Marks.Current := "", Say(drawing " " Format("{:06X}", Marks.Picture.Pixel(120, 60)))
             Say(Marks.NextDark(60, true) " " Marks.NextDark(60, false) " " Marks.NextDark(90, true) " " Marks.NextDark(10, false) " " Marks.NextDark(45, true) " " Marks.NextDark(45, false))
+            ; selected: the frame beside the mark, blue and light blue; a corner's handle larger than a side's, cream inside; a line has no frame
+            Marks.Source := Picture(200, 120), Shown(mark) => (Marks.List := [], Marks.Layer := Picture(200, 120), Marks.Layer.Graphics((g) => Marks.PaintSelected(g, mark)))
+            Cream(x, y) => (c := Marks.Layer.Pixel(x, y), (c >> 16) > 0xF0 && (c >> 8 & 255) > 0xC8 && (c & 255) > 0x50 && (c & 255) < 0xE8)
+            Wide(x, y) {
+                count := 0
+                Loop 21
+                    count += Cream(x - 11 + A_Index, y)
+                return count
+            }
+            box := {Type: "Rect", X1: 30, Y1: 30, X2: 170, Y2: 90, Width: 4}, Shown(box), blue := light := 0
+            Loop 30
+                c := Hex(50 + A_Index, 27), blue += c = "1883DC", light += c = "C0DCF5"
+            Say(Cream(30, 30) " " Cream(100, 30) " " (Wide(170, 90) > Wide(100, 90) && Wide(100, 90) > 3) " " (blue > 8 && light > 8) " " Hex(65, 60))
+            Shown({Type: "Arrow", X1: 30, Y1: 30, X2: 170, Y2: 90, Width: 4}), left := 0
+            Loop 100
+                left += Marks.Layer.Pixel(49 + A_Index, 27) != 0
+            Say(Cream(30, 30) " " Cream(170, 90) " " left)
             ; turns of the wheel: one, five in one message with Ctrl, two halves, a half and then the other way
             Say(Screenshot.Turns(120 << 16) " " Screenshot.Turns(-600 << 16 & 0xFFFFFFFF | 8) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(-120 << 16 & 0xFFFFFFFF))
         )", script, "UTF-8")
@@ -4196,7 +4213,7 @@ class ProviderTests {
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
                 , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
-                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
+                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["selected: its frame and handles", "1 1 1 1 000000"], ["... a line: only its ends", "1 1 0"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
