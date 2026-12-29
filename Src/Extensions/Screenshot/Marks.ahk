@@ -3,16 +3,17 @@
 ;-------------------------------------------------------------------------------
 ; A mark: {Type, X1, Y1, X2, Y2, Color, Width} and for a pen / marker Points, a text Text, a number N. In the coordinates of the
 ; picture of the whole screen, so the outline can still be moved under them.
-;   Rect Round Ellipse Cloud Line Arrow   from X1, Y1 to X2, Y2   Pen Marker   Points [[x, y]...]        Fill: the first four are filled
+;   Rect Round Ellipse Cloud Line Arrow   from X1, Y1 to X2, Y2   Pen Marker   Points [[x, y]...]
 ;   Text                      its top left corner          Number       its middle
 ;   Mosaic Blur               the rectangle made unreadable
 ;   Spot                      a spotlight: what is in it stays as it is, the rest gets darker. Below every other mark, whatever its place in the list
-; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent, Look of a text (Marks.Looks) and its Font ("": Words.Font)
+; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent, Look of a text (Marks.Looks) and its Font ("": Words.Font).
+; The first four have a border and an inside: Color and Opacity are those of the border (Border false: none), FillColor (-1: none) and FillOpacity those of the inside
 ; The marks are kept as a list and drawn over the untouched picture into Marks.Layer, so any of them can be changed later.
 ;===============================================================================
 class Marks {
     static List := [], Past := [], Future := [], Layer := "", Source := "", Darker := "", Current := "", Selected := 0
-    static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0
+    static Tool := "", Border := true, FillColor := -1, FillOpacity := 100, Target := "Border", Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0
     static Head := "Solid", Dash := false, Opacity := 100, Look := "Plain", Font := "", Shape := "Round", Dark := 60
     static Tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur", "Spot"]
     static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Cloud"
@@ -33,9 +34,23 @@ class Marks {
     ; With a tool chosen the mark just drawn is selected too, to move it or change its size; the row stays that of the tool, for what is drawn next
     static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : (Marks.Selected && Marks.Tool = "") ? Marks.List[Marks.Selected] : ""
     static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
+    ; What the colors and the opacity of the second row are for: with a shape its border or its inside, the one clicked last (Target). The opacity is
+    ; that of the other one while there is nothing of it to see
+    static Fills => Marks.CanFill(Marks.Type) && Marks.Target = "Fill"
+    static ColorNow => Marks.Fills ? Marks.Style("FillColor") : (Marks.CanFill(Marks.Type) && !Marks.Style("Border")) ? -1 : Marks.Style("Color")   ; -1: none
+    static OpacityName => (Marks.CanFill(Marks.Type) && (Marks.Fills ? Marks.Style("FillColor") != -1 : !Marks.Style("Border"))) ? "FillOpacity" : "Opacity"
+    ; What changes with a color, or -1 for none. A shape always keeps one of the two, or it couldn't be seen: without a border it is filled with
+    ; the color that had, without a fill it has its border again
+    static Colored(color) {
+        if !Marks.CanFill(Marks.Type)
+            return {Color: color}
+        if Marks.Fills
+            return (color = -1) ? {FillColor: -1, Border: true} : {FillColor: color}
+        return (color != -1) ? {Color: color, Border: true} : (Marks.Style("FillColor") = -1) ? {Border: false, FillColor: Marks.Style("Color"), FillOpacity: Marks.Style("Opacity")} : {Border: false}
+    }
     static Style(name) => (name = "Dark" && Marks.Spots.Length) ? Marks.Spots[1].Dark : IsObject(Marks.Active) ? Marks.Of(Marks.Active, (name = "Block") ? "Width" : name) : Marks.%name%
     static Of(mark, name) {
-        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100, Look: "Plain", Font: "", Shape: "Round", Dark: 60}
+        static plain := {Border: true, FillColor: -1, FillOpacity: 100, Head: "Solid", Dash: false, Opacity: 100, Look: "Plain", Font: "", Shape: "Round", Dark: 60}
         return mark.HasOwnProp(name) ? mark.%name% : plain.%name%
     }
 
@@ -55,7 +70,7 @@ class Marks {
     static Light(color, limit := 160) => ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > limit
     static Against(color) => Marks.Light(color) ? 0 : 0xFFFFFF             ; black or white, whichever can be read on it
     static TextSize(width) => Round((10 + width * 3) * Marks.Scale)
-    static Stroke(mark) => mark.Width * Marks.Scale
+    static Stroke(mark) => Marks.Of(mark, "Border") ? mark.Width * Marks.Scale : 0
 
     ;--- the list -----------------------------------------------------------
     static Remember() {                                                     ; before every change, for Undo
@@ -88,17 +103,20 @@ class Marks {
         Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild()
     }
 
-    ; One thing of the mark selected (Color, Width, Fill, Opacity...), or of all spotlights (Dark); turns of the wheel one after the other are undone together
-    static Change(name, value, wheel := false) {
+    ; Something of the mark selected ({Color: ...}, {Width: ...}), or of all spotlights ({Dark: ...}); turns of the wheel one after the other are undone together
+    static Change(values, wheel := false) {
         static turned := "", at := ""
-        changed := (name = "Dark") ? Marks.Spots : [Marks.List[Marks.Selected]]
-        if (Marks.Of(changed[1], name) = value)
+        changed := values.HasOwnProp("Dark") ? Marks.Spots : [Marks.List[Marks.Selected]], names := "", new := false
+        for name, value in values.OwnProps()
+            names .= name " ", new := new || Marks.Of(changed[1], name) != value
+        if !new
             return
-        if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = name Marks.Selected)
+        if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = names Marks.Selected)
             Marks.Remember()
-        turned := wheel ? Marks.Past[-1] : "", at := name Marks.Selected
+        turned := wheel ? Marks.Past[-1] : "", at := names Marks.Selected
         for mark in changed
-            mark.%name% := value
+            for name, value in values.OwnProps()
+                mark.%name% := value
         Marks.Rebuild()
     }
 
@@ -127,8 +145,10 @@ class Marks {
 
     ;--- one mark -----------------------------------------------------------
     static New(x, y) {
-        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool), Fill: Marks.Fill && Marks.CanFill(Marks.Tool)
+        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool)
             , Head: Marks.Head, Dash: Marks.Dash && Marks.CanDash(Marks.Tool), Opacity: (Marks.Hides(Marks.Tool) || Marks.Tool = "Spot") ? 100 : Marks.Opacity}
+        if Marks.CanFill(mark.Type)
+            mark.Border := Marks.Border, mark.FillColor := Marks.FillColor, mark.FillOpacity := Marks.FillOpacity
         if (mark.Type = "Spot")
             mark.Shape := Marks.Shape, mark.Dark := Marks.Style("Dark")
         if (mark.Type = "Pen" || mark.Type = "Marker")
@@ -277,7 +297,7 @@ class Marks {
             switch mark.Type {
                 case "Rect", "Round", "Ellipse", "Cloud", "Spot":
                     box := Marks.Box(mark), near += (mark.Type = "Cloud") ? Marks._Arcs(mark).Out : 0
-                    if (!mark.Fill && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
+                    if (Marks.Of(mark, "FillColor") = -1 && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
                         continue
                 case "Line", "Arrow":
                     if (Marks._Distance(x, y, mark.X1, mark.Y1, mark.X2, mark.Y2) > near)
@@ -312,7 +332,10 @@ class Marks {
         box := Marks.Box(mark), length := Min((14 + mark.Width * 3) * Marks.Scale, Min(box.W, box.H) / 2)
         return {Length: length, Out: length * 0.32}
     }
-    static _Pen(mark, plain := false) {                                     ; plain: not dashed
+    static _Brush(mark) => ((color := Marks.Of(mark, "FillColor")) = -1) ? 0 : Gdip.Brush(color)
+    static _Pen(mark, plain := false) {                                     ; plain: not dashed; 0 without a border
+        if !Marks.Of(mark, "Border")
+            return 0
         stroke := Marks.Stroke(mark)
         return Gdip.Pen(mark.Color, stroke, , (!plain && Marks.Of(mark, "Dash")) ? [Max(3, 8 * Marks.Scale / stroke), Max(2, 5 * Marks.Scale / stroke)] : 0)
     }
@@ -325,9 +348,19 @@ class Marks {
     static Draw(target, mark) {
         if Marks.Hides(mark.Type)
             return Marks.Hide(target.Dc, target.Dc, mark)
-        if (Marks.Of(mark, "Opacity") < 100)
-            return Marks.Fade(target.Dc, mark, {X: 0, Y: 0, W: target.W, H: target.H})
-        target.Graphics((g) => Marks.Paint(g, mark))
+        for part in Marks.Parts(mark)
+            (Marks.Of(part, "Opacity") < 100) ? Marks.Fade(target.Dc, part, {X: 0, Y: 0, W: target.W, H: target.H}) : target.Graphics(ObjBindMethod(Marks, "_PaintOn", part))
+    }
+    ; What is painted one after the other: a shape whose inside has another opacity than its border is two, the inside first; else the mark itself
+    static Parts(mark) {
+        edged := Marks.Of(mark, "Border"), opacity := Marks.Of(mark, "FillOpacity")
+        if (Marks.Of(mark, "FillColor") = -1 || edged && opacity = Marks.Of(mark, "Opacity"))
+            return [mark]
+        inside := mark.Clone(), inside.Border := false, inside.Opacity := opacity
+        if !edged
+            return [inside]
+        around := mark.Clone(), around.FillColor := -1
+        return [inside, around]
     }
 
     ; A see-through mark: painted in full on a copy of what is below it, and that over it by its opacity. As a whole, so where its own lines
@@ -341,19 +374,21 @@ class Marks {
         DllCall("msimg32\AlphaBlend", "Ptr", dc, "Int", x, "Int", y, "Int", w, "Int", h, "Ptr", copy.Dc, "Int", 0, "Int", 0, "Int", w, "Int", h, "UInt", Round(Marks.Of(mark, "Opacity") * 2.55) << 16)
     }
 
+    static _PaintOn(mark, g) => Marks.Paint(g, mark)                        ; to bind in a loop: a function there can't keep the loop's own variable
     static Paint(g, mark) {
         stroke := Marks.Stroke(mark), box := Marks.Box(mark)
         switch mark.Type {
             case "Rect", "Round", "Ellipse":
-                pen := Marks._Pen(mark), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
+                pen := Marks._Pen(mark), brush := Marks._Brush(mark)
                 if (mark.Type = "Round")
                     return Gdip.Round(g, pen, brush, box.X, box.Y, box.W, box.H, (8 + mark.Width * 2) * Marks.Scale)
                 if brush
                     (mark.Type = "Rect") ? Gdip.FillRect(g, brush, box.X, box.Y, box.W, box.H) : Gdip.FillEllipse(g, brush, box.X, box.Y, box.W, box.H)
-                (mark.Type = "Rect") ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Ellipse(g, pen, box.X, box.Y, box.W, box.H)
+                if pen
+                    (mark.Type = "Rect") ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Ellipse(g, pen, box.X, box.Y, box.W, box.H)
             case "Cloud":
-                arcs := Marks._Arcs(mark), pen := Marks._Pen(mark), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
-                (arcs.Length < 3) ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Cloud(g, pen, brush, box.X, box.Y, box.W, box.H, arcs.Length, arcs.Out)
+                arcs := Marks._Arcs(mark), pen := Marks._Pen(mark), brush := Marks._Brush(mark)
+                (arcs.Length < 3) ? Gdip.Round(g, pen, brush, box.X, box.Y, box.W, box.H, 0) : Gdip.Cloud(g, pen, brush, box.X, box.Y, box.W, box.H, arcs.Length, arcs.Out)
             case "Line":    Gdip.Line(g, Marks._Pen(mark), mark.X1, mark.Y1, mark.X2, mark.Y2)
             case "Pen":
                 if (mark.Points.Length > 1)

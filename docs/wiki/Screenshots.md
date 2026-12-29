@@ -62,14 +62,14 @@ Some programs (browsers, Office...) draw their buttons themselves, where Windows
 The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key; on the button the middle button of the mouse stands for (**Middle click**, the pin unless you change it), that too.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
-- **Tools**: rectangle, rounded rectangle, ellipse, cloud, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic, blur and spotlight. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. What you choose in the second row is remembered
+- **Tools**: rectangle, rounded rectangle, ellipse, cloud, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic, blur and spotlight. A second row has the width and color, for a shape one for its border and one for its inside; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. What you choose in the second row is remembered
 - **The second row**: its buttons depend on the tool
 
   | Button | For | What it does |
   |---|---|---|
-  | Filled | Rectangle, rounded rectangle, ellipse, cloud | Its inside has the color too |
   | Width | All but mosaic, blur and spotlight | Thin, medium, thick; the wheel changes it by 1, up to 40. For a text or number it is the size of the letters |
-  | Color | All but mosaic, blur and spotlight | Eight, or **More colors...** |
+  | Border / Inside | Rectangle, rounded rectangle, ellipse, cloud | What the colors and the opacity to the right are for: the border (the thick ring) or the inside (the square in a thin one). Both show the color they have now, with a red line across when there is none. See **Border and inside** below |
+  | Color | All but mosaic, blur and spotlight | Eight, or **More colors...**. For a border or inside also none (white with a red line across) |
   | Opacity (`100%`) | All but mosaic, blur and spotlight | Each click goes on: 100%, 75%, 50%, 25%, then 100% again; `Ctrl`+wheel changes it by 10%, down to 10%. The button is highlighted while it isn't 100%. What is below can be seen through it, so don't cover a password with such a mark |
   | Dashed | Rectangle, rounded rectangle, ellipse, line, arrow | Draws the line in dashes; the head of an arrow stays whole |
   | Arrowhead | Arrow | Full, outlined, of two lines, or full ones at both ends |
@@ -79,6 +79,16 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
   | Shape | Spotlight | A rectangle (with slightly round corners) or an ellipse |
   | How dark | Spotlight | The rest becomes 40%, 60% (at first) or 80% darker; the wheel changes it by 10%, from 10% to 90% |
 
+- **Border and inside**: a rectangle, rounded rectangle, ellipse and cloud have a color and an opacity for each. Click the border or the inside in the second row, then a color; the opacity, also with `Ctrl`+wheel, is that of the one you clicked
+
+  | You want | Click |
+  |---|---|
+  | Only a border (at first) | Inside, then none |
+  | A light background with a border, the text in it still readable | Inside, yellow, then the opacity until it shows 50% or 25%. The border stays as it is |
+  | Only a colored area, like a highlighter in any shape | Border, then none; inside, a color, and the opacity |
+  | Something covered | Inside, a color, the opacity at `100%` |
+
+  A shape always has at least one of them. If you take away the border of one that isn't filled, it is filled with the color of the border; if you take away the inside of one without a border, the border is back. With **Border** none the opacity is that of the inside. Both are remembered for the next shape, also in the next screenshot, and can be changed later for one already drawn: select it first. A click inside a filled shape selects it, without a fill only one on its border
 - **Cloud**: the revision cloud of technical drawings. Drag from one corner to the other: arcs go around that rectangle, curving outwards. A thicker line has larger arcs; they stay inside the rectangle you dragged
 - **Spotlight**: shows people where to look. Drag around what matters: it stays as it is, everything else in the picture gets darker, which you see already while you drag
   - Draw as many as you like, also over each other: everything inside any of them stays bright
@@ -86,7 +96,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
   - There is one darkness for the whole picture: changing it changes it for all spotlights. The shape is that of the next one; to change the shape of one already drawn, select it first
   - To select one with no tool chosen, click its edge (what is inside it can be clicked as usual). Then drag its handles, move it by its edge, or press `Delete`. Without a spotlight the picture is as bright as before
   - It only makes things darker: what is in the dark part can still be read. To hide something, see below
-- **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
+- **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle with its inside at 100% opacity
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it. The font, look, color and size can also be changed while you type; you type on where you were
 
   | Look | What you get | Good for |
@@ -108,7 +118,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
   | Pen, highlighter | None, as the next stroke often starts on the last one. They can be moved with no tool chosen |
 
   The second row stays that of the tool: a color you click there is for the next mark, not for the one just drawn
-- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color, width, opacity and so on (mosaic and blur: its size; spotlight: its shape and how dark the rest is), and what you click there changes only that, and only this mark (how dark: all spotlights). The wheel changes its width too, `Ctrl`+wheel its opacity. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the settings of the tool. A text you double-click can be changed the same way while you type
+- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its colors, width, opacity and so on (mosaic and blur: its size; spotlight: its shape and how dark the rest is), and what you click there changes only that, and only this mark (how dark: all spotlights). The wheel changes its width too, `Ctrl`+wheel its opacity. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the settings of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
 | Finish with | |
