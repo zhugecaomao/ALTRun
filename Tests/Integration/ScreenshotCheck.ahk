@@ -364,6 +364,11 @@ EditPart() {
             white += Clip(200 + A_Index, 110 + Round(20 * Scale)).Color = "FFFFFF"
         Check("a text: " look ", remembered", beside = (look = "Box" ? color : look = "Frame" ? "FFFFFF" : "3366CC") && (white > 0) = (look != "Plain") && State("Look") = look, beside " " white " " State())
     }
+    pid := Begin(), Press("Text"), Press(1, 2)
+    for look in ["Plain", "Outline", "Box", "Frame"]
+        At(after + 72 + 24 * A_Index - 12), Select(200, 50 * A_Index - 30), SendText(look " 123"), Sleep(150), Select(420, 240)
+    Press("Text"), Select(210, 32), Shot("m19-done"), At(after + 72 + 24 * 3 - 12), Shot("m19-selected"), Press("Done"), beside := P(200 - Round(4 * Scale), 20 + Round(14 * Scale))
+    Check("a text selected: another look, the others as they were", beside = color && P(200 - Round(4 * Scale), 70 + Round(14 * Scale)) = "3366CC" && P(200 - Round(4 * Scale), 170 + Round(14 * Scale)) = "FFFFFF", beside)
     ; its font: from the menu for what is typed next, then while typing, and any other one from the list of all
     FontMenu(keys, name := "") => (At(after + 56), opened := WaitFor(() => WinExist("ahk_class #32768 ahk_pid " pid)), Sleep(200), (name != "") && Shot(name), Send(keys), Sleep(300), opened)
     Typed() => ControlGetText("Edit1", "ALTRun Screenshot Text ahk_pid " pid)
