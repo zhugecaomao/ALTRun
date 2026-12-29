@@ -5,7 +5,8 @@
 ; onPress may close the bar, and a window destroyed in a message or event of its own frees the function still running (broken memory).
 ;   bar := Toolbar(["Rect", "Arrow", "|", "Save"], owner, onPress, label := "", title)   "|" a line between; title: a bar at work has its own (Screenshot.EndOthers)
 ;   bar.Place(area, monitor)   below the area's right end, else above, else inside     bar.Hide()   bar.Close()   bar.Refresh()
-; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths and colors, for mosaic and blur three sizes.
+; While a drawing tool is chosen or a mark selected (Marks.Type) a second row has the widths, colors and opacity, whether it is
+; filled or dashed, an arrow's heads; for mosaic and blur three sizes.
 ;===============================================================================
 class Toolbar {
     static Bars := Map(), Icons := ""
@@ -56,6 +57,13 @@ class Toolbar {
                 for color in Marks.Colors
                     items.Push({Id: "Color" color, X: x, Y: y, W: small, H: small}), x += small
                 items.Push({Id: "More", X: x, Y: y, W: small, H: small}), x += small
+                items.Push({Id: "|", X: x + pad // 2, Y: y, W: 1, H: small}), x += pad + 1, wide := Round(40 * s)
+                items.Push({Id: "Opacity", X: x, Y: y, W: wide, H: small}), x += wide
+                if Marks.CanDash(Marks.Type)
+                    items.Push({Id: "Dash", X: x, Y: y, W: small, H: small}), x += small
+                if (Marks.Type = "Arrow")
+                    for head in Marks.Heads
+                        items.Push({Id: "Head" head, X: x, Y: y, W: small, H: small}), x += small
             }
             this.W := Max(this.W, x + pad), this.H := y + small + pad
         }
@@ -171,6 +179,7 @@ class Toolbar {
                 continue
             }
             on := id = Marks.Tool || id = "Fill" && Marks.Style("Fill") || id = "Width" Marks.Style("Width") || id = "Block" Marks.Style("Block") || id = "Color" Marks.Style("Color")
+                || id = "Dash" && Marks.Style("Dash") || id = "Head" Marks.Style("Head") || id = "Opacity" && Marks.Style("Opacity") < 100
             if (on || id = this.Hover)
                 Gdip.FillRect(g, Gdip.Brush(on ? 0xCCE4F7 : 0xE8E8E8), item.X + 1, item.Y + 1, item.W - 2, item.H - 2)
             off := id = "Undo" && !Marks.Past.Length || id = "Redo" && !Marks.Future.Length
@@ -200,6 +209,10 @@ class Toolbar {
             case "Round":   return Gdip.Round(g, pen, 0, x - r, y - r * 0.8, 2 * r, r * 1.6, 4 * s)
             case "Fill":    return (Gdip.FillRect(g, Gdip.Brush(color), x - r + 2 * s, y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), Gdip.Rect(g, Gdip.Pen(color, s), x - r, y - r, 2 * r, 2 * r))
             case "Ellipse": return Gdip.Ellipse(g, pen, x - r, y - r * 0.8, 2 * r, r * 1.6)
+            case "Cloud":   return Gdip.Cloud(g, Gdip.Pen(color, 1.5 * s), 0, x - r * 1.1, y - r * 0.9, r * 2.2, r * 1.8, 5 * s, 1.8 * s)
+            case "Opacity": return Gdip.Text(g, Marks.Style("Opacity") "%", "Segoe UI", 11 * s, Gdip.Brush(color), x, y, 1)
+            case "Dash":    return Gdip.Line(g, Gdip.Pen(color, 1.8 * s, , [2.2, 1.6]), x - r, y, x + r, y)
+            case "HeadSolid", "HeadHollow", "HeadOpen", "HeadBoth": return this._Arrow(g, SubStr(id, 5), x, y, r, s, color)
             case "Line":    return Gdip.Line(g, pen, x - r, y + r, x + r, y - r)
             case "Arrow":   return (Gdip.Line(g, pen, x - r, y + r, x + r, y - r), Gdip.Lines(g, pen, [[x - r * 0.1, y - r], [x + r, y - r], [x + r, y + r * 0.1]]))
             case "Text":    return Gdip.Text(g, "A", "Segoe UI", 18 * s, Gdip.Brush(color), x, y, 1)
@@ -219,6 +232,19 @@ class Toolbar {
         if (font != "" && Toolbar.Glyphs.Has(id))
             return Gdip.Text(g, Chr(Toolbar.Glyphs[id]), font, 15 * s, Gdip.Brush(color), x, y, 1)
         Gdip.Text(g, SubStr(id, 1, 3), "Segoe UI", 10 * s, Gdip.Brush(color), x, y, 1)
+    }
+
+    _Arrow(g, head, x, y, r, s, color) {
+        pen := Gdip.Pen(color, 1.4 * s), back := x + r - 6 * s, side := 3.6 * s
+        Gdip.Line(g, pen, x - r, y, (head = "Open") ? x + r : back, y)
+        points := [[x + r, y], [back, y - side], [back, y + side]]
+        if (head = "Hollow")
+            return Gdip.Polygon(g, pen, points)
+        if (head = "Open")
+            return Gdip.Lines(g, pen, [points[2], points[1], points[3]])
+        Gdip.FillPolygon(g, Gdip.Brush(color), points)
+        if (head = "Both")
+            Gdip.FillPolygon(g, Gdip.Brush(color), [[x - r, y], [x - r + 6 * s, y - side], [x - r + 6 * s, y + side]])
     }
 
     static IconFont() {                                                     ; Windows 11's icons, Windows 10's, "" without either

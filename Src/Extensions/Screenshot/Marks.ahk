@@ -3,28 +3,37 @@
 ;-------------------------------------------------------------------------------
 ; A mark: {Type, X1, Y1, X2, Y2, Color, Width} and for a pen / marker Points, a text Text, a number N. In the coordinates of the
 ; picture of the whole screen, so the outline can still be moved under them.
-;   Rect Round Ellipse Line Arrow   from X1, Y1 to X2, Y2        Pen Marker   Points [[x, y]...]        Fill: the first three are filled
+;   Rect Round Ellipse Cloud Line Arrow   from X1, Y1 to X2, Y2   Pen Marker   Points [[x, y]...]        Fill: the first four are filled
 ;   Text                      its top left corner          Number       its middle
 ;   Mosaic Blur               the rectangle made unreadable
+; and what not every mark has (Marks.Of): Head of an arrow (Marks.Heads), Dash, Opacity in percent
 ; The marks are kept as a list and drawn over the untouched picture into Marks.Layer, so any of them can be changed later.
 ;===============================================================================
 class Marks {
     static List := [], Past := [], Future := [], Layer := "", Source := "", Current := "", Selected := 0
     static Tool := "", Fill := false, Color := 0xE81123, Width := 3, Block := 4, Scale := 1.0, Font := "Microsoft YaHei UI"
-    static Tools := ["Rect", "Round", "Ellipse", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
-    static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse"
+    static Head := "Solid", Dash := false, Opacity := 100
+    static Tools := ["Rect", "Round", "Ellipse", "Cloud", "Line", "Arrow", "Pen", "Marker", "Text", "Number", "Mosaic", "Blur"]
+    static CanFill(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Cloud"
+    static CanDash(type) => type = "Rect" || type = "Round" || type = "Ellipse" || type = "Line" || type = "Arrow"
+    static Heads := ["Solid", "Hollow", "Open", "Both"]                     ; a full head, an outlined one, two lines, a full one at each end
     static Colors := [0xE81123, 0xFF8C00, 0xFFD400, 0x16A34A, 0x0078D7, 0x8E44AD, 0x000000, 0xFFFFFF]
     static Widths := [2, 4, 8], MaxWidth := 40
     static Blocks := [2, 4, 8]                                              ; of Mosaic and Blur, apart from the width: a thin line doesn't make them fine. The first is larger than a character (Hide)
     static Hides(type) => type = "Mosaic" || type = "Blur"
     static NextBlock(size, larger) => larger ? (size = 2 ? 4 : 8) : (size = 8 ? 4 : 2)
+    static NextOpacity(percent) => percent > 75 ? 75 : percent > 50 ? 50 : percent > 25 ? 25 : 100   ; a click; the wheel goes by tens
     static WidthOf(type) => Marks.Hides(type) ? Marks.Block : Marks.Width
 
     ; The second row of the bar is about the text being typed or the mark selected (Active), else about the tool: its type, and its color, width...
     ; With a tool chosen the mark just drawn is selected too, to move it or change its size; the row stays that of the tool, for what is drawn next
     static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : (Marks.Selected && Marks.Tool = "") ? Marks.List[Marks.Selected] : ""
     static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
-    static Style(name) => IsObject(Marks.Active) ? Marks.Active.%(name = "Block") ? "Width" : name% : Marks.%name%
+    static Style(name) => IsObject(Marks.Active) ? Marks.Of(Marks.Active, (name = "Block") ? "Width" : name) : Marks.%name%
+    static Of(mark, name) {
+        static plain := {Fill: false, Head: "Solid", Dash: false, Opacity: 100}
+        return mark.HasOwnProp(name) ? mark.%name% : plain.%name%
+    }
 
     ; The picture with the marks: the untouched one while there are none
     static Picture => Marks.List.Length ? Marks.Layer : Marks.Source
@@ -63,14 +72,14 @@ class Marks {
         Marks.Remember(), Marks.List.RemoveAt(index), Marks.Selected := 0, Marks.Rebuild()
     }
 
-    ; One thing of the mark selected (Color, Width, Fill); turns of the wheel one after the other are undone together
+    ; One thing of the mark selected (Color, Width, Fill, Opacity...); turns of the wheel one after the other are undone together
     static Change(name, value, wheel := false) {
-        static turned := "", at := 0
-        if (Marks.List[Marks.Selected].%name% = value)
+        static turned := "", at := ""
+        if (Marks.Of(Marks.List[Marks.Selected], name) = value)
             return
-        if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = Marks.Selected)
+        if !(wheel && IsObject(turned) && Marks.Past.Length && Marks.Past[-1] = turned && at = name Marks.Selected)
             Marks.Remember()
-        turned := wheel ? Marks.Past[-1] : "", at := Marks.Selected
+        turned := wheel ? Marks.Past[-1] : "", at := name Marks.Selected
         Marks.List[Marks.Selected].%name% := value, Marks.Rebuild()
     }
 
@@ -92,7 +101,8 @@ class Marks {
 
     ;--- one mark -----------------------------------------------------------
     static New(x, y) {
-        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool), Fill: Marks.Fill && Marks.CanFill(Marks.Tool)}
+        mark := {Type: Marks.Tool, X1: x, Y1: y, X2: x, Y2: y, Color: Marks.Color, Width: Marks.WidthOf(Marks.Tool), Fill: Marks.Fill && Marks.CanFill(Marks.Tool)
+            , Head: Marks.Head, Dash: Marks.Dash && Marks.CanDash(Marks.Tool), Opacity: Marks.Hides(Marks.Tool) ? 100 : Marks.Opacity}
         if (mark.Type = "Pen" || mark.Type = "Marker")
             mark.Points := [[x, y]]
         if (mark.Type = "Number")
@@ -219,8 +229,8 @@ class Marks {
                 continue
             near := Marks.Stroke(mark) / 2 + 5 * Marks.Scale
             switch mark.Type {
-                case "Rect", "Round", "Ellipse":
-                    box := Marks.Box(mark)
+                case "Rect", "Round", "Ellipse", "Cloud":
+                    box := Marks.Box(mark), near += (mark.Type = "Cloud") ? Marks._Arcs(mark).Out : 0
                     if (!mark.Fill && x > box.X + near && x < box.X + box.W - near && y > box.Y + near && y < box.Y + box.H - near)
                         continue
                 case "Line", "Arrow":
@@ -247,7 +257,19 @@ class Marks {
         return Sqrt((x - x1 - t * (x2 - x1)) ** 2 + (y - y1 - t * (y2 - y1)) ** 2)
     }
 
-    static _HeadLength(mark) => Min(Marks.Stroke(mark) * 3 + 8 * Marks.Scale, Sqrt((mark.X2 - mark.X1) ** 2 + (mark.Y2 - mark.Y1) ** 2))
+    static _HeadLength(mark) {
+        length := Sqrt((mark.X2 - mark.X1) ** 2 + (mark.Y2 - mark.Y1) ** 2), head := Marks.Of(mark, "Head")
+        return Min((Marks.Stroke(mark) * 3 + 8 * Marks.Scale) * (head = "Hollow" ? 1.25 : 1), (head = "Both") ? length / 2 : length)
+    }
+    ; The arcs of a cloud: about how long, and how far they go out; its box is around them
+    static _Arcs(mark) {
+        box := Marks.Box(mark), length := Min((14 + mark.Width * 3) * Marks.Scale, Min(box.W, box.H) / 2)
+        return {Length: length, Out: length * 0.32}
+    }
+    static _Pen(mark, plain := false) {                                     ; plain: not dashed
+        stroke := Marks.Stroke(mark)
+        return Gdip.Pen(mark.Color, stroke, , (!plain && Marks.Of(mark, "Dash")) ? [Max(3, 8 * Marks.Scale / stroke), Max(2, 5 * Marks.Scale / stroke)] : 0)
+    }
     static _Radius(mark) => (9 + mark.Width * 1.5) * Marks.Scale
     static _TextArea(mark) => Gdip.Measure(mark.Text, Marks.Font, Marks.TextSize(mark.Width))
 
@@ -255,20 +277,36 @@ class Marks {
     static Draw(target, mark) {
         if Marks.Hides(mark.Type)
             return Marks.Hide(target.Dc, target.Dc, mark)
+        if (Marks.Of(mark, "Opacity") < 100)
+            return Marks.Fade(target.Dc, mark, {X: 0, Y: 0, W: target.W, H: target.H})
         target.Graphics((g) => Marks.Paint(g, mark))
+    }
+
+    ; A see-through mark: painted in full on a copy of what is below it, and that over it by its opacity. As a whole, so where its own lines
+    ; cross (a filled shape and its outline, an arrow and its head) nothing is darker. Only inside the area
+    static Fade(dc, mark, area) {
+        b := Marks.Bounds(mark), x := Max(b.X, area.X), y := Max(b.Y, area.Y), w := Min(b.X + b.W, area.X + area.W) - x, h := Min(b.Y + b.H, area.Y + area.H) - y
+        if (w < 1 || h < 1)
+            return
+        copy := Picture(w, h).Copy(dc, x, y)
+        copy.Graphics((g) => (DllCall("gdiplus\GdipTranslateWorldTransform", "Ptr", g, "Float", -x, "Float", -y, "Int", 0), Marks.Paint(g, mark)))
+        DllCall("msimg32\AlphaBlend", "Ptr", dc, "Int", x, "Int", y, "Int", w, "Int", h, "Ptr", copy.Dc, "Int", 0, "Int", 0, "Int", w, "Int", h, "UInt", Round(Marks.Of(mark, "Opacity") * 2.55) << 16)
     }
 
     static Paint(g, mark) {
         stroke := Marks.Stroke(mark), box := Marks.Box(mark)
         switch mark.Type {
             case "Rect", "Round", "Ellipse":
-                pen := Gdip.Pen(mark.Color, stroke), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
+                pen := Marks._Pen(mark), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
                 if (mark.Type = "Round")
                     return Gdip.Round(g, pen, brush, box.X, box.Y, box.W, box.H, (8 + mark.Width * 2) * Marks.Scale)
                 if brush
                     (mark.Type = "Rect") ? Gdip.FillRect(g, brush, box.X, box.Y, box.W, box.H) : Gdip.FillEllipse(g, brush, box.X, box.Y, box.W, box.H)
                 (mark.Type = "Rect") ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Ellipse(g, pen, box.X, box.Y, box.W, box.H)
-            case "Line":    Gdip.Line(g, Gdip.Pen(mark.Color, stroke), mark.X1, mark.Y1, mark.X2, mark.Y2)
+            case "Cloud":
+                arcs := Marks._Arcs(mark), pen := Marks._Pen(mark), brush := mark.Fill ? Gdip.Brush(mark.Color) : 0
+                (arcs.Length < 3) ? Gdip.Rect(g, pen, box.X, box.Y, box.W, box.H) : Gdip.Cloud(g, pen, brush, box.X, box.Y, box.W, box.H, arcs.Length, arcs.Out)
+            case "Line":    Gdip.Line(g, Marks._Pen(mark), mark.X1, mark.Y1, mark.X2, mark.Y2)
             case "Pen":
                 if (mark.Points.Length > 1)
                     Gdip.Lines(g, Gdip.Pen(mark.Color, stroke), mark.Points)
@@ -276,14 +314,23 @@ class Marks {
                 if (mark.Points.Length > 1)
                     Gdip.Lines(g, Gdip.Pen(mark.Color, stroke * 4 + 6 * Marks.Scale, 100), mark.Points)
             case "Arrow":
-                head := Marks._HeadLength(mark), length := Sqrt((mark.X2 - mark.X1) ** 2 + (mark.Y2 - mark.Y1) ** 2)
+                head := Marks._HeadLength(mark), length := Sqrt((mark.X2 - mark.X1) ** 2 + (mark.Y2 - mark.Y1) ** 2), kind := Marks.Of(mark, "Head")
                 if (length < 1)
                     return
                 ux := (mark.X2 - mark.X1) / length, uy := (mark.Y2 - mark.Y1) / length, wide := head * 0.42
-                bx := mark.X2 - ux * head, by := mark.Y2 - uy * head        ; the middle of the head's back
-                if (length > head)
-                    Gdip.Line(g, Gdip.Pen(mark.Color, stroke), mark.X1, mark.Y1, bx + ux * stroke / 2, by + uy * stroke / 2)
-                Gdip.FillPolygon(g, Gdip.Brush(mark.Color), [[mark.X2, mark.Y2], [bx - uy * wide, by + ux * wide], [bx + uy * wide, by - ux * wide]])
+                ; so far from the start along the arrow, and so far beside it
+                at := (along, beside := 0) => [mark.X1 + ux * along - uy * beside, mark.Y1 + uy * along + ux * beside]
+                from := (kind = "Both") ? head - stroke / 2 : 0, to := (kind = "Open") ? length - stroke / 2 : length - head + (kind = "Hollow" ? 0 : stroke / 2)
+                if (to > from)
+                    a := at(from), b := at(to), Gdip.Line(g, Marks._Pen(mark), a[1], a[2], b[1], b[2])
+                tip := length - stroke / 2                                  ; of the lines of a head that isn't full: they end round
+                switch kind {
+                    case "Hollow": Gdip.Polygon(g, Marks._Pen(mark, true), [at(tip), at(length - head, wide), at(length - head, -wide)])
+                    case "Open":   Gdip.Lines(g, Marks._Pen(mark, true), [at(length - head, wide * 1.2), at(tip), at(length - head, -wide * 1.2)])
+                    default:       Gdip.FillPolygon(g, Gdip.Brush(mark.Color), [at(length), at(length - head, wide), at(length - head, -wide)])
+                }
+                if (kind = "Both")
+                    Gdip.FillPolygon(g, Gdip.Brush(mark.Color), [at(0), at(head, wide), at(head, -wide)])
             case "Text":
                 Gdip.Text(g, mark.Text, Marks.Font, Marks.TextSize(mark.Width), Gdip.Brush(mark.Color), mark.X1, mark.Y1)
             case "Number":

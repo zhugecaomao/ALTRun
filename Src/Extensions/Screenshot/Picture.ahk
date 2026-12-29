@@ -156,13 +156,13 @@ class Gdip {
 
     static Argb(rgb, alpha := 255) => alpha << 24 | rgb
 
-    class Pen {                                                             ; round ends and corners
+    class Pen {                                                             ; round ends and corners; dash: 0, or [line, gap] in widths of the pen
         __New(rgb, width, alpha := 255, dash := 0) {
             Gdip.Start(), pen := 0
             DllCall("gdiplus\GdipCreatePen1", "UInt", Gdip.Argb(rgb, alpha), "Float", width, "Int", 2, "Ptr*", &pen), this.Ptr := pen
-            DllCall("gdiplus\GdipSetPenLineCap197819", "Ptr", pen, "Int", 2, "Int", 2, "Int", 2), DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", pen, "Int", 2)
+            DllCall("gdiplus\GdipSetPenLineCap197819", "Ptr", pen, "Int", 2, "Int", 2, "Int", dash ? 0 : 2), DllCall("gdiplus\GdipSetPenLineJoin", "Ptr", pen, "Int", 2)
             if dash
-                DllCall("gdiplus\GdipSetPenDashStyle", "Ptr", pen, "Int", dash)
+                pattern := Buffer(8), NumPut("Float", dash[1], "Float", dash[2], pattern), DllCall("gdiplus\GdipSetPenDashArray", "Ptr", pen, "Ptr", pattern, "Int", 2)
         }
         __Delete() => DllCall("gdiplus\GdipDeletePen", "Ptr", this)
     }
@@ -193,6 +193,23 @@ class Gdip {
         DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", pen, "Ptr", path), DllCall("gdiplus\GdipDeletePath", "Ptr", path)
     }
 
+    ; Arcs around a rectangle, inside x, y, w, h: each about so long, going out so far
+    static Cloud(g, pen, brush, x, y, w, h, length, out) {
+        path := 0, DllCall("gdiplus\GdipCreatePath", "Int", 0, "Ptr*", &path), left := x + out, top := y + out, w -= 2 * out, h -= 2 * out
+        for side in [{X: left, Y: top, Dx: 1, Dy: 0, Size: w}, {X: left + w, Y: top, Dx: 0, Dy: 1, Size: h}, {X: left + w, Y: top + h, Dx: -1, Dy: 0, Size: w}, {X: left, Y: top + h, Dx: 0, Dy: -1, Size: h}] {
+            turn := A_Index * 90 - 180, count := Max(Round(side.Size / length), 1), part := side.Size / count   ; turn: where this side looks to, 0 is right, 90 down
+            radius := (part * part / 4 + out * out) / (2 * out), half := 2 * ATan(2 * out / part) * 57.29577951
+            Loop count {
+                along := (A_Index - 0.5) * part, cx := side.X + side.Dx * along - side.Dy * (radius - out), cy := side.Y + side.Dy * along + side.Dx * (radius - out)
+                DllCall("gdiplus\GdipAddPathArc", "Ptr", path, "Float", cx - radius, "Float", cy - radius, "Float", 2 * radius, "Float", 2 * radius, "Float", turn - half, "Float", 2 * half)
+            }
+        }
+        DllCall("gdiplus\GdipClosePathFigure", "Ptr", path)
+        if brush
+            DllCall("gdiplus\GdipFillPath", "Ptr", g, "Ptr", brush, "Ptr", path)
+        DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", pen, "Ptr", path), DllCall("gdiplus\GdipDeletePath", "Ptr", path)
+    }
+
     static Points(list) {                                                   ; [[x, y]...] -> PointF array
         data := Buffer(8 * list.Length)
         for point in list
@@ -200,6 +217,7 @@ class Gdip {
         return data
     }
     static Lines(g, pen, list) => DllCall("gdiplus\GdipDrawLines", "Ptr", g, "Ptr", pen, "Ptr", Gdip.Points(list), "Int", list.Length)
+    static Polygon(g, pen, list) => DllCall("gdiplus\GdipDrawPolygon", "Ptr", g, "Ptr", pen, "Ptr", Gdip.Points(list), "Int", list.Length)
     static FillPolygon(g, brush, list) => DllCall("gdiplus\GdipFillPolygon", "Ptr", g, "Ptr", brush, "Ptr", Gdip.Points(list), "Int", list.Length, "Int", 0)
 
     static Measure(text, font, size) {                                      ; {W, H} of a text
