@@ -4119,6 +4119,51 @@ class ProviderTests {
         }
     }
 
+    ; The size of a mark changed by its handles (Marks.Resize), in a process of its own as above. The mouse itself: ScreenshotCheck.ahk
+    static MarkHandles() {
+        eq := (n, a, e) => TestRunner.Equal("MarkHandles." n, a, e)
+        root := A_Temp "\ALTRun-mark-handles-test"
+        try DirDelete(root, true)
+        DirCreate(root), root := TestRunner.LongPath(root), script := root "\run.ahk", result := root "\result.txt"
+        FileAppend("#Requires AutoHotkey v2.0`n#Include " A_ScriptDir "\..\Src\Extensions\Screenshot\Screenshot.ahk`n" "
+        (`
+            OnError((e, *) => (Say("error: " e.Message), ExitApp(8)))
+            Say(text) => FileAppend(text "`n", A_Args[1], "UTF-8")
+            ; a mark from 10, 20 to 110, 70 (or the other way round), pulled
+            Pulled(type, id, dx, dy, straight := false, turned := false) {
+                from := {Type: type, X1: turned ? 110 : 10, Y1: turned ? 70 : 20, X2: turned ? 10 : 110, Y2: turned ? 20 : 70, Width: 4, Text: "Some text", N: 1}
+                mark := from.Clone(), Marks.Resize(mark, from, id, dx, dy, straight)
+                return (type = "Text" || type = "Number") ? mark.Width : mark.X1 "," mark.Y1 " " mark.X2 "," mark.Y2
+            }
+            Ids(mark) {
+                list := ""
+                for handle in Marks.Handles(mark)
+                    list .= handle.Id " "
+                return RTrim(list)
+            }
+            Say(Pulled("Rect", "SE", 20, 10) "|" Pulled("Rect", "NW", 20, 10) "|" Pulled("Rect", "E", 20, 10) "|" Pulled("Rect", "N", 20, 10))
+            Say(Pulled("Mosaic", "SE", 20, 10, , true) "|" Pulled("Rect", "W", 150, 0))
+            Say(Pulled("Ellipse", "SE", 0, 0, true) "|" Pulled("Rect", "E", 20, 0, true))
+            Say(Pulled("Rect", "SE", -100, -50))
+            Say(Pulled("Arrow", "End", 20, 10) "|" Pulled("Arrow", "Start", 20, 10) "|" Pulled("Line", "End", 0, -45, true) "|" Pulled("Line", "Start", 0, 45, true))
+            Say((Pulled("Text", "SE", 60, 20) > 4) "|" (Pulled("Text", "SE", -30, -10) < 4) "|" Pulled("Text", "SE", 0, 0) "|" Pulled("Text", "SE", -900, -900) "|" Pulled("Text", "SE", 9000, 9000))
+            Say(Pulled("Number", "SE", 15, 15) "|" Pulled("Number", "SE", 0, 0) "|" Pulled("Number", "SE", -90, -90))
+            box := {Type: "Rect", X1: 10, Y1: 20, X2: 110, Y2: 70, Width: 4}, small := {Type: "Blur", X1: 10, Y1: 20, X2: 16, Y2: 26, Width: 4}
+            Say(Marks.HandleAt(box, 112, 73) "|" Marks.HandleAt(box, 60, 18) "|" Marks.HandleAt(box, 60, 45) "|" Marks.HandleAt(box, 119, 70) "|" Marks.HandleAt(small, 16, 26))
+            Say(Ids(box) "|" Ids({Type: "Arrow", X1: 1, Y1: 1, X2: 9, Y2: 9}) "|" Ids({Type: "Pen", Points: [[1, 1], [9, 9]]}))
+        )", script, "UTF-8")
+        try {
+            RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
+            lines := StrSplit(FileRead(result, "UTF-8"), "`n", "`r")
+            for each in [["corner and side of a shape", "10,20 130,80|110,70 30,30|10,20 130,70|10,70 110,30"], ["drawn from its lower right corner; a side pulled past the other", "10,20 130,80|110,20 160,70"]
+                , ["Shift: a circle; not for a side", "10,20 110,120|10,20 130,70"], ["nothing left: as it was", "10,20 110,70"]
+                , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
+                , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]]
+                eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
+        } finally
+            DirDelete(root, true)
+    }
+
     static Screenshots() {
         eq := (n, a, e) => TestRunner.Equal("Screenshots." n, a, e), ok := (n, c) => TestRunner.True("Screenshots." n, c)
         settings := AppSettings.Feature("Screenshot"), saved := settings.Clone(), savedStart := ScreenshotProvider.StartFn, savedScript := ScreenshotProvider.Script, started := ""

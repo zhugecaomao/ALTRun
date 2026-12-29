@@ -66,7 +66,17 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 - **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
 - **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
 - **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Picture and file): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
-- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color and width (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too. Drag it to move it, `Delete` removes it. What you draw next keeps the color and width of the tool. A text you double-click can be changed the same way while you type
+- **Move it, change its size**: a mark just drawn has handles, the tool stays chosen. Drag a handle to change its size, the mark itself to move it (the arrow keys move it by 1 pixel, with `Ctrl` by 10), `Delete` removes it. Drag anywhere else to draw the next one; to start the next one on the mark just drawn, hold `Ctrl`
+
+  | Mark | Handles |
+  |---|---|
+  | Rectangle, rounded rectangle, ellipse, mosaic, blur | Eight: corners and sides. `Shift` with a corner: a square or circle |
+  | Line, arrow | Both ends. `Shift`: level, upright or at 45 degrees |
+  | Text, number | One at the lower right: the letters become larger or smaller |
+  | Pen, highlighter | None, as the next stroke often starts on the last one. They can be moved with no tool chosen |
+
+  The second row stays that of the tool: a color you click there is for the next mark, not for the one just drawn
+- **Change a mark**: with no tool chosen (click the tool again, or `Esc`), click a mark to select it: the second row shows its color and width (mosaic and blur: its size), and what you click there changes only that, and only this mark. The wheel changes its width too. It has the same handles: drag them to change its size, drag the mark to move it, `Delete` removes it. What you draw next keeps the color and width of the tool. A text you double-click can be changed the same way while you type
 - `Ctrl+Z` / `Ctrl+Y` undo and redo
 
 | Finish with | |

@@ -21,7 +21,8 @@ class Marks {
     static WidthOf(type) => Marks.Hides(type) ? Marks.Block : Marks.Width
 
     ; The second row of the bar is about the text being typed or the mark selected (Active), else about the tool: its type, and its color, width...
-    static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : Marks.Selected ? Marks.List[Marks.Selected] : ""
+    ; With a tool chosen the mark just drawn is selected too, to move it or change its size; the row stays that of the tool, for what is drawn next
+    static Active => IsObject(Screenshot.Editor) ? Screenshot.Editor.Mark : (Marks.Selected && Marks.Tool = "") ? Marks.List[Marks.Selected] : ""
     static Type => IsObject(Marks.Active) ? Marks.Active.Type : Marks.Tool
     static Style(name) => IsObject(Marks.Active) ? Marks.Active.%(name = "Block") ? "Width" : name% : Marks.%name%
 
@@ -131,6 +132,53 @@ class Marks {
                 moved.Push([point[1] + dx, point[2] + dy])
             mark.Points := moved
         }
+    }
+
+    ;--- its size ------------------------------------------------------------
+    ; The points it is pulled by: the sides and corners of a shape, both ends of a line, one corner of a text or number (its letters grow);
+    ; none for a line drawn by hand
+    static Handles(mark) {
+        switch mark.Type {
+            case "Pen", "Marker":  return []
+            case "Line", "Arrow":  return [{Id: "Start", X: mark.X1, Y: mark.Y1}, {Id: "End", X: mark.X2, Y: mark.Y2}]
+            case "Text", "Number": return (b := Marks.Bounds(mark), [{Id: "SE", X: b.X + b.W, Y: b.Y + b.H}])
+        }
+        box := Marks.Box(mark), handles := []
+        for id in ["NW", "NE", "SW", "SE", "N", "S", "W", "E"]
+            handles.Push({Id: id, X: box.X + (InStr(id, "W") ? 0 : InStr(id, "E") ? box.W : box.W // 2), Y: box.Y + (InStr(id, "N") ? 0 : InStr(id, "S") ? box.H : box.H // 2)})
+        return handles
+    }
+    static HandleAt(mark, x, y) {                                           ; the nearest: on a small mark they are close together
+        found := "", best := 7 * Marks.Scale + 1
+        for handle in Marks.Handles(mark)
+            if ((away := Max(Abs(x - handle.X), Abs(y - handle.Y))) < best)
+                found := handle.Id, best := away
+        return found
+    }
+
+    ; A handle pulled by dx, dy; from: the mark as it was before; straight: Shift, as while drawing
+    static Resize(mark, from, id, dx, dy, straight) {
+        if (from.Type = "Text" || from.Type = "Number") {                   ; along the diagonal
+            size := (from.Type = "Text") ? Marks._TextArea(from) : {W: Marks._Radius(from), H: Marks._Radius(from)}
+            times := 1 + (dx * size.W + dy * size.H) / (size.W ** 2 + size.H ** 2)
+            width := (from.Type = "Text") ? (Marks.TextSize(from.Width) * times / Marks.Scale - 10) / 3 : (size.W * times / Marks.Scale - 9) / 1.5
+            mark.Width := Min(Max(Round(width), 1), Marks.MaxWidth)
+            return
+        }
+        ; drawn again from the point across: X1, Y1 stay, X2, Y2 follow the mouse
+        if (id = "Start" || id = "End")
+            part := (id = "End") ? {X1: from.X1, Y1: from.Y1, X2: from.X2, Y2: from.Y2} : {X1: from.X2, Y1: from.Y2, X2: from.X1, Y2: from.Y1}
+        else {
+            box := Marks.Box(from), right := box.X + box.W, bottom := box.Y + box.H, west := InStr(id, "W") > 0, north := InStr(id, "N") > 0
+            part := {X1: west ? right : box.X, Y1: north ? bottom : box.Y, X2: west ? box.X : right, Y2: north ? box.Y : bottom}
+            if (StrLen(id) = 1)                                             ; a side
+                straight := false, dx := (id = "W" || id = "E") ? dx : 0, dy := (id = "N" || id = "S") ? dy : 0
+        }
+        part.Type := from.Type, Marks.Stretch(part, part.X2 + dx, part.Y2 + dy, straight)
+        if !Marks.IsThere(part)                                             ; nothing left of it: stays as it was
+            return
+        ends := (id = "Start") ? [part.X2, part.Y2, part.X1, part.Y1] : [part.X1, part.Y1, part.X2, part.Y2]
+        mark.X1 := ends[1], mark.Y1 := ends[2], mark.X2 := ends[3], mark.Y2 := ends[4]
     }
 
     ; Big enough to keep? (a click with a shape's tool draws nothing)
