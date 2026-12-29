@@ -106,8 +106,9 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 
 | Where | The finder tool | What it adds |
 |---|---|---|
-| Preferences → Quick Switch → **Other dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#automatic-switching)) | Bottom left of the **Edit...** window | The line you choose |
-| Preferences → Date Stamp → both **Works in** lists ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Same | The line you choose |
+| Preferences → Quick Switch → **Other dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#adding-a-program-with-detect)) | The **Detect...** button beside the list: click it, then click the window, or drag from it | The program (for **Other dialogs** its window class too), at once |
+| The same three lists | Bottom left of the **Advanced...** window | The line you choose |
+| Preferences → Date Stamp → both **Works in** lists ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Bottom left of the **Edit...** window | The line you choose |
 | Preferences → Snippets → Expand while typing → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The line you choose |
 | Preferences → Clipboard → Opening and recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
 | A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | Right of the window box | The line you choose replaces the box, and "Only in windows matching" is selected |

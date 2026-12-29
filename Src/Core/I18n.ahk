@@ -639,6 +639,7 @@ class I18n {
         s["Prefs.Search"]              := "Search settings (Ctrl+F)"  ; the gray text in the box above the page list
         s["Prefs.Browse"]              := "..."
         s["Prefs.EditList"]            := "Edit..."
+        s["Prefs.AdvancedList"]        := "Advanced..."
         s["Prefs.DefaultChoice"]       := "{1} (default)"                ; the default option in a drop-down
         s["Prefs.CheckTargets"]        := "Check Paths"
         s["Prefs.AddExamples"]         := "Add Examples"                 ; list pages: adds the default items not in the list yet
@@ -715,6 +716,9 @@ class I18n {
         s["WindowPicker.Choose"]       := "Add Window"
         s["WindowPicker.Choose.Text"]  := "Add the window to the list as:"
         s["WindowPicker.Add"]          := "Add"
+        s["WindowPicker.Detect"]       := "Detect..."
+        s["WindowPicker.Detect.Tip"]   := "Click here, then click the window to add. Or drag from here onto the window. Esc cancels."
+        s["WindowPicker.ClickHint"]    := "Click to add it, Esc to cancel"
         s["WindowInfo.Tip"]            := "Drag over a window: its details follow the mouse (when ALTRun isn't hidden) and stay when you release. Esc cancels."
         s["WindowInfo.Field.Title"]    := "Title"
         s["WindowInfo.Field.Class"]    := "Class"
@@ -1825,13 +1829,17 @@ class I18n {
         s["Prefs.QSAdmin.Desc"]         := "A small helper with administrator rights does the jump (confirm once; shared with Caps Lock). ALTRun itself keeps normal rights."
         s["Prefs.QSWps"]                := "WPS Office dialogs (international / Chinese version)"
         s["Prefs.QSOtherDialogs"]       := "Other dialogs"
-        s["Prefs.QSOtherDialogs.Desc"]  := "Open / Save dialogs that programs draw themselves, e.g. in Java programs."
+        s["Prefs.QSOtherDialogs.Desc"]  := "A dialog isn't recognized? Open it, then add it with Detect."
         s["Prefs.QSOtherDialogs.Help"]  := "Open / Save dialogs that programs draw themselves (Qt, GTK, Java...), one per line, for example ahk_class SunAwtDialog for Java programs. Write ahk_class ClassName, ahk_exe program.exe or part of the title.`n`nALTRun types the folder path into the file name box and presses Enter, which works in most such dialogs. Standard Windows dialogs and Browse for Folder have their own checkboxes on the page."
+        s["Prefs.QSNone"]               := "(none)"
+        s["Prefs.QSDetect.Covered"]     := "No need to add this dialog: the check box `"{1}`" is for it."
+        s["Prefs.QSDetect.Listed"]      := "This window is in the list already:`n`n{1}"
+        s["Prefs.QSDetect.NotDialog"]   := "This window of {1} doesn't look like an Open or Save dialog, so Quick Switch can't be used in it. Nothing was added.`n`nOpen the program's Open or Save dialog first, then click Detect."
         s["Prefs.QSExclude"]            := "Never in"
-        s["Prefs.QSExclude.Desc"]       := "Never switch folders in these windows."
+        s["Prefs.QSExclude.Desc"]       := "No Quick Switch in these programs."
         s["Prefs.QSExclude.Help"]       := "Windows where Quick Switch never acts, one per line:`n  ahk_exe TOTALCMD64.exe – a program (process name)`n  ahk_class SysListView32 – a window class`n  any other text – part of the window title`n`nUse it for windows that look like an Open / Save dialog but aren't, for example 7-Zip's extract dialog. To add a window, drag the finder tool below the list onto it."
         s["Prefs.QSAutoExclude"]        := "No auto jump in"
-        s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these dialogs; the hotkey still works there."
+        s["Prefs.QSAutoExclude.Desc"]   := "No automatic jump in these programs; the hotkey still works there."
         s["Prefs.QSAutoExclude.Help"]   := "Dialogs where Quick Switch doesn't jump on its own when they open, one per line: ahk_exe program.exe, ahk_class ClassName, or part of the title, for example ahk_exe acad.exe.`n`nThe hotkey and the dialog panel still work in these dialogs."
         s["Prefs.Toggle.TypeToSearch"] := "Turn on Type to Search in File Explorer"
         s["Prefs.Toggle.TypeToSearch.Desc"] := 'Typing in a File Explorer file list searches that folder and its subfolders in a small panel, instead of jumping to a name; the chosen file is selected in the folder as you type. <a href="{1}">How it works</a>'

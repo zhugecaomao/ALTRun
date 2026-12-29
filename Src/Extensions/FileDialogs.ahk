@@ -47,6 +47,27 @@ class FileDialogs {
 
     static LooksLikeWpsDialog(winClass, title, ownerClass) => winClass = "Qt5QWindowIcon" && ownerClass = "OpusApp" && (title = "" || TextTools.Match(title, "^(打开|另存)") > 0)
 
+    ; For "Detect..." in Preferences (PrefsToolPages.DetectDialog), whatever is ticked there; info: WindowPicker.Info.
+    ; The check box a dialog belongs to (its text's key, "": none)
+    static CheckBoxFor(info) {
+        controls := []
+        try controls := WinGetControls(info.Hwnd)
+        if FileDialogs.LooksLikeBrowseDialog(info.Class, controls, FileDialogs._TreeId(controls, "ahk_id " info.Hwnd))
+            return "Prefs.QSBrowse"
+        if FileDialogs.ExtractPathBox(info.Hwnd)
+            return "Prefs.QSExtract"
+        if (TextTools.Match(info.Exe, "i)^(wps|et|wpp)\.exe$") && FileDialogs.LooksLikeWpsDialog(info.Class, info.Title, QuickSwitch.ClassOf(DllCall("GetWindow", "Ptr", info.Hwnd, "UInt", 4, "Ptr"))))
+            return "Prefs.QSWps"
+        return (info.Class = "#32770" && FileDialogs.LooksLikeFileDialog(info.Class, controls, info.Title)) ? "Prefs.QSStandard" : ""
+    }
+
+    ; Listed in "Other dialogs", the window would count as an Open / Save dialog
+    static CanBeAdded(info) {
+        controls := []
+        try controls := WinGetControls(info.Hwnd)
+        return info.Exe != "" && info.Class != "" && FileDialogs.LooksLikeFileDialog(info.Class, controls, info.Title)
+    }
+
     ; Decided by the window's controls (independent of the system language). #32770 is a system dialog: it needs Explorer's file view to count;
     ; one with only a plain list (e.g. the main window of "System Information" msinfo32, with a find box, a list and buttons) doesn't.
     ; Other programs ("other dialogs" added in Preferences) count with a plain list too; those whose controls can't be read (Qt etc.) are decided by title

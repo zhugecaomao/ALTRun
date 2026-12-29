@@ -15,6 +15,8 @@
 ;                                            onPick(info) after a window was dropped on, onMove(info) while dragging, each time the
 ;                                            window or control under the mouse changes (Window Info); tip: its description (InfoTip) if
 ;                                            not WindowPicker.Tip; returns its box
+;   WindowPicker.AddTo(button, onPick, tip)  makes a button of the page a finder ("Detect..."): click it, then click the window; or drag from
+;                                            it onto the window. Space / Enter: as a click. Esc or a right click cancels
 ;   WindowPicker.AddHideBox(g, options)      the check box "Hide ALTRun while dragging" (HideOwn)
 ;   WindowPicker.Info(hwnd, atMouse := false)   {Hwnd, Exe, Path, Pid, Class, Title, Controls, SelfDrawn, X, Y, W, H, Control}
 ;                                            (Control: the ClassNN of the control under the mouse, with atMouse)
@@ -32,27 +34,42 @@ class WindowPicker {
 
     ; The finder tool, like WinSpy++'s: a sunken box with the crosshair in it; while dragging, the box is empty and the mouse is the crosshair
     static Add(g, options, onPick, onMove := "", tip := "") {
-        for hwnd in [WindowPicker._targets*]                                ; finders of windows closed since
-            if !DllCall("IsWindow", "Ptr", hwnd)
-                WindowPicker._targets.Delete(hwnd)
+        WindowPicker._Listen()
         size := WindowPicker.BoxSize                                        ; (g scales it by DPI)
         box := g.AddText(options " w" size " h" size " +0x100 +E0x200")     ; SS_NOTIFY (clicks are the box's, not its window's), WS_EX_CLIENTEDGE: sunken
         pic := g.AddPicture("xp yp +0x100", "HICON:*" WindowPicker.FinderIcon())
         box.GetPos(&boxX, &boxY), pic.GetPos(, , &iconW, &iconH)           ; an icon control takes the icon's own size (IconSize, by DPI)
         pic.Move(boxX + (size - iconW) // 2, boxY + (size - iconH) // 2)    ; in the box's middle
-        target := {Box: box, Pic: pic, OnPick: onPick, OnMove: onMove}
+        target := {Box: box, Pic: pic, OnPick: onPick, OnMove: onMove, Click: false}
         WindowPicker._targets[box.Hwnd] := target, WindowPicker._targets[pic.Hwnd] := target
         tip := (tip != "") ? tip : I18n.T("WindowPicker.Tip")
         InfoTip.Add([box, pic], box, I18n.T("WindowPicker.Title"), tip)
-        if !WindowPicker._hooked {
-            WindowPicker._hooked := true
-            OnMessage(0x201, (wParam, lParam, msg, hwnd) => WindowPicker._OnDown(hwnd))        ; WM_LBUTTONDOWN
-            OnMessage(0x200, (wParam, lParam, msg, hwnd) => WindowPicker._OnMove(hwnd))        ; WM_MOUSEMOVE
-            OnMessage(0x202, (wParam, lParam, msg, hwnd) => WindowPicker._OnUp(hwnd, true))    ; WM_LBUTTONUP
-            OnMessage(0x215, (wParam, lParam, msg, hwnd) => WindowPicker._OnUp(hwnd, false))   ; WM_CAPTURECHANGED: another window took the mouse
-            OnMessage(0x100, (wParam, *) => WindowPicker._OnKey(wParam))                       ; WM_KEYDOWN: Esc cancels
-        }
         return box                                                          ; (the next control is placed after the crosshair: give its x and y)
+    }
+
+    static AddTo(button, onPick, tip) {
+        WindowPicker._Listen()
+        SendMessage(0xF7, 1, WindowPicker.FinderIcon(false, 16), button)    ; BM_SETIMAGE, IMAGE_ICON: beside the text
+        target := {Box: button, Pic: "", OnPick: onPick, OnMove: "", Click: true}
+        WindowPicker._targets[button.Hwnd] := target
+        button.OnEvent("Click", (*) => WindowPicker._Cover(WindowPicker._Begin(target)))   ; the keyboard's: the mouse's is taken by _OnDown
+        InfoTip.Add([button], button, I18n.T("WindowPicker.Title"), tip)
+    }
+
+    static _Listen() {
+        for hwnd in [WindowPicker._targets*]                                ; finders of windows closed since
+            if !DllCall("IsWindow", "Ptr", hwnd)
+                WindowPicker._targets.Delete(hwnd)
+        if WindowPicker._hooked
+            return
+        WindowPicker._hooked := true
+        OnMessage(0x201, (wParam, lParam, msg, hwnd) => WindowPicker._OnDown(hwnd))        ; WM_LBUTTONDOWN
+        OnMessage(0x200, (wParam, lParam, msg, hwnd) => WindowPicker._OnMove(hwnd))        ; WM_MOUSEMOVE
+        OnMessage(0x202, (wParam, lParam, msg, hwnd) => WindowPicker._OnUp(hwnd, true))    ; WM_LBUTTONUP
+        OnMessage(0x205, (wParam, lParam, msg, hwnd) => WindowPicker._Covers(hwnd) ? WindowPicker._OnUp(hwnd, false) : "")   ; WM_RBUTTONUP: cancels
+        OnMessage(0x215, (wParam, lParam, msg, hwnd) => WindowPicker._OnUp(hwnd, false))   ; WM_CAPTURECHANGED: another window took the mouse
+        OnMessage(0x100, (wParam, *) => WindowPicker._OnKey(wParam))                       ; WM_KEYDOWN: Esc cancels
+        OnMessage(0x20, (wParam, lParam, msg, hwnd) => WindowPicker._OnCursor(hwnd))       ; WM_SETCURSOR
     }
 
     ; "Hide ALTRun while dragging" (HideOwn), next to a finder
@@ -65,14 +82,15 @@ class WindowPicker {
     ; The finder's picture, drawn here (antialiased, by GDI+) in the manner of Spy++'s: a ring with a crosshair through it, a gap and a dot
     ; in the middle. cursor: the mouse pointer while dragging, the same at the cursor's size, with a white edge so it shows on dark windows
     ; too, its hot spot the middle. Kept for the DPI (IDC_CROSS, the plain system crosshair, if GDI+ fails)
-    static FinderIcon(cursor := false) {
-        key := (cursor ? "cursor " : "icon ") A_ScreenDPI
+    static FinderIcon(cursor := false, iconSize := 0) {
+        iconSize := iconSize || WindowPicker.IconSize
+        key := (cursor ? "cursor " : "icon " iconSize " ") A_ScreenDPI
         if WindowPicker._icons.Has(key)
             return WindowPicker._icons[key]
         if cursor
             canvas := DllCall("GetSystemMetrics", "Int", 13), size := Round(canvas * 0.72)   ; SM_CXCURSOR
         else
-            size := canvas := Round(WindowPicker.IconSize * A_ScreenDPI / 96)
+            size := canvas := Round(iconSize * A_ScreenDPI / 96)
         width := Max(1, Round(size / 20))                                   ; the lines' width; odd lines on odd pictures, so they fill whole pixels
         if (Mod(canvas, 2) != Mod(width, 2))
             canvas += 1, size += !cursor
@@ -130,7 +148,18 @@ class WindowPicker {
     static _OnDown(hwnd) {
         if !WindowPicker._targets.Has(hwnd)
             return
-        target := WindowPicker._targets[hwnd], window := target.Box.Gui.Hwnd
+        target := WindowPicker._targets[hwnd], drag := WindowPicker._Begin(target)
+        if target.Click
+            target.Box.Focus()                                              ; as a button does when pressed
+        DllCall("SetCapture", "Ptr", drag.Hwnd)                             ; every mouse message to the finder's window until released
+        DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
+        WindowPicker._OnMove(drag.Hwnd)
+        return 0
+    }
+
+    ; Picking begins: ALTRun's windows out of the way
+    static _Begin(target) {
+        window := target.Box.Gui.Hwnd
         InfoTip.Dismiss(), hidden := []
         if WindowPicker.HideOwn {                                            ; this window and its owners: transparent, not hidden (the mouse stays captured)
             owner := window
@@ -140,12 +169,47 @@ class WindowPicker {
                 owner := DllCall("GetWindow", "Ptr", owner, "UInt", 4, "Ptr")    ; GW_OWNER
             }
         }
-        WindowPicker._drag := {Hwnd: window, Target: target, Over: -1, Control: -1, Hidden: hidden}
-        target.Pic.Visible := false                                         ; the crosshair leaves its box
-        DllCall("SetCapture", "Ptr", window)                                ; every mouse message to the finder's window until released
+        if target.Pic
+            target.Pic.Visible := false                                     ; the crosshair leaves its box
+        return WindowPicker._drag := {Hwnd: window, Target: target, Over: -1, Control: -1, Hidden: hidden, Cover: "", Since: 0}
+    }
+
+    ; After a click on a button (AddTo): a window over all screens, too faint to see, takes the next click. So that click never reaches the
+    ; program under it, programs running as administrator work too (they don't let ALTRun see their clicks), and nothing is left to undo if
+    ; ALTRun ends meanwhile. Alt+Tab still works, to bring the window to pick to the front
+    static _Cover(drag) {
+        cover := Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale +Owner" drag.Hwnd)
+        WinSetTransparent(1, cover.Hwnd)                                    ; (0: clicks would go through)
+        cover.OnEvent("Close", (*) => WindowPicker._OnUp(cover.Hwnd, false))   ; Alt+F4
+        drag.Cover := cover, drag.Hwnd := cover.Hwnd, drag.Over := -1, drag.Since := A_TickCount
+        DllCall("ReleaseCapture")
+        cover.Show("x" SysGet(76) " y" SysGet(77) " w" SysGet(78) " h" SysGet(79))   ; SM_XVIRTUALSCREEN...: all screens
+        WindowPicker._EscKey("On")
+        WindowPicker._OnMove(cover.Hwnd)
+    }
+
+    ; Esc while the cover is there but another window has the keyboard (after Alt+Tab); a hotkey of the user's on Esc is left as it is
+    static _EscKey(state) {
+        static whileCovered := (*) => IsObject(WindowPicker._drag) && IsObject(WindowPicker._drag.Cover)
+        HotIf(whileCovered)
+        try Hotkey("*Esc", (*) => WindowPicker._OnKey(27), state)
+        HotIf()
+    }
+
+    ; The mouse is over the button pressed: released there, it was a click
+    static _OverButton(target) {
+        rect := Buffer(16, 0), point := Buffer(8, 0)
+        DllCall("GetWindowRect", "Ptr", target.Box.Hwnd, "Ptr", rect), DllCall("GetCursorPos", "Ptr", point)
+        return DllCall("PtInRect", "Ptr", rect, "Int64", NumGet(point, "Int64")) != 0
+    }
+
+    static _Covers(hwnd) => IsObject(drag := WindowPicker._drag) && IsObject(drag.Cover) && hwnd = drag.Hwnd
+
+    static _OnCursor(hwnd) {
+        if !WindowPicker._Covers(hwnd)
+            return
         DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
-        WindowPicker._OnMove(window)
-        return 0
+        return true
     }
 
     static _OnMove(hwnd) {
@@ -158,7 +222,7 @@ class WindowPicker {
         if (over != drag.Over) {
             drag.Over := over
             if over
-                WindowPicker._ShowFrame(over), ToolTip(WindowPicker.Describe(WindowPicker.Info(over)))
+                WindowPicker._ShowFrame(over), ToolTip(drag.Target.Click ? WindowPicker._ShortText(WindowPicker.Info(over), IsObject(drag.Cover)) : WindowPicker.Describe(WindowPicker.Info(over)))
             else
                 WindowPicker._ShowFrame(0), ToolTip()
         }
@@ -174,6 +238,12 @@ class WindowPicker {
     static _OnUp(hwnd, dropped) {
         if !(IsObject(drag := WindowPicker._drag) && hwnd = drag.Hwnd)
             return
+        if (dropped && drag.Target.Click && WindowPicker._OverButton(drag.Target)) {
+            if !IsObject(drag.Cover)
+                return (WindowPicker._Cover(drag), 0)
+            if (A_TickCount - drag.Since < DllCall("GetDoubleClickTime", "UInt"))
+                return 0                                                    ; the button was double-clicked
+        }
         WindowPicker._drag := ""
         if dropped
             DllCall("ReleaseCapture")
@@ -182,7 +252,13 @@ class WindowPicker {
         WindowPicker._ShowFrame(0), WindowPicker._ShowControlFrame(0), ToolTip()
         for each in drag.Hidden
             try WinSetTransparent(each.Was = "" ? "Off" : each.Was, each.Hwnd)
-        try drag.Target.Pic.Visible := true
+        if drag.Target.Pic
+            try drag.Target.Pic.Visible := true
+        if IsObject(drag.Cover) {
+            WindowPicker._EscKey("Off")
+            drag.Cover.Destroy()
+            try WinActivate("ahk_id " drag.Target.Box.Gui.Hwnd)
+        }
         if over
             SetTimer(() => drag.Target.OnPick.Call(info), -1)               ; after the message is handled (the menu waits for a click)
         return 0
@@ -306,6 +382,9 @@ class WindowPicker {
             text .= "`n" I18n.T("WindowPicker.SelfDrawn")
         return text
     }
+
+    ; For a button (AddTo), in plain words: the program, the title and, after a click, what to do
+    static _ShortText(info, hint) => info.Exe (Trim(info.Title) != "" ? "`n" WindowPicker.Short(Trim(info.Title)) : "") (hint ? "`n" I18n.T("WindowPicker.ClickHint") : "")
 
     static Short(text, max := 60) => (StrLen(text) > max) ? SubStr(text, 1, max - 1) "…" : text
 

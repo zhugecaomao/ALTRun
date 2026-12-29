@@ -26,6 +26,7 @@ class PrefsForm {
     static Indent := 16                                                     ; on a page in sections: the content under a section title
     static SectionGap := 8                                                  ; more space above a section title than between rows
     static WidthS := 70, WidthM := 220, ButtonW := 200, ButtonH := 26       ; WidthL = the whole control column (InputW)
+    static WidthD := 92                                                     ; "Detect..." / "Advanced..."
     static WidthK := 150                                                    ; hotkey box ("K")
     static ButtonY := 619                                                   ; where the bottom buttons are; page content must stay above (y < ButtonY - 10)
     static LabelMax := 250                                                  ; widest the left column gets; longer labels wrap
@@ -422,6 +423,8 @@ class PrefsForm {
     ; The setting at path is an array. options (all optional):
     ;   Summary:    (lines) => the text shown on the page (default: the items joined with commas; the box cuts off what doesn't fit)
     ;   Parse:      (lines) => the items to keep, after the window's OK (e.g. file types: also split at commas, out of habit)
+    ;   Detect:     (info, lines) => {Line} to add or {Note} to show for the window picked with a "Detect..." button (WindowPicker.AddTo);
+    ;               the window with the lines is then "Advanced..."
     ;   DescBelowBox: true = the description below the box, on a page of rows from Row
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
@@ -431,16 +434,29 @@ class PrefsForm {
         parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
         check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
         pick := (IsObject(options) && options.HasOwnProp("Pick")) ? options.Pick : ""      ; "wintitle" / "exe": windows can be picked (WindowPicker)
-        x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - PrefsForm.WidthS
-        box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x) " r1 -Multi ReadOnly", summarize(state.Lines))
+        detect := (IsObject(options) && options.HasOwnProp("Detect")) ? options.Detect : "", width := detect ? PrefsForm.WidthD : PrefsForm.WidthS
+        x := PrefsForm.InputX(), buttonX := x + PrefsForm.InputW() - width
+        box := PrefsForm.Add("Edit", "x" x " w" (buttonX - 8 - x - (detect ? width + 8 : 0)) " r1 -Multi ReadOnly", summarize(state.Lines))
         box.GetPos(, , , &boxH)
-        button := PrefsForm.Add("Button", "x" buttonX " yp-1 w" PrefsForm.WidthS " h" (boxH + 2), I18n.T("Prefs.EditList"))
+        if detect
+            WindowPicker.AddTo(PrefsForm.Add("Button", "x" (buttonX - 8 - width) " yp-1 w" width " h" (boxH + 2), "  " I18n.T("WindowPicker.Detect"))
+                , (info) => PrefsForm._Detected(detect.Call(info, state.Lines), labelKey, state, box, summarize), I18n.T("WindowPicker.Detect.Tip"))
+        button := PrefsForm.Add("Button", "x" buttonX (detect ? " yp w" : " yp-1 w") width " h" (boxH + 2), I18n.T(detect ? "Prefs.AdvancedList" : "Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
         PrefsForm.Bind(path, () => state.Lines)
         if !(IsObject(options) && options.HasOwnProp("DescBelowBox"))
             return PrefsForm.BelowInput(labelKey, label, box, button)
         PrefsForm.Below(3, box, button), PrefsForm._Describe(box, labelKey)
         return PrefsForm.Desc(labelKey, x)
+    }
+
+    ; A window was picked with "Detect...": its line is added, or the note says why not
+    static _Detected(result, labelKey, state, box, summarize) {
+        if result.HasOwnProp("Note")
+            return MsgBox(result.Note, I18n.T(labelKey), "Iconi Owner" PreferencesWindow.Gui.Hwnd)
+        state.Lines := [state.Lines*]                                       ; (a list of its own: Apply may have put the last one in the settings)
+        state.Lines.Push(result.Line), box.Value := summarize(state.Lines)
+        PreferencesWindow.MarkDirty()
     }
 
     ; check: optional, (lines) => [problem...]: on OK the problems are listed, and "No" goes back to the window with the lines as typed
