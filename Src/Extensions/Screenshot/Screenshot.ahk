@@ -481,10 +481,10 @@ class Screenshot {
     static OnCursor(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        static shapes := Map("", 32515, "Move", 32646, "NW", 32642, "SE", 32642, "NE", 32643, "SW", 32643, "N", 32645, "S", 32645, "W", 32644, "E", 32644, "Mark", 32649)   ; IDC_...
-        MouseGetPos(&x, &y), part := IsObject(Screenshot.Grab) ? Screenshot.Grab.Part : Screenshot.PartAt(x, y)
-        if (part = "Move")
-            part := (Marks.Tool != "") ? "" : Marks.At(x - Screenshot.X, y - Screenshot.Y) ? "Mark" : part
+        static shapes := Map("", 32515, "Move", 32646, "NW", 32642, "SE", 32642, "NE", 32643, "SW", 32643, "N", 32645, "S", 32645, "W", 32644, "E", 32644, "Mark", 32649, "Start", 32649, "End", 32649)   ; IDC_...
+        MouseGetPos(&x, &y), part := IsObject(grab := Screenshot.Grab) ? (grab.Part = "Mark" ? grab.Handle : grab.Part) : Screenshot.MarkPartAt(x, y)
+        if (part = "" && (part := Screenshot.PartAt(x, y)) = "Move" && Marks.Tool != "")
+            part := ""
         DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", shapes[part], "Ptr"))
         return 1
     }
@@ -502,18 +502,20 @@ class Screenshot {
         if Screenshot.EndText()                                             ; a click beside the text being typed only ends it
             return 0
         DllCall("SetCapture", "Ptr", hwnd), part := Screenshot.PartAt(x, y)
+        if ((handle := Screenshot.MarkPartAt(x, y)) != "") {                ; a mark: selected, and moved or its size changed
+            index := (handle = "Mark") ? Marks.At(px, py) : Marks.Selected
+            if (Marks.Selected != index)
+                Marks.Selected := index, Screenshot.Redraw()
+            Screenshot.Grab := {Part: "Mark", Handle: handle, From: Marks.List[index].Clone(), X: x, Y: y, Moved: false}
+            return 0
+        }
         if (part = "Move" && Marks.Tool != "") {
+            Marks.Selected := 0
             if (Marks.Tool = "Text") {
-                DllCall("ReleaseCapture"), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Fill: false, Text: ""}), -1)
+                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Fill: false, Text: ""}), -1)
                 return 0
             }
             Marks.Current := Marks.New(px, py), Screenshot.Redraw()
-            return 0
-        }
-        if (part = "Move" && (index := Marks.At(px, py))) {                 ; a mark: selected, and moved
-            if (Marks.Selected != index)
-                Marks.Selected := index, Screenshot.Redraw()
-            Screenshot.Grab := {Part: "Mark", X: x, Y: y, Moved: false}
             return 0
         }
         if Marks.Selected
@@ -543,7 +545,9 @@ class Screenshot {
                     return
                 if !grab.Moved
                     Marks.Remember(), grab.Moved := true, dx := x - grab.X, dy := y - grab.Y
-                Marks.Move(Marks.List[Marks.Selected], dx, dy), Marks.Rebuild(), Screenshot.RedrawAll()
+                mark := Marks.List[Marks.Selected]
+                (grab.Handle = "Mark") ? Marks.Move(mark, dx, dy) : Marks.Resize(mark, grab.From, grab.Handle, x - grab.X, y - grab.Y, GetKeyState("Shift"))
+                Marks.Rebuild(), Screenshot.RedrawAll()
                 return
             }
             Screenshot.ShowBarNow(false)
@@ -575,7 +579,7 @@ class Screenshot {
         if IsObject(mark := Marks.Current) {
             Marks.Current := ""
             if Marks.IsThere(mark)
-                Marks.Add(mark)
+                Screenshot.AddMark(mark)
             Screenshot.RedrawAll(), Screenshot.RefreshBar()
         } else if IsObject(Screenshot.Grab)
             Screenshot.Grab := "", Screenshot.Redraw(), Screenshot.ShowBarNow(true), Screenshot.RefreshBar(), Screenshot.HideSoon()
@@ -589,11 +593,14 @@ class Screenshot {
         return 0
     }
 
+    ; Drawn: selected, so that it can be moved and its size changed at once. Not a line drawn by hand: the next stroke often starts on the one before
+    static AddMark(mark) => (Marks.Add(mark), Marks.Selected := mark.HasOwnProp("Points") ? 0 : Marks.List.Length)
+
     static OnDouble(wParam, lParam, msg, hwnd) {                            ; the second press of a double-click
         if !Screenshot.IsOverlay(hwnd)
             return
         Screenshot.MouseThen(lParam, &x, &y), index := Marks.At(x - Screenshot.X, y - Screenshot.Y)
-        if (Marks.Tool = "" && Screenshot.PartAt(x, y) = "Move") {
+        if ((Marks.Tool = "" || index && index = Marks.Selected) && Screenshot.PartAt(x, y) = "Move") {
             if (index && Marks.List[index].Type = "Text")                   ; a text: typed on
                 SetTimer(() => Screenshot.TypeText(Marks.List[index].Clone(), index), -1)
             else if !index
@@ -695,6 +702,17 @@ class Screenshot {
         return part
     }
 
+    ; What the mouse would take of the marks: a handle of the one selected (its Id), "Mark" to move one, "" neither. With a tool chosen only the
+    ; one just drawn, so that others can be drawn over, and with Ctrl none: the next one can start on it
+    static MarkPartAt(x, y) {
+        px := x - Screenshot.X, py := y - Screenshot.Y
+        if (!Screenshot.Adjusting || Marks.Tool != "" && (!Marks.Selected || GetKeyState("Ctrl")))
+            return ""
+        if (Marks.Selected && (id := Marks.HandleAt(Marks.List[Marks.Selected], px, py)) != "")
+            return id
+        return (Screenshot.PartAt(x, y) = "Move" && (index := Marks.At(px, py)) && (Marks.Tool = "" || index = Marks.Selected)) ? "Mark" : ""
+    }
+
     ; The area with a part of it moved by dx, dy: never smaller than a pixel, never off the screen; an edge pulled past the other turns it over
     static Changed(area, part, dx, dy) {
         left := area.X, top := area.Y, right := area.X + area.W, bottom := area.Y + area.H
@@ -764,7 +782,7 @@ class Screenshot {
         part := (name = "Block") ? "Width" : name
         if IsObject(Screenshot.Editor)
             Screenshot.Editor.Mark.%part% := value, Screenshot.Editor.Restyle()
-        else if Marks.Selected
+        else if IsObject(Marks.Active)
             Marks.Change(part, value, wheel), Screenshot.RedrawAll()
         Screenshot.RefreshBar()
     }
@@ -865,7 +883,7 @@ class Screenshot {
             return false
         Screenshot.Editor := "", mark := editor.Close()
         if (keep && Marks.IsThere(mark))
-            Marks.Add(mark)
+            Screenshot.AddMark(mark)
         try WinActivate(Screenshot.Overlay.Hwnd)
         Screenshot.KeysOn(true), Screenshot.RedrawAll(), Screenshot.RefreshBar()   ; the bar last: in front of the overlay again
         return true
@@ -899,7 +917,7 @@ class Screenshot {
         if IsObject(Marks.Current)
             part := Marks.Bounds(Marks.Current), part.Is := "Mark", parts.Push(part)
         if (Marks.Selected && Marks.Selected <= Marks.List.Length)
-            part := Marks.Bounds(Marks.List[Marks.Selected]), part.Is := "Selected", parts.Push(part)
+            part := Marks.Bounds(Marks.List[Marks.Selected]), part.Is := "Selected", part.Edge := Round(8 * Marks.Scale), parts.Push(part)
         if (Settings.Get("Magnifier") && !IsObject(Marks.Current) && (!Screenshot.Adjusting || IsObject(grab) && grab.Part != "Move" && grab.Part != "Mark")) {
             size := Round(9 * s) * 15, textH := Round(20 * s), gap := Round(20 * s)   ; 15 x 15 pixels, each 9 times as large
             x := (mouse.X + gap + size > monitor.X + monitor.W) ? mouse.X - gap - size : mouse.X + gap
@@ -931,7 +949,12 @@ class Screenshot {
                         if Screenshot.Adjusting
                             Screenshot.Squares(memory, part, accent)
                     case "Size":      Screenshot.Label(memory, part, part.Caption)
-                    case "Selected":  Screenshot.Dotted(memory, part)
+                    case "Selected":
+                        handles := Marks.Handles(Marks.List[Marks.Selected])
+                        if (handles.Length < 2)
+                            Screenshot.Dotted(memory, part)
+                        for handle in handles
+                            Screenshot.Square(memory, handle.X, handle.Y, Max(part.Edge // 2, 3), accent)
                     case "Magnifier": Screenshot.Magnify(memory, part)
                 }
             origin(0, 0), DllCall("BitBlt", "Ptr", dc, "Int", left, "Int", top, "Int", w, "Int", h, "Ptr", memory, "Int", 0, "Int", 0, "UInt", 0xCC0020)
@@ -977,14 +1000,15 @@ class Screenshot {
 
     ; The eight squares to change the outline by
     static Squares(dc, part, color) {
-        half := Max(part.Edge // 2, 3), white := DllCall("GetStockObject", "Int", 0, "Ptr"), rect := Buffer(16)
         for x in [part.X, part.X + part.W // 2, part.X + part.W]
             for y in [part.Y, part.Y + part.H // 2, part.Y + part.H]
-                if (x != part.X + part.W // 2 || y != part.Y + part.H // 2) {
-                    NumPut("Int", x - half, "Int", y - half, "Int", x + half, "Int", y + half, rect)
-                    DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", white)
-                    Screenshot.Frame(dc, {X: x - half + 1, Y: y - half + 1, W: 2 * half - 2, H: 2 * half - 2}, color, 1)
-                }
+                if (x != part.X + part.W // 2 || y != part.Y + part.H // 2)
+                    Screenshot.Square(dc, x, y, Max(part.Edge // 2, 3), color)
+    }
+    static Square(dc, x, y, half, color) {
+        rect := Buffer(16), NumPut("Int", x - half, "Int", y - half, "Int", x + half, "Int", y + half, rect)
+        DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", DllCall("GetStockObject", "Int", 0, "Ptr"))   ; white
+        Screenshot.Frame(dc, {X: x - half + 1, Y: y - half + 1, W: 2 * half - 2, H: 2 * half - 2}, color, 1)
     }
 
     ; An outline of n pixels around a part, outside it

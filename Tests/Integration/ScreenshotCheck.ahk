@@ -322,6 +322,17 @@ EditPart() {
         found := found || Clip(200 + A_Index, 132).Color = "0078D7"
     Check("... its color changed", found)
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
+    ; just drawn: selected with the tool still chosen. A corner makes it larger, its line moves it, another is drawn inside it; undone one by one
+    Send("{Esc}"), color := "", pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Shot("m11-drawn"), Line(300, 80, 340, 100), Shot("m12-larger"), Line(200, 40, 190, 40), Line(230, 40, 270, 70), Press("Done"), color := P(190, 60)
+    Check("just drawn: larger by its corner, moved by its line, the next one inside", color != "3366CC" && color != "FF8800" && P(330, 60) = color && P(250, 100) = color && P(230, 60) = color && P(300, 60) = "3366CC" && P(200, 60) = "FF8800", P(190, 60) " " P(330, 60) " " P(250, 100) " " P(230, 60) " " P(300, 60) " " P(200, 60))
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Line(300, 80, 340, 100), Line(200, 40, 190, 40), Send("^z"), Sleep(200), Send("^z"), Sleep(200), Press("Done")
+    Check("... undone: its first size and place", P(200, 60) = color && P(300, 60) = color && P(330, 60) = "3366CC", P(200, 60) " " P(300, 60) " " P(330, 60))
+    ; Ctrl: the next one starts on it; a line's end; Delete; a stroke that starts on the one before
+    pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Ctrl down}"), Line(300, 80, 360, 120), Send("{Ctrl up}"), Press("Done")
+    Check("Ctrl: drawn from its corner", P(300, 50) = color && P(300, 100) = color && P(360, 100) = color, P(300, 50) " " P(300, 100) " " P(360, 100))
+    pid := Begin(), Press("Line"), Line(320, 40, 400, 40), Line(400, 40, 400, 120), Line(320, 180, 400, 180), Send("{Delete}"), Sleep(200), Press("Pen"), Line(200, 200, 260, 200), Line(230, 200, 230, 240), Shot("m13-ends"), Press("Done")
+    Check("a line's end pulled", P(360, 80) = color && P(360, 40) = "3366CC", P(360, 80) " " P(360, 40)), Check("Delete: the one just drawn", P(360, 180) = "3366CC", P(360, 180)), Check("a stroke on another", P(210, 200) = color && P(230, 230) = color, P(210, 200) " " P(230, 230))
+    pid := Begin(), Press("Text"), Select(200, 110), SendText("MMMM"), Sleep(200), Select(420, 200), Shot("m14-text"), Press("Number"), MouseMove(L + 380, T + 60, 2), Click(), Sleep(200), Shot("m15-number"), ProcessClose(pid)
     ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)
     A_Clipboard := "", Run(program ' "' script '" screen', , , &pid), WaitPicture(), r := Clip(), Check("the monitor at once", r.W = A_ScreenWidth, r.W " x " r.H), ProcessClose(pid)

@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.117]
+
+测试版。
+
+Test build.
+
+### 新增
+- 截图标注: 画完马上可以调整, 不用先放下工具. 刚画的标注带控制点: 拖控制点改大小, 拖标注本身移动, 方向键微移, `Delete` 删除; 在别处拖动就画下一个. 形状, 马赛克和模糊有 8 个控制点, 直线和箭头在两端, 文字和数字在右下角 (字会变大或变小); 拖动时按住 `Shift` 保持正方形、圆或水平 / 垂直 / 45 度. 画笔和荧光笔没有控制点, 可以移动. 想从刚画的标注上开始画下一个, 按住 `Ctrl`
+
 ## [2026.12.16.116]
 
 测试版。
@@ -3283,7 +3292,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.116...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.117...HEAD
+[2026.12.16.117]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.116...2026.12.16.117
 [2026.12.16.116]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.115...2026.12.16.116
 [2026.12.16.115]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.114...2026.12.16.115
 [2026.12.16.114]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.113...2026.12.16.114
