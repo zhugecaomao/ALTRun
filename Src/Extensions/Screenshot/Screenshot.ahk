@@ -658,6 +658,7 @@ class Screenshot {
     static OnWheel(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
+        Critical(-1)                                                        ; the next turn waits for this one: otherwise AutoHotkey drops it
         up := (wParam << 32 >> 48) > 0
         if Screenshot.Adjusting {
             if (Marks.Type = "Spot")

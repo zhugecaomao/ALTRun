@@ -388,8 +388,11 @@ EditPart() {
     Check("a spotlight: the rest darker", P(380, 195) = "3366CC" && DarkBy(P(250, 195), 60) && DarkBy(P(380, 245), 60) && DarkBy(P(150, 50), 60, "FF8800"), P(380, 195) " " P(250, 195) " " P(380, 245) " " P(150, 50)), Check("... a mark drawn before it isn't", P(230, 125) = color, P(230, 125))
     pid := Begin(), Press("Spot"), Line(320, 160, 440, 230), At(117), At(40), Line(100, 160, 200, 230), Shot("m28-spots"), Press("Done")
     Check("two: an ellipse, darker, remembered", P(380, 195) = "3366CC" && P(150, 195) = "3366CC" && DarkBy(P(104, 163), 80) && DarkBy(P(250, 195), 80) && State("Dark") = 80 && State("Shape") = "Ellipse", P(380, 195) " " P(150, 195) " " P(104, 163) " " P(250, 195) " " State())
-    pid := Begin(), Press("Spot"), At(16), Line(320, 160, 440, 230), Click("WheelDown"), Sleep(100), Click("WheelDown"), Sleep(300), Press("Spot"), Select(320, 195), Shot("m29-spot-selected"), Line(320, 195, 290, 195), Press("Done")
-    Check("the wheel: less dark; its side pulled", P(300, 195) = "3366CC" && P(380, 195) = "3366CC" && DarkBy(P(250, 195), 60) && State("Dark") = 60, P(300, 195) " " P(380, 195) " " P(250, 195) " " State())
+    pid := Begin(), Press("Spot"), At(16), Line(320, 160, 440, 230)
+    Loop 6                                                                  ; one right after the other: none is lost
+        Click("WheelDown")
+    Sleep(500), Press("Spot"), Select(320, 195), Shot("m29-spot-selected"), Line(320, 195, 290, 195), Press("Done")
+    Check("the wheel: less dark; its side pulled", P(300, 195) = "3366CC" && P(380, 195) = "3366CC" && DarkBy(P(250, 195), 20) && State("Dark") = 20, P(300, 195) " " P(380, 195) " " P(250, 195) " " State())
     ; clicked and pulled at once: Windows calls the second press a double-click, on a handle a little beside the mark too. In the middle of nothing it copies
     pid := Begin(), Press("Spot"), Line(320, 160, 440, 230), Press("Spot"), x := L + 320 - Round(7 * Scale), MouseMove(x, T + 195, 2), Sleep(700), Select(322, 195), MouseMove(x, T + 195, 0), Click(), Sleep(100), Hold(x, T + 195, x - 30, T + 195), Click("Up"), Sleep(150), kept_ := !Copied(), Press("Done")
     Check("clicked and pulled at once: not a double-click", kept_ && P(300, 195) = "3366CC", kept_ " " P(300, 195))
