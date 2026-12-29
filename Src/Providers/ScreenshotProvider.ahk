@@ -50,11 +50,12 @@ class ScreenshotProvider {
     static IsOn => AppSettings.Feature("Screenshot")["Enabled"] ? true : false
 
     static Start(id) {
+        asked := Round(Logger.Ms())
         if (SubStr(ScreenshotProvider.Script, 1, 1) != "*" && !FileExist(ScreenshotProvider.Script))
             return (Logger.Warn("Screenshot: the program is missing (" id ")"), App.Notify(I18n.T("Shot.Missing", ScreenshotProvider.Script), 5000))
         Logger.Debug("Screenshot: start " id)                               ; here, not by the program itself: nothing may hold up its picture
         mode := ScreenshotProvider.Modes[id]
-        EnvSet("ALTRUN_SHOT", ScreenshotProvider.SettingLines()), EnvSet("ALTRUN_SHOT_TEXT", ScreenshotProvider.TextLines())
+        EnvSet("ALTRUN_SHOT", ScreenshotProvider.SettingLines() "`nAsked=" asked), EnvSet("ALTRUN_SHOT_TEXT", ScreenshotProvider.TextLines())
         try ScreenshotProvider.StartFn.Call('"' A_AhkPath '"' (A_IsCompiled ? " /script" : "") ' "' ScreenshotProvider.Script '"' (mode != "" ? " " mode : ""))
         catch as e
             Logger.Warn("Screenshot: " id " couldn't start: " TextTools.WithoutPaths(e.Message)), App.Notify(I18n.T("Shot.Failed", e.Message), 5000)

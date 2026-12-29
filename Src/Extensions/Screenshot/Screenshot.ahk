@@ -41,7 +41,7 @@ if (A_LineFile = A_ScriptFullPath || A_LineFile = "*SCREENSHOT")           ; run
 class Settings {
     static Defaults := Map("AfterChoosing", "adjust", "Detect", "window", "Snap", 0, "Middle", "pin", "Magnifier", 1, "Dim", 45, "OutlineColor", 0x0078D7, "OutlineWidth", 2, "Cursor", 0, "Delay", 3
         , "BarSeconds", 5, "HidePrivate", 0, "PasteAfter", 0, "PinAfter", 0, "AutoSave", 0, "CopyFile", 0, "ShowFile", 0, "Folder", "", "FileName", "Screenshot_{yyyyMMdd}_{HHmmss}", "Format", "png", "JpegQuality", 90
-        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "BusyPixels", 10000000, "RecordFormat", "mp4", "RecordFps", 30, "RecordCursor", 1, "RecordSound", 1, "RecordHideBar", 1, "RecordKey", "", "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0)
+        , "PinOpacity", 100, "PinBorder", 1, "PinThrough", 0, "Border", 0, "ScrollMax", 20000, "BusyPixels", 10000000, "RecordFormat", "mp4", "RecordFps", 30, "RecordCursor", 1, "RecordSound", 1, "RecordHideBar", 1, "RecordKey", "", "StateFile", "", "OcrScript", "", "Font", "Segoe UI", "NoticeBack", "FAFAFA", "NoticeText", "1F1F1F", "NoticeEdge", "C8C8C8", "NoticeFont", "Segoe UI", "AltRun", 0, "DebugLog", 0, "Asked", 0)
     static _values := ""
 
     static Get(name) {
@@ -180,14 +180,16 @@ class Screenshot {
         if (mode = "delay")
             Screenshot.Wait(Settings.Get("Delay"))
         Screenshot.Before := DllCall("GetForegroundWindow", "Ptr")
-        Screenshot.Capture(), Screenshot.Then := Map("scroll", "Scroll", "record", "Record", "ocr", "Ocr", "pin", "Pin", "save", "Save").Get(mode, "")
+        Screenshot.Timed("program"), Screenshot.Capture(), Screenshot.Timed("captured"), Screenshot.Then := Map("scroll", "Scroll", "record", "Record", "ocr", "Ocr", "pin", "Pin", "save", "Save").Get(mode, "")
         Screenshot.Free := mode = "free"
         if (mode = "screen") {
             MouseGetPos(&x, &y)
             return Screenshot.TakeHidden(Screenshot.MonitorAt(x, y))
         }
         Screenshot.Windows := Screenshot.ListWindows()
-        Screenshot.ShowOverlay(), Screenshot.Note("overlay shown")
+        Screenshot.ShowOverlay(), Screenshot.Note("overlay shown"), Screenshot.Timed("shown")
+        if (mode != "delay")
+            Screenshot.Opened := "opened, ms from the hotkey: " Screenshot._times ", " Screenshot.W " x " Screenshot.H
         if (mode = "last" && IsObject(area := Screenshot.LastArea()))
             Screenshot.Chosen(area)
     }
@@ -220,6 +222,10 @@ class Screenshot {
         DllCall("GetProcessTimes", "Ptr", -1, "Int64*", &created, "Int64*", &a, "Int64*", &b, "Int64*", &c), DllCall("GetSystemTimeAsFileTime", "Int64*", &now)
         try FileAppend(Round((now - created) / 10000) " ms " what "`n", Screenshot.Log, "UTF-8")
     }
+
+    ; How long opening took, for the debug log (Clip.Step): from when ALTRun was asked (Settings.Asked)
+    static Opened := "", _times := ""
+    static Timed(what) => Screenshot._times .= (Screenshot._times != "" ? ", " : "") what " " Round(Record.Now() - Settings.Get("Asked"))
 
     static Wait(seconds) {
         MouseGetPos(&x, &y), work := Screenshot.MonitorAt(x, y, true), s := work.Scale, g := Notice.Window(26, s), g.MarginX := Round(12 * s), g.MarginY := Round(6 * s)
@@ -413,8 +419,10 @@ class Screenshot {
         Screenshot.KeysOn(true)
         MouseGetPos(&x, &y), Screenshot.Mouse := {X: x, Y: y}, Screenshot.Hover := Screenshot.TargetAt(x, y), Marks.Scale := Screenshot.MonitorAt(x, y).Scale
         DllCall("SetWindowPos", "Ptr", g.Hwnd, "Ptr", -1, "Int", Screenshot.X, "Int", Screenshot.Y, "Int", Screenshot.W, "Int", Screenshot.H, "UInt", 0x40)   ; SWP_SHOWWINDOW
+        DllCall("UpdateWindow", "Ptr", g.Hwnd)                              ; painted first: AutoHotkey waits 100 ms after activating a window
+        delay := SetWinDelay(-1)
         try WinActivate(g.Hwnd)
-        DllCall("UpdateWindow", "Ptr", g.Hwnd)
+        SetWinDelay(delay)
     }
     static IsOverlay(hwnd) => IsObject(Screenshot.Overlay) && hwnd = Screenshot.Overlay.Hwnd
 
