@@ -98,4 +98,4 @@ ALTRun 是一个参照 macOS 上的 [Alfred](https://www.alfredapp.com/) 设计�
 | 更多操作 | `→` 或鼠标右键 |
 | 忘了怎么写 | `?` 查看所有输入语法和快捷键 |
 
-有问题或建议: [Issues](https://github.com/zhugecaomao/ALTRun/issues)
+有问题或建议: [Issues](https://github.com/zhugecaomao/ALTRun/issues) · 交流使用技巧和脚本: QQ 群 **48931434** (ALTRun AHK 交流)
