@@ -1501,6 +1501,7 @@ class I18n {
         s["Shot.Tip.Ocr"] := "Read the text"
         s["Shot.Tip.Pin"] := "Pin in front of the other windows"
         s["Shot.Tip.Save"] := "Save... (Ctrl+S)"
+        s["Shot.Tip.Middle"] := "middle click"
         s["Shot.Tip.Cancel"] := "Close (Esc)"
         s["Shot.Tip.Done"] := "Copy (Enter)"
         s["Shot.Tip.Width"] := "Width (also the wheel)"
@@ -1912,11 +1913,12 @@ class I18n {
         s["Prefs.Version"]             := "Version {1}"
         s["App.Admin"]                 := "Administrator"
         s["Prefs.Homepage"]            := "Homepage"
-        s["Prefs.ReportIssue"]         := "Report an Issue"
 
         ; --- Update checker ---
         s["Update.Available"]          := "A new version {1} is available. Open the download page?"
         s["Update.Prompt"]             := "ALTRun {1} is available. You have {2}.`n`nInstalling the update downloads it and restarts ALTRun. Your settings, commands, data and themes are kept."
+        s["Dialog.Yes"]                := "Yes"
+        s["Dialog.No"]                 := "No"
         s["Update.DialogTitle"]       := "ALTRun Update Available"
         s["Update.InstallNow"]         := "Install Update"
         s["Update.ReleaseNotes"]       := "Release Notes"

@@ -95,7 +95,11 @@ class UpdateChecker {
         UpdateChecker.sayFn.Call(I18n.T("Update.Failed"), UpdateChecker.FailureText(message), "Warning")
     }
 
-    static sayFn := (heading, text, icon := "Info", yesNo := false) => HeadingDialog.Show(App.Name, heading, text, icon, yesNo)   ; replaced in the tests
+    static sayFn := (heading, text, icon := "Info", yesNo := false) => UpdateChecker._Say(heading, text, icon, yesNo)   ; replaced in the tests
+    static _Say(heading, text, icon, yesNo) {
+        pressed := HeadingDialog.Show(App.Name, heading, text, yesNo ? [I18n.T("Dialog.Yes"), I18n.T("Dialog.No")] : [I18n.T("Prefs.OK")], icon, ThemeManager.FontName())
+        return !yesNo ? "OK" : (pressed = 1) ? "Yes" : "No"
+    }
 
     ; What went wrong, in words people understand, with the raw error as the last line (for bug reports):
     ;   HTTP 403 / 429 = GitHub's hourly limit for requests without an account, counted per IP address, so on a shared
@@ -697,22 +701,10 @@ class UpdateChecker {
 
     ; The new version dialog -> "Install" / "Notes" / "" (later)
     static _Ask(release, test := false) {
-        choice := ""
-        dlg := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", App.Name)
-        dlg.MarginX := 20, dlg.MarginY := 16
-        dlg.SetFont("s12 c003399", ThemeManager.FontName())                 ; as the heading of HeadingDialog
-        dlg.AddText("w470", I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle"))
-        dlg.SetFont("s10 cDefault")
-        dlg.AddText("w470 y+10", I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version))
-        close := (value) => (choice := value, dlg.Destroy())
-        dlg.AddButton("xm y+18 w150 Default", I18n.T("Update.InstallNow")).OnEvent("Click", (*) => close("Install"))
-        dlg.AddButton("x+10 w150", I18n.T("Update.ReleaseNotes")).OnEvent("Click", (*) => close("Notes"))
-        dlg.AddButton("x+10 w150", I18n.T("Update.Later")).OnEvent("Click", (*) => close(""))
-        dlg.OnEvent("Close", (*) => close(""))
-        dlg.OnEvent("Escape", (*) => close(""))
-        dlg.Show()
-        WinWaitClose("ahk_id " dlg.Hwnd)
-        return choice
+        pressed := HeadingDialog.Show(App.Name, I18n.T(test ? "Update.TestDialogTitle" : "Update.DialogTitle")
+            , I18n.T(test ? "Update.TestPrompt" : "Update.Prompt", release.Version, App.Version)
+            , [I18n.T("Update.InstallNow"), I18n.T("Update.ReleaseNotes"), I18n.T("Update.Later")], , ThemeManager.FontName())
+        return (pressed = 1) ? "Install" : (pressed = 2) ? "Notes" : ""
     }
 
     ; The download / install window: the text, a moving bar (the download's size isn't known while it runs) and Cancel (also Esc)

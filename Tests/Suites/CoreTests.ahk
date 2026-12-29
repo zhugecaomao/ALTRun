@@ -75,34 +75,55 @@ class CoreTests {
         }
     }
 
-    ; The real window: its answer, and ALTRun goes on while it is open (timers and hotkeys, as with a message box)
+    ; The real window: its answer, its font, and ALTRun goes on while it is open (timers and hotkeys, as with a message box)
     static HeadingDialogReal() {
-        state := {Hwnd: 0, Task: false, Hotkey: false, Press: 0}
+        eq := (n, a, e) => TestRunner.Equal("HeadingDialogReal." n, a, e)
+        state := {Hwnd: 0, Hotkey: false, Press: 0, Fonts: ""}
         look() {
-            if !(hwnd := WinExist("ALTRun heading test ahk_class #32770 ahk_pid " ProcessExist())) || !DllCall("IsWindowVisible", "Ptr", hwnd)
+            if !(hwnd := WinExist("ALTRun heading test ahk_class AutoHotkeyGUI ahk_pid " ProcessExist())) || !DllCall("IsWindowVisible", "Ptr", hwnd)
                 return
-            state.Hwnd := hwnd, state.Task := DllCall("FindWindowExW", "Ptr", hwnd, "Ptr", 0, "Str", "DirectUIHWND", "Ptr", 0, "Ptr") != 0
+            state.Hwnd := hwnd
             if !state.Hotkey
                 return PostMessage(0x8055, 0, 0, , "ahk_id " A_ScriptHwnd)   ; a message to the main window, as a hotkey's
-            SetTimer(look, 0)
-            PostMessage(0x466, state.Press, 0, , "ahk_id " hwnd)            ; TDM_CLICK_BUTTON
-            SetTimer(() => WinExist("ahk_id " hwnd) ? PostMessage(0x111, state.Press, 0, , "ahk_id " hwnd) : 0, -500)   ; the plain message box
+            SetTimer(look, 0), state.Fonts := ""
+            for ctrl in GuiFromHwnd(hwnd)
+                if (ctrl.Type != "Pic")
+                    state.Fonts .= FontOf(ctrl) " "
+            if state.Press
+                PostMessage(0xF5, 0, 0, buttons()[state.Press])             ; BM_CLICK
+            else
+                PostMessage(0x111, 2, 0, , "ahk_id " hwnd)                  ; IDCANCEL: Esc
+        }
+        buttons() {
+            list := []
+            for ctrl in GuiFromHwnd(state.Hwnd)
+                if (ctrl.Type = "Button")
+                    list.Push(ctrl)
+            return list
+        }
+        FontOf(ctrl) {
+            info := Buffer(92, 0), DllCall("GetObjectW", "Ptr", SendMessage(0x31, 0, 0, ctrl), "Int", 92, "Ptr", info)   ; WM_GETFONT
+            return StrGet(info.Ptr + 28, "UTF-16")
         }
         giveUp := () => (SetTimer(look, 0), state.Hwnd ? WinClose("ahk_id " state.Hwnd) : 0)
-        heard := (*) => state.Hotkey := true, saved := A_DetectHiddenWindows
-        OnMessage(0x8055, heard), DetectHiddenWindows(true)
-        try {
-            for each in [[1, "OK", false], [6, "Yes", true], [7, "No", true], [2, "No", true]] {   ; 2 = Esc or the close button
-                state.Hwnd := 0, state.Hotkey := false, state.Press := each[1]
-                SetTimer(look, 50), SetTimer(giveUp, -15000)
-                answer := HeadingDialog.Show("ALTRun heading test", "Heading", "Text", each[3] ? "Info" : "Warning", each[3])
-                SetTimer(giveUp, 0), SetTimer(look, 0)
-                TestRunner.Equal("HeadingDialogReal." each[1], answer "|" state.Hotkey, each[2] "|1")
+        heard := (*) => state.Hotkey := true, saved := A_DetectHiddenWindows, OnMessage(0x8055, heard), DetectHiddenWindows(true)
+        for name in ["Consolas", "Courier New", "DejaVu Serif"]            ; one that isn't the font of Windows' own windows
+            if Win.FontInstalled(name) {
+                font := name
+                break
             }
-            FileAppend("INFO HeadingDialog: " (state.Task ? "the task dialog" : "a plain message box here") "`n", "*")
-        } finally {
+        try {
+            for each in [["OK", ["OK"], "Info", 1], ["Yes", ["Yes", "No"], "Warning", 1], ["No", ["Yes", "No"], "Info", 2], ["Esc", ["Yes", "No"], "Info", 0], ["the third", ["A", "B", "C"], "", 3]] {
+                state.Hwnd := 0, state.Hotkey := false, state.Press := each[4]
+                SetTimer(look, 50), SetTimer(giveUp, -15000)
+                answer := HeadingDialog.Show("ALTRun heading test", "Heading", "Text & more`nsecond line", each[2], each[3], font)
+                SetTimer(giveUp, 0), SetTimer(look, 0), fonts := ""
+                Loop each[2].Length + 2
+                    fonts .= font " "
+                eq(each[1] ": the button, ALTRun goes on", answer "|" state.Hotkey, each[4] "|1"), eq(each[1] ": all in the font given", state.Fonts, fonts)
+            }
+        } finally
             OnMessage(0x8055, heard, 0), DetectHiddenWindows(saved)
-        }
     }
 
     ; Two copies of the settings changed since "opened": see SettingsMerge

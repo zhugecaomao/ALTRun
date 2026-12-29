@@ -6,7 +6,7 @@
 ; Usage:
 ;   fontObj := FontDialog.Choose(fontObj, hwnd)      ; fontObj: see the fields below
 ;   color   := ColorDialog.Choose(color, hwnd, &customColors, "full")
-;   if (HeadingDialog.Show(title, heading, text, "Info", true) = "Yes")
+;   if (HeadingDialog.Show(title, heading, text, ["Yes", "No"], "Info", fontName) = 1)
 ;
 ; Naming: AutoHotkey names are case-insensitive, so the parameters of these two classes deliberately avoid
 ; names like "font" / "color" / "FontDialog" / "ColorDialog" that would collide with class names or other identifiers.
@@ -164,19 +164,27 @@ class FontDialog {
 }
 
 ;===============================================================================
-; HeadingDialog - a message box with a heading in larger letters (Windows' task dialog)
+; HeadingDialog - a message with a heading in larger letters, in a font given: Windows chooses that of its own message boxes, for Chinese
+; on an English Windows an old one without smooth edges
 ;===============================================================================
 class HeadingDialog {
-    ; icon: "Info" / "Warning". Returns "OK", or with yesNo "Yes" / "No" (Esc and the close button too). A plain message box where Windows
-    ; can't show it
-    static Show(title, heading, text, icon := "Info", yesNo := false) {
-        try {
-            config := Buffer(A_PtrSize = 8 ? 160 : 96, 0)                   ; TASKDIALOGCONFIG, without gaps between its fields
-            NumPut("UInt", config.Size, "Ptr", 0, "Ptr", 0, "UInt", 0x8, "UInt", yesNo ? 0x6 : 0x1                  ; TDF_ALLOW_DIALOG_CANCELLATION; TDCBF_YES | NO, TDCBF_OK
-                , "Ptr", StrPtr(title), "Ptr", (icon = "Warning") ? 0xFFFF : 0xFFFD, "Ptr", StrPtr(heading), "Ptr", StrPtr(text), config)
-            if !DllCall("comctl32\TaskDialogIndirect", "Ptr", config, "Int*", &pressed := 0, "Ptr", 0, "Ptr", 0, "Int")
-                return !yesNo ? "OK" : (pressed = 6) ? "Yes" : "No"
-        }
-        return MsgBox(heading "`n`n" text, title, (yesNo ? "YesNo " : "") (icon = "Warning" ? "Icon!" : "Iconi"))
+    ; buttons: their texts, the first is the default one; icon: "Info" / "Warning" / "". Returns the number of the button pressed, 0 for Esc
+    ; or the close button. Ctrl+C copies the texts, as in a message box
+    static Show(title, heading, text, buttons, icon := "", font := "Segoe UI") {
+        pressed := 0, wide := buttons.Length > 2, buttonW := wide ? 150 : 90, textW := wide ? 470 : 380, left := (icon = "") ? 20 : 68
+        press := (n, *) => (pressed := n, g.Destroy())
+        g := Gui("+AlwaysOnTop -MinimizeBox -MaximizeBox", title), g.MarginX := 20, g.MarginY := 16
+        if (icon != "")
+            try g.AddPicture("xm ym w32 h32 Icon-" (icon = "Warning" ? 84 : 81), "imageres.dll")   ; those of Windows' own (LoadIcon gives the ones of Windows 7); without them: only the texts
+        g.SetFont("s12 c003399", font), g.AddText("x" left " ym 0x80 w" textW, heading)   ; SS_NOPREFIX: & as it is
+        g.SetFont("s10 cDefault"), g.AddText("y+10 0x80 w" textW, text)
+        for label in buttons
+            g.AddButton((A_Index = 1 ? "Default y+18" : "yp") " w" buttonW " x" (left + textW + 10 - (buttons.Length + 1 - A_Index) * (buttonW + 10)), label).OnEvent("Click", press.Bind(A_Index))
+        g.OnEvent("Close", press.Bind(0)), g.OnEvent("Escape", press.Bind(0))
+        copy := (wParam, lParam, msg, hwnd) => (wParam = 0x43 && GetKeyState("Ctrl") && DllCall("IsChild", "Ptr", window, "Ptr", hwnd)) ? (ClipboardData.Write(heading "`r`n`r`n" StrReplace(text, "`n", "`r`n")), 0) : ""
+        window := g.Hwnd, OnMessage(0x100, copy)                            ; WM_KEYDOWN
+        try Win.ShowOnScreen(g), WinWaitClose("ahk_id " window)
+        finally OnMessage(0x100, copy, 0)
+        return pressed
     }
 }

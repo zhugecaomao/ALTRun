@@ -59,7 +59,7 @@ What comes next is set in Preferences → Screenshots → Capture → **After ch
 Some programs (browsers, Office...) draw their buttons themselves, where Windows can't see them; only larger areas are found there.
 
 ## Adjusting and drawing
-The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key.
+The outline stays and a bar appears below it. Rest the mouse on a button: below the bar you see its name and its key; on the button the middle button of the mouse stands for (**Middle click**, the pin unless you change it), that too.
 
 - **Outline**: drag an edge or a corner; drag inside to move it; drag outside to choose again. Arrow keys move it 1 pixel (`Ctrl`: 10), with `Shift` they move its right and bottom edge
 - **Tools**: rectangle, rounded rectangle, ellipse, line, arrow, pen, highlighter, text, numbers (1, 2, 3...), mosaic and blur. A second row has the width and color, and whether a shape is filled; the wheel changes the width too. For mosaic and blur it has three sizes instead (small, medium, large; medium at first): they are remembered apart from the width, so a thin line doesn't make the squares fine. `Shift` makes squares, circles and straight lines. The color and width are remembered

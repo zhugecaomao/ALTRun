@@ -12,6 +12,19 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.115]
+
+测试版。
+
+Test build.
+
+### 改进
+- 截图工具条: 鼠标停在图钉上时, 提示里写出鼠标中键也能贴图. 偏好设置里把鼠标中键改成保存或识别文字时, 写在那个按钮的提示上; 关掉时都不写
+- 偏好设置 → 高级: 去掉顶部的 "报告问题" 链接, 留下 诊断 里的 "报告问题..." 按钮, 它会带上版本和最近的错误
+
+### 修复
+- 检查更新的提示窗口: 在英文 Windows 上用中文界面时, 中文字体不清晰. 现在用和偏好设置一样的界面字体, 按钮文字也用 ALTRun 的语言
+
 ## [2026.12.16.114]
 
 测试版。
@@ -3261,7 +3274,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.114...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.115...HEAD
+[2026.12.16.115]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.114...2026.12.16.115
 [2026.12.16.114]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.113...2026.12.16.114
 [2026.12.16.113]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.112...2026.12.16.113
 [2026.12.16.112]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.111...2026.12.16.112

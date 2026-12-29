@@ -261,8 +261,7 @@ class PrefsToolPages {
         PrefsForm.Add("Text", "x" textX " w" textW " " Win.GrayText, "© 2013–" SubStr(App.Version, 1, 4) " zhugecaomao   ·   GPL-3.0")            ; the version starts with the release year
         PrefsForm._y := top + 105
         links := ""
-        for link in [[App.Website, I18n.T("Prefs.Homepage")], [App.RepoUrl, "GitHub"], [App.RepoUrl "/releases", I18n.T("Update.ReleaseNotes")]
-                   , [App.RepoUrl "/issues/new/choose", I18n.T("Prefs.ReportIssue")]]
+        for link in [[App.Website, I18n.T("Prefs.Homepage")], [App.RepoUrl, "GitHub"], [App.RepoUrl "/releases", I18n.T("Update.ReleaseNotes")]]
             links .= (links = "" ? "" : "   ·   ") '<a href="' link[1] '">' link[2] '</a>'
         PrefsForm.Add("Link", "x" textX " w" textW, links)
         PrefsForm._y := top + 134
