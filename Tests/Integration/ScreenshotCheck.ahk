@@ -242,6 +242,10 @@ OutlinePart() {
     A_Clipboard := "", pid := Start(), process := DllCall("OpenProcess", "UInt", 0x800, "Int", 0, "UInt", pid, "Ptr")
     MouseMove(L, T, 0), Sleep(100), DllCall("ntdll\NtSuspendProcess", "Ptr", process), Click("Down"), Sleep(30), MouseMove(L + 60, T + 30, 0), Sleep(30), MouseMove(L + 199, T + 99, 0), Sleep(30), Click("Up"), Sleep(30), MouseMove(L + 230, T + 130, 0)
     DllCall("ntdll\NtResumeProcess", "Ptr", process), DllCall("CloseHandle", "Ptr", process), Check("a drag while it is busy: exact", Clipped(200, 100), Got()), ProcessClose(pid)
+    ; set to copy at once: Ctrl shows the bar, and only this time
+    pid := Start(), Drag(L, T, L + 199, T + 99), Send("{Ctrl down}"), Sleep(60), Click("Up"), shown := WaitFor(() => WinExist(Bar) || Copied()), Send("{Ctrl up}")
+    Check("copy at once, with Ctrl: the bar, nothing copied", shown && WinExist(Bar) && !Copied(), Windows(pid)), Press("Done"), Check("... copied from there", Clipped(200, 100), Got())
+    pid := Start(), Pick(L, T, L + 199, T + 99), Check("the next one: copied at once", Clipped(200, 100) && WaitFor(() => !WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar)), Got()), ProcessClose(pid)
     Check("many drags: each exact", exact = count && !wrong, exact " of " count (sizes != "" ? ", others: " sizes : ""))
 }
 

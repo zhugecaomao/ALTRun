@@ -833,7 +833,7 @@
   "Prefs.Section.ShotLong": "长截图",
   "Prefs.Shot.Keyword.Unit": "列出全部截图命令",
   "Prefs.Shot.After": "选好之后",
-  "Prefs.Shot.After.Unit": "按住 Ctrl 用另一种",
+  "Prefs.Shot.After.Desc": "松开鼠标时按住 Ctrl, 只这一次用另一种.",
   "Prefs.Shot.After.Adjust": "先调整边框和标注",
   "Prefs.Shot.After.Copy": "马上复制",
   "Prefs.Shot.Color": "颜色",

@@ -1553,7 +1553,7 @@ class I18n {
         s["Prefs.Section.ShotLong"] := "Long screenshots"
         s["Prefs.Shot.Keyword.Unit"] := "lists all screenshot commands"
         s["Prefs.Shot.After"] := "After choosing"
-        s["Prefs.Shot.After.Unit"] := "hold Ctrl for the other one"
+        s["Prefs.Shot.After.Desc"] := "Hold Ctrl as you let go of the mouse to use the other one, just this once."
         s["Prefs.Shot.After.Adjust"] := "Adjust and draw"
         s["Prefs.Shot.After.Copy"] := "Copy at once"
         s["Prefs.Shot.Color"] := "Color"

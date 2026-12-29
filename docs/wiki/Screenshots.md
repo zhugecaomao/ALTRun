@@ -39,7 +39,14 @@ The screen stops as it is, open menus too.
 | `C` | Copy the color under the mouse (`#3366CC`); a notice low on the screen says so |
 | `Esc` or right click | Cancel |
 
-Hold `Ctrl` while letting go of the mouse to copy at once instead of adjusting (with **After choosing** set to "Copy at once" it is the other way round).
+What comes next is set in Preferences → Screenshot → Capture → **After choosing**. Hold `Ctrl` as you let go of the mouse to use the other one, just this once:
+
+| After choosing | Let go | Let go with `Ctrl` held |
+|---|---|---|
+| Adjust and draw (default) | The toolbar comes, to change the outline and draw | Copied at once |
+| Copy at once | Copied at once | The toolbar comes, to change the outline and draw |
+
+`Ctrl` counts at the moment you let go: press it before or during the drag, and keep it down until then. It works the same when you click a window.
 
 **Click selects** is what a click takes:
 
