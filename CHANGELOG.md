@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.127]
+
+测试版。
+
+Test build.
+
+### 改进
+- 截图: 选好区域后, 外边框仍是实线, 和正在选择时一样, 不再变成虚线. 米黄色控制点不变. 这样外边框 (实线) 和选中的标注 (虚线) 一眼就能分清
+
 ## [2026.12.16.126]
 
 测试版。
@@ -3381,7 +3390,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.126...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.127...HEAD
+[2026.12.16.127]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.126...2026.12.16.127
 [2026.12.16.126]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.125...2026.12.16.126
 [2026.12.16.125]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.124...2026.12.16.125
 [2026.12.16.124]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.123...2026.12.16.124

@@ -1002,10 +1002,9 @@ class Screenshot {
                         Screenshot.InLasso(memory, 0, 0, () => copy(Marks.Picture.Dc, area.X, area.Y, area.W, area.H), left, top)
                         if (IsObject(mark := Marks.Current) && mark.Type != "Spot")   ; (that one is in the picture already)
                             Screenshot.PaintMark(memory, mark, part, left, top)
-                        if Screenshot.Adjusting                             ; chosen: as a mark selected
-                            Screenshot.Dashes(memory, part, Settings.Get("OutlineColor"), Settings.Get("OutlineWidth")), Screenshot.Smooth(memory, left, top, (g) => Screenshot.PaintHandles(g, area))
-                        else
-                            Screenshot.Frame(memory, part, Screenshot.Bgr(Settings.Get("OutlineColor")), Settings.Get("OutlineWidth"))
+                        Screenshot.Frame(memory, part, Screenshot.Bgr(Settings.Get("OutlineColor")), Settings.Get("OutlineWidth"))
+                        if Screenshot.Adjusting
+                            Screenshot.Smooth(memory, left, top, (g) => Screenshot.PaintHandles(g, area))
                     case "Size":      Screenshot.Label(memory, part, part.Caption)
                     case "Selected":  Screenshot.Smooth(memory, left, top, (g) => Marks.PaintSelected(g, Marks.List[Marks.Selected]))
                     case "Magnifier": Screenshot.Magnify(memory, part)
@@ -1066,24 +1065,6 @@ class Screenshot {
         Loop n {
             NumPut("Int", part.X - A_Index, "Int", part.Y - A_Index, "Int", part.X + part.W + A_Index, "Int", part.Y + part.H + A_Index, rect)
             DllCall("FrameRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
-        }
-        DllCall("DeleteObject", "Ptr", brush)
-    }
-
-    ; The same, dashed: rgb and a light one of it in turn, so it is seen on any background. Lines of n pixels filled with a brush of
-    ; n x n checks (on a 4K screen the dashed pen of GDI+ takes 4 ms, this 0.1)
-    static Dashes(dc, part, rgb, n) {
-        light := 0, size := 2 * n, checks := Buffer(40 + 4 * size * size, 0), NumPut("UInt", 40, "Int", size, "Int", size, "UShort", 1, "UShort", 32, checks)
-        for shift in [16, 8, 0]
-            one := rgb >> shift & 255, light |= one + Round((255 - one) * 0.72) << shift
-        Loop size * size
-            NumPut("UInt", (Mod(A_Index - 1, size) // n + (A_Index - 1) // size // n) & 1 ? light : rgb, checks, 36 + 4 * A_Index)
-        brush := DllCall("CreateDIBPatternBrushPt", "Ptr", checks, "UInt", 0, "Ptr"), rect := Buffer(16), origin := Buffer(8), DllCall("GetViewportOrgEx", "Ptr", dc, "Ptr", origin)
-        left := part.X - n, top := part.Y - n, right := part.X + part.W, bottom := part.Y + part.H
-        for at in [[left, top], [right, bottom]] {                          ; the checks begin at the corner where the two lines meet
-            DllCall("SetBrushOrgEx", "Ptr", dc, "Int", NumGet(origin, 0, "Int") + at[1], "Int", NumGet(origin, 4, "Int") + at[2], "Ptr", 0)
-            for line in [[left, at[2], right + n, at[2] + n], [at[1], top, at[1] + n, bottom + n]]
-                NumPut("Int", line[1], "Int", line[2], "Int", line[3], "Int", line[4], rect), DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", brush)
         }
         DllCall("DeleteObject", "Ptr", brush)
     }
