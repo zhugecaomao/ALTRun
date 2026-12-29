@@ -654,24 +654,37 @@ class Screenshot {
         return 0
     }
 
+    ; How far the wheel was turned, up: more than 0. While a turn is still being drawn the next ones would be dropped by AutoHotkey, so
+    ; they wait (Critical); Windows makes one message of those waiting. A wheel without notches sends parts of a turn: they add up
+    static Turns(wParam) {
+        static rest := 0
+        Critical(-1), delta := wParam << 32 >> 48, rest := (rest * delta < 0) ? delta : rest + delta
+        turns := rest // 120, rest -= turns * 120
+        return turns
+    }
+
     ; Choosing: the window around it / the control inside it; with a tool or a mark selected: its width, with Ctrl its opacity
     static OnWheel(wParam, lParam, msg, hwnd) {
         if !Screenshot.IsOverlay(hwnd)
             return
-        Critical(-1)                                                        ; the next turn waits for this one: otherwise AutoHotkey drops it
-        up := (wParam << 32 >> 48) > 0
+        turns := Screenshot.Turns(wParam), up := turns > 0
+        if !turns
+            return 0
         if Screenshot.Adjusting {
-            if (Marks.Type = "Spot")
-                Screenshot.Restyle("Dark", Marks.NextDark(Marks.Style("Dark"), up), true)
-            else if Marks.Hides(Marks.Type)
-                Screenshot.Restyle("Block", Marks.NextBlock(Marks.Style("Block"), up), true)
-            else if (Marks.Type != "" && wParam & 8)                        ; MK_CONTROL
-                Screenshot.Restyle("Opacity", Min(Max((up ? Marks.Style("Opacity") // 10 + 1 : Ceil(Marks.Style("Opacity") / 10) - 1) * 10, 10), 100), true)
-            else if (Marks.Type != "")
-                Screenshot.Restyle("Width", Min(Max(Marks.Style("Width") + (up ? 1 : -1), 1), Marks.MaxWidth), true)
+            if (Marks.Type = "")
+                return 0
+            name := (Marks.Type = "Spot") ? "Dark" : Marks.Hides(Marks.Type) ? "Block" : (wParam & 8) ? "Opacity" : "Width", value := Marks.Style(name)   ; MK_CONTROL
+            Loop Abs(turns)
+                switch name {
+                    case "Dark":    value := Marks.NextDark(value, up)
+                    case "Block":   value := Marks.NextBlock(value, up)
+                    case "Opacity": value := Min(Max((up ? value // 10 + 1 : Ceil(value / 10) - 1) * 10, 10), 100)
+                    case "Width":   value := Min(Max(value + (up ? 1 : -1), 1), Marks.MaxWidth)
+                }
+            Screenshot.Restyle(name, value, true)
             return 0
         }
-        Screenshot.Level += up ? -1 : 1, Screenshot.Hover := Screenshot.TargetAt(Screenshot.Mouse.X, Screenshot.Mouse.Y), Screenshot.Redraw()
+        Screenshot.Level -= turns, Screenshot.Hover := Screenshot.TargetAt(Screenshot.Mouse.X, Screenshot.Mouse.Y), Screenshot.Redraw()
         return 0
     }
 

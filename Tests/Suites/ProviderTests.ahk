@@ -4183,6 +4183,8 @@ class ProviderTests {
             Marks.List := [], Marks.Current := {Type: "Spot", X1: 20, Y1: 20, X2: 80, Y2: 100, Width: 1, Fill: false, Shape: "Round", Dark: 60}, Marks.Rebuild(), drawing := Format("{:06X} {:06X}", Marks.Picture.Pixel(50, 60), Marks.Picture.Pixel(120, 60))
             Marks.Current := "", Say(drawing " " Format("{:06X}", Marks.Picture.Pixel(120, 60)))
             Say(Marks.NextDark(60, true) " " Marks.NextDark(60, false) " " Marks.NextDark(90, true) " " Marks.NextDark(10, false) " " Marks.NextDark(45, true) " " Marks.NextDark(45, false))
+            ; turns of the wheel: one, five in one message with Ctrl, two halves, a half and then the other way
+            Say(Screenshot.Turns(120 << 16) " " Screenshot.Turns(-600 << 16 & 0xFFFFFFFF | 8) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(60 << 16) " " Screenshot.Turns(-120 << 16 & 0xFFFFFFFF))
         )", script, "UTF-8")
         try {
             RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
@@ -4194,7 +4196,7 @@ class ProviderTests {
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
                 , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]
                 , ["a spotlight: the rest darker, not a mark", "0000FF 0000FF 000066 000066 000066 FF0000"], ["two together; found by their edges", "0000FF 0000FF 0000FF 000066 0 2 3"]
-                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"]]
+                , ["how dark: both", "000033 80 80 80"], ["... undone", "000066 60 60"], ["none left: as it was", "0000FF FF0000"], ["seen while it is drawn, gone when cancelled", "0000FF 000066 0000FF"], ["darker and lighter by tens", "70 50 90 10 50 40"], ["turns of the wheel", "1 -5 0 1 0 -1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)
