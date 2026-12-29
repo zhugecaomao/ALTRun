@@ -4173,7 +4173,7 @@ class ProviderTests {
                 seen .= (A_Index > 1 ? "|" : "") Hex(54, 60) " " (white > 0) " " Hex(b.X, 60) " " Marks.At(50, 60)
             }
             Say(seen)
-            Say(Hex(60, 5) " " Format("{:06X} {:06X} {:06X}", Marks.Against(0xFFD400), Marks.Against(0x0078D7), Marks.Against(0xFFFFFF)) " " (Marks.FontOf({Type: "Text"}) = Words.Font) " " Marks.FontOf({Font: "Arial"}) " " Gdip.HasFont("No Such Font"))
+            Say(Hex(60, 5) " " Format("{:06X} {:06X} {:06X}", Marks.Against(0xFFD400), Marks.Against(0x0078D7), Marks.Against(0xFFFFFF)) " " (Marks.FontOf({Type: "Text"}) = Words.Font) " " Marks.FontOf({Font: "Arial"}) " " (Gdip.FontName("No Such Font") = "") " " (Gdip.FontNames().Length > 0) " " (Gdip.FontName(Gdip.FontNames()[1]) = Gdip.FontNames()[1]))
         )", script, "UTF-8")
         try {
             RunWait('"' A_AhkPath '" /ErrorStdOut "' script '" "' result '"', root, "Hide")
@@ -4183,7 +4183,7 @@ class ProviderTests {
                 , ["ends of a line; Shift: level or 45 degrees", "10,20 130,80|30,30 110,70|10,20 110,20|10,70 110,70"], ["text: larger, smaller, the limits", "1|1|4|1|40"], ["number: larger, the limit", "14|4|1"]
                 , ["found near it, the nearest on a small one", "SE|N|||SE"], ["which", "NW NE SW SE N S W E|Start End|"]
                 , ["half see-through, its outline too", "1 1 1 0000FF"], ["a cloud: in its box, empty inside", "0 0000FF 0 1"], ["... filled", "FF0000 1"], ["opacity, click by click; without one", "75 50 50 25 100|100"], ["short arrow: two heads share it", "10|20"]
-                , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 0"]]
+                , ["a text: letters only, an outline, a box, a frame", "0000FF 0 0000FF 0|0000FF 1 0000FF 0|E81123 1 0000FF 1|FFFFFF 1 0000FF 1"], ["black or white against a color; its font", "0000FF 000000 FFFFFF 000000 1 Arial 1 1 1"]]
                 eq(each[1], lines.Has(A_Index) ? lines[A_Index] : "", each[2])
         } finally
             DirDelete(root, true)

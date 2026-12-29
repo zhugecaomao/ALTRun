@@ -28,6 +28,7 @@
 #Include Notice.ahk
 #Include Marks.ahk
 #Include Toolbar.ahk
+#Include FontPicker.ahk
 #Include Pin.ahk
 #Include Scroll.ahk
 #Include Record.ahk
@@ -689,7 +690,7 @@ class Screenshot {
             Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
         for look in Marks.Looks
             Marks.Look := (Settings.Recall("Look") = look) ? look : Marks.Look
-        font := Settings.Recall("Font"), Marks.Font := (!IsObject(font) && font != "" && Gdip.HasFont(font)) ? font : ""
+        font := Settings.Recall("Font"), Marks.Font := IsObject(font) ? "" : Gdip.FontName(font)
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
@@ -889,42 +890,11 @@ class Screenshot {
         IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
     }
 
-    ; The font of a text: a menu of common ones this PC has, the usual one first ("": that of the notices, Words.Font), or any other
-    static Fonts := ["Segoe UI", "Arial", "Times New Roman", "Consolas", "Comic Sans MS", "Segoe Print", "Microsoft YaHei UI", "DengXian", "SimHei", "SimSun", "KaiTi", "Microsoft JhengHei UI", "Yu Gothic UI"]
-    static PickFont() {
-        now := Marks.FontOf({Font: Marks.Style("Font")}), names := [Words.Font]
-        if (now != Words.Font)
-            names.Push(now)
-        for name in Screenshot.Fonts
-            if (name != Words.Font && name != now && Gdip.HasFont(name))
-                names.Push(name)
-        Screenshot.KeysOn(false), chosen := Screenshot.AskFont(names, now)
-        if (chosen = names.Length + 1)
-            name := Screenshot.OtherFont(now)
-        else
-            name := chosen ? names[chosen] : ""
+    static PickFont() {                                                     ; "": the usual one
+        Screenshot.KeysOn(false), name := FontPicker.Pick(Marks.FontOf({Font: Marks.Style("Font")}))
         if (name != "")
-            Gdip.HasFont(name) ? Screenshot.Restyle("Font", (name = Words.Font) ? "" : name) : Notice.Show(Words.Get("NoFont", name), 4000)
+            Screenshot.Restyle("Font", (name = FontPicker.Usual) ? "" : name)
         IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
-    }
-    ; -> which of them, one more: another font, 0: none. Not a Menu object: what was chosen would come only after Show returned
-    static AskFont(names, now) {
-        list := DllCall("CreatePopupMenu", "Ptr"), owner := IsObject(Screenshot.Editor) ? Screenshot.Editor.Gui.Hwnd : Screenshot.Overlay.Hwnd
-        for name in names
-            DllCall("AppendMenuW", "Ptr", list, "UInt", (name = now) ? 8 : 0, "Ptr", A_Index, "Str", StrReplace(name, "&", "&&"))   ; MF_CHECKED
-        DllCall("AppendMenuW", "Ptr", list, "UInt", 0x800, "Ptr", 0, "Ptr", 0), DllCall("AppendMenuW", "Ptr", list, "UInt", 0, "Ptr", names.Length + 1, "Str", Words.Get("Menu.OtherFont"))
-        WinGetPos(&x, &y, , &h, Screenshot.Bar.Hwnd), WinActivate(owner)    ; a menu of a window behind doesn't close with a click elsewhere
-        for item in Screenshot.Bar.Items
-            x += (item.Id = "Font") ? item.X : 0
-        chosen := DllCall("TrackPopupMenu", "Ptr", list, "UInt", 0x100, "Int", x, "Int", y + h, "Int", 0, "Ptr", owner, "Ptr", 0)   ; TPM_RETURNCMD
-        DllCall("DestroyMenu", "Ptr", list)
-        return chosen
-    }
-    static OtherFont(now) {                                                 ; the font dialog -> a name, "" when closed
-        font := Buffer(92, 0), NumPut("UChar", 1, font, 23), StrPut(SubStr(now, 1, 31), font.Ptr + 28, "UTF-16")   ; LOGFONT: any character set, its name
-        cf := Buffer(104, 0), NumPut("UInt", 104, cf), NumPut("Ptr", Screenshot.Overlay.Hwnd, cf, 8), NumPut("Ptr", font.Ptr, cf, 24)
-        NumPut("UInt", 0x1B50041, cf, 36)                                   ; screen fonts, TrueType only, this one chosen, must exist; no style, size, script, none for writing down the page
-        return DllCall("comdlg32\ChooseFontW", "Ptr", cf) ? StrGet(font.Ptr + 28, "UTF-16") : ""
     }
 
     ;---------------------------------------------------------------------------
@@ -1278,6 +1248,7 @@ class TextEditor {
     Restyle() {
         color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), look := Marks.Of(this.Mark, "Look"), back := (look = "Box") ? color : (look = "Frame") ? Marks.Against(color) : Marks.Light(color, 200) ? 0x404040 : 0xFFFFFF
         this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", (look = "Box") ? Marks.Against(color) : color), Marks.FontOf(this.Mark)), this.Edit.Opt("Background" Format("{:06X}", back)), this.Fit()
+        SendMessage(0xD3, 3, 0, this.Edit)                                  ; EM_SETMARGINS: another font brings its own, the letters would jump
     }
     Fit() {
         this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width, Font: Marks.Of(this.Mark, "Font")}), line := Marks.TextSize(this.Mark.Width) * 1.4

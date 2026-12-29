@@ -73,7 +73,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
   | Opacity (`100%`) | All but mosaic and blur | Each click goes on: 100%, 75%, 50%, 25%, then 100% again; `Ctrl`+wheel changes it by 10%, down to 10%. The button is highlighted while it isn't 100%. What is below can be seen through it, so don't cover a password with such a mark |
   | Dashed | Rectangle, rounded rectangle, ellipse, line, arrow | Draws the line in dashes; the head of an arrow stays whole |
   | Arrowhead | Arrow | Full, outlined, of two lines, or full ones at both ends |
-  | Font (`Aa`) | Text | A menu of common fonts this PC has, or **Other Font...** for any other. The button shows the letters in the font chosen, its tip the name |
+  | Font (`Aa`) | Text | A menu of common fonts this PC has, or **Other Font...** for a list of all of them with a sample (type the first letters to get there). The button shows the letters in the font chosen, its tip the name |
   | Look | Text | Letters only, with an outline, on a box, or in a frame; see **Text** below |
   | Size | Mosaic, blur | Small, medium, large |
 

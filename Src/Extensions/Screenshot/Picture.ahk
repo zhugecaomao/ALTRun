@@ -227,12 +227,27 @@ class Gdip {
         return area
     }
 
-    static HasFont(name) {                                                  ; GDI+ can't use every font Windows has
+    ; The name of a font as Windows shows it (in its own language); "" when it isn't there or can't be drawn: GDI+ takes no bitmap fonts
+    static FontName(name) {
         Gdip.Start(), family := 0
-        if DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", name, "Ptr", 0, "Ptr*", &family)
-            return false
-        DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family)
-        return true
+        if (name = "" || DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", name, "Ptr", 0, "Ptr*", &family))
+            return ""
+        name := Gdip._FamilyName(family), DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family)
+        return name
+    }
+    static FontNames() {                                                    ; every font it can draw with
+        Gdip.Start(), names := []
+        DllCall("gdiplus\GdipNewInstalledFontCollection", "Ptr*", &fonts := 0), DllCall("gdiplus\GdipGetFontCollectionFamilyCount", "Ptr", fonts, "Int*", &count := 0)
+        families := Buffer(8 * Max(count, 1), 0), DllCall("gdiplus\GdipGetFontCollectionFamilyList", "Ptr", fonts, "Int", count, "Ptr", families, "Int*", &count)
+        Loop count
+            if ((name := Gdip._FamilyName(NumGet(families, (A_Index - 1) * 8, "Ptr"))) != "")
+                names.Push(name)
+        return names
+    }
+    static _FamilyName(family) {
+        DllCall("gdiplus\GdipIsStyleAvailable", "Ptr", family, "Int", 0, "Int*", &regular := 0)   ; a few have only a bold or italic one
+        name := Buffer(64, 0), DllCall("gdiplus\GdipGetFamilyName", "Ptr", family, "Ptr", name, "UShort", DllCall("GetUserDefaultUILanguage", "UShort"))
+        return regular ? StrGet(name, "UTF-16") : ""
     }
 
     ; Text at x, y (align 0), or centered around x, y (align 1); size in pixels; outline: a pen for a line around the letters. Returns {W, H}
