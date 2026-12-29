@@ -62,7 +62,7 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Your own commands first for a Markdown file"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>Screenshots</b>: <code>PrintScreen</code> takes an area, a window or the whole screen; add arrows, text or a mosaic, then copy, save or pin it in front (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots">more</a>)</td>
+<td width="50%" align="center"><b>Screenshots</b>: <code>PrintScreen</code> takes an area, a window or the whole screen; add arrows, text, a mosaic or a spotlight, then copy, save or pin it in front (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots">more</a>)</td>
 <td width="50%" align="center"><b>Long screenshots and recording</b>: scroll a whole page into one picture, record as MP4 or GIF, or read the text in a picture, all offline (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots#long-screenshots">more</a>)</td>
 </tr>
 <tr>

@@ -62,7 +62,7 @@
 <td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Markdown 文件: 自己的命令排在最前"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>截图</b>: 按 <code>PrintScreen</code> 截取区域、窗口或整个屏幕, 加上箭头、文字、马赛克, 然后复制、保存或贴在屏幕最前面 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh">说明</a>)</td>
+<td width="50%" align="center"><b>截图</b>: 按 <code>PrintScreen</code> 截取区域、窗口或整个屏幕, 加上箭头、文字、马赛克或聚光灯, 然后复制、保存或贴在屏幕最前面 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh">说明</a>)</td>
 <td width="50%" align="center"><b>长截图和录屏</b>: 自动滚动把整页拼成一张图, 录成 MP4 或 GIF, 还能识别图片里的文字, 都不联网 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh#长截图">说明</a>)</td>
 </tr>
 <tr>
