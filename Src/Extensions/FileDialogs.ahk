@@ -468,7 +468,7 @@ class FileDialogs {
             DllCall("PostMessageW", "Ptr", dialog, "UInt", message, "Ptr", message = 0x201, "Ptr", (y << 16) | x)
         started := A_TickCount
         while (A_TickCount - started < 1000) {
-            if ((thread := Win.GuiThreadInfo(dialog)) && thread.Caret = dialog && Abs(thread.CaretY - y) <= half)
+            if ((guiThread := Win.GuiThreadInfo(dialog)) && guiThread.Caret = dialog && Abs(guiThread.CaretY - y) <= half)
                 return true
             Sleep(10)
         }
