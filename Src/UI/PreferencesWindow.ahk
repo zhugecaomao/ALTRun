@@ -18,7 +18,7 @@
 ; has "<label key>.Desc".
 ;
 ; Usage:
-;   PreferencesWindow.Show([page, x, y])
+;   PreferencesWindow.Show([page, x, y, area])
 ;   PreferencesWindow.AddCommands(paths)   "Send to" while Preferences is open: added to the Commands page
 ;===============================================================================
 
@@ -45,7 +45,8 @@ class PreferencesWindow {
     static _tileOver := 0                                                  ; the most the page list's content was taller than the list while laying out its tiles (tests)
     ; pageIndex: the page's key (e.g. "Prefs.Page.Advanced"), or its number
     ; pageIndex: number or page key; "" = the first page, or the page shown when Preferences is already open (F2, the tray menu)
-    static Show(pageIndex := "", x := "", y := "") {
+    ; area: the work area to open on (the tray menu); "" = Win.AreaForWindow
+    static Show(pageIndex := "", x := "", y := "", area := "") {
         if IsObject(PreferencesWindow.Gui) {
             index := pageIndex = "" ? 0 : IsInteger(pageIndex) ? pageIndex : PreferencesWindow._PageIndex(pageIndex)
             if (index >= 1 && index <= PreferencesWindow.Pages.Length)
@@ -54,6 +55,8 @@ class PreferencesWindow {
             return
         }
         SearchWindow.Hide()
+        if !IsObject(area)
+            area := Win.AreaForWindow()                                     ; asked now: building the page may take a while on a slow PC
         PreferencesWindow.Working := PreferencesWindow.DeepCopy(AppSettings.Data), PreferencesWindow._opened := PreferencesWindow.DeepCopy(AppSettings.Data)
         PreferencesWindow.ShowActualStartup(PreferencesWindow.Working)
         HotkeyBox.Sides := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.HotkeySides") ? true : false
@@ -149,8 +152,8 @@ class PreferencesWindow {
             OnMessage(0x100, (wParam, lParam, msg, hwnd) => PreferencesWindow._OnSearchKey(wParam, hwnd))   ; Enter ↓ ↑ Esc in the search box
         }
 
-        height := PrefsForm.ButtonY + 41, place := PreferencesWindow.LowScreenPlace(PreferencesWindow.OuterHeight(g.Hwnd, height), Win.WorkAreaOfWindow(DllCall("GetForegroundWindow", "Ptr")))
-        lift := (place != "") ? 6 : 0                                       ; as far as the pages leave room (PreferencesFit): the whole button is above the taskbar
+        height := PrefsForm.ButtonY + 41
+        lift := PreferencesWindow.TooHigh(PreferencesWindow.OuterHeight(g.Hwnd, height), area) ? 6 : 0   ; as far as the pages leave room (PreferencesFit): the whole button is above the taskbar
         buttonY := " y" (PrefsForm.ButtonY - lift)
         help := g.AddButton("x12" buttonY " w85", I18n.T("Prefs.Help"))
         help.OnEvent("Click", (*) => PreferencesWindow.Help())
@@ -166,22 +169,22 @@ class PreferencesWindow {
         HotIfWinActive()
 
         PreferencesWindow._SelectRow(pageIndex)
-        given := IsInteger(x) && IsInteger(y), size := "w765 h" (height - lift)
-        if (!given && MonitorGetCount() > 1)                                ; on the monitor the user is working on, not always the primary one
-            g.Show("Hide " size), Win.CenterOnOwner(g.Hwnd), Win.KeepOnScreen(g.Hwnd), g.Show()
-        else
-            g.Show((given ? "x" x " y" y " " : place) size)
+        size := "w765 h" (height - lift)
+        if (IsInteger(x) && IsInteger(y))
+            g.Show("x" x " y" y " " size)
+        else                                                                ; AutoHotkey would center it on the primary monitor
+            g.Show("Hide " size), Win.CenterOnOwner(g.Hwnd, area), Win.KeepOnScreen(g.Hwnd), g.Show()
         pageList.Focus()                                                    ; focus in the page list: ↑ ↓ switch pages, so the first page's settings can't be changed by accident
         ; values the program fills in when opening don't count as changes; start recording once the controls' notifications are handled
         SetTimer(() => (PreferencesWindow._ready := true), -300)
     }
 
-    ; On a low screen (1920 x 1080 at 150 %) the window is a little higher than the work area; centered, as Windows places it, its title bar
-    ; would be cut off. It starts at the top then: only the empty strip below the buttons, a little higher, goes behind the taskbar. "" = centered
-    static LowScreenPlace(height, work := "") {
+    ; On a low screen (1920 x 1080 at 150 %) the window is a little higher than the work area. It starts at the top then, so the title bar can be
+    ; seen (Win.KeepOnScreen): only the empty strip below the buttons, a little higher, goes behind the taskbar
+    static TooHigh(height, work := "") {
         if !IsObject(work)
-            MonitorGetWorkArea(, , &top, , &bottom), work := {Top: top, Bottom: bottom}
-        return (height > work.Bottom - work.Top) ? "xCenter y" work.Top " " : ""
+            work := Win.WorkArea(MonitorGetPrimary())
+        return height > work.Bottom - work.Top
     }
     ; The height in pixels, with title bar and frame, of a window whose content is this high (in the units of Gui.Show)
     static OuterHeight(hwnd, height) {

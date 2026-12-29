@@ -185,7 +185,7 @@ Preferences → Appearance, on two tabs: **Theme** (the themes, and the buttons 
 | Density | `Normal` | Density for every theme: `Comfortable` (the theme's own size) / `Normal` / `Compact`, see [Themes](Themes#density). Upgrades get `Comfortable` (keeps the previous size) |
 | Width | 700 | Search window width (pixels, scaled with the display; at least 450) |
 | VisibleRows | 8 | Maximum number of result rows shown (1–9) |
-| ShowOn | `Mouse` | Which screen the search window opens on: `Mouse` the one with the mouse pointer / `Primary` the main screen / `Active` the one with the active window |
+| ShowOn | `Mouse` | Which screen the search window opens on: `Mouse` the one with the mouse pointer / `Primary` the main screen / `Active` the one with the active window. Preferences and the dialogs opened from the search window (e.g. a new custom command) open on the screen the search window is on; Preferences opened from the tray icon, on the one with the mouse pointer; opened with a hotkey while the search window is closed, on the one with the active window |
 | Fade | 0 | Fade the search window in and out when showing and hiding (about 120 ms in, up to the theme opacity; about 100 ms out); the window still gets focus at once, so typing is never delayed |
 | RememberPosition | 0 | Remember the position after dragging the search window (drag the empty space around the input box) |
 | Position | `{"X": 500, "Y": 200}` | The remembered position, in thousandths of the screen's work area: X 0 = far left, 1000 = far right; Y is the window's top edge measured from the top. Default = centered horizontally, 20% from the top |

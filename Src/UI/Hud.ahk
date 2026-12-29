@@ -4,7 +4,7 @@
 ; Like Alfred's "Copied to clipboard": a small rounded window in the current theme's colors and font,
 ; fading in, staying duration ms, fading out. Doesn't take focus; clicks go through.
 ; Fixed position: below the search window, centered, while it is open (above if there is no room below); otherwise low in the middle of a screen:
-;   - the search window just hid (e.g. after "Pin", within RecentWindowMs): the screen it was on
+;   - the search window just hid (e.g. after "Pin", SearchWindow.RecentArea): the screen it was on
 ;   - a window of ALTRun is active (Preferences...): its screen
 ;   - other times (snippet expansion, background notices): chosen like the search window by Appearance.ShowOn (primary screen / under the mouse / active window's)
 ;
@@ -80,8 +80,6 @@ class Hud {
         return {X: x, Y: y}
     }
 
-    static RecentWindowMs := 3000
-
     static _Anchor() {
         if SearchWindow.IsVisible() {
             try {
@@ -89,8 +87,8 @@ class Hud {
                 return {Window: {X: x, Y: y, W: w, H: h}, Area: Win.WorkAreaAt(x + w // 2, y + h // 2)}
             }
         }
-        if (IsObject(SearchWindow.LastArea) && A_TickCount - SearchWindow.HiddenAt < Hud.RecentWindowMs)
-            return {Window: "", Area: SearchWindow.LastArea}
+        if IsObject(area := SearchWindow.RecentArea())
+            return {Window: "", Area: area}
         if (hwnd := WinActive("ahk_pid " DllCall("GetCurrentProcessId"))) && IsObject(area := Win.WorkAreaOfWindow(hwnd))   ; about something done in Preferences, Window Info...: where that is
             return {Window: "", Area: area}
         return {Window: "", Area: Hud.ScreenArea(AppSettings.Appearance["ShowOn"])}

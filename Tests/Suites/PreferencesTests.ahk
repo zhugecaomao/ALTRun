@@ -1407,14 +1407,38 @@ class PreferencesTests {
     ; A screen lower than the window: at the top of the work area, so the title bar can be seen; else centered (as Windows places it)
     static LowScreen() {
         eq := (n, a, e) => TestRunner.Equal("LowScreen." n, a, e)
-        eq("1080 at 150 %", PreferencesWindow.LowScreenPlace(1037, {Top: 0, Bottom: 1008}), "xCenter y0 ")
-        eq("the taskbar at the top", PreferencesWindow.LowScreenPlace(1037, {Top: 72, Bottom: 1080}), "xCenter y72 ")
-        eq("high enough", PreferencesWindow.LowScreenPlace(691, {Top: 0, Bottom: 728}), "")
+        eq("1080 at 150 %", PreferencesWindow.TooHigh(1037, {Top: 0, Bottom: 1008}), true)
+        eq("the taskbar at the top", PreferencesWindow.TooHigh(1037, {Top: 72, Bottom: 1080}), true)
+        eq("high enough", PreferencesWindow.TooHigh(691, {Top: 0, Bottom: 728}), false)
         PreferencesWindow.Show(1)
         WinGetPos(, &y, , &h, PreferencesWindow.Gui.Hwnd), MonitorGetWorkArea(, , &top)
         eq("the height foreseen", PreferencesWindow.OuterHeight(PreferencesWindow.Gui.Hwnd, PrefsForm.ButtonY + 41), h)
         TestRunner.True("LowScreen.title bar on the screen (" y ")", y >= top)
         PreferencesWindow.Cancel()
+    }
+
+    ; Preferences opens on the search window's screen, not on that of the window active before (12-29); from the tray menu, on the one given.
+    ; With one monitor here, parts of its work area stand for the screens
+    static OpensOn() {
+        work := Win.WorkArea(MonitorGetPrimary())
+        part := (right, left := 0) => {Left: work.Left + left, Top: work.Top, Right: work.Right - right, Bottom: work.Bottom}
+        saved := {Opener: Win.OpenerArea, Area: SearchWindow.LastArea, At: SearchWindow.HiddenAt}
+        check(name, expected, area := "") {
+            PreferencesWindow.Show(1, , , area)
+            WinGetPos(&x, , &w, , PreferencesWindow.Gui.Hwnd), PreferencesWindow.Cancel()
+            middle := (expected.Left + expected.Right) // 2
+            TestRunner.True("OpensOn." name " (" x + w // 2 ", expected " middle ")", Abs(x + w // 2 - middle) <= 1)
+        }
+        try {
+            Win.OpenerArea := () => SearchWindow.RecentArea()
+            SearchWindow.LastArea := part(100), SearchWindow.HiddenAt := A_TickCount
+            check("the search window just hid", part(100))
+            SearchWindow.HiddenAt := A_TickCount
+            check("the tray menu", part(0, 100), part(0, 100))
+            SearchWindow.HiddenAt := A_TickCount - SearchWindow.RecentMs - 1
+            TestRunner.Equal("OpensOn.later: not known", SearchWindow.RecentArea(), "")
+            check("later: the active window's screen, else in the middle", work)
+        } finally Win.OpenerArea := saved.Opener, SearchWindow.LastArea := saved.Area, SearchWindow.HiddenAt := saved.At
     }
 
     static PreferencesFit() {
