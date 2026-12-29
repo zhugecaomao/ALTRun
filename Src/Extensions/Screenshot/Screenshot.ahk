@@ -28,6 +28,7 @@
 #Include Notice.ahk
 #Include Marks.ahk
 #Include Toolbar.ahk
+#Include FontPicker.ahk
 #Include Pin.ahk
 #Include Scroll.ahk
 #Include Record.ahk
@@ -145,7 +146,7 @@ class Words {
     static Tip(id) {
         tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color)\d+$", &m) ? m[1] : id))
         if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
-            return tip
+            return (id = "Font") ? tip ": " Marks.FontOf({Font: Marks.Style("Font")}) : tip
         return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
     }
 }
@@ -248,7 +249,7 @@ class Screenshot {
         DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), Screenshot.Note("captured")
         if Settings.Get("Cursor")
             Screenshot.DrawCursor(Screenshot.Screen.Dc, Screenshot.X, Screenshot.Y)
-        Marks.Source := Screenshot.Screen, Marks.Font := Words.Font
+        Marks.Source := Screenshot.Screen
     }
 
     ; The mouse pointer onto a picture whose top left corner is at left, top on the screen
@@ -520,7 +521,7 @@ class Screenshot {
         if (part = "Move" && Marks.Tool != "") {
             Marks.Selected := 0
             if (Marks.Tool = "Text") {
-                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Text: ""}), -1)
+                DllCall("ReleaseCapture"), Screenshot.Redraw(), SetTimer(() => Screenshot.TypeText({Type: "Text", X1: px, Y1: py, X2: px, Y2: py, Color: Marks.Color, Width: Marks.Width, Opacity: Marks.Opacity, Look: Marks.Look, Font: Marks.Font, Text: ""}), -1)
                 return 0
             }
             Marks.Current := Marks.New(px, py), Screenshot.Redraw()
@@ -687,6 +688,9 @@ class Screenshot {
         opacity := Settings.Recall("Opacity", 100), Marks.Opacity := IsInteger(opacity) ? Min(Max(Integer(opacity), 10), 100) : 100
         for head in Marks.Heads
             Marks.Head := (Settings.Recall("Head") = head) ? head : Marks.Head
+        for look in Marks.Looks
+            Marks.Look := (Settings.Recall("Look") = look) ? look : Marks.Look
+        font := Settings.Recall("Font"), Marks.Font := IsObject(font) ? "" : Gdip.FontName(font)
         Screenshot.Area := area, Screenshot.Adjusting := true, Screenshot.Start := "", Screenshot.RedrawAll(), Screenshot.Note("chosen " area.W " x " area.H)
         Screenshot.Bar := Toolbar([Marks.Tools*], Screenshot.Overlay.Hwnd, (id) => Screenshot.Do(id))
         Screenshot.Bar.Ids.Push("|", "Undo", "Redo", "|", "Scroll", "Record", "Ocr", "Pin", "Save", "|", "Cancel", "Done")
@@ -766,8 +770,8 @@ class Screenshot {
     static Do(id) {
         if TextTools.Match(id, "^(Width|Block|Color)(\d+)$", &m)
             return Screenshot.Restyle(m[1], Integer(m[2]))
-        if TextTools.Match(id, "^Head(\w+)$", &m)
-            return Screenshot.Restyle("Head", m[1])
+        if TextTools.Match(id, "^(Head|Look)(\w+)$", &m)
+            return Screenshot.Restyle(m[1], m[2])
         for tool in Marks.Tools
             if (tool = id) {
                 Screenshot.EndText(), Marks.Tool := (Marks.Tool = id) ? "" : id, Marks.Selected := 0
@@ -777,6 +781,7 @@ class Screenshot {
             case "Fill", "Dash": Screenshot.Restyle(id, Marks.Style(id) ? 0 : 1)
             case "Opacity": Screenshot.Restyle(id, Marks.NextOpacity(Marks.Style(id)))
             case "More":   Screenshot.PickColor()
+            case "Font":   Screenshot.PickFont()
             case "Undo":   Screenshot.EndText(), Marks.Undo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Redo":   Screenshot.EndText(), Marks.Redo(), Screenshot.RedrawAll(), Screenshot.RefreshBar()
             case "Cancel": ExitApp()
@@ -882,6 +887,13 @@ class Screenshot {
         Screenshot.KeysOn(false)
         if DllCall("comdlg32\ChooseColorW", "Ptr", cc)
             bgr := NumGet(cc, 24, "UInt"), Screenshot.Do("Color" ((bgr & 255) << 16 | bgr & 0xFF00 | bgr >> 16))
+        IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
+    }
+
+    static PickFont() {                                                     ; "": the usual one
+        Screenshot.KeysOn(false), name := FontPicker.Pick(Marks.FontOf({Font: Marks.Style("Font")}))
+        if (name != "")
+            Screenshot.Restyle("Font", (name = FontPicker.Usual) ? "" : name)
         IsObject(Screenshot.Editor) ? WinActivate(Screenshot.Editor.Gui.Hwnd) : Screenshot.KeysOn(true)   ; back to typing
     }
 
@@ -1234,11 +1246,12 @@ class TextEditor {
         SendMessage(0xB1, -1, -1, this.Edit), SendMessage(0xB1, StrLen(mark.Text), StrLen(mark.Text), this.Edit)
     }
     Restyle() {
-        color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), light := ((color >> 16 & 255) * 299 + (color >> 8 & 255) * 587 + (color & 255) * 114) / 1000 > 200
-        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", color), Marks.Font), this.Edit.Opt("Background" (light ? "404040" : "FFFFFF")), this.Fit()
+        color := this.Mark.Color, size := Marks.TextSize(this.Mark.Width), look := Marks.Of(this.Mark, "Look"), back := (look = "Box") ? color : (look = "Frame") ? Marks.Against(color) : Marks.Light(color, 200) ? 0x404040 : 0xFFFFFF
+        this.Edit.SetFont("s" Format("{:.2f}", size * 72 / A_ScreenDPI) " c" Format("{:06X}", (look = "Box") ? Marks.Against(color) : color), Marks.FontOf(this.Mark)), this.Edit.Opt("Background" Format("{:06X}", back)), this.Fit()
+        SendMessage(0xD3, 3, 0, this.Edit)                                  ; EM_SETMARGINS: another font brings its own, the letters would jump
     }
     Fit() {
-        this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width}), line := Marks.TextSize(this.Mark.Width) * 1.4
+        this.Mark.Text := StrReplace(this.Edit.Value, "`r"), size := Marks._TextArea({Text: this.Mark.Text = "" ? "W" : this.Mark.Text "W", Width: this.Mark.Width, Font: Marks.Of(this.Mark, "Font")}), line := Marks.TextSize(this.Mark.Width) * 1.4
         lines := StrSplit(this.Mark.Text, "`n").Length, w := Ceil(Max(size.W, line * 3)) + 8, h := Ceil(Max(line * Max(lines, 1), size.H)) + 6
         this.Edit.Move(0, 0, w, h)
         DllCall("SetWindowPos", "Ptr", this.Gui.Hwnd, "Ptr", -1, "Int", Screenshot.X + this.Mark.X1 - 2, "Int", Screenshot.Y + this.Mark.Y1 - 1, "Int", w, "Int", h, "UInt", 0x50)

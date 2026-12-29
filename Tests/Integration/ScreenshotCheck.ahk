@@ -42,7 +42,7 @@ TextOf(window) {                                                            ; ""
 State(name := "") {                                                         ; what the program remembers: a value ("" when there is none), or all of it in one line
     text := ""
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
-    return (name = "") ? text : RegExMatch(text, '"' name '": (-?\d+)', &m) ? m[1] : ""
+    return (name = "") ? text : RegExMatch(text, '"' name '": (?:(-?\d+)|"([^"]*)")', &m) ? m[1] m[2] : ""
 }
 ; The text of a notice whose program is busy: WinGetText asks that program and waits, and by its answer the notice is gone
 TextNow(window) {
@@ -355,6 +355,28 @@ EditPart() {
         tip := P(300 - Round(25 * Scale), 130) != "3366CC", wing := P(300 - Round(30 * Scale), 130 + Round(7 * Scale)) != "3366CC", tail := P(200 + Round(16 * Scale), 130 + Round(5 * Scale)) != "3366CC"
         Check("arrowhead: " head ", remembered", tip = (head != "Hollow") && (head = "Hollow" || wing = (head != "Open")) && tail = (head = "Both") && InStr(State(), '"' head '"'), tip " " wing " " tail " " State())
     }
+    ; the looks of a text, after its font (32 wide): what is left of the letters, and whether there is white in them
+    FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
+    for look in ["Plain", "Outline", "Box", "Frame"] {
+        pid := Begin(), Press("Text"), Press(2, 2), At(after + 72 + 24 * A_Index - 12), Select(200, 110), SendText("HHHH"), Sleep(200), Shot("m19-typing-" look), Press("Done")
+        beside := P(200 - Round(6 * Scale), 110 + Round(20 * Scale)), white := 0
+        Loop 60
+            white += Clip(200 + A_Index, 110 + Round(20 * Scale)).Color = "FFFFFF"
+        Check("a text: " look ", remembered", beside = (look = "Box" ? color : look = "Frame" ? "FFFFFF" : "3366CC") && (white > 0) = (look != "Plain") && State("Look") = look, beside " " white " " State())
+    }
+    pid := Begin(), Press("Text"), Press(1, 2)
+    for look in ["Plain", "Outline", "Box", "Frame"]
+        At(after + 72 + 24 * A_Index - 12), Select(200, 60 * A_Index - 40), SendText(look " 123"), Sleep(150), Select(420, 240)
+    Press("Text"), Select(210, 32), Shot("m19-done"), At(after + 72 + 24 * 3 - 12), Shot("m19-selected"), Press("Done"), beside := P(200 - Round(4 * Scale), 20 + Round(14 * Scale))
+    Check("a text selected: another look, the others as they were", beside = color && P(200 - Round(4 * Scale), 80 + Round(14 * Scale)) = "3366CC" && P(200 - Round(4 * Scale), 200 + Round(14 * Scale)) = "FFFFFF", beside)
+    ; its font: from the menu for what is typed next, then while typing, and any other one from the list of all
+    FontMenu(keys, name := "") => (At(after + 56), opened := WaitFor(() => WinExist("ahk_class #32768 ahk_pid " pid)), Sleep(200), (name != "") && Shot(name), Send(keys), Sleep(300), opened)
+    Typed() => ControlGetText("Edit1", "ALTRun Screenshot Text ahk_pid " pid)
+    pid := Begin(), Press("Text"), Press(2, 2), first := FontMenu("{Down 4}{Enter}", "m20-fonts"), Select(200, 40), SendText("Font"), Sleep(200), Shot("m21-consolas"), second := FontMenu("{Down 3}{Enter}"), SendText("ab"), Sleep(200), typed_ := Typed(), Shot("m22-font"), Press("Done")
+    Check("the menu of fonts, typing goes on", first && second && typed_ = "Fontab" && State("Font") = "Times New Roman", typed_ " " State())
+    pid := Begin(), Press("Text"), FontMenu("{Esc}"), Select(200, 40), SendText("Font"), FontMenu("{Up}{Enter}"), dialog := WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), Shot("m23-font-list"), Send("{Esc}")
+    closed := WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), SendText("cd"), Sleep(200), typed_ := Typed(), FontMenu("{Up}{Enter}"), WinWait("Choose a Font ahk_pid " pid, , 25), Sleep(500), SendText("Arial"), Sleep(200), Send("{Enter}"), WinWaitClose("Choose a Font ahk_pid " pid, , 5), Sleep(200), Shot("m24-other-font"), Press("Done"), WaitPicture()
+    Check("any other font: closed, then chosen", dialog && closed && typed_ = "Fontcd" && State("Font") = "Arial", typed_ " " State())
     FileDelete(out "\state.json"), FileAppend(kept, out "\state.json", "UTF-8-RAW")
     ; remembered: the last area
     EnvSet("ALTRUN_SHOT", base "copy"), A_Clipboard := "", Run(program ' "' script '" last', , , &pid), WaitPicture(), r := Clip(), Check("last area again", r.W = W && r.H = H, r.W " x " r.H), ProcessClose(pid)

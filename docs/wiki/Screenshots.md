@@ -73,11 +73,22 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
   | Opacity (`100%`) | All but mosaic and blur | Each click goes on: 100%, 75%, 50%, 25%, then 100% again; `Ctrl`+wheel changes it by 10%, down to 10%. The button is highlighted while it isn't 100%. What is below can be seen through it, so don't cover a password with such a mark |
   | Dashed | Rectangle, rounded rectangle, ellipse, line, arrow | Draws the line in dashes; the head of an arrow stays whole |
   | Arrowhead | Arrow | Full, outlined, of two lines, or full ones at both ends |
+  | Font (`Aa`) | Text | A menu of common fonts this PC has, or **Other Font...** for a list of all of them with a sample (type the first letters to get there). The button shows the letters in the font chosen, its tip the name |
+  | Look | Text | Letters only, with an outline, on a box, or in a frame; see **Text** below |
   | Size | Mosaic, blur | Small, medium, large |
 
 - **Cloud**: the revision cloud of technical drawings. Drag from one corner to the other: arcs go around that rectangle, curving outwards. A thicker line has larger arcs; they stay inside the rectangle you dragged
 - **Hiding something for certain**: mosaic and blur make text hard to read, but short numbers have been worked out from such pictures. For a password, an account or phone number use a filled rectangle
-- **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it
+- **Text**: click where it should start and type. `Enter` starts a new line; click beside it (or `Ctrl+Enter`) when done. Double-click a text to change it. The font, look, color and size can also be changed while you type; you type on where you were
+
+  | Look | What you get | Good for |
+  |---|---|---|
+  | Letters only | The letters in the color chosen | A plain background |
+  | Outline | The letters in the color, with a white line around them (black for light colors such as yellow or white) | A photo or a busy background |
+  | Box | A box with round corners in the color, white letters on it (black on light colors) | A title or a warning |
+  | Frame | A white box with a frame and letters in the color (black for light colors) | A note beside a drawing |
+
+  The box and frame go out a little around the letters, which stay where you typed them. While you type, the outline and frame aren't shown yet; they appear when you are done. Without a choice the text has the font of the notices of ALTRun. A font that is no longer on the PC is replaced by that one too. Font and look are remembered for the next text
 - **Cover e-mail addresses and phone numbers** (off by default, in Preferences → Screenshots → Picture and file): looks for them as soon as an area is chosen and covers each with a gray block (it reads the text offline, about 2 seconds); you can draw meanwhile. Copying, saving, pinning or reading the text before that waits for it, and another area is looked at again. Text that is read (OCR) leaves out what is covered. To show one after all, click its block and press `Delete`. It can miss some or take something else for one, so look before you send the picture. Long screenshots and recordings aren't covered
 - **Move it, change its size**: a mark just drawn has handles, the tool stays chosen. Drag a handle to change its size, the mark itself to move it (the arrow keys move it by 1 pixel, with `Ctrl` by 10), `Delete` removes it. Drag anywhere else to draw the next one; to start the next one on the mark just drawn, hold `Ctrl`
 

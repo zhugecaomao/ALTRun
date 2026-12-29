@@ -227,8 +227,31 @@ class Gdip {
         return area
     }
 
-    ; Text at x, y (align 0), or centered around x, y (align 1); size in pixels. Returns {W, H}
-    static Text(g, text, font, size, brush, x, y, align := 0, bold := false) {
+    ; The name of a font as Windows shows it (in its own language); "" when it isn't there or can't be drawn: GDI+ takes no bitmap fonts
+    static FontName(name) {
+        Gdip.Start(), family := 0
+        if (name = "" || DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", name, "Ptr", 0, "Ptr*", &family))
+            return ""
+        name := Gdip._FamilyName(family), DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family)
+        return name
+    }
+    static FontNames() {                                                    ; every font it can draw with
+        Gdip.Start(), names := []
+        DllCall("gdiplus\GdipNewInstalledFontCollection", "Ptr*", &fonts := 0), DllCall("gdiplus\GdipGetFontCollectionFamilyCount", "Ptr", fonts, "Int*", &count := 0)
+        families := Buffer(8 * Max(count, 1), 0), DllCall("gdiplus\GdipGetFontCollectionFamilyList", "Ptr", fonts, "Int", count, "Ptr", families, "Int*", &count)
+        Loop count
+            if ((name := Gdip._FamilyName(NumGet(families, (A_Index - 1) * 8, "Ptr"))) != "")
+                names.Push(name)
+        return names
+    }
+    static _FamilyName(family) {
+        DllCall("gdiplus\GdipIsStyleAvailable", "Ptr", family, "Int", 0, "Int*", &regular := 0)   ; a few have only a bold or italic one
+        name := Buffer(64, 0), DllCall("gdiplus\GdipGetFamilyName", "Ptr", family, "Ptr", name, "UShort", DllCall("GetUserDefaultUILanguage", "UShort"))
+        return regular ? StrGet(name, "UTF-16") : ""
+    }
+
+    ; Text at x, y (align 0), or centered around x, y (align 1); size in pixels; outline: a pen for a line around the letters. Returns {W, H}
+    static Text(g, text, font, size, brush, x, y, align := 0, bold := false, outline := 0) {
         family := 0, face := 0, format := 0
         if DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", font, "Ptr", 0, "Ptr*", &family)
             DllCall("gdiplus\GdipGetGenericFontFamilySansSerif", "Ptr*", &family)
@@ -240,7 +263,11 @@ class Gdip {
         w := NumGet(bounds, 8, "Float"), h := NumGet(bounds, 12, "Float")
         if brush {
             NumPut("Float", align ? x - w / 2 : x, "Float", align ? y - h / 2 : y, layout)
-            DllCall("gdiplus\GdipDrawString", "Ptr", g, "WStr", text, "Int", -1, "Ptr", face, "Ptr", layout, "Ptr", format, "Ptr", brush)
+            if outline {
+                DllCall("gdiplus\GdipCreatePath", "Int", 1, "Ptr*", &path := 0), DllCall("gdiplus\GdipAddPathString", "Ptr", path, "WStr", text, "Int", -1, "Ptr", family, "Int", bold ? 1 : 0, "Float", size, "Ptr", layout, "Ptr", format)
+                DllCall("gdiplus\GdipDrawPath", "Ptr", g, "Ptr", outline, "Ptr", path), DllCall("gdiplus\GdipFillPath", "Ptr", g, "Ptr", brush, "Ptr", path), DllCall("gdiplus\GdipDeletePath", "Ptr", path)
+            } else
+                DllCall("gdiplus\GdipDrawString", "Ptr", g, "WStr", text, "Int", -1, "Ptr", face, "Ptr", layout, "Ptr", format, "Ptr", brush)
         }
         DllCall("gdiplus\GdipDeleteStringFormat", "Ptr", format), DllCall("gdiplus\GdipDeleteFont", "Ptr", face), DllCall("gdiplus\GdipDeleteFontFamily", "Ptr", family)
         return {W: w, H: h}
