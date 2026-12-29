@@ -46,7 +46,11 @@ TextOf(window) {                                                            ; ""
     try return WinGetText(window)
     return ""
 }
+global started := 0                                                         ; the last screenshot program
 State(name := "") {                                                         ; what the program remembers: a value ("" when there is none), or all of it in one line
+    global started
+    if started                                                              ; it writes a little later, or when it ends
+        ProcessWaitClose(started, 5)
     text := ""
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (?:(-?\d+)|"([^"]*)")', &m) ? m[1] m[2] : ""
@@ -58,7 +62,8 @@ TextNow(window) {
 }
 Copied() => DllCall("IsClipboardFormatAvailable", "UInt", 8)                ; a picture is on the clipboard
 Start() {
-    A_Clipboard := "", Run(program ' "' script '"', , , &pid)
+    global started
+    A_Clipboard := "", Run(program ' "' script '"', , , &pid), started := pid
     if !WinWait("ALTRun Screenshot ahk_pid " pid, , 10)
         Say("INFO no overlay; windows of the process: " Windows(pid))
     Sleep(300), pids.Push(pid)
@@ -334,9 +339,12 @@ EditPart() {
         found := found || Clip(200 + A_Index, 132).Color = "0078D7"
     Check("... its color changed", found)
     pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Send("{Esc}"), Sleep(200), Check("Esc: only the tool", ProcessExist(pid) != 0), Send("{Esc}"), Check("Esc again: ends", !ProcessWaitClose(pid, 3))
-    ; selected: a handle isn't one of the white squares of the area's outline. Only on the screen, not in the picture
-    pid := Begin(), Press("Rect"), Line(330, 180, 420, 220), MouseMove(L + 250, T + 60, 2), Sleep(150), Shot("m30-selected"), handle := SubStr(PixelGetColor(L + 420, T + 220), 3), square := SubStr(PixelGetColor(L + W - 1, T + H - 1), 3), Press("Undo"), Press("Done")
-    Check("selected: its handles cream, those of the area white", handle ~= "^F[0-9A-F][C-F][0-9A-F][5-D]" && square = "FFFFFF", handle " " square), Check("... none left in the picture", P(420, 220) = "3366CC", P(420, 220))
+    ; selected: the handles of a mark and of the area; the area's outline dashed. Only on the screen, not in the picture
+    pid := Begin(), Press("Rect"), Line(330, 180, 420, 220), MouseMove(L + 250, T + 60, 2), Sleep(150), Shot("m30-selected"), handle := SubStr(PixelGetColor(L + 420, T + 220), 3), corner := SubStr(PixelGetColor(L + W, T + H), 3), dark := light := 0
+    Loop 12
+        dash := SubStr(PixelGetColor(L + 40 + A_Index, T - 1), 3), dark += dash = "0078D7", light += dash = "B8D9F4"
+    Press("Undo"), Press("Done"), Check("selected: its handles cream, those of the area too", handle ~= "^F[0-9A-F][C-F][0-9A-F][5-D]" && corner ~= "^F[0-9A-F][C-F][0-9A-F][5-D]", handle " " corner)
+    Check("the area: a dashed outline", dark = 6 && light = 6, dark " " light), Check("... none left in the picture", P(420, 220) = "3366CC", P(420, 220))
     ; just drawn: selected with the tool still chosen. A corner makes it larger, its line moves it, another is drawn inside it; undone one by one
     Send("{Esc}"), color := "", pid := Begin(), Press("Rect"), Line(200, 20, 300, 80), Shot("m11-drawn"), Line(300, 80, 340, 100), Shot("m12-larger"), Line(200, 40, 190, 40), Line(230, 40, 270, 70), Press("Done"), color := P(190, 60)
     Check("just drawn: larger by its corner, moved by its line, the next one inside", color != "3366CC" && color != "FF8800" && P(330, 60) = color && P(250, 100) = color && P(230, 60) = color && P(300, 60) = "3366CC" && P(200, 60) = "FF8800", P(190, 60) " " P(330, 60) " " P(250, 100) " " P(230, 60) " " P(300, 60) " " P(200, 60))

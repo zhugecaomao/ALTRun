@@ -214,8 +214,7 @@ class Marks {
         return found
     }
 
-    ; The mark selected: a blue dashed frame close around it (not around a line: its ends show it) and its handles, cream with a dark
-    ; edge and those of the corners larger. So they aren't taken for the squares of the outline of the area, blue and white
+    ; The mark selected: a blue dashed frame close around it (not around a line: its ends show it) and its handles
     static PaintSelected(g, mark) {
         s := Marks.Scale, line := Max(Round(2 * s), 1), handles := Marks.Handles(mark)
         if (mark.Type != "Line" && mark.Type != "Arrow") {
@@ -225,11 +224,16 @@ class Marks {
             DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", g, "Int", 4), DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 3)
         }
         Loop handles.Length {                                               ; the corners last: on a small mark they are above the sides
-            handle := handles[handles.Length + 1 - A_Index], half := Round((StrLen(handle.Id) = 1 ? 4 : 5) * s), size := 2 * half, x := handle.X - half, y := handle.Y - half
-            rect := Buffer(16), NumPut("Float", x, "Float", y, "Float", size, "Float", size, rect), fill := 0
-            DllCall("gdiplus\GdipCreateLineBrushFromRect", "Ptr", rect, "UInt", 0xFFFFF8E8, "UInt", 0xFFFFCB55, "Int", 2, "Int", 3, "Ptr*", &fill)   ; from the upper left to the lower right
-            Gdip.Round(g, Gdip.Pen(0x202020, Max(Floor(s), 1)), fill, x, y, size, size, 1.5 * s), DllCall("gdiplus\GdipDeleteBrush", "Ptr", fill)
+            handle := handles[handles.Length + 1 - A_Index], Marks.PaintHandle(g, handle.X, handle.Y, StrLen(handle.Id) != 1)
         }
+    }
+
+    ; What to pull at, of a mark or of the area chosen: cream with a dark edge: large at a corner or an end, smaller on a side
+    static PaintHandle(g, x, y, large) {
+        s := Marks.Scale, half := Round((large ? 5 : 4) * s), size := 2 * half, x -= half, y -= half
+        rect := Buffer(16), NumPut("Float", x, "Float", y, "Float", size, "Float", size, rect), fill := 0
+        DllCall("gdiplus\GdipCreateLineBrushFromRect", "Ptr", rect, "UInt", 0xFFFFF8E8, "UInt", 0xFFFFCB55, "Int", 2, "Int", 3, "Ptr*", &fill)   ; from the upper left to the lower right
+        Gdip.Round(g, Gdip.Pen(0x202020, Max(Floor(s), 1)), fill, x, y, size, size, 1.5 * s), DllCall("gdiplus\GdipDeleteBrush", "Ptr", fill)
     }
 
     ; A handle pulled by dx, dy; from: the mark as it was before; straight: Shift, as while drawing
