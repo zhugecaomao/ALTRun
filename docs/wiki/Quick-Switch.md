@@ -92,11 +92,13 @@ Untick **GIMP dialogs (open / save / export)** under **Dialogs** to leave them a
 
 ## Programs tested
 
-Nothing to set up in these: their Open and Save As dialogs are Windows' standard ones, and the folder panel and `Ctrl+G` were tested in both. The name Save As suggests stays.
+Nothing to set up in these: their Open and Save As dialogs are Windows' standard ones, and `Ctrl+G` was tested in those listed. The name Save As suggests stays.
 
 | Program | Tested |
 |---|---|
-| Google Chrome 159, Mozilla Firefox 162 | Open File, Save Page As |
+| Microsoft Office (Word, Excel) | Save As. File → Save As shows a page of Office's own first: press `F12` (`Ctrl+F12` for Open), or click **Browse** there |
+| Notepad, Paint | Open, Save As |
+| Microsoft Edge 159, Google Chrome 159, Mozilla Firefox 162 | Open File, Save Page As |
 | Visual Studio Code 1.151 | Open File, Open Folder, Save As |
 | Notepad++ 8.9 | Open, Save As |
 | LibreOffice 26.8 | Open, Save As (with "Use LibreOffice dialogs" off, as it is by default) |

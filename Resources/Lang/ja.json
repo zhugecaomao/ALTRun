@@ -1219,7 +1219,7 @@
   "Prefs.QSFavoritesFlat": "お気に入りメニューでサブフォルダーを表示しない",
   "Prefs.QSFavoritesFlat.Desc": "お気に入りはそれぞれ 1 項目になります。クリックするとすぐ移動し、マウスを乗せてもサブメニューは開かず、サブフォルダーも読み込みません (ハードディスクの回転を待ちません)。",
   "Prefs.QSStandard": "標準の「開く」「保存」ダイアログ (多くのプログラム)",
-  "Prefs.QSStandard.Desc": "例: AutoCAD, AutoCAD LT, Chrome, Firefox, VS Code, Notepad++, LibreOffice",
+  "Prefs.QSStandard.Desc": "例: Microsoft Office, メモ帳, ペイント, Edge, Chrome, Firefox, AutoCAD, AutoCAD LT, VS Code, Notepad++, LibreOffice",
   "Prefs.QSBrowse": "「フォルダーの参照」ダイアログ (フォルダーツリーのみ)",
   "Prefs.QSExtract": "WinRAR / 7-Zip の解凍ウィンドウ (フォルダーの入力のみ)",
   "Prefs.QSAdmin": "管理者として実行中のプログラムのダイアログ",

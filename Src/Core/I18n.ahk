@@ -1825,7 +1825,7 @@ class I18n {
         s["Prefs.Section.QSDialogs"]    := "Dialogs"
         s["Prefs.Section.QSAuto"]       := "When a dialog opens"
         s["Prefs.QSStandard"]           := "Standard Open / Save dialogs (most programs)"
-        s["Prefs.QSStandard.Desc"]      := "Such as AutoCAD, AutoCAD LT, Chrome, Firefox, VS Code, Notepad++ and LibreOffice."
+        s["Prefs.QSStandard.Desc"]      := "Such as Microsoft Office, Notepad, Paint, Edge, Chrome, Firefox, AutoCAD, AutoCAD LT, VS Code, Notepad++ and LibreOffice."
         s["Prefs.QSBrowse"]             := "Browse for Folder dialogs (folder tree only)"
         s["Prefs.QSExtract"]            := "WinRAR / 7-Zip extract windows (fills in the folder only)"
         s["Prefs.QSAdmin"]              := "Dialogs of programs running as administrator"

@@ -1219,7 +1219,7 @@
   "Prefs.QSFavoritesFlat": "收藏菜单不展开子文件夹",
   "Prefs.QSFavoritesFlat.Desc": "每个收藏只有一项: 点一下直接跳过去, 鼠标移上去不会弹出子菜单, 也不读它的子文件夹 (机械硬盘不用等它转起来)",
   "Prefs.QSStandard": "标准的 打开 / 保存 对话框 (大多数程序)",
-  "Prefs.QSStandard.Desc": "例如 AutoCAD, AutoCAD LT, Chrome, Firefox, VS Code, Notepad++, LibreOffice",
+  "Prefs.QSStandard.Desc": "例如 Microsoft Office, 记事本, 画图, Edge, Chrome, Firefox, AutoCAD, AutoCAD LT, VS Code, Notepad++, LibreOffice",
   "Prefs.QSBrowse": "浏览文件夹 对话框 (只有文件夹树)",
   "Prefs.QSExtract": "WinRAR / 7-Zip 解压窗口 (只填入文件夹)",
   "Prefs.QSAdmin": "以管理员身份运行的程序的对话框",
