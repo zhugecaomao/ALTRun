@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (`ahk_class #32770`, on by default; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+Under **Dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
 
 ## Adding a program with Detect
 
@@ -54,6 +54,14 @@ Many programs still pick a folder with the older "Browse for Folder" dialog: a f
 ## WinRAR and 7-Zip extract windows
 
 The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Dialogs** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
+
+## AutoCAD and AutoCAD LT
+
+The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs, including AutoCAD / AutoCAD LT)**, on by default. Tested with AutoCAD LT 2026.
+
+- To leave only AutoCAD alone, add it to **Never in** with [Detect](#adding-a-program-with-detect); to switch off only the automatic jump, add it to **No auto jump in**.
+- AutoCAD asks for the file on the command line instead of showing a dialog: its system variable `FILEDIA` is 0. Type `FILEDIA` and set it to 1.
+- AutoCAD running as administrator: see [Programs running as administrator](#programs-running-as-administrator).
 
 ## WPS Office
 
