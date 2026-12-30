@@ -479,7 +479,7 @@ class I18n {
         s["Sys.ConfirmHide"]           := "Remove '{1}' from search results?`n`nYou can restore it in Preferences > Features."
         s["Sys.NoIP"]                  := "No IP address found."
         s["Sys.IPCopied"]              := "IP address (the first one is copied)"
-        s["Sys.NoFolder"]              := "No Total Commander, Directory Opus, Arke, ZSDesk or File Explorer folder found."
+        s["Sys.NoFolder"]              := "No Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer folder found."
         s["Text.Upper"]                := "Clipboard: UPPERCASE"
         s["Text.Lower"]                := "Clipboard: lowercase"
         s["Text.Title"]                := "Clipboard: Title Case"
@@ -1012,7 +1012,7 @@ class I18n {
         s["Prefs.SaveLog"]             := "Write a debug log"
         s["Prefs.SaveLog.Desc"]        := "Writes %Temp%\ALTRun.log for troubleshooting. Normally leave it off."
         s["Prefs.FileManager"]         := "File manager"
-        s["Prefs.FileManager.Desc"]     := 'Program that opens folders, e.g. Total Commander, Directory Opus, Arke or ZSDesk; parameters allowed, {path} = the path. Default: explorer.exe. <a href="{1}">Examples</a>'
+        s["Prefs.FileManager.Desc"]     := 'Program that opens folders, e.g. Total Commander, Directory Opus, XYplorer, Arke or ZSDesk; parameters allowed, {path} = the path. Default: explorer.exe. <a href="{1}">Examples</a>'
         s["Prefs.SwitchToOpenFolder"] := "Switch to a folder that is already open"
         s["Prefs.SwitchToOpenFolder.Desc"] := "When a folder you open in ALTRun is already open in a File Explorer window or tab, even a minimized one, ALTRun switches to it instead of opening it a second time. Ctrl+Enter on a file switches to its folder and selects the file. The tab you are using keeps its own folder, and a folder that isn't open yet opens as usual. Only works with File Explorer as the file manager."
         s["Prefs.FolderNewTab"] := "Open folders in a new tab"
@@ -1805,11 +1805,11 @@ class I18n {
         s["Prefs.QSOn"]                 := "Quick switch"
         s["Prefs.QSAutoJump"]           := "Jump automatically"
         s["Prefs.QSHotkey"]             := "Hotkey"
-        s["Prefs.QSHotkey.Desc"]        := "Jumps to the folder of the Total Commander, Directory Opus, Arke, ZSDesk or File Explorer window you used last."
+        s["Prefs.QSHotkey.Desc"]        := "Jumps to the folder of the Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer window you used last."
         s["Prefs.QSMenu"]              := "Hotkey"
         s["Prefs.QSPanel"]             := "Show the folder panel below dialogs"
         s["Prefs.QSPanelSection"]      := "Folder panel"
-        s["Prefs.QSPanelSection.Desc"] := "Below Open / Save dialogs: both panels of every Total Commander and Arke window, Directory Opus, ZSDesk and Explorer windows, recent folders and a search box; favorite folders are in the star menu. Click a folder to jump there. Colors follow the ALTRun theme."
+        s["Prefs.QSPanelSection.Desc"] := "Below Open / Save dialogs: both panels of every Total Commander, XYplorer and Arke window, Directory Opus, ZSDesk and Explorer windows, recent folders and a search box; favorite folders are in the star menu. Click a folder to jump there. Colors follow the ALTRun theme."
         s["Prefs.QSMenuSection"]       := "Going to the panel"
         s["Prefs.QSMenuSection.Desc"]  := "In a dialog, press the hotkey to jump into the panel's search box, then ↑ ↓ to pick, Enter to jump, Esc to go back. Also works when the panel is not shown automatically."
         s["Prefs.QSPanelSearch"]       := "Search box finds"
@@ -2047,6 +2047,7 @@ class I18n {
         s["QuickSwitch.TagTCOther"]    := "Total Commander (other panel)"
         s["QuickSwitch.TagOpus"]       := "Directory Opus"
         s["QuickSwitch.TagOpusOther"]  := "Directory Opus (other side)"
+        s["QuickSwitch.TagXYplorerOther"] := "XYplorer (other pane)"
         s["QuickSwitch.TagArkeOther"]  := "Arke (other pane)"
         s["QuickSwitch.TagArkeTab"]    := "Arke (other tab)"
         s["QuickSwitch.TagExplorer"]   := "File Explorer"
@@ -2070,7 +2071,7 @@ class I18n {
         s["QuickSwitch.MoreFolders"] := "{1} more folders"
         s["QuickSwitch.NoDialogFolder"] := "Can't read the dialog's current folder."
         s["QuickSwitch.ElevatedDialog"] := "This dialog's program runs as administrator. To jump here, turn on Preferences → Quick Switch → Dialogs of programs running as administrator."
-        s["QuickSwitch.NoFileManager"] := "No Total Commander, Directory Opus, Arke, ZSDesk or File Explorer window is open."
+        s["QuickSwitch.NoFileManager"] := "No Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer window is open."
         return s
     }
 }

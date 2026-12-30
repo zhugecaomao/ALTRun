@@ -138,6 +138,7 @@
 #Include %A_ScriptDir%\FakeEverything.ahk
 #Include %A_ScriptDir%\FakeArke.ahk
 #Include %A_ScriptDir%\FakeZSDesk.ahk
+#Include %A_ScriptDir%\FakeXYplorer.ahk
 #Include %A_ScriptDir%\Bench\FileIndexBench.ahk
 #Include %A_ScriptDir%\Integration\DelayedStartCheck.ahk
 #Include %A_ScriptDir%\Integration\AdminDialogCheck.ahk
