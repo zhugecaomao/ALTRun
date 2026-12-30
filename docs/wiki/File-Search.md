@@ -277,7 +277,7 @@ Preferences → File Search has the switch **Turn on file search** at the top (t
 | Tab | What is there |
 |---|---|
 | **Starting a search** | **In the search box**: `Space` and `'` (apostrophe). **Keywords**: for files, for folders only, and File types (`doc`, `pic`...). **Recent files**: the keyword, and what `recent` lists |
-| **Results and browsing** | **File search**: how many results at most. **Normal search**: also show files there, how their names match, from how many letters and how many at most. **Browsing folders**. **File Explorer**: Type to Search |
+| **Results and browsing** | **Number of results**: how many at most. **Normal search**: also show files there, how their names match, from how many letters and how many at most. **Browsing folders**. **File Explorer**: Type to Search |
 
 ![Preferences → File Search → Starting a search](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-filesearch.png)
 
