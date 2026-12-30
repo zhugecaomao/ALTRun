@@ -506,7 +506,7 @@ class FileDialogs {
         title := "", FileDialogs.LastTyped := true
         try title := WinGetTitle("ahk_id " dialog)
         if FileDialogs.IsGtkOpenTitle(title) {
-            SendText("/"), SendInput("^a"), SendText(folder), Sleep(200)    ; as text: with an input method on, the key would be a Chinese mark
+            SendInput("{NumpadDiv}^a"), SendText(folder), Sleep(200)        ; the number pad's "/": an input method leaves it alone
             return SendInput("{Delete}{Enter}")
         }
         put := FileDialogs._gtkPut, folder := RTrim(folder, "\") "\"
