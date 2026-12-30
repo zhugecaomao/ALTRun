@@ -104,18 +104,23 @@ class BlenderDialog {
     static IsFolder(text) => TextTools.Match(text, "^([A-Za-z]:|[\\/]{2})") > 0
 
     ; The mouse into the window, unless it is there: {From, At: a point}, 0 when it stays. Either way it moves by a pixel, as Blender only
-    ; knows where it is once it moved
+    ; knows where it is once it moved. A window that has just opened may not be in its place yet: waited for (CoveredMs)
+    static CoveredMs := 1000
     static _MouseInto(dialog) {
-        point := BlenderDialog._Mouse()
-        if BlenderDialog._Shows(dialog, point.X, point.Y)
-            return (BlenderDialog._MoveTo(point), 0)
-        WinGetClientPos(&x, &y, &w, &h, "ahk_id " dialog)
-        for down in [45, 25, 65, 10, 85]                                    ; percent; ALTRun's folder panel or another window may cover a part
-            if BlenderDialog._Shows(dialog, px := x + w * 60 // 100, py := y + h * down // 100) {
-                BlenderDialog._MoveTo({X: px, Y: py})
-                return {From: point, At: {X: px, Y: py}}
-            }
-        throw Error("it is covered by other windows")
+        point := BlenderDialog._Mouse(), started := A_TickCount
+        loop {
+            if BlenderDialog._Shows(dialog, point.X, point.Y)
+                return (BlenderDialog._MoveTo(point), 0)
+            WinGetClientPos(&x, &y, &w, &h, "ahk_id " dialog)
+            for down in [45, 25, 65, 10, 85]                                ; percent; ALTRun's folder panel or another window may cover a part
+                if BlenderDialog._Shows(dialog, px := x + w * 60 // 100, py := y + h * down // 100) {
+                    BlenderDialog._MoveTo({X: px, Y: py})
+                    return {From: point, At: {X: px, Y: py}}
+                }
+            if (A_TickCount - started > BlenderDialog.CoveredMs)
+                throw Error("it is covered by other windows")
+            Sleep(20)
+        }
     }
 
     ; As a move of the mouse itself, so it comes before the keys sent next
