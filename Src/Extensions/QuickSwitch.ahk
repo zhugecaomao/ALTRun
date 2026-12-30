@@ -2,7 +2,7 @@
 ; QuickSwitch.ahk - quick folder jumps in open / save dialogs (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Like Listary's "Quick Switch": in an Open / Save dialog, the hotkey (Ctrl+G by default) jumps the dialog to the
-; folder open in the file manager used last: Total Commander, Directory Opus, Arke, ZSDesk or File Explorer (see FileManagerFolder).
+; folder open in the file manager used last: Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer (see FileManagerFolder).
 ; AutoSwitch = 1: switching from one of them to a dialog jumps automatically. AutoSwitchOnOpen = 1: a dialog that has just opened
 ; jumps too, once, to the folder of the file manager used last (the frontmost one), e.g. Ctrl+O in Word after working in Explorer.
 ; The folder panel (ShowPanel, on by default, like Listary's Quick Switch window): as soon as a dialog appears, a search box +
@@ -27,7 +27,7 @@
 ;   FileDialogs.ahk           recognizing open / save / "Browse for Folder" dialogs and jumping them to a folder
 ;   PdfxDialog.ahk            the open / save dialogs PDF-XChange Editor draws itself
 ;   BlenderDialog.ahk         the file window Blender draws itself
-;   FileManagers.ahk          the current folder of Total Commander, Directory Opus, Arke, ZSDesk and File Explorer; recent folders
+;   FileManagers.ahk          the current folder of Total Commander, Directory Opus, XYplorer, Arke, ZSDesk and File Explorer; recent folders
 ;
 ; Usage:
 ;   QuickSwitch.Init(AppSettings.Extension("QuickSwitch"))    at start-up
@@ -521,7 +521,7 @@ class QuickSwitch {
         return WinActive("ahk_id " panel) != 0
     }
 
-    ; The jump hotkey: the folder of the file manager used last (TC, Opus, Arke, ZSDesk or Explorer, see FileManagerFolder)
+    ; The jump hotkey: the folder of the file manager used last (TC, Opus, XYplorer, Arke, ZSDesk or Explorer, see FileManagerFolder)
     static SyncFileManagerPath(silent := false) {
         manager := FileManagers.FileManagerFolder()
         if !(IsObject(manager) && manager.Path != "")

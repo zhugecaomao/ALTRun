@@ -2387,6 +2387,41 @@ class ExtensionTests {
         eq("closed", FileManagers.ZSDeskFolder() "|" FileManagers.IsFileManager(fake.Hwnd), "|0")
     }
 
+    ; XYplorer: the folders of both panes, asked for with a one-line script (FakeXYplorer stands in): the jump / terminal / panel entry
+    ; points. Its window class is that of every Visual Basic 6 program: another program's window or one of its dialogs isn't taken for it
+    static XYplorerFileManager() {
+        eq := (n, a, e) => TestRunner.Equal("XYplorer." n, a, e)
+        cn := Chr(0x8D44) Chr(0x6599), exeWas := FileManagers.XYplorerExe
+        fake := FakeXYplorer("C:\Files A|C:|0"), clipboard := DllCall("GetClipboardSequenceNumber")
+        panel() {
+            rows := ""
+            for entry in QuickSwitchFavorites.MenuFolders(false)
+                if (entry.Group = "open" && InStr(entry.Tag, "XYplorer"))
+                    rows .= entry.Path " = " entry.Tag "|"
+            return rows
+        }
+        try {
+            eq("another VB6 program", FileManagers.IsFileManager(fake.Hwnd) "|" FileManagers.FolderOfWindow(fake.Hwnd) "|" fake.Requests.Length, "0||0")
+            FileManagers.XYplorerExe := WinGetProcessName("ahk_id " fake.Hwnd)
+            eq("is a file manager", FileManagers.IsFileManager(fake.Hwnd), true)
+            eq("its hidden owner isn't", FileManagers.IsFileManager(fake.Owner), false)
+            eq("terminal here", FileManagers.FolderOfWindow(fake.Hwnd), "C:\Files A")
+            eq("the script sent", fake.Requests[1], "::copydata " A_ScriptHwnd ", get('path', 'a') . '|' . get('path', 'i') . '|' . get('#800');")
+            eq("panel, one pane", panel(), "C:\Files A = XYplorer|")
+            fake.Reply := "\\srv\share\" cn "|C:|1"
+            eq("panel, Dual Pane", panel(), "\\srv\share\" cn " = XYplorer|C:\ = " I18n.T("QuickSwitch.TagXYplorerOther") "|")
+            fake.Reply := "This PC|C:\Files A|1"
+            eq("This PC: no folder", FileManagers.FolderOfWindow(fake.Hwnd) "|" panel(), "|C:\Files A = " I18n.T("QuickSwitch.TagXYplorerOther") "|")
+            fake.Reply := "C:\" StrRepeat("a", 300) "|C:|0"
+            eq("a long path", StrLen(FileManagers.FolderOfWindow(fake.Hwnd)), 303)
+            fake.Reply := ""
+            eq("no answer", FileManagers.FolderOfWindow(fake.Hwnd) "|" panel(), "|")
+            eq("clipboard untouched", DllCall("GetClipboardSequenceNumber"), clipboard)
+        } finally
+            FileManagers.XYplorerExe := exeWas, fake.Close()
+        eq("closed", FileManagers.IsFileManager(fake.Hwnd), false)
+    }
+
     ; The panel follows the dialog by a comparison every PollMs too (maximized / restored, Win+arrows: no MOVESIZE events, #693). A placement
     ; that read a stale frame used to stay: the poll placed the panel again only when the dialog's window rect changed (probe 11-29: a moment
     ; after a restore the panel was placed by the maximized frame, then stayed over the title bar). Now compared with the frame it was placed by

@@ -160,7 +160,7 @@ class QuickSwitchPanel {
     }
 
     ; The folders to list (MenuFolders): those read for the last panel at once, then read again once the panel is shown (_RefreshFolders).
-    ; Reading them (Explorer, TC, Arke, ZSDesk, the recent items) took 10 ~ 40 ms on Windows CI, more with many windows; Opus only then
+    ; Reading them (Explorer, TC, XYplorer, Arke, ZSDesk, the recent items) took 10 ~ 40 ms on Windows CI, more with many windows; Opus only then
     ; (it runs dopusrt). The first time they are read here, without Opus
     static _folderCache := "", _foldersMs := 0                              ; _foldersMs: the reading here (debug log, see QuickSwitch._Check)
     static _Folders(dialog) {

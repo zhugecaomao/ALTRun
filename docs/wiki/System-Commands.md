@@ -29,7 +29,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `HideWindow` | Hide Window: hides the window in front until you show it again (see [Hiding windows](Window-Switching#hiding-windows)) |
 | `HiddenWindows` | Hidden Windows: lists the windows hidden with ALTRun; `Enter` shows one again |
 | `ShowHiddenWindows` | Show All Hidden Windows |
-| `TerminalHere` | Open a terminal in the current folder of the window in front (File Explorer, Total Commander, Directory Opus, Arke, ZSDesk; see [File managers](File-Managers)) |
+| `TerminalHere` | Open a terminal in the current folder of the window in front (File Explorer, Total Commander, Directory Opus, XYplorer, Arke, ZSDesk; see [File managers](File-Managers)) |
 | `SearchHere` | Search Current Folder: search in the current folder of the window in front and its subfolders; from Explorer, `Enter` shows the result in that window (see [Searching the current folder](File-Search#searching-the-current-folder)) |
 | **Clipboard text** (converted and put back on the clipboard) | |
 | `TextUpper` `TextLower` `TextTitle` | UPPERCASE / lowercase / Title Case |

@@ -1,7 +1,7 @@
 ;===============================================================================
 ; QuickSwitchFavorites.ahk - Quick Switch's folders, favorite folders and ☆ menu (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; The folders listed in the panel (TC, Opus, Arke, ZSDesk and Explorer windows, recent folders), the favorite folders
+; The folders listed in the panel (TC, Opus, XYplorer, Arke, ZSDesk and Explorer windows, recent folders), the favorite folders
 ; (Extensions.QuickSwitch.Favorites in ALTRun.json), the ☆ menu with one level of subfolders and the rows' right-click menu.
 ; Part of QuickSwitch (Src\Extensions\QuickSwitch.ahk); reads and refreshes QuickSwitchPanel's state.
 ;
@@ -14,7 +14,7 @@ class QuickSwitchFavorites {
     ;---------------------------------------------------------------------------
     ; The folders in the panel
     ;---------------------------------------------------------------------------
-    ; [{Path, Group: "open" / "recent", Tag}]: the active and other panel of each TC window, the active and other pane of each
+    ; [{Path, Group: "open" / "recent", Tag}]: the active and other panel of each TC window, the active and other pane of each XYplorer and
     ; Arke window (its active tab), then the folders of its other tabs, the tab shown of each ZSDesk window, each Explorer window,
     ; recent folders (RecentFolders of them: Windows' recent items, and the folders left in Total Commander when "recent" lists them), without duplicates. The favorite folders are in the ☆ menu (and in searches, SearchBase)
     ; opus = false: without Directory Opus (the panel adds those a moment later, see QuickSwitchPanel._RefreshFolders)
@@ -30,6 +30,12 @@ class QuickSwitchFavorites {
             add(FileManagers.TotalCmdFolder(hwnd), "open", I18n.T("QuickSwitch.TagTC"))
             add(FileManagers.TotalCmdFolder(hwnd, true), "open", I18n.T("QuickSwitch.TagTCOther"))
         }
+        for hwnd in WinGetList("ahk_class " FileManagers.XYplorerClass)
+            if FileManagers.IsXYplorer(hwnd) {
+                folders := FileManagers.XYplorerFolders(hwnd)
+                add(folders.Path, "open", "XYplorer")
+                add(folders.Other, "open", I18n.T("QuickSwitch.TagXYplorerOther"))
+            }
         windows := Arke.Windows()                                           ; one request answers for every Arke window
         for window in windows {
             add(window.Folder, "open", "Arke")

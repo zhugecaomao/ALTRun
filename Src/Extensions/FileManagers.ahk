@@ -2,12 +2,12 @@
 ; FileManagers.ahk - the current folder of file managers (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; Reads, without touching the clipboard, the folder open in Total Commander (its WM_COPYDATA interface), Directory Opus
-; (dopusrt.exe /info), Arke (Lib\Arke.ahk), ZSDesk (the text of its folder window, ZSDeskFolder) and File Explorer windows,
-; which of them was used last, and Windows' recently used folders. Used by Quick Switch, "terminal here" and the result actions.
+; (dopusrt.exe /info), XYplorer (its WM_COPYDATA interface), Arke (Lib\Arke.ahk), ZSDesk (the text of its folder window,
+; ZSDeskFolder) and File Explorer windows, which of them was used last, and Windows' recently used folders. Used by Quick Switch, "terminal here" and the result actions.
 ;
 ; Usage:
 ;   FileManagers.FileManagerFolder()        {Path, Tag} of the file manager used last
-;   FileManagers.FolderOfWindow(hwnd)       current folder of a TC / Opus / Arke / ZSDesk / Explorer window (read only, for "terminal here")
+;   FileManagers.FolderOfWindow(hwnd)       current folder of a TC / Opus / XYplorer / Arke / ZSDesk / Explorer window (read only, for "terminal here")
 ;   FileManagers.RecentFolders(n)           the n most recently used folders (opened files count by their folder)
 ;   FileManagers.RecentFolderList(n, left)  the same with the folders left in the file manager (FolderHistory), newest first: [{Path, Source}]
 ;===============================================================================
@@ -25,30 +25,60 @@ class FileManagers {
     ; Sends WM_COPYDATA (dwData = "GW", an ANSI command) to TC, which replies at once with WM_COPYDATA (dwData = "RW", UTF-16)
     ; to the window in wParam. Commands: A = which side is active (L / R); two letters: first L left / R right / S active / T the other,
     ; second P path / C file count / I caret position / N file name under the caret. "" if TC doesn't reply
-    static _tcWaiting := false, _tcReply := "", _tcListening := false
     static TotalCmdAsk(hwnd, command, timeoutMs := 500) {
-        if !FileManagers._tcListening {
-            OnMessage(0x4A, (p*) => FileManagers._OnTotalCmdReply(p*))         ; WM_COPYDATA
-            FileManagers._tcListening := true
-        }
         request := Buffer(StrPut(command, "CP0"))
         StrPut(command, request, "CP0")
-        copyData := Buffer(A_PtrSize * 3, 0)                                    ; COPYDATASTRUCT
-        NumPut("UPtr", Ord("G") + 256 * Ord("W"), copyData, 0)
-        NumPut("UInt", request.Size, copyData, A_PtrSize)
-        NumPut("Ptr", request.Ptr, copyData, A_PtrSize * 2)
-        FileManagers._tcReply := "", FileManagers._tcWaiting := true, accepted := 0
-        DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData.Ptr
-              , "UInt", 2, "UInt", timeoutMs, "UPtr*", &accepted)                 ; 2 = SMTO_ABORTIFHUNG: don't wait when TC hangs
-        FileManagers._tcWaiting := false                                         ; TC replies while handling this message, so no extra wait
-        return FileManagers._tcReply
+        return FileManagers._Ask(hwnd, Ord("G") + 256 * Ord("W"), request, Ord("R") + 256 * Ord("W"), timeoutMs)
     }
 
-    static _OnTotalCmdReply(wParam, lParam, msg, hwnd) {
-        if (!FileManagers._tcWaiting || NumGet(lParam, 0, "UPtr") != Ord("R") + 256 * Ord("W"))
+    ; Sends request (a Buffer) to hwnd as a WM_COPYDATA with dwData = id and returns the UTF-16 text it answers with, a WM_COPYDATA with
+    ; dwData = replyId; "" without an answer. TC and XYplorer answer while they handle the message, so there is no further wait
+    static _replyId := 0, _reply := "", _listening := false
+    static _Ask(hwnd, id, request, replyId, timeoutMs) {
+        if !FileManagers._listening {
+            OnMessage(0x4A, (p*) => FileManagers._OnReply(p*))                 ; WM_COPYDATA
+            FileManagers._listening := true
+        }
+        copyData := Buffer(A_PtrSize * 3, 0)                                    ; COPYDATASTRUCT
+        NumPut("UPtr", id, copyData, 0)
+        NumPut("UInt", request.Size, copyData, A_PtrSize)
+        NumPut("Ptr", request.Ptr, copyData, A_PtrSize * 2)
+        FileManagers._reply := "", FileManagers._replyId := replyId
+        DllCall("SendMessageTimeoutW", "Ptr", hwnd, "UInt", 0x4A, "Ptr", A_ScriptHwnd, "Ptr", copyData.Ptr
+              , "UInt", 2, "UInt", timeoutMs, "UPtr*", 0)                       ; 2 = SMTO_ABORTIFHUNG: don't wait for a window that hangs
+        FileManagers._replyId := 0
+        return FileManagers._reply
+    }
+
+    static _OnReply(wParam, lParam, msg, hwnd) {
+        if (!FileManagers._replyId || NumGet(lParam, 0, "UPtr") != FileManagers._replyId)
             return                                                              ; not the reply waited for: leave it to other handlers (Everything)
-        FileManagers._tcReply := Win.CopyDataText(lParam), FileManagers._tcWaiting := false
+        FileManagers._reply := Win.CopyDataText(lParam), FileManagers._replyId := 0
         return true
+    }
+
+    ;---------------------------------------------------------------------------
+    ; XYplorer: runs a script sent with WM_COPYDATA, here one line that sends the folders back the same way (::copydata), without the
+    ; clipboard. Its windows have the class of every Visual Basic 6 program, so the program's name is compared too; the main window
+    ; is the one owned by the program's empty ThunderRT6Main (the others belong to the main window)
+    ;---------------------------------------------------------------------------
+    static XYplorerClass := "ThunderRT6FormDC", XYplorerExe := "XYplorer.exe"   ; the program's name is replaced in the tests
+
+    static IsXYplorer(hwnd) {
+        try return WinGetClass("ahk_id " hwnd) = FileManagers.XYplorerClass && WinGetProcessName("ahk_id " hwnd) = FileManagers.XYplorerExe
+            && WinGetClass(DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr")) = "ThunderRT6Main"   ; 4 = GW_OWNER; a number: also a hidden window
+        return false
+    }
+
+    ; {Path, Other} of an XYplorer window: the active pane and, with Dual Pane on, the other one; "" for one that shows no real folder
+    ; (This PC, the Recycle Bin). A search gives the folder searched. #800 = View | Dual Pane, 1 when it is on
+    static XYplorerFolders(hwnd) {
+        command := "::copydata " A_ScriptHwnd ", get('path', 'a') . '|' . get('path', 'i') . '|' . get('#800');"
+        request := Buffer(StrLen(command) * 2)
+        StrPut(command, request, StrLen(command), "UTF-16")                     ; no terminating 0, as its interface asks
+        parts := StrSplit(FileManagers._Ask(hwnd, 0x400001, request, 0x400000, 500), "|")
+        return {Path: parts.Length ? FileManagers.FolderPath(parts[1]) : ""
+            , Other: (parts.Length = 3 && parts[3] = "1") ? FileManagers.FolderPath(parts[2]) : ""}
     }
 
     ; The newest limit folders of Windows "Recent items" (WindowsRecent); a file gives its folder.
@@ -99,43 +129,36 @@ class FileManagers {
         return ""
     }
 
-    ; Current folder of the TC / Opus / Arke / Explorer window nearest the top: {Path, Tag, Hwnd}, "" when none.
+    ; The file manager a window belongs to: {Name, Folder: () => its current folder}, "" when it is none ALTRun can read
+    static _ManagerOf(hwnd) {
+        className := ""
+        try className := WinGetClass("ahk_id " hwnd)
+        switch className {
+            case "TTOTAL_CMD"   : return {Name: "Total Commander", Folder: (*) => FileManagers.TotalCmdFolder(hwnd)}
+            case "dopus.lister" : return {Name: "Directory Opus", Folder: (*) => FileManagers.DOpusFolder(hwnd)}
+            case "ArkeWindow"   : return {Name: "Arke", Folder: (*) => Arke.Folder(hwnd)}
+            case FileManagers.ZSDeskClass: return {Name: "ZSDesk", Folder: (*) => FileManagers.ZSDeskFolder(hwnd)}
+            case "CabinetWClass": return {Name: I18n.T("QuickSwitch.TagExplorer"), Folder: (*) => FileManagers.ExplorerFolder(hwnd)}
+            case FileManagers.XYplorerClass:
+                if FileManagers.IsXYplorer(hwnd)
+                    return {Name: "XYplorer", Folder: (*) => FileManagers.XYplorerFolders(hwnd).Path}
+        }
+        return ""
+    }
+
+    ; Current folder of the file manager window nearest the top: {Path, Tag, Hwnd}, "" when none.
     ; Windows are listed front to back, so with a dialog in front this is the file manager used last
     ; (the jump hotkey, auto jump, "Copy to ..." in the actions)
     static FileManagerFolder() {
-        for hwnd in WinGetList() {
-            className := ""
-            try className := WinGetClass("ahk_id " hwnd)
-            switch className {
-                case "TTOTAL_CMD"   : return {Path: FileManagers.TotalCmdFolder(hwnd), Tag: "Total Commander", Hwnd: hwnd}
-                case "dopus.lister" : return {Path: FileManagers.DOpusFolder(hwnd), Tag: "Directory Opus", Hwnd: hwnd}
-                case "ArkeWindow"   : return {Path: Arke.Folder(hwnd), Tag: "Arke", Hwnd: hwnd}
-                case FileManagers.ZSDeskClass: return {Path: FileManagers.ZSDeskFolder(hwnd), Tag: "ZSDesk", Hwnd: hwnd}
-                case "CabinetWClass": return {Path: FileManagers.ExplorerFolder(hwnd), Tag: I18n.T("QuickSwitch.TagExplorer"), Hwnd: hwnd}
-            }
-        }
+        for hwnd in WinGetList()
+            if (manager := FileManagers._ManagerOf(hwnd))
+                return {Path: manager.Folder(), Tag: manager.Name, Hwnd: hwnd}
         return ""
     }
 
-    static IsFileManager(hwnd) {
-        className := ""
-        try className := WinGetClass("ahk_id " hwnd)
-        return className = "TTOTAL_CMD" || className = "dopus.lister" || className = "ArkeWindow" || className = FileManagers.ZSDeskClass
-            || className = "CabinetWClass"
-    }
+    static IsFileManager(hwnd) => IsObject(FileManagers._ManagerOf(hwnd))
 
-    static FolderOfWindow(hwnd) {
-        if (!hwnd || !WinExist("ahk_id " hwnd))
-            return ""
-        switch WinGetClass("ahk_id " hwnd) {
-            case "TTOTAL_CMD"   : return FileManagers.TotalCmdFolder(hwnd)
-            case "dopus.lister" : return FileManagers.DOpusFolder(hwnd)
-            case "ArkeWindow"   : return Arke.Folder(hwnd)
-            case FileManagers.ZSDeskClass: return FileManagers.ZSDeskFolder(hwnd)
-            case "CabinetWClass": return FileManagers.ExplorerFolder(hwnd)
-        }
-        return ""
-    }
+    static FolderOfWindow(hwnd) => (manager := FileManagers._ManagerOf(hwnd)) ? manager.Folder() : ""
 
     ;---------------------------------------------------------------------------
     ; ZSDesk (#902): each of its file windows (class ZSDesk.Native.Explorer) has a hidden child window (ZSDesk.Listary.Folder.v1,

@@ -1088,6 +1088,13 @@ class CoreTests {
             eq("zsdesk: a drive root: no /select", ActionCatalog.RevealLine(zs, "D:\"), zsExe ' "' ActionCatalog.ParentDir("D:\") '"')
             zs.Args := "--new-window"
             eq("zsdesk: with parameters, the folder as before", ActionCatalog.RevealLine(zs, item), zsExe ' --new-window "' folder '"')
+            ; XYplorer: /select= (checked with 27.20), otherwise the same
+            xy := {Exe: "D:\Tools\XYplorer\XYplorer.exe", Args: "", Explorer: false}, xyExe := '"' xy.Exe '"'
+            eq("xyplorer: a file", ActionCatalog.RevealLine(xy, item), xyExe ' /select="' item '"')
+            eq("xyplorer: a folder on a share, without \ at the end", ActionCatalog.RevealLine(xy, "\\srv\share\a b\"), xyExe ' /select="\\srv\share\a b"')
+            eq("xyplorer: a drive root: no /select", ActionCatalog.RevealLine(xy, "D:\"), xyExe ' "' ActionCatalog.ParentDir("D:\") '"')
+            xy.Args := "/ini=work.ini"
+            eq("xyplorer: with parameters, the folder", ActionCatalog.RevealLine(xy, item), xyExe ' /ini=work.ini "' folder '"')
         } finally
             general["FolderNewTab"] := saved
         eq("default off", AppSettings.Defaults()["General"]["FolderNewTab"], 0)

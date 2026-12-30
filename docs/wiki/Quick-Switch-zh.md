@@ -10,16 +10,16 @@
 
 在标准的打开 / 保存文件对话框里:
 
-- `Ctrl+G`: 跳到最近用过的文件管理器当前的文件夹: Total Commander、Directory Opus、Arke、ZSDesk 或资源管理器。ALTRun 按窗口从前到后找到这五种里的第一个, 所以同时开着几个时用的是最近用过的那个; [文件夹面板](Quick-Switch-Panel-zh) 里列出了所有窗口的文件夹
+- `Ctrl+G`: 跳到最近用过的文件管理器当前的文件夹: Total Commander、Directory Opus、XYplorer、Arke、ZSDesk 或资源管理器。ALTRun 按窗口从前到后找到这六种里的第一个, 所以同时开着几个时用的是最近用过的那个; [文件夹面板](Quick-Switch-Panel-zh) 里列出了所有窗口的文件夹
 - `Ctrl+Shift+G`: 打开文件夹面板并把光标放到搜索框, 用键盘选择目标文件夹或文件
 
 跳转时, 文件名框里原来的内容会保留。例如另存为对话框预填的文件名不会被清掉。
 
 ## 自动跳转
 
-在偏好设置 → 对话框跳转 → “打开对话框时” 里勾选 “从文件管理器切换到对话框时” (`AutoSwitch`) 后, 从 Total Commander、Directory Opus、Arke、ZSDesk 或资源管理器切换到打开 / 保存对话框时, ALTRun 会自动跳到刚才那个窗口当前的文件夹。怎么切换过去都可以 (任务栏、Alt+Tab、点对话框的标题栏)。标准的打开 / 保存对话框用窗口消息把文件夹填进文件名框并让对话框跳过去, 不模拟按键; 另存为已经填好的文件名会保留。
+在偏好设置 → 对话框跳转 → “打开对话框时” 里勾选 “从文件管理器切换到对话框时” (`AutoSwitch`) 后, 从 Total Commander、Directory Opus、XYplorer、Arke、ZSDesk 或资源管理器切换到打开 / 保存对话框时, ALTRun 会自动跳到刚才那个窗口当前的文件夹。怎么切换过去都可以 (任务栏、Alt+Tab、点对话框的标题栏)。标准的打开 / 保存对话框用窗口消息把文件夹填进文件名框并让对话框跳过去, 不模拟按键; 另存为已经填好的文件名会保留。
 
-再勾选 “对话框打开时, 跳到最近用过的文件管理器的文件夹” (`AutoSwitchOnOpen`, 默认关), 对话框刚打开时也会跳一次, 跳到最近用过的 (最前面的) Total Commander / Directory Opus / Arke / ZSDesk / 资源管理器窗口的文件夹, 例如在资源管理器里看完文件夹, 再到 Word 里按 Ctrl+O。它会盖掉程序自己记住的文件夹 (例如另存为建议的位置), 所以默认关; “不自动跳转的对话框” 也适用。
+再勾选 “对话框打开时, 跳到最近用过的文件管理器的文件夹” (`AutoSwitchOnOpen`, 默认关), 对话框刚打开时也会跳一次, 跳到最近用过的 (最前面的) Total Commander / Directory Opus / XYplorer / Arke / ZSDesk / 资源管理器窗口的文件夹, 例如在资源管理器里看完文件夹, 再到 Word 里按 Ctrl+O。它会盖掉程序自己记住的文件夹 (例如另存为建议的位置), 所以默认关; “不自动跳转的对话框” 也适用。
 
 “支持的对话框” 是一张表: 打勾表示在那里可以用, 灰色的字写着这一行管什么。鼠标停在一行上会显示更详细的说明。
 
@@ -175,6 +175,7 @@ Windows 不让普通权限的程序控制以管理员身份运行的窗口, 所�
 都不经过剪贴板, 不会把路径写进 Windows 剪贴板历史 (`Win+V`):
 - **Total Commander**: 通过其 `WM_COPYDATA` 接口直接读取 (需要 TC 8.0 或更新)
 - **Directory Opus**: 用 Opus 自带的 `dopusrt.exe /info …,paths`, 它列出每个 Opus 窗口的标签页 (在正在运行的 `dopus.exe` 旁边找到, 不用设置)。只在开着 Opus 窗口、真正需要文件夹时运行 (按热键、自动跳转, 或对话框出现时的面板; 面板先显示其它文件夹, Opus 的稍后补上), 1.5 秒内的结果直接复用。打开调试日志时会记下每次读取的耗时 (`Perf: Directory Opus paths … ms`)
+- **XYplorer**: 通过它的 `WM_COPYDATA` 接口直接读取: 每个窗口当前窗格的文件夹, 双窗格 (Dual Pane) 时还有另一个窗格。搜索结果给出的是被搜索的文件夹; 此电脑、回收站等虚拟位置不算文件夹。见 [文件管理器](File-Managers-zh#xyplorer)
 - **Arke** (0.8.0 及以上): 通过它的 `WM_COPYDATA` 接口直接读取, 一次请求得到所有窗口: 每个窗口当前标签页的当前窗格, 分屏时还有另一个窗格。文件夹面板 (`Ctrl+Shift+G`) 还列出窗口里其它标签页的文件夹, 排在正在显示的后面; `Ctrl+G` 和自动跳转去的是当前标签页。主页、搜索结果、回收站和远程位置不算文件夹。见 [文件管理器](File-Managers-zh#arke)
 - **ZSDesk** (0.3.6 及以上): 每个窗口当前显示的标签页的文件夹, 读的是 ZSDesk 给 Listary 准备的隐藏窗口的文字。搜索结果和虚拟位置不算文件夹。见 [文件管理器](File-Managers-zh#zsdesk)
 - **资源管理器**: Shell 窗口列表
@@ -194,8 +195,8 @@ Windows 不让普通权限的程序控制以管理员身份运行的窗口, 所�
 | 设置 | 默认值 / 作用 |
 |---|---|
 | `Enabled` | `1` = 启用 Quick Switch |
-| `Hotkey` | 跳转热键, 默认 `Ctrl+G`: 跳到最近用过的 Total Commander / Directory Opus / Arke / ZSDesk / 资源管理器窗口当前的文件夹 (设置版本 6 以前叫 `TotalCmdHotkey`) |
-| `AutoSwitch` | 从 Total Commander、Directory Opus、Arke、ZSDesk 或资源管理器切换到对话框时自动跳转, 默认 `0` (关) |
+| `Hotkey` | 跳转热键, 默认 `Ctrl+G`: 跳到最近用过的 Total Commander / Directory Opus / XYplorer / Arke / ZSDesk / 资源管理器窗口当前的文件夹 (设置版本 6 以前叫 `TotalCmdHotkey`) |
+| `AutoSwitch` | 从 Total Commander、Directory Opus、XYplorer、Arke、ZSDesk 或资源管理器切换到对话框时自动跳转, 默认 `0` (关) |
 | `AutoSwitchOnOpen` | 对话框刚打开时也跳一次, 跳到最近用过的文件管理器的文件夹, 默认 `0` (关) |
 | `StandardDialogs` | `1` = 在标准的打开 / 保存对话框 (`ahk_class #32770`) 里生效 |
 | `DialogWindows` | 其它生效的对话框 (程序自己画的对话框), 窗口条件列表, 默认 `[]` |

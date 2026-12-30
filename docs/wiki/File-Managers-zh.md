@@ -1,7 +1,7 @@
 [English](File-Managers) · **中文**
 
 # 文件管理器
-ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文件夹, 给 [对话框快速跳转](Quick-Switch-zh)、[对话框文件夹面板](Quick-Switch-Panel-zh)、"在此处打开终端" 和动作面板用。完整支持资源管理器、Total Commander、Directory Opus、Arke (0.8.0 及以上) 和 ZSDesk (0.3.6 及以上); 其他能在命令行接收文件夹路径的文件管理器可以用来打开文件夹。
+ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文件夹, 给 [对话框快速跳转](Quick-Switch-zh)、[对话框文件夹面板](Quick-Switch-Panel-zh)、"在此处打开终端" 和动作面板用。完整支持资源管理器、Total Commander、Directory Opus、XYplorer、Arke (0.8.0 及以上) 和 ZSDesk (0.3.6 及以上); 其他能在命令行接收文件夹路径的文件管理器可以用来打开文件夹。
 
 ## 选择文件管理器
 偏好设置 → 通用 → **文件管理器**: 填程序, 后面可以带参数 (设置项 `General.FileManager`, 见 [设置文件参考](Configuration-zh))。找不到这个程序时用资源管理器打开 (日志里有记录)。
@@ -11,6 +11,7 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 | 资源管理器 | `explorer.exe` (默认) | |
 | Total Commander | `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` | `/O` 用已打开的窗口, `/T` 新标签页, `/S` 当前面板; `/R={path}` 总是在右面板 |
 | Directory Opus | `dopus.exe` 的路径, 需要时加它自己的参数 | 文件夹加在参数后面, 或放在 `{path}` 的位置 |
+| XYplorer | `C:\Apps\XYplorer\XYplorer.exe` | 不带参数, 在文件管理器中显示才能选中 (见 [XYplorer](#xyplorer)) |
 | Arke | `C:\Apps\Arke\arke.exe` | 要在新标签页打开文件夹, 文件名必须是 `arke.exe` (见 [Arke](#arke)) |
 | ZSDesk | `"C:\Program Files\ZSDesk\ZSDesk.exe"` | 不带参数, 在文件管理器中显示才能选中 (见 [ZSDesk](#zsdesk)) |
 | Pulse | `"C:\Program Files\Pulse\pulse.exe"` | 不带参数, 在文件管理器中显示才能选中 (见 [Pulse](#pulse)) |
@@ -41,22 +42,22 @@ ALTRun 用你选的文件管理器打开文件夹, 也读它当前打开的文�
 
 ## 各文件管理器支持什么
 
-| | 资源管理器 | Total Commander | Directory Opus | Arke 0.8.0+ | ZSDesk 0.3.6+ | 其他 |
-|---|---|---|---|---|---|---|
-| 打开文件夹 (在文件夹上按 `Enter`、文件夹命令) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | ✓ (`/select,`) | 只打开文件夹 ([Pulse](#pulse): ✓) |
-| 切换到已经打开的文件夹 | ✓ | - | - | - | - | - |
-| 在新标签页中打开文件夹 | ✓ (Windows 11 22H2 及以上) | ✓ (加 `/O /T`) | 用它自己的参数 | ✓ (通过它的接口) | 由它自己的设置决定 | 用它自己的参数 |
-| 对话框里按 `Ctrl+G`、自动跳转、对话框打开时跳转 | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| 对话框文件夹面板列出的文件夹 | 每个窗口 | 每个窗口的两个面板 | 每个窗口的当前标签页和另一侧 | 每个窗口的当前窗格和另一个窗格, 然后是其它标签页 | 每个窗口显示的标签页 | - |
-| "在此处打开终端" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| "搜索当前文件夹" (`SearchHere`) | ✓, `Enter` 在那个窗口里显示结果 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | - |
-| [打字即搜](File-Search-zh#搜索当前文件夹): 在文件列表里直接打字搜索这个文件夹 (默认关闭) | ✓ | - | - | - | - | - |
-| 动作面板: 复制 / 移动到 ... 当前的文件夹 | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| 改名时按 `Ctrl+D` [加日期](Date-Stamp-zh) | ✓ | ✓ | 把它的窗口加进列表 | 0.15 及以上 | 把它的窗口加进列表 | 把它的窗口加进列表 |
-| [`recent` 列出在它里面离开的文件夹](File-Search-zh#文件管理器里离开的文件夹) (默认关) | - | ✓ (两个窗格, 在前台时) | - | - | - | - |
+| | 资源管理器 | Total Commander | Directory Opus | XYplorer | Arke 0.8.0+ | ZSDesk 0.3.6+ | 其他 |
+|---|---|---|---|---|---|---|---|
+| 打开文件夹 (在文件夹上按 `Enter`、文件夹命令) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 在文件管理器中显示 (`Ctrl+Enter`): 打开所在文件夹并选中 | ✓ | ✓ (ALTRun 加 `/P`) | 只打开文件夹 | ✓ (`/select=`) | 勾了 "新标签页" 时 ✓; 否则只打开文件夹 | ✓ (`/select,`) | 只打开文件夹 ([Pulse](#pulse): ✓) |
+| 切换到已经打开的文件夹 | ✓ | - | - | - | - | - | - |
+| 在新标签页中打开文件夹 | ✓ (Windows 11 22H2 及以上) | ✓ (加 `/O /T`) | 用它自己的参数 | 总是新标签页, 已经开着时切换到那个标签页 | ✓ (通过它的接口) | 由它自己的设置决定 | 用它自己的参数 |
+| 对话框里按 `Ctrl+G`、自动跳转、对话框打开时跳转 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| 对话框文件夹面板列出的文件夹 | 每个窗口 | 每个窗口的两个面板 | 每个窗口的当前标签页和另一侧 | 每个窗口的当前窗格, 双窗格 (Dual Pane) 时还有另一个窗格 | 每个窗口的当前窗格和另一个窗格, 然后是其它标签页 | 每个窗口显示的标签页 | - |
+| "在此处打开终端" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| "搜索当前文件夹" (`SearchHere`) | ✓, `Enter` 在那个窗口里显示结果 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | ✓, `Enter` 打开 | - |
+| [打字即搜](File-Search-zh#搜索当前文件夹): 在文件列表里直接打字搜索这个文件夹 (默认关闭) | ✓ | - | - | - | - | - | - |
+| 动作面板: 复制 / 移动到 ... 当前的文件夹 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| 改名时按 `Ctrl+D` [加日期](Date-Stamp-zh) | ✓ | ✓ | 把它的窗口加进列表 | 把它的窗口加进列表 | 0.15 及以上 | 把它的窗口加进列表 | 把它的窗口加进列表 |
+| [`recent` 列出在它里面离开的文件夹](File-Search-zh#文件管理器里离开的文件夹) (默认关) | - | ✓ (两个窗格, 在前台时) | - | - | - | - | - |
 
-从 `Ctrl+G` 往下这几行 (读当前文件夹) 和 **文件管理器** 设置无关: 文件管理器设成资源管理器时, 如果最近用的是 Total Commander、Arke 或 ZSDesk, `Ctrl+G` 照样跳到它的文件夹。ALTRun 按窗口从前到后找到第一个文件管理器窗口, 所以用的是最近用过的那个。
+从 `Ctrl+G` 往下这几行 (读当前文件夹) 和 **文件管理器** 设置无关: 文件管理器设成资源管理器时, 如果最近用的是 Total Commander、XYplorer、Arke 或 ZSDesk, `Ctrl+G` 照样跳到它的文件夹。ALTRun 按窗口从前到后找到第一个文件管理器窗口, 所以用的是最近用过的那个。
 
 ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Windows 剪贴板历史里):
 
@@ -65,8 +66,29 @@ ALTRun 怎么读当前文件夹 (都不经过剪贴板, 路径不会出现在 Wi
 | 资源管理器 | Shell 窗口列表 | - |
 | Total Commander | 它的 `WM_COPYDATA` 接口 (TC 8.0 及以上) | 0.5 秒 |
 | Directory Opus | 它自带的 `dopusrt.exe /info …,paths` (在正在运行的 `dopus.exe` 旁边); 结果 1.5 秒内重复使用 | 3 秒 |
+| XYplorer | 它的 `WM_COPYDATA` 接口: 发一行脚本, 让它把两个窗格的文件夹发回来 (`::copydata`) | 0.5 秒 |
 | Arke | 它的 `WM_COPYDATA` 接口 (`state`), 一次请求得到所有窗口; Arke 0.9.1 起不带选中的文件, 选中几千个文件时也很快 | 0.5 秒 |
 | ZSDesk | 它在每个窗口里给 Listary 准备的隐藏窗口 (`ZSDesk.Listary.Folder.v1`) 的文字; 不启动程序 | - |
+
+## XYplorer
+[XYplorer](https://www.xyplorer.com/) 可以运行别的程序发给它的脚本, ALTRun 用这个办法问它两个窗格的文件夹。XYplorer 里不用做任何设置。用 XYplorer 27.20 测过, 更早的版本没有试过。
+
+1. 偏好设置 → 通用 → **文件管理器**: 填 `C:\Apps\XYplorer\XYplorer.exe` (你的 `XYplorer.exe` 所在的位置), 不带参数。点 **确定**。这一步只是为了用 XYplorer 打开文件夹; 不设置, `Ctrl+G` 和文件夹面板也能用
+
+| 你做什么 | 结果 |
+|---|---|
+| 在文件夹上按 `Enter`、文件夹命令 | `XYplorer.exe "文件夹"`: 在已打开的窗口里用新标签页显示, 已经有这个文件夹的标签页时切换过去 |
+| 在文件或文件夹上按 `Ctrl+Enter` (在文件管理器中显示) | `XYplorer.exe /select="C:\Data\report.docx"`: XYplorer 打开 `C:\Data` 并选中 `report.docx`, XYplorer 开着或没开着都可以 |
+| 在 Word 里按 `Ctrl+O`, 再按 `Ctrl+G` | 对话框跳到 XYplorer 当前窗格的文件夹 |
+| 看这个对话框下面的文件夹面板 | 每个 XYplorer 窗口一行 "XYplorer" (当前窗格), 双窗格 (Dual Pane) 时还有一行 "XYplorer (另一侧)" |
+| 加一个 [自定义热键](Hotkeys-zh), 动作 `TerminalHere`, 窗口填 `ahk_exe XYplorer.exe`, 在 XYplorer 里按它 | 在当前窗格的文件夹打开终端 |
+
+- 每个窗格只读正在显示的标签页, 不读其它标签页
+- 搜索结果给出的是被搜索的文件夹。此电脑、回收站等虚拟位置不算文件夹: `Ctrl+G` 跳不过去, 面板里也没有这个窗格的一行
+- 只在 **文件管理器** 里 `XYplorer.exe` 后面没有参数、而且不是整个磁盘 (`D:\`) 时用 `/select=`; 否则打开它所在的文件夹
+- **在新标签页中打开文件夹** 对 XYplorer 不起作用: 它本来就用标签页 (由它自己的设置决定)
+- 程序的文件名必须是 `XYplorer.exe`: 没有别的办法把它的窗口和其他程序的窗口分开
+- XYplorer **以管理员身份** 运行而 ALTRun 不是时: Windows 不让消息传上去, ALTRun 读不到它的文件夹。让两个用一样的权限运行
 
 ## Arke
 [Arke](https://github.com/Koimsurai/Arke) 0.8.0 及以上提供给启动器和脚本用的接口, ALTRun 用的就是它, Arke 里不用做任何设置。更早的版本仍然可以打开文件夹 (`arke.exe "D:\Folder"`), 但 ALTRun 读不到它当前的文件夹。
