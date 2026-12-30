@@ -12,29 +12,30 @@
 ;===============================================================================
 
 class PrefsPages {
-    ; On two tabs: how ALTRun is opened, starts and adds itself to Windows / its language and the programs it opens things with
+    ; On two tabs: how ALTRun is opened, starts and adds itself to Windows / its language and the programs it opens things with. Names on the
+    ; left, every box, check box and description at one line; what depends on a box is right below it, grayed out while it doesn't apply
     static BuildGeneral() {
         PrefsForm.BeginPage("Prefs.Page.General", 130, true)
         Opening() {
             PrefsForm.Section("Prefs.Section.Opening")
             PrefsForm.Row("General.Hotkey", "Prefs.Hotkey", 190, "hotkey")
             PrefsForm.Row("General.SecondaryHotkey", "Prefs.SecondaryHotkey", 190, "hotkey")
-            sides := PrefsForm.Check("General.HotkeySides", "Prefs.HotkeySides")   ; how the hotkey boxes record, on every page: takes effect at once
+            sides := PrefsForm.TitledCheck("General.HotkeySides", "Prefs.General.Sides", "Prefs.HotkeySides")   ; how the hotkey boxes record, on every page: takes effect at once
             sides.OnEvent("Click", (ctrl, *) => HotkeyBox.Sides := ctrl.Value = 1)
             keys := ["", "Ctrl", "Shift", "LCtrl", "RCtrl", "LShift", "RShift", "LAlt"], labels := [I18n.T("Prefs.DoubleTap.None"), I18n.T("Prefs.DoubleTap.Ctrl"), I18n.T("Prefs.DoubleTap.Shift")
                 , I18n.T("Prefs.DoubleTap.LCtrl"), I18n.T("Prefs.DoubleTap.RCtrl"), I18n.T("Prefs.DoubleTap.LShift"), I18n.T("Prefs.DoubleTap.RShift"), I18n.T("Prefs.DoubleTap.LAlt")]
             doubleTap := PrefsForm.Row("General.DoubleTap", "Prefs.DoubleTap", 190, "choice", keys, labels).Box
-            PrefsForm.Sub(1), notInGames := PrefsForm.Check("General.DoubleTapNotInGames", "Prefs.DoubleTapNotInGames"), PrefsForm.Sub(0)
+            notInGames := PrefsForm.Checks(["General.DoubleTapNotInGames", "Prefs.DoubleTapNotInGames"])[1]
             singleTap := PreferencesWindow.GetPath(PreferencesWindow.Working, "General.SingleTap") != ""   ; only in ALTRun.json: ignored in games by the same setting
             update := (*) => notInGames.Enabled := singleTap || doubleTap.Value > 1
             update(), doubleTap.OnEvent("Change", update)
             PrefsForm.Section("Prefs.Section.Startup")
-            PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
-            PrefsForm.Check("General.CheckForUpdates", "Prefs.CheckUpdates")
-            PrefsForm.Check("General.ShowTrayIcon", "Prefs.ShowTrayIcon")
-            PrefsForm.Check("General.SendToMenu", "Prefs.SendToMenu")
+            PrefsForm.TitledCheck("General.LaunchAtLogin", "Prefs.General.Startup", "Prefs.LaunchAtLogin"), PrefsForm._y += 4   ; no description: more room before the next row
+            PrefsForm.TitledCheck("General.CheckForUpdates", "Prefs.General.Updates", "Prefs.CheckUpdates")
+            PrefsForm.TitledCheck("General.ShowTrayIcon", "Prefs.General.Tray", "Prefs.ShowTrayIcon")
+            PrefsForm.TitledCheck("General.SendToMenu", "Prefs.General.Menus", "Prefs.SendToMenu")
             scoop := App.ScoopShortcut() != ""                              ; Scoop's shortcut is used instead: the setting is kept for other installs
-            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", , scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
+            startMenu := PrefsForm.Check("General.StartMenuShortcut", "Prefs.StartMenu", PrefsForm.InputX(), scoop ? I18n.T("Prefs.StartMenu.Scoop") : "")
             startMenu.Enabled := !scoop
         }
         Programs() {
@@ -42,9 +43,7 @@ class PrefsPages {
             PrefsForm.Row("General.Language", "Prefs.Language", 190, "choice", PrefsPages._LanguageValues(), PrefsPages._LanguageLabels())
             PrefsForm.Section("Prefs.Section.Programs")
             manager := PrefsForm.Row("General.FileManager", "Prefs.FileManager", "L", "file").Box
-            PrefsForm.Sub(1)
-            switchToOpen := PrefsForm.Check("General.SwitchToOpenFolder", "Prefs.SwitchToOpenFolder")
-            PrefsForm.Check("General.FolderNewTab", "Prefs.FolderNewTab"), PrefsForm.Sub(0)
+            switchToOpen := PrefsForm.Checks(["General.SwitchToOpenFolder", "Prefs.SwitchToOpenFolder"], ["General.FolderNewTab", "Prefs.FolderNewTab"])[1]
             onlyExplorer := (*) => switchToOpen.Enabled := ActionCatalog.IsExplorerSetting(manager.Value)   ; other file managers don't list their tabs
             onlyExplorer(), manager.OnEvent("Change", onlyExplorer)
             browser := PrefsForm.Row("General.Browser", "Prefs.Browser", "L", "file").Box
