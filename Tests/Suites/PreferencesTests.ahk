@@ -2190,6 +2190,8 @@ class PreferencesTests {
                     toggle.GetPos(&tx), folderLabel.GetPos(&fx), keyword.GetPos(&kx)
                     eq("labels at one left edge, inside the tab", fx " " kx, Format("{1} {1}", Win.Scale(PrefsForm.ContentX + 16)))
                     eq("labels left-aligned", (ControlGetStyle(folderLabel) & 0x2) " " (ControlGetStyle(keyword) & 0x2), "0 0")   ; SS_RIGHT
+                    find(controls, "CheckBox", "Prefs.ScriptSubfolders").GetPos(&sx), PreferencesTests._Next(controls, keyword).GetPos(&bx)
+                    eq("Include subfolders at the line of the boxes", sx, bx)
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Scripts")
@@ -2599,6 +2601,13 @@ class PreferencesTests {
                     else
                         showWindows := ctrl
                 }
+            next("Prefs.BookmarksKeyword").GetPos(&boxX), column := names := ""
+            for check in [showBookmarks, showWindows, confirm, settingsPages, find(controls, "CheckBox", "Prefs.HideNotice")]
+                check.GetPos(&x), column .= x - boxX " "
+            find(controls, "Text", "Prefs.BookmarksKeyword").GetPos(&nameX)
+            for key in ["Prefs.System.Confirm", "Prefs.System.Also", "Sys.HideWindow", "Prefs.SysHidden"]
+                find(controls, "Text", key).GetPos(&x), names .= x - nameX " "
+            eq("check boxes at the line of the boxes, their names at that of the names", column "| " names, "0 0 0 0 0 | 0 0 0 0 ")
             ; Shell: "..." picks the program, at the right edge like Edit... of Hidden commands (as File manager on the General page),
             ; and the box isn't shown with its text highlighted
             browse := "", editRight := ""
@@ -2967,20 +2976,20 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Advanced in sections: Data folder and Write a debug log at the left edge under the section titles, labels left-aligned
+    ; Preferences → Advanced in sections: the names Data folder and Debug log at the left edge under the section titles, left-aligned; the check box at the line of the buttons
     static AdvancedPageSections() {
         eq := (n, a, e) => TestRunner.Equal("AdvancedPageSections." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
         PreferencesWindow.Show("Prefs.Page.Advanced", -3000, -3000)
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            title := find(controls, "Text", "Prefs.Section.Data"), label := find(controls, "Text", "Prefs.Group.DataFolder"), logBox := find(controls, "CheckBox", "Prefs.SaveLog")
-            found := IsObject(title) IsObject(label) IsObject(logBox)
-            eq("controls found", found, "111")
-            if (found != "111")
+            title := find(controls, "Text", "Prefs.Section.Data"), label := find(controls, "Text", "Prefs.Group.DataFolder"), logBox := find(controls, "CheckBox", "Prefs.SaveLog"), logName := find(controls, "Text", "Prefs.SaveLog.Name")
+            found := IsObject(title) IsObject(label) IsObject(logBox) IsObject(logName)
+            eq("controls found", found, "1111")
+            if (found != "1111")
                 return
-            title.GetPos(&tx), label.GetPos(&lx), logBox.GetPos(&cx)
-            eq("one left edge", lx " " cx, (tx + PrefsForm.Indent) " " (tx + PrefsForm.Indent))
+            title.GetPos(&tx), label.GetPos(&lx), logName.GetPos(&nx), logBox.GetPos(&cx), find(controls, "Button", "Prefs.OpenLog").GetPos(&bx)
+            eq("names at one left edge, the check box at the line of the buttons", lx " " nx " " cx, Format("{1} {1} {2}", tx + PrefsForm.Indent, bx))
             eq("labels left-aligned", ControlGetStyle(label) & 0x2, 0)       ; SS_RIGHT
         } finally {
             PreferencesWindow.Close()
