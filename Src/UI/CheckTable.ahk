@@ -10,7 +10,7 @@
 ;===============================================================================
 
 class CheckTable {
-    static RowH := 20, Gap := 24                                            ; at 96 DPI; Gap: between the longest text of column 1 and column 2
+    static RowH := 21, Gap := 24                                            ; at 96 DPI; Gap: between the longest text of column 1 and column 2
 
     __New(settings, options) {
         this.Rows := [], this.Options := options, this._filling := false, left := PrefsForm.LabelX()
@@ -105,13 +105,13 @@ class CheckTable {
         this._filling := false
     }
 
-    ; As high as the header and Options.Rows rows need, whatever the font and scaling
+    ; As high as the header and the rows need, whatever the font and scaling; more than Options.Rows rows scroll
     _Size() {
         rect := Buffer(16, 0), list := this.List, header := SendMessage(0x101F, 0, 0, list.Hwnd)   ; LVM_GETHEADER
         SendMessage(0x100E, 0, rect.Ptr, list.Hwnd)                         ; LVM_GETITEMRECT
         rowH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
         DllCall("GetWindowRect", "Ptr", header, "Ptr", rect), headerH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
-        list.Move(, , , Ceil((headerH + rowH * this.Options.Rows) * 96 / A_ScreenDPI) + 4)   ; 4: the border
+        list.Move(, , , Ceil((headerH + rowH * Min(this.Rows.Length, this.Options.Rows)) * 96 / A_ScreenDPI) + 4)   ; 4: the border
         PrefsForm.FitColumns(list)
     }
 

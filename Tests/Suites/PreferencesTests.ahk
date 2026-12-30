@@ -1527,7 +1527,7 @@ class PreferencesTests {
                             cut .= row.Name " (" nameW " > " inner(1) "), " row.About " (" aboutW " > " inner(2) "); "
                     }
                     TestRunner.Equal("PreferencesFit." lang " dialogs: the texts fit", cut, "")
-                    TestRunner.Equal("PreferencesFit." lang " dialogs: rows without scrolling", SendMessage(0x1028, 0, 0, table.List.Hwnd), 9)   ; LVM_GETCOUNTPERPAGE
+                    TestRunner.Equal("PreferencesFit." lang " dialogs: rows without scrolling", SendMessage(0x1028, 0, 0, table.List.Hwnd), table.Rows.Length)   ; LVM_GETCOUNTPERPAGE
                 }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
@@ -1973,6 +1973,8 @@ class PreferencesTests {
 
                 InfoTip.ShowRow(list.Hwnd, 1), tip := InfoTip.Shown
                 eq("the mouse on a row: all about it", IsObject(tip) ? tip.Title "|" tip.Text : "", I18n.T("Prefs.QSStandard") "|" I18n.T("Prefs.QSStandard.Desc"))
+                WinGetPos(, , &tipW, , InfoTip.Gui)
+                eq("... no wider than the second column (" tipW ")", tipW <= SendMessage(0x101D, 1, 0, list.Hwnd), true)   ; LVM_GETCOLUMNWIDTH
                 InfoTip.ShowRow(list.Hwnd, 9), tip := InfoTip.Shown
                 eq("... of the user's own the line", IsObject(tip) && InStr(tip.Text, "ahk_exe NEW.exe") = 1, true)
                 InfoTip.ShowRow(list.Hwnd, 0), eq("below the rows: none", IsObject(InfoTip.Shown), false)

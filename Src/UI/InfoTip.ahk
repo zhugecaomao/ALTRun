@@ -99,7 +99,8 @@ class InfoTip {
         if !InfoTip._rows.Has(hwnd)
             return
         if (row && IsObject(about := InfoTip._rows[hwnd].Of.Call(row)))
-            tip := InfoTip._New(InfoTip._rows[hwnd].List, about.Title, about.Text), tip.Row := row, InfoTip.Show(tip)
+            tip := InfoTip._New(InfoTip._rows[hwnd].List, about.Title, about.Text), tip.Row := row
+                , tip.Width := Max(200, SendMessage(0x101D, 1, 0, hwnd) * 96 // A_ScreenDPI - 28), InfoTip.Show(tip)   ; LVM_GETCOLUMNWIDTH: as wide as the second column with its margins, inside the window
         else InfoTip.Hide()
     }
     static RowAt(hwnd) {                                                    ; the row of a list the mouse is over, 0: none
@@ -126,7 +127,7 @@ class InfoTip {
         InfoTip.Hide()
         if (tip.Text = "" || !DllCall("IsWindowVisible", "Ptr", tip.Box))   ; also false for a closed window
             return
-        width := InfoTip.Width
+        width := tip.HasOwnProp("Width") ? tip.Width : InfoTip.Width
         for word in StrSplit(tip.Text, " ")
             if (InStr(word, "\") > 0)                                       ; a path isn't wrapped: as wide as it is
                 width := Max(width, Min(Ceil(Win.TextExtent(tip.Box, word) * 96 / A_ScreenDPI) + 4, 600))
