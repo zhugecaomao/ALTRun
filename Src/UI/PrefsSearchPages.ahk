@@ -34,7 +34,7 @@ class PrefsSearchPages {
 
     ; On two tabs, as it is too much for one page: how a file search starts / what it shows, and folders (browsing, Type to Search)
     static BuildFileSearch() {
-        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.BeginPage("Prefs.Page.FileSearch", 130, true), page := PrefsForm._current   ; names on the left, every box, check box and description at one line
         base := "Features.FileSearch.", grayOut := update := recentSources := "", small := 60
         toggle := PrefsForm.FeatureToggle("FileSearch", "Prefs.Toggle.FileSearch", () => grayOut.Call())   ; the Features page's File search: also after a click there
         after := page.Controls.Length, PrefsForm._y += 2
@@ -42,8 +42,8 @@ class PrefsSearchPages {
         wide := Max(190, PrefsForm.OptionsWidth(toggle.Hwnd, matches))      ; one setting per row, two box widths, as on the Screenshots page: this one / numbers
         Start() {
             PrefsForm.Section("Prefs.Section.FileStart")
-            PrefsForm.Check(base "SpacePrefix", "Prefs.SpacePrefix")
-            PrefsForm.Check(base "QuotePrefix", "Prefs.QuotePrefix")
+            PrefsForm.TitledCheck(base "SpacePrefix", "Prefs.File.Space", "Prefs.SpacePrefix")
+            PrefsForm.TitledCheck(base "QuotePrefix", "Prefs.File.Quote", "Prefs.QuotePrefix")
             PrefsForm.Section("Prefs.Section.FileKeywords")
             PrefsForm.Row(base "Keywords", "Prefs.FileKeywords", wide, "csv")
             PrefsForm.Row(base "FolderKeywords", "Prefs.FolderKeywords", wide, "csv")
@@ -53,20 +53,18 @@ class PrefsSearchPages {
             ; is Total Commander (FolderHistory), checked again when the page is shown
             PrefsForm.Section("Prefs.Section.FileRecent")
             PrefsForm.Row(base "RecentKeywords", "Prefs.RecentKeywords", wide, "csv")
-            PrefsForm.Check(base "RecentWindows", "Prefs.RecentWindows")
-            recentManager := PrefsForm.Check(base "RecentFileManager", "Prefs.RecentFileManager")
+            PrefsForm.Label("Prefs.File.Sources", 1)
+            recentManager := PrefsForm.Checks([base "RecentWindows", "Prefs.RecentWindows"], [base "RecentFileManager", "Prefs.RecentFileManager"])[2]
             recentSources := () => (recentManager.Enabled := FolderHistory.IsTotalCmdSetting(PreferencesWindow.BoundValue("General.FileManager")))
         }
         Results() {
             PrefsForm.Section("Prefs.Section.FileResults")
             PrefsForm.Row(base "MaxResults", "Prefs.FileMaxResults", small, "number")
             PrefsForm.Section("Prefs.Section.FileNormal")
-            inNormal := PrefsForm.Check(base "InDefaultResults", "Prefs.FileInDefault")
-            PrefsForm.Sub(1)                                                ; only used with files in normal results: one step in (Decisions 12-01)
+            inNormal := PrefsForm.TitledCheck(base "InDefaultResults", "Prefs.File.InNormal", "Prefs.FileInDefault")   ; the rows below are only used with it: grayed out
             dependent := PrefsForm.Row(base "DefaultResultsMatch", "Prefs.FileDefaultMatch", wide, "choice", ["Start", "Contains"], matches).All
             dependent.Push(PrefsForm.Row(base "MinQueryLength", "Prefs.FileMinLength", small, "number").All*)
             dependent.Push(PrefsForm.Row(base "DefaultResultsLimit", "Prefs.FileDefaultLimit", small, "number").All*)
-            PrefsForm.Sub(0)
             update := (*) => PrefsForm._EnableAll(dependent, inNormal.Value = 1)
             update(), inNormal.OnEvent("Click", update)
             ; browsing folders has no switch of its own (it comes with file search): the section's description says how, with a link to the Wiki
@@ -74,7 +72,7 @@ class PrefsSearchPages {
             browseHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#浏览文件夹" : "#browsing-folders")
             PrefsForm.LinkDesc(I18n.T("Prefs.BrowseFolders", browseHelp), PrefsForm.ContentX)
             PrefsForm.Section("Prefs.Section.FileExplorer")                 ; TypeToSearch, an extension that needs file search
-            PrefsForm.Check("Extensions.TypeToSearch.Enabled", "Prefs.Toggle.TypeToSearch")
+            PrefsForm.TitledCheck("Extensions.TypeToSearch.Enabled", "Prefs.File.TypeToSearch", "Prefs.Toggle.TypeToSearch")
         }
         tab := PrefsForm.Tabs(["Prefs.File.Tab.Start", Start], ["Prefs.File.Tab.Results", Results])
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab], () => (update(), recentSources()))   ; with file search off nothing below applies; the tabs can still be looked at
