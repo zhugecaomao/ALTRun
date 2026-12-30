@@ -330,7 +330,7 @@ GitHub → Actions → **Delayed start** 用 `Tests\Integration\DelayedStartChec
 - Tests workflow 把测试分成五组同时运行 (每组一个 job, `RunTests.ahk -Shard N/5`), 旁边另一个 job 做其他检查。新的测试类要加到 `TestRunner.Suites`, 并放进 `TestRunner.Shards` 的某一组 (哪组都不在会报失败); 单个慢测试可以用 `TestRunner.MovedTests` 放到和它的测试类不同的组 (写的名字不是测试会报失败)。耗时 2 s 以上的测试会打印一行 `SLOW`, 每组也打印总时间: 某一组明显比其他组长时, 挪一个测试类或一个慢测试过去。
 - 脚本库里有值得测试的代码的脚本 (`docs\scripts\PT Tools.ahk`、`SPF2M.ahk`、`Delayed Start.ahk`) 仍是一个独立文件, 只在 `if (A_LineFile = A_ScriptFullPath)` 时打开窗口, 这样 `Tests\RunTests.ahk` 可以 `#Include` 它、测试里面的类 (`PTToolsTests`、`DelayedStartTests`)。类名不能和 ALTRun 的重名 (用 `PTCalc`, 不用 `Calc`); 从 ALTRun 复制过去的代码由测试和原来的对比。
 - Windows CI: 运行单元测试、语法检查和重名检查 (`Tests\Tools\NameCheck.ahk`, 见下面的 "避免重名"), 并检查偏好设置布局、Wiki 页面配对和文档链接。
-- CI 通过 `Tests\Tools\RunAhk.ps1` 运行 AutoHotkey 脚本, 每个脚本都有时间上限 (单元测试 10 分钟, 每个语法检查 2 分钟, 截图 25 分钟)。脚本卡在没人关的对话框上时 (例如类初始化时出错, 弹出了错误窗口) 会被停止, 日志里打出它的窗口标题和文字, 从对话框的内容就能看出哪里出错。每个任务另外还有 `timeout-minutes` 兜底。
+- CI 通过 `Tests\Tools\RunAhk.ps1` 运行 AutoHotkey 脚本, 每个脚本都有时间上限 (单元测试 10 分钟, 每个语法检查 2 分钟, 截图 25 分钟)。脚本卡在没人关的对话框上时 (例如类初始化时出错, 弹出了错误窗口) 会被停止, 日志里打出它的窗口标题和文字, 从对话框的内容就能看出哪里出错。没有对话框、单元测试自己卡住时, 看日志里的测试名 ("Main window" 一行)、2 秒里用的 CPU 时间 (在忙还是在等) 和脚本线程的调用栈。每个任务另外还有 `timeout-minutes` 兜底。
 - 截图测试: 检查主要窗口在不同语言 / 主题下的显示; 不验证所有交互流程。
 - 性能基准: 在 Windows 上模拟常见操作比较改动前后的耗时, 应在相同环境下对比。
 - Wiki 自动检查只能发现缺页和断链, 不能判断说明是否准确或是否覆盖每个设置项; 修改设置时仍需逐项对照代码和中英文文档。
