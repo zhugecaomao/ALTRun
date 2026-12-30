@@ -23,7 +23,22 @@
 热键只在焦点在重命名输入框里时起作用; 在文件列表里按 `Ctrl+D` 仍是原程序的操作 (例如资源管理器里是删除)。
 
 ## 在文本末尾添加日期
-在 **文字末尾** 一节选好的窗口里, 按热键会跳到当前行末尾并输入 ` - 日期` (用你选的分隔符): `已审核` 变成 `已审核 - 23.09.2026`. 适合 Total Commander 的文件备注 (`Ctrl+Z`) 或文本编辑器里的记录. 默认在 Total Commander 的备注窗口 (`ahk_class TCmtEditForm`) 和 Notepad4 里生效.
+在 **文字末尾** 一节选好的窗口里, 按热键会跳到当前行末尾并输入 ` - 日期` (用你选的分隔符): `已审核` 变成 `已审核 - 23.09.2026`. 适合 Total Commander 的文件备注 (`Ctrl+Z`) 或文本编辑器里的记录. 默认在 Total Commander 的备注窗口, Windows 的记事本, Notepad4, Excel 和 WPS 表格里生效; 全部程序见 [下面](#选择在哪里生效) 的表.
+
+有些编辑器自己也用 `Ctrl+D`, 勾选以后就让给一键加日期:
+
+| 程序 | 它自己的 `Ctrl+D` | 勾选以后 |
+|---|---|---|
+| **记事本 (Windows)** | Windows 11: 重写 (AI 功能, 要登录微软账号; 右键菜单和工具栏里仍然有). Windows 10: 没有用到 | 在行末加日期 |
+| **Notepad++** | 复制当前行 | 在行末加日期. 默认不勾 |
+| **Excel / WPS 表格** | 向下填充 | 正在编辑单元格时: 在光标处加日期. 其他时候 `Ctrl+D` 仍然是向下填充 |
+
+### Excel 和 WPS 表格
+只有正在编辑单元格时才加日期: 按 `F2` (光标在单元格末尾), 双击单元格, 点编辑栏, 或者直接打字, 再按热键: `已审核` 变成 `已审核 - 23.09.2026`. `Enter` 确认, `Esc` 取消. 日期加在光标所在的位置, 所以双击到文字中间时, 先把光标移到末尾.
+
+只是选中单元格时, ALTRun 不接管这个热键: 程序照常向下填充, 不会覆盖单元格.
+
+编辑单元格时如果没有加上日期: 打开日志 (偏好设置 → 高级), 在单元格里按一次热键, 在日志里找 `AutoDate: Excel, focus in` 这一行, 连同 Excel 的版本 [发一个 issue](https://github.com/zhugecaomao/ALTRun/issues).
 
 ## 选择在哪里生效
 ![偏好设置 → 一键加日期](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
@@ -37,16 +52,19 @@
 | | **Total Commander** | 主窗口, 重命名和复制对话框: `TTOTAL_CMD`、`TSTDTREEDLG`、`TCOMBOINPUT` |
 | | **Arke (0.15 或更新版本)** | 它的改名框 (`F2`), 见 [重命名文件](#重命名文件) |
 | **文字末尾** | **Total Commander 的文件备注** | `TCmtEditForm` |
+| | **记事本 (Windows)** | `ahk_exe notepad.exe` |
 | | **Notepad4** | `ahk_exe Notepad4.exe` |
+| | **Notepad++** | `ahk_exe notepad++.exe` |
+| | **Excel / WPS 表格** | `ahk_class XLMAIN` (两个程序都是), 只在正在编辑单元格时 |
 
-默认全部勾选。没有勾选的程序里, 这个热键照常起程序自己的作用。
+除了 Notepad++, 默认全部勾选。2026.12.16.136 以前保存过的设置保持原来的选择: 记事本和 Excel 要自己勾一下。没有勾选的程序里, 这个热键照常起程序自己的作用。
 
-**其它程序** 用来加没有勾选框的窗口: 点旁边的 **检测...**, 再点那个窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。加进去的是窗口类和程序, 例如 `ahk_class Notepad++ ahk_exe notepad++.exe`, 不影响这个程序的其它窗口。有勾选框的窗口不会添加, 会提示是哪一个勾选框。
+**其它程序** 用来加没有勾选框的窗口: 点旁边的 **检测...**, 再点那个窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。加进去的是窗口类和程序, 例如 `ahk_class AkelPad4 ahk_exe AkelPad.exe`, 不影响这个程序的其它窗口。有勾选框的窗口不会添加, 会提示是哪一个勾选框。
 
-- **文件名**: 选你改文件名的那个窗口。里面要有标准的输入框; 程序自己画的窗口没有, 所以不添加, 并说明原因。
-- **文字末尾**: 任何可以打字的窗口。
+- **文件名**: 选你改文件名的那个窗口。Excel 不要加在这里: 它的单元格在 **文字末尾** 一节。里面要有标准的输入框; 程序自己画的窗口没有, 所以不添加, 并说明原因。
+- **文字末尾**: 任何可以打字的窗口。先看看那个程序自己用不用 `Ctrl+D`: Word 用它打开字体对话框, VS Code 用它选中下一个相同的词。
 
-**高级...** 打开列表本身, 每行一个窗口条件, 在里面删掉或者自己写, 例如 `ahk_exe notepad++.exe`。属于某个勾选框的行会直接勾上那个框, 不留在列表里。左下角的 [查找工具](Window-Switching-zh#把窗口加入列表-查找工具) 可以选按哪一种加入: 程序、窗口类或标题。
+**高级...** 打开列表本身, 每行一个窗口条件, 在里面删掉或者自己写, 例如 `ahk_exe AkelPad.exe`。属于某个勾选框的行会直接勾上那个框, 不留在列表里。左下角的 [查找工具](Window-Switching-zh#把窗口加入列表-查找工具) 可以选按哪一种加入: 程序、窗口类或标题。
 
 ![其它程序的列表: 左下角的查找工具添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 

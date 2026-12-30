@@ -356,7 +356,7 @@ class CoreTests {
         eq("4->5 rename windows: TC dialogs added", TextTools.JoinList(v5["Extensions"]["AutoDate"]["RenameWindows"], ",")
             , "ahk_class CabinetWClass,ahk_class Progman,ahk_class WorkerW,ahk_class #32770,ahk_class TTOTAL_CMD,ahk_class TSTDTREEDLG,ahk_class TCOMBOINPUT")
         eq("4->5 rename windows = new default", TextTools.JoinList(v5["Extensions"]["AutoDate"]["RenameWindows"], ","), TextTools.JoinList(defaults["Extensions"]["AutoDate"]["RenameWindows"], ","))
-        eq("4->5 append windows = new default", TextTools.JoinList(v5["Extensions"]["AutoDate"]["AppendWindows"], ","), TextTools.JoinList(defaults["Extensions"]["AutoDate"]["AppendWindows"], ","))
+        eq("4->5 append windows: as they were (programs added later aren't ticked for old users)", TextTools.JoinList(v5["Extensions"]["AutoDate"]["AppendWindows"], ","), "ahk_class TCmtEditForm,ahk_exe Notepad4.exe")
         eq("4->5 exclude windows: 7-Zip added and removed again by 7->8 (#609), TC not (its Open dialogs are real ones)", TextTools.JoinList(v5["Extensions"]["QuickSwitch"]["ExcludeWindows"], ","), "ahk_class SysListView32,ahk_exe Explorer.exe")
         eq("4->5 old F1 hotkey removed, others kept", v5["Hotkeys"].Length "|" v5["Hotkeys"][1]["Key"], "1|~MButton")
         sizes := v5["Features"]["Calculator"]["BarSizes"]

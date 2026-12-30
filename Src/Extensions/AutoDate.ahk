@@ -6,6 +6,7 @@
 ;      file name's extension; an existing date is updated to today. Arke (0.15.0+) draws its own rename box: it is read and
 ;      filled in through Arke's interface (Lib\Arke.ahk), in any Arke window, whatever RenameWindows says (#938).
 ;   2. text comments (windows in AppendWindows, e.g. TC's file comment box): adds separator + date at the end of the text.
+;      Excel and WPS Spreadsheets: only while a cell is being edited, at the cursor; at other times the key stays theirs (Ctrl+D fills down).
 ; Date format: see DateFormat (default dd.MM.yyyy). Separator: default " - ", "" puts the date right after the name (#830).
 ;
 ; Settings (ALTRun.json -> Extensions.AutoDate):
@@ -33,7 +34,7 @@ class AutoDate {
         try {
             HotIf((*) => WinActive("ahk_group ALTRunRenameWindows") && AutoDate.IsEditControl(AutoDate.FocusedControl()))
             Hotkey(options["Hotkey"], (*) => AutoDate._OnRename())
-            HotIfWinActive("ahk_group ALTRunAppendWindows")                 ; the same hotkey: the window decides
+            HotIf((*) => WinActive("ahk_group ALTRunAppendWindows") && AutoDate.MayAppend(QuickSwitch.ClassOf(WinExist("A")), AutoDate.FocusedControl()))   ; the same hotkey: the window decides
             Hotkey(options["Hotkey"], (*) => AutoDate._OnAppend())
             ; Arke: only while its rename box is open (asked when the key is pressed); in the file list the key stays Arke's
             if options["Arke"] {
@@ -130,11 +131,54 @@ class AutoDate {
         Arke.SetRenameText(hwnd, newText)
     }
 
+    ; Whether the hotkey may type into the window in front. Excel's main window, and WPS Spreadsheets', which has the same classes (12.2, on
+    ; Windows CI): only in the box for editing a cell (EXCEL6) or the formula bar (EXCEL<); in the sheet (EXCEL7) typing would replace the
+    ; selected cell. The log has the box's class, as Excel itself isn't on CI
+    static MayAppend(winClass, focused) {
+        if (winClass != "XLMAIN")
+            return true
+        editing := AutoDate.IsCellEdit(focused)
+        Logger.Debug("AutoDate: Excel, focus in " focused (editing ? "" : ": no cell is being edited, the key is Excel's"))
+        return editing
+    }
+    static IsCellEdit(classNN) => (SubStr(classNN, 1, 6) = "EXCEL6" || SubStr(classNN, 1, 6) = "EXCEL<")
+
     static _OnAppend() {
         Usage.Count("AutoDate")
+        text := AutoDate.Separator() AutoDate.Today(), focused := AutoDate.FocusedControl()
+        if AutoDate.IsCellEdit(focused) {                 ; no End: in a cell being typed into it leaves the cell, and the date would replace the next one (WPS)
+            Win.WaitModifiersUp()
+            return SendInput("{Text}" text)
+        }
+        if (ActionCatalog.IsPacedClass(focused) && AutoDate._AppendToLine(ControlGetFocus("A"), text))
+            return
         SendInput("{End}")
         Sleep(10)
-        SendInput("{Blind}{Text}" AutoDate.Separator() AutoDate.Today())
+        SendInput("{Blind}{Text}" text)
+    }
+
+    ; Windows 11's Notepad: keys sent to it can come out as the last one of them (#572), even one by one with a pause (" 222222222026" in
+    ; 1 of 6 on Windows CI), so its box is told what to do: the caret to the end of its line, then the text there, one step for Ctrl+Z.
+    ; Keys pressed just before can still be on their way, and one that selects would have the date replace the selection: the text only goes
+    ; in when the caret stayed where it was put
+    static _AppendToLine(box, text) {
+        static EM_GETSEL := 0xB0, EM_SETSEL := 0xB1, EM_LINEINDEX := 0xBB, EM_LINELENGTH := 0xC1
+        try {
+            ask := (msg, wParam, lParam := 0) => SendMessage(msg, wParam, lParam, box, , , , , 1000)
+            loop 10 {
+                start := ask(EM_LINEINDEX, -1), lineEnd := start + ask(EM_LINELENGTH, start)
+                ask(EM_SETSEL, lineEnd, lineEnd)
+                Sleep(30)
+                from := Buffer(4, 0), to := Buffer(4, 0), ask(EM_GETSEL, from.Ptr, to.Ptr)
+                if (NumGet(from, "UInt") = lineEnd && NumGet(to, "UInt") = lineEnd && start + ask(EM_LINELENGTH, start) = lineEnd) {
+                    EditPaste(text, box)
+                    return true
+                }
+            }
+            throw Error("the caret keeps moving")
+        } catch as e
+            Logger.Debug("AutoDate: the date is typed instead - " e.Message)
+        return false
     }
 
     ; Pure function, easy to test: a file name (with or without extension) -> the name with the date added / updated
