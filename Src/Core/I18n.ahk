@@ -807,7 +807,9 @@ class I18n {
         s["Prefs.ScopeExclude"]         := "Exclude (regex)"
         s["Prefs.ScopeExclude.Desc"]    := "Folders whose path matches this regular expression are skipped, e.g. node_modules and .git."
         s["Prefs.MaxEntries"]           := "Max entries"
-        s["Prefs.MaxEntries.Desc"]      := "Max entries: scanning stops after this many files and folders. Refresh every: as a safety net, an index older than this is also rescanned while the PC is idle."
+        s["Prefs.MaxEntries.Desc"]     := "Scanning stops after this many files and folders."
+        s["Prefs.Sources.Everything"]  := "Everything"
+        s["Prefs.Sources.Path"]        := "Path"
         s["Prefs.EverythingPinyin"]    := 'To find Chinese file names by pinyin, turn on pinyin in Everything first: <a href="{1}">how to</a>'
         s["Prefs.Running"]             := "Everything is running - searching the whole disk"
         s["Prefs.NotRunning"]          := "Everything is not running - using the built-in index"
@@ -1322,6 +1324,7 @@ class I18n {
         s["Prefs.MatchPinyin"]         := "Match Chinese names by pinyin"
         s["Prefs.MatchPinyin.Desc"]    := 'e.g. "wx", "weixin" or "wxin" finds 微信 (WeChat). File names always match pinyin.'
         s["Prefs.RefreshMinutes"]       := "Refresh every (min)"
+        s["Prefs.RefreshMinutes.Desc"] := "As a safety net, an index older than this is also rescanned while the PC is idle."
         s["Prefs.RebuildIndex"]        := "Rebuild Index"
         s["Prefs.RebuildUnsaved"]      := "Changes you haven't applied yet are not included; click Apply and the index is rescanned automatically."
         s["Prefs.RebuildFileIndex.Everything"] := "Everything is running, so searches use Everything now; the built-in index is used when Everything is closed."
