@@ -41,7 +41,8 @@ jobs:
           report: true                                                    # with latest: one notice per run, from this job
 
       # The steps below stop a script that hangs (a dialog nobody closes) and print the dialog's text (Tests/Tools/RunAhk.ps1).
-      # Checked here with a script that is stuck on a message box: stopped after 5 s, its text printed, exit code 124
+      # Checked here with a script that is stuck on a message box: stopped after 5 s, exit code 124, its text and
+      # its call stack printed (in user32's message box; the debugger may be missing, or slow to get its symbols)
       - name: Check the time limit
         shell: pwsh
         run: |
@@ -51,6 +52,8 @@ jobs:
           $code = $LASTEXITCODE
           Write-Host $text
           if ($code -ne 124 -or $text -notmatch 'stuck on this dialog') { throw "The time limit didn't work (exit code $code)" }
+          if ($text -notmatch 'Main window: .*hang\.ahk' -or $text -notmatch 'CPU: \d+ ms') { throw "The hung script's main window or CPU time isn't printed" }
+          if ((Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe") -and $text -notmatch 'user32!|No whole stack') { throw "The hung script's call stack isn't printed" }
           $global:LASTEXITCODE = 0                                  # 124 was expected; Actions would fail the step on the last exit code
 
       - name: Validate (syntax and warnings)
