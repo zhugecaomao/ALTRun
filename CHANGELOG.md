@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.140]
+
+测试版。
+
+Test build.
+
+### 改进
+- 对话框文件夹面板列出 Arke 每个窗口的全部标签页: 正在显示的在前, 其它标签页在后, 右边写着 "Arke (其它标签页)". `Ctrl+G` 和自动跳转还是去当前标签页 (#1121)
+
 ## [2026.12.16.139]
 
 测试版。
@@ -3524,7 +3533,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.139...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.140...HEAD
+[2026.12.16.140]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.139...2026.12.16.140
 [2026.12.16.139]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.138...2026.12.16.139
 [2026.12.16.138]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.137...2026.12.16.138
 [2026.12.16.137]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.136...2026.12.16.137
