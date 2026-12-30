@@ -15,6 +15,7 @@ class PrefsToolPages {
         after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.QSHotkey", "K", "hotkey")            ; one hotkey for TC / Opus / Explorer: the one used last
 
+        gap := PrefsForm.SectionGap, PrefsForm.SectionGap -= 5               ; a full page: the taller lines of Chinese fit too
         PrefsForm.Section("Prefs.Section.QSDialogs")
         PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard")       ; ahk_class #32770
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
@@ -27,6 +28,7 @@ class PrefsToolPages {
         PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
+        PrefsForm.SectionGap := gap
         PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
         PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
