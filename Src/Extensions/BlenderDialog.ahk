@@ -11,6 +11,7 @@
 ;   - no way to see which box is being edited but Ctrl+C: it copies the box's text, and nothing when none is. Nothing is pasted before it copied
 ;     a folder, and Enter, which would save or open the file with no box being edited, only follows when the box holds the folder
 ;   - while the file name is being edited Ctrl+L does nothing: Enter first, which only takes the name
+;   - a window that opens is in front a few ms before it has its title and its place: see "candidate" in QuickSwitch and CoveredMs here
 ;
 ; Usage:
 ;   BlenderDialog.Is(hwnd)               Blender's file window, and the check box in Preferences is ticked
