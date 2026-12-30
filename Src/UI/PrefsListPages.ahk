@@ -189,7 +189,7 @@ class PrefsListPages {
 
     static BuildSnippets() {
         PrefsForm.BeginPage("Prefs.Page.Snippets", 146, true), page := PrefsForm._current   ; "Restore clipboard after" fits
-        boxW := 190                                                         ; one width for the boxes of all tabs, as on Appearance (maintainer 12-28)
+        boxW := 190                                                         ; one width for the boxes of Search and paste, as on Appearance (maintainer 12-28)
         List() {
             PrefsForm.Desc("Prefs.Section.Snippets", PrefsForm.ContentX)
             PrefsForm.List("Snippets", PrefsForm.ButtonY - 20 - PrefsForm._y    ; down to the bottom of the tab, however many lines the description takes
@@ -215,7 +215,7 @@ class PrefsListPages {
             PrefsForm.Section("Prefs.Section.SnippetExpand")
             expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
             PrefsForm.Sub(1), from := page.Controls.Length
-            PrefsForm.Row("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", boxW)
+            PrefsForm.Row("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", 120)               ; shorter than the list's box below it (maintainer 12-30)
             PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude", {Pick: "wintitle", DescBelowBox: true
                 , Summary: (lines) => WindowLists.Names(lines), Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
             PrefsForm.Sub(0)

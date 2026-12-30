@@ -1492,7 +1492,7 @@ class PreferencesTests {
                 }
                 for right in editButtons
                     TestRunner.True("PreferencesFit." lang " " page.Key " Edit... aligned (" right ")", rights.Has(right))
-                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey, Keyword, Paste by, Restore clipboard after, Keyword prefix: five boxes alike in one column
+                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey, Keyword, Paste by, Restore clipboard after, Keyword prefix: one column, the first four alike, the last 120 (maintainer 12-30)
                     boxes := []
                     for ctrl in page.Controls {
                         if !((ctrl.Type = "Edit" && !(ControlGetStyle(ctrl) & 0x804)) || ctrl.Type = "DDL")   ; not read-only, not multi-line
@@ -1501,7 +1501,7 @@ class PreferencesTests {
                         boxes.Push({X: x, Y: y, W: w})
                     }
                     grid := (boxes.Length >= 5) ? [boxes[boxes.Length - 4], boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
-                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[4].W = grid[5].W
+                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[5].W = Win.Scale(120)
                         && grid[1].X = grid[2].X && grid[2].X = grid[3].X && grid[3].X = grid[4].X && grid[4].X = grid[5].X && grid[1].Y < grid[2].Y && grid[3].Y < grid[4].Y)
                 }
                 if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." at the right edge, as on other pages (Decisions 12-16)
@@ -1837,12 +1837,12 @@ class PreferencesTests {
                             order .= PreferencesWindow.TabOf(page, ctrl) ":" key " "
                 eq("rows", order, expected)
 
-                boxes := ""                                                 ; x and width: one column, one width, the button too (maintainer 12-28)
+                boxes := ""                                                 ; x and width: one column, one width on each tab: 120 next to the list (maintainer 12-30), 190 with the button (12-28)
                 for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipMaxImages"]
                     box(key).GetPos(&x, , &w), boxes .= (x - Win.Scale(PrefsForm.ContentX + 16)) " " w " | "
                 first := StrSplit(boxes, " | ")[1]
-                eq("boxes alike", boxes, Format("{1} | {1} | {1} | {1} | {1} | {1} | ", first))
-                eq("box width", StrSplit(first, " ")[2], Win.Scale(190))
+                x := StrSplit(first, " ")[1]
+                eq("boxes alike on each tab", boxes, Format("{1} {2} | {1} {2} | {1} {2} | {1} {3} | {1} {3} | {1} {3} | ", x, Win.Scale(120), Win.Scale(190)))
                 box("Prefs.ClipMaxItems").GetPos(&x, , &w), find("Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
                 eq("Clear History Now lined up with Keep items (wider only if its text needs it)", cx " " (cw >= w), x " 1")
                 box("Prefs.ClipStorage").GetPos(&x, , &w)
