@@ -1260,6 +1260,7 @@
   "Prefs.QSPanelSearch.Auto": "自動",
   "Prefs.QSPanelSearch.Desc": "自動: ファイルを開くダイアログではフォルダーとファイル、名前を付けて保存などではフォルダーだけを検索します。ファイルを選ぶとそのフォルダーに移動します。Everything が起動していれば使い、そうでなければ内蔵インデックスを使います。",
   "Prefs.QSPanelSearch.Folders": "フォルダーのみ",
+  "Prefs.QSPanelShow": "パネル",
   "Prefs.QSPanelSection": "フォルダーパネル",
   "Prefs.QSPanelSection.Desc": "「開く」「保存」ダイアログの下のパネル: すべての TC、XYplorer、Arke の両パネル、Directory Opus、ZSDesk、エクスプローラー、最近のフォルダーと検索ボックス。お気に入りは右上の星メニューに。クリックで移動します。色は ALTRun のテーマに従います。",
   "Prefs.QSRecent": "最近のフォルダー",

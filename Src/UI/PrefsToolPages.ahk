@@ -61,20 +61,20 @@ class PrefsToolPages {
     }
 
     ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard.
-    ; In sections like Quick Switch; no on / off check box at the top: ShowPanel only stops the panel showing by itself, the hotkey still
+    ; Names on the left, every box, check box and description at one line; no on / off check box at the top: ShowPanel only stops the panel showing by itself, the hotkey still
     ; opens it with all the settings below
     static BuildQuickSwitchPanel() {
         base := "Extensions.QuickSwitch."
         PrefsForm.BeginPage("Prefs.Page.QSPanel", 140, true)
         PrefsForm.Section("Prefs.QSPanelSection")
-        PrefsForm.Check(base "ShowPanel", "Prefs.QSPanel")
-        PrefsForm.Choice(base "PanelSearch", "Prefs.QSPanelSearch", ["auto", "folders", "all"]
-            , [I18n.T("Prefs.QSPanelSearch.Auto"), I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")], "K")
-        PrefsForm.Field(base "RecentFolders", "Prefs.QSRecent", "S", "number")
-        PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites")      ; long paths: the box reaches the right edge
-        PrefsForm.Check(base "FavoritesNoSubfolders", "Prefs.QSFavoritesFlat")   ; #687
+        PrefsForm.TitledCheck(base "ShowPanel", "Prefs.QSPanelShow", "Prefs.QSPanel"), PrefsForm._y += 6   ; no description: as far from the next row as the others
+        PrefsForm.Row(base "PanelSearch", "Prefs.QSPanelSearch", "K", "choice", ["auto", "folders", "all"]
+            , [I18n.T("Prefs.QSPanelSearch.Auto"), I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")])
+        PrefsForm.Row(base "RecentFolders", "Prefs.QSRecent", "S", "number")
+        PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites", {DescBelowBox: true})   ; long paths: the box reaches the right edge
+        PrefsForm.Checks([base "FavoritesNoSubfolders", "Prefs.QSFavoritesFlat"])   ; #687
         PrefsForm.Section("Prefs.QSMenuSection")
-        PrefsForm.Field(base "MenuHotkey", "Prefs.QSMenu", "K", "hotkey")
+        PrefsForm.Row(base "MenuHotkey", "Prefs.QSMenu", "K", "hotkey")
     }
 
     ; Screenshots, on three tabs in the order they are used: taking one / copying and saving it / pinned pictures, recordings and long screenshots.

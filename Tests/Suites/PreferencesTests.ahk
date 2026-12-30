@@ -2022,23 +2022,36 @@ class PreferencesTests {
                 return bind.Read.Call()
     }
 
-    ; Preferences → Dialog Panel in sections: check boxes and the left-column labels at one left edge,
-    ; the boxes after the labels in one column
+    ; Preferences → Dialog Panel in sections: the names at one line, the boxes, check boxes and the descriptions of the boxes at another
     static DialogPanelPage() {
         eq := (n, a, e) => TestRunner.Equal("DialogPanelPage." n, a, e)
-        find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
         PreferencesWindow.Show("Prefs.Page.QSPanel", -3000, -3000)
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            show := find(controls, "CheckBox", "Prefs.QSPanel"), flat := find(controls, "CheckBox", "Prefs.QSFavoritesFlat")
-            search := find(controls, "Text", "Prefs.QSPanelSearch"), recent := find(controls, "Text", "Prefs.QSRecent")
-            found := IsObject(show) " " IsObject(flat) " " IsObject(search) " " IsObject(recent)
-            eq("controls found", found, "1 1 1 1")
-            if (found != "1 1 1 1")
-                return
-            show.GetPos(&showX), flat.GetPos(&flatX), search.GetPos(&searchX), recent.GetPos(&recentX)
-            eq("left edges", flatX " " searchX " " recentX, showX " " showX " " showX)
-            eq("labels left-aligned", ControlGetStyle(search) & 0x2, 0)        ; SS_RIGHT
+            find := (type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+            left(ctrl) {
+                x := "none"
+                if IsObject(ctrl)
+                    ctrl.GetPos(&x)
+                return x " "
+            }
+            alike(x, count) {
+                text := ""
+                Loop count
+                    text .= x " "
+                return text
+            }
+            labels := column := ""
+            for key in ["Prefs.QSPanelShow", "Prefs.QSPanelSearch", "Prefs.QSRecent", "Prefs.QSFavorites", "Prefs.QSMenu"]
+                labels .= left(find("Text", key)), column .= left(PreferencesTests._Next(controls, find("Text", key)))
+            for key in ["Prefs.QSPanelSearch.Desc", "Prefs.QSRecent.Desc", "Prefs.QSFavorites.Desc"]
+                column .= left(find("Text", key))
+            for key in ["Prefs.QSPanel", "Prefs.QSFavoritesFlat"]
+                column .= left(find("CheckBox", key))
+            find("Text", "Prefs.QSPanelSection").GetPos(&titleX)
+            eq("the names at one line", labels, alike(titleX + PrefsForm.Indent, 5))
+            eq("boxes, descriptions and check boxes at another", column, alike(StrSplit(column, " ")[1], 10))
+            eq("names left-aligned", ControlGetStyle(find("Text", "Prefs.QSPanelSearch")) & 0x2, 0)   ; SS_RIGHT
         } finally {
             PreferencesWindow.Close()
         }
