@@ -25,55 +25,6 @@ class WindowLists {
         return TextTools.Match(line, "i)\bahk_exe\s+(\S.*)$", &found) ? found[1] : line
     }
 
-    ; Check boxes for the usual lines of the list at path, above its LinesButton, which then only has the other lines. boxes: [labelKey, line...].
-    ; Not settings of their own: ticked = its lines are in the list. A list edited by hand can have some of the lines of a box: ticked, and
-    ; kept that way until the box is clicked. Returns Others (the lines without a box), Take (lines -> the others, ticking the boxes of the
-    ; rest), All (the others -> the whole list) and Covers (WindowPicker.Info -> the label of the box for that window, "" = none)
-    static Boxes(path, boxes*) {
-        groups := [], value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
-        for each in boxes {
-            ctrl := PrefsForm.Add("Checkbox", "x" PrefsForm.LabelX() " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()), I18n.T(each[1]))
-            PrefsForm.Below(6, ctrl)
-            group := {Key: each[1], Lines: each.Clone(), Some: [], Box: ctrl}, group.Lines.RemoveAt(1)
-            ctrl.OnEvent("Click", ((group, *) => group.Some := []).Bind(group))
-            groups.Push(group)
-        }
-        return {Others: Take((value is Array) ? value : []), Take: Take, All: All, Covers: Covers}
-
-        Take(lines) {
-            others := []
-            for line in lines {
-                owner := ""
-                for group in groups
-                    if WindowLists._Has(group.Lines, Trim(line))
-                        owner := group
-                if !owner
-                    others.Push(line)
-                else if (!owner.Box.Value || (owner.Some.Length && !WindowLists._Has(owner.Some, Trim(line)))) {
-                    if !owner.Box.Value
-                        owner.Some := [], owner.Box.Value := 1
-                    owner.Some.Push(Trim(line)), PreferencesWindow.MarkDirty()
-                }
-            }
-            return others
-        }
-        All(others) {
-            lines := []
-            for group in groups
-                if group.Box.Value
-                    lines.Push((group.Some.Length ? group.Some : group.Lines)*)
-            lines.Push(others*)
-            return lines
-        }
-        Covers(info) {
-            for group in groups
-                for line in group.Lines
-                    if QuickSwitch._Matches(line, info.Hwnd)
-                        return group.Key
-            return ""
-        }
-    }
-
     static _Has(lines, wanted) {                                           ; in any case, as Windows compares class and program names
         for line in lines
             if (line = wanted)
