@@ -84,7 +84,7 @@ The format is written with [AutoHotkey FormatTime](https://www.autohotkey.com/do
 | `yyyyMMdd` | `20260923` |
 | `d MMM yyyy` | `23 Sep 2026` |
 
-The examples below the titles of the two tables (`Report.docx → ...` and `Checked → ...`) change as you type the format or choose a separator, before you click Apply, so you can see what the hotkey will write.
+The examples beside the buttons of the two tables (`Report.docx → ...` and `Checked → ...`) change as you type the format or choose a separator, before you click Apply, so you can see what the hotkey will write.
 
 Avoid `/` and `:` in the format: they aren't allowed in file names.
 

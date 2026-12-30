@@ -186,25 +186,26 @@ class PrefsToolPages {
         separatorBox := PrefsForm.Row(base "Separator", "Prefs.DateSeparator", "K", "choice", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
             , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")]).Box
 
-        for each in ["Rename", "Append"]                                    ; the gray line below a section's title and the help of its "Advanced..."
-            PrefsForm.Examples["Prefs.Section.Date" each] := PrefsForm.Examples["Prefs." each "Windows"] := ((rename, *) => PrefsToolPages._DateExample(rename)).Bind(each = "Rename")
-        renamed := PrefsForm.Section("Prefs.Section.DateRename")
+        PrefsForm.Examples["Prefs.RenameWindows"] := () => PrefsToolPages._DateExample(true)
+        PrefsForm.Examples["Prefs.AppendWindows"] := () => PrefsToolPages._DateExample(false)
+        gap := PrefsForm.SectionGap, PrefsForm.SectionGap -= 2               ; a full page: the taller lines of Chinese fit too
+        PrefsForm.Section("Prefs.Section.DateRename")
         files := PrefsToolPages._DateTable(base "RenameWindows", "Prefs.DateCol.When", "Prefs.RenameWindows", true, 4
             , [["ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW"], "Prefs.DateExplorer"], [["ahk_class #32770"], "Prefs.DateDialogs"]
             , [["ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"], "Prefs.DateTC"]   ; its main window, dialogs, rename box
             , [base "Arke", "Prefs.DateArke"])
-        added := PrefsForm.Section("Prefs.Section.DateAppend")
+        PrefsForm.Section("Prefs.Section.DateAppend"), PrefsForm.SectionGap := gap
         texts := PrefsToolPages._DateTable(base "AppendWindows", "Prefs.DateCol.Where", "Prefs.AppendWindows", false, 5
             , [["ahk_class TCmtEditForm"], "Prefs.DateTCComments"], [["ahk_exe notepad.exe"], "Prefs.DateNotepad"], [["ahk_exe Notepad4.exe"], "Prefs.DateNotepad4"]
             , [["ahk_exe notepad++.exe"], "Prefs.DateNotepadPP"], [["ahk_class XLMAIN"], "Prefs.DateExcel"])
-        PrefsToolPages.DateTables := {Files: files, Texts: texts}
+        PrefsToolPages.DateTables := {Files: files, Texts: texts}, CheckTable.Align(files, texts)
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
         Show(*) {                                                           ; the examples as the two boxes are now
-            for key, desc in Map("Prefs.Section.DateRename", renamed, "Prefs.Section.DateAppend", added)
-                desc.Value := I18n.T(key ".Desc", PrefsForm.Examples[key].Call())
+            for key, table in Map("Prefs.RenameWindows", files, "Prefs.AppendWindows", texts)
+                table.Say(I18n.T(key ".Desc", PrefsForm.Examples[key].Call()))
         }
-        for desc in [renamed, added]
-            desc.Opt("+0x80")                                               ; SS_NOPREFIX: a format can have an &
+        for table in [files, texts]
+            table.Note.Opt("+0x80")                                         ; SS_NOPREFIX: a format can have an &
         formatBox.OnEvent("Change", Show), separatorBox.OnEvent("Change", Show)
     }
 

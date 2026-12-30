@@ -15,7 +15,7 @@ class CheckTable {
     static RowH := 21, Gap := 24                                            ; at 96 DPI; Gap: between the longest text of column 1 and column 2
 
     __New(settings, options) {
-        this.Rows := [], this.Options := options, this._filling := false, left := PrefsForm.LabelX()
+        this.Rows := [], this.Options := options, this._filling := false, this.NameW := 0, left := PrefsForm.LabelX()
         for each in settings {
             this.Rows.Push(row := {Name: I18n.T(each[2]), About: I18n.T(each[2] ".About"), Text: I18n.T(each[2] ".Desc"), On: 0, Shield: false})
             if (each[1] is Array)
@@ -142,9 +142,8 @@ class CheckTable {
         button := PrefsForm.Add("Button", "x" left " w" width " h" PrefsForm.ButtonH, "  " I18n.T("WindowPicker.Detect"))
         WindowPicker.AddTo(button, Detected, I18n.T("WindowPicker.Detect.Tip"))
         PrefsForm.Add("Button", "x" (left + width + 8) " w" width " h" PrefsForm.ButtonH, I18n.T("Prefs.AdvancedList")).OnEvent("Click", Advanced)
-        top := PrefsForm._y, note := PrefsForm.Desc(labelKey, left + 2 * width + 20)
-        note.GetPos(, , , &noteH), note.Move(, top + (PrefsForm.ButtonH - noteH) // 2)
-        PrefsForm._y := top, PrefsForm.Below(8, button)
+        top := PrefsForm._y, this.Note := PrefsForm.Desc(labelKey, left + 2 * width + 20), this._noteTop := top
+        this.Say(this.Note.Text), PrefsForm._y := top, PrefsForm.Below(8, button)
 
         Detected(info) {
             result := detect.Call(info, this.Lines())
@@ -162,6 +161,21 @@ class CheckTable {
         }
     }
 
+    ; The text beside the buttons, in their middle: one or two lines
+    Say(text) {
+        this.Note.GetPos(, , &w), high := Min(PrefsForm.ButtonH, Ceil(Win.TextHeight(this.Note.Hwnd, text, Round(w * A_ScreenDPI / 96)) * 96 / A_ScreenDPI))
+        this.Note.Move(, this._noteTop + (PrefsForm.ButtonH - high) // 2, , high), this.Note.Text := text
+    }
+
+    ; Tables below each other: the second columns start at one line
+    static Align(tables*) {
+        width := 0
+        for table in tables
+            width := Max(width, table.NameW)
+        for table in tables
+            table.NameW := width, table.List.ModifyCol(2, 50), table.List.ModifyCol(1, width), PrefsForm.FitColumns(table.List)   ; column 2 first: no scroll bar meanwhile
+    }
+
     _Fill(select := 0) {                                                    ; filling checks rows: not a change by the user
         this._filling := true, list := this.List
         list.Opt("-Redraw"), list.Delete()
@@ -172,7 +186,8 @@ class CheckTable {
         width := 0
         for row in this.Rows
             width := Max(width, Win.TextExtent(list.Hwnd, row.Name) + (row.Shield ? Win.Scale(22) : 0))
-        list.ModifyCol(1, Round(Min(width * 96 / A_ScreenDPI + CheckTable.Gap + 22, 300)))   ; 22: the check box
+        this.NameW := Max(this.NameW, Round(Min(width * 96 / A_ScreenDPI + CheckTable.Gap + 22, 300)))   ; 22: the check box
+        list.ModifyCol(1, this.NameW)
         PrefsForm.FitColumns(list), list.Opt("+Redraw")
         this._filling := false
     }

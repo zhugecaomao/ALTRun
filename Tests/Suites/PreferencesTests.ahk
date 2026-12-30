@@ -2047,6 +2047,8 @@ class PreferencesTests {
                 toggle.GetPos(&tx), dateLabel.GetPos(&fx), tables.Files.List.GetPos(&lx), PreferencesTests._Find(controls, "Edit", "dd.MM.yyyy").GetPos(&bx)
                 eq("labels and tables at one left edge", lx, fx), eq("the check box above the boxes", tx, bx)
                 eq("labels left-aligned", ControlGetStyle(dateLabel) & 0x2, 0)    ; SS_RIGHT
+                column := (table) => SendMessage(0x101D, 0, 0, table.List)       ; LVM_GETCOLUMNWIDTH
+                eq("the second columns start at one line", column(tables.Files), column(tables.Texts))
                 PreferencesTests._DateStampTables(eq, tables, defaults)
                 ; the examples follow the format and separator, before Apply
                 examples() {
@@ -2056,7 +2058,7 @@ class PreferencesTests {
                             texts .= ctrl.Text "`n"
                     return texts
                 }
-                shows := (newName, added) => I18n.T("Prefs.Section.DateRename.Desc", newName) "`n" I18n.T("Prefs.Section.DateAppend.Desc", added) "`n"
+                shows := (newName, added) => I18n.T("Prefs.RenameWindows.Desc", newName) "`n" I18n.T("Prefs.AppendWindows.Desc", added) "`n"
                 eq("examples", examples(), shows("Report - 16.10.2026.docx", " - 16.10.2026"))
                 formatBox := PreferencesTests._Find(controls, "Edit", "dd.MM.yyyy"), separator := PreferencesTests._Find(controls, "DDL", I18n.T("Prefs.DefaultChoice", I18n.T("Prefs.DateSep.Spaced")))
                 ControlSetText("yyyy-MM-dd", formatBox), ControlChooseIndex(3, separator)

@@ -100,7 +100,7 @@ class PrefsForm {
         PrefsForm.Below(3, ctrl)
         line := PrefsForm.Add("Text", "w" PrefsForm.ContentW " h1 0x10")                    ; SS_ETCHEDHORZ
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 4 : 10, line)
-        return PrefsForm.Desc(labelKey, PrefsForm.ContentX)
+        PrefsForm.Desc(labelKey, PrefsForm.ContentX)
     }
 
     static HasDesc(labelKey) {
