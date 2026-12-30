@@ -2812,16 +2812,16 @@ class PreferencesTests {
                 try {
                     controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
                     lefts := ""
-                    for spec in [["CheckBox", "Prefs.SpacePrefix"], ["Text", "Prefs.FileMaxResults"], ["CheckBox", "Prefs.FileInDefault"]
-                               , ["Text", "Prefs.FileDefaultMatch"], ["Text", "Prefs.FileMinLength"]] {
+                    for spec in [["Text", "Prefs.File.Space"], ["Text", "Prefs.File.Quote"], ["Text", "Prefs.File.Sources"], ["Text", "Prefs.FileMaxResults"], ["Text", "Prefs.File.InNormal"], ["Text", "Prefs.FileDefaultMatch"], ["Text", "Prefs.FileMinLength"]
+                               , ["Text", "Prefs.File.TypeToSearch"], ["CheckBox", "Prefs.SpacePrefix"], ["CheckBox", "Prefs.QuotePrefix"], ["CheckBox", "Prefs.RecentWindows"], ["CheckBox", "Prefs.RecentFileManager"], ["CheckBox", "Prefs.FileInDefault"], ["CheckBox", "Prefs.Toggle.TypeToSearch"]] {
                         ctrl := find(controls, spec[1], spec[2]), x := "none"
                         if IsObject(ctrl)
                             ctrl.GetPos(&x)
                         lefts .= (lefts = "" ? "" : " ") x
                     }
-                    p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
+                    p0 := Win.Scale(PrefsForm.ContentX + 16), column := Win.Scale(PrefsForm.ContentX + 16 + PrefsForm.LabelW)
                     if (value = 1) {
-                        eq("dependent rows one step in", lefts, Format("{1} {1} {1} {2} {2}", p0, step))
+                        eq("the names at one line, the check boxes at that of the boxes", lefts, Format("{1} {1} {1} {1} {1} {1} {1} {1} {2} {2} {2} {2} {2} {2}", p0, column))
                         rows := "", texts := Map(), numbers := Map()
                         for key in ["Prefs.FileKeywords", "Prefs.FolderKeywords", "Prefs.RecentKeywords", "Prefs.FileDefaultMatch", "Prefs.FileMaxResults", "Prefs.FileMinLength", "Prefs.FileDefaultLimit"] {
                             box := PreferencesTests._Next(controls, find(controls, "Text", key)), note := find(controls, "Text", key ".Desc")
