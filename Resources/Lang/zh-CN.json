@@ -1203,6 +1203,7 @@
   "Prefs.QSWps": "WPS Office 的对话框 (国际版 / 国内版)",
   "Prefs.QSGimp": "GIMP 的对话框 (打开 / 保存 / 导出)",
   "Prefs.QSPdfx": "PDF-XChange Editor 的对话框 (打开 / 另存为)",
+  "Prefs.QSBlender": "Blender 的对话框 (打开 / 保存)",
   "Prefs.QSOtherDialogs": "其它对话框",
   "Prefs.QSOtherDialogs.Desc": "有对话框认不出来? 打开它, 再点检测添加",
   "Prefs.QSOtherDialogs.Help": "程序自己画的打开 / 保存对话框 (Qt、GTK、Java 等), 每行一个, 例如 Java 程序的 ahk_class SunAwtDialog。写 ahk_class 窗口类名、ahk_exe 程序.exe 或者标题的一部分。\n\nALTRun 把文件夹路径输入到文件名框里再按回车, 大多数这类对话框都能这样跳转。标准的 Windows 对话框和浏览文件夹对话框在设置页上有单独的复选框。",

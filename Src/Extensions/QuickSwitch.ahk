@@ -17,7 +17,7 @@
 ;
 ; Settings (ALTRun.json -> Extensions.QuickSwitch):
 ;   Enabled / Hotkey (the jump hotkey, for all three) / MenuHotkey / Favorites (folder paths, environment variables allowed) / RecentFolders / ShowPanel / PanelSearch / AutoSwitch / AutoSwitchOnOpen /
-;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / WpsDialogs / GimpDialogs / PdfxDialogs / DialogWindows / ExcludeWindows / AutoSwitchExclude /
+;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / WpsDialogs / GimpDialogs / PdfxDialogs / BlenderDialogs / DialogWindows / ExcludeWindows / AutoSwitchExclude /
 ;   AddressBarDialogs (standard dialogs that jump through the address bar, see FileDialogs.DialogJumpMethod; not in Preferences)
 ;   The window lists are arrays of window conditions (ahk_class / ahk_exe / part of the title)
 ;
@@ -26,6 +26,7 @@
 ;   QuickSwitchFavorites.ahk  the folders in the panel, the favorite folders and the ☆ menu
 ;   FileDialogs.ahk           recognizing open / save / "Browse for Folder" dialogs and jumping them to a folder
 ;   PdfxDialog.ahk            the open / save dialogs PDF-XChange Editor draws itself
+;   BlenderDialog.ahk         the file window Blender draws itself
 ;   FileManagers.ahk          the current folder of Total Commander, Directory Opus, Arke, ZSDesk and File Explorer; recent folders
 ;
 ; Usage:
@@ -73,6 +74,8 @@ class QuickSwitch {
         if options["PdfxDialogs"]
             for exe in PdfxDialog.Programs
                 GroupAdd("ALTRunPdfxDialogs", "ahk_class " PdfxDialog.WindowClass " ahk_exe " exe)
+        if options["BlenderDialogs"]
+            GroupAdd("ALTRunBlenderDialogs", "ahk_class " BlenderDialog.WindowClass " ahk_exe blender.exe")
         QuickSwitch._hasExclude := false
         for window in options["ExcludeWindows"]
             GroupAdd("ALTRunDialogExclude", window), QuickSwitch._hasExclude := true
@@ -289,7 +292,7 @@ class QuickSwitch {
             return false
         browse := QuickSwitch.Options.Has("BrowseDialogs") && QuickSwitch.Options["BrowseDialogs"]
         if !(QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunWpsDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunGimpDialogs", hwnd)
-            || QuickSwitch._Matches("ahk_group ALTRunPdfxDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
+            || QuickSwitch._Matches("ahk_group ALTRunPdfxDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunBlenderDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
             || QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd))
             return false
         return !(QuickSwitch._hasExclude && QuickSwitch._Matches("ahk_group ALTRunDialogExclude", hwnd))

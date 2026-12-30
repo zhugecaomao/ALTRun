@@ -1834,6 +1834,7 @@ class I18n {
         s["Prefs.QSWps"]                := "WPS Office dialogs (international / Chinese version)"
         s["Prefs.QSGimp"]               := "GIMP dialogs (open / save / export)"
         s["Prefs.QSPdfx"]               := "PDF-XChange Editor dialogs (open / save)"
+        s["Prefs.QSBlender"]            := "Blender dialogs (open / save)"
         s["Prefs.QSOtherDialogs"]       := "Other dialogs"
         s["Prefs.QSOtherDialogs.Desc"]  := "A dialog isn't recognized? Open it, then add it with Detect."
         s["Prefs.QSOtherDialogs.Help"]  := "Open / Save dialogs that programs draw themselves (Qt, GTK, Java...), one per line, for example ahk_class SunAwtDialog for Java programs. Write ahk_class ClassName, ahk_exe program.exe or part of the title.`n`nALTRun types the folder path into the file name box and presses Enter, which works in most such dialogs. Standard Windows dialogs and Browse for Folder have their own checkboxes on the page."

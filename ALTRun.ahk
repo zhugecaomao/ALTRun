@@ -148,6 +148,7 @@
 #Include Src\Extensions\QuickSwitchFavorites.ahk
 #Include Src\Extensions\FileDialogs.ahk
 #Include Src\Extensions\PdfxDialog.ahk
+#Include Src\Extensions\BlenderDialog.ahk
 #Include Src\Extensions\DialogList.ahk
 #Include Src\Extensions\FileManagers.ahk
 #Include Src\Extensions\FolderHistory.ahk

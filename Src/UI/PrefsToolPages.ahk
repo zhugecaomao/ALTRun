@@ -21,7 +21,7 @@ class PrefsToolPages {
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
         PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
-        PrefsForm.Check(base "GimpDialogs", "Prefs.QSGimp")
+        PrefsToolPages._CheckPair([base "GimpDialogs", "Prefs.QSGimp"], [base "BlenderDialogs", "Prefs.QSBlender"])   ; one row: the page is full
         PrefsForm.Check(base "PdfxDialogs", "Prefs.QSPdfx")
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
         PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectDialog(info, lines)})
@@ -33,6 +33,14 @@ class PrefsToolPages {
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
         PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
+    }
+
+    ; Two check boxes on one row, each [path, labelKey]; the second one starts a little right of the middle, as GIMP's text is the longer one
+    static _CheckPair(left, right) {
+        top := PrefsForm._y, x := PrefsForm.LabelX(), second := x + (PrefsForm.ContentX + PrefsForm.ContentW - x) * 56 // 100
+        PrefsForm.Check(left[1], left[2], x, , , second - 8 - x), below := PrefsForm._y
+        PrefsForm._y := top, PrefsForm.Check(right[1], right[2], second)
+        PrefsForm._y := Max(PrefsForm._y, below)
     }
 
     ; "Detect..." of "Other dialogs". Not added: a dialog one of the check boxes is for, one listed already, a window Quick Switch wouldn't

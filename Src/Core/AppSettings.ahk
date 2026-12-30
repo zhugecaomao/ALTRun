@@ -936,6 +936,7 @@ class AppSettings {
                     "WpsDialogs"       , 1,                                 ; also the Open / Save dialogs of WPS Office, which it draws itself (FileDialogs.LooksLikeWpsDialog)
                     "GimpDialogs"      , 1,                                 ; and those of GIMP (FileDialogs.LooksLikeGimpDialog)
                     "PdfxDialogs"      , 1,                                 ; and those of PDF-XChange Editor (PdfxDialog)
+                    "BlenderDialogs"   , 1,                                 ; and the file window of Blender (BlenderDialog)
                     "AdminDialogs"     , 0,                                 ; also dialogs of programs running as administrator: the helper with administrator rights jumps them (AdminHelper)
                     "ExcludeWindows"   , ["ahk_class SysListView32", "ahk_exe Explorer.exe"],   ; (TC no longer, 12-17: its lister's Open dialog is a real one; its own dialogs aren't #32770)
                     "AutoSwitchExclude", [],                                ; no automatic jump in these dialogs (the hotkey still works)
