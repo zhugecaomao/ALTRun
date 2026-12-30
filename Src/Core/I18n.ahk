@@ -1033,6 +1033,7 @@ class I18n {
         s["Prefs.StartMenu.Scoop"]     := "Installed with Scoop: Scoop already adds ALTRun to the Start menu (Scoop Apps)."
         s["Prefs.CheckUpdates"]        := "Check for updates automatically"
         s["Prefs.CheckUpdates.Desc"] := "A new version shows up in the search window: press Enter to update."
+        s["Prefs.SaveLog.Name"]        := "Debug log"
         s["Prefs.SaveLog"]             := "Write a debug log"
         s["Prefs.SaveLog.Desc"]        := "Writes %Temp%\ALTRun.log for troubleshooting. Normally leave it off."
         s["Prefs.FileManager"]         := "File manager"
@@ -1196,8 +1197,10 @@ class I18n {
         s["Prefs.CalcHistoryCount.Desc"] := 'Recent calculations below a result; "=" alone lists all. Enter copies a result, Tab puts the calculation back, Ctrl+Del deletes it.'
         s["Prefs.ClearCalcHistory.Confirm"] := "Clear the {1} remembered calculations?"
         s["Prefs.ClearCalcHistory.Nothing"] := "There are no remembered calculations."
+        s["Prefs.System.Also"]         := "Also find"
         s["Prefs.SettingsPages"]       := "Windows Settings pages"
         s["Prefs.SettingsPages.Desc"] := "More than 40 pages in the search results, such as Display, Bluetooth and Windows Update."
+        s["Prefs.System.Confirm"]      := "Confirmation"
         s["Prefs.ConfirmActions"]      := "Confirm system actions"
         s["Prefs.SysHidden"]           := "Hidden commands"
         s["Prefs.SysHidden.Desc"] := "Built-in commands removed with Ctrl+Del in search results. Edit... lists them, one ID per line: delete a line to show that command again."
@@ -1231,6 +1234,7 @@ class I18n {
         s["Prefs.Toggle.Scripts"]       := "Turn on script commands"
         s["Prefs.Group.ScriptsFolder"]  := "Folder"
         s["Prefs.ScriptKeyword"]        := "Search keyword"
+        s["Prefs.ScriptSubfolders.Name"]:= "Subfolders"
         s["Prefs.ScriptSubfolders"]     := "Include subfolders"
         s["Prefs.ScriptKeyword.Desc"]   := '"script backup" searches only your scripts; "script " (with a space) lists them all.'
         s["Prefs.ScriptNeeds"]          := "Needs: {1}"

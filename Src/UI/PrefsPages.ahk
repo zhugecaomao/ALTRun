@@ -481,7 +481,7 @@ class PrefsPages {
             }
         }
         Keyword(feature, labelKey) => PrefsForm.Row("Features." feature ".Keyword", labelKey, PrefsPages.NumberW)
-        InNormal(feature, desc) => (PrefsForm.Sub(1), PrefsForm.Check("Features." feature ".InDefaultResults", "Prefs.ShowInNormal", , desc), PrefsForm.Sub(0))
+        InNormal(feature, desc) => InfoTip.Describe(PrefsForm.Check("Features." feature ".InDefaultResults", "Prefs.ShowInNormal", PrefsForm.InputX(), desc).Hwnd, desc)
         ; bookmarks and windows: also in normal search; browser history (private) and menu search: only with their keyword
         BrowserAndWindows() {
             PrefsForm.Section("Prefs.Section.Browser")
@@ -504,8 +504,8 @@ class PrefsPages {
             PrefsForm.Section("Prefs.Section.Terminal")
             options("Terminal", Shell)
             PrefsForm.Section("Prefs.Section.System")
-            options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")))
-            options("Windows", () => PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"))   ; the command Hide Window is part of window switching
+            options("System", () => (PrefsForm.TitledCheck("Features.System.ConfirmActions", "Prefs.System.Confirm", "Prefs.ConfirmActions"), PrefsForm.TitledCheck("Features.System.SettingsPages", "Prefs.System.Also", "Prefs.SettingsPages")))
+            options("Windows", () => PrefsForm.TitledCheck("Features.Windows.HideNotice", "Sys.HideWindow", "Prefs.HideNotice"))   ; the command Hide Window is part of window switching
             options("System", () => PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden"))
         }
         PrefsForm.Tabs(["Prefs.Features.Tab.Switches", Switches], ["Prefs.Features.Tab.Windows", BrowserAndWindows], ["Prefs.Features.Tab.System", TerminalAndSystem])

@@ -337,7 +337,7 @@ class PrefsToolPages {
         ; What a problem report needs: the debug log (moved here from the General page, next to opening the log), Report a Problem and
         ; the settings changed from the defaults
         PrefsForm.Section("Prefs.Group.Diagnostics")
-        PrefsForm.Check("General.SaveLog", "Prefs.SaveLog")
+        PrefsForm.TitledCheck("General.SaveLog", "Prefs.SaveLog.Name", "Prefs.SaveLog")
         PrefsForm._y += 4
         PrefsForm.ColumnButtons(3
             , ["Prefs.OpenLog", (*) => PrefsToolPages._OpenLog()]

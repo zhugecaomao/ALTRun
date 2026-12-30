@@ -578,7 +578,7 @@ class PrefsListPages {
             PrefsForm.Section("Prefs.Section.ScriptFolder")
             folder := PrefsForm.Row("Features.Scripts.Folder", "Prefs.Group.ScriptsFolder", "L", "folder").Box
             Win.SetCueBanner(folder.Hwnd, ScriptProvider.DefaultDir)        ; empty = this folder (#802)
-            PrefsForm.Check("Features.Scripts.Subfolders", "Prefs.ScriptSubfolders")
+            PrefsForm.TitledCheck("Features.Scripts.Subfolders", "Prefs.ScriptSubfolders.Name", "Prefs.ScriptSubfolders")
             PrefsForm.Section("Prefs.Section.ScriptSearch")
             PrefsForm.Row("Features.Scripts.Keyword", "Prefs.ScriptKeyword", 190)   ; as wide as on the other pages (maintainer 12-28)
         }
