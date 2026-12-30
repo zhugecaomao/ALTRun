@@ -1608,6 +1608,10 @@ class ExtensionTests {
         eq("PDF-XChange: another program's window", PdfxDialog.Is(A_ScriptHwnd) PdfxDialog.Kind(0), "0")
         eq("PDF-XChange: the folder its address bar shows", PdfxDialog.IsNameOf("System32", "C:\Windows\System32\") PdfxDialog.IsNameOf(DialogList.FileInfo("C:\").Name, "C:\")
             PdfxDialog.IsNameOf("Windows", "C:\Windows\System32") PdfxDialog.IsNameOf("", "C:\"), "1100")
+        drive := DialogList.FileInfo("C:\").Name, crumbs := ["Home", "This PC", drive, "Windows", "System32"]
+        eq("PDF-XChange: up in its address bar", PdfxDialog.PlaceOf("C:\Windows\System32\", crumbs) PdfxDialog.PlaceOf("C:\Windows", crumbs) PdfxDialog.PlaceOf("C:\", crumbs)
+            PdfxDialog.PlaceOf("C:\System32", crumbs) PdfxDialog.PlaceOf("C:\Windows\Fonts", crumbs) PdfxDialog.PlaceOf("Z:\Windows", crumbs), "543000")
+        eq("PDF-XChange: up in a network folder", PdfxDialog.PlaceOf("\\server\share\", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("\\other\share", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("C:\Windows", []), "400")
         eq("PDF-XChange dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PdfxDialogs"], 1)
         eq("GTK: Enter only in an open dialog", (FileDialogs.IsGtkOpenTitle("Open Image") != 0) (FileDialogs.IsGtkOpenTitle("作为图层打开图像") != 0) (FileDialogs.IsGtkOpenTitle("Open File") != 0) (FileDialogs.IsGtkOpenTitle("Save Image") != 0) (FileDialogs.IsGtkOpenTitle("导出图像") != 0) (FileDialogs.IsGtkOpenTitle("") != 0), "111000")
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)

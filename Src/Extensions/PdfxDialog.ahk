@@ -47,8 +47,9 @@ class PdfxDialog {
     static KindOf(id) => (id == "OpenFilesDlg@") ? "open" : (id == "SaveFileDlg@") ? "save" : ""
 
     ; The folder into the file name box, then the dialog's own OK. It goes there and empties the box, so the name Save As had is put back.
-    ; Not before the box is empty and the address bar shows the folder: put back as soon as the text changed, while the dialog was busy, the
-    ; OK still on its way saved the file (Windows CI). Then 100 jumps in a row saved nothing.
+    ; Not before the box is empty and the address bar shows the folder, for a moment: put back as soon as the text changed, while the dialog
+    ; was busy, the OK still at work saved the file (Windows CI).
+    ; Up from a folder its button in the address bar is pressed instead: OK goes up, selects the folder the dialog was in and opens that again.
     ; Each step is read back, and when one doesn't come nothing more is typed or pressed
     static Jump(folder, dialog) {
         FileDialogs.LastTyped := true
@@ -58,18 +59,23 @@ class PdfxDialog {
     }
 
     static _Jump(folder, dialog) {
-        saving := PdfxDialog.Kind(dialog) = "save"
-        name := saving ? PdfxDialog._Name(dialog) : ""
-        try PdfxDialog._Type(dialog, folder)
-        catch as e {
-            if (saving && name != "")                                       ; nothing pressed yet: as it was
-                try PdfxDialog._Type(dialog, name)
-            throw e
+        saving := PdfxDialog.Kind(dialog) = "save", name := saving ? PdfxDialog._Name(dialog) : ""
+        crumbs := PdfxDialog._Crumbs(dialog), at := PdfxDialog.PlaceOf(folder, crumbs)
+        if (at && at = crumbs.Length)
+            return true                                                     ; there already
+        if !at {
+            try PdfxDialog._Type(dialog, folder)
+            catch as e {
+                if (saving && name != "")                                   ; nothing pressed yet: as it was
+                    try PdfxDialog._Type(dialog, name)
+                throw e
+            }
         }
-        try PdfxDialog._Press(dialog, "btn.ok@")                            ; a busy dialog answers too late (an error), and goes there all the same
-        if !PdfxDialog._Until(() => PdfxDialog._Name(dialog) = "" && PdfxDialog._Shows(dialog, folder), dialog, PdfxDialog.GoMs)
+        try PdfxDialog._Press(dialog, at ? PdfxDialog._CrumbId(at) : "btn.ok@")   ; a busy dialog answers too late (an error), and goes there all the same
+        left := at ? name : ""                                              ; its button may leave the box as it is
+        if !PdfxDialog._Until(() => ((now := PdfxDialog._Name(dialog)) = "" || now == left) && PdfxDialog._Shows(dialog, folder), dialog, PdfxDialog.GoMs, 150)
             throw Error("it didn't go to the folder" (saving ? ", the file name isn't put back" : ""))
-        if (saving && FileDialogs.ShouldRestoreName(name))
+        if (saving && PdfxDialog._Name(dialog) = "" && FileDialogs.ShouldRestoreName(name))
             PdfxDialog._Type(dialog, name)
         return true
     }
@@ -97,15 +103,18 @@ class PdfxDialog {
         ComCall(3, ComValue(13, pattern))
     }
 
-    ; Asking fails for a moment while the dialog builds its parts anew: not yet
-    static _Until(check, dialog, ms) {
-        started := A_TickCount
+    ; Until it has been so for hold ms. Asking fails for a moment while the dialog builds its parts anew: not yet
+    static _Until(check, dialog, ms, hold := 0) {
+        started := A_TickCount, since := 0
         loop {
             if !WinExist("ahk_id " dialog)
                 throw Error("it was closed")
-            try if check()
+            so := false
+            try so := check()
+            since := !so ? 0 : since ? since : A_TickCount
+            if (so && A_TickCount - since >= hold)
                 return true
-            if (A_TickCount - started > ms)
+            if (A_TickCount - started > ms + (so ? hold : 0))
                 return false
             Sleep(20)
         }
@@ -113,24 +122,46 @@ class PdfxDialog {
 
     static _Name(dialog) => PdfxDialog._Text(PdfxDialog._Find(dialog, "fileDlg.names@", 50004), 30045)   ; Value
 
-    ; The address bar's last button is the folder the dialog is in, named as Explorer names it: "Windows (C:)"
+    ; The address bar's buttons, one a folder, named as Explorer names them: "Home", "This PC", "Windows (C:)", "Projects"
+    static _Crumbs(dialog) {
+        names := []
+        while (crumb := PdfxDialog._Find(dialog, PdfxDialog._CrumbId(names.Length + 1), 0, false))
+            names.Push(PdfxDialog._Text(crumb, 30005))                      ; Name
+        return names
+    }
+
+    static _CrumbId(place) => "ufd.cmd.pathNavigator." Format("{:02}", place - 1) "@"
+
     static _Shows(dialog, folder) {
-        last := ""
-        loop 40 {
-            if !(crumb := PdfxDialog._Find(dialog, "ufd.cmd.pathNavigator." Format("{:02}", A_Index - 1) "@", 0, false))
-                break
-            last := PdfxDialog._Text(crumb, 30005)                          ; Name
+        crumbs := PdfxDialog._Crumbs(dialog)
+        return crumbs.Length && PdfxDialog.IsNameOf(crumbs[crumbs.Length], folder)
+    }
+
+    ; Which of the address bar's buttons is this folder, 0 if none: with all the folders above it too, as another drive may have one of the same name
+    static PlaceOf(folder, crumbs) {
+        above := [folder := RTrim(folder, "\")]
+        while (cut := InStr(folder, "\", , -1)) > 2                         ; up to the drive or the computer (\\server)
+            above.Push(folder := SubStr(folder, 1, cut - 1))
+        loop crumbs.Length - above.Length + 1 {
+            place := crumbs.Length - A_Index + 1, same := true
+            for each in above
+                if !PdfxDialog.IsNameOf(crumbs[place - A_Index + 1], each) {
+                    same := false
+                    break
+                }
+            if same
+                return place
         }
-        return PdfxDialog.IsNameOf(last, folder)
+        return 0
     }
 
     static IsNameOf(shown, folder) {
-        SplitPath(RTrim(folder, "\"), &name)
+        folder := RTrim(folder, "\")
         if (shown = "")
             return false
-        if (shown = name)
+        if (shown = SubStr(folder, InStr(folder, "\", , -1) + 1))
             return true
-        try return shown = DialogList.FileInfo(folder).Name
+        try return shown = DialogList.FileInfo(folder (StrLen(folder) = 2 ? "\" : "")).Name   ; "C:" alone is the folder a program is in on C:
         return false
     }
 
