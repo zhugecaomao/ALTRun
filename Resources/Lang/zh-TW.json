@@ -1469,6 +1469,7 @@
   "QuickSwitch.TagOpus": "Directory Opus",
   "QuickSwitch.TagOpusOther": "Directory Opus (另一側)",
   "QuickSwitch.TagArkeOther": "Arke (另一側)",
+  "QuickSwitch.TagArkeTab": "Arke (其他分頁)",
   "Recent.ConfirmForget": "從最近使用裡移除 '{1}' 嗎?",
   "Recent.ConfirmUnpin": "取消釘選 '{1}' 嗎?",
   "Recent.PinnedHint": "已釘選: 搜尋框空白時顯示 {1}",

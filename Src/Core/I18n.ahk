@@ -2025,6 +2025,7 @@ class I18n {
         s["QuickSwitch.TagOpus"]       := "Directory Opus"
         s["QuickSwitch.TagOpusOther"]  := "Directory Opus (other side)"
         s["QuickSwitch.TagArkeOther"]  := "Arke (other pane)"
+        s["QuickSwitch.TagArkeTab"]    := "Arke (other tab)"
         s["QuickSwitch.TagExplorer"]   := "File Explorer"
         s["QuickSwitch.TagRecent"]     := "Recent"
         s["QuickSwitch.TagLeft"]       := "Left in {1}"

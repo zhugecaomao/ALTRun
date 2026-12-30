@@ -2215,6 +2215,13 @@ class ExtensionTests {
         eq("other pane: a share", windows[1].Other, "\\server\share")
         eq("search results aren't a folder; a drive keeps its \", windows[2].Folder "|" windows[2].Other, "|E:\")
         eq("remote / home aren't folders", windows[3].Folder "|" windows[3].Other, "|")
+        eq("other tabs", windows[1].Tabs.Length "|" windows[1].Tabs[1] "|" windows[2].Tabs.Length, "1|F:\Old|0")
+        tab := (active, first, second) => '{"active":' active ',"panes":[{"active":false,"location":{"kind":"folder","path":"' first '"}},{"active":true,"location":' second '}]}'
+        many := Arke.ParseState('{"v":1,"windows":[{"hwnd":"0x1","tabs":[' tab("false", "C:\\b", '{"kind":"folder","path":"C:\\a"}') "," tab("true", "C:\\d", '{"kind":"folder","path":"C:\\c"}') ","
+            . tab("false", "C:\\e", '{"kind":"home"}') "]}]}")[1], listed := ""
+        for folder in many.Tabs
+            listed .= folder " "
+        eq("tabs: left to right, both panes, the active one first, no pages that aren't folders", many.Folder "|" many.Other "|" listed, "C:\c|C:\d|C:\a C:\b C:\e ")
         eq("no reply / not JSON / an error", Arke.ParseState("").Length "|" Arke.ParseState("{x").Length "|"
             . Arke.ParseState('{"v":1,"error":{"code":"bad_request","message":"m"}}').Length, "0|0|0")
         if WinExist("ahk_class ArkeWindow")                                 ; a real Arke is open on this PC: leave it alone
@@ -2233,7 +2240,7 @@ class ExtensionTests {
             for entry in QuickSwitchFavorites.MenuFolders(false)
                 if (entry.Group = "open" && InStr(entry.Tag, "Arke") = 1)
                     folders .= entry.Path " (" entry.Tag ") "
-            eq("panel: both panes of every window", folders, "D:\Work\" cn " (Arke) \\server\share (" I18n.T("QuickSwitch.TagArkeOther") ") E:\ (" I18n.T("QuickSwitch.TagArkeOther") ") ")
+            eq("panel: both panes of every window, then the other tabs", folders, "D:\Work\" cn " (Arke) \\server\share (" I18n.T("QuickSwitch.TagArkeOther") ") E:\ (" I18n.T("QuickSwitch.TagArkeOther") ") F:\Old (" I18n.T("QuickSwitch.TagArkeTab") ") ")
 
             ; An Arke older than 0.9.1 that answers "selection":false with an error: asked again without it, and so from then on
             fake.Requests := [], fake.SelectionReply := '{"v":1,"error":{"code":"bad_request","message":"unknown field selection"}}'

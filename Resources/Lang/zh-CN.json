@@ -1468,6 +1468,7 @@
   "QuickSwitch.TagOpus": "Directory Opus",
   "QuickSwitch.TagOpusOther": "Directory Opus (另一侧)",
   "QuickSwitch.TagArkeOther": "Arke (另一侧)",
+  "QuickSwitch.TagArkeTab": "Arke (其它标签页)",
   "Recent.ConfirmForget": "从最近使用里去掉 '{1}' 吗?",
   "Recent.ConfirmUnpin": "取消置顶 '{1}' 吗?",
   "Recent.PinnedHint": "已置顶: 搜索框为空时显示 {1}",
