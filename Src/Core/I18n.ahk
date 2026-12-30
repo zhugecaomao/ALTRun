@@ -951,7 +951,8 @@ class I18n {
         s["Prefs.CapsLockElevated"]    := "Also in windows running as administrator"
         s["Prefs.CapsLockElevated.Desc"] := "Runs a small helper with administrator rights (confirm once when turning it on; shared with Quick Switch). ALTRun itself keeps normal rights."
         s["Prefs.CapsLockElevatedWritable"] := "Programs without administrator rights can change the files in ALTRun's folder:`n{1}`n`nOne of them could replace ALTRun there and then start this helper, which runs with administrator rights without asking. Move ALTRun to a folder only administrators can change (for example C:\Program Files) first.`n`nTurn it on anyway?"
-        s["Prefs.AdminHelperFailed"]   := "The helper for windows running as administrator could not be set up (the confirmation may have been cancelled). The option stays off."
+        s["Prefs.AdminHelperCancelled"] := "The confirmation was cancelled, so the helper for windows running as administrator was not set up. The option stays off."
+        s["Prefs.AdminHelperFailed"]   := "Windows could not create the scheduled task of the helper for windows running as administrator (code {1}). The option stays off.`n`nTo report it, use Preferences → Advanced → Report a Problem: the report has the details."
         s["AdminHelper.Failed"]        := "The helper for windows running as administrator could not start. Turn its option off and on again in Preferences (Keyboard or Quick Switch)."
         s["Prefs.SelectionHotkey"]     := "Selection hotkey"
         s["Prefs.SelectionHotkey.Desc"] := 'Select text, files or a link in any program and press this to show its actions: search the web, change case, save as a snippet; for files, copy the path or open a terminal there. <a href="{1}">All actions</a>'

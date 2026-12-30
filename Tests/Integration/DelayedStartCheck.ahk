@@ -85,9 +85,10 @@ class DelayedStartCheck {
     ; holds the XML file open with a handle that refuses writing and deleting: schtasks must still be able to read it, and others must not change it
     static TaskFromXml(folderPath) {
         name := "CapsLock XML"
-        xml := AdminHelper.TaskXml(EnvGet("SystemRoot") "\System32\notepad.exe", "/a b.txt", A_Temp, TaskScheduler.UserId())
+        xml := AdminHelper.TaskXml(EnvGet("SystemRoot") "\System32\notepad.exe", "/a b.txt", A_Temp, AdminHelper.UserId())
         try {
             code := AdminHelper.RegisterXml(folderPath "\" name, xml)
+            DelayedStartCheck.HelperUser(folderPath)
             tasks := DelayedStartCheck.ByName(TaskScheduler.Tasks(folderPath))
             DelayedStartCheck.Check("task from XML held open: schtasks read it", code = 0 && tasks.Has(name) && tasks[name].Arguments == "/a b.txt"
                 , "exit code " code ", " DelayedStartCheck.Names(tasks))
@@ -113,6 +114,28 @@ class DelayedStartCheck {
         try TaskScheduler.Delete(folderPath, name)
         try TaskScheduler.DeleteFolder(folderPath)
         DelayedStartCheck.MoveOldTask()
+    }
+
+    ; The user written as a SID (AdminHelper.UserId, #1121): registered for this user, and the task starts with administrator rights.
+    ; A user Windows can't look up makes schtasks fail with 1, which is told apart from a cancelled confirmation
+    static HelperUser(folderPath) {
+        name := "Helper user", marker := A_Temp "\ALTRun helper user.txt"
+        try FileDelete(marker)
+        code := AdminHelper.RegisterXml(folderPath "\" name, AdminHelper.TaskXml(A_ComSpec, '/c whoami /groups > "' marker '"', A_Temp, AdminHelper.UserId()))
+        task := TaskScheduler.Service().GetFolder(folderPath).GetTask(name), user := task.Definition.Principal.UserId
+        DelayedStartCheck.Check("helper's task by SID: this user", code = 0 && InStr(AdminHelper.UserId(), "S-1-5-21-") = 1
+            && (user = A_UserName || user = TaskScheduler.UserId() || user = AdminHelper.UserId()), "exit code " code ", " user)
+        task.Run("")
+        started := A_TickCount, groups := ""
+        while (!InStr(groups, "S-1-16-") && A_TickCount - started < 15000) {
+            Sleep(250)
+            try groups := FileRead(marker)
+        }
+        DelayedStartCheck.Check("helper's task by SID: runs as administrator", InStr(groups, "S-1-16-12288") > 0, groups = "" ? "not started in 15 s" : "")   ; high integrity
+        try FileDelete(marker)
+        TaskScheduler.Delete(folderPath, name)
+        code := AdminHelper.RegisterXml(folderPath "\" name, AdminHelper.TaskXml(A_ComSpec, "", A_Temp, "ALTRun-no-such-PC\nobody"))
+        DelayedStartCheck.Check("a user Windows doesn't know: failed, not cancelled", code != 0 && code != AdminHelper.Cancelled, "code " code)
     }
 
     ; A helper started by the task of a version up to 2026.11.13 ("ALTRun CapsLock Helper") moves it to the new name, starting the same
