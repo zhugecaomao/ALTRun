@@ -57,7 +57,7 @@ class BlenderDialog {
         started := A_TickCount
         loop {
             BlenderDialog._MustBeInFront(dialog)
-            SendInput("^l"), shown := BlenderDialog._Copied(800)
+            shown := BlenderDialog._Copied("^l", 800)
             if BlenderDialog.IsFolder(shown)
                 break
             if (A_TickCount - started > BlenderDialog.WaitMs)
@@ -68,8 +68,7 @@ class BlenderDialog {
         BlenderDialog._MustBeInFront(dialog)
         if !ClipboardData.Write(folder)
             throw Error("the clipboard is busy")
-        SendInput("^a^v")
-        if (BlenderDialog._Copied(2000) != folder) {
+        if (BlenderDialog._Copied("^a^v", 2000) != folder) {
             if WinActive("ahk_id " dialog)
                 SendInput("{Esc}")                                          ; the box is still being edited: as it was
             throw Error("the folder's box didn't take the folder")
@@ -83,12 +82,11 @@ class BlenderDialog {
             throw Error("it isn't in front any more")
     }
 
-    ; The text of the box being edited, "" when none is (or not within ms)
-    static _Copied(ms) {
-        if !ClipboardData.Write("")
-            throw Error("the clipboard is busy")
-        SendInput("^a^c"), started := A_TickCount
-        while !DllCall("IsClipboardFormatAvailable", "UInt", 13) {          ; CF_UNICODETEXT
+    ; Sends the keys, then copies: the text of the box being edited, "" when none is (or not within ms). The clipboard's number tells
+    ; that Blender copied. Emptying it first instead would take away what Blender has yet to paste: it reads the keys later
+    static _Copied(keys, ms) {
+        number := DllCall("GetClipboardSequenceNumber", "UInt"), SendInput(keys "^a^c"), started := A_TickCount
+        while (DllCall("GetClipboardSequenceNumber", "UInt") = number || !DllCall("IsClipboardFormatAvailable", "UInt", 13)) {   ; CF_UNICODETEXT
             if (A_TickCount - started > ms)
                 return ""
             Sleep(10)
