@@ -1602,6 +1602,17 @@ class ExtensionTests {
         eq("GIMP: other windows", gimp("gimp-3.2.exe", "[Image] (imported)-1.0 (RGB color, 1 layer) 200x120 – GIMP") gimp("gimp-3.2.exe", "Export Image as PNG") gimp("gimp-3.2.exe", "") gimp("gimp-3.2.exe", "Image")
             gimp("inkscape.exe", "Open Image") gimp("gimp-3.2.exe", "Open Image", "#32770"), "000000")
         eq("GIMP dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["GimpDialogs"], 1)
+        ; PDF-XChange Editor's: every window it draws is the same class, told apart by the id UI Automation gives
+        eq("PDF-XChange: windows it draws", PdfxDialog.LooksLike("PXCEditor.exe", "UIX:Window") PdfxDialog.LooksLike("PDFXEdit.exe", "UIX:Window") PdfxDialog.LooksLike("PXCEditor.exe", "#32770") PdfxDialog.LooksLike("notepad.exe", "UIX:Window"), "1100")
+        eq("PDF-XChange: open, save, others", PdfxDialog.KindOf("OpenFilesDlg@") "," PdfxDialog.KindOf("SaveFileDlg@") "," PdfxDialog.KindOf("DlgAppPrefs@") PdfxDialog.KindOf("std:MsgBox@") PdfxDialog.KindOf(""), "open,save,")
+        eq("PDF-XChange: another program's window", PdfxDialog.Is(A_ScriptHwnd) PdfxDialog.Kind(0), "0")
+        eq("PDF-XChange: the folder its address bar shows", PdfxDialog.IsNameOf("System32", "C:\Windows\System32\") PdfxDialog.IsNameOf(DialogList.FileInfo("C:\").Name, "C:\")
+            PdfxDialog.IsNameOf("Windows", "C:\Windows\System32") PdfxDialog.IsNameOf("", "C:\"), "1100")
+        drive := DialogList.FileInfo("C:\").Name, crumbs := ["Home", "This PC", drive, "Windows", "System32"]
+        eq("PDF-XChange: up in its address bar", PdfxDialog.PlaceOf("C:\Windows\System32\", crumbs) PdfxDialog.PlaceOf("C:\Windows", crumbs) PdfxDialog.PlaceOf("C:\", crumbs)
+            PdfxDialog.PlaceOf("C:\System32", crumbs) PdfxDialog.PlaceOf("C:\Windows\Fonts", crumbs) PdfxDialog.PlaceOf("Z:\Windows", crumbs), "543000")
+        eq("PDF-XChange: up in a network folder", PdfxDialog.PlaceOf("\\server\share\", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("\\other\share", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("C:\Windows", []), "400")
+        eq("PDF-XChange dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PdfxDialogs"], 1)
         eq("GTK: Enter only in an open dialog", (FileDialogs.IsGtkOpenTitle("Open Image") != 0) (FileDialogs.IsGtkOpenTitle("作为图层打开图像") != 0) (FileDialogs.IsGtkOpenTitle("Open File") != 0) (FileDialogs.IsGtkOpenTitle("Save Image") != 0) (FileDialogs.IsGtkOpenTitle("导出图像") != 0) (FileDialogs.IsGtkOpenTitle("") != 0), "111000")
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)
         newStyle := ["Static1", "SHBrowseForFolder ShellNameSpace Control1", "SysTreeView321", "Static2", "Edit1", "Button1", "Button2", "Button3"]

@@ -15,17 +15,20 @@ class PrefsToolPages {
         after := page.Controls.Length
         PrefsForm.Field(base "Hotkey", "Prefs.QSHotkey", "K", "hotkey")            ; one hotkey for TC / Opus / Explorer: the one used last
 
+        gap := PrefsForm.SectionGap, PrefsForm.SectionGap -= 5               ; a full page: the taller lines of Chinese fit too
         PrefsForm.Section("Prefs.Section.QSDialogs")
         PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard")       ; ahk_class #32770
         PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
         PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
         PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
         PrefsForm.Check(base "GimpDialogs", "Prefs.QSGimp")
+        PrefsForm.Check(base "PdfxDialogs", "Prefs.QSPdfx")
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
         PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectDialog(info, lines)})
         PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
+        PrefsForm.SectionGap := gap
         PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
         PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})

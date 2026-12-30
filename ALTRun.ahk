@@ -20,7 +20,7 @@
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
 ;@Ahk2Exe-Set Comments, An effective launcher for Windows
-;@Ahk2Exe-SetVersion 2026.12.16.140
+;@Ahk2Exe-SetVersion 2026.12.16.141
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2026 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico
@@ -147,6 +147,7 @@
 #Include Src\Extensions\QuickSwitchPanel.ahk
 #Include Src\Extensions\QuickSwitchFavorites.ahk
 #Include Src\Extensions\FileDialogs.ahk
+#Include Src\Extensions\PdfxDialog.ahk
 #Include Src\Extensions\DialogList.ahk
 #Include Src\Extensions\FileManagers.ahk
 #Include Src\Extensions\FolderHistory.ahk

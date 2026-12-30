@@ -113,6 +113,7 @@
 #Include %A_ScriptDir%\..\Src\Extensions\QuickSwitchPanel.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\QuickSwitchFavorites.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FileDialogs.ahk
+#Include %A_ScriptDir%\..\Src\Extensions\PdfxDialog.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\DialogList.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FileManagers.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FolderHistory.ahk

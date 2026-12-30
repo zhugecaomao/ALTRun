@@ -29,7 +29,7 @@ class FileDialogs {
             return true
         if (QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd) && FileDialogs.ExtractPathBox(hwnd))
             return true
-        if (FileDialogs.IsWpsDialog(hwnd) || FileDialogs.IsGimpDialog(hwnd))
+        if (FileDialogs.IsWpsDialog(hwnd) || FileDialogs.IsGimpDialog(hwnd) || PdfxDialog.Is(hwnd))
             return true
         return QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) && FileDialogs.LooksLikeFileDialog(winClass, controls, title)
     }
@@ -75,6 +75,8 @@ class FileDialogs {
             return "Prefs.QSWps"
         if FileDialogs.LooksLikeGimpDialog(info.Exe, info.Class, info.Title)
             return "Prefs.QSGimp"
+        if (PdfxDialog.LooksLike(info.Exe, info.Class) && PdfxDialog.Kind(info.Hwnd) != "")
+            return "Prefs.QSPdfx"
         return (info.Class = "#32770" && FileDialogs.LooksLikeFileDialog(info.Class, controls, info.Title)) ? "Prefs.QSStandard" : ""
     }
 
@@ -479,6 +481,8 @@ class FileDialogs {
         }
         if (method = "gtk")
             return FileDialogs._JumpGtk(folder, dialog)
+        if (method = "pdfx")
+            return PdfxDialog.Jump(folder, dialog)
         if (method = "wps") {                                               ; Enter with the focus anywhere else would save or open
             if !FileDialogs._FocusWpsName(dialog) {
                 Logger.Warn("QuickSwitch: no jump, the caret isn't in the file name box of the WPS dialog")
@@ -749,7 +753,8 @@ class FileDialogs {
     }
 
     ; How the folder goes into this dialog, see JumpMethod; "browse" = a folder tree dialog (SelectInBrowseDialog), "fill" = an extract
-    ; window (FillExtractPath), "wps" = a WPS Office dialog: typed like "type", once the caret is in the file name box
+    ; window (FillExtractPath), "wps" = a WPS Office dialog: typed like "type", once the caret is in the file name box,
+    ; "pdfx" = one that PDF-XChange Editor draws (PdfxDialog)
     static DialogJumpMethod(dialog) {
         if FileDialogs.ExtractPathBox(dialog)
             return "fill"
@@ -757,6 +762,8 @@ class FileDialogs {
             return "browse"
         if FileDialogs.IsWpsDialog(dialog)
             return "wps"
+        if PdfxDialog.Is(dialog)
+            return "pdfx"
         className := "", hasEdit := false
         try className := WinGetClass("ahk_id " dialog)
         if (className = "#32770" && QuickSwitch._hasAddressBar && QuickSwitch._Matches("ahk_group ALTRunAddressBarDialogs", dialog))

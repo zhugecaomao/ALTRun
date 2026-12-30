@@ -11,6 +11,7 @@ on:
       - Src/Extensions/QuickSwitchPanel.ahk
       - Src/Extensions/QuickSwitchFavorites.ahk
       - Src/Extensions/FileDialogs.ahk
+      - Src/Extensions/PdfxDialog.ahk
       - Src/Extensions/FileManagers.ahk
       - Lib/ExplorerTabs.ahk
       - Lib/RemoteMemory.ahk
@@ -26,6 +27,7 @@ on:
       - Src/Extensions/QuickSwitchPanel.ahk
       - Src/Extensions/QuickSwitchFavorites.ahk
       - Src/Extensions/FileDialogs.ahk
+      - Src/Extensions/PdfxDialog.ahk
       - Src/Extensions/FileManagers.ahk
       - Lib/ExplorerTabs.ahk
       - Lib/RemoteMemory.ahk
