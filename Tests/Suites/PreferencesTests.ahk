@@ -2247,8 +2247,8 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Calculator in sections: the check box at the top first (the same setting as on the Features page, the two in step),
-    ; check boxes and labels at its left edge; with it off the rest is grayed out except Clear..., and turning it on again leaves
+    ; Preferences → Calculator on two tabs, below the check box that turns it on (the same setting as on the Features page, the two in step):
+    ; the names at one line, the boxes, check boxes and descriptions at another; with it off the rest is grayed out except Clear..., and turning it on again leaves
     ; "Rows shown" grayed out while "Remember calculations" is off
     static CalculatorPage() {
         eq := (n, a, e) => TestRunner.Equal("CalculatorPage." n, a, e)
@@ -2257,13 +2257,14 @@ class PreferencesTests {
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
         page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
         press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
+        turnTo := (n) => PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Calculator")].Tab.Choose(n)   ; (the controls of a tab not shown are disabled)
         state := () => (
-            controls := page("Prefs.Page.Calculator")
+            controls := page("Prefs.Page.Calculator"), turnTo(1)
             , toggle := find(controls, "CheckBox", "Prefs.Toggle.Calculator"), currency := find(controls, "CheckBox", "Prefs.Currency")
             , clear := find(controls, "Button", "Prefs.ClearRecent"), count := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.CalcHistoryCount"))   ; its number box
             , coverBox := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RebarCover"))
             , "toggle " (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | currency " (IsObject(currency) ? currency.Enabled : "?")
-                . " | clear " (IsObject(clear) ? clear.Enabled : "?") " | rows " (IsObject(count) ? count.Enabled : "?") " | cover " (IsObject(coverBox) ? coverBox.Enabled : "?"))
+                . " | clear " (IsObject(clear) ? clear.Enabled : "?") " | rows " (IsObject(count) ? count.Enabled : "?") " | cover " (IsObject(coverBox) ? (turnTo(2), coverBox.Enabled) : "?"))
         try {
             options["Enabled"] := 0, options["History"] := 0, options["StructuralCalc"] := 1
             PreferencesWindow.Show("Prefs.Page.Calculator", -3000, -3000)
@@ -2276,36 +2277,46 @@ class PreferencesTests {
                 found := IsObject(toggle) " " IsObject(remember) " " IsObject(cover) " " IsObject(rows) " " IsObject(structural) " " IsObject(rmb)
                 eq("controls found", found, "1 1 1 1 1 1")
                 if (found = "1 1 1 1 1 1") {
-                    toggle.GetPos(&tx), remember.GetPos(&rx), structural.GetPos(&sx), cover.GetPos(&cx), rows.GetPos(&nx), rmb.GetPos(&ux)
-                    eq("check boxes at the toggle's left edge", rx " " sx " " ux, tx " " tx " " tx)
+                    left(ctrl) {
+                        x := "none"
+                        if IsObject(ctrl)
+                            ctrl.GetPos(&x)
+                        return x " "
+                    }
+                    alike(x, times) {
+                        text := ""
+                        Loop times
+                            text .= x " "
+                        return text
+                    }
+                    pageOf := PreferencesWindow.Pages[PreferencesWindow._page], labels := column := widths := tabs := ""
+                    for key in ["Prefs.CalcDecimals", "Prefs.CalcHistoryCount", "Prefs.RebarCover", "Prefs.MaxBarSpacing", "Prefs.BarPrefix", "Prefs.BarSizes"] {
+                        label := find(controls, "Text", key), box := PreferencesTests._Next(controls, label), box.GetPos(, , &w)
+                        labels .= left(label), column .= left(box) left(find(controls, "Text", key ".Desc")), widths .= w " ", tabs .= PreferencesWindow.TabOf(pageOf, box)
+                    }
+                    for key in ["Prefs.CalcMoney", "Prefs.CalcRemember"]
+                        labels .= left(find(controls, "Text", key))
+                    for key in ["Prefs.Currency", "Prefs.RmbUppercase", "Prefs.CalcHistory", "Prefs.StructuralCalc"]
+                        check := find(controls, "CheckBox", key), column .= left(check), tabs .= PreferencesWindow.TabOf(pageOf, check)
+                    column .= left(find(controls, "Button", "Prefs.ClearRecent")), tabs .= PreferencesWindow.TabOf(pageOf, toggle)
+                    eq("the names at one line", labels, alike(StrSplit(labels, " ")[1], 8))
+                    eq("boxes, descriptions, check boxes and the button at another", column, alike(StrSplit(column, " ")[1], 17))
+                    eq("what is on each tab, the toggle above them", tabs, "11222211120")
+                    eq("boxes 120 wide (Decisions 12-16)", widths, alike(Win.Scale(120), 6))
                     eq("uppercase amount: grayed out with the calculator off", rmb.Enabled, 0)
-                    step := Win.Scale(PrefsForm.CheckIndent)                ; dependent rows (Decisions 12-01): at their check box's text
-                    eq("dependent labels at the check box's text", nx " " cx, (tx + step) " " (tx + step))
                     eq("labels left-aligned", ControlGetStyle(cover) & 0x2, 0)      ; SS_RIGHT
-                    PreferencesTests._Next(controls, rows).GetPos(, , &countW)
-                    eq("rows box 120 wide, as the beam values (Decisions 12-16)", countW, Win.Scale(120))
-                    ; the beam values two per row: cover / max spacing, prefix / sizes (written H16);
-                    ; four boxes 120 wide, in two columns
-                    box := (key) => PreferencesTests._Next(controls, find(controls, "Text", key))
-                    spacing := box("Prefs.MaxBarSpacing"), sizes := box("Prefs.BarSizes"), prefix := box("Prefs.BarPrefix"), coverEdit := box("Prefs.RebarCover")
-                    if (IsObject(spacing) && IsObject(sizes) && IsObject(prefix) && IsObject(coverEdit)) {
-                        coverEdit.GetPos(&c1x, &c1y, &c1w), spacing.GetPos(&s1x, &s1y, &s1w), sizes.GetPos(&b1x, &b1y, &b1w), prefix.GetPos(&p1x, &p1y, &p1w)
-                        eq("cover and max spacing on one row, prefix and sizes on the next", (c1y = s1y) " " (b1y = p1y) " " (p1y > c1y), "1 1 1")
-                        eq("cover and prefix in the left column, max spacing and sizes in the right one", (c1x = p1x) " " (s1x = b1x) " " (s1x > c1x + c1w), "1 1 1")
-                        eq("four boxes 120 wide", c1w " " s1w " " p1w " " b1w, Win.Scale(120) " " Win.Scale(120) " " Win.Scale(120) " " Win.Scale(120))
-                        bound := ""
-                        for bind in PreferencesWindow.Binds
-                            if (bind.Path = "Features.Calculator.BarSizes")
-                                bound := bind.Read.Call()
-                        eq("bar sizes saved as numbers", (bound is Array && bound.Length) ? Type(bound[1]) : "?", "Integer")
-                    } else
-                        eq("beam value boxes found", IsObject(spacing) " " IsObject(sizes) " " IsObject(prefix) " " IsObject(coverEdit), "1 1 1 1")
+                    bound := ""
+                    for bind in PreferencesWindow.Binds
+                        if (bind.Path = "Features.Calculator.BarSizes")
+                            bound := bind.Read.Call()
+                    eq("bar sizes saved as numbers", (bound is Array && bound.Length) ? Type(bound[1]) : "?", "Integer")
                 }
                 PreferencesWindow.Show("Prefs.Page.Features")
                 check := find(page("Prefs.Page.Features"), "CheckBox", "Prefs.Feature.Calculator")
                 if IsObject(check)
                     press(check)
                 eq("on via Features: rows still follow Remember", state(), "toggle 11 | currency 1 | clear 1 | rows 0 | cover 1")
+                turnTo(1)
                 if IsObject(rmb) {
                     eq("uppercase amount: on with the calculator", rmb.Enabled, 1)
                     press(rmb)
@@ -2315,7 +2326,7 @@ class PreferencesTests {
                             bound := bind.Read.Call()
                     eq("uppercase amount: saved as checked", bound, 1)
                 }
-                PreferencesWindow.Show("Prefs.Page.Calculator")
+                PreferencesWindow.Show("Prefs.Page.Calculator"), turnTo(1)
                 if IsObject(remember)
                     press(remember)
                 eq("remember checked", state(), "toggle 11 | currency 1 | clear 1 | rows 1 | cover 1")
