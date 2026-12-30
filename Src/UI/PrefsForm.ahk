@@ -456,6 +456,7 @@ class PrefsForm {
             return MsgBox(result.Note, I18n.T(labelKey), "Iconi Owner" PreferencesWindow.Gui.Hwnd)
         state.Lines := [state.Lines*]                                       ; (a list of its own: Apply may have put the last one in the settings)
         state.Lines.Push(result.Line), box.Value := summarize(state.Lines)
+        SendMessage(0xB1, -2, -1, box), SendMessage(0xB7, 0, 0, box)       ; EM_SETSEL, EM_SCROLLCARET: a long list shows its end, where the new one is
         PreferencesWindow.MarkDirty()
     }
 

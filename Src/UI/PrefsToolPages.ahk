@@ -8,7 +8,7 @@
 class PrefsToolPages {
     ; Quick switch for dialogs (Listary's Quick Switch), in sections; with it off (the check box at the top) the rest is grayed out
     static BuildQuickSwitch() {
-        base := "Extensions.QuickSwitch.", programs := (lines) => PrefsToolPages.ProgramNames(lines)
+        base := "Extensions.QuickSwitch.", programs := (lines) => WindowLists.Names(lines)
         PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.QuickSwitch")
         toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.QuickSwitch")
@@ -22,50 +22,35 @@ class PrefsToolPages {
         PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
         PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
         PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectDialog(info, lines)})
-        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectProgram(info, lines)})
+        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
         PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
         PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
-        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectProgram(info, lines)})
+        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    ; The lists of Quick Switch as the page shows them: the programs' names; other lines as they are. The two lines "Never in" starts with
-    ; keep Quick Switch out of Explorer's own windows and mean nothing to the user: only "Advanced..." shows them
-    static ProgramNames(lines) {
-        shown := []
-        for line in lines
-            if !(line = "ahk_class SysListView32" || line = "ahk_exe Explorer.exe")
-                shown.Push(TextTools.Match(line, "i)\bahk_exe\s+(\S.*?)\s*$", &found) ? found[1] : line)
-        return shown.Length ? TextTools.JoinList(shown) : I18n.T("Prefs.QSNone")
-    }
-
-    ; "Detect..." of "Other dialogs": the dialog's program and class, so its other windows aren't taken for one. Not added: a dialog one of the
-    ; check boxes is for, one listed already, a window Quick Switch wouldn't take for an Open / Save dialog anyway
+    ; "Detect..." of "Other dialogs". Not added: a dialog one of the check boxes is for, one listed already, a window Quick Switch wouldn't
+    ; take for an Open / Save dialog anyway
     static DetectDialog(info, lines) {
         if (key := FileDialogs.CheckBoxFor(info))
             return {Note: I18n.T("Prefs.QSDetect.Covered", I18n.T(key))}
-        if (line := PrefsToolPages._Listed(info, lines))
-            return {Note: I18n.T("Prefs.QSDetect.Listed", line)}
+        if (note := WindowLists.Listed(info, lines))
+            return {Note: note}
         if !FileDialogs.CanBeAdded(info)
             return {Note: I18n.T("Prefs.QSDetect.NotDialog", info.Exe)}
-        return {Line: "ahk_class " info.Class " ahk_exe " info.Exe}
+        return {Line: WindowLists.KindLine(info)}
     }
 
-    ; "Detect..." of "Never in" and "No auto jump in": the program
-    static DetectProgram(info, lines) {
-        if (line := PrefsToolPages._Listed(info, lines))
-            return {Note: I18n.T("Prefs.QSDetect.Listed", line)}
-        return {Line: (info.Exe != "") ? "ahk_exe " info.Exe : "ahk_class " info.Class}
-    }
-
-    ; The line of the list the window already matches ("": none)
-    static _Listed(info, lines) {
-        for line in lines
-            if (Trim(line) != "" && QuickSwitch._Matches(line, info.Hwnd))
-                return line
-        return ""
+    ; "Detect..." of the date stamp's "Works in", for file names: not a window without a box the date stamp can read and write. The kind of
+    ; window, not only the program: Total Commander's rename box and its comment window belong to different lists
+    static DetectRename(info, lines) {
+        if (info.Class = "ArkeWindow")                                      ; AutoDate.ArkeRenaming: whatever the list says
+            return {Note: I18n.T("Prefs.DateDetect.BuiltIn", info.Exe)}
+        if (note := WindowLists.Listed(info, lines))
+            return {Note: note}
+        return info.SelfDrawn ? {Note: I18n.T("Prefs.DateDetect.SelfDrawn", info.Exe)} : {Line: WindowLists.KindLine(info)}
     }
 
     ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard.
@@ -183,7 +168,7 @@ class PrefsToolPages {
     }
 
     static BuildDateStamp() {
-        base := "Extensions.AutoDate."
+        base := "Extensions.AutoDate.", names := (lines) => WindowLists.Names(lines)
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.AutoDate")
         toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.AutoDate")
@@ -195,9 +180,9 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Section.DateRename")
         PrefsForm.Examples["Prefs.RenameWindows"] := () => PrefsToolPages._DateExample(true)
         PrefsForm.Examples["Prefs.AppendWindows"] := () => PrefsToolPages._DateExample(false)
-        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle"})
+        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle", Summary: names, Detect: (info, lines) => PrefsToolPages.DetectRename(info, lines)})
         PrefsForm.Section("Prefs.Section.DateAppend")
-        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle"})
+        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle", Summary: names, Detect: (info, lines) => WindowLists.AddKind(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
         Show(*) {                                                           ; the examples as the two boxes are now
             for key, desc in Map("Prefs.RenameWindows", rename, "Prefs.AppendWindows", append)

@@ -75,7 +75,8 @@
 
 偏好设置 → 文字片段 → 输入时展开 → "不展开的窗口" (`Features.Snippets.ExpandExclude`): 在这些窗口里输入 `;关键字` 不会展开, 适合远程桌面、密码管理器、游戏, 或者本来就要输入 `;` 开头文字的程序。
 
-- 点 **编辑...**, 每行写一个窗口, 例如 `ahk_exe mstsc.exe`、`ahk_exe KeePass.exe`、`ahk_class Notepad`; 也可以把左下角的查找工具拖到那个窗口上 ([查找工具](Window-Switching-zh#把窗口加入列表-查找工具))
+- 点 **检测...**, 再点那个程序的窗口, 程序就加进列表 ([操作步骤](Quick-Switch-zh#用检测添加程序))。页面上显示的是程序名
+- 要删掉程序或者自己写规则, 点 **高级...**: 每行一个窗口, 例如 `ahk_exe mstsc.exe`、`ahk_exe KeePass.exe`、`ahk_class Notepad`
 - 每一项可以是:
   - `ahk_exe 程序名.exe`: 这个程序的所有窗口 (程序名在任务管理器 → 详细信息里可以看到)
   - `ahk_class 窗口类名`: 这一类窗口

@@ -12,6 +12,20 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.132]
+
+测试版。
+
+Test build.
+
+### 改进
+- **检测...** 按钮用到更多列表: 一键加日期的两个 "生效的窗口", 文字片段的 "不展开的窗口", 剪贴板历史的 "不记录的程序". 点一下按钮再点那个窗口就加进列表; **编辑...** 改名为 **高级...**, 里面和以前一样
+- 这些列表在页面上只显示程序名; 一键加日期默认的几行显示成 "资源管理器, 桌面, 对话框, TC", 不再是窗口类名. 列表很长时, 新加的那一个会滚动到看得见的地方
+- 剪贴板历史 → 打开和记录 的热键, 关键字, 最大长度, 和文字片段 → 输入时展开 的关键字前缀: 输入框改短
+
+### 修复
+- 对话框跳转 → "其它对话框" 的 **检测...**: 有些程序 (WPF, Windows Forms 等) 的窗口类名每次都不同, 加进去的规则以后对不上. 现在对这类程序只记程序名
+
 ## [2026.12.16.131]
 
 测试版。
@@ -3429,7 +3443,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.131...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.132...HEAD
+[2026.12.16.132]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.131...2026.12.16.132
 [2026.12.16.131]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.130...2026.12.16.131
 [2026.12.16.130]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.129...2026.12.16.130
 [2026.12.16.129]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.128...2026.12.16.129

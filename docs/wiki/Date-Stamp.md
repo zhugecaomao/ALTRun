@@ -28,7 +28,14 @@ In the windows of the "Append" list, the hotkey goes to the end of the current l
 ## Choosing where it works
 ![Preferences → Date Stamp](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action: click **Edit...** and enter one window condition per line, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. To add a window without looking up its class or program, drag the finder tool at the bottom left of the list editor onto it (ALTRun turns transparent meanwhile, Esc cancels) and choose the line to add (program, window class or title) in the small window that opens below the finder: the program is selected, Enter adds it, Esc cancels ([more about the finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool)).
+Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action. The page shows the lists in short words: Explorer, Desktop, Dialogs (Open / Save and other standard dialogs), TC (Total Commander).
+
+To add a window, click **Detect...** beside the list, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class Notepad++ ahk_exe notepad++.exe`, so other windows of the program aren't affected: Total Commander's rename box and its comment window belong to different lists.
+
+- **File names**: pick the window in which you rename files. The date stamp needs a standard text box there; a window the program draws itself has none, so it isn't added, and a message says so. Arke needs no line: its rename box works already.
+- **End of the text**: any window you type in.
+
+**Advanced...** opens the list itself, one window condition per line, to remove one or write it by hand, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. The [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at its bottom left lets you choose which line to add: program, window class or title.
 
 ![The Works in list: the finder tool at the bottom left adds a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 

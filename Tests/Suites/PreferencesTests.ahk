@@ -1492,7 +1492,7 @@ class PreferencesTests {
                 }
                 for right in editButtons
                     TestRunner.True("PreferencesFit." lang " " page.Key " Edit... aligned (" right ")", rights.Has(right))
-                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey, Keyword, Paste by, Restore clipboard after, Keyword prefix: five boxes alike in one column
+                if (page.Key = "Prefs.Page.Snippets") {                   ; Hotkey, Keyword, Paste by, Restore clipboard after, Keyword prefix: one column, the first four alike, the last 120 (maintainer 12-30)
                     boxes := []
                     for ctrl in page.Controls {
                         if !((ctrl.Type = "Edit" && !(ControlGetStyle(ctrl) & 0x804)) || ctrl.Type = "DDL")   ; not read-only, not multi-line
@@ -1501,7 +1501,7 @@ class PreferencesTests {
                         boxes.Push({X: x, Y: y, W: w})
                     }
                     grid := (boxes.Length >= 5) ? [boxes[boxes.Length - 4], boxes[boxes.Length - 3], boxes[boxes.Length - 2], boxes[boxes.Length - 1], boxes[boxes.Length]] : []
-                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[4].W = grid[5].W
+                    TestRunner.True("PreferencesFit." lang " snippets grid", grid.Length = 5 && grid[1].W = grid[2].W && grid[2].W = grid[3].W && grid[3].W = grid[4].W && grid[5].W = Win.Scale(120)
                         && grid[1].X = grid[2].X && grid[2].X = grid[3].X && grid[3].X = grid[4].X && grid[4].X = grid[5].X && grid[1].Y < grid[2].Y && grid[3].Y < grid[4].Y)
                 }
                 if (page.Key = "Prefs.Page.FileSearch") {                 ; File types' "Edit..." at the right edge, as on other pages (Decisions 12-16)
@@ -1837,12 +1837,12 @@ class PreferencesTests {
                             order .= PreferencesWindow.TabOf(page, ctrl) ":" key " "
                 eq("rows", order, expected)
 
-                boxes := ""                                                 ; x and width: one column, one width, the button too (maintainer 12-28)
+                boxes := ""                                                 ; x and width: one column, one width on each tab: 120 next to the list (maintainer 12-30), 190 with the button (12-28)
                 for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipMaxImages"]
                     box(key).GetPos(&x, , &w), boxes .= (x - Win.Scale(PrefsForm.ContentX + 16)) " " w " | "
                 first := StrSplit(boxes, " | ")[1]
-                eq("boxes alike", boxes, Format("{1} | {1} | {1} | {1} | {1} | {1} | ", first))
-                eq("box width", StrSplit(first, " ")[2], Win.Scale(190))
+                x := StrSplit(first, " ")[1]
+                eq("boxes alike on each tab", boxes, Format("{1} {2} | {1} {2} | {1} {2} | {1} {3} | {1} {3} | {1} {3} | ", x, Win.Scale(120), Win.Scale(190)))
                 box("Prefs.ClipMaxItems").GetPos(&x, , &w), find("Button", "Prefs.ClipClear").GetPos(&cx, , &cw)
                 eq("Clear History Now lined up with Keep items (wider only if its text needs it)", cx " " (cw >= w), x " 1")
                 box("Prefs.ClipStorage").GetPos(&x, , &w)
@@ -1984,7 +1984,7 @@ class PreferencesTests {
             try {
                 controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
                 toggle := find(controls, "CheckBox", "Prefs.Toggle.AutoDate"), dateLabel := find(controls, "Text", "Prefs.DateFormat")
-                listButton := find(controls, "Button", "Prefs.EditList")
+                listButton := find(controls, "Button", "Prefs.AdvancedList")
                 found := IsObject(toggle) " " IsObject(dateLabel) " " IsObject(listButton)
                 eq("controls found", found, "1 1 1")
                 if (found != "1 1 1")
@@ -2997,21 +2997,38 @@ class PreferencesTests {
     ; Quick Switch's lists as the page shows them, and what "Detect..." makes of a window
     static DetectRules() {
         eq := (n, a, e) => TestRunner.Equal("DetectRules." n, a, e)
-        names := (lines*) => PrefsToolPages.ProgramNames(lines), none := I18n.T("Prefs.QSNone")
+        names := (lines*) => WindowLists.Names(lines), none := I18n.T("Prefs.List.None")
         eq("nothing listed", names(), none)
         eq("the lines Never in starts with aren't shown", names(AppSettings.Defaults()["Extensions"]["QuickSwitch"]["ExcludeWindows"]*), none)
         eq("programs by name, other lines as they are", names("ahk_exe Teams.exe", "ahk_class SysListView32", "ahk_class Qt5QWindowIcon ahk_exe my app.exe ", "ahk_class SunAwtDialog", "Pick a File")
             , "Teams.exe, my app.exe, ahk_class SunAwtDialog, Pick a File")
         exe := ProcessGetName(ProcessExist()), g := Gui(, "Save As"), result := (r) => r.HasOwnProp("Line") ? r.Line : "note: " r.Note
         try {
-            dialog := (lines*) => result(PrefsToolPages.DetectDialog(WindowPicker.Info(g.Hwnd), lines)), program := (lines*) => result(PrefsToolPages.DetectProgram(WindowPicker.Info(g.Hwnd), lines))
+            dialog := (lines*) => result(PrefsToolPages.DetectDialog(WindowPicker.Info(g.Hwnd), lines)), program := (lines*) => result(WindowLists.AddProgram(WindowPicker.Info(g.Hwnd), lines))
             eq("a dialog: its class and program", dialog("ahk_exe other.exe"), "ahk_class AutoHotkeyGUI ahk_exe " exe)
-            eq("a dialog listed already, by any line", dialog("ahk_class AutoHotkeyGUI"), "note: " I18n.T("Prefs.QSDetect.Listed", "ahk_class AutoHotkeyGUI"))
+            eq("a dialog listed already, by any line", dialog("ahk_class AutoHotkeyGUI"), "note: " I18n.T("Prefs.List.Listed", "ahk_class AutoHotkeyGUI"))
             eq("Never in: the program", program("ahk_exe other.exe"), "ahk_exe " exe)
-            eq("Never in: listed already", program("ahk_exe other.exe", "ahk_exe " exe), "note: " I18n.T("Prefs.QSDetect.Listed", "ahk_exe " exe))
+            eq("Never in: listed already", program("ahk_exe other.exe", "ahk_exe " exe), "note: " I18n.T("Prefs.List.Listed", "ahk_exe " exe))
             g.Title := "Document 1"
             eq("not an Open / Save dialog: not added", dialog(), "note: " I18n.T("Prefs.QSDetect.NotDialog", exe))
-            eq("a window without a program's name", result(PrefsToolPages.DetectProgram({Hwnd: g.Hwnd, Exe: "", Class: "Locked"}, [])), "ahk_class Locked")
+            defaults := AppSettings.Defaults(), date := defaults["Extensions"]["AutoDate"], shown := (keys*) => PreferencesTests._Texts("Prefs.List.", keys)
+            eq("date stamp: the default lists in words", names(date["RenameWindows"]*) " | " names(date["AppendWindows"]*), shown("Explorer", "Desktop", "Dialogs", "TC") " | " shown("TCComment") ", Notepad4.exe")
+            eq("snippets: programs by name", names(defaults["Features"]["Snippets"]["ExpandExclude"]*), "mstsc.exe, ToDesk.exe, SunloginClient.exe, AnyDesk.exe, TeamViewer.exe, rustdesk.exe, KeePass.exe, KeePassXC.exe")
+            eq("known lines in any case", names("AHK_CLASS cabinetwclass"), shown("Explorer"))
+            rename := (lines*) => result(PrefsToolPages.DetectRename(WindowPicker.Info(g.Hwnd), lines))
+            eq("date stamp, a window without controls: not added", rename(), "note: " I18n.T("Prefs.DateDetect.SelfDrawn", exe))
+            g.AddEdit()
+            eq("date stamp: the kind of window", rename(), "ahk_class AutoHotkeyGUI ahk_exe " exe)
+            eq("date stamp, Arke: works anyway", result(PrefsToolPages.DetectRename({Hwnd: 0, Exe: "Arke.exe", Class: "ArkeWindow", SelfDrawn: true}, [])), "note: " I18n.T("Prefs.DateDetect.BuiltIn", "Arke.exe"))
+            eq("listed already by a known line: in words too", result(WindowLists.AddKind(WindowPicker.Info(DllCall("GetShellWindow", "Ptr") || g.Hwnd), ["ahk_class Progman", "ahk_class AutoHotkeyGUI"]))
+                , "note: " I18n.T("Prefs.List.Listed", DllCall("GetShellWindow", "Ptr") ? shown("Desktop") " (ahk_class Progman)" : "ahk_class AutoHotkeyGUI"))
+            name := (exe, lines*) => result(WindowLists.AddName({Exe: exe}, lines))
+            eq("clipboard: the process name, once", name("Vault.exe", "KeePass.exe") " | " name("keepass.EXE", "KeePass.exe"), "Vault.exe | note: " I18n.T("Prefs.List.Listed", "keepass.EXE"))
+            kinds := ""
+            for winClass in ["HwndWrapper[App.exe;;0c2f6a5e-8f7f-4c55-9a53-2f8a4e1b7c11]", "WindowsForms10.Window.8.app.0.2bf8098_r6_ad1", "Afx:00400000:8:00010003:00000000:0", "ATL:0053ABC0", "SunAwtDialog", "AfxMDIFrame140u"]
+                kinds .= WindowLists.KindLine({Exe: "a.exe", Class: winClass}) "|"
+            eq("a class made up by the toolkit isn't kept", kinds, "ahk_exe a.exe|ahk_exe a.exe|ahk_exe a.exe|ahk_exe a.exe|ahk_class SunAwtDialog ahk_exe a.exe|ahk_class AfxMDIFrame140u ahk_exe a.exe|")
+            eq("a window without a program's name", result(WindowLists.AddProgram({Hwnd: g.Hwnd, Exe: "", Class: "Locked"}, [])), "ahk_class Locked")
         } finally
             g.Destroy()
     }
@@ -3077,11 +3094,11 @@ class PreferencesTests {
             eq("a drag: picked", TestUtil.WaitFor(() => boxes[2].Value = exe) "|" boxes[2].Value "|" idle(), "1|" exe "|1")
             over(buttons[3]), Click(), TestUtil.WaitFor(covered), toWindow()
             SendLevel(1), Send("{Escape}"), SendLevel(level)
-            eq("Esc: nothing picked, Preferences stays open", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" WinGetTransparent(window) "|" DllCall("IsWindowVisible", "Ptr", window), "1|" I18n.T("Prefs.QSNone") "||1")
+            eq("Esc: nothing picked, Preferences stays open", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" WinGetTransparent(window) "|" DllCall("IsWindowVisible", "Ptr", window), "1|" I18n.T("Prefs.List.None") "||1")
             buttons[3].Focus(), Send("{Space}")
             eq("the keyboard: as a click", TestUtil.WaitFor(covered), true)
             toWindow(), Click("Right")
-            eq("a right click: nothing picked, not passed on", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" title(), "1|" I18n.T("Prefs.QSNone") "|Save As 0")
+            eq("a right click: nothing picked, not passed on", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" title(), "1|" I18n.T("Prefs.List.None") "|Save As 0")
             dialogPid := start("dialog"), dialog := () => WinExist("ALTRun detect test: Save ahk_class #32770 ahk_pid " dialogPid)
             eq("a Save dialog shown", TestUtil.WaitFor(() => dialog() && ControlGetHwnd("Edit1"), 10000), true)
             Sleep(500)
@@ -3193,6 +3210,13 @@ class PreferencesTests {
             if (IsObject(ctrl) && each = ctrl && index < controls.Length)
                 return controls[index + 1]
         return ""
+    }
+
+    static _Texts(prefix, keys) {
+        texts := []
+        for key in keys
+            texts.Push(I18n.T(prefix key))
+        return TextTools.JoinList(texts)
     }
 
     static _Find(controls, type, text) {

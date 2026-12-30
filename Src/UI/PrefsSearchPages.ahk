@@ -108,7 +108,7 @@ class PrefsSearchPages {
     ; applies, the hotkey isn't even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk
     static BuildClipboard() {
         PrefsForm.BeginPage("Prefs.Page.Clipboard", 146, true), page := PrefsForm._current
-        base := "Features.Clipboard.", boxW := 190, grayOut := update := "", kept := []   ; one width for the short boxes and the button of both tabs, as on Appearance (maintainer 12-28)
+        base := "Features.Clipboard.", boxW := 190, grayOut := update := "", kept := []   ; the short boxes and the button of Keeping and saving, as on Appearance (maintainer 12-28); 120 on the other tab, shorter than its list's box (12-30)
         toggle := PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => grayOut.Call())
         after := page.Controls.Length, PrefsForm._y += 2
         since(from) {                                                       ; the controls added after from
@@ -119,14 +119,14 @@ class PrefsSearchPages {
         }
         OpeningAndRecording() {
             PrefsForm.Section("Prefs.Section.ClipOpen")
-            PrefsForm.Row(base "Hotkey", "Prefs.ClipHotkey", boxW, "hotkey")
-            PrefsForm.Row(base "Keyword", "Prefs.ClipKeyword", boxW)
+            PrefsForm.Row(base "Hotkey", "Prefs.ClipHotkey", 120, "hotkey")
+            PrefsForm.Row(base "Keyword", "Prefs.ClipKeyword", 120)
             PrefsForm.Section("Prefs.Section.ClipList")
             PrefsForm.Check(base "ShowSnippets", "Prefs.ClipSnippets")      ; snippets after the entries (#889)
             PrefsForm.Check(base "FillThumbnails", "Prefs.ClipFillThumbs")  ; also for images already in the history
             PrefsForm.Section("Prefs.Section.ClipRecording")
-            PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", boxW, "number")
-            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true})
+            PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", 120, "number")
+            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true, Summary: (lines) => WindowLists.Names(lines), Detect: (info, lines) => WindowLists.AddName(info, lines)})
             PrefsForm.Check(base "MergeDoubleCopy", "Prefs.ClipMerge")
         }
         KeepingAndSaving() {
