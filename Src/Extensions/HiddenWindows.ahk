@@ -203,9 +203,11 @@ class HiddenWindows {
 
     ; The window to hide for hwnd: itself or, for a dialog or tool palette, the window on the taskbar that owns it. Without one on the
     ; taskbar, the floating window itself: an image pinned with PixPin is a tool window nothing owns. 0 for what can't be hidden:
-    ; the desktop, the taskbar, ALTRun's own windows
+    ; the desktop, the taskbar, the Start menu and Windows Search (they have a title, as a program's window), ALTRun's own windows
     static Target(hwnd) {
         target := 0, floating := 0
+        try if (WinGetClass(hwnd) = "Windows.UI.Core.CoreWindow")           ; (a Store app's window is an ApplicationFrameWindow)
+            return 0
         while hwnd {
             if WindowProvider.IsSwitchable(hwnd)
                 target := hwnd
@@ -217,14 +219,14 @@ class HiddenWindows {
     }
 
     ; A window on the screen that the taskbar doesn't show. Not those of Windows itself: the desktop, the taskbar and all else its
-    ; program has (the tray's flyouts), the Start menu; nor the 1-pixel windows programs keep for themselves
+    ; program has (the tray's flyouts); nor the 1-pixel windows programs keep for themselves
     static IsFloating(hwnd) {
         try {
             if (!HiddenWindows._IsShown(hwnd) || WindowProvider.IsCloaked(hwnd))
                 return false
             pid := WinGetPID(hwnd), taskbar := WinExist("ahk_class Shell_TrayWnd")
             if (pid = DllCall("GetCurrentProcessId") || taskbar && pid = WinGetPID(taskbar)
-                || TextTools.Match(WinGetClass(hwnd), "^(#32769|Progman|WorkerW|Shell_TrayWnd|Shell_SecondaryTrayWnd|Windows\.UI\.Core\.CoreWindow)$"))
+                || TextTools.Match(WinGetClass(hwnd), "^(#32769|Progman|WorkerW|Shell_TrayWnd|Shell_SecondaryTrayWnd)$"))
                 return false
             WinGetPos(, , &w, &h, hwnd)
             return w > 1 && h > 1
