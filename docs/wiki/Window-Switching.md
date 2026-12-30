@@ -111,10 +111,10 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 | Preferences → Snippets → Expand while typing → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The program, at once |
 | Preferences → Clipboard → Opening and recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
 | All these lists | The box with a crosshair at the bottom left of the **Advanced...** window | The line you choose (**Never record from**: the program name, at once) |
-| A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | Right of the window box | The line you choose replaces the box, and "Only in windows matching" is selected |
+| A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | The **Detect...** button beside the window box, used the same way | **Add Window** opens (below); the line you choose replaces the box, and "Only in windows matching" is selected |
 | [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on; while you drag, the control under the mouse is framed in yellow too |
 
-How to use **Detect...** step by step: [Adding a program with Detect](Quick-Switch#adding-a-program-with-detect); it works the same in every list. The window class is left out when the program's toolkit makes it up anew each time (WPF, Windows Forms, some MFC and ATL programs), because the line would never match again; then only the program is added.
+How to use **Detect...** step by step: [Adding a program with Detect](Quick-Switch#adding-a-program-with-detect); it works the same everywhere, only the window of a hotkey asks which line to use. In the lists, the window class is left out when the program's toolkit makes it up anew each time (WPF, Windows Forms, some MFC and ATL programs), because the line would never match again; then only the program is added.
 
 The box with a crosshair, step by step:
 1. Press the left mouse button on the finder tool and keep it pressed: the mouse becomes the crosshair.

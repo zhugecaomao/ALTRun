@@ -2660,6 +2660,19 @@ class ProviderTests {
     }
 
     ; The hotkey edit window: old forms shown as Search, the summary line, and every control inside the window in every language
+    ; "Detect...": the line chosen fills the box and selects "Only in windows matching"; Cancel changes nothing. (Clicks: PreferencesTests.DetectButton)
+    static _HotkeyEditorPick(eq, ui, lang) {
+        target := WindowPicker._targets[ui.Pick.Hwnd], info := {Exe: "notepad.exe", Class: "Notepad", Title: "Packing List", SelfDrawn: false}
+        state := () => ui.All.Value ui.Only.Value " " ui.WinTitle.Value, was := ui.WinTitle.Value
+        ui.All.Value := 1
+        target.OnPick.Call(info), WindowPicker.CloseChooser()
+        eq(lang " Detect, cancelled: as before", target.Click " " state(), "1 10 " was)
+        target.OnPick.Call(info), WindowPicker._chooser.List.Modify(3, "Select Focus"), WindowPicker._Choose()
+        eq(lang " Detect: the line chosen, only in it", state(), "01 Packing List")
+        eq(lang " Detect: the summary follows", ui.SummaryText.Value, HotkeyEditor.Summary(HotkeyEditor.Read(ui)))
+        ui.WinTitle.Value := was
+    }
+
     static HotkeyEditorWindow() {
         eq := (n, a, e) => TestRunner.Equal("HotkeyEditorWindow." n, a, e)
         item := HotkeyEditor.Normalize(Map("Key", "^!a", "Action", "Activate", "WinTitle", ""))   ; the 2.x name of Show
@@ -2709,14 +2722,17 @@ class ProviderTests {
             TestRunner.True("HotkeyEditorWindow." language[1] " keep-function box beside the hotkey box", passX > keyX + keyW && Abs(passY - keyY) <= 4)
             eq(language[1] " action name", ui.Action.Value, I18n.T("HotkeyEditor.Action.Search"))
             ui.Action.GetPos(&actionX, &actionY, &actionW), ui.Choose.GetPos(&chooseX, &chooseY)
-            ui.WinTitle.GetPos(&titleX, &titleY, &titleW, &titleH), ui.Pick.GetPos(&pickX, &pickY, , &pickH)   ; the crosshair right of "Works in"
-            TestRunner.True("HotkeyEditorWindow." language[1] " crosshair beside the window box", pickX > titleX + titleW && Abs((pickY + pickH / 2) - (titleY + titleH / 2)) <= 2)
-            for ctrl in g                                                   ; the hint under them, below the finder's box (not over its bottom edge)
+            ui.WinTitle.GetPos(&titleX, &titleY, &titleW, &titleH), ui.Pick.GetPos(&pickX, &pickY, , &pickH)   ; Detect... right of "Works in"
+            TestRunner.True("HotkeyEditorWindow." language[1] " Detect beside the window box, under Choose", pickX = chooseX && pickX > titleX + titleW && Abs((pickY + pickH / 2) - (titleY + titleH / 2)) <= 2)
+            ui.Choose.GetPos(, , &chooseW), ui.Pick.GetPos(, , &pickW), pickText := Win.TextExtent(ui.Pick.Hwnd, ui.Pick.Text)
+            TestRunner.True("HotkeyEditorWindow." language[1] " Detect as wide as Choose, its icon and text fit (" pickText " in " pickW ")", pickW = chooseW && pickText + Win.Scale(16 + 8) <= pickW)
+            for ctrl in g                                                   ; the hint under them, below the button
                 if (ctrl.Type = "Text" && ctrl.Text = I18n.T("HotkeyEditor.Scope.Hint")) {
                     ctrl.GetPos(, &scopeHintY)
-                    TestRunner.True("HotkeyEditorWindow." language[1] " window hint below the finder (" scopeHintY " >= " (pickY + pickH + 4) ")", scopeHintY >= pickY + pickH + 4)
+                    TestRunner.True("HotkeyEditorWindow." language[1] " window hint below Detect (" scopeHintY " >= " (pickY + pickH + 4) ")", scopeHintY >= pickY + pickH + 4)
                 }
             TestRunner.True("HotkeyEditorWindow." language[1] " Choose beside the action box", chooseX > actionX + actionW && Abs(chooseY - actionY) <= 4)
+            ProviderTests._HotkeyEditorPick(eq, ui, language[1])
             ui.SetAction.Call("ToggleWindow")                               ; Show / hide: no search text
             eq(language[1] " read without search", HotkeyEditor.Read(ui)["Action"] "|" HotkeyEditor.Read(ui)["SearchText"] "|" ui.SearchText.Enabled, "ToggleWindow||0")
             eq(language[1] " detail", ui.Detail.Value, I18n.T("HotkeyEditor.Detail.Toggle"))
