@@ -60,8 +60,13 @@ class PdfxDialog {
     static _Jump(folder, dialog) {
         saving := PdfxDialog.Kind(dialog) = "save"
         name := saving ? PdfxDialog._Name(dialog) : ""
-        PdfxDialog._Type(dialog, folder)
-        PdfxDialog._Press(dialog, "btn.ok@")
+        try PdfxDialog._Type(dialog, folder)
+        catch as e {
+            if (saving && name != "")                                       ; nothing pressed yet: as it was
+                try PdfxDialog._Type(dialog, name)
+            throw e
+        }
+        try PdfxDialog._Press(dialog, "btn.ok@")                            ; a busy dialog answers too late (an error), and goes there all the same
         if !PdfxDialog._Until(() => PdfxDialog._Name(dialog) = "" && PdfxDialog._Shows(dialog, folder), dialog, PdfxDialog.GoMs)
             throw Error("it didn't go to the folder" (saving ? ", the file name isn't put back" : ""))
         if (saving && FileDialogs.ShouldRestoreName(name))
@@ -92,12 +97,13 @@ class PdfxDialog {
         ComCall(3, ComValue(13, pattern))
     }
 
+    ; Asking fails for a moment while the dialog builds its parts anew: not yet
     static _Until(check, dialog, ms) {
         started := A_TickCount
         loop {
             if !WinExist("ahk_id " dialog)
                 throw Error("it was closed")
-            if check()
+            try if check()
                 return true
             if (A_TickCount - started > ms)
                 return false
