@@ -445,6 +445,10 @@ class PrefsForm {
         button := PrefsForm.Add("Button", "x" buttonX (detect ? " yp w" : " yp-1 w") width " h" (boxH + 2), I18n.T(detect ? "Prefs.AdvancedList" : "Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
         PrefsForm.Bind(path, () => boxes ? boxes.All.Call(state.Lines) : state.Lines)
+        if (IsObject(options) && options.HasOwnProp("Tip")) {                ; a full page: the description comes up beside the box
+            InfoTip.Add([label, box], box, I18n.T(labelKey), I18n.T(labelKey ".Desc"))
+            return PrefsForm.Below(8, box, button)
+        }
         if !(IsObject(options) && options.HasOwnProp("DescBelowBox"))
             return PrefsForm.BelowInput(labelKey, label, box, button)
         PrefsForm.Below(3, box, button), PrefsForm._Describe(box, labelKey)

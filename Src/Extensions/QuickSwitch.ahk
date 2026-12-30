@@ -17,7 +17,7 @@
 ;
 ; Settings (ALTRun.json -> Extensions.QuickSwitch):
 ;   Enabled / Hotkey (the jump hotkey, for all three) / MenuHotkey / Favorites (folder paths, environment variables allowed) / RecentFolders / ShowPanel / PanelSearch / AutoSwitch / AutoSwitchOnOpen /
-;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / WpsDialogs / GimpDialogs / PdfxDialogs / DialogWindows / ExcludeWindows / AutoSwitchExclude /
+;   StandardDialogs (ahk_class #32770) / BrowseDialogs / ExtractDialogs (WinRAR / 7-Zip) / WpsDialogs / GimpDialogs / PdfxDialogs / BlenderDialogs / DialogWindows / ExcludeWindows / AutoSwitchExclude /
 ;   AddressBarDialogs (standard dialogs that jump through the address bar, see FileDialogs.DialogJumpMethod; not in Preferences)
 ;   The window lists are arrays of window conditions (ahk_class / ahk_exe / part of the title)
 ;
@@ -26,6 +26,7 @@
 ;   QuickSwitchFavorites.ahk  the folders in the panel, the favorite folders and the ☆ menu
 ;   FileDialogs.ahk           recognizing open / save / "Browse for Folder" dialogs and jumping them to a folder
 ;   PdfxDialog.ahk            the open / save dialogs PDF-XChange Editor draws itself
+;   BlenderDialog.ahk         the file window Blender draws itself
 ;   FileManagers.ahk          the current folder of Total Commander, Directory Opus, Arke, ZSDesk and File Explorer; recent folders
 ;
 ; Usage:
@@ -73,6 +74,8 @@ class QuickSwitch {
         if options["PdfxDialogs"]
             for exe in PdfxDialog.Programs
                 GroupAdd("ALTRunPdfxDialogs", "ahk_class " PdfxDialog.WindowClass " ahk_exe " exe)
+        if options["BlenderDialogs"]
+            GroupAdd("ALTRunBlenderDialogs", "ahk_class " BlenderDialog.WindowClass " ahk_exe blender.exe")
         QuickSwitch._hasExclude := false
         for window in options["ExcludeWindows"]
             GroupAdd("ALTRunDialogExclude", window), QuickSwitch._hasExclude := true
@@ -207,10 +210,10 @@ class QuickSwitch {
     }
     static _checkDueSince := 0                                              ; when the check to come was set (A_TickCount; 0 = none)
 
-    ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above)
+    ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above). false when it was watched already
     static _WatchWindow(hwnd, phase) {
         if (hwnd = QuickSwitch._watched && phase = QuickSwitch._phase)
-            return
+            return false
         QuickSwitch._UnwatchWindow()
         QuickSwitch._watched := hwnd, QuickSwitch._phase := phase
         ranges := QuickSwitch.Phases[phase]
@@ -222,6 +225,7 @@ class QuickSwitch {
             QuickSwitch._threadPoll := true
             Logger.Warn("QuickSwitch: cannot watch the events of a window (" phase "), checking every " QuickSwitch.PollMs " ms meanwhile")
         }
+        return true
     }
 
     static _UnwatchWindow() {
@@ -289,7 +293,7 @@ class QuickSwitch {
             return false
         browse := QuickSwitch.Options.Has("BrowseDialogs") && QuickSwitch.Options["BrowseDialogs"]
         if !(QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunWpsDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunGimpDialogs", hwnd)
-            || QuickSwitch._Matches("ahk_group ALTRunPdfxDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
+            || QuickSwitch._Matches("ahk_group ALTRunPdfxDialogs", hwnd) || QuickSwitch._Matches("ahk_group ALTRunBlenderDialogs", hwnd) || browse && QuickSwitch._Matches("ahk_class #32770", hwnd)
             || QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd))
             return false
         return !(QuickSwitch._hasExclude && QuickSwitch._Matches("ahk_group ALTRunDialogExclude", hwnd))
@@ -401,8 +405,12 @@ class QuickSwitch {
             QuickSwitch._AutoSwitch(active, switched ? previous : 0)
         if isDialog
             QuickSwitch._WatchWindow(active, "dialog"), QuickSwitch._WatchForeground(active)
-        else if QuickSwitch._MayBeDialog(active)
-            QuickSwitch._WatchWindow(active, "candidate")
+        else if QuickSwitch._MayBeDialog(active) {
+            ; Looked at once more after its events are watched: what changed between the look above and that raised none. Blender sets the
+            ; title a moment after its window is in front, and 3 of 102 opened on Windows CI weren't taken for a dialog (2026-12-30)
+            if QuickSwitch._WatchWindow(active, "candidate")
+                QuickSwitch._checkDueSince := A_TickCount, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)
+        }
         else if (active = QuickSwitch._foreground && (left := QuickSwitch.SettleMs - (A_TickCount - QuickSwitch._foregroundAt)) > 0) {
             QuickSwitch._WatchWindow(active, "settle")
             SetTimer(QuickSwitch._settleTimer, -left)                       ; then the title no longer counts: unwatched

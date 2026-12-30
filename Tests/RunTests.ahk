@@ -87,6 +87,7 @@
 #Include %A_ScriptDir%\..\Src\UI\PrefsSearchPages.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsListPages.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsToolPages.ahk
+#Include %A_ScriptDir%\..\Src\UI\CheckTable.ahk
 #Include %A_ScriptDir%\..\Src\UI\ProblemReport.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ClipboardProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ApplicationProvider.ahk
@@ -114,6 +115,7 @@
 #Include %A_ScriptDir%\..\Src\Extensions\QuickSwitchFavorites.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FileDialogs.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\PdfxDialog.ahk
+#Include %A_ScriptDir%\..\Src\Extensions\BlenderDialog.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\DialogList.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FileManagers.ahk
 #Include %A_ScriptDir%\..\Src\Extensions\FolderHistory.ahk

@@ -11,35 +11,59 @@ class PrefsToolPages {
         base := "Extensions.QuickSwitch.", programs := (lines) => WindowLists.Names(lines)
         PrefsForm.BeginPage("Prefs.Page.QuickSwitch", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.QuickSwitch")
-        toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.QuickSwitch")
+        PrefsForm.Label("Prefs.QSOn", 1), toggle := PrefsForm.Checks([base "Enabled", "Prefs.Toggle.QuickSwitch"])[1], InfoTip.Describe(toggle.Hwnd, I18n.T("Prefs.QuickSwitch"))
         after := page.Controls.Length
-        PrefsForm.Field(base "Hotkey", "Prefs.QSHotkey", "K", "hotkey")            ; one hotkey for TC / Opus / Explorer: the one used last
+        PrefsForm.Row(base "Hotkey", "Prefs.QSHotkey", "K", "hotkey")             ; one hotkey for TC / Opus / Explorer: the one used last
 
-        gap := PrefsForm.SectionGap, PrefsForm.SectionGap -= 5               ; a full page: the taller lines of Chinese fit too
         PrefsForm.Section("Prefs.Section.QSDialogs")
-        PrefsForm.Check(base "StandardDialogs", "Prefs.QSStandard")       ; ahk_class #32770
-        PrefsForm.Check(base "BrowseDialogs", "Prefs.QSBrowse")            ; "Browse for Folder": folder tree only (FileDialogs.LooksLikeBrowseDialog)
-        PrefsForm.Check(base "ExtractDialogs", "Prefs.QSExtract")          ; WinRAR / 7-Zip extract windows: the path box only, no Enter (FileDialogs.ExtractPathBox)
-        PrefsForm.Check(base "WpsDialogs", "Prefs.QSWps")
-        PrefsForm.Check(base "GimpDialogs", "Prefs.QSGimp")
-        PrefsForm.Check(base "PdfxDialogs", "Prefs.QSPdfx")
-        PreferencesWindow._ShieldAfter(PrefsForm.Check(base "AdminDialogs", "Prefs.QSAdmin"))   ; programs running as administrator (AdminHelper); turning it on / off may ask for UAC
-        PrefsForm.LinesButton(base "DialogWindows", "Prefs.QSOtherDialogs", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => PrefsToolPages.DetectDialog(info, lines)})
-        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
+        PrefsToolPages._DialogTable(base)
+        PrefsForm.LinesButton(base "ExcludeWindows", "Prefs.QSExclude", {Pick: "wintitle", Summary: programs, Tip: true, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
 
         PrefsForm.Section("Prefs.Section.QSAuto")
-        PrefsForm.SectionGap := gap
-        PrefsForm.Check(base "AutoSwitch", "Prefs.QSAuto")
-        PrefsForm.Check(base "AutoSwitchOnOpen", "Prefs.QSAutoOpen")        ; once per dialog, when it opens
-        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
+        PrefsForm.Label("Prefs.QSAutoJump", 1), PrefsForm.Checks([base "AutoSwitch", "Prefs.QSAuto"], [base "AutoSwitchOnOpen", "Prefs.QSAutoOpen"])   ; the second: once per dialog, when it opens
+        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, DescBelowBox: true, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
-    ; "Detect..." of "Other dialogs". Not added: a dialog one of the check boxes is for, one listed already, a window Quick Switch wouldn't
+    static Dialogs := ""                                                    ; the table, for the tests
+    ; The dialogs Quick Switch works in, one row each, then the user's own; "Detect..." and "Advanced..." below add to those
+    static _DialogTable(base) {
+        rows := []
+        for each in [["StandardDialogs", "Prefs.QSStandard"], ["BrowseDialogs", "Prefs.QSBrowse"], ["WpsDialogs", "Prefs.QSWps"], ["GimpDialogs", "Prefs.QSGimp"]
+            , ["PdfxDialogs", "Prefs.QSPdfx"], ["BlenderDialogs", "Prefs.QSBlender"], ["ExtractDialogs", "Prefs.QSExtract"], ["AdminDialogs", "Prefs.QSAdmin"]]
+            rows.Push([base each[1], each[2]])
+        table := PrefsToolPages.Dialogs := CheckTable(rows, {Headers: ["Prefs.QSCol.Dialogs", "Prefs.QSCol.Covers"], Rows: 9, Shield: base "AdminDialogs"   ; its row asks for UAC (AdminHelper)
+            , Added: {Path: base "DialogWindows", Off: base "DialogWindowsOff", About: "Prefs.QSAdded", Desc: "Prefs.QSAdded.Desc"}})
+        width := PrefsForm.WidthD, left := PrefsForm.LabelX()
+        detect := PrefsForm.Add("Button", "x" left " w" width " h" PrefsForm.ButtonH, "  " I18n.T("WindowPicker.Detect"))
+        WindowPicker.AddTo(detect, Detected, I18n.T("WindowPicker.Detect.Tip"))
+        PrefsForm.Add("Button", "x" (left + width + 8) " w" width " h" PrefsForm.ButtonH, I18n.T("Prefs.AdvancedList")).OnEvent("Click", Advanced)
+        top := PrefsForm._y, note := PrefsForm.Desc("Prefs.QSOtherDialogs", left + 2 * width + 20)
+        note.GetPos(, , , &noteH), note.Move(, top + (PrefsForm.ButtonH - noteH) // 2)
+        PrefsForm._y := top, PrefsForm.Below(8, detect)
+        return table
+
+        Detected(info) {
+            result := PrefsToolPages.DetectDialog(info, table.Lines())
+            if result.HasOwnProp("Row")
+                table.Select(result.Row)
+            if result.HasOwnProp("Note")
+                return MsgBox(result.Note, I18n.T("Prefs.QSOtherDialogs"), "Iconi Owner" PreferencesWindow.Gui.Hwnd)
+            table.Add(result.Line)
+        }
+        Advanced(*) {
+            state := {Lines: table.Lines()}, before := state.Lines
+            PrefsForm.EditLines("Prefs.QSOtherDialogs", state, {Value: ""}, (lines) => "", , , "wintitle")
+            if (state.Lines != before)
+                table.Edited(state.Lines)
+        }
+    }
+
+    ; "Detect..." of "Other dialogs". Not added: a dialog one of the rows is for ({Row}: its name), one listed already, a window Quick Switch wouldn't
     ; take for an Open / Save dialog anyway
     static DetectDialog(info, lines) {
         if (key := FileDialogs.CheckBoxFor(info))
-            return {Note: I18n.T("Prefs.QSDetect.Covered", I18n.T(key))}
+            return {Note: I18n.T("Prefs.QSDetect.Covered", I18n.T(key)), Row: I18n.T(key)}
         if (note := WindowLists.Listed(info, lines))
             return {Note: note}
         if !FileDialogs.CanBeAdded(info)

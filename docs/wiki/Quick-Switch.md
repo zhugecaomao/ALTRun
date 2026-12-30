@@ -17,17 +17,30 @@ The existing file name is preserved when jumping. For example, a name suggested 
 
 ## Automatic switching
 
-Enable **Auto switch** in Preferences → Quick Switch to jump automatically when you switch from Total Commander, Directory Opus, Arke, ZSDesk or File Explorer to an Open / Save dialog: the dialog goes to the folder of the window you came from. It works however you switch (taskbar, Alt+Tab, a click on the dialog's title bar). In standard Open / Save dialogs the folder is put into the file name box and the dialog is told to go there with window messages, without simulated keys; a name Save As suggested stays in the box.
+Tick **When switching from a file manager to a dialog** in Preferences → Quick Switch → **When a dialog opens** (`AutoSwitch`) to jump automatically when you switch from Total Commander, Directory Opus, Arke, ZSDesk or File Explorer to an Open / Save dialog: the dialog goes to the folder of the window you came from. It works however you switch (taskbar, Alt+Tab, a click on the dialog's title bar). In standard Open / Save dialogs the folder is put into the file name box and the dialog is told to go there with window messages, without simulated keys; a name Save As suggested stays in the box.
 
-Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
+Tick **When a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Supported dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below), and **PDF-XChange Editor dialogs (open / save)** (on by default) for PDF-XChange Editor (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+**Supported dialogs** is a table: a tick means Quick Switch works there, and the gray text says what the row covers. Rest the mouse on a row for more about it.
+
+| Row | Covers | Setting |
+|---|---|---|
+| **Windows Open / Save** | The standard dialogs (window class `#32770`) of most programs: Microsoft Office, Notepad, Paint, Edge, Chrome, Firefox, AutoCAD and AutoCAD LT (see below), VS Code, Notepad++, LibreOffice... Only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone | `StandardDialogs` |
+| **Windows Browse for Folder** | The older folder picker that only shows a folder tree (see below) | `BrowseDialogs` |
+| **WPS Office**, **GIMP**, **PDF-XChange Editor**, **Blender** | The dialogs these programs draw themselves (a section for each below) | `WpsDialogs`, `GimpDialogs`, `PdfxDialogs`, `BlenderDialogs` |
+| **WinRAR / 7-Zip** | Their extract windows: only the folder is filled in (see below) | `ExtractDialogs` |
+| **Programs running as administrator** | The dialogs of those programs, through a small helper; the shield means that Windows asks for confirmation (see below). The only one that is off by default | `AdminDialogs` |
+| Your own, **Added by you** | Dialogs of other programs that draw their own, for example Java programs, added with **Detect...** below the table: ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs. Clear the check box to turn one off and keep it for later | `DialogWindows`, `DialogWindowsOff` |
+
+![A row of the table with the mouse on it: the programs that use the Windows Open / Save dialogs](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-quickswitch-row.png)
+
+Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to add programs: next section.
 
 ## Adding a program with Detect
 
-**Other dialogs**, **Never in** and **No auto jump in** each have a **Detect...** button, so you don't have to know a window's class or program name:
+The table of supported dialogs, **Never in** and **No auto jump in** each have a **Detect...** button, so you don't have to know a window's class or program name:
 
-1. Open the window to add. For **Other dialogs** that is the program's Open or Save dialog itself, not its main window.
+1. Open the window to add. For the table that is the program's Open or Save dialog itself, not its main window.
 2. Click **Detect...**. ALTRun's windows turn transparent, the window under the mouse gets a red frame, and its program and title are shown beside the mouse. When the window you want is behind others, bring it to the front with `Alt+Tab`.
 3. Click the window: its program is in the list. That click only picks the window, the program doesn't get it. `Esc` or a right click cancels.
 4. Click **OK** or **Apply** to keep the change.
@@ -36,16 +49,16 @@ Dragging works too: press the button, keep the mouse button down, release it ove
 
 | List | What Detect adds | Applies to |
 |---|---|---|
-| **Other dialogs** | The window class and the program, for example `ahk_class SunAwtDialog ahk_exe javaw.exe` | That program's dialogs of this kind. When the program makes up its window classes anew each time (WPF, Windows Forms...), only the program is added |
+| **Supported dialogs** | The window class and the program, for example `ahk_class SunAwtDialog ahk_exe javaw.exe` | That program's dialogs of this kind. When the program makes up its window classes anew each time (WPF, Windows Forms...), only the program is added |
 | **Never in**, **No auto jump in** | The program, for example `ahk_exe Teams.exe` | Every window of that program |
 
 When there is nothing to add, a message says why:
 
-- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP, PDF-XChange Editor). If it doesn't work, see whether that box is ticked.
+- **No need to add this dialog**: one of the built-in rows is for it. The message names it and the row is selected in the table. If Quick Switch doesn't work in the dialog, see whether that row is ticked.
 - **This window is in the list already**: with the line it matches.
-- **Doesn't look like an Open or Save dialog** (**Other dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
+- **Doesn't look like an Open or Save dialog** (**Supported dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
 
-The page shows only the programs' names, and **(none)** for an empty list. **Advanced...** opens the list itself, one condition per line, to remove a program or to write a rule by hand (`ahk_exe program.exe`, `ahk_class ClassName`, part of the title, or several together), with the [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at the bottom left. Two lines that **Never in** starts with (`ahk_class SysListView32` and `ahk_exe Explorer.exe`) are only shown there: they keep Quick Switch out of File Explorer's own windows.
+The page shows only the programs' names, and **(none)** for an empty list. **Advanced...** opens the list itself (for the table, the rows you added), one condition per line, to remove a program or to write a rule by hand (`ahk_exe program.exe`, `ahk_class ClassName`, part of the title, or several together), with the [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at the bottom left. Two lines that **Never in** starts with (`ahk_class SysListView32` and `ahk_exe Explorer.exe`) are only shown there: they keep Quick Switch out of File Explorer's own windows.
 
 ## Browse for Folder dialogs
 
@@ -57,7 +70,7 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 ## AutoCAD and AutoCAD LT
 
-The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs)**, on by default. Tested with AutoCAD LT 2026.
+The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Windows Open / Save**, on by default. Tested with AutoCAD LT 2026.
 
 - To leave only AutoCAD alone, add it to **Never in** with [Detect](#adding-a-program-with-detect); to switch off only the automatic jump, add it to **No auto jump in**.
 - AutoCAD asks for the file on the command line instead of showing a dialog: its system variable `FILEDIA` is 0. Type `FILEDIA` and set it to 1.
@@ -73,7 +86,7 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 - The panel's search finds folders here, not files.
 - Not in WPS running as administrator.
 
-Untick **WPS Office dialogs (international / Chinese version)** under **Supported dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
+Untick **WPS Office** under **Supported dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` among the rows you added is no longer needed for WPS and can be removed.
 
 ## GIMP
 
@@ -88,7 +101,7 @@ GIMP draws its own dialogs too. The folder panel, `Ctrl+G` and automatic switchi
 - Dialogs are recognized by their title, with GIMP in English, Simplified or Traditional Chinese, or Japanese. With GIMP in another language, set GIMP's language to one of these (Edit → Preferences → Interface).
 - The panel's search finds folders here, not files. Not in GIMP running as administrator.
 
-Untick **GIMP dialogs (open / save / export)** under **Supported dialogs** to leave them alone (`GimpDialogs`).
+Untick **GIMP** under **Supported dialogs** to leave them alone (`GimpDialogs`).
 
 ## PDF-XChange Editor
 
@@ -105,7 +118,20 @@ PDF-XChange Editor uses Windows' standard dialogs by default, and those work lik
 - The panel's search finds folders here, not files. Not in PDF-XChange running as administrator.
 - Tested with version 11.1.
 
-Untick **PDF-XChange Editor dialogs (open / save)** under **Supported dialogs** to leave its own dialogs alone (`PdfxDialogs`).
+Untick **PDF-XChange Editor** under **Supported dialogs** to leave its own dialogs alone (`PdfxDialogs`).
+
+## Blender
+
+Blender draws its own file window (**Blender File View**), one for all: **Open**, **Save As**, **Append**, **Link**, **Import**, **Export** and so on. The folder panel, `Ctrl+G` and automatic switching work in it. A jump goes to the folder; the file name at the bottom stays, also one you have just typed.
+
+- For the moment of the jump (usually about 0.1 second, sometimes up to a second) ALTRun moves the mouse into the window and back: Blender's keys only work in the window under the mouse. When you move the mouse meanwhile, it stays where you moved it.
+- A jump never saves or opens the file. When Blender doesn't show the folder's box within 4 seconds, for example while it is busy with a large scene, ALTRun stops there.
+- It has to be a window of its own, which is Blender's default. With **File Browser** set to **Maximized Area** in Blender (Edit → Preferences → Interface) the files are shown in the main window, and ALTRun leaves that alone.
+- The window is recognized by its title, with Blender in English, Simplified or Traditional Chinese, or Japanese. With Blender in another language, set its language to one of these, or untick **Interface** below the language (Edit → Preferences → Interface → Translation) so that the interface is in English.
+- The panel's search finds folders here, not files. Not in Blender running as administrator.
+- Tested with versions 3.6, 4.5 and 5.3.
+
+Untick **Blender** under **Supported dialogs** to leave it alone (`BlenderDialogs`).
 
 ## Programs tested
 
@@ -140,7 +166,7 @@ One jump at a time: if you click another folder in the panel while a jump is sti
 
 ## Programs running as administrator
 
-Windows doesn't let programs with normal rights control windows running as administrator, so by default ALTRun can't jump the dialogs of such programs (installers, tools started with "Run as administrator"); a jump there shows a hint once per dialog. Tick **Dialogs of programs running as administrator** under **Works in** (`AdminDialogs`) and ALTRun creates a scheduled task (confirm UAC once); from then on every start uses it to run a **small helper with administrator rights** (no more UAC prompts), and the helper exits with ALTRun. The jumps there then work like anywhere else: the hotkeys, the folder panel, auto switch, Open / Save and Browse for Folder dialogs. ALTRun itself keeps normal rights, so programs opened from it, drag and drop and network drives are not affected. The helper is the same one as for [Caps Lock in administrator windows](Hotkeys#caps-lock-switches-the-input-method), one task for both; unticking the last of the two options deletes the task (confirm once more).
+Windows doesn't let programs with normal rights control windows running as administrator, so by default ALTRun can't jump the dialogs of such programs (installers, tools started with "Run as administrator"); a jump there shows a hint once per dialog. Tick **Programs running as administrator** under **Supported dialogs** (`AdminDialogs`) and ALTRun creates a scheduled task (confirm UAC once); from then on every start uses it to run a **small helper with administrator rights** (no more UAC prompts), and the helper exits with ALTRun. The jumps there then work like anywhere else: the hotkeys, the folder panel, auto switch, Open / Save and Browse for Folder dialogs. ALTRun itself keeps normal rights, so programs opened from it, drag and drop and network drives are not affected. The helper is the same one as for [Caps Lock in administrator windows](Hotkeys#caps-lock-switches-the-input-method), one task for both; unticking the last of the two options deletes the task (confirm once more).
 
 The helper only jumps: it takes a request only for the dialog in front, a standard Open / Save or Browse for Folder dialog of a program running as administrator, and a full path to a folder that exists, and it doesn't press Open or Save. Keep ALTRun in a folder only administrators can change (for example `C:\Program Files`) when you use this option: the task runs ALTRun with administrator rights without asking. ALTRun warns when its folder can be changed without administrator rights. The hotkeys (`Ctrl+G`, `Ctrl+Shift+G`) work in these dialogs too: ALTRun gets no keys there, so the helper catches them and only tells ALTRun which hotkey was pressed (ALTRun still decides the folder, and the helper checks the jump as above); in every other window ALTRun handles them itself, so a key never does both.
 
@@ -173,11 +199,13 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `AutoSwitchOnOpen` | A dialog that has just opened jumps once too, to the folder of the file manager used last, default `0` (off) |
 | `StandardDialogs` | `1` = in the standard Open / Save dialogs (`ahk_class #32770`) |
 | `DialogWindows` | Other dialogs where Quick Switch works (dialogs programs draw themselves), a list of window conditions, default `[]` |
+| `DialogWindowsOff` | Those you added and then unticked: kept in the table, without effect (a list), default `[]` |
 | `BrowseDialogs` | `1` = also in "Browse for Folder" dialogs (folder tree only) |
 | `ExtractDialogs` | `1` = also in the extract windows of WinRAR / 7-Zip: only the destination box is filled (see above); default `1` |
 | `WpsDialogs` | `1` = also in the Open / Save As dialogs of WPS Office (see above); default `1` |
 | `GimpDialogs` | `1` = also in the open, save and export dialogs of GIMP (see above); default `1` |
 | `PdfxDialogs` | `1` = also in the open and save dialogs PDF-XChange Editor draws itself (see above); default `1` |
+| `BlenderDialogs` | `1` = also in Blender's own file window (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |

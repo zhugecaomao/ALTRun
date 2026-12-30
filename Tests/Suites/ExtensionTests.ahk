@@ -1613,6 +1613,14 @@ class ExtensionTests {
             PdfxDialog.PlaceOf("C:\System32", crumbs) PdfxDialog.PlaceOf("C:\Windows\Fonts", crumbs) PdfxDialog.PlaceOf("Z:\Windows", crumbs), "543000")
         eq("PDF-XChange: up in a network folder", PdfxDialog.PlaceOf("\\server\share\", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("\\other\share", ["Home", "Network", "server", "share", "Plans"]) PdfxDialog.PlaceOf("C:\Windows", []), "400")
         eq("PDF-XChange dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["PdfxDialogs"], 1)
+        ; Blender's: one window for all of them, told by its title; the others are the same class
+        blender := (title, exe := "blender.exe", winClass := "GHOST_WindowClass") => BlenderDialog.LooksLike(exe, winClass, title)
+        eq("Blender: its file window", blender("Blender File View") blender("Blender文件视图") blender("Blender 檔案檢視") blender("Blenderファイルビュー"), "1111")
+        eq("Blender: other windows", blender("Scene [C:\Docs\Scene.blend] — Blender 5.3.1") blender("Blender Preferences") blender("Preferences") blender("") blender("Blender File")
+            blender("Blender File View", "other.exe") blender("Blender File View", , "#32770"), "0000000")
+        eq("Blender: a folder, not a file name", BlenderDialog.IsFolder("C:\Docs\") BlenderDialog.IsFolder("\\server\share\") BlenderDialog.IsFolder("//server/share/") BlenderDialog.IsFolder("Scene.blend") BlenderDialog.IsFolder("") BlenderDialog.IsFolder("\Docs"), "111000")
+        eq("Blender: another program's window", BlenderDialog.Is(A_ScriptHwnd) BlenderDialog.Is(0), "00")
+        eq("Blender dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["BlenderDialogs"], 1)
         eq("GTK: Enter only in an open dialog", (FileDialogs.IsGtkOpenTitle("Open Image") != 0) (FileDialogs.IsGtkOpenTitle("作为图层打开图像") != 0) (FileDialogs.IsGtkOpenTitle("Open File") != 0) (FileDialogs.IsGtkOpenTitle("Save Image") != 0) (FileDialogs.IsGtkOpenTitle("导出图像") != 0) (FileDialogs.IsGtkOpenTitle("") != 0), "111000")
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)
         newStyle := ["Static1", "SHBrowseForFolder ShellNameSpace Control1", "SysTreeView321", "Static2", "Edit1", "Button1", "Button2", "Button3"]
@@ -3049,6 +3057,12 @@ class ExtensionTests {
             WinActivate("ahk_id " dialog.Hwnd), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
             QuickSwitch._Check()
             eq("back to the dialog: from Explorer", QuickSwitch._fromManager, true)
+
+            ; A window that may be a dialog, its title not set yet (Blender's): looked at once more after its events are watched, once
+            GroupAdd("ALTRunBlenderDialogs", "QuickSwitch missed foreground dialog"), QuickSwitch._UnwatchWindow()
+            checked() => (checks := 0, QuickSwitch._Check(), Sleep(QuickSwitch.CheckDelayMs + 60), checks)
+            eq("may be a dialog: once more", checked(), 1)
+            eq("watched already: not again", checked(), 0)
         } finally {
             QuickSwitch._cameToFront := []
             QuickSwitch._UnwatchWindow()

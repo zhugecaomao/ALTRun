@@ -229,7 +229,8 @@ class ProjectTests {
         unused := ""
         for key in I18n.Strings {
             if (InStr(source, '"' key '"', true) || SubStr(key, -5) = ".Desc" || SubStr(key, -5) = ".Help"
-                || SubStr(key, -5) = ".Unit" && InStr(source, '"' SubStr(key, 1, -5) '"', true))   ; the text after a box: PrefsForm.Row adds it by the label's name
+                || SubStr(key, -5) = ".Unit" && InStr(source, '"' SubStr(key, 1, -5) '"', true)   ; the text after a box: PrefsForm.Row adds it by the label's name
+                || SubStr(key, -6) = ".About" && InStr(source, '"' SubStr(key, 1, -6) '"', true))   ; the second column of a CheckTable
                 continue
             for prefix in dynamic
                 if (SubStr(key, 1, StrLen(prefix)) == prefix)

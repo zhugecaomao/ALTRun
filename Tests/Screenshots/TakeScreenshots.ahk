@@ -37,7 +37,7 @@ class Shots {
 
     static Theme := "Frost"                                         ; the theme of the screenshots (maintainer 12-18: Light was white on white); the theme-... scenes show each theme
     static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-general-programs", "prefs-appearance", "prefs-appearance-size", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-snippets-search", "prefs-snippets-expand", "prefs-calculator", "prefs-scripts"
-                         , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
+                         , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-quickswitch-row", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
                          , "prefs-window", "prefs-window-empty", "prefs-variables", "pinned-editor", "prefs-features", "prefs-features-windows", "prefs-features-system", "prefs-applications", "prefs-clipboard", "prefs-clipboard-saving", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
@@ -132,6 +132,7 @@ class Shots {
             ["command-picker-scripts", Shots.Theme, "-Preferences Hotkeys", () => Shots.CommandPicker(".ps1"), () => Shots.CommandHotkey()],   ; Choose Command filtered to the scripts
             ["prefs-variables",  Shots.Theme, "-Preferences Variables", () => Shots.Preferences(), () => Shots.SampleVariables()],   ; Wiki: ALTRun's own environment variables (#829): one built on another, a script's setting and API key, one Windows has
             ["prefs-quickswitch", Shots.Theme, "-Preferences QuickSwitch", () => Shots.Preferences()],    ; Wiki: quick switch for dialogs
+            ["prefs-quickswitch-row", Shots.Theme, "-Preferences QuickSwitch", () => Shots.DialogRow()],   ; Wiki: the mouse on a row of the table: more about it
             ["prefs-dialogpanel", Shots.Theme, "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["typetosearch-explorer", Shots.Theme, "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
             ["prefs-datestamp",  Shots.Theme, "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
@@ -1815,6 +1816,13 @@ class Shots {
     static PreferencesAlone() {                                             ; without the description of the setting that happens to be under the mouse
         CoordMode("Mouse", "Screen"), MouseMove(0, 0, 0)
         return Shots.Preferences()
+    }
+
+    static DialogRow() {
+        hwnd := Shots.Preferences()
+        WinGetPos(&x, &y, , , ControlGetHwnd("SysListView322", hwnd))       ; the first list is the one of the pages
+        MouseMove(x + Round(90 * Shots.Scale), y + Round(34 * Shots.Scale), 2), Sleep(1200)
+        return hwnd
     }
 
     static Preferences() {

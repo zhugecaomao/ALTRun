@@ -600,7 +600,7 @@ Result(name, n, ok, detail) {
     global Failures
     Say((ok ? "PASS " : "FAIL ") name " " n ": " detail)
     if !ok {
-        Failures++
+        Failures++, Sleep(3000)                                             ; a step that held ALTRun up is only logged once it is over
         Say("--- ALTRun log ---`n" LogSince(0) "`n---")
     }
 }

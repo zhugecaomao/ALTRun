@@ -54,7 +54,7 @@
 <td width="50%"><img src="docs/images/highlights/actions.png" alt="Action panel"></td>
 </tr>
 <tr>
-<td width="50%" align="center"><b>Quick Switch</b>: jump any Open / Save dialog, in AutoCAD, WPS Office, GIMP and PDF-XChange Editor too, to a folder open in File Explorer, Total Commander, Directory Opus, Arke or ZSDesk (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch">more</a>)</td>
+<td width="50%" align="center"><b>Quick Switch</b>: jump any Open / Save dialog, in AutoCAD, WPS Office, GIMP, PDF-XChange Editor and Blender too, to a folder open in File Explorer, Total Commander, Directory Opus, Arke or ZSDesk (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch">more</a>)</td>
 <td width="50%" align="center"><b>Actions on selected content</b>: select text, files or a URL in any program and press <code>Ctrl+Alt+\</code>; the commands you set for that kind of content come first (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Content-Types">more</a>)</td>
 </tr>
 <tr>

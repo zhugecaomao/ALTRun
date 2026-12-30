@@ -931,11 +931,13 @@ class AppSettings {
                     "AutoSwitchOnOpen" , 0,                                 ; a dialog that has just opened jumps too, to the file manager used last (overrides the folder the program remembers)
                     "StandardDialogs"  , 1,                                 ; the standard Open / Save dialogs (ahk_class #32770)
                     "DialogWindows"    , [],                                ; dialogs programs draw themselves, e.g. "ahk_class SunAwtDialog" (Java)
+                    "DialogWindowsOff" , [],                                ; those of them whose check box in Preferences was cleared: kept there, Quick Switch doesn't act in them
                     "BrowseDialogs"    , 1,                                 ; also the old "Browse for Folder" dialog (folder tree only, SHBrowseForFolder)
                     "ExtractDialogs"   , 1,                                 ; also the extract windows of WinRAR / 7-Zip: the folder goes into the path box, no Enter (Enter would extract), no automatic jump
                     "WpsDialogs"       , 1,                                 ; also the Open / Save dialogs of WPS Office, which it draws itself (FileDialogs.LooksLikeWpsDialog)
                     "GimpDialogs"      , 1,                                 ; and those of GIMP (FileDialogs.LooksLikeGimpDialog)
                     "PdfxDialogs"      , 1,                                 ; and those of PDF-XChange Editor (PdfxDialog)
+                    "BlenderDialogs"   , 1,                                 ; and the file window of Blender (BlenderDialog)
                     "AdminDialogs"     , 0,                                 ; also dialogs of programs running as administrator: the helper with administrator rights jumps them (AdminHelper)
                     "ExcludeWindows"   , ["ahk_class SysListView32", "ahk_exe Explorer.exe"],   ; (TC no longer, 12-17: its lister's Open dialog is a real one; its own dialogs aren't #32770)
                     "AutoSwitchExclude", [],                                ; no automatic jump in these dialogs (the hotkey still works)

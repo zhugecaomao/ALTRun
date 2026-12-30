@@ -1519,6 +1519,16 @@ class PreferencesTests {
                                 long .= feature " (" Win.TextExtent(ctrl.Hwnd, ctrl.Text) " > " Win.Scale(w) ") "
                     TestRunner.Equal("PreferencesFit." lang " feature descriptions on one line", long, "")
                 }
+                if (page.Key = "Prefs.Page.QuickSwitch") {                ; the table of dialogs: every text in full, all rows without scrolling, the shield beside its text
+                    table := PrefsToolPages.Dialogs, cut := "", inner := (column) => SendMessage(0x101D, column - 1, 0, table.List.Hwnd)   ; LVM_GETCOLUMNWIDTH
+                    for row in table.Rows {
+                        nameW := Win.TextExtent(table.List.Hwnd, row.Name) + Win.Scale(22 + (row.Shield ? 24 : 0)), aboutW := Win.TextExtent(table.List.Hwnd, row.About) + Win.Scale(12)
+                        if (nameW > inner(1) || aboutW > inner(2))
+                            cut .= row.Name " (" nameW " > " inner(1) "), " row.About " (" aboutW " > " inner(2) "); "
+                    }
+                    TestRunner.Equal("PreferencesFit." lang " dialogs: the texts fit", cut, "")
+                    TestRunner.Equal("PreferencesFit." lang " dialogs: rows without scrolling", SendMessage(0x1028, 0, 0, table.List.Hwnd), table.Rows.Length)   ; LVM_GETCOUNTPERPAGE
+                }
                 if (page.Key = "Prefs.Page.DateStamp") {                  ; the date format box is as wide as the hotkey box
                     widths := []
                     for ctrl in page.Controls
@@ -1919,34 +1929,73 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Quick Switch in sections: no group labels in the left column, the check box at the top first; with it off the
-    ; rest of the page is grayed out, and clicking it brings it back
+    ; Preferences → Quick Switch: labels on the left, everything else from one line on; with the check box at the top off the rest is grayed out.
+    ; The table of dialogs (CheckTable): what is ticked is saved, the user's own lines keep their row when they are turned off
     static QuickSwitchPage() {
         eq := (n, a, e) => TestRunner.Equal("QuickSwitchPage." n, a, e)
-        options := AppSettings.Data["Extensions"]["QuickSwitch"]
-        saved := options["Enabled"]
+        options := AppSettings.Data["Extensions"]["QuickSwitch"], saved := Map()
+        for key in ["Enabled", "DialogWindows", "DialogWindowsOff", "GimpDialogs"]
+            saved[key] := options[key]
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+        value := (name) => PreferencesTests._BoundValue("Extensions.QuickSwitch." name)
+        lines := (name) => TextTools.JoinList(value(name), "; ")
         try {
-            options["Enabled"] := 0
+            options["Enabled"] := 0, options["GimpDialogs"] := 0
+            options["DialogWindows"] := ["ahk_class SunAwtDialog ahk_exe javaw.exe"], options["DialogWindowsOff"] := ["ahk_exe old.exe"]
             PreferencesWindow.Show("Prefs.Page.QuickSwitch", -3000, -3000)
             try {
-                controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-                toggle := find(controls, "CheckBox", "Prefs.Toggle.QuickSwitch"), standard := find(controls, "CheckBox", "Prefs.QSStandard")
-                auto := find(controls, "CheckBox", "Prefs.QSAuto")
-                eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Options")), false)
-                state := () => (IsObject(toggle) ? toggle.Value toggle.Enabled : "?") " | " (IsObject(standard) ? standard.Enabled : "?") " | " (IsObject(auto) ? auto.Enabled : "?")
+                controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls, table := PrefsToolPages.Dialogs, list := table.List
+                toggle := find(controls, "CheckBox", "Prefs.Toggle.QuickSwitch"), auto := find(controls, "CheckBox", "Prefs.QSAuto"), keyBox := ""
+                for ctrl in controls
+                    if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.QSHotkey"))
+                        keyBox := controls[A_Index + 1]
+                state := () => toggle.Value toggle.Enabled " | " list.Enabled " | " auto.Enabled
                 eq("off", state(), "01 | 0 | 0")
-                if IsObject(toggle)
-                    SendMessage(0xF5, 0, 0, toggle), Sleep(50)                  ; BM_CLICK
+                SendMessage(0xF5, 0, 0, toggle), Sleep(50)                      ; BM_CLICK
                 eq("turned on", state(), "11 | 1 | 1")
-                toggle.GetPos(&tx), standard.GetPos(&sx)
-                eq("check boxes at one left edge", tx, sx)
+                toggle.GetPos(&tx), auto.GetPos(&ax), keyBox.GetPos(&hx)
+                eq("the controls start at one line", ax " " hx, tx " " tx)
+
+                ticked := "", names := ""
+                Loop list.GetCount()
+                    ticked .= (list.GetNext(A_Index - 1, "C") = A_Index) ? 1 : 0, names .= (A_Index > 8 || A_Index = 1) ? list.GetText(A_Index) "|" : ""
+                eq("ticked: as saved, the user's own last", ticked, "1110111010"), eq("... by their programs' names", names, I18n.T("Prefs.QSStandard") "|javaw.exe|old.exe|")
+                eq("nothing to apply yet", PreferencesWindow._dirty && !saved["Enabled"], 0)
+                list.Modify(4, "Check"), list.Modify(3, "-Check"), list.Modify(9, "-Check"), list.Modify(10, "Check"), Sleep(50)
+                eq("clicked", value("GimpDialogs") value("WpsDialogs") value("StandardDialogs") value("AdminDialogs"), "1010")
+                eq("the user's own: the ones ticked", lines("DialogWindows"), "ahk_exe old.exe"), eq("... and not", lines("DialogWindowsOff"), "ahk_class SunAwtDialog ahk_exe javaw.exe")
+                table.Add("ahk_exe new.exe")
+                eq("one more: ticked, its row selected", lines("DialogWindows") "|" list.GetNext(), "ahk_exe old.exe; ahk_exe new.exe|11")
+                table.Edited(["ahk_exe NEW.exe", "ahk_class SunAwtDialog ahk_exe javaw.exe"])
+                eq("edited as text: what was off stays off", lines("DialogWindows") "|" lines("DialogWindowsOff") "|" list.GetCount(), "ahk_exe NEW.exe|ahk_class SunAwtDialog ahk_exe javaw.exe|10")
+                eq("the built-in ones stay as they were clicked", value("GimpDialogs") value("WpsDialogs") value("StandardDialogs"), "101")
+                eq("the row of a dialog that is covered", table.Select(I18n.T("Prefs.QSBlender")) "|" list.GetNext() "|" table.Select("nothing"), "1|6|0")
+
+                InfoTip.ShowRow(list.Hwnd, 1), tip := InfoTip.Shown
+                eq("the mouse on a row: all about it", IsObject(tip) ? tip.Title "|" tip.Text : "", I18n.T("Prefs.QSStandard") "|" I18n.T("Prefs.QSStandard.Desc"))
+                WinGetPos(, , &tipW, , InfoTip.Gui)
+                eq("... no wider than the second column (" tipW ")", tipW <= SendMessage(0x101D, 1, 0, list.Hwnd), true)   ; LVM_GETCOLUMNWIDTH
+                InfoTip.ShowRow(list.Hwnd, 9), tip := InfoTip.Shown
+                eq("... of the user's own the line", IsObject(tip) && InStr(tip.Text, "ahk_exe NEW.exe") = 1, true)
+                InfoTip.ShowRow(list.Hwnd, 0), eq("below the rows: none", IsObject(InfoTip.Shown), false)
+                InfoTip.ShowRow(list.Hwnd, 2), PreferencesWindow.SelectPage(1), eq("another page: gone", IsObject(InfoTip.Shown), false)
+                found := PreferencesWindow.PageMatches(PreferencesWindow.SearchTexts(PreferencesWindow.Pages), "autocad lt")
+                for index, page in PreferencesWindow.Pages
+                    if (page.Key = "Prefs.Page.QuickSwitch")
+                        eq("the search finds what is in the tips", found.Has(index) && found[index] = list, true)
             } finally {
                 PreferencesWindow.Close()
             }
+            eq("closed: no tips left", InfoTip._rows.Count, 0)
         } finally {
-            options["Enabled"] := saved
+            for key, was in saved
+                options[key] := was
         }
+    }
+    static _BoundValue(path) {
+        for bind in PreferencesWindow.Binds
+            if (bind.Path = path)
+                return bind.Read.Call()
     }
 
     ; Preferences → Dialog Panel in sections: check boxes and the left-column labels at one left edge,
@@ -3115,6 +3164,7 @@ class PreferencesTests {
             if (buttons.Length != 3)
                 return
             covered := () => IsObject(WindowPicker._drag) && IsObject(WindowPicker._drag.Cover)
+            added := () => (list := PrefsToolPages.Dialogs.List).GetText(list.GetCount())   ; the first button is the table's: its last row
             over(ctrl) {
                 WinGetPos(&x, &y, &w, &h, ctrl)
                 MouseMove(x + w // 2, y + h // 2, 0), Sleep(50)
@@ -3124,7 +3174,7 @@ class PreferencesTests {
             eq("a click on the button: waiting for the next one, Preferences out of the way", TestUtil.WaitFor(covered) "|" WinGetTransparent(window), "1|0")
             eq("the window under the mouse is found", toWindow(), true)
             Click()
-            eq("a click on the window: picked", TestUtil.WaitFor(idle) "|" TestUtil.WaitFor(() => boxes[1].Value = exe) "|" boxes[1].Value, "1|1|" exe)
+            eq("a click on the window: picked", TestUtil.WaitFor(idle) "|" TestUtil.WaitFor(() => added() = exe) "|" added(), "1|1|" exe)
             eq("the click didn't reach the program", title(), "Save As 0")
             eq("Preferences back, in front, with a change to apply", WinGetTransparent(window) "|" (WinActive("ahk_id " window) != 0) "|" PreferencesWindow._dirty, "|1|1")
             over(buttons[2]), Click("Down")
