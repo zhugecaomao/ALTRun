@@ -55,51 +55,50 @@ class PrefsPages {
         PrefsForm.Tabs(["Prefs.General.Tab.Opening", Opening], ["Prefs.General.Tab.Programs", Programs])
     }
 
-    ; Search window (the Window group of the settings), on two tabs: how it behaves and what it shows / the empty search box
+    ; Search window (the Window group of the settings), on two tabs: how it behaves and what it shows / the empty search box. One setting per
+    ; row, names on the left, every box, check box and description at one line; what depends on a check box is below it, grayed out with it
     static BuildWindow() {
-        PrefsForm.BeginPage("Prefs.Page.Window", 180, true)                 ; one setting per row
+        PrefsForm.BeginPage("Prefs.Page.Window", 162, true)
         Behavior() {
             PrefsForm.Section("Prefs.Group.Window")
-            PrefsForm.Check("Window.HideOnDeactivate", "Prefs.HideOnDeactivate")
-            keepLast := PrefsForm.Check("Window.KeepLastQuery", "Prefs.KeepLastQuery")
-            PrefsForm.Sub(1)                                                ; only matters while the last search is kept
+            PrefsForm.TitledCheck("Window.HideOnDeactivate", "Prefs.Window.Hiding", "Prefs.HideOnDeactivate")
+            keepLast := PrefsForm.TitledCheck("Window.KeepLastQuery", "Prefs.Window.LastSearch", "Prefs.KeepLastQuery")
             keepFor := PrefsForm.Row("Window.KeepLastQueryMinutes", "Prefs.KeepLastQueryMinutes", PrefsPages.NumberW, "number").All
-            PrefsForm.Sub(0)
             update := (*) => PrefsForm._EnableAll(keepFor, keepLast.Value)
             update(), keepLast.OnEvent("Click", update)
             PrefsForm.Section("Prefs.Section.WindowResults")
-            PrefsForm.Check("Window.SingleClick", "Prefs.SingleClick")
-            PrefsForm.Check("Keyboard.SwitchToRunning", "Prefs.SwitchToRunning")
+            PrefsForm.TitledCheck("Window.SingleClick", "Prefs.Window.Mouse", "Prefs.SingleClick")
+            PrefsForm.TitledCheck("Keyboard.SwitchToRunning", "Prefs.Window.EnterKey", "Prefs.SwitchToRunning")
             PrefsForm.Section("Prefs.Section.WindowShows")
-            PrefsForm.Check("Window.MenuIcon", "Prefs.MenuIcon")
-            PrefsForm.Check("Window.StatusBar", "Prefs.StatusBar")
+            PrefsForm.TitledCheck("Window.MenuIcon", "Prefs.Window.Menu", "Prefs.MenuIcon")
+            PrefsForm.TitledCheck("Window.StatusBar", "Prefs.Window.Bar", "Prefs.StatusBar")
         }
         EmptyBox() {
             PrefsForm.Section("Prefs.Section.EmptyText")
             placeholder := PrefsForm.Row("Window.Placeholder", "Prefs.Placeholder", 190).Box
             Win.SetCueBanner(placeholder.Hwnd, I18n.T("Search.Placeholder"))   ; empty shows the default text in gray
-            PrefsForm.Check("Window.ShowTips", "Prefs.ShowTips")            ; takes the placeholder's place
+            PrefsForm.TitledCheck("Window.ShowTips", "Prefs.Window.Usage", "Prefs.ShowTips")   ; takes the placeholder's place
             PrefsForm.Section("Prefs.Section.EmptyItems")                   ; (#514, #670) in the order they are listed
-            PrefsPages._ListedCheck("Window.ShowPinned", "Prefs.ShowPinned", "Prefs.EditList", (*) => PrefsPages.EditPinned())
-            PrefsPages._ListedCheck("Window.ShowFrequent", "Prefs.ShowFrequent", "Prefs.ClearFrequent", (*) => PrefsPages.ClearFrequent()
+            PrefsPages._ListedCheck("Window.ShowPinned", "Prefs.Window.Pinned", "Prefs.ShowPinned", "Prefs.EditList", (*) => PrefsPages.EditPinned())
+            PrefsPages._ListedCheck("Window.ShowFrequent", "Prefs.Window.Frequent", "Prefs.ShowFrequent", "Prefs.ClearFrequent", (*) => PrefsPages.ClearFrequent()
                 , "Window.FrequentCount", "Prefs.FrequentCount")
-            PrefsPages._ListedCheck("Window.ShowRecent", "Prefs.ShowRecent", "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent()
+            PrefsPages._ListedCheck("Window.ShowRecent", "Prefs.Window.Recent", "Prefs.ShowRecent", "Prefs.ClearRecent", (*) => PrefsPages.ClearRecent()
                 , "Window.RecentCount", "Prefs.RecentCount")
         }
         PrefsForm.Tabs(["Prefs.Window.Tab.Behavior", Behavior], ["Prefs.Section.EmptyBox", EmptyBox])
     }
     static NumberW := 60                                                    ; number boxes on a page of rows, as on Screenshots and File Search
 
-    ; One kind of item the empty search box lists: its check box with a button at the right edge (Edit... / Clear...), and optionally how many
+    ; One kind of item the empty search box lists: its name, its check box with a button at the right edge (Edit... / Clear...), and optionally how many
     ; to show, a row that only matters while the box is checked
-    static _ListedCheck(showPath, showKey, buttonKey, fn, countPath := "", countKey := "") {
-        x := PrefsForm.LabelX(), buttonX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
-        check := PrefsForm.Check(showPath, showKey, x, , , buttonX - 8 - x)   ; it and its description end before the button
+    static _ListedCheck(showPath, titleKey, showKey, buttonKey, fn, countPath := "", countKey := "") {
+        x := PrefsForm.InputX(), buttonX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
+        PrefsForm.Label(titleKey, 1), check := PrefsForm.Check(showPath, showKey, x, , , buttonX - 8 - x)   ; it and its description end before the button
         button := PrefsPages.RowButton(check, buttonX, buttonKey, fn), button.GetPos(, &y, , &h)
         PrefsForm._y := Max(PrefsForm._y, y + h + 6)                        ; the button is taller than its check box
         if (countPath = "")
             return
-        PrefsForm.Sub(1), row := PrefsForm.Row(countPath, countKey, PrefsPages.NumberW, "number"), PrefsForm.Sub(0)
+        row := PrefsForm.Row(countPath, countKey, PrefsPages.NumberW, "number")
         fallback := PreferencesWindow.GetPath(AppSettings.Defaults(), countPath)
         update := (*) => PrefsForm._EnableAll(row.All, check.Value = 1)
         update()
