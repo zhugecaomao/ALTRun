@@ -119,7 +119,7 @@ PDF-XChange Editor 默认用 Windows 的标准对话框, 和别的程序一样�
 | Visual Studio Code 1.151 | 打开文件、打开文件夹、另存为 |
 | Notepad++ 8.9 | 打开、另存为 |
 | LibreOffice 26.8 | 打开、另存为 (没有勾选 “使用 LibreOffice 对话框”, 默认就是这样) |
-| Foxit PDF Reader (福昕阅读器) 2026.2、SumatraPDF 3.6 | 打开、另存为 |
+| Foxit PDF Reader (福昕阅读器) 2026.2、SumatraPDF 3.6、Krita 5.3 | 打开、另存为 |
 | Inkscape 1.4 | 打开、另存为。这是老式对话框, 上面是 “查找范围” 下拉框, 没有地址栏: “搜索框搜索” 设为自动时, 面板在这里只搜文件夹 |
 | AutoCAD LT 2026 | 见 [AutoCAD](#autocad-和-autocad-lt) |
 
