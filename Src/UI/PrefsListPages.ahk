@@ -102,8 +102,8 @@ class PrefsListPages {
     static BuildSelection() {
         PrefsForm.BeginPage("Prefs.Page.Selection", 120, true)
         PrefsForm.Section("Prefs.Section.SelectionHotkey")
-        PrefsForm.Field("General.SelectionHotkey", "Prefs.SelectionHotkey", "K", "hotkey")
-        PrefsForm.Field("General.SelectionOpenHotkey", "Prefs.SelectionOpenHotkey", "K", "hotkey")
+        PrefsForm.Row("General.SelectionHotkey", "Prefs.SelectionHotkey", "K", "hotkey")
+        PrefsForm.Row("General.SelectionOpenHotkey", "Prefs.SelectionOpenHotkey", "K", "hotkey")
         PrefsForm.Section("Prefs.Section.ContentTypes")                     ; its description: how to use it, in three steps
         commands := () => PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
         commandList() => (commands() is Array) ? commands() : []
@@ -130,9 +130,9 @@ class PrefsListPages {
         browse := window.Add("Button", "x+4 yp-1 w30 h" (PrefsForm.ButtonH - 2) " Hidden", "...")
         PrefsForm._current.Controls.Push(sample, browse)
         PrefsForm.Below(4, sample, browse)
-        PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.LabelX())          ; how to use the test box: below the label, as other descriptions on a page in sections
+        PrefsForm.Desc("Prefs.SelectionTest", PrefsForm.InputX())           ; how to use the test box
         PrefsForm._y -= 6
-        result := window.Add("Text", "x" PrefsForm.LabelX() " y" PrefsForm._y " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()) " r2 0x80 Hidden")   ; SS_NOPREFIX: & as it is
+        result := window.Add("Text", "x" PrefsForm.InputX() " y" PrefsForm._y " w" PrefsForm.InputW() " r2 0x80 Hidden")   ; SS_NOPREFIX: & as it is
         PrefsForm._current.Controls.Push(result)
         PrefsForm.Below(4, result)
         update(*) {

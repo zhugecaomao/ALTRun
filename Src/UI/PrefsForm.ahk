@@ -6,8 +6,8 @@
 ;   PrefsForm.BeginPage("Prefs.Page.General", 120, true)                         true: in sections (Section titles, no group labels)
 ;   PrefsForm.Section("Prefs.Section.Startup")
 ;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
-;   PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "M")      widths "S" / "M" / "K" / "L"
-;   PrefsForm.Choice(...) / LinesButton(...) / List(...) / Button(...)
+;   PrefsForm.Row("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "M")        widths "S" / "M" / "K" / "L"
+;   PrefsForm.TitledCheck(...) / LinesButton(...) / List(...) / Button(...)
 ; Paths are keys in ALTRun.json joined with "."; values are read from and written back to PreferencesWindow.Working.
 ; Two layouts: group labels right-aligned in the left column (BeginPage without sectioned), or sections
 ; (BeginPage(key, labelW, true)): Section titles, the content indented under them, labels left-aligned, check boxes at the labels' edge
@@ -35,7 +35,6 @@ class PrefsForm {
     static _current := "", _y := 0, _top := 0                               ; the page, the y of its next row and of its first one (on the page or a tab)
     static _pageKey := "", Wider := Map()                                   ; the page being built; pages whose labels don't fit -> the left column width they need
     static Sectioned := false                                               ; the page being built is in sections (see BeginPage)
-    static DescAtBox := false                                               ; on a page in sections: descriptions start at the boxes, not at the labels (see BelowInput)
     static SubIndent := 0                                                   ; on a page in sections: rows that depend on a check box above (see Sub)
     static Links := Map()                                                   ; setting path -> {Value, Controls}: check boxes on several pages for one setting, see LinkCheck
     static LabelWidths := Map()                                             ; "language page" -> the widened left column (remembered once opened)
@@ -51,7 +50,7 @@ class PrefsForm {
         PrefsForm._current := page
         PrefsForm._y := PrefsForm._top := 14
         PrefsForm._pageKey := nameKey
-        PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0, PrefsForm.DescAtBox := false
+        PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0
         PrefsForm.LabelW := Max(labelW, PrefsForm.LabelWidths.Get(I18n.Lang " " nameKey, 0))
     }
 
@@ -317,31 +316,10 @@ class PrefsForm {
                 entry.OnChange.Call()
     }
 
-    ; kind: text / number / file / folder; size: "S" / "M" / "L" (see Width)
-    static Field(path, labelKey, size, kind := "text") {
-        label := PrefsForm.Label(labelKey)
-        if (kind = "hotkey")
-            return PrefsForm.BelowInput(labelKey, label, PrefsForm.HotkeyField(PrefsForm.InputX(), path, IsInteger(size) ? size : 0))
-        ctrl := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind)
-        PrefsForm.BelowInput(labelKey, label, ctrl)
-        return ctrl
-    }
-
-    ; After a label + input box row: a description goes right below the box (on a page in sections below the label, as on the
-    ; Search Window page: the whole width, fewer lines), unless the page sets DescAtBox. controls: the label, the box...
+    ; After a row of a label, a box and maybe a button (controls: in that order): the description goes below the box
     static BelowInput(labelKey, controls*) {
-        hasDesc := PrefsForm.HasDesc(labelKey)
-        PrefsForm.Below(hasDesc ? 3 : 8, controls*)
-        if PrefsForm.DescAtBox
-            PrefsForm._Describe(controls[2], labelKey)
-        return PrefsForm.Desc(labelKey, PrefsForm.Sectioned && !PrefsForm.DescAtBox ? PrefsForm.LabelX() : PrefsForm.InputX())
-    }
-
-    static Choice(path, labelKey, values, labels, size := "M") {
-        label := PrefsForm.Label(labelKey)
-        ctrl := PrefsForm.DropDown(PrefsForm.InputX(), path, values, labels, size)
-        PrefsForm.BelowInput(labelKey, label, ctrl)
-        return ctrl
+        PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 3 : 8, controls*), PrefsForm._Describe(controls[2], labelKey)
+        return PrefsForm.Desc(labelKey, PrefsForm.InputX())
     }
 
     ; A drop-down bound to path. The option matching the default value is marked "(default)",
@@ -426,7 +404,6 @@ class PrefsForm {
     ;   Parse:      (lines) => the items to keep, after the window's OK (e.g. file types: also split at commas, out of habit)
     ;   Detect:     (info, lines) => {Line} to add or {Note} to show for the window picked with a "Detect..." button (WindowPicker.AddTo);
     ;               the window with the lines is then "Advanced..."
-    ;   DescBelowBox: true = the description below the box, on a page of rows from Row
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
         value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
@@ -449,10 +426,7 @@ class PrefsForm {
             InfoTip.Add([label, box], box, I18n.T(labelKey), I18n.T(labelKey ".Desc"))
             return PrefsForm.Below(8, box, button)
         }
-        if !(IsObject(options) && options.HasOwnProp("DescBelowBox"))
-            return PrefsForm.BelowInput(labelKey, label, box, button)
-        PrefsForm.Below(3, box, button), PrefsForm._Describe(box, labelKey)
-        return PrefsForm.Desc(labelKey, x)
+        return PrefsForm.BelowInput(labelKey, label, box, button)
     }
 
     ; A window was picked with "Detect...": its line is added, or the note says why not
@@ -513,15 +487,6 @@ class PrefsForm {
         PreferencesWindow.MarkDirty()
     }
 
-    ; numeric: a list of numbers (e.g. bar diameters), stored as numbers rather than text
-    static Csv(path, labelKey, size, numeric := false) {
-        label := PrefsForm.Label(labelKey)
-        value := TextTools.JoinList(PreferencesWindow.GetPath(PreferencesWindow.Working, path))
-        ctrl := PrefsForm.Add("Edit", "x" PrefsForm.InputX() " w" PrefsForm.Width(size) " r1 -Multi", value)
-        PrefsForm.Bind(path, () => TextTools.SplitList(ctrl.Value, numeric))
-        PrefsForm.BelowInput(labelKey, label, ctrl)
-    }
-
     ; The label of a row of buttons, aligned with their text: a group label, or on a page in sections a label like the others there
     static ButtonLabel(labelKey) {
         if PrefsForm.Sectioned
@@ -529,16 +494,12 @@ class PrefsForm {
         return PrefsForm.GroupLabel(labelKey, 5)
     }
 
-    ; Button in the control column, one size for all; group: the group label in the left column;
-    ; x: elsewhere, e.g. below a check box at its text (a button that only matters while the check box is on)
-    static Button(labelKey, fn, group := "", x := 0) {
-        if (group != "")
-            PrefsForm.ButtonLabel(group)
-        x := x ? x : PrefsForm.InputX()
-        ctrl := PrefsForm.Add("Button", "x" x " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(labelKey))
+    ; Button in the control column, one size for all
+    static Button(labelKey, fn) {
+        ctrl := PrefsForm.Add("Button", "x" PrefsForm.InputX() " w" PrefsForm.ButtonW " h" PrefsForm.ButtonH, I18n.T(labelKey))
         ctrl.OnEvent("Click", fn)
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 2 : 6, ctrl)
-        PrefsForm.Desc(labelKey, x)
+        PrefsForm.Desc(labelKey, PrefsForm.InputX())
         return ctrl
     }
 
@@ -696,7 +657,7 @@ class PrefsForm {
         return unit
     }
 
-    ; A single input control (without a label) bound to path; kind as in Pair, or file / folder: a box with "..." beside it to choose one
+    ; A single input control (without a label) bound to path; kind: text / number / csv / choice / combo / hotkey, or file / folder: a box with "..." beside it to choose one
     static Input(x, path, labelKey, size, kind := "text", values := "", labels := "") {
         current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         if (kind = "hotkey")

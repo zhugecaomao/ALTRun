@@ -21,7 +21,7 @@ class PrefsToolPages {
 
         PrefsForm.Section("Prefs.Section.QSAuto")
         PrefsForm.Label("Prefs.QSAutoJump", 1), PrefsForm.Checks([base "AutoSwitch", "Prefs.QSAuto"], [base "AutoSwitchOnOpen", "Prefs.QSAutoOpen"])   ; the second: once per dialog, when it opens
-        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, DescBelowBox: true, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
+        PrefsForm.LinesButton(base "AutoSwitchExclude", "Prefs.QSAutoExclude", {Pick: "wintitle", Summary: programs, Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
     }
 
@@ -71,7 +71,7 @@ class PrefsToolPages {
         PrefsForm.Row(base "PanelSearch", "Prefs.QSPanelSearch", "K", "choice", ["auto", "folders", "all"]
             , [I18n.T("Prefs.QSPanelSearch.Auto"), I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")])
         PrefsForm.Row(base "RecentFolders", "Prefs.QSRecent", "S", "number")
-        PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites", {DescBelowBox: true})   ; long paths: the box reaches the right edge
+        PrefsForm.LinesButton(base "Favorites", "Prefs.QSFavorites")   ; long paths: the box reaches the right edge
         PrefsForm.Checks([base "FavoritesNoSubfolders", "Prefs.QSFavoritesFlat"])   ; #687
         PrefsForm.Section("Prefs.QSMenuSection")
         PrefsForm.Row(base "MenuHotkey", "Prefs.QSMenu", "K", "hotkey")
@@ -227,7 +227,7 @@ class PrefsToolPages {
     ; Folder sync tasks: the list with its buttons (Duplicate, and Sync... for the task's window: previewing, running and stopping are
     ; there, this page only sets tasks up), then the options. The window uses the task as it is in the list, before Apply or OK
     static BuildSync() {
-        PrefsForm.BeginPage("Prefs.Page.Sync", 150, true), page := PrefsForm._current   ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.BeginPage("Prefs.Page.Sync", 150, true)                  ; names on the left, every box, check box and description at one line
         PrefsForm.Section("Prefs.Section.SyncTasks")
         list := PrefsForm.List("SyncTasks", 220                             ; 50 px less: the section title, and Search keyword on its own row below (Chinese fits on Windows)
             , [["Prefs.Col.Name", "Name", 120], ["Sync.Col.Mode", "Mode", 80, (v) => RoboSync.ModeText(v)], ["Sync.Col.Source", "Source", 180]
@@ -239,17 +239,14 @@ class PrefsToolPages {
         PrefsForm.Note("Sync.PageNote")
 
         PrefsForm.Section("Prefs.Section.SyncOptions")
-        inSearch := PrefsForm.Check("Features.Sync.Enabled", "Sync.Prefs.Enabled")
-        PrefsForm.Sub(1)                                                    ; the keyword only matters while the tasks are in the search results (Decisions 12-01)
-        keyword := PrefsForm.Field("Features.Sync.Keyword", "Sync.Prefs.Keyword", 120)   ; 120 as the other keyword and number boxes (maintainer 12-16)
-        PrefsForm.Sub(0)
-        keywordLabel := page.Controls[page.Controls.Length - 1]             ; the label added just before the box
-        update := (*) => (keywordLabel.Enabled := keyword.Enabled := inSearch.Value = 1)
+        inSearch := PrefsForm.TitledCheck("Features.Sync.Enabled", "Sync.Prefs.InSearch", "Sync.Prefs.Enabled"), PrefsForm._y += 4   ; no description: more room before the next row
+        keyword := PrefsForm.Row("Features.Sync.Keyword", "Sync.Prefs.Keyword", 120)   ; 120 as the other keyword and number boxes (maintainer 12-16)
+        update := (*) => PrefsForm._EnableAll(keyword.All, inSearch.Value = 1)   ; it only matters while the tasks are in the search results
         update()
         inSearch.OnEvent("Click", update)
-        PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword, Update: update}
-        PrefsForm.Check("Features.Sync.AutoPreview", "Sync.Prefs.AutoPreview")
-        keepDays := PrefsForm.Field("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", 120, "number")
+        PrefsToolPages._syncPage := {InSearch: inSearch, Keyword: keyword.Box, Update: update}
+        PrefsForm.TitledCheck("Features.Sync.AutoPreview", "Sync.Prefs.Preview", "Sync.Prefs.AutoPreview")
+        keepDays := PrefsForm.Row("Features.Sync.KeepLogDays", "Sync.Prefs.KeepLogDays", 120, "number").Box
         PrefsForm.Info("Sync.Prefs.LogFolder", SyncJobs.LogDir, " r1 " Win.GrayText " 0x8180", , SyncJobs.LogDir)
         PrefsForm._y += 4
         openLogs := PrefsForm.Button("Sync.Prefs.OpenLogFolder", (*) => (DirCreate(SyncJobs.LogDir), Run('explorer.exe "' SyncJobs.LogDir '"')))

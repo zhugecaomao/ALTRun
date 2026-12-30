@@ -826,7 +826,7 @@ class I18n {
         s["Prefs.SelectionTypesNote"]   := "Double-click to edit. Built-in types need no entry: Text (any text), Url, File, Folder, Files (several)."
         s["Prefs.SelectionExampleCommands"] := "Custom Commands: added {1} example commands, set {2} existing ones for their types."
         s["Prefs.SelectionTest"]        := "Test"
-        s["Prefs.SelectionTest.Desc"]   := "Type or paste a sample text. For a file, type its path, drop it on the box or choose it with ... Shows its types and the commands that would come first, using the list above before saving."
+        s["Prefs.SelectionTest.Desc"]   := "Shows its types and the commands that would come first, using the list above before saving. Files can be dropped on the box."
         s["Prefs.SelectionTest.Cue"]    := "Type or paste a sample text or file path"
         s["Prefs.SelectionTest.Types"]  := "Types: {1}"
         s["Prefs.SelectionTest.Commands"] := "Commands: {1}"
@@ -977,9 +977,9 @@ class I18n {
         s["Prefs.AdminHelperFailed"]   := "Windows could not create the scheduled task of the helper for windows running as administrator (code {1}). The option stays off.`n`nTo report it, use Preferences → Advanced → Report a Problem: the report has the details."
         s["AdminHelper.Failed"]        := "The helper for windows running as administrator could not start. Turn its option off and on again in Preferences (Keyboard or Quick Switch)."
         s["Prefs.SelectionHotkey"]     := "Selection hotkey"
-        s["Prefs.SelectionHotkey.Desc"] := 'Select text, files or a link in any program and press this to show its actions: search the web, change case, save as a snippet; for files, copy the path or open a terminal there. <a href="{1}">All actions</a>'
+        s["Prefs.SelectionHotkey.Desc"] := 'Select text, files or a link in any program, then press this for its actions: search the web, change case, copy the path... <a href="{1}">All actions</a>'
         s["Prefs.SelectionOpenHotkey"] := "Open hotkey"
-        s["Prefs.SelectionOpenHotkey.Desc"] := 'Select a file and press this: when its content type has an Open (Enter) command, that command opens it at once; anything else shows its actions, as the hotkey above. <a href="{1}">More</a>'
+        s["Prefs.SelectionOpenHotkey.Desc"] := 'Opens the selected file with the Open (Enter) command of its content type. Anything else shows its actions. <a href="{1}">More</a>'
         s["Prefs.HotkeySides"]         := "Tell left and right Ctrl / Alt / Shift / Win apart"
         s["Prefs.HotkeySides.Desc"]    := "Hotkeys recorded from now on keep the side you press: LAlt+Space works only with the left Alt, so another program can use the right Alt + Space. Hotkeys already set stay as they are. One that keeps the side doesn't work while a window running as administrator is in front."
         s["Prefs.Language"]            := "Language"
@@ -997,6 +997,7 @@ class I18n {
         s["Prefs.Density.Comfortable"] := "Comfortable"
         s["Prefs.Density.Normal"]      := "Normal"
         s["Prefs.Density.Compact"]     := "Compact"
+        s["Prefs.Appearance.Fading"]   := "Fade"
         s["Prefs.Fade"]                := "Fade in and out when showing and hiding"
         s["Prefs.Fade.Desc"]           := "The search box still gets focus at once: typing is never delayed."
         s["Prefs.EnglishInput"]        := "Switch to English"
@@ -1112,6 +1113,7 @@ class I18n {
         s["Prefs.ShowOn.Primary"]      := "Main screen"
         s["Prefs.ShowOn.Active"]       := "Screen with the active window"
         s["Prefs.ShowOn.Desc"]         := 'Only matters with more than one screen. Notices such as "Copied" show on the same screen.'
+        s["Prefs.Appearance.Dragged"]  := "After dragging"
         s["Prefs.RememberPosition"]    := "Remember the position after dragging the window"
         s["Prefs.RememberPosition.Desc"] := "Drag the empty space around the search box. The position is kept relative to the screen, so it fits other screens too. When off, the window is back at its usual place the next time it opens."
         s["Prefs.ResetPosition"]       := "Reset Window Position"
@@ -1319,8 +1321,10 @@ class I18n {
         s["Prefs.AppHidden.Desc"]      := "Apps removed with Ctrl+Del in search results."
         s["Prefs.AppHidden.Help"]      := "Apps you removed with Ctrl+Del in the search results, one path per line, for example:`n  C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Administrative Tools\Disk Cleanup.lnk`n  shell:AppsFolder\...!... (Microsoft Store apps)`n`nDelete a line to show that app in the search results again."
         s["App.ConfirmHide"]           := "Remove '{1}' from search results?`n`nThe program is not uninstalled. You can restore it in Preferences > Applications."
+        s["Prefs.Apps.Store"]          := "Store apps"
         s["Prefs.StoreApps"]           := "Include Microsoft Store apps"
         s["Prefs.StoreApps.Desc"]      := "Apps installed from the Microsoft Store, e.g. Calculator, Photos."
+        s["Prefs.Apps.Pinyin"]         := "Pinyin"
         s["Prefs.MatchPinyin"]         := "Match Chinese names by pinyin"
         s["Prefs.MatchPinyin.Desc"]    := 'e.g. "wx", "weixin" or "wxin" finds 微信 (WeChat). File names always match pinyin.'
         s["Prefs.RefreshMinutes"]       := "Refresh every (min)"
@@ -1756,7 +1760,9 @@ class I18n {
         s["Sync.PageNote"]                  := "Each task copies or mirrors one folder into another with Windows' robocopy. Sync... opens the task's window: Preview shows what a sync would change, without changing anything, and Sync Now runs it. In the search window, type sync and the task's name. The window uses the task as it is in the list, before you click Apply or OK."
         s["Prefs.Section.SyncOptions"]      := "Options"
         s["Prefs.Section.SyncTasks"]        := "Sync tasks"
+        s["Sync.Prefs.InSearch"]       := "Search results"
         s["Sync.Prefs.Enabled"]             := "Show folder sync tasks in the search results"
+        s["Sync.Prefs.Preview"]        := "Preview"
         s["Sync.Prefs.AutoPreview"]         := "Start the preview when a task's window opens"
         s["Sync.Prefs.AutoPreview.Desc"]    := "From the search window or Sync... above. A preview only reads the folders and changes nothing; large or network folders take a while to compare."
         s["Sync.Prefs.Keyword"]             := "Search keyword"
