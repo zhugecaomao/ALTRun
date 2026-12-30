@@ -2523,21 +2523,23 @@ class PreferencesTests {
                 label.GetPos(&x), box.GetPos(&bx, &by, , &bh), note.GetPos(&nx, &ny)
                 lefts .= x " ", boxes .= bx " ", descriptions .= (nx = bx && ny >= by + bh) " "
             }
+            for key in ["Prefs.Appearance.Dragged", "Prefs.Appearance.Fading"]
+                find("Text", key).GetPos(&x), lefts .= x " "
             for key in ["Prefs.RememberPosition", "Prefs.Fade"]
-                find("Checkbox", key).GetPos(&x), lefts .= x " "
+                find("Checkbox", key).GetPos(&x), boxes .= x " "
             find("Text", "Prefs.Section.Size").GetPos(&edge), find("Text", "Prefs.Width.Desc").GetPos(&column)
             eq("one left edge", lefts, Format("{1} {1} {1} {1} {1} {1} ", edge))
-            eq("the boxes in one column", boxes, Format("{1} {1} {1} {1} ", column))
+            eq("the boxes and check boxes in one column", boxes, Format("{1} {1} {1} {1} {1} {1} ", column))
             eq("each description below its box", descriptions, "1 1 1 1 ")
             widths := ""
             for key in ["Prefs.Width", "Prefs.VisibleRows", "Prefs.Density"]
                 PreferencesTests._Next(controls, find("Text", key)).GetPos(, , &w), widths .= w " "
             eq("the boxes of Size: one width", widths, Format("{1} {1} {1} ", Win.Scale(190)))
-            ; Reset Window Position belongs to "Remember the position": below it at its text, as wide as the boxes,
+            ; Reset Window Position belongs to "Remember the position": right below it, as wide as the boxes,
             ; clickable only while the position is remembered and isn't the default one
             remember := find("Checkbox", "Prefs.RememberPosition"), reset := find("Button", "Prefs.ResetPosition")
             remember.GetPos(&rx, &ry), reset.GetPos(&bx, &by, &bw)
-            eq("reset at the check box's text, below it", (bx - rx) " " (by > ry), PrefsForm.CheckIndent " 1")
+            eq("reset below the check box, at its line", (bx - rx) " " (by > ry), "0 1")
             eq("reset: as wide as the boxes of Size", bw, Win.Scale(190))
             PreferencesWindow.ShowTab(2)                                    ; what is on a hidden tab reads as disabled
             working := PreferencesWindow.Working["Appearance"]
@@ -2639,7 +2641,7 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Applications in sections: the labels and the check boxes at one left edge, labels left-aligned, no Options group label
+    ; Preferences → Applications in sections: the names at one line, left-aligned, the check boxes at that of the boxes, no Options group label
     static ApplicationsPage() {
         eq := (n, a, e) => TestRunner.Equal("ApplicationsPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2648,7 +2650,7 @@ class PreferencesTests {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             title := find(controls, "Text", "Prefs.Section.AppIndex")
             lefts := ""
-            for spec in [["Text", "Prefs.AppFolders"], ["Text", "Prefs.AppDepth"], ["Text", "Prefs.AppHidden"], ["CheckBox", "Prefs.StoreApps"], ["CheckBox", "Prefs.MatchPinyin"]] {
+            for spec in [["Text", "Prefs.AppFolders"], ["Text", "Prefs.AppDepth"], ["Text", "Prefs.AppHidden"], ["Text", "Prefs.Apps.Store"], ["Text", "Prefs.Apps.Pinyin"], ["CheckBox", "Prefs.StoreApps"], ["CheckBox", "Prefs.MatchPinyin"], ["Text", "Prefs.AppFolders.Desc"], ["Text", "Prefs.AppDepth.Desc"]] {
                 ctrl := find(controls, spec[1], spec[2]), x := "none"
                 if IsObject(ctrl)
                     ctrl.GetPos(&x)
@@ -2656,7 +2658,7 @@ class PreferencesTests {
             }
             title.GetPos(&tx)
             edge := tx + PrefsForm.Indent
-            eq("one left edge", lefts, Format("{1} {1} {1} {1} {1}", edge))
+            eq("names at one line, check boxes and descriptions at that of the boxes", lefts, Format("{1} {1} {1} {1} {1} {2} {2} {2} {2}", edge, edge + PrefsForm.LabelW))
             eq("labels left-aligned", ControlGetStyle(find(controls, "Text", "Prefs.AppDepth")) & 0x2, 0)   ; SS_RIGHT
             eq("no Options group label", IsObject(PreferencesTests._Find(controls, "Text", "Options")), false)
             ; File types and Exclude (regex): read-only boxes with Edit... on the same row, like Folders and Hidden apps
@@ -2926,8 +2928,8 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Folder Sync in sections: a title above the list; Search keyword one step in under "Show folder sync tasks in the search
-    ; results" and grayed out with it, Keep logs back at the left edge
+    ; Preferences → Folder Sync in sections: a title above the list; the names at one line, boxes and check boxes at another; Search keyword
+    ; grayed out while the tasks don't show in the search results
     static SyncPage() {
         eq := (n, a, e) => TestRunner.Equal("SyncPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2935,15 +2937,15 @@ class PreferencesTests {
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             lefts := ""
-            for spec in [["CheckBox", "Sync.Prefs.Enabled"], ["Text", "Sync.Prefs.Keyword"], ["CheckBox", "Sync.Prefs.AutoPreview"], ["Text", "Sync.Prefs.KeepLogDays"]
-                       , ["Text", "Sync.Prefs.LogFolder"]] {
+            for spec in [["Text", "Sync.Prefs.InSearch"], ["Text", "Sync.Prefs.Keyword"], ["Text", "Sync.Prefs.Preview"], ["Text", "Sync.Prefs.KeepLogDays"]
+                       , ["Text", "Sync.Prefs.LogFolder"], ["CheckBox", "Sync.Prefs.Enabled"], ["CheckBox", "Sync.Prefs.AutoPreview"], ["Button", "Sync.Prefs.OpenLogFolder"]] {
                 ctrl := find(controls, spec[1], spec[2]), x := "none"
                 if IsObject(ctrl)
                     ctrl.GetPos(&x)
                 lefts .= (lefts = "" ? "" : " ") x
             }
-            p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
-            eq("keyword one step in", lefts, Format("{1} {2} {1} {1} {1}", p0, step))
+            PreferencesTests._Next(controls, find(controls, "Text", "Sync.Prefs.Keyword")).GetPos(&boxX)
+            eq("names at one line, check boxes and the button at that of the boxes", lefts, Format("{1} {1} {1} {1} {1} {2} {2} {2}", StrSplit(lefts, " ")[1], boxX))
             title := find(controls, "Text", "Prefs.Section.SyncTasks"), list := ""
             for ctrl in controls
                 if (ctrl.Type = "ListView")
@@ -3474,7 +3476,7 @@ class PreferencesTests {
                     ctrl.GetPos(&boxX)
             eq("test box under the hotkey box", sampleX, boxX)
             ui.Result.GetPos(&resultX)
-            eq("test result below the label", resultX, hotkeyX)
+            eq("test result below the box", resultX, sampleX)
             eq("testing is not a change", PreferencesWindow._dirty, false)
             ; a type added on this page (not saved yet) is used by the test box at once
             ui.List.Items.Push(Map("Name", "Mail", "Kind", "Text", "Pattern", "@"))

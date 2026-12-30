@@ -275,17 +275,17 @@ class PrefsPages {
             PrefsForm.Section("Prefs.WindowPosition")
             PrefsForm.Row("Appearance.ShowOn", "Prefs.ShowOn", boxW, "choice", ["Mouse", "Primary", "Active"]
                 , [I18n.T("Prefs.ShowOn.Mouse"), I18n.T("Prefs.ShowOn.Primary"), I18n.T("Prefs.ShowOn.Active")])
-            remember := PrefsForm.Check("Appearance.RememberPosition", "Prefs.RememberPosition")
-            ; the saved position is only used while it is remembered: the button belongs to that check box (below it, at its text),
+            remember := PrefsForm.TitledCheck("Appearance.RememberPosition", "Prefs.Appearance.Dragged", "Prefs.RememberPosition")
+            ; the saved position is only used while it is remembered: the button belongs to that check box (right below it),
             ; and can be clicked only when there is a saved position to reset
-            reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button), , PrefsForm.LabelX() + PrefsForm.CheckIndent)
-            PrefsForm.AlignButton(reset, PrefsForm.LabelX() + PrefsForm.CheckIndent, boxW)
+            reset := PrefsForm.Button("Prefs.ResetPosition", (button, *) => PrefsPages._ResetPosition(button))
+            PrefsForm.AlignButton(reset, PrefsForm.InputX(), boxW)
             update := (*) => reset.Enabled := remember.Value && !PrefsPages.DefaultPosition(PreferencesWindow.Working["Appearance"]["Position"])
             update()
             remember.OnEvent("Click", update)
             PrefsPages._appearance := {Remember: remember, Reset: reset, Update: update}
             PrefsForm.Section("Prefs.Section.Animation")
-            PrefsForm.Check("Appearance.Fade", "Prefs.Fade")
+            PrefsForm.TitledCheck("Appearance.Fade", "Prefs.Appearance.Fading", "Prefs.Fade")
         }
         PrefsForm.Tabs(["Prefs.Appearance.Tab.Theme", Themes], ["Prefs.Appearance.Tab.Size", SizeAndPosition])
     }
@@ -488,7 +488,7 @@ class PrefsPages {
             options("Bookmarks", () => (Keyword("Bookmarks", "Prefs.BookmarksKeyword"), InNormal("Bookmarks", I18n.T("Prefs.ShowInNormal.Bookmarks"))))
             options("BrowserHistory", () => Keyword("BrowserHistory", "Prefs.HistoryKeyword"))
             options(() => checks["Bookmarks"].Value || checks["BrowserHistory"].Value   ; the other browsers' folders: read for bookmarks and history
-                , () => PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines), DescBelowBox: true}))
+                , () => PrefsForm.LinesButton("Features.Bookmarks.BrowserFolders", "Prefs.BrowserFolders", {Summary: (lines) => PrefsPages.BrowserFolderSummary(lines)}))
             PrefsForm.Section("Prefs.Section.WindowsMenus")
             options("Windows", () => (Keyword("Windows", "Prefs.WindowsKeyword"), InNormal("Windows", I18n.T("Prefs.ShowInNormal.Windows"))))
             options("Menu", () => Keyword("Menu", "Prefs.MenuKeyword"))
@@ -506,7 +506,7 @@ class PrefsPages {
             PrefsForm.Section("Prefs.Section.System")
             options("System", () => (PrefsForm.Check("Features.System.ConfirmActions", "Prefs.ConfirmActions"), PrefsForm.Check("Features.System.SettingsPages", "Prefs.SettingsPages")))
             options("Windows", () => PrefsForm.Check("Features.Windows.HideNotice", "Prefs.HideNotice"))   ; the command Hide Window is part of window switching
-            options("System", () => PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden", {DescBelowBox: true}))
+            options("System", () => PrefsForm.LinesButton("Features.System.Hidden", "Prefs.SysHidden"))
         }
         PrefsForm.Tabs(["Prefs.Features.Tab.Switches", Switches], ["Prefs.Features.Tab.Windows", BrowserAndWindows], ["Prefs.Features.Tab.System", TerminalAndSystem])
         update := () => PrefsPages._GrayFeatureOptions(groups)

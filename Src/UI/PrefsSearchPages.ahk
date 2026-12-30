@@ -19,7 +19,7 @@ class PrefsSearchPages {
     static FileTypes(lines) => TextTools.SplitList(TextTools.JoinList(lines))
 
     static BuildApplications() {
-        PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; in sections: labels, check boxes and descriptions at one left edge
+        PrefsForm.BeginPage("Prefs.Page.Applications", 130, true)          ; names on the left, every box, check box and description at one line
         PrefsForm.Section("Prefs.Section.AppIndex")
         PrefsForm.LinesButton("Features.Applications.Folders", "Prefs.AppFolders")
         PrefsForm.LinesButton("Features.Applications.FileTypes", "Prefs.AppFileTypes", {Parse: PrefsSearchPages.FileTypes})
@@ -28,8 +28,8 @@ class PrefsSearchPages {
         PrefsForm.ButtonToEdge(rebuild, PrefsForm.RebuildX(120, "Prefs.RefreshMinutes", depth.Hwnd))   ; as on Search Sources (maintainer 12-16)
         PrefsForm.Section("Prefs.Section.AppResults")
         PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsSearchPages.NameSummary(lines)})
-        PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps")
-        PrefsForm.Check("Features.Applications.MatchPinyin", "Prefs.MatchPinyin")
+        PrefsForm.TitledCheck("Features.Applications.StoreApps", "Prefs.Apps.Store", "Prefs.StoreApps")
+        PrefsForm.TitledCheck("Features.Applications.MatchPinyin", "Prefs.Apps.Pinyin", "Prefs.MatchPinyin")
     }
 
     ; On two tabs, as it is too much for one page: how a file search starts / what it shows, and folders (browsing, Type to Search)
@@ -48,7 +48,7 @@ class PrefsSearchPages {
             PrefsForm.Row(base "Keywords", "Prefs.FileKeywords", wide, "csv")
             PrefsForm.Row(base "FolderKeywords", "Prefs.FolderKeywords", wide, "csv")
             PrefsForm.LinesButton(base "TypeFilters", "Prefs.TypeFilters", {Summary: (lines) => PrefsSearchPages.TypeFilterSummary(lines)
-                , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow()), DescBelowBox: true})
+                , Check: (lines) => PrefsSearchPages.TypeFilterProblems(lines, PrefsSearchPages._FileKeywordsNow())})
             ; the keyword, then what it lists: each source on its own (maintainer 12-18). The file manager only when General → File manager
             ; is Total Commander (FolderHistory), checked again when the page is shown
             PrefsForm.Section("Prefs.Section.FileRecent")
@@ -82,7 +82,7 @@ class PrefsSearchPages {
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
     static BuildFileIndex() {
-        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true), PrefsForm.DescAtBox := true   ; one setting per row: names on the left, every box, check box and description at one line
+        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true)              ; one setting per row: names on the left, every box, check box and description at one line
         base := "Features.FileSearch."
         PrefsForm.Section("Prefs.Section.Everything")
         pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
