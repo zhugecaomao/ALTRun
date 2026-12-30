@@ -464,12 +464,12 @@ class ExtensionTests {
         eq("Excel: only while editing", AutoDate.MayAppend("XLMAIN", "EXCEL61") AutoDate.MayAppend("XLMAIN", "EXCEL<1") AutoDate.MayAppend("XLMAIN", "EXCEL71") AutoDate.MayAppend("XLMAIN", ""), "1100")
         eq("other programs: always", AutoDate.MayAppend("Notepad", "Edit1") AutoDate.MayAppend("TCmtEditForm", ""), "11")
         ; Windows 11's Notepad: the text goes into the box, at the end of the caret's line; selected text stays (an Edit box takes the same messages)
-        g := Gui(), box := g.AddEdit("w300 r4", "first`nsecond`n`nlast"), put := (from, to) => (SendMessage(0xB1, from, to, box), AutoDate._AppendToLine(box.Hwnd, " - X"))
+        g := Gui(), box := g.AddEdit("w300 r4", "first`nsecond`n`nlast"), put := (from, to) => (SendMessage(0xB1, from, to, box), PacedBox.AppendToLine(box.Hwnd, " - X"))
         eq("into the box: the caret's line", put(8, 8) "|" StrReplace(box.Value, "`n", "/"), "1|first/second - X//last")
         eq("into the box: a selected line stays", put(0, 5) "|" StrReplace(box.Value, "`n", "/"), "1|first - X/second - X//last")
         eq("into the box: an empty line, the last line", put(23, 23) put(31, 31) "|" StrReplace(box.Value, "`n", "/"), "11|first - X/second - X/ - X/last - X")
         g.Destroy()
-        eq("a box that is gone: typed instead", AutoDate._AppendToLine(box, " - X"), false)
+        eq("a box that is gone: typed instead", PacedBox.AppendToLine(box, " - X"), false)
         eq("with ext", AutoDate.AddDateToName("Report.docx", today), "Report - 23.09.2026.docx")
         eq("update date", AutoDate.AddDateToName("Report - 01.01.2020.docx", today), "Report - 23.09.2026.docx")
         eq("update dash date", AutoDate.AddDateToName("Report-01.01.2020.docx", today), "Report - 23.09.2026.docx")
@@ -522,12 +522,12 @@ class ExtensionTests {
         eq("clipboard: never typed", types("hi", "Clipboard"), false)
         eq("type: always typed", types("Dear Sir,`nThanks", "Type"), true)
         ; Windows 11 Notepad's text box gets the keys one by one (#572); other boxes in one batch
-        paced := (cls) => ActionCatalog.IsPacedClass(cls)
+        paced := (cls) => PacedBox.Matches(cls)
         eq("paced: Windows 11 Notepad", paced("RichEditD2DPT1") "|" paced("RichEditD2DPT3"), "1|1")
         eq("not paced: classic Notepad, other boxes, none", paced("Edit1") "|" paced("RICHEDIT50W1") "|" paced("Chrome_RenderWidgetHostHWND1") "|" paced(""), "0|0|0|0")
         g := Gui(), box := g.AddEdit("w100")
         g.Show("NA x-3000 y-3000"), box.Focus()
-        eq("this edit box isn't paced", ActionCatalog.IsPacedClass(ControlGetClassNN(box)), false)
+        eq("this edit box isn't paced", PacedBox.Matches(ControlGetClassNN(box)), false)
         g.Destroy()
         eq("unknown mode: clipboard", types("hi", "Other"), false)
         ; the console before Windows 10 doesn't paste with Ctrl+V (#799): text is typed there; Windows Terminal and Windows 10+ keep pasting
@@ -538,9 +538,9 @@ class ExtensionTests {
 
         ; really typed into an edit box: the text appears and the clipboard is unchanged
         snippets := AppSettings.Feature("Snippets")
-        savedMode := snippets["PasteMode"], savedClip := ClipboardAll()
+        savedMode := snippets["PasteMode"], savedClip := ClipboardAll(), savedClasses := PacedBox.Classes
         g := Gui("+AlwaysOnTop", "ALTRun paste test")
-        box := g.Add("Edit", "w300 h40")
+        box := g.Add("Edit", "w300 h60 Multi")
         g.Show()
         try {
             WinActivate("ahk_id " g.Hwnd)
@@ -565,14 +565,55 @@ class ExtensionTests {
                 Sleep(100)
                 eq("keep type: text typed", box.Value, "typed and kept")
                 eq("keep type: left on the clipboard", A_Clipboard, "typed and kept")
+                ; Windows 11's Notepad: the text goes straight into the box, without keys (this Edit box stands in for it)
+                PacedBox.Classes := "^Edit"
+                for mode in ["Auto", "Clipboard", "Type"] {
+                    snippets["PasteMode"] := mode, box.Value := "", A_Clipboard := "keep me"
+                    eq("box, " mode ": at once, clipboard untouched", ActionCatalog.PasteText("Tel. 0123", false) "|" box.Value "|" A_Clipboard, "1|Tel. 0123|keep me")
+                }
+                box.Value := ""
+                eq("box, keep: also on the clipboard", ActionCatalog.PasteText("from the history", false, true) "|" box.Value "|" A_Clipboard, "1|from the history|from the history")
+                box.Value := "Hi `;thx", SendMessage(0xB1, 7, 7, box)
+                SnippetProvider.Paste("a{tab}b{enter}Dear {cursor}Sir", false, ";thx")
+                eq("box: a snippet with keys in place of its abbreviation", StrReplace(box.Value, "`n", "/"), "Hi a`tb/Dear Sir")
+                EditPaste("+", box)
+                eq("box: the caret at {cursor}", StrReplace(box.Value, "`n", "/"), "Hi a`tb/Dear +Sir")
             } else {
                 FileAppend("NOTE SnippetPasteMode: test window not active, typing test skipped`n", "*")
             }
         } finally {
+            PacedBox.Classes := savedClasses
             snippets["PasteMode"] := savedMode
             g.Destroy()
             A_Clipboard := savedClip
         }
+    }
+
+    ; Text put into a box without keys (Windows 11's Notepad): only when the abbreviation really is before the caret
+    static PacedBox() {
+        eq := (n, a, e) => TestRunner.Equal("PacedBox." n, a, e)
+        g := Gui(), box := g.AddEdit("w300 r5")
+        fill := (text, caret) => (box.Value := text, SendMessage(0xB1, caret, caret, box))
+        shown := () => StrReplace(box.Value, "`n", "/")
+        try {
+            fill("first`nsee `;addr here", 16)
+            eq("replaced in the middle of a line", PacedBox.Replace(box.Hwnd, ";addr", "1 Example St`nCity") "|" shown(), "1|first/see 1 Example St/City here")
+            SendMessage(0xC7, 0, 0, box)                                    ; EM_UNDO
+            eq("one step to undo", shown(), "first/see `;addr here")
+            fill(";OK", 3)
+            eq("upper / lower case", PacedBox.Replace(box.Hwnd, ";ok", "checked") "|" shown(), "1|checked")
+            fill("x;o", 3)
+            late := () => EditPaste("k", box)
+            SetTimer(late, -120)
+            eq("the last key comes later: waited for", PacedBox.Replace(box.Hwnd, ";ok", "checked") "|" shown(), "1|xchecked")
+            fill("something else", 4)
+            eq("not there: nothing changed", PacedBox.Replace(box.Hwnd, ";ok", "checked") "|" shown(), "0|something else")
+            fill("one two", 0), SendMessage(0xB1, 4, 7, box)
+            eq("inserted in place of the selection", PacedBox.Insert(box.Hwnd, "2") "|" shown(), "1|one 2")
+        } finally {
+            g.Destroy()
+        }
+        eq("a box that is gone", PacedBox.Insert(box, "x") "|" PacedBox.Replace(box, ";ok", "x"), "0|0")
     }
 
     ; The window to paste into can't be brought back (closed meanwhile): nothing is typed or pasted into the window in front, the

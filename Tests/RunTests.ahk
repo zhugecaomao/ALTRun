@@ -52,6 +52,7 @@
 #Include %A_ScriptDir%\..\Src\Core\Knowledge.ahk
 #Include %A_ScriptDir%\..\Src\Core\Usage.ahk
 #Include %A_ScriptDir%\..\Src\Core\ActionCatalog.ahk
+#Include %A_ScriptDir%\..\Src\Core\PacedBox.ahk
 #Include %A_ScriptDir%\..\Src\Core\ProviderRegistry.ahk
 #Include %A_ScriptDir%\..\Src\Core\FileIndex.ahk
 #Include %A_ScriptDir%\..\Src\UI\ThemeManager.ahk

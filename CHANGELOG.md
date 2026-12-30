@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.137]
+
+测试版。
+
+Test build.
+
+### 修复
+- Windows 11 新版记事本: 文字片段偶尔仍会打错, 例如 `Tel. 0123` 变成 `eel. 0123`, 或者最后一个字重复很多次. 现在不再模拟按键, 文字直接放进文本框, 剪贴板历史和 ALTRun 粘贴的其他文字也一样. 不占用剪贴板, 按一次 `Ctrl+Z` 就能撤销 (#572)
+
 ## [2026.12.16.136]
 
 测试版。
@@ -3494,7 +3503,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.136...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.137...HEAD
+[2026.12.16.137]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.136...2026.12.16.137
 [2026.12.16.136]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.135...2026.12.16.136
 [2026.12.16.135]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.134...2026.12.16.135
 [2026.12.16.134]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.133...2026.12.16.134

@@ -150,35 +150,11 @@ class AutoDate {
             Win.WaitModifiersUp()
             return SendInput("{Text}" text)
         }
-        if (ActionCatalog.IsPacedClass(focused) && AutoDate._AppendToLine(ControlGetFocus("A"), text))
+        if ((box := PacedBox.Focused()) && PacedBox.AppendToLine(box, text))
             return
         SendInput("{End}")
         Sleep(10)
         SendInput("{Blind}{Text}" text)
-    }
-
-    ; Windows 11's Notepad: keys sent to it can come out as the last one of them (#572), even one by one with a pause (" 222222222026" in
-    ; 1 of 6 on Windows CI), so its box is told what to do: the caret to the end of its line, then the text there, one step for Ctrl+Z.
-    ; Keys pressed just before can still be on their way, and one that selects would have the date replace the selection: the text only goes
-    ; in when the caret stayed where it was put
-    static _AppendToLine(box, text) {
-        static EM_GETSEL := 0xB0, EM_SETSEL := 0xB1, EM_LINEINDEX := 0xBB, EM_LINELENGTH := 0xC1
-        try {
-            ask := (msg, wParam, lParam := 0) => SendMessage(msg, wParam, lParam, box, , , , , 1000)
-            loop 10 {
-                start := ask(EM_LINEINDEX, -1), lineEnd := start + ask(EM_LINELENGTH, start)
-                ask(EM_SETSEL, lineEnd, lineEnd)
-                Sleep(30)
-                from := Buffer(4, 0), to := Buffer(4, 0), ask(EM_GETSEL, from.Ptr, to.Ptr)
-                if (NumGet(from, "UInt") = lineEnd && NumGet(to, "UInt") = lineEnd && start + ask(EM_LINELENGTH, start) = lineEnd) {
-                    EditPaste(text, box)
-                    return true
-                }
-            }
-            throw Error("the caret keeps moving")
-        } catch as e
-            Logger.Debug("AutoDate: the date is typed instead - " e.Message)
-        return false
     }
 
     ; Pure function, easy to test: a file name (with or without extension) -> the name with the date added / updated

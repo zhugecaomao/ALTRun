@@ -465,7 +465,16 @@ class ActionCatalog {
         Win.WaitModifiersUp()
         typed := keep ? mode = "Type" : ActionCatalog.TypesText(text, mode)
         typed := typed || ActionCatalog.LacksCtrlV(ActionCatalog._ActiveClass())
-        paced := ActionCatalog.NeedsPacedKeys()
+        paced := PacedBox.Focused()
+        if (paced && !IsObject(formats)) {                                  ; Windows 11's Notepad: no keys, in every paste mode. Formatting only comes with Ctrl+V
+            if keep {
+                ClipboardData.Borrow(1000)
+                if !ClipboardData.Write(text)
+                    return (App.Notify(I18n.T("Clipboard.Busy"), 3000), false)
+            }
+            if PacedBox.Insert(paced, text)
+                return true
+        }
         if (typed && !keep) {
             ActionCatalog._SendText(text, paced)
             return true
@@ -495,17 +504,6 @@ class ActionCatalog {
         return true
     }
 
-    ; Windows 11's Notepad (its RichEditD2DPT text box) reads keys later than they arrive: with a whole batch sent at once (SendInput)
-    ; Ctrl is already up when it handles the V (only "v" appears) and every typed character comes out as the last one (#572).
-    ; There keys go one by one with a short pause (SendEvent with a key delay); everywhere else as one batch, which is faster
-    static PacedClasses := "^RichEditD2DPT"
-    static NeedsPacedKeys() {
-        className := ""
-        try className := ControlGetClassNN(ControlGetFocus("A"))
-        return ActionCatalog.IsPacedClass(className)
-    }
-    static IsPacedClass(className) => className != "" && TextTools.Match(className, ActionCatalog.PacedClasses) > 0
-
     ; The console before Windows 10 doesn't paste with Ctrl+V: the shell gets ^V (#799). There text is typed in every paste mode.
     ; Only there: from Windows 10 on Ctrl+V pastes, and typing would run each line at once in PowerShell and make a Tab complete a name
     static LacksCtrlV(className, osVersion := A_OSVersion) => className = "ConsoleWindowClass" && VerCompare(osVersion, "10.0") < 0
@@ -516,6 +514,8 @@ class ActionCatalog {
         return className
     }
 
+    ; paced: Windows 11's Notepad, when PacedBox can't insert the text or it has formatting: one key at a time with a short pause, as a
+    ; whole batch comes out wrong there (see PacedBox); everywhere else one batch, which is faster
     static _SendText(text, paced) {
         if !paced
             return SendInput("{Text}" text)
