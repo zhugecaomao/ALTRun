@@ -708,6 +708,20 @@ class Win {
         return elevated != 0
     }
 
+    ; The user running this process as a SID (S-1-5-21-...), "" if it can't be read. Unlike DOMAIN\name, Windows never has to look it up
+    static UserSid() {
+        token := 0, text := 0, sid := "", info := Buffer(256, 0)
+        if !DllCall("advapi32\OpenProcessToken", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt", 0x8, "Ptr*", &token)   ; TOKEN_QUERY
+            return ""
+        if (DllCall("advapi32\GetTokenInformation", "Ptr", token, "Int", 1, "Ptr", info, "UInt", info.Size, "UInt*", &size := 0)   ; TokenUser
+            && DllCall("advapi32\ConvertSidToStringSidW", "Ptr", NumGet(info, 0, "Ptr"), "Ptr*", &text)) {
+            sid := StrGet(text, "UTF-16")
+            DllCall("LocalFree", "Ptr", text)
+        }
+        DllCall("CloseHandle", "Ptr", token)
+        return sid
+    }
+
     ; Windows setting "Let me use a different input method for each app window" is on (SPI_GETTHREADLOCALINPUTSETTINGS)
     static PerWindowInputMethod() {
         on := 0

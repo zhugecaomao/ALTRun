@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.139]
+
+测试版。
+
+Test build.
+
+### 改进
+- 管理员窗口的小助手没设置成功时, 提示写明是取消了确认, 还是 Windows 没能创建计划任务 (附上代码); 失败的代码也写进 "报告问题" 的报告 (#1121)
+
+### 修复
+- 创建小助手的计划任务时用 Windows 的用户编号 (SID), 不用 "电脑名\用户名": 用户名和电脑名相同等情况下 Windows 认不出名字, 任务建不出来 (#1121)
+
 ## [2026.12.16.138]
 
 测试版。
@@ -3512,7 +3524,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.138...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.139...HEAD
+[2026.12.16.139]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.138...2026.12.16.139
 [2026.12.16.138]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.137...2026.12.16.138
 [2026.12.16.137]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.136...2026.12.16.137
 [2026.12.16.136]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.135...2026.12.16.136

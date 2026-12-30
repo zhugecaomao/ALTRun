@@ -399,12 +399,19 @@ class AdminHelper {
         return found
     }
 
-    ; Creates the scheduled task (UAC confirmed once). true = created; false when UAC is canceled or it fails
+    static Cancelled := 1223                                                ; ERROR_CANCELLED: "No" in the UAC prompt
+
+    ; Creates the scheduled task (UAC confirmed once): 0 = created, else RegisterXml's code, which FailedText explains
     static Install() {
         code := AdminHelper.RegisterXml(AdminHelper.TaskName, AdminHelper.OwnTaskXml())
-        Logger.Debug("AdminHelper: schtasks /create -> " code)
-        return code = 0
+        if (code = 0 || code = AdminHelper.Cancelled)
+            Logger.Debug("AdminHelper: schtasks /create -> " (code ? "cancelled" : "done"))
+        else
+            Logger.Error("AdminHelper: schtasks /create -> " code)          ; kept for a problem report, also while the log is off
+        return code
     }
+
+    static FailedText(code) => code = AdminHelper.Cancelled ? I18n.T("Prefs.AdminHelperCancelled") : I18n.T("Prefs.AdminHelperFailed", code)
 
     ; The task that starts this ALTRun (the exe, or the interpreter with this script) as the helper
     static OwnTaskXml() {
@@ -427,7 +434,7 @@ class AdminHelper {
     }
 
     ; Registers a task from its XML with schtasks /create run as administrator (UAC confirmed once; elevate = false: in the helper, which has
-    ; the rights already); schtasks' exit code, -1 when it didn't run.
+    ; the rights already); schtasks' exit code, Cancelled when UAC was answered with No, -1 when it didn't run for another reason.
     ; schtasks takes the XML only as a file, in %TEMP%, where any program with normal rights can write: rewritten while the UAC prompt is up,
     ; it would put that program's command into a task with highest privileges. So the file has a name nobody can guess, and from the moment
     ; it is written until schtasks is done it is held open with a handle that lets others read it but not change, rename or delete it;
@@ -442,8 +449,9 @@ class AdminHelper {
                 throw Error("the task file was changed before it could be locked")
             code := RunWait((elevate ? '*RunAs ' : '') AdminHelper.Schtasks ' /create /tn "' taskName '" /xml "' xmlFile '" /f', , "Hide")
         } catch as e {
-            Logger.Debug("AdminHelper: registering " taskName " failed - " e.Message)
-            code := -1
+            code := (e is OSError && e.Number = AdminHelper.Cancelled) ? AdminHelper.Cancelled : -1
+            if (code = -1)
+                Logger.Error("AdminHelper: registering " taskName " failed - " e.Message)
         }
         if IsObject(held)
             held.Close()
@@ -473,7 +481,11 @@ class AdminHelper {
     ; Both names in one command line, so one UAC prompt is enough (fixed names, nothing the user typed)
     static DeleteCommand() => AdminHelper.Schtasks ' /delete /tn "' AdminHelper.TaskName '" /f & ' AdminHelper.Schtasks ' /delete /tn "' AdminHelper.OldTaskName '" /f'
 
+    ; Whose task it is, as a SID: Windows can't look up a name like PC\name when it is also the computer's name, or USERDOMAIN is out of
+    ; date, and schtasks then fails with 1, "No mapping between account names and security IDs" (#1121)
     static UserId() {
+        if (sid := Win.UserSid())
+            return sid
         domain := EnvGet("USERDOMAIN")
         return (domain != "") ? domain "\" A_UserName : A_UserName
     }
