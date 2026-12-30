@@ -92,11 +92,13 @@ GIMP 的对话框也是自己画的。文件夹面板、`Ctrl+G` 和自动跳转
 
 ## 试过的软件
 
-下面这些不用设置: 它们的打开和另存为就是 Windows 的标准对话框, 文件夹面板和 `Ctrl+G` 都试过。另存为里建议的文件名会保留。
+下面这些不用设置: 它们的打开和另存为就是 Windows 的标准对话框, 表里列出的对话框都试过 `Ctrl+G`。另存为里建议的文件名会保留。
 
 | 软件 | 试过的对话框 |
 |---|---|
-| Google Chrome 159、Mozilla Firefox 162 | 打开文件、另存网页 |
+| Microsoft Office (Word、Excel) | 另存为。文件 → 另存为 先显示 Office 自己的页面: 按 `F12` (打开是 `Ctrl+F12`), 或者在那一页点 **浏览** |
+| 记事本、画图 | 打开、另存为 |
+| Microsoft Edge 159、Google Chrome 159、Mozilla Firefox 162 | 打开文件、另存网页 |
 | Visual Studio Code 1.151 | 打开文件、打开文件夹、另存为 |
 | Notepad++ 8.9 | 打开、另存为 |
 | LibreOffice 26.8 | 打开、另存为 (没有勾选 “使用 LibreOffice 对话框”, 默认就是这样) |
