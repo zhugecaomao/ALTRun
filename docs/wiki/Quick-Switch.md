@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Supported dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below), and **PDF-XChange Editor dialogs (open / save)** (on by default) for PDF-XChange Editor (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+Under **Supported dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below), **PDF-XChange Editor dialogs (open / save)** (on by default) for PDF-XChange Editor (see below), and **Blender dialogs (open / save)** (on by default) for Blender (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
 
 ## Adding a program with Detect
 
@@ -41,7 +41,7 @@ Dragging works too: press the button, keep the mouse button down, release it ove
 
 When there is nothing to add, a message says why:
 
-- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP, PDF-XChange Editor). If it doesn't work, see whether that box is ticked.
+- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP, PDF-XChange Editor, Blender). If it doesn't work, see whether that box is ticked.
 - **This window is in the list already**: with the line it matches.
 - **Doesn't look like an Open or Save dialog** (**Other dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
 
@@ -106,6 +106,19 @@ PDF-XChange Editor uses Windows' standard dialogs by default, and those work lik
 - Tested with version 11.1.
 
 Untick **PDF-XChange Editor dialogs (open / save)** under **Supported dialogs** to leave its own dialogs alone (`PdfxDialogs`).
+
+## Blender
+
+Blender draws its own file window (**Blender File View**), one for all: **Open**, **Save As**, **Append**, **Link**, **Import**, **Export** and so on. The folder panel, `Ctrl+G` and automatic switching work in it. A jump goes to the folder; the file name at the bottom stays, also one you have just typed.
+
+- For the moment of the jump (about half a second) ALTRun moves the mouse into the window and back: Blender's keys only work in the window under the mouse. When you move the mouse meanwhile, it stays where you moved it.
+- A jump never saves or opens the file. When Blender doesn't show the folder's box within 4 seconds, for example while it is busy with a large scene, ALTRun stops there.
+- It has to be a window of its own, which is Blender's default. With **File Browser** set to **Maximized Area** in Blender (Edit → Preferences → Interface → Temporary Editors) the files are shown in the main window, and ALTRun leaves that alone.
+- The window is recognized by its title, with Blender in English, Simplified or Traditional Chinese, or Japanese. With Blender in another language, set its language to one of these, or untick **Interface** below the language (Edit → Preferences → Interface → Translation) so that the interface is in English.
+- The panel's search finds folders here, not files. Not in Blender running as administrator.
+- Tested with versions 3.6, 4.5 and 5.3.
+
+Untick **Blender dialogs (open / save)** under **Supported dialogs** to leave it alone (`BlenderDialogs`).
 
 ## Programs tested
 
@@ -178,6 +191,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `WpsDialogs` | `1` = also in the Open / Save As dialogs of WPS Office (see above); default `1` |
 | `GimpDialogs` | `1` = also in the open, save and export dialogs of GIMP (see above); default `1` |
 | `PdfxDialogs` | `1` = also in the open and save dialogs PDF-XChange Editor draws itself (see above); default `1` |
+| `BlenderDialogs` | `1` = also in Blender's own file window (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |

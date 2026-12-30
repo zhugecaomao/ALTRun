@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.143]
+
+测试版。
+
+Test build.
+
+### 新增
+- 对话框跳转支持 Blender 的文件窗口 (打开、另存为、导入、导出等): 文件夹面板、`Ctrl+G` 和自动跳转都能用, 文件名会保留. 跳转时鼠标会移到窗口里, 完成后移回原处. 默认打开: 偏好设置 → 对话框跳转 → "Blender 的对话框 (打开 / 保存)"
+
 ## [2026.12.16.142]
 
 测试版。
@@ -3554,7 +3563,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.142...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.143...HEAD
+[2026.12.16.143]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.142...2026.12.16.143
 [2026.12.16.142]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.141...2026.12.16.142
 [2026.12.16.141]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.140...2026.12.16.141
 [2026.12.16.140]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.139...2026.12.16.140

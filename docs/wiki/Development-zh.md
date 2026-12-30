@@ -32,7 +32,7 @@ Src\UI\             SearchWindow (+ SearchSession、SearchKeys 键盘、ResultRo
                     ThemeManager + ThemePreview, IconCache, NavIcons, SyncEditor + SyncPreview (同步任务编辑和同步窗口)
 Src\Providers\      搜索功能, 每个功能一个类
 Src\Extensions\     搜索窗口以外的功能: SnippetExpander, QuickSwitch (文件对话框; + QuickSwitchPanel、QuickSwitchFavorites、
-                    FileDialogs、PdfxDialog、FileManagers), AutoDate, CapsLockSwitch,
+                    FileDialogs、PdfxDialog、BlenderDialog、FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), DialogList (在打开对话框的列表里选中文件, 用单独的进程), ContentTypes (选中内容或文件是什么类型), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (脚本库脚本的新版本),
                     RoboSync + SyncJobs + SyncProgress (folder sync with robocopy), HiddenWindows (隐藏窗口, 需要时再显示)
                     Screenshot\ (截图、长截图、录屏、贴图、识别文字: 独立的脚本。编译后是 ALTRun.exe 里的第二个脚本 (资源 SCREENSHOT),
