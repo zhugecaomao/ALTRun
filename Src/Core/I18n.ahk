@@ -1919,7 +1919,7 @@ class I18n {
         s["Prefs.DateExcel.Desc"]       := "Only while a cell is being edited (F2 puts the cursor at its end). With a cell only selected, Ctrl+D still fills down."
         s["Prefs.DateDetect.Covered"]   := "No need to add this window: the row `"{1}`" in the table is for it."
         s["Prefs.RenameWindows"]        := "Other programs"
-        s["Prefs.RenameWindows.Desc"]   := "Report.docx → {1}; an existing date becomes today's"
+        s["Prefs.RenameWindows.Desc"]   := "Report.docx → {1}; updates an old date"
         s["Prefs.RenameWindows.Help"]   := "Other windows where the hotkey adds the date while you rename a file, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title. File Explorer, the desktop, standard dialogs, Total Commander and Arke are in the table on the page.`n`nThe date goes before the extension: Report.docx → {1}; a date that is already there becomes today's."
         s["Prefs.DateDetect.SelfDrawn"] := "This window of {1} draws its own boxes, so the date stamp can't read or change a file name in it. Nothing was added."
         s["Prefs.AppendWindows"]        := "Other programs"
