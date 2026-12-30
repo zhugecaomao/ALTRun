@@ -67,7 +67,7 @@ class PrefsToolPages {
         base := "Extensions.QuickSwitch."
         PrefsForm.BeginPage("Prefs.Page.QSPanel", 140, true)
         PrefsForm.Section("Prefs.QSPanelSection")
-        PrefsForm.TitledCheck(base "ShowPanel", "Prefs.QSPanelShow", "Prefs.QSPanel")
+        PrefsForm.TitledCheck(base "ShowPanel", "Prefs.QSPanelShow", "Prefs.QSPanel"), PrefsForm._y += 6   ; no description: as far from the next row as the others
         PrefsForm.Row(base "PanelSearch", "Prefs.QSPanelSearch", "K", "choice", ["auto", "folders", "all"]
             , [I18n.T("Prefs.QSPanelSearch.Auto"), I18n.T("Prefs.QSPanelSearch.Folders"), I18n.T("Prefs.QSPanelSearch.All")])
         PrefsForm.Row(base "RecentFolders", "Prefs.QSRecent", "S", "number")

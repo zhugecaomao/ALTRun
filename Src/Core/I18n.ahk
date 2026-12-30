@@ -1833,7 +1833,7 @@ class I18n {
         s["Prefs.QSMenuSection.Desc"]  := "In a dialog, press the hotkey to jump into the panel's search box, then ↑ ↓ to pick, Enter to jump, Esc to go back. Also works when the panel is not shown automatically."
         s["Prefs.QSPanelSearch"]       := "Search box finds"
         s["Prefs.QSPanelSearch.Desc"]  := "Automatic: folders and files in dialogs that open files, only folders in Save As and the others. Picking a file jumps to its folder. Uses Everything when it is running, otherwise the built-in index."
-        s["Prefs.QSRecent.Desc"]       := "From Windows' Recent Items and the folders left in Total Commander. 0 = none."
+        s["Prefs.QSRecent.Desc"]       := "Windows' Recent Items and folders left in Total Commander. 0 = none."
         s["Prefs.QSPanelSearch.Auto"]  := "Automatic"
         s["Prefs.QSPanelSearch.All"]   := "Folders and files"
         s["Prefs.QSPanelSearch.Folders"] := "Folders only"
