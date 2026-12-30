@@ -834,7 +834,7 @@ class PreferencesWindow {
 
     ; The helper for administrator windows (AdminHelper) has one scheduled task for both its options: Keyboard → "also in administrator windows"
     ; and Quick Switch → "programs running as administrator". Turning the first of them on creates it, turning the last one off deletes it (one
-    ; UAC prompt each). If creating fails (UAC canceled), explain and turn the options just turned on off again; when ALTRun's folder can be
+    ; UAC prompt each). If creating fails or UAC is canceled, say which and turn the options just turned on off again; when ALTRun's folder can be
     ; changed without administrator rights, say what that means and turn them on only if the user still wants it.
     ; false = don't save (the user chose to go back and change it)
     static _ApplyAdminHelper(working) {
@@ -846,8 +846,8 @@ class PreferencesWindow {
         if (now && !was && (folder := AdminHelper.WritableFolder()) != ""
             && MsgBox(I18n.T("Prefs.CapsLockElevatedWritable", folder), I18n.T("Prefs.Title"), "YesNo Icon! Default2 Owner" PreferencesWindow.Gui.Hwnd) != "Yes")
             keyboard["CapsLockElevated"] := jumps["AdminDialogs"] := 0, now := false   ; the other settings are saved; the options stay off
-        if (now && !was && !AdminHelper.Install()) {
-            MsgBox(I18n.T("Prefs.AdminHelperFailed"), I18n.T("Prefs.Title"), "Icon! Owner" PreferencesWindow.Gui.Hwnd)
+        if (now && !was && (code := AdminHelper.Install()) != 0) {
+            MsgBox(AdminHelper.FailedText(code), I18n.T("Prefs.Title"), "Icon! Owner" PreferencesWindow.Gui.Hwnd)
             keyboard["CapsLockElevated"] := jumps["AdminDialogs"] := 0
         } else if (was && !now) {
             AdminHelper.Uninstall()
