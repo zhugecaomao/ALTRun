@@ -28,7 +28,14 @@
 ## 选择在哪里生效
 ![偏好设置 → 一键加日期](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定: 点 **编辑...**, 每行写一个窗口条件, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。不用自己查类名或程序名: 把列表编辑窗口左下角的查找工具拖到目标窗口上 (拖动时 ALTRun 变透明, 按 Esc 取消), 松开后查找工具下方出现一个小窗口, 选要添加的那一行 (程序、窗口类或标题): 默认选中程序, Enter 添加, Esc 取消 ([查找工具详细说明](Window-Switching-zh#把窗口加入列表-查找工具))。
+偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定。页面上用简短的名字显示: 资源管理器、桌面、对话框 (打开 / 保存等标准对话框)、TC (Total Commander)。
+
+添加窗口: 点列表旁边的 **检测...**, 再点那个窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。加进去的是窗口类和程序, 例如 `ahk_class Notepad++ ahk_exe notepad++.exe`, 不影响这个程序的其它窗口: Total Commander 的改名框和注释窗口就属于不同的列表。
+
+- **文件名**: 选你改文件名的那个窗口。里面要有标准的输入框; 程序自己画的窗口没有, 所以不添加, 并说明原因。Arke 不用添加, 在它的改名框里本来就能用。
+- **文字末尾**: 任何可以打字的窗口。
+
+**高级...** 打开列表本身, 每行一个窗口条件, 在里面删掉或者自己写, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。左下角的 [查找工具](Window-Switching-zh#把窗口加入列表-查找工具) 可以选按哪一种加入: 程序、窗口类或标题。
 
 ![生效的窗口列表: 左下角的查找工具添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 

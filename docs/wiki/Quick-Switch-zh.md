@@ -36,7 +36,7 @@
 
 | 列表 | 检测加进去的 | 对什么有效 |
 |---|---|---|
-| “其它对话框” | 窗口类和程序, 例如 `ahk_class SunAwtDialog ahk_exe javaw.exe` | 这个程序的这一类对话框 |
+| “其它对话框” | 窗口类和程序, 例如 `ahk_class SunAwtDialog ahk_exe javaw.exe` | 这个程序的这一类对话框。窗口类名每次临时生成的程序 (WPF、Windows Forms 等) 只加程序 |
 | “不生效的窗口”、“不自动跳转的对话框” | 程序, 例如 `ahk_exe Teams.exe` | 这个程序的所有窗口 |
 
 不需要添加时会说明原因:

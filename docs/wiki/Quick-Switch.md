@@ -36,7 +36,7 @@ Dragging works too: press the button, keep the mouse button down, release it ove
 
 | List | What Detect adds | Applies to |
 |---|---|---|
-| **Other dialogs** | The window class and the program, for example `ahk_class SunAwtDialog ahk_exe javaw.exe` | That program's dialogs of this kind |
+| **Other dialogs** | The window class and the program, for example `ahk_class SunAwtDialog ahk_exe javaw.exe` | That program's dialogs of this kind. When the program makes up its window classes anew each time (WPF, Windows Forms...), only the program is added |
 | **Never in**, **No auto jump in** | The program, for example `ahk_exe Teams.exe` | Every window of that program |
 
 When there is nothing to add, a message says why:

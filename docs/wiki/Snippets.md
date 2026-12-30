@@ -75,7 +75,8 @@ To see what expands what, type `snip` in the search window: each snippet's secon
 
 Preferences → Snippets → Expand while typing → "Don't expand in" (`Features.Snippets.ExpandExclude`): typing `;keyword` in these windows doesn't expand anything. Useful for Remote Desktop, password managers, games, or programs where you really type text starting with `;`.
 
-- Click **Edit...** and enter one window per line, for example `ahk_exe mstsc.exe`, `ahk_exe KeePass.exe`, `ahk_class Notepad`; or drag the finder tool at its bottom left onto the window ([finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool))
+- Click **Detect...**, then click a window of the program: the program is in the list ([step by step](Quick-Switch#adding-a-program-with-detect)). The page shows the programs' names
+- To remove a program or write a rule by hand, click **Advanced...**: one window per line, for example `ahk_exe mstsc.exe`, `ahk_exe KeePass.exe`, `ahk_class Notepad`
 - Each item can be:
   - `ahk_exe program.exe`: every window of that program (Task Manager → Details shows the program name)
   - `ahk_class ClassName`: windows of that class

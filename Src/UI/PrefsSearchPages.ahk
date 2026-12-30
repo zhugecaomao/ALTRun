@@ -126,7 +126,7 @@ class PrefsSearchPages {
             PrefsForm.Check(base "FillThumbnails", "Prefs.ClipFillThumbs")  ; also for images already in the history
             PrefsForm.Section("Prefs.Section.ClipRecording")
             PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", boxW, "number")
-            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true})
+            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true, Summary: (lines) => WindowLists.Names(lines), Detect: (info, lines) => WindowLists.AddName(info, lines)})
             PrefsForm.Check(base "MergeDoubleCopy", "Prefs.ClipMerge")
         }
         KeepingAndSaving() {

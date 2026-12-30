@@ -73,6 +73,7 @@
 #Include %A_ScriptDir%\..\Src\UI\ItemEditor.ahk
 #Include %A_ScriptDir%\..\Src\UI\HotkeyEditor.ahk
 #Include %A_ScriptDir%\..\Src\UI\WindowPicker.ahk
+#Include %A_ScriptDir%\..\Src\UI\WindowLists.ahk
 #Include %A_ScriptDir%\..\Src\UI\WindowInfo.ahk
 #Include %A_ScriptDir%\..\Src\UI\CommandPicker.ahk
 #Include %A_ScriptDir%\..\Src\UI\SyncEditor.ahk
