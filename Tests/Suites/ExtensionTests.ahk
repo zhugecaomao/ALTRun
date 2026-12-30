@@ -1541,6 +1541,13 @@ class ExtensionTests {
         eq("WPS: Open / Save As", wps("Qt5QWindowIcon", "", "OpusApp") wps("Qt5QWindowIcon", "另存为", "OpusApp") wps("Qt5QWindowIcon", "打开文件", "OpusApp"), "111")
         eq("WPS: other windows", wps("Qt5QWindowIcon", "WPS Office", "OpusApp") wps("Qt5QWindow", "Print", "OpusApp") wps("Qt5QWindow", "", "OpusApp") wps("Qt5QWindowIcon", "", ""), "0000")
         eq("WPS dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["WpsDialogs"], 1)
+        ; GIMP's: every window is the same class, told apart by GIMP's own titles
+        gimp := (exe, title, winClass := "gdkWindowToplevel") => FileDialogs.LooksLikeGimpDialog(exe, winClass, title)
+        eq("GIMP: open, save, export", gimp("gimp-3.2.exe", "Open Image") gimp("gimp-2.10.exe", "Save Image") gimp("gimp-3.exe", "Export Image") gimp("gimp-3.2.exe", "打开图像") gimp("gimp-3.2.exe", "匯出影像") gimp("gimp-3.2.exe", "画像の保存"), "111111")
+        eq("GIMP: other windows", gimp("gimp-3.2.exe", "[Image] (imported)-1.0 (RGB color, 1 layer) 200x120 – GIMP") gimp("gimp-3.2.exe", "Export Image as PNG") gimp("gimp-3.2.exe", "") gimp("gimp-3.2.exe", "Image")
+            gimp("inkscape.exe", "Open Image") gimp("gimp-3.2.exe", "Open Image", "#32770"), "000000")
+        eq("GIMP dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["GimpDialogs"], 1)
+        eq("GTK: Enter only in an open dialog", (FileDialogs.IsGtkOpenTitle("Open Image") != 0) (FileDialogs.IsGtkOpenTitle("作为图层打开图像") != 0) (FileDialogs.IsGtkOpenTitle("Open File") != 0) (FileDialogs.IsGtkOpenTitle("Save Image") != 0) (FileDialogs.IsGtkOpenTitle("导出图像") != 0) (FileDialogs.IsGtkOpenTitle("") != 0), "111000")
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)
         newStyle := ["Static1", "SHBrowseForFolder ShellNameSpace Control1", "SysTreeView321", "Static2", "Edit1", "Button1", "Button2", "Button3"]
         classic := ["SysTreeView321", "Static1", "Static2", "Static3", "Edit1", "Button1", "Button2", "Button3"]
@@ -1580,7 +1587,7 @@ class ExtensionTests {
         eq("jump: file name box", FileDialogs.JumpMethod("#32770", true) " " FileDialogs.JumpMethod("TMyOpenDialog", true), "edit edit")
         eq("jump: system dialog with OK, as messages", FileDialogs.JumpMethod("#32770", true, true) " " FileDialogs.JumpMethod("TMyOpenDialog", true, true), "message edit")
         eq("jump: system dialog without the box", FileDialogs.JumpMethod("#32770", false), "address")
-        eq("jump: drawn dialogs", FileDialogs.JumpMethod("Qt5QWindowIcon", false) " " FileDialogs.JumpMethod("SunAwtDialog", false) " " FileDialogs.JumpMethod("gdkWindowToplevel", false), "type type type")
+        eq("jump: drawn dialogs", FileDialogs.JumpMethod("Qt5QWindowIcon", false) " " FileDialogs.JumpMethod("SunAwtDialog", false) " " FileDialogs.JumpMethod("gdkWindowToplevel", false), "type type gtk")   ; GTK, whichever program: Enter there could save
         ; Directory Opus: "dopusrt /info <file>,paths" output -> tabs; the jump uses the source tab of the lister
         xml := '<?xml version="1.0"?>`n<results command="paths" result="1">`n'
             . '  <path active_lister="1" active_tab="1" tab_state="2" side="1" lister="0x70e2a" tab="0x50e1a" display_path="C:\Program Files">C:\Program Files</path>`n'

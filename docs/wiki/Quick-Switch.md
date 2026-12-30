@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+Under **Dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
 
 ## Adding a program with Detect
 
@@ -41,7 +41,7 @@ Dragging works too: press the button, keep the mouse button down, release it ove
 
 When there is nothing to add, a message says why:
 
-- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office). If it doesn't work, see whether that box is ticked.
+- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP). If it doesn't work, see whether that box is ticked.
 - **This window is in the list already**: with the line it matches.
 - **Doesn't look like an Open or Save dialog** (**Other dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
 
@@ -57,7 +57,7 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 ## AutoCAD and AutoCAD LT
 
-The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs, including AutoCAD / AutoCAD LT)**, on by default. Tested with AutoCAD LT 2026.
+The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs)**, on by default. Tested with AutoCAD LT 2026.
 
 - To leave only AutoCAD alone, add it to **Never in** with [Detect](#adding-a-program-with-detect); to switch off only the automatic jump, add it to **No auto jump in**.
 - AutoCAD asks for the file on the command line instead of showing a dialog: its system variable `FILEDIA` is 0. Type `FILEDIA` and set it to 1.
@@ -74,6 +74,35 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 - Not in WPS running as administrator.
 
 Untick **WPS Office dialogs (international / Chinese version)** under **Dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
+
+## GIMP
+
+GIMP draws its own dialogs too. The folder panel, `Ctrl+G` and automatic switching work in **Open Image**, **Open Image as Layers**, **Save Image**, **Save a Copy of the Image** and **Export Image**:
+
+| Dialog | What a jump does |
+|---|---|
+| Open | The dialog goes to the folder |
+| Save, Export | The folder is put before the file name: `C:\Projects\Image.xcf`. The name stays. The file list below still shows the old folder; click **Save** or **Export** and the file goes into the new one. Another jump replaces the folder (jump first, then change the name: a name typed over the whole box is cut short by it) |
+
+- A jump never presses **Save** or **Export**: in GIMP's dialogs, Enter with a name in the box saves at once.
+- Dialogs are recognized by their title, with GIMP in English, Simplified or Traditional Chinese, or Japanese. With GIMP in another language, set GIMP's language to one of these (Edit → Preferences → Interface).
+- The panel's search finds folders here, not files. Not in GIMP running as administrator.
+
+Untick **GIMP dialogs (open / save / export)** under **Dialogs** to leave them alone (`GimpDialogs`).
+
+## Programs tested
+
+Nothing to set up in these: their Open and Save As dialogs are Windows' standard ones, and the folder panel and `Ctrl+G` were tested in both. The name Save As suggests stays.
+
+| Program | Tested |
+|---|---|
+| Google Chrome 159, Mozilla Firefox 162 | Open File, Save Page As |
+| Visual Studio Code 1.151 | Open File, Open Folder, Save As |
+| Notepad++ 8.9 | Open, Save As |
+| LibreOffice 26.8 | Open, Save As (with "Use LibreOffice dialogs" off, as it is by default) |
+| AutoCAD LT 2026 | See [AutoCAD](#autocad-and-autocad-lt) |
+
+Most other programs use the same dialogs and work too.
 
 ## WeCom and similar: jumping through the address bar
 
@@ -126,6 +155,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `BrowseDialogs` | `1` = also in "Browse for Folder" dialogs (folder tree only) |
 | `ExtractDialogs` | `1` = also in the extract windows of WinRAR / 7-Zip: only the destination box is filled (see above); default `1` |
 | `WpsDialogs` | `1` = also in the Open / Save As dialogs of WPS Office (see above); default `1` |
+| `GimpDialogs` | `1` = also in the open, save and export dialogs of GIMP (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |

@@ -934,6 +934,7 @@ class AppSettings {
                     "BrowseDialogs"    , 1,                                 ; also the old "Browse for Folder" dialog (folder tree only, SHBrowseForFolder)
                     "ExtractDialogs"   , 1,                                 ; also the extract windows of WinRAR / 7-Zip: the folder goes into the path box, no Enter (Enter would extract), no automatic jump
                     "WpsDialogs"       , 1,                                 ; also the Open / Save dialogs of WPS Office, which it draws itself (FileDialogs.LooksLikeWpsDialog)
+                    "GimpDialogs"      , 1,                                 ; and those of GIMP (FileDialogs.LooksLikeGimpDialog)
                     "AdminDialogs"     , 0,                                 ; also dialogs of programs running as administrator: the helper with administrator rights jumps them (AdminHelper)
                     "ExcludeWindows"   , ["ahk_class SysListView32", "ahk_exe Explorer.exe"],   ; (TC no longer, 12-17: its lister's Open dialog is a real one; its own dialogs aren't #32770)
                     "AutoSwitchExclude", [],                                ; no automatic jump in these dialogs (the hotkey still works)
