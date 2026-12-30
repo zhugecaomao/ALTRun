@@ -285,6 +285,7 @@ class TestRunner {
     static RunTest(suite, name) {
         state := TestRunner._State()
         started := A_TickCount
+        WinSetTitle("RunTests: " suite.Prototype.__Class "." name, A_ScriptHwnd)   ; printed when the run hangs (Tests\Tools\RunAhk.ps1)
         try {
             suite.%name%()
         } catch as e {
