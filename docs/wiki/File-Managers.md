@@ -48,7 +48,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | Switch to a folder that is already open | ✓ | - | - | - | - | - |
 | Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | ✓ (asked through its interface) | its own settings | its own parameters |
 | `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window | the tab shown of every window | - |
+| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window, then its other tabs | the tab shown of every window | - |
 | "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
 | "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
 | [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - |
@@ -81,12 +81,12 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 | Type a folder's name in ALTRun and press `Enter` | Arke opens it in a new tab of the Arke window used last and comes to the front |
 | Select a file in the results and press `Ctrl+Enter` (Reveal in File Manager) | Arke opens the file's folder in a new tab, with the file selected |
 | In Word press `Ctrl+O`, then `Ctrl+G` | the dialog jumps to the folder of Arke's active pane |
-| Look at the folder panel below that dialog | each Arke window has a row "Arke" (the active pane) and, in split view, "Arke (other pane)" |
+| Look at the folder panel below that dialog | each Arke window has a row "Arke" (the active pane) and, in split view, "Arke (other pane)"; its other tabs follow as "Arke (other tab)" |
 | Add a [custom hotkey](Hotkeys) with the action `TerminalHere` and the window `ahk_class ArkeWindow` (the default `Ctrl+Alt+T` is for Explorer only), then press it in Arke | a terminal opens in Arke's current folder |
 | Arke 0.15 or later: rename a file (`F2`) and press `Ctrl+D` | the [date](Date-Stamp) is added to the name in the box; `Enter` renames |
 
 ### Which folder counts
-- Only the **active tab** of each window: the active pane, and in split view the other pane too (in the panel). Other tabs aren't listed
+- `Ctrl+G`, the automatic jumps and "terminal here" use the **active tab** of the window: its active pane. The panel also lists the other pane in split view and the folders of the other tabs, left to right, after the ones shown now. A folder open in several tabs is listed once
 - Several Arke windows: `Ctrl+G` takes the one used last; the panel lists them all, front to back
 - Only folders, drives (`D:\`) and network shares (`\\server\share`) count. Home, search results, the Recycle Bin, SFTP / WebDAV locations and pages such as Settings are no folder: `Ctrl+G` can't jump there (it says no file manager window is open), and the panel has no row for that pane
 - With **Open folders in a new tab**, ALTRun asks the Arke window that was in front before ALTRun was shown, else the Arke window used last. When no Arke window is open (only its notification area icon), Arke is older than 0.8.0 or doesn't answer, ALTRun runs `arke.exe "folder"` as without the option (in Arke's single window mode that opens a tab too)

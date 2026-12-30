@@ -15,7 +15,7 @@ class QuickSwitchFavorites {
     ; The folders in the panel
     ;---------------------------------------------------------------------------
     ; [{Path, Group: "open" / "recent", Tag}]: the active and other panel of each TC window, the active and other pane of each
-    ; Arke window (its active tab), the tab shown of each ZSDesk window, each Explorer window,
+    ; Arke window (its active tab), then the folders of its other tabs, the tab shown of each ZSDesk window, each Explorer window,
     ; recent folders (RecentFolders of them: Windows' recent items, and the folders left in Total Commander when "recent" lists them), without duplicates. The favorite folders are in the ☆ menu (and in searches, SearchBase)
     ; opus = false: without Directory Opus (the panel adds those a moment later, see QuickSwitchPanel._RefreshFolders)
     static MenuFolders(opus := true) {
@@ -30,10 +30,14 @@ class QuickSwitchFavorites {
             add(FileManagers.TotalCmdFolder(hwnd), "open", I18n.T("QuickSwitch.TagTC"))
             add(FileManagers.TotalCmdFolder(hwnd, true), "open", I18n.T("QuickSwitch.TagTCOther"))
         }
-        for window in Arke.Windows() {                                      ; one request answers for every Arke window
+        windows := Arke.Windows()                                           ; one request answers for every Arke window
+        for window in windows {
             add(window.Folder, "open", "Arke")
             add(window.Other, "open", I18n.T("QuickSwitch.TagArkeOther"))
         }
+        for window in windows                                               ; after what is shown now, in every window (#1121)
+            for folder in window.Tabs
+                add(folder, "open", I18n.T("QuickSwitch.TagArkeTab"))
         for hwnd in WinGetList("ahk_class " FileManagers.ZSDeskClass)         ; the tab shown of each ZSDesk window
             add(FileManagers.ZSDeskFolder(hwnd), "open", "ZSDesk")
         if opus                                                             ; the source tab of each lister, then the other side

@@ -9,7 +9,7 @@
 ; Format version 1 only grows (new fields, location kinds, error codes), so unknown fields are ignored.
 ;
 ; Usage:
-;   Arke.Windows()                    [{Hwnd, Folder, Other}] front to back; "" for what isn't a folder
+;   Arke.Windows()                    [{Hwnd, Folder, Other, Tabs}] front to back; "" for what isn't a folder
 ;   Arke.Folder(hwnd := 0)            the folder of that Arke window (0: the one used last)
 ;   Arke.Open(path, newTab, previous) shows a folder (a file: its folder, the file selected); false if Arke didn't take it
 ;   Arke.RenameBox(hwnd)              {Text, Extension} of the open rename box in that window's active pane, "" when none (#938)
@@ -52,8 +52,8 @@ class Arke {
         return true
     }
 
-    ; The Arke windows front to back: [{Hwnd, Folder, Other}]; Folder = the active pane of the window's active tab, Other = the
-    ; other pane in split view. [] when no Arke window is open or it doesn't answer. Any Arke window answers for all of them
+    ; The Arke windows front to back: [{Hwnd, Folder, Other, Tabs}]; Folder = the active pane of the window's active tab, Other = the
+    ; other pane in split view, Tabs = the folders of its other tabs, left to right (both panes, the active one first). [] when no Arke window is open or it doesn't answer. Any Arke window answers for all of them
     static Windows() {
         if !(hwnd := WinExist("ahk_class ArkeWindow"))
             return []
@@ -82,20 +82,25 @@ class Arke {
         catch
             return windows
         for window in Arke._List(state, "windows") {
-            folder := "", other := ""
+            folder := "", other := "", tabs := [], shown := false
             for tab in Arke._List(window, "tabs") {
-                if !Arke._Active(tab)
-                    continue
+                active := "", second := ""
                 for pane in Arke._List(tab, "panes") {
                     if Arke._Active(pane)
-                        folder := Arke._PaneFolder(pane)
-                    else if (other = "")
-                        other := Arke._PaneFolder(pane)
+                        active := Arke._PaneFolder(pane)
+                    else if (second = "")
+                        second := Arke._PaneFolder(pane)
                 }
-                break
+                if (!shown && Arke._Active(tab)) {
+                    folder := active, other := second, shown := true
+                    continue
+                }
+                for location in [active, second]
+                    if (location != "")
+                        tabs.Push(location)
             }
             hwnd := (window is Map && window.Has("hwnd")) ? window["hwnd"] : ""
-            windows.Push({Hwnd: IsInteger(hwnd) ? Integer(hwnd) : 0, Folder: folder, Other: other})
+            windows.Push({Hwnd: IsInteger(hwnd) ? Integer(hwnd) : 0, Folder: folder, Other: other, Tabs: tabs})
         }
         return windows
     }

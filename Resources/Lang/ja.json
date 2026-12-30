@@ -1469,6 +1469,7 @@
   "QuickSwitch.TagOpus": "Directory Opus",
   "QuickSwitch.TagOpusOther": "Directory Opus (反対側)",
   "QuickSwitch.TagArkeOther": "Arke (反対側)",
+  "QuickSwitch.TagArkeTab": "Arke (他のタブ)",
   "Recent.ConfirmForget": "'{1}' を最近の項目から削除しますか?",
   "Recent.ConfirmUnpin": "'{1}' のピン留めを解除しますか?",
   "Recent.PinnedHint": "ピン留めしました: 検索ボックスが空のときに {1} を表示します",
