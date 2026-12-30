@@ -3057,6 +3057,12 @@ class ExtensionTests {
             WinActivate("ahk_id " dialog.Hwnd), WinWaitActive("ahk_id " dialog.Hwnd, , 3)
             QuickSwitch._Check()
             eq("back to the dialog: from Explorer", QuickSwitch._fromManager, true)
+
+            ; A window that may be a dialog, its title not set yet (Blender's): looked at once more after its events are watched, once
+            GroupAdd("ALTRunBlenderDialogs", "QuickSwitch missed foreground dialog"), QuickSwitch._UnwatchWindow()
+            checked() => (checks := 0, QuickSwitch._Check(), Sleep(QuickSwitch.CheckDelayMs + 60), checks)
+            eq("may be a dialog: once more", checked(), 1)
+            eq("watched already: not again", checked(), 0)
         } finally {
             QuickSwitch._cameToFront := []
             QuickSwitch._UnwatchWindow()

@@ -210,10 +210,10 @@ class QuickSwitch {
     }
     static _checkDueSince := 0                                              ; when the check to come was set (A_TickCount; 0 = none)
 
-    ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above)
+    ; The UI thread of this window (one window at a time), with the events of its phase (see Phases above). false when it was watched already
     static _WatchWindow(hwnd, phase) {
         if (hwnd = QuickSwitch._watched && phase = QuickSwitch._phase)
-            return
+            return false
         QuickSwitch._UnwatchWindow()
         QuickSwitch._watched := hwnd, QuickSwitch._phase := phase
         ranges := QuickSwitch.Phases[phase]
@@ -225,6 +225,7 @@ class QuickSwitch {
             QuickSwitch._threadPoll := true
             Logger.Warn("QuickSwitch: cannot watch the events of a window (" phase "), checking every " QuickSwitch.PollMs " ms meanwhile")
         }
+        return true
     }
 
     static _UnwatchWindow() {
@@ -404,8 +405,12 @@ class QuickSwitch {
             QuickSwitch._AutoSwitch(active, switched ? previous : 0)
         if isDialog
             QuickSwitch._WatchWindow(active, "dialog"), QuickSwitch._WatchForeground(active)
-        else if QuickSwitch._MayBeDialog(active)
-            QuickSwitch._WatchWindow(active, "candidate")
+        else if QuickSwitch._MayBeDialog(active) {
+            ; Looked at once more after its events are watched: what changed between the look above and that raised none. Blender sets the
+            ; title a moment after its window is in front, and 3 of 102 opened on Windows CI weren't taken for a dialog (2026-12-30)
+            if QuickSwitch._WatchWindow(active, "candidate")
+                QuickSwitch._checkDueSince := A_TickCount, SetTimer(QuickSwitch._checkTimer, -QuickSwitch.CheckDelayMs)
+        }
         else if (active = QuickSwitch._foreground && (left := QuickSwitch.SettleMs - (A_TickCount - QuickSwitch._foregroundAt)) > 0) {
             QuickSwitch._WatchWindow(active, "settle")
             SetTimer(QuickSwitch._settleTimer, -left)                       ; then the title no longer counts: unwatched
