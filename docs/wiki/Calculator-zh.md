@@ -22,11 +22,11 @@
 
 ## 结构计算结果
 
-在 偏好设置 → 计算器 打开 "附带结构计算" (`Features.Calculator.StructuralCalc`) 后, 结果大于 2 × 保护层时下方附带两行结构计算:
+在 偏好设置 → 计算器 → 结构计算 打开 "附带结构计算" (`Features.Calculator.StructuralCalc`) 后, 结果大于 2 × 保护层时下方附带两行结构计算:
 - 把结果当作 **梁宽 (mm)**: 主筋根数和间距。根数 = ⌈(梁宽 − 2 × 保护层) / 最大间距⌉ + 1, 间距 = (梁宽 − 2 × 保护层) / (根数 − 1)
 - 把结果当作 **配筋面积 As (mm²)**: 每种直径需要的根数 (⌈As / 一根的面积⌉, 一根的面积 = π d² / 4)
 
-例如 `300*2` (600) 默认显示 `Beam width 600 mm: 3 main bars @ 260 c/c` 和 `As = 600 mm²: 5H13  3H16  2H20  2H25  1H32`。参数在同一页里修改:
+例如 `300*2` (600) 默认显示 `Beam width 600 mm: 3 main bars @ 260 c/c` 和 `As = 600 mm²: 5H13  3H16  2H20  2H25  1H32`。参数在同一个标签里修改, 没打开结构计算时是灰的:
 
 | 设置 | 键 | 默认 | 说明 |
 |---|---|---|---|
@@ -37,10 +37,12 @@
 
 偏好设置 → 计算器 页顶的 **启用计算器** (默认开) 和 功能 页的 "计算器" 是同一个设置, 两边同步。关掉时搜索窗口不再计算和换算, 页面其余设置变灰, 只有 **清空...** 还能点 (已保存的历史照样可以清空)。
 
-![偏好设置 → 计算器](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
+![偏好设置 → 计算器 → 结构计算](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator-structural.png)
 
 ## 计算历史
-在 偏好设置 → 计算器 勾选 "记住计算 (按 Enter 时)" (`Features.Calculator.History`, 默认关), 用到计算结果时 (`Enter` 复制、`Ctrl+Enter` 粘贴或者动作面板里的操作) 记下这条算式, 打字过程中不记。单位、进制、日期换算和单个数字不记。
+![偏好设置 → 计算器 → 结果和历史](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
+
+在 偏好设置 → 计算器 → 结果和历史 勾选 "记住计算 (按 Enter 时)" (`Features.Calculator.History`, 默认关), 用到计算结果时 (`Enter` 复制、`Ctrl+Enter` 粘贴或者动作面板里的操作) 记下这条算式, 打字过程中不记。单位、进制、日期换算和单个数字不记。
 
 - 输入算式时, 结果下面列出最近几条 ("显示条数", `HistoryCount`, 默认 3)
 - 只输入 `=` 列出全部 (最多 50 条, 最新的在前; 再用一次的移到最前)

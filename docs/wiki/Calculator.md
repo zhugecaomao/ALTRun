@@ -22,11 +22,11 @@ What you can do with a result (`→` or right-click opens the actions panel):
 
 ## Structural results
 
-With "Add structural results (main bars / rebar area)" (`Features.Calculator.StructuralCalc`) turned on in Preferences → Calculator, two lines of structural results are added below when the result is more than 2 × the cover:
+With "Add structural results (main bars / rebar area)" (`Features.Calculator.StructuralCalc`) turned on in Preferences → Calculator → Structural results, two lines of structural results are added below when the result is more than 2 × the cover:
 - The result as a **beam width (mm)**: number and spacing of main bars. Number = ⌈(width − 2 × cover) / max spacing⌉ + 1, spacing = (width − 2 × cover) / (number − 1)
 - The result as a **rebar area As (mm²)**: bars needed for each size (⌈As / area of one bar⌉, area of one bar = π d² / 4)
 
-For example `300*2` (600) shows `Beam width 600 mm: 3 main bars @ 260 c/c` and `As = 600 mm²: 5H13  3H16  2H20  2H25  1H32` by default. The parameters are on the same page:
+For example `300*2` (600) shows `Beam width 600 mm: 3 main bars @ 260 c/c` and `As = 600 mm²: 5H13  3H16  2H20  2H25  1H32` by default. The values are on the same tab; they are grayed out while structural results are off:
 
 | Setting | Key | Default | Description |
 |---|---|---|---|
@@ -37,10 +37,12 @@ For example `300*2` (600) shows `Beam width 600 mm: 3 main bars @ 260 c/c` and `
 
 **Turn on the calculator** at the top of Preferences → Calculator (on by default) is the same setting as "Calculator" on the Features page; the two stay in step. While it is off, the search window doesn't calculate or convert anything, and the rest of the page is grayed out except **Clear...** (the saved history can still be cleared).
 
-![Preferences → Calculator](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
+![Preferences → Calculator → Structural results](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator-structural.png)
 
 ## Calculation history
-Turn on "Remember calculations (on Enter)" (`Features.Calculator.History`, off by default) in Preferences → Calculator, and a calculation is remembered when you use its result (`Enter` to copy, `Ctrl+Enter` to paste, or an action), never while you type. Unit, number base and date conversions and single numbers aren't remembered.
+![Preferences → Calculator → Results and history](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-calculator.png)
+
+Turn on "Remember calculations (on Enter)" (`Features.Calculator.History`, off by default) in Preferences → Calculator → Results and history, and a calculation is remembered when you use its result (`Enter` to copy, `Ctrl+Enter` to paste, or an action), never while you type. Unit, number base and date conversions and single numbers aren't remembered.
 
 - While you type a calculation, the newest calculations are listed below its result ("Rows shown", `HistoryCount`, default 3)
 - Type `=` alone to list all of them (at most 50, newest first; using one again moves it to the top)

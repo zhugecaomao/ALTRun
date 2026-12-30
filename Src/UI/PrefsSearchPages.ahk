@@ -179,50 +179,37 @@ class PrefsSearchPages {
             ClipboardProvider.Clear()
     }
 
-    ; Calculator in sections: currency conversion and the amount in Chinese uppercase, the history, structural calculation (beam
-    ; main bars / steel area) and its parameters. The check box at the top is the one on the Features page too (FeatureToggle);
-    ; with it off the rest is grayed out, except Clear... (the history is still saved)
+    ; Calculator, on two tabs: the results and their history / the structural results (beam main bars, steel area) and their values. The check
+    ; box at the top is the one on the Features page too (FeatureToggle); with it off the rest is grayed out, except Clear... (the history is
+    ; still saved)
     static BuildCalculator() {
-        base := "Features.Calculator."
-        PrefsForm.BeginPage("Prefs.Page.Calculator", 150, true), page := PrefsForm._current
-        PrefsForm.Section("Prefs.Section.Calculator")
-        grayOut := ""
+        PrefsForm.BeginPage("Prefs.Page.Calculator", 146, true), page := PrefsForm._current
+        base := "Features.Calculator.", boxW := 120, grayOut := clear := count := remember := structural := "", beam := []   ; 120 as the other number boxes (Decisions 12-16)
         toggle := PrefsForm.FeatureToggle("Calculator", "Prefs.Toggle.Calculator", () => grayOut.Call())   ; also after a click on the Features page
-        after := page.Controls.Length
-        PrefsForm.Field(base "Decimals", "Prefs.CalcDecimals", 120, "number")   ; 120 as the other number boxes on this page
-        PrefsForm.Check(base "Currency", "Prefs.Currency")
-        PrefsForm.Check(base "RmbUppercase", "Prefs.RmbUppercase")
-        ; the calculation history (#583): [x] Remember calculations [Clear...] / Rows below a result [N]; Clear... at the right end of the row
-        PrefsForm.Section("Prefs.Section.CalcHistory")
-        x := PrefsForm.LabelX(), clearX := PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.WidthS
-        remember := PrefsForm.Add("Checkbox", "x" x " w" (clearX - 8 - x), I18n.T("Prefs.CalcHistory"))
-        remember.Value := PreferencesWindow.GetPath(PreferencesWindow.Working, base "History") ? 1 : 0
-        PrefsForm.Bind(base "History", () => remember.Value)
-        clear := PrefsPages.RowButton(remember, clearX, "Prefs.ClearRecent", (*) => PrefsSearchPages.ClearCalcHistory())
-        PrefsForm.Below(6, remember, clear)
-        PrefsForm.Sub(1)                                                    ; the number only matters while the box is checked: a dependent row
-        count := PrefsForm.Field(base "HistoryCount", "Prefs.CalcHistoryCount", 120, "number")   ; 120 as the beam values below (Decisions 12-16)
-        PrefsForm.Sub(0)
-        update := ""
-        remember.OnEvent("Click", (*) => ((remember.Value && !(IsInteger(count.Value) && count.Value > 0))
-            ? (count.Value := AppSettings.Defaults()["Features"]["Calculator"]["HistoryCount"]) : 0, update()))   ; checked with no number: the default
-        PrefsForm.Section("Prefs.Section.Structural")
-        structural := PrefsForm.Check(base "StructuralCalc", "Prefs.StructuralCalc")
-        PrefsForm.Sub(1)                                                    ; the beam values are only used for the structural results
-        first := page.Controls.Length + 1
-        ; two per row: cover / max spacing, prefix / sizes (the prefix first, as bars are written:
-        ; H16); four boxes 120 wide, narrower than a hotkey box (Pair narrows both columns alike when the right one wouldn't fit, and
-        ; the second row takes the first row's widths and right column); one description for each row (Pair shows the left one's)
-        beamRow := PrefsForm.Pair([base "RebarCover", "Prefs.RebarCover", 120, "number"], [base "MaxBarSpacing", "Prefs.MaxBarSpacing", 120, "number"])
-        barRow := PrefsForm.Pair([base "BarPrefix", "Prefs.BarPrefix", 120], [base "BarSizes", "Prefs.BarSizes", 120, "numbers"])
-        PrefsForm.AlignPairRows(beamRow, barRow)                            ; in case the second row's right label is the wider one
-        PrefsForm.Sub(0)
-        beam := []
-        Loop page.Controls.Length - first + 1
-            beam.Push(page.Controls[first + A_Index - 1])
+        after := page.Controls.Length, PrefsForm._y += 2
         update := (*) => (count.Enabled := remember.Value = 1, PrefsForm._EnableAll(beam, structural.Value = 1))
-        structural.OnEvent("Click", update)
-        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [clear], update)
+        Results() {
+            PrefsForm.Section("Prefs.Section.CalcResults")
+            PrefsForm.Row(base "Decimals", "Prefs.CalcDecimals", boxW, "number")
+            PrefsForm.Label("Prefs.CalcMoney", 1), PrefsForm.Checks([base "Currency", "Prefs.Currency"], [base "RmbUppercase", "Prefs.RmbUppercase"])
+            PrefsForm.Section("Prefs.Section.CalcHistory")                  ; #583
+            remember := PrefsForm.TitledCheck(base "History", "Prefs.CalcRemember", "Prefs.CalcHistory"), PrefsForm._y += 6   ; no description: as far from the next row as the others
+            count := PrefsForm.Row(base "HistoryCount", "Prefs.CalcHistoryCount", boxW, "number").Box
+            clear := PrefsForm.Button("Prefs.ClearRecent", (*) => PrefsSearchPages.ClearCalcHistory())
+            PrefsForm.AlignButton(clear, PrefsForm.InputX(), boxW)
+            remember.OnEvent("Click", (*) => ((remember.Value && !(IsInteger(count.Value) && count.Value > 0))
+                ? (count.Value := AppSettings.Defaults()["Features"]["Calculator"]["HistoryCount"]) : 0, update()))   ; checked with no number: the default
+        }
+        Structure() {
+            PrefsForm.Section("Prefs.Section.Structural")
+            structural := PrefsForm.TitledCheck(base "StructuralCalc", "Prefs.Section.CalcResults", "Prefs.StructuralCalc")
+            structural.OnEvent("Click", update)
+            PrefsForm.Section("Prefs.Section.CalcBeam")                     ; only used for the structural results
+            for row in [["RebarCover", "Prefs.RebarCover", "number"], ["MaxBarSpacing", "Prefs.MaxBarSpacing", "number"], ["BarPrefix", "Prefs.BarPrefix", "text"], ["BarSizes", "Prefs.BarSizes", "numbers"]]
+                beam.Push(PrefsForm.Row(base row[1], row[2], boxW, row[3]).All*)
+        }
+        tab := PrefsForm.Tabs(["Prefs.Calc.Tab.Results", Results], ["Prefs.Section.Structural", Structure])
+        grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab, clear], update)   ; the tabs can still be looked at while it is off
     }
 
     ; File types: just the keywords ("doc, pic, video, ...")

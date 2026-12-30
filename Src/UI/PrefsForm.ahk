@@ -744,18 +744,6 @@ class PrefsForm {
     }
     static SamePlace(a, b) => Trim(a) = b || Path.MissingEnv(a) = "" && Path.Full(a) = Path.Full(b)
 
-    ; Rows from Pair whose right boxes should start at the same x even when a later row's right label is wider:
-    ; move the right label and box of the other rows to the rightmost one
-    static AlignPairRows(rows*) {
-        target := 0
-        for row in rows
-            row.Second.GetPos(&x), target := Max(target, x)
-        for row in rows {
-            row.Second.GetPos(&x), row.Label2.GetPos(&labelX)
-            row.Second.Move(target), row.Label2.Move(labelX + target - x)
-        }
-    }
-
     ; A unit right after an input box, on its row (e.g. "Max length [100000] characters")
     static Unit(ctrl, textKey) {
         ctrl.GetPos(&x, &y, &w)
