@@ -984,6 +984,7 @@ class I18n {
         s["Prefs.EnglishInput.Mode"]   := "English mode of the current input method"
         s["Prefs.RestoreInput"]        := "Switch back when the window hides"
         s["Prefs.RestoreInput.Desc"]   := "Other programs get back the input method or mode you were using."
+        s["Prefs.SpaceKey"]            := "Space key"
         s["Prefs.SpaceToRun"]          := "Space runs the selected result (Shift+Space types a space)"
         s["Prefs.SwitchToRunning"]     := "Enter switches to a program that is already running"
         s["Prefs.SwitchToRunning.Desc"] := "Its window comes to the front instead of a new one starting; Shift+Enter starts another."

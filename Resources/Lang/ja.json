@@ -1443,6 +1443,7 @@
   "Prefs.SnippetSearchText.Desc": "3 文字以上で本文も検索します。本文だけが一致したものは、名前やキーワードが一致したものの後に表示します。",
   "Prefs.SpacePrefix": "空の検索欄でスペースを押すとファイルを検索",
   "Prefs.SpacePrefix.Desc": "続けて名前の一部を入力します。Backspace で通常の検索に戻ります。",
+  "Prefs.SpaceKey": "Space キー",
   "Prefs.SpaceToRun": "スペースで選択項目を実行 (Shift+スペースでスペースを入力)",
   "Prefs.SwitchToRunning": "Enter で実行中のプログラムに切り替える",
   "Prefs.SwitchToRunning.Desc": "新しく起動せずにそのウィンドウを前面に出します。Shift+Enter で新しく起動します。",
