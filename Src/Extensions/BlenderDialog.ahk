@@ -54,9 +54,9 @@ class BlenderDialog {
     }
 
     static _Jump(folder, dialog) {
-        started := A_TickCount
+        started := A_TickCount, asked := 0, pasted := 0
         loop {
-            BlenderDialog._MustBeInFront(dialog)
+            BlenderDialog._MustBeInFront(dialog), asked++
             shown := BlenderDialog._Copied("^l", 800)
             if BlenderDialog.IsFolder(shown)
                 break
@@ -66,7 +66,7 @@ class BlenderDialog {
                 SendInput("{Enter}")                                        ; another box was being edited
         }
         loop {                                                              ; again when a copy asked for above came late, over the folder
-            BlenderDialog._MustBeInFront(dialog)
+            BlenderDialog._MustBeInFront(dialog), pasted++
             if !ClipboardData.Write(folder)
                 throw Error("the clipboard is busy")
             if (BlenderDialog._Copied("^a^v", 2000) = folder)
@@ -79,6 +79,8 @@ class BlenderDialog {
         }
         BlenderDialog._MustBeInFront(dialog)
         SendInput("{Enter}")
+        if Logger.Enabled
+            Logger.Debug("QuickSwitch: Blender's folder box took [" folder "] after " (A_TickCount - started) " ms (asked for " asked ", pasted " pasted " times)")
     }
 
     static _MustBeInFront(dialog) {
