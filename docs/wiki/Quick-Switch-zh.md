@@ -111,9 +111,9 @@ PDF-XChange Editor 默认用 Windows 的标准对话框, 和别的程序一样�
 
 Blender 的文件窗口 (**Blender 文件视图**, 英文界面是 **Blender File View**) 是它自己画的, 打开、另存为、追加、关联、导入、导出等都用这一个窗口。文件夹面板、`Ctrl+G` 和自动跳转都能用。跳转后窗口进入那个文件夹, 下面的文件名保留, 刚刚输入的名字也保留。
 
-- 跳转的那一下 (大约半秒), ALTRun 会把鼠标移到这个窗口里, 完成后移回原处: Blender 的快捷键只对鼠标所在的窗口有效。这期间你自己动了鼠标, 就停在你移到的地方。
+- 跳转的那一下 (通常 0.1 秒左右, 有时接近 1 秒), ALTRun 会把鼠标移到这个窗口里, 完成后移回原处: Blender 的快捷键只对鼠标所在的窗口有效。这期间你自己动了鼠标, 就停在你移到的地方。
 - 跳转不会保存或打开文件。4 秒内 Blender 没有显示文件夹的输入框时 (例如正忙着处理很大的场景), ALTRun 就停在那里。
-- 文件窗口要是单独的窗口, Blender 默认就是这样。在 Blender 里把 **File Browser** 设成 **Maximized Area** (Edit → Preferences → Interface → Temporary Editors) 以后, 文件显示在主窗口里, 这时不支持。
+- 文件窗口要是单独的窗口, Blender 默认就是这样。在 Blender 里把 **File Browser** 设成 **Maximized Area** (Edit → Preferences → Interface) 以后, 文件显示在主窗口里, 这时不支持。
 - 按窗口标题识别, 支持 Blender 的英文、简体中文、繁体中文和日文界面。用其它语言时, 把 Blender 的语言改成其中一种, 或者取消语言下面的 **Interface** (Edit → Preferences → Interface → Translation), 让界面用英文。
 - 面板的搜索在这里只找文件夹, 不找文件。以管理员身份运行的 Blender 里不支持。
 - 用 3.6、4.5 和 5.3 版试过。

@@ -111,9 +111,9 @@ Untick **PDF-XChange Editor dialogs (open / save)** under **Supported dialogs** 
 
 Blender draws its own file window (**Blender File View**), one for all: **Open**, **Save As**, **Append**, **Link**, **Import**, **Export** and so on. The folder panel, `Ctrl+G` and automatic switching work in it. A jump goes to the folder; the file name at the bottom stays, also one you have just typed.
 
-- For the moment of the jump (about half a second) ALTRun moves the mouse into the window and back: Blender's keys only work in the window under the mouse. When you move the mouse meanwhile, it stays where you moved it.
+- For the moment of the jump (usually about 0.1 second, sometimes up to a second) ALTRun moves the mouse into the window and back: Blender's keys only work in the window under the mouse. When you move the mouse meanwhile, it stays where you moved it.
 - A jump never saves or opens the file. When Blender doesn't show the folder's box within 4 seconds, for example while it is busy with a large scene, ALTRun stops there.
-- It has to be a window of its own, which is Blender's default. With **File Browser** set to **Maximized Area** in Blender (Edit → Preferences → Interface → Temporary Editors) the files are shown in the main window, and ALTRun leaves that alone.
+- It has to be a window of its own, which is Blender's default. With **File Browser** set to **Maximized Area** in Blender (Edit → Preferences → Interface) the files are shown in the main window, and ALTRun leaves that alone.
 - The window is recognized by its title, with Blender in English, Simplified or Traditional Chinese, or Japanese. With Blender in another language, set its language to one of these, or untick **Interface** below the language (Edit → Preferences → Interface → Translation) so that the interface is in English.
 - The panel's search finds folders here, not files. Not in Blender running as administrator.
 - Tested with versions 3.6, 4.5 and 5.3.
