@@ -82,7 +82,7 @@ GIMP draws its own dialogs too. The folder panel, `Ctrl+G` and automatic switchi
 | Dialog | What a jump does |
 |---|---|
 | Open | The dialog goes to the folder |
-| Save, Export | The folder is put before the file name: `C:\Projects\Image.xcf`. The name stays. The file list below still shows the old folder; click **Save** or **Export** and the file goes into the new one. Another jump replaces the folder |
+| Save, Export | The folder is put before the file name: `C:\Projects\Image.xcf`. The name stays. The file list below still shows the old folder; click **Save** or **Export** and the file goes into the new one. Another jump replaces the folder (jump first, then change the name: a name typed over the whole box is cut short by it) |
 
 - A jump never presses **Save** or **Export**: in GIMP's dialogs, Enter with a name in the box saves at once.
 - Dialogs are recognized by their title, with GIMP in English, Simplified or Traditional Chinese, or Japanese. With GIMP in another language, set GIMP's language to one of these (Edit → Preferences → Interface).

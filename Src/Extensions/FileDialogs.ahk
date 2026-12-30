@@ -493,24 +493,24 @@ class FileDialogs {
             return FileDialogs._WaitForFolder(folder, dialog)
     }
 
-    ; A dialog of GTK (GIMP): Ctrl+L goes to its box, wherever the focus was.
-    ;   open: the folder and Enter goes there. No "\" at its end: GTK completes what is typed, after "\" with a file, and Enter would open
-    ;         that; a drive ends in "\", so what was completed (it is selected) is deleted first
-    ;   save: the folder goes before the name, and no Enter: with a name left in the box, Enter saves. The list stays where it was; Save
-    ;         puts the file into the folder. A second jump replaces the folder of the first
-    ; Windows CI, GIMP 3.2 (2026-12)
+    ; A dialog of GTK (GIMP): a key goes to its box, wherever the focus was.
+    ;   open: "/" (Ctrl+L would also close a box that is open, in GIMP 2.10), then the folder and Enter goes there. No "\" at its end: GTK
+    ;         completes what is typed, after "\" with a file, and Enter would open that; a drive ends in "\", so what was completed (it is
+    ;         selected) is deleted first
+    ;   save: Ctrl+L, the folder goes before the name, and no Enter: with a name left in the box, Enter saves. The list stays where it was;
+    ;         Save puts the file into the folder. A second jump replaces the folder of the first
+    ; Windows CI, GIMP 3.2 and 2.10 (2026-12)
     static _gtkPut := {Dialog: 0, Length: 0}
 
     static _JumpGtk(folder, dialog) {
         title := "", FileDialogs.LastTyped := true
         try title := WinGetTitle("ahk_id " dialog)
-        SendInput("^l")
         if FileDialogs.IsGtkOpenTitle(title) {
-            SendInput("^a"), SendText(folder), Sleep(200)
+            SendText("/"), SendInput("^a"), SendText(folder), Sleep(200)    ; as text: with an input method on, the key would be a Chinese mark
             return SendInput("{Delete}{Enter}")
         }
         put := FileDialogs._gtkPut, folder := RTrim(folder, "\") "\"
-        SendInput("{Home}" (put.Dialog = dialog ? "+{Right " put.Length "}" : ""))
+        SendInput("^l{Home}" (put.Dialog = dialog ? "+{Right " put.Length "}" : ""))
         SendText(folder)
         FileDialogs._gtkPut := {Dialog: dialog, Length: StrLen(folder)}
     }
