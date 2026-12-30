@@ -188,7 +188,8 @@ class PrefsToolPages {
         rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle", Summary: names, Boxes: files
             , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, files, true)})
         PrefsForm.Section("Prefs.Section.DateAppend")
-        texts := WindowLists.Boxes(base "AppendWindows", ["Prefs.DateTCComments", "ahk_class TCmtEditForm"], ["Prefs.DateNotepad4", "ahk_exe Notepad4.exe"])
+        texts := WindowLists.Boxes(base "AppendWindows", ["Prefs.DateTCComments", "ahk_class TCmtEditForm"], ["Prefs.DateNotepad", "ahk_exe notepad.exe"]
+            , ["Prefs.DateNotepad4", "ahk_exe Notepad4.exe"], ["Prefs.DateNotepadPP", "ahk_exe notepad++.exe"], ["Prefs.DateExcel", "ahk_class XLMAIN"])
         append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle", Summary: names, Boxes: texts
             , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, texts, false)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)

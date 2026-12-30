@@ -2030,9 +2030,9 @@ class PreferencesTests {
     static _DateStampChecks(eq, controls, find) {
         options := AppSettings.Defaults()["Extensions"]["AutoDate"], join := (lines) => TextTools.JoinList(lines), files := () => join(PreferencesWindow.BoundValue("Extensions.AutoDate.RenameWindows"))
         press := (key) => (SendMessage(0xF5, 0, 0, find(controls, "CheckBox", key)), Sleep(50)), ticked := ""
-        for key in ["Prefs.DateExplorer", "Prefs.DateDialogs", "Prefs.DateTC", "Prefs.DateArke", "Prefs.DateTCComments", "Prefs.DateNotepad4"]
+        for key in ["Prefs.DateExplorer", "Prefs.DateDialogs", "Prefs.DateTC", "Prefs.DateArke", "Prefs.DateTCComments", "Prefs.DateNotepad", "Prefs.DateNotepad4", "Prefs.DateNotepadPP", "Prefs.DateExcel"]
             ticked .= find(controls, "CheckBox", key).Value
-        eq("check boxes: all ticked by default", ticked, "111111")
+        eq("check boxes: all ticked by default but Notepad++, where Ctrl+D duplicates the line", ticked, "111111101")
         eq("untouched: the same lines, in the same order", files() " | " join(PreferencesWindow.BoundValue("Extensions.AutoDate.AppendWindows")), join(options["RenameWindows"]) " | " join(options["AppendWindows"]))
         press("Prefs.DateTC")
         eq("a box cleared: its lines are gone", files(), "ahk_class CabinetWClass, ahk_class Progman, ahk_class WorkerW, ahk_class #32770")

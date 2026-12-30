@@ -23,7 +23,22 @@ Only a date written in the current date format is recognized: after changing the
 The hotkey only acts while the focus is in the rename box; in a file list, `Ctrl+D` still does what the program does with it (Delete in File Explorer, for example).
 
 ## Appending a date to text
-In the windows chosen under **End of the text**, the hotkey goes to the end of the current line and types ` - date` (with the separator you chose): `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window (`ahk_class TCmtEditForm`) and in Notepad4.
+In the windows chosen under **End of the text**, the hotkey goes to the end of the current line and types ` - date` (with the separator you chose): `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window, Windows' Notepad, Notepad4, Excel and WPS Spreadsheets; the table [below](#choosing-where-it-works) has all of them.
+
+Some editors use `Ctrl+D` themselves, and a ticked program gives it up for the date stamp:
+
+| Program | Its own `Ctrl+D` | With its check box ticked |
+|---|---|---|
+| **Notepad (Windows)** | Windows 11: Rewrite (AI, needs a Microsoft account; still in the right-click menu and on the toolbar). Windows 10: nothing | The date at the end of the line |
+| **Notepad++** | Duplicates the line | The date at the end of the line. Not ticked by default |
+| **Excel / WPS Spreadsheets** | Fills down | While you edit a cell: the date at the cursor. Otherwise `Ctrl+D` still fills down |
+
+### Excel and WPS Spreadsheets
+The date is added only while a cell is being edited: press `F2` (the cursor is then at the end of the cell), double-click the cell or click in the formula bar, or just type, then press the hotkey: `Checked` becomes `Checked - 23.09.2026`. `Enter` keeps it, `Esc` takes it back. The date goes where the cursor is, so after a double-click in the middle of the text, move the cursor to the end first.
+
+With a cell only selected, the hotkey does nothing of ALTRun's: the program fills down as always, and no cell is overwritten.
+
+If the date doesn't appear while you edit a cell, turn on the log (Preferences → Advanced), press the hotkey in the cell and look for `AutoDate: Excel, focus in` in it, then [open an issue](https://github.com/zhugecaomao/ALTRun/issues) with that line and your Excel version.
 
 ## Choosing where it works
 ![Preferences → Date Stamp](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
@@ -37,16 +52,19 @@ Preferences → Date Stamp has one **Hotkey** for both actions; which one runs d
 | | **Total Commander** | Its main window and its rename and copy dialogs: `TTOTAL_CMD`, `TSTDTREEDLG`, `TCOMBOINPUT` |
 | | **Arke (version 0.15 or later)** | Its rename box (`F2`), see [Renaming files](#renaming-files) |
 | **End of the text** | **Total Commander's file comments** | `TCmtEditForm` |
+| | **Notepad (Windows)** | `ahk_exe notepad.exe` |
 | | **Notepad4** | `ahk_exe Notepad4.exe` |
+| | **Notepad++** | `ahk_exe notepad++.exe` |
+| | **Excel / WPS Spreadsheets** | `ahk_class XLMAIN` (both programs), only while a cell is being edited |
 
-All are ticked by default. In a program that isn't ticked, the hotkey does what the program itself does with it.
+All but Notepad++ are ticked by default. Settings saved before version 2026.12.16.136 keep their choice: tick Notepad and Excel yourself there. In a program that isn't ticked, the hotkey does what the program itself does with it.
 
-**Other programs** is for windows without a check box. Click **Detect...** beside it, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class Notepad++ ahk_exe notepad++.exe`, so other windows of the program aren't affected. A window that has a check box isn't added; a message names the box.
+**Other programs** is for windows without a check box. Click **Detect...** beside it, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class AkelPad4 ahk_exe AkelPad.exe`, so other windows of the program aren't affected. A window that has a check box isn't added; a message names the box.
 
-- **File names**: pick the window in which you rename files. The date stamp needs a standard text box there; a window the program draws itself has none, so it isn't added, and a message says so.
-- **End of the text**: any window you type in.
+- **File names**: pick the window in which you rename files. Excel doesn't belong here: its cells are under **End of the text**. The date stamp needs a standard text box there; a window the program draws itself has none, so it isn't added, and a message says so.
+- **End of the text**: any window you type in. Check first whether the program uses `Ctrl+D` itself: Word opens its Font dialog with it, VS Code selects the next same word.
 
-**Advanced...** opens the list itself, one window condition per line, to remove one or write it by hand, for example `ahk_exe notepad++.exe`. A line that belongs to a check box ticks that box instead of staying in the list. The [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at its bottom left lets you choose which line to add: program, window class or title.
+**Advanced...** opens the list itself, one window condition per line, to remove one or write it by hand, for example `ahk_exe AkelPad.exe`. A line that belongs to a check box ticks that box instead of staying in the list. The [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at its bottom left lets you choose which line to add: program, window class or title.
 
 ![The list of other programs: the finder tool at the bottom left adds a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 

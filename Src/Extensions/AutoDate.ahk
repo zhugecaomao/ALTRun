@@ -6,6 +6,7 @@
 ;      file name's extension; an existing date is updated to today. Arke (0.15.0+) draws its own rename box: it is read and
 ;      filled in through Arke's interface (Lib\Arke.ahk), in any Arke window, whatever RenameWindows says (#938).
 ;   2. text comments (windows in AppendWindows, e.g. TC's file comment box): adds separator + date at the end of the text.
+;      Excel and WPS Spreadsheets: only while a cell is being edited, at the cursor; at other times the key stays theirs (Ctrl+D fills down).
 ; Date format: see DateFormat (default dd.MM.yyyy). Separator: default " - ", "" puts the date right after the name (#830).
 ;
 ; Settings (ALTRun.json -> Extensions.AutoDate):
@@ -33,7 +34,7 @@ class AutoDate {
         try {
             HotIf((*) => WinActive("ahk_group ALTRunRenameWindows") && AutoDate.IsEditControl(AutoDate.FocusedControl()))
             Hotkey(options["Hotkey"], (*) => AutoDate._OnRename())
-            HotIfWinActive("ahk_group ALTRunAppendWindows")                 ; the same hotkey: the window decides
+            HotIf((*) => WinActive("ahk_group ALTRunAppendWindows") && AutoDate.MayAppend(QuickSwitch.ClassOf(WinExist("A")), AutoDate.FocusedControl()))   ; the same hotkey: the window decides
             Hotkey(options["Hotkey"], (*) => AutoDate._OnAppend())
             ; Arke: only while its rename box is open (asked when the key is pressed); in the file list the key stays Arke's
             if options["Arke"] {
@@ -130,11 +131,33 @@ class AutoDate {
         Arke.SetRenameText(hwnd, newText)
     }
 
+    ; Whether the hotkey may type into the window in front. Excel's main window, and WPS Spreadsheets', which has the same classes (12.2, on
+    ; Windows CI): only in the box for editing a cell (EXCEL6) or the formula bar (EXCEL<); in the sheet (EXCEL7) typing would replace the
+    ; selected cell. The log has the box's class, as Excel itself isn't on CI
+    static MayAppend(winClass, focused) {
+        if (winClass != "XLMAIN")
+            return true
+        editing := AutoDate.IsCellEdit(focused)
+        Logger.Debug("AutoDate: Excel, focus in " focused (editing ? "" : ": no cell is being edited, the key is Excel's"))
+        return editing
+    }
+    static IsCellEdit(classNN) => (SubStr(classNN, 1, 6) = "EXCEL6" || SubStr(classNN, 1, 6) = "EXCEL<")
+
     static _OnAppend() {
         Usage.Count("AutoDate")
+        text := AutoDate.Separator() AutoDate.Today(), paced := ActionCatalog.NeedsPacedKeys()
+        if AutoDate.IsCellEdit(AutoDate.FocusedControl()) {                 ; no End: in a cell being typed into it leaves the cell, and the date would replace the next one (WPS)
+            Win.WaitModifiersUp()
+            return SendInput("{Text}" text)
+        }
+        if paced {                                                          ; Windows 11's Notepad (#572)
+            Win.WaitModifiersUp()
+            SendEvent("{End}"), Sleep(30)
+            return ActionCatalog._SendText(text, true)
+        }
         SendInput("{End}")
         Sleep(10)
-        SendInput("{Blind}{Text}" AutoDate.Separator() AutoDate.Today())
+        SendInput("{Blind}{Text}" text)
     }
 
     ; Pure function, easy to test: a file name (with or without extension) -> the name with the date added / updated

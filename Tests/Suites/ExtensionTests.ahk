@@ -460,6 +460,9 @@ class ExtensionTests {
         eq("scintilla", AutoDate.IsEditControl("Scintilla1"), true)
         eq("file list", AutoDate.IsEditControl("DirectUIHWND3"), false)
         eq("no focus", AutoDate.IsEditControl(""), false)
+        ; Excel: only while a cell is being edited (in the cell, in the formula bar), not in the sheet or with an unknown focus; other programs always
+        eq("Excel: only while editing", AutoDate.MayAppend("XLMAIN", "EXCEL61") AutoDate.MayAppend("XLMAIN", "EXCEL<1") AutoDate.MayAppend("XLMAIN", "EXCEL71") AutoDate.MayAppend("XLMAIN", ""), "1100")
+        eq("other programs: always", AutoDate.MayAppend("Notepad", "Edit1") AutoDate.MayAppend("TCmtEditForm", ""), "11")
         eq("with ext", AutoDate.AddDateToName("Report.docx", today), "Report - 23.09.2026.docx")
         eq("update date", AutoDate.AddDateToName("Report - 01.01.2020.docx", today), "Report - 23.09.2026.docx")
         eq("update dash date", AutoDate.AddDateToName("Report-01.01.2020.docx", today), "Report - 23.09.2026.docx")
