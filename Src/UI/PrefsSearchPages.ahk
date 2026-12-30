@@ -117,22 +117,18 @@ class PrefsSearchPages {
                 rows.Push(page.Controls[from + A_Index])
             return rows
         }
-        check(title, setting, labelKey) {                                   ; one check box, with its title in the column of the labels
-            PrefsForm.Label(title, 1)
-            return PrefsForm.Checks([base setting, labelKey])[1]
-        }
         Opening() {
             PrefsForm.Section("Prefs.Section.ClipOpen")
             PrefsForm.Row(base "Hotkey", "Prefs.ClipHotkey", 120, "hotkey")
             PrefsForm.Row(base "Keyword", "Prefs.ClipKeyword", 120)
             PrefsForm.Section("Prefs.Section.ClipList")
-            check("Prefs.Page.Snippets", "ShowSnippets", "Prefs.ClipSnippets")   ; snippets after the entries (#889)
-            check("Prefs.ClipThumbs", "FillThumbnails", "Prefs.ClipFillThumbs")   ; also for images already in the history
+            PrefsForm.TitledCheck(base "ShowSnippets", "Prefs.Page.Snippets", "Prefs.ClipSnippets")   ; snippets after the entries (#889)
+            PrefsForm.TitledCheck(base "FillThumbnails", "Prefs.ClipThumbs", "Prefs.ClipFillThumbs")   ; also for images already in the history
         }
         Recording() {
             PrefsForm.Section("Prefs.Section.ClipRecording")
             PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", 120, "number")
-            check("Prefs.ClipTwice", "MergeDoubleCopy", "Prefs.ClipMerge")
+            PrefsForm.TitledCheck(base "MergeDoubleCopy", "Prefs.ClipTwice", "Prefs.ClipMerge")
             PrefsForm.Section("Prefs.Section.ClipNever")
             PrefsSearchPages.ClipPrograms := PrefsSearchPages._ClipTable(base "IgnoreApps")
         }
@@ -144,11 +140,11 @@ class PrefsSearchPages {
             PrefsForm.AlignButton(PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard()), PrefsForm.InputX(), boxW)
             kept := since(before)                                           ; also with the history off: for one saved before
             PrefsForm.Section("Prefs.Section.ClipSaving")
-            persist := check("Prefs.ClipHistory", "Persist", "Prefs.ClipPersist")
+            persist := PrefsForm.TitledCheck(base "Persist", "Prefs.ClipHistory", "Prefs.ClipPersist")
             before := page.Controls.Length                                  ; where and images: only while the history is kept after quitting (Prefs.ClipImages.Desc)
             PrefsForm.Row(base "LocalFiles", "Prefs.ClipStorage", "L", "choice", [0, 1, 2]   ; where it is stored (ClipboardProvider.PlaceStorage)
                 , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")])
-            images := check("Prefs.ClipPictures", "Images", "Prefs.ClipImages"), beforeCount := page.Controls.Length
+            images := PrefsForm.TitledCheck(base "Images", "Prefs.ClipPictures", "Prefs.ClipImages"), beforeCount := page.Controls.Length
             PrefsForm.Row(base "MaxImages", "Prefs.ClipMaxImages", boxW, "number")
             saving := since(before), counts := since(beforeCount)
             update := (*) => (PrefsForm._EnableAll(saving, persist.Value = 1), PrefsForm._EnableAll(counts, persist.Value = 1 && images.Value = 1))
@@ -170,7 +166,7 @@ class PrefsSearchPages {
         return table
     }
     ; covers: the name of the row that is for the program already ("" = none)
-    static DetectClip(info, lines, covers) => covers ? {Note: I18n.T("Prefs.DateDetect.Covered", covers), Row: covers} : WindowLists.AddName(info, lines)
+    static DetectClip(info, lines, covers) => covers ? WindowLists.Covered(covers) : WindowLists.AddName(info, lines)
 
     static ClearClipboard() {
         counts := ClipboardProvider.Counts()

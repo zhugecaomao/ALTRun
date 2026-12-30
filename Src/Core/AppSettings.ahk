@@ -756,7 +756,8 @@ class AppSettings {
                     "PasteDelay"  , 300,
                     "AutoExpand"  , 1,                                      ; typing prefix + keyword in any program expands it
                     "ExpandPrefix", ";",
-                    "ExpandExclude", AppSettings.DefaultExpandExclude.Clone()                 ; no expansion in these windows
+                    "ExpandExclude", AppSettings.DefaultExpandExclude.Clone(),                ; no expansion in these windows
+                    "ExpandExcludeOff", []                                  ; the user's own of those whose check box in Preferences was cleared: kept there, without effect
                 ),
                 "Clipboard", Map(
                     "Enabled"      , 1,

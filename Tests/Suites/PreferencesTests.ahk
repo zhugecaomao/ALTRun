@@ -2800,7 +2800,7 @@ class PreferencesTests {
     }
 
     ; Preferences → Snippets on three tabs: the list with its description (a link), searching and pasting, then auto-expansion with Keyword
-    ; prefix and Don't expand in one step in and grayed out with it
+    ; prefix and the table Don't expand in grayed out with it
     static SnippetsPage() {
         eq := (n, a, e) => TestRunner.Equal("SnippetsPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2808,45 +2808,51 @@ class PreferencesTests {
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             lefts := ""
-            for spec in [["Text", "Prefs.SnippetHotkey"], ["CheckBox", "Prefs.SnippetSearchText"], ["Text", "Prefs.PasteMode"], ["CheckBox", "Prefs.SnippetAutoExpand"]
-                       , ["Text", "Prefs.ExpandPrefix"], ["Text", "Prefs.ExpandExclude"]] {
+            for spec in [["Text", "Prefs.SnippetHotkey"], ["Text", "Prefs.PasteMode"], ["Text", "Prefs.SnippetExpansion"], ["Text", "Prefs.ExpandPrefix"], ["Text", "Prefs.Section.SnippetNever"]
+                       , ["CheckBox", "Prefs.SnippetSearchText"], ["CheckBox", "Prefs.SnippetAutoExpand"]] {
                 ctrl := find(controls, spec[1], spec[2]), x := "none"
                 if IsObject(ctrl)
                     ctrl.GetPos(&x)
                 lefts .= (lefts = "" ? "" : " ") x
             }
-            p0 := StrSplit(lefts, " ")[1], step := p0 + Win.Scale(PrefsForm.CheckIndent)
-            eq("auto-expansion's rows one step in", lefts, Format("{1} {1} {1} {1} {2} {2}", p0, step))
+            PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetHotkey")).GetPos(&boxX)
+            eq("the titles at one line, the check boxes at that of the boxes", lefts, Format("{1} {1} {1} {1} {1} {2} {2}", StrSplit(lefts, " ")[1], boxX))
             page := PreferencesWindow.Pages[PreferencesWindow._page], link := "", list := "", on := ""
             for ctrl in controls {
                 if (ctrl.Type = "Link")
                     link := ctrl
-                else if (ctrl.Type = "ListView")
+                else if (ctrl.Type = "ListView" && !IsObject(list))
                     list := ctrl
             }
             link.GetPos(, &linkY, , &linkH), list.GetPos(, &listY, , &listH), page.Tab.GetPos(, &tabY, , &tabH)
             eq("the description above the list, the list most of the tab", (linkY + linkH <= listY) " " (listH > tabH * 0.7), "1 1")
             eq("the description's placeholders are not filled in, its link is", RegExReplace(link.Text, "s).*(\{date\}).*(\{cursor\}).*(https://[^`"]+).*", "$1 $2 $3"), "{date} {cursor} " HelpProvider.WikiPage("Snippets"))
-            for ctrl in [list, find(controls, "Text", "Prefs.SnippetHotkey"), find(controls, "CheckBox", "Prefs.SnippetSearchText"), find(controls, "Text", "Prefs.PasteDelay"), find(controls, "CheckBox", "Prefs.SnippetAutoExpand"), find(controls, "Text", "Prefs.ExpandExclude")]
+            for ctrl in [list, find(controls, "Text", "Prefs.SnippetHotkey"), find(controls, "CheckBox", "Prefs.SnippetSearchText"), find(controls, "Text", "Prefs.PasteDelay"), find(controls, "CheckBox", "Prefs.SnippetAutoExpand"), PrefsListPages._snippetsPage.Table.List]
                 on .= PreferencesWindow.TabOf(page, ctrl)
             eq("what is on each tab", on, "122233")
             rows := ""                                                      ; each description under its box
-            for key in ["Prefs.SnippetHotkey", "Prefs.SnippetKeyword", "Prefs.PasteMode", "Prefs.PasteDelay", "Prefs.ExpandPrefix", "Prefs.ExpandExclude"]
+            for key in ["Prefs.SnippetHotkey", "Prefs.SnippetKeyword", "Prefs.PasteMode", "Prefs.PasteDelay", "Prefs.ExpandPrefix"]
                 PreferencesTests._Next(controls, find(controls, "Text", key)).GetPos(&x, &y, , &h), find(controls, "Text", key ".Desc").GetPos(&noteX, &noteY), rows .= Abs(noteX - x) <= 1 && noteY >= y + h
-            eq("each description below its box", rows, "111111")
+            eq("each description below its box", rows, "11111")
             ui := PrefsListPages._snippetsPage, saved := ui.Expand.Value
             prefix := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.ExpandPrefix"))
             keyword := PreferencesTests._Next(controls, find(controls, "Text", "Prefs.SnippetKeyword"))
             try {
                 for value in [1, 0] {
-                    PreferencesWindow.ShowTab(3), ui.Expand.Value := value, ui.Update.Call(), enabled := prefix.Enabled   ; (AutoHotkey disables what is on a tab not shown)
+                    PreferencesWindow.ShowTab(3), ui.Expand.Value := value, ui.Update.Call(), enabled := prefix.Enabled ui.Table.List.Enabled   ; (AutoHotkey disables what is on a tab not shown)
                     PreferencesWindow.ShowTab(2), enabled .= " " keyword.Enabled, PreferencesWindow.ShowTab(3)
-                    eq("grayed with auto-expansion (" value ")", enabled " " prefix.Enabled, value " 1 " value)
+                    eq("grayed with auto-expansion (" value ")", enabled " " prefix.Enabled, value value " 1 " value)
                 }
             } finally {
                 ui.Expand.Value := saved, ui.Update.Call()
             }
             eq("no group labels", IsObject(PreferencesTests._Find(controls, "Text", "Auto-expansion")), false)
+            table := ui.Table, list := table.List, base := "Features.Snippets.ExpandExclude", defaults := TextTools.JoinList(AppSettings.DefaultExpandExclude)
+            saved := () => TextTools.JoinList(PreferencesWindow.BoundValue(base)) " | " TextTools.JoinList(PreferencesWindow.BoundValue(base "Off"))
+            press := (row) => (list.Modify(0, "-Select"), list.Modify(row, "Select Focus"), SendMessage(0x100, 0x20, 0, list), Sleep(50))
+            eq("Don't expand in: a row for each of the default programs, as saved", table.Fixed " " saved(), AppSettings.DefaultExpandExclude.Length " " defaults " | ")
+            table.Add("ahk_exe game.exe"), press(9), eq("the user's own, turned off", saved(), defaults " | ahk_exe game.exe")
+            press(1), eq("Remote Desktop cleared", saved(), SubStr(defaults, StrLen("ahk_exe mstsc.exe, ") + 1) " | ahk_exe game.exe")
         } finally {
             PreferencesWindow.Close()
         }

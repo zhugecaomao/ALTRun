@@ -12,6 +12,16 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.148]
+
+测试版。
+
+Test build.
+
+### 改进
+- 设置页 **文字片段** 的 搜索和粘贴, 输入时展开 两个标签重新排版: 输入框和勾选框从同一条线开始, 左边有名称
+- 文字片段: **不展开的窗口** 改成一个表, 每行一个勾选框, 写着是远程桌面还是密码管理器. 用 **检测...** 自己加的程序也是一行, 想重新展开就取消勾选, 不用删掉. 已经保存的设置照旧
+
 ## [2026.12.16.147]
 
 测试版。
@@ -3610,7 +3620,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.147...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.148...HEAD
+[2026.12.16.148]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.147...2026.12.16.148
 [2026.12.16.147]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.146...2026.12.16.147
 [2026.12.16.146]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.145...2026.12.16.146
 [2026.12.16.145]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.144...2026.12.16.145

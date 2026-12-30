@@ -32,6 +32,9 @@ class WindowLists {
         return false
     }
 
+    ; Not added: the row of a CheckTable with this name is for the window already
+    static Covered(row) => {Note: I18n.T("Prefs.DateDetect.Covered", row), Row: row}
+
     ; The program, for lists that are about whole programs
     static AddProgram(info, lines) => (note := WindowLists.Listed(info, lines)) ? {Note: note} : {Line: (info.Exe != "") ? "ahk_exe " info.Exe : "ahk_class " info.Class}
 

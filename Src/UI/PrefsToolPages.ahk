@@ -54,7 +54,7 @@ class PrefsToolPages {
     ; without a box the date stamp can read and write; Arke has its own way (AutoDate.ArkeRenaming)
     static DetectDate(info, lines, covers, rename) {
         if (row := (rename && info.Class = "ArkeWindow") ? I18n.T("Prefs.DateArke") : covers)
-            return {Note: I18n.T("Prefs.DateDetect.Covered", row), Row: row}
+            return WindowLists.Covered(row)
         if (rename && info.SelfDrawn && !WindowLists.Listed(info, lines))
             return {Note: I18n.T("Prefs.DateDetect.SelfDrawn", info.Exe)}
         return WindowLists.AddKind(info, lines)

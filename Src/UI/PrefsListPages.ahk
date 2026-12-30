@@ -205,32 +205,44 @@ class PrefsListPages {
             PrefsForm.Section("Prefs.Section.SnippetSearch")
             PrefsForm.Row("Features.Snippets.Hotkey", "Prefs.SnippetHotkey", boxW, "hotkey")   ; lists all snippets (#889)
             PrefsForm.Row("Features.Snippets.Keyword", "Prefs.SnippetKeyword", boxW)
-            PrefsForm.Check("Features.Snippets.SearchText", "Prefs.SnippetSearchText")
+            PrefsForm.TitledCheck("Features.Snippets.SearchText", "Prefs.Col.Text", "Prefs.SnippetSearchText")
             PrefsForm.Section("Prefs.Section.SnippetPaste")
             PrefsForm.Row("Features.Snippets.PasteMode", "Prefs.PasteMode", boxW, "choice", ["Auto", "Clipboard", "Type"]
                 , [I18n.T("Prefs.PasteMode.Auto"), I18n.T("Prefs.PasteMode.Clipboard"), I18n.T("Prefs.PasteMode.Type")])
             PrefsForm.Row("Features.Snippets.PasteDelay", "Prefs.PasteDelay", boxW, "number")
         }
-        Expanding() {                                                       ; the rows that only matter while it is on: one step in and grayed out with it (Decisions 12-01)
+        Expanding() {                                                       ; the rows that only matter while it is on: grayed out with it
             PrefsForm.Section("Prefs.Section.SnippetExpand")
-            expand := PrefsForm.Check("Features.Snippets.AutoExpand", "Prefs.SnippetAutoExpand")
-            PrefsForm.Sub(1), from := page.Controls.Length
-            PrefsForm.Row("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", 120)               ; shorter than the list's box below it (maintainer 12-30)
-            PrefsForm.LinesButton("Features.Snippets.ExpandExclude", "Prefs.ExpandExclude", {Pick: "wintitle", DescBelowBox: true
-                , Summary: (lines) => WindowLists.Names(lines), Detect: (info, lines) => WindowLists.AddProgram(info, lines)})
-            PrefsForm.Sub(0)
+            expand := PrefsForm.TitledCheck("Features.Snippets.AutoExpand", "Prefs.SnippetExpansion", "Prefs.SnippetAutoExpand")
+            from := page.Controls.Length
+            PrefsForm.Row("Features.Snippets.ExpandPrefix", "Prefs.ExpandPrefix", 120)
+            PrefsForm.Section("Prefs.Section.SnippetNever")
+            table := PrefsListPages._ExpandTable("Features.Snippets.ExpandExclude")
             rows := []
             Loop page.Controls.Length - from
                 rows.Push(page.Controls[from + A_Index])
             update := (*) => PrefsForm._EnableAll(rows, expand.Value = 1)
             update()
             expand.OnEvent("Click", update)
-            PrefsListPages._snippetsPage := {Expand: expand, Update: update}
+            PrefsListPages._snippetsPage := {Expand: expand, Update: update, Table: table}
         }
         PrefsForm.Tabs(["Prefs.Section.Snippets", List], ["Prefs.Snippets.Tab.Search", SearchAndPaste], ["Prefs.Section.SnippetExpand", Expanding])
     }
 
     static _snippetsPage := ""
+
+    ; The programs snippets don't expand in: those of the default settings (AppSettings.DefaultExpandExclude), then the user's own
+    static _ExpandTable(path) {
+        rows := []
+        for each in [["mstsc", I18n.T("Prefs.ExpandMstsc")], ["ToDesk", "ToDesk"], ["SunloginClient", I18n.T("Prefs.ExpandSunlogin")], ["AnyDesk", "AnyDesk"], ["TeamViewer", "TeamViewer"], ["rustdesk", "RustDesk"]]
+            rows.Push([["ahk_exe " each[1] ".exe"], {Name: each[2], About: "Prefs.ExpandRemote", Desc: "Prefs.ExpandRemote.Desc"}])
+        for name in ["KeePass", "KeePassXC"]
+            rows.Push([["ahk_exe " name ".exe"], {Name: name, About: "Prefs.ClipPassword", Desc: "Prefs.ExpandPasswordTip"}])
+        table := CheckTable(rows, {Headers: ["Prefs.DateCol.Programs", "Prefs.Col.Kind"], Rows: 10, Tall: true
+            , Added: {Path: path, Off: path "Off", About: "Prefs.QSAdded", Desc: "Prefs.ExpandAddedTip"}})
+        table.Buttons("Prefs.ExpandExclude", (info, lines) => (row := table.Covers(info)) ? WindowLists.Covered(row) : WindowLists.AddProgram(info, lines))
+        return table
+    }
 
     ; "Add Examples" / "Add Built-ins": the texts that identify an item, so that a default already in the list is skipped (PrefsForm.AddMissing).
     ; Keywords may hold several, separated by commas: sharing any one of them counts. "" = nothing to compare

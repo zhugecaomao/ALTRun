@@ -225,6 +225,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | AutoExpand | 1 | Typing prefix + keyword in any program expands the snippet |
 | ExpandPrefix | `;` | Prefix for snippet expansion |
 | ExpandExclude | `["ahk_exe mstsc.exe", "ahk_exe ToDesk.exe", "ahk_exe SunloginClient.exe", "ahk_exe AnyDesk.exe", "ahk_exe TeamViewer.exe", "ahk_exe rustdesk.exe", "ahk_exe KeePass.exe", "ahk_exe KeePassXC.exe"]` | No expansion in these windows (each item: `ahk_exe`, `ahk_class` or part of the title); never in password boxes |
+| ExpandExcludeOff | `[]` | Windows you added in Preferences and then unticked: kept there, without effect |
 
 ### Clipboard
 | Key | Default | Description |
