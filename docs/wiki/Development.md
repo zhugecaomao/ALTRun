@@ -32,7 +32,7 @@ Src\UI\             SearchWindow (+ SearchSession, SearchKeys, ResultRows, Searc
                     ThemeManager + ThemePreview, IconCache, NavIcons, SyncEditor + SyncPreview (sync task editor and sync window)
 Src\Providers\      Search features, one class per feature
 Src\Extensions\     Features outside the search window: SnippetExpander, QuickSwitch (file dialogs; + QuickSwitchPanel, QuickSwitchFavorites,
-                    FileDialogs, FileManagers), AutoDate, CapsLockSwitch,
+                    FileDialogs, PdfxDialog, FileManagers), AutoDate, CapsLockSwitch,
                     AdminHelper (helper for administrator windows), DialogList (selects a file in an Open dialog's list, in a process of its own), ContentTypes (what a selection or file is), SelectionActions, CurrencyRates, UpdateChecker, ScriptUpdates (newer library scripts),
                     RoboSync + SyncJobs + SyncProgress (folder sync with robocopy), HiddenWindows (windows hidden until they are wanted again)
                     Screenshot\ (screenshots, long pictures, recording, pinned pictures, OCR: a script of its own. In ALTRun.exe it is a second script (resource SCREENSHOT),

@@ -21,7 +21,7 @@ Enable **Auto switch** in Preferences → Quick Switch to jump automatically whe
 
 Tick **Also jump when a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
-Under **Dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
+Under **Supported dialogs**, tick **Standard Open / Save dialogs** (window class `#32770`, on by default) for most programs, including AutoCAD and AutoCAD LT (see below; only dialogs with an Explorer file list count, so program windows that are dialogs themselves, such as System Information (msinfo32), are left alone); **Browse for Folder dialogs** (on by default) covers the older folder picker that only shows a folder tree (see below); **WPS Office dialogs (international / Chinese version)** (on by default) covers the ones WPS draws itself (see below); **GIMP dialogs (open / save / export)** (on by default) does the same for GIMP (see below), and **PDF-XChange Editor dialogs (open / save)** (on by default) for PDF-XChange Editor (see below); those of other programs that draw their own go in **Other dialogs**, for example those of Java programs (ALTRun types the folder into the dialog's file name box and presses Enter, which works in most Qt, GTK and Java file dialogs). Programs in **Never in** never switch; **No auto jump in** disables only automatic switching, and the hotkeys still work there. How to fill these three lists: next section.
 
 ## Adding a program with Detect
 
@@ -41,7 +41,7 @@ Dragging works too: press the button, keep the mouse button down, release it ove
 
 When there is nothing to add, a message says why:
 
-- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP). If it doesn't work, see whether that box is ticked.
+- **No need to add this dialog**: one of the check boxes above is for it (standard dialogs, Browse for Folder, WinRAR / 7-Zip, WPS Office, GIMP, PDF-XChange Editor). If it doesn't work, see whether that box is ticked.
 - **This window is in the list already**: with the line it matches.
 - **Doesn't look like an Open or Save dialog** (**Other dialogs** only): Quick Switch can't be used in that window. A dialog is recognized by its file name box, file list and buttons, or, when the program draws them itself, by its title (Open, Save, Select, Import, Export, Browse, or the Chinese words for them).
 
@@ -49,11 +49,11 @@ The page shows only the programs' names, and **(none)** for an empty list. **Adv
 
 ## Browse for Folder dialogs
 
-Many programs still pick a folder with the older "Browse for Folder" dialog: a folder tree with OK / Cancel and no file list. The folder panel and `Ctrl+G` work there too: the tree expands to the folder and selects it, and you still click OK yourself (pressing Enter in that dialog would mean OK). Untick **Browse for Folder dialogs** under **Dialogs** to leave these dialogs alone (`BrowseDialogs`). In programs running as administrator, see below.
+Many programs still pick a folder with the older "Browse for Folder" dialog: a folder tree with OK / Cancel and no file list. The folder panel and `Ctrl+G` work there too: the tree expands to the folder and selects it, and you still click OK yourself (pressing Enter in that dialog would mean OK). Untick **Browse for Folder dialogs** under **Supported dialogs** to leave these dialogs alone (`BrowseDialogs`). In programs running as administrator, see below.
 
 ## WinRAR and 7-Zip extract windows
 
-The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Dialogs** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
+The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extract", also "Copy" / "Move" in 7-Zip File Manager) count too: `Ctrl+G` or a click in the folder panel puts the folder into the destination box, and nothing more. Enter or OK there would start extracting, so ALTRun presses neither: check the other options and click OK yourself. They never jump by themselves (auto switch leaves them alone, as the program suggests a folder named after the archive). Untick **WinRAR / 7-Zip extract windows** under **Supported dialogs** to leave them alone (`ExtractDialogs`). Not in programs running as administrator.
 
 ## AutoCAD and AutoCAD LT
 
@@ -73,7 +73,7 @@ WPS Office draws its own Open and Save As dialogs. The folder panel, `Ctrl+G` an
 - The panel's search finds folders here, not files.
 - Not in WPS running as administrator.
 
-Untick **WPS Office dialogs (international / Chinese version)** under **Dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
+Untick **WPS Office dialogs (international / Chinese version)** under **Supported dialogs** to leave them alone (`WpsDialogs`). An older `ahk_class Qt5QWindowIcon` in **Other dialogs** is no longer needed for WPS and can be removed.
 
 ## GIMP
 
@@ -88,7 +88,24 @@ GIMP draws its own dialogs too. The folder panel, `Ctrl+G` and automatic switchi
 - Dialogs are recognized by their title, with GIMP in English, Simplified or Traditional Chinese, or Japanese. With GIMP in another language, set GIMP's language to one of these (Edit → Preferences → Interface).
 - The panel's search finds folders here, not files. Not in GIMP running as administrator.
 
-Untick **GIMP dialogs (open / save / export)** under **Dialogs** to leave them alone (`GimpDialogs`).
+Untick **GIMP dialogs (open / save / export)** under **Supported dialogs** to leave them alone (`GimpDialogs`).
+
+## PDF-XChange Editor
+
+PDF-XChange Editor uses Windows' standard dialogs by default, and those work like in any other program. With **Use system dialog boxes to open/save files and select folders** unticked in PDF-XChange (Preferences → General) it draws its own. The folder panel, `Ctrl+G` and automatic switching work in both kinds:
+
+| Its own dialog | What a jump does |
+|---|---|
+| Open Files | The dialog goes to the folder |
+| Save File As | The dialog goes to the folder, and the file name is put back: `Plan.pdf` stays `Plan.pdf` |
+
+- It usually takes a quarter of a second. PDF-XChange is sometimes busy for 2 to 3 seconds when it lists a folder: wait until the file name is back before you click **Save**.
+- When the dialog doesn't follow (it doesn't show the folder within 5 seconds), ALTRun stops there and doesn't press anything else. The file name box may be empty then: type the name again.
+- The dialogs are recognized by PDF-XChange's own names for their parts, not by their titles, so its language shouldn't matter (tested in English). Its other windows, such as its message boxes and Preferences, are left alone.
+- The panel's search finds folders here, not files. Not in PDF-XChange running as administrator.
+- Tested with version 11.1.
+
+Untick **PDF-XChange Editor dialogs (open / save)** under **Supported dialogs** to leave its own dialogs alone (`PdfxDialogs`).
 
 ## Programs tested
 
@@ -158,6 +175,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `ExtractDialogs` | `1` = also in the extract windows of WinRAR / 7-Zip: only the destination box is filled (see above); default `1` |
 | `WpsDialogs` | `1` = also in the Open / Save As dialogs of WPS Office (see above); default `1` |
 | `GimpDialogs` | `1` = also in the open, save and export dialogs of GIMP (see above); default `1` |
+| `PdfxDialogs` | `1` = also in the open and save dialogs PDF-XChange Editor draws itself (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
 | `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |
