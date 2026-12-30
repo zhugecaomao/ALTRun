@@ -147,7 +147,8 @@ jobs:
 
       # Screenshots get Windows 11-style rounded corners (the VM has no GPU acceleration, so the system draws none); the animations (APNG: demo.png on the README
       # front page, demo-*.png for the features) are assembled from the frames the "demo" scenes saved (rounded corners, shadow, blurred background);
-      # all with Pillow, corners and margins scaled by SHOT_SCALE (RoundCorners.py leaves images that already have rounded corners alone)
+      # all with Pillow, corners and margins scaled by SHOT_SCALE (RoundCorners.py leaves images that already have rounded corners alone).
+      # MakeHighlights.py puts the ones the README's highlights show on one background, all one size (docs/images/highlights)
       - name: Rounded corners and animations
         shell: pwsh
         timeout-minutes: 10                              # usually seconds; once it hung for 15 minutes waiting on pip (a network hang on the runner)
@@ -165,15 +166,18 @@ jobs:
           python Tests/Screenshots/RoundCorners.py docs/images/screenshots
           if ($LASTEXITCODE -ne 0) { throw "RoundCorners.py failed" }
           pwsh -NoProfile -File Tests/Screenshots/MakeDemos.ps1
+          if ($LASTEXITCODE -ne 0) { throw "MakeDemos.ps1 failed" }
+          python Tests/Screenshots/MakeHighlights.py
+          if ($LASTEXITCODE -ne 0) { throw "MakeHighlights.py failed" }
 
       # Only the screenshots this group changed or added
       - name: Collect the changed screenshots
         shell: pwsh
         run: |
-          New-Item -ItemType Directory shots-out -Force | Out-Null
+          New-Item -ItemType Directory shots-out/screenshots, shots-out/highlights -Force | Out-Null
           Set-Content shots-out/group.txt $env:GROUP                          # the artifact is never empty (download-artifact then finds every group)
-          $changed = @(git status --porcelain --untracked-files=all -- docs/images/screenshots | ForEach-Object { $_.Substring(3).Trim('"') })
-          foreach ($file in $changed) { Copy-Item $file shots-out/ }
+          $changed = @(git status --porcelain --untracked-files=all -- docs/images/screenshots docs/images/highlights | ForEach-Object { $_.Substring(3).Trim('"') })
+          foreach ($file in $changed) { Copy-Item $file "shots-out/$(Split-Path (Split-Path $file) -Leaf)/" }
           Write-Host "$($changed.Count) changed screenshot(s) in the $env:GROUP group"
         env:
           GROUP: ${{ matrix.group }}
@@ -203,10 +207,11 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
-          cp shots/*.png docs/images/screenshots/ 2>/dev/null || true
+          mkdir -p docs/images/highlights
+          for folder in screenshots highlights; do cp shots/$folder/*.png docs/images/$folder/ 2>/dev/null || true; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/images/screenshots
+          git add docs/images/screenshots docs/images/highlights
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           # [skip ci]: a push with GITHUB_TOKEN starts PR checks only after someone approves them (they waited with no jobs
           # and turned red when the PR closed); this commit only changes images, the commit before it was tested

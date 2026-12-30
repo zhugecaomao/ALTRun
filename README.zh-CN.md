@@ -50,72 +50,72 @@
 <td width="50%" align="center"><b>操作面板</b>: 按 <code>→</code> 用管理员身份运行、打开所在文件夹、复制路径、在这里打开终端... (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#操作面板">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/search.png" alt="搜索窗口"></td>
-<td width="50%"><img src="docs/images/screenshots/actions.png" alt="操作面板"></td>
+<td width="50%"><img src="docs/images/highlights/search.png" alt="搜索窗口"></td>
+<td width="50%"><img src="docs/images/highlights/actions.png" alt="操作面板"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>对话框快速跳转 (Quick Switch)</b>: 打开 / 保存对话框 (AutoCAD、WPS Office、GIMP、PDF-XChange Editor 也支持) 一键跳到资源管理器、Total Commander、Directory Opus、Arke 或 ZSDesk 里打开的文件夹 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Quick-Switch-zh">详情</a>)</td>
 <td width="50%" align="center"><b>选中内容的操作</b>: 在任何程序里选中文字、文件或网址, 按 <code>Ctrl+Alt+\</code>, 为这类内容设的命令排在最前 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Content-Types-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/demo-quickswitch.png" alt="对话框快速跳转: Ctrl+G 和文件夹面板把对话框跳到打开的文件夹"></td>
-<td width="50%"><img src="docs/images/screenshots/actions-file-type.png" alt="Markdown 文件: 自己的命令排在最前"></td>
+<td width="50%"><img src="docs/images/highlights/quickswitch.png" alt="对话框快速跳转: Ctrl+G 和文件夹面板把对话框跳到打开的文件夹"></td>
+<td width="50%"><img src="docs/images/highlights/actions-file-type.png" alt="Markdown 文件: 自己的命令排在最前"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>截图</b>: 按 <code>PrintScreen</code> 截取区域、窗口或整个屏幕, 加上箭头、文字、马赛克或聚光灯, 然后复制、保存或贴在屏幕最前面 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh">说明</a>)</td>
 <td width="50%" align="center"><b>长截图和录屏</b>: 自动滚动把整页拼成一张图, 录成 MP4 或 GIF, 还能识别图片里的文字, 都不联网 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Screenshots-zh#长截图">说明</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/screenshot-marks.png" alt="截图标注: 高亮、马赛克、方框、文字和箭头, 下面是工具条"></td>
-<td width="50%"><img src="docs/images/screenshots/screenshot-recording.png" alt="录屏: 红框里是录制的区域, 旁边是时间和停止按钮"></td>
+<td width="50%"><img src="docs/images/highlights/screenshot-marks.png" alt="截图标注: 高亮、马赛克、方框、文字和箭头, 下面是工具条"></td>
+<td width="50%"><img src="docs/images/highlights/screenshot-recording.png" alt="录屏: 红框里是录制的区域, 旁边是时间和停止按钮"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>剪贴板历史</b>: <code>Ctrl+Alt+C</code> 找回复制过的文字 (带格式)、文件和图片, 筛选后粘贴 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Clipboard-zh">详情</a>)</td>
 <td width="50%" align="center"><b>文字片段</b>: 在任何程序里输入 <code>;thx</code>, 展开成回复、签名或地址 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Snippets-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/demo-clipboard.png" alt="剪贴板历史: Ctrl+Alt+C, 筛选, Enter 粘贴"></td>
-<td width="50%"><img src="docs/images/screenshots/demo-snippets.png" alt="文字片段: ;thx 展开成一封回复"></td>
+<td width="50%"><img src="docs/images/highlights/clipboard.png" alt="剪贴板历史: Ctrl+Alt+C, 筛选, Enter 粘贴"></td>
+<td width="50%"><img src="docs/images/highlights/snippets.png" alt="文字片段: ;thx 展开成一封回复"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>文件搜索</b>: <code>空格</code> + 名称; 开着 Everything 时搜遍全盘, 否则用内置索引 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh">详情</a>)</td>
 <td width="50%" align="center"><b>按类型搜索</b>: <code>doc 报告</code> 只搜文档; 还有 <code>pic</code>、<code>video</code>、<code>zip</code>、<code>exe</code>、<code>cad</code>... 类型可以自己加 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh#文件类型和扩展名">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/files.png" alt="文件搜索"></td>
-<td width="50%"><img src="docs/images/screenshots/filetype.png" alt="按类型搜索: doc report 只搜文档"></td>
+<td width="50%"><img src="docs/images/highlights/files.png" alt="文件搜索"></td>
+<td width="50%"><img src="docs/images/highlights/filetype.png" alt="按类型搜索: doc report 只搜文档"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>浏览文件夹</b>: 输入路径; <code>Tab</code> 进入, <code>Backspace</code> 返回上一级 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/File-Search-zh#浏览文件夹">详情</a>)</td>
 <td width="50%" align="center"><b>拼音首字母</b>: <code>jsb</code> 找到记事本, 文件名也可以 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Usage-zh#怎样匹配">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/demo-browse.png" alt="浏览文件夹: 输入路径, Tab, 筛选, Backspace"></td>
-<td width="50%"><img src="docs/images/screenshots/pinyin.png" alt="拼音首字母"></td>
+<td width="50%"><img src="docs/images/highlights/browse.png" alt="浏览文件夹: 输入路径, Tab, 筛选, Backspace"></td>
+<td width="50%"><img src="docs/images/highlights/pinyin.png" alt="拼音首字母"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>窗口切换</b>: <code>w</code> + 标题或程序名, 切换到已经打开的窗口 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Window-Switching-zh">详情</a>)</td>
 <td width="50%" align="center"><b>菜单搜索</b>: <code>m</code> + 命令名的一部分, 执行打开 ALTRun 之前那个程序的菜单命令, 比如记事本、Total Commander (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Menu-Search-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/windows.png" alt="窗口切换"></td>
-<td width="50%"><img src="docs/images/screenshots/menu-search.png" alt="菜单搜索: m 加命令名的一部分, 在记事本里执行"></td>
+<td width="50%"><img src="docs/images/highlights/windows.png" alt="窗口切换"></td>
+<td width="50%"><img src="docs/images/highlights/menu-search.png" alt="菜单搜索: m 加命令名的一部分, 在记事本里执行"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>计算器</b>: <code>12*(3+4)</code>、<code>10 km in mi</code>、<code>255 in hex</code>、<code>today + 30 days</code>、<code>100 usd to cny</code>, 输入即出结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Calculator-zh">详情</a>)</td>
 <td width="50%" align="center"><b>网页搜索</b>: <code>g 关键词</code>、<code>bd 关键词</code> 或自己加的搜索引擎; 一个关键字可以同时打开几个网站 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Web-Search-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/demo-calculator.png" alt="计算器: 输入即出结果, 也能换算单位"></td>
-<td width="50%"><img src="docs/images/screenshots/websearch.png" alt="网页搜索"></td>
+<td width="50%"><img src="docs/images/highlights/calculator.png" alt="计算器: 输入即出结果, 也能换算单位"></td>
+<td width="50%"><img src="docs/images/highlights/websearch.png" alt="网页搜索"></td>
 </tr>
 <tr>
 <td width="50%" align="center"><b>脚本</b>: <code>.ahk</code>、<code>.ps1</code>、<code>.py</code> 脚本变成命令, 还能在你打字时列出实时结果 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Scripts-zh#实时结果">详情</a>)</td>
 <td width="50%" align="center"><b>主题</b>: 22 套内置主题, 每套三种密度, 可以跟随 Windows 浅色 / 深色模式; 也可以用<a href="https://zhugecaomao.github.io/ALTRun/theme.html">在线主题生成器</a>做自己的主题 (<a href="https://github.com/zhugecaomao/ALTRun/wiki/Themes-zh">详情</a>)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/screenshots/script-filter.png" alt="脚本的实时结果"></td>
-<td width="50%"><img src="docs/images/screenshots/prefs-appearance.png" alt="主题"></td>
+<td width="50%"><img src="docs/images/highlights/script-filter.png" alt="脚本的实时结果"></td>
+<td width="50%"><img src="docs/images/highlights/appearance.png" alt="主题"></td>
 </tr>
 </table>
 

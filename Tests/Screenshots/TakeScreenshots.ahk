@@ -95,6 +95,8 @@ class Shots {
             ["screenshot-marks", Shots.Theme, "", () => Shots.ScreenshotMarks()],    ; README: a screenshot being drawn on, with its toolbar
             ["screenshot-recording", Shots.Theme, "", () => Shots.ScreenshotRecording()],   ; README: an area being recorded
             ["demo-quickswitch", Shots.Theme, "", () => Shots.DemoQuickSwitch(), () => Shots.WriteRecentFolders()],   ; feature animations (README, site, Wiki)
+            ["highlight-quickswitch", Shots.Theme, "", () => Shots.DemoQuickSwitch("highlight-quickswitch"), () => Shots.WriteRecentFolders()],   ; at 150%, only for the README's highlights (MakeHighlights.py)
+            ["highlight-appearance",  Shots.Theme, "-Preferences Appearance", () => Shots.Preferences()],
             ["demo-clipboard",   Shots.Theme, "", () => Shots.DemoClipboard(), () => Shots.WriteClipboard()],
             ["demo-snippets",    Shots.Theme, "", () => Shots.DemoSnippets()],
             ["demo-browse",      Shots.Theme, "", () => Shots.DemoBrowse()],
@@ -891,14 +893,14 @@ class Shots {
 
     ; Quick Switch: the Open dialog in Travel; Ctrl+G jumps to the folder of the Explorer window in front (Annual Report 2026),
     ; Ctrl+Shift+G puts the caret in the panel's search box, "web" + Enter jumps to Website Redesign
-    static DemoQuickSwitch() {
+    static DemoQuickSwitch(name := "demo-quickswitch") {
         windows := Shots.QuickSwitch()
         dialog := windows[1], panel := windows[2]
         for window in windows
             DllCall("SetWindowPos", "Ptr", window, "Ptr", -1, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x13)   ; HWND_TOPMOST, no size / move / activate
         Shots.BackdropBehind(dialog)
         p := Shots.FrameRect(panel)
-        Shots.FramesStart("demo-quickswitch", Shots.Around([Shots.FrameRect(dialog), {X: p.X, Y: p.Y, W: p.W, H: p.H + Round(40 * Shots.Scale)}]), true)
+        Shots.FramesStart(name, Shots.Around([Shots.FrameRect(dialog), {X: p.X, Y: p.Y, W: p.W, H: p.H + Round(40 * Shots.Scale)}]), true)
         SendLevel(1)                                                        ; the hotkeys of another script (ALTRun) see these keys
         Shots.Frame(1800)
         WinActivate(dialog), Sleep(300)
