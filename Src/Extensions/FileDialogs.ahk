@@ -29,7 +29,7 @@ class FileDialogs {
             return true
         if (QuickSwitch._ExtractEnabled() && QuickSwitch._Matches("ahk_group ALTRunExtractDialogs", hwnd) && FileDialogs.ExtractPathBox(hwnd))
             return true
-        if FileDialogs.IsWpsDialog(hwnd)
+        if (FileDialogs.IsWpsDialog(hwnd) || FileDialogs.IsGimpDialog(hwnd))
             return true
         return QuickSwitch._Matches("ahk_group ALTRunDialogs", hwnd) && FileDialogs.LooksLikeFileDialog(winClass, controls, title)
     }
@@ -47,6 +47,21 @@ class FileDialogs {
 
     static LooksLikeWpsDialog(winClass, title, ownerClass) => winClass = "Qt5QWindowIcon" && ownerClass = "OpusApp" && (title = "" || TextTools.Match(title, "^(打开|另存)") > 0)
 
+    ; GIMP (GTK) draws its dialogs itself: no controls, and every window is the same class, so it is their titles, as GIMP has them in
+    ; ALTRun's four languages (3.0 and 2.10). Exactly these: the main window says "(imported)", the options of a format "Export Image as PNG"
+    static GimpOpenTitles := "Open Image|Open Image as Layers|打开图像|作为图层打开图像|開啟影像|開啟影像作為圖層|画像ファイルを開く|レイヤーとして画像ファイルを開く"
+    static GimpSaveTitles := "Save Image|Save a Copy of the Image|Export Image|保存图像|保存图像的副本|导出图像|儲存影像|儲存影像的副本|匯出影像|画像の保存|画像のコピーを保存|画像のエクスポート|画像をエクスポート"
+
+    static IsGimpDialog(hwnd) {
+        if !QuickSwitch._Matches("ahk_group ALTRunGimpDialogs", hwnd)
+            return false
+        try return FileDialogs.LooksLikeGimpDialog(WinGetProcessName(hwnd), WinGetClass(hwnd), WinGetTitle(hwnd))
+        return false
+    }
+
+    static LooksLikeGimpDialog(exe, winClass, title) => winClass = "gdkWindowToplevel" && TextTools.Match(exe, "i)^gimp[-\d.]*\.exe$") > 0
+        && InStr("|" FileDialogs.GimpOpenTitles "|" FileDialogs.GimpSaveTitles "|", "|" title "|", true) > 0
+
     ; For "Detect..." in Preferences (PrefsToolPages.DetectDialog), whatever is ticked there; info: WindowPicker.Info.
     ; The check box a dialog belongs to (its text's key, "": none)
     static CheckBoxFor(info) {
@@ -58,6 +73,8 @@ class FileDialogs {
             return "Prefs.QSExtract"
         if (TextTools.Match(info.Exe, "i)^(wps|et|wpp)\.exe$") && FileDialogs.LooksLikeWpsDialog(info.Class, info.Title, QuickSwitch.ClassOf(DllCall("GetWindow", "Ptr", info.Hwnd, "UInt", 4, "Ptr"))))
             return "Prefs.QSWps"
+        if FileDialogs.LooksLikeGimpDialog(info.Exe, info.Class, info.Title)
+            return "Prefs.QSGimp"
         return (info.Class = "#32770" && FileDialogs.LooksLikeFileDialog(info.Class, controls, info.Title)) ? "Prefs.QSStandard" : ""
     }
 
@@ -460,6 +477,8 @@ class FileDialogs {
                 return FileDialogs._WaitForFolder(folder, dialog, box)
             }
         }
+        if (method = "gtk")
+            return FileDialogs._JumpGtk(folder, dialog)
         if (method = "wps") {                                               ; Enter with the focus anywhere else would save or open
             if !FileDialogs._FocusWpsName(dialog) {
                 Logger.Warn("QuickSwitch: no jump, the caret isn't in the file name box of the WPS dialog")
@@ -473,6 +492,30 @@ class FileDialogs {
         if (method = "address")
             return FileDialogs._WaitForFolder(folder, dialog)
     }
+
+    ; A dialog of GTK (GIMP): Ctrl+L goes to its box, wherever the focus was.
+    ;   open: the folder and Enter goes there. No "\" at its end: GTK completes what is typed, after "\" with a file, and Enter would open
+    ;         that; a drive ends in "\", so what was completed (it is selected) is deleted first
+    ;   save: the folder goes before the name, and no Enter: with a name left in the box, Enter saves. The list stays where it was; Save
+    ;         puts the file into the folder. A second jump replaces the folder of the first
+    ; Windows CI, GIMP 3.2 (2026-12)
+    static _gtkPut := {Dialog: 0, Length: 0}
+
+    static _JumpGtk(folder, dialog) {
+        title := "", FileDialogs.LastTyped := true
+        try title := WinGetTitle("ahk_id " dialog)
+        SendInput("^l")
+        if FileDialogs.IsGtkOpenTitle(title) {
+            SendInput("^a"), SendText(folder), Sleep(200)
+            return SendInput("{Delete}{Enter}")
+        }
+        put := FileDialogs._gtkPut, folder := RTrim(folder, "\") "\"
+        SendInput("{Home}" (put.Dialog = dialog ? "+{Right " put.Length "}" : ""))
+        SendText(folder)
+        FileDialogs._gtkPut := {Dialog: dialog, Length: StrLen(folder)}
+    }
+
+    static IsGtkOpenTitle(title) => InStr("|" FileDialogs.GimpOpenTitles "|", "|" title "|", true) || TextTools.Match(title, "i)^(open|打开)") > 0
 
     ; Puts the focus into the file name box of a WPS dialog; false when the caret didn't get there. The box is drawn like the rest of the
     ; dialog, always at the same distance from the bottom right corner, and the thread has a caret once a text box was clicked. (Without
@@ -731,11 +774,14 @@ class FileDialogs {
     ;             Enter in the address bar only goes there
     ;   type    = a dialog a program draws itself (WPS / Qt, GTK, Java...): type into the focused file name box, Enter.
     ;             No Alt+D there: it isn't the address bar and may press some button of the dialog
+    ;   gtk     = one that GTK draws (GIMP): Enter there can save or open a file, see _JumpGtk
     static JumpMethod(className, hasEdit, hasOk := false) {
         if (hasEdit && hasOk && className = "#32770")
             return "message"
         if hasEdit
             return "edit"
+        if (className = "gdkWindowToplevel")
+            return "gtk"
         return (className = "#32770") ? "address" : "type"
     }
 }

@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.135]
+
+测试版。
+
+Test build.
+
+### 新增
+- 对话框跳转支持 **GIMP**: 打开, 保存, 导出图像的对话框里, 文件夹面板, `Ctrl+G` 和自动跳转都能用. 打开时进入那个文件夹; 保存和导出时把文件夹写在文件名前面, 文件名保留, 不会替你存盘. 偏好设置 → 对话框跳转里新增一个勾选框, 默认勾选. Wiki 里列出了试过的软件: Chrome, Firefox, VS Code, Notepad++, LibreOffice 都不用设置
+
 ## [2026.12.16.134]
 
 测试版。
@@ -3465,7 +3474,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.134...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.135...HEAD
+[2026.12.16.135]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.134...2026.12.16.135
 [2026.12.16.134]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.133...2026.12.16.134
 [2026.12.16.133]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.132...2026.12.16.133
 [2026.12.16.132]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.131...2026.12.16.132
