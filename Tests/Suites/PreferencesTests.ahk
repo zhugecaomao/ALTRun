@@ -2730,6 +2730,14 @@ class PreferencesTests {
                 for key in ["Prefs.Hotkey", "Prefs.SecondaryHotkey", "Prefs.DoubleTap", "Prefs.Language", "Prefs.FileManager", "Prefs.Browser", "Prefs.TextEditor"]
                     on .= PreferencesWindow.TabOf(page, find(controls, "Text", key))
                 eq("what is on each tab", on, "111112211" "1112222")
+                left(ctrl) => (ctrl.GetPos(&x), x " ")
+                labels := column := ""
+                for key in ["Prefs.Hotkey", "Prefs.SecondaryHotkey", "Prefs.General.Sides", "Prefs.DoubleTap", "Prefs.General.Startup", "Prefs.General.Updates", "Prefs.General.Tray", "Prefs.General.Menus", "Prefs.FileManager", "Prefs.Browser", "Prefs.TextEditor"]
+                    label := find(controls, "Text", key), labels .= left(label), column .= left(PreferencesTests._Next(controls, label))
+                for key in ["Prefs.DoubleTapNotInGames", "Prefs.StartMenu", "Prefs.SwitchToOpenFolder", "Prefs.FolderNewTab"]
+                    column .= left(find(controls, "CheckBox", key))
+                eq("the names at one line", TextTools.Replace(labels, "^(\d+ )\1{10}$", "same"), "same")
+                eq("boxes and check boxes at another", TextTools.Replace(column, "^(\d+ )\1{14}$", "same"), "same")
                 games := find(controls, "CheckBox", "Prefs.DoubleTapNotInGames")
                 box := ""
                 for ctrl in controls
