@@ -1871,11 +1871,11 @@ class I18n {
         s["Prefs.DateDetect.Covered"]   := "No need to add this window: the check box `"{1}`" is for it."
         s["Prefs.RenameWindows"]        := "Other programs"
         s["Prefs.RenameWindows.Desc"]   := "While renaming: Report.docx → {1}; an existing date becomes today's."
-        s["Prefs.RenameWindows.Help"]   := "Other windows where the hotkey adds the date while you rename a file, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title. The check boxes above are for File Explorer, the desktop, standard dialogs, Total Commander and Arke.`n`nThe date goes before the extension: Report.docx → {1}; a date that is already there becomes today's."
+        s["Prefs.RenameWindows.Help"]   := "Other windows where the hotkey adds the date while you rename a file, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title. File Explorer, the desktop, standard dialogs, Total Commander and Arke have check boxes on the page.`n`nThe date goes before the extension: Report.docx → {1}; a date that is already there becomes today's."
         s["Prefs.DateDetect.SelfDrawn"] := "This window of {1} draws its own boxes, so the date stamp can't read or change a file name in it. Nothing was added."
         s["Prefs.AppendWindows"]        := "Other programs"
         s["Prefs.AppendWindows.Desc"]   := "At the end of the current line: Checked → Checked{1}."
-        s["Prefs.AppendWindows.Help"]   := "Other windows where the hotkey adds the date at the end of the current line, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title, for example ahk_exe notepad++.exe. The check boxes above are for Total Commander's file comments and Notepad4.`n`nChecked → Checked{1}"
+        s["Prefs.AppendWindows.Help"]   := "Other windows where the hotkey adds the date at the end of the current line, one per line: ahk_class ClassName, ahk_exe program.exe or part of the title, for example ahk_exe notepad++.exe. Total Commander's file comments and Notepad4 have check boxes on the page.`n`nChecked → Checked{1}"
         ; Advanced
         s["Prefs.EditJson"]            := "Edit ALTRun.json..."
         s["Prefs.EditJson.Desc"]       := "Every setting is in it, even ones not shown here. ALTRun reloads when you save it."
