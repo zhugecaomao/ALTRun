@@ -100,7 +100,7 @@ class PrefsForm {
         PrefsForm.Below(3, ctrl)
         line := PrefsForm.Add("Text", "w" PrefsForm.ContentW " h1 0x10")                    ; SS_ETCHEDHORZ
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 4 : 10, line)
-        PrefsForm.Desc(labelKey, PrefsForm.ContentX)
+        return PrefsForm.Desc(labelKey, PrefsForm.ContentX)
     }
 
     static HasDesc(labelKey) {
@@ -428,11 +428,10 @@ class PrefsForm {
     ;   DescBelowBox: true = the description below the box, on a page of rows from Row
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
-        boxes := (IsObject(options) && options.HasOwnProp("Boxes")) ? options.Boxes : ""   ; WindowLists.Boxes: check boxes have some of the lines
-        value := boxes ? boxes.Others : PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         state := {Lines: (value is Array) ? value.Clone() : []}
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
-        parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : boxes ? boxes.Take : (lines) => lines
+        parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
         check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
         pick := (IsObject(options) && options.HasOwnProp("Pick")) ? options.Pick : ""      ; "wintitle" / "exe": windows can be picked (WindowPicker)
         detect := (IsObject(options) && options.HasOwnProp("Detect")) ? options.Detect : "", width := detect ? PrefsForm.WidthD : PrefsForm.WidthS
@@ -444,7 +443,7 @@ class PrefsForm {
                 , (info) => PrefsForm._Detected(detect.Call(info, state.Lines), labelKey, state, box, summarize), I18n.T("WindowPicker.Detect.Tip"))
         button := PrefsForm.Add("Button", "x" buttonX (detect ? " yp w" : " yp-1 w") width " h" (boxH + 2), I18n.T(detect ? "Prefs.AdvancedList" : "Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
-        PrefsForm.Bind(path, () => boxes ? boxes.All.Call(state.Lines) : state.Lines)
+        PrefsForm.Bind(path, () => state.Lines)
         if (IsObject(options) && options.HasOwnProp("Tip")) {                ; a full page: the description comes up beside the box
             InfoTip.Add([label, box], box, I18n.T(labelKey), I18n.T(labelKey ".Desc"))
             return PrefsForm.Below(8, box, button)

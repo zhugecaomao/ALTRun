@@ -949,8 +949,10 @@ class AppSettings {
                     "Separator"    , " - ",                                 ; before the date; "" = right after the name (#830)
                     "Hotkey"       , "^d",                                  ; one hotkey: the window decides between renaming and appending
                     "RenameWindows", ["ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW", "ahk_class #32770", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"],   ; TC: main window, dialogs, rename box
+                    "RenameWindowsOff", [],                                 ; the user's own of those whose check box in Preferences was cleared: kept there, without effect
                     "Arke"         , 1,                                     ; Arke's rename box, through its interface (#938)
-                    "AppendWindows", ["ahk_class TCmtEditForm", "ahk_exe notepad.exe", "ahk_exe Notepad4.exe", "ahk_class XLMAIN"]
+                    "AppendWindows", ["ahk_class TCmtEditForm", "ahk_exe notepad.exe", "ahk_exe Notepad4.exe", "ahk_class XLMAIN"],
+                    "AppendWindowsOff", []
                 ),
                 "TypeToSearch", Map(
                     "Enabled", 0                                            ; typing in File Explorer's file list searches that folder, as in Listary; on: Explorer's own type-to-select is lost

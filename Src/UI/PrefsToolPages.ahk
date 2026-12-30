@@ -34,29 +34,7 @@ class PrefsToolPages {
             rows.Push([base each[1], each[2]])
         table := PrefsToolPages.Dialogs := CheckTable(rows, {Headers: ["Prefs.QSCol.Dialogs", "Prefs.QSCol.Covers"], Rows: 9, Shield: base "AdminDialogs"   ; its row asks for UAC (AdminHelper)
             , Added: {Path: base "DialogWindows", Off: base "DialogWindowsOff", About: "Prefs.QSAdded", Desc: "Prefs.QSAdded.Desc"}})
-        width := PrefsForm.WidthD, left := PrefsForm.LabelX()
-        detect := PrefsForm.Add("Button", "x" left " w" width " h" PrefsForm.ButtonH, "  " I18n.T("WindowPicker.Detect"))
-        WindowPicker.AddTo(detect, Detected, I18n.T("WindowPicker.Detect.Tip"))
-        PrefsForm.Add("Button", "x" (left + width + 8) " w" width " h" PrefsForm.ButtonH, I18n.T("Prefs.AdvancedList")).OnEvent("Click", Advanced)
-        top := PrefsForm._y, note := PrefsForm.Desc("Prefs.QSOtherDialogs", left + 2 * width + 20)
-        note.GetPos(, , , &noteH), note.Move(, top + (PrefsForm.ButtonH - noteH) // 2)
-        PrefsForm._y := top, PrefsForm.Below(8, detect)
-        return table
-
-        Detected(info) {
-            result := PrefsToolPages.DetectDialog(info, table.Lines())
-            if result.HasOwnProp("Row")
-                table.Select(result.Row)
-            if result.HasOwnProp("Note")
-                return MsgBox(result.Note, I18n.T("Prefs.QSOtherDialogs"), "Iconi Owner" PreferencesWindow.Gui.Hwnd)
-            table.Add(result.Line)
-        }
-        Advanced(*) {
-            state := {Lines: table.Lines()}, before := state.Lines
-            PrefsForm.EditLines("Prefs.QSOtherDialogs", state, {Value: ""}, (lines) => "", , , "wintitle")
-            if (state.Lines != before)
-                table.Edited(state.Lines)
-        }
+        table.Buttons("Prefs.QSOtherDialogs", (info, lines) => PrefsToolPages.DetectDialog(info, lines))
     }
 
     ; "Detect..." of "Other dialogs". Not added: a dialog one of the rows is for ({Row}: its name), one listed already, a window Quick Switch wouldn't
@@ -71,12 +49,12 @@ class PrefsToolPages {
         return {Line: WindowLists.KindLine(info)}
     }
 
-    ; "Detect..." of the date stamp's lists. boxes: WindowLists.Boxes, windows with a check box aren't added. The kind of window, not only the
-    ; program: Total Commander's rename box and its comment window belong to different lists. For file names, not a window without a box the
-    ; date stamp can read and write; Arke has its own way (AutoDate.ArkeRenaming)
-    static DetectDate(info, lines, boxes, rename) {
-        if (key := (rename && info.Class = "ArkeWindow") ? "Prefs.DateArke" : boxes.Covers.Call(info))
-            return {Note: I18n.T("Prefs.DateDetect.Covered", I18n.T(key))}
+    ; "Detect..." of the date stamp's tables. covers: the name of the row that is for the window ("" = none), which isn't added then. The kind of
+    ; window, not only the program: Total Commander's rename box and its comment window belong to different lists. For file names, not a window
+    ; without a box the date stamp can read and write; Arke has its own way (AutoDate.ArkeRenaming)
+    static DetectDate(info, lines, covers, rename) {
+        if (row := (rename && info.Class = "ArkeWindow") ? I18n.T("Prefs.DateArke") : covers)
+            return {Note: I18n.T("Prefs.DateDetect.Covered", row), Row: row}
         if (rename && info.SelfDrawn && !WindowLists.Listed(info, lines))
             return {Note: I18n.T("Prefs.DateDetect.SelfDrawn", info.Exe)}
         return WindowLists.AddKind(info, lines)
@@ -99,8 +77,6 @@ class PrefsToolPages {
         PrefsForm.Field(base "MenuHotkey", "Prefs.QSMenu", "K", "hotkey")
     }
 
-    ; Date stamp (AutoDate): hotkeys and target windows for renaming files and for comment boxes, in sections; with it off (the check box
-    ; at the top) the rest is grayed out
     ; Screenshots, on three tabs in the order they are used: taking one / copying and saving it / pinned pictures, recordings and long screenshots.
     ; One setting a row, all boxes at one line and the drop-downs alike in width; what each one does comes up beside it (Tip)
     static BuildScreenshot() {
@@ -196,37 +172,47 @@ class PrefsToolPages {
         return texts
     }
 
+    ; Date stamp (AutoDate): the hotkey and the date, then the programs it works in, a table for file names and one for text; with it off (the
+    ; check box at the top) the rest is grayed out
+    static DateTables := ""                                                 ; {Files, Texts}, for the tests
     static BuildDateStamp() {
-        base := "Extensions.AutoDate.", names := (lines) => WindowLists.Names(lines)
+        base := "Extensions.AutoDate."
         PrefsForm.BeginPage("Prefs.Page.DateStamp", 140, true), page := PrefsForm._current
         PrefsForm.Section("Prefs.AutoDate")
-        toggle := PrefsForm.Check(base "Enabled", "Prefs.Toggle.AutoDate")
+        PrefsForm.Label("Prefs.AutoDate", 1), toggle := PrefsForm.Checks([base "Enabled", "Prefs.Toggle.AutoDate"])[1], InfoTip.Describe(toggle.Hwnd, I18n.T("Prefs.AutoDate.Desc"))
         after := page.Controls.Length
-        PrefsForm.Field(base "Hotkey", "Prefs.RenameHotkey", "K", "hotkey")            ; one hotkey: the window decides between the two below
-        formatBox := PrefsForm.Field(base "DateFormat", "Prefs.DateFormat", "K")  ; as wide as the hotkey box above
-        separatorBox := PrefsForm.Choice(base "Separator", "Prefs.DateSeparator", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
-            , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")], "K")
-        PrefsForm.Section("Prefs.Section.DateRename")
-        PrefsForm.Examples["Prefs.RenameWindows"] := () => PrefsToolPages._DateExample(true)
-        PrefsForm.Examples["Prefs.AppendWindows"] := () => PrefsToolPages._DateExample(false)
-        files := WindowLists.Boxes(base "RenameWindows", ["Prefs.DateExplorer", "ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW"]
-            , ["Prefs.DateDialogs", "ahk_class #32770"], ["Prefs.DateTC", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"])   ; its main window, dialogs, rename box
-        PrefsForm.Check(base "Arke", "Prefs.DateArke")
-        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle", Summary: names, Boxes: files
-            , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, files, true)})
-        PrefsForm.Section("Prefs.Section.DateAppend")
-        texts := WindowLists.Boxes(base "AppendWindows", ["Prefs.DateTCComments", "ahk_class TCmtEditForm"], ["Prefs.DateNotepad", "ahk_exe notepad.exe"]
-            , ["Prefs.DateNotepad4", "ahk_exe Notepad4.exe"], ["Prefs.DateNotepadPP", "ahk_exe notepad++.exe"], ["Prefs.DateExcel", "ahk_class XLMAIN"])
-        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle", Summary: names, Boxes: texts
-            , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, texts, false)})
+        PrefsForm.Row(base "Hotkey", "Prefs.RenameHotkey", "K", "hotkey")          ; one hotkey: the window decides between the two below
+        formatBox := PrefsForm.Row(base "DateFormat", "Prefs.DateFormat", "K").Box
+        separatorBox := PrefsForm.Row(base "Separator", "Prefs.DateSeparator", "K", "choice", [" - ", "-", "_", " ", ""]   ; a list, not a text box: spaces in a box can't be seen (#830)
+            , [I18n.T("Prefs.DateSep.Spaced"), I18n.T("Prefs.DateSep.Dash"), I18n.T("Prefs.DateSep.Underscore"), I18n.T("Prefs.DateSep.Space"), I18n.T("Prefs.DateSep.None")]).Box
+
+        for each in ["Rename", "Append"]                                    ; the gray line below a section's title and the help of its "Advanced..."
+            PrefsForm.Examples["Prefs.Section.Date" each] := PrefsForm.Examples["Prefs." each "Windows"] := ((rename, *) => PrefsToolPages._DateExample(rename)).Bind(each = "Rename")
+        renamed := PrefsForm.Section("Prefs.Section.DateRename")
+        files := PrefsToolPages._DateTable(base "RenameWindows", "Prefs.DateCol.When", "Prefs.RenameWindows", true, 4
+            , [["ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW"], "Prefs.DateExplorer"], [["ahk_class #32770"], "Prefs.DateDialogs"]
+            , [["ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"], "Prefs.DateTC"]   ; its main window, dialogs, rename box
+            , [base "Arke", "Prefs.DateArke"])
+        added := PrefsForm.Section("Prefs.Section.DateAppend")
+        texts := PrefsToolPages._DateTable(base "AppendWindows", "Prefs.DateCol.Where", "Prefs.AppendWindows", false, 5
+            , [["ahk_class TCmtEditForm"], "Prefs.DateTCComments"], [["ahk_exe notepad.exe"], "Prefs.DateNotepad"], [["ahk_exe Notepad4.exe"], "Prefs.DateNotepad4"]
+            , [["ahk_exe notepad++.exe"], "Prefs.DateNotepadPP"], [["ahk_class XLMAIN"], "Prefs.DateExcel"])
+        PrefsToolPages.DateTables := {Files: files, Texts: texts}
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
         Show(*) {                                                           ; the examples as the two boxes are now
-            for key, desc in Map("Prefs.RenameWindows", rename, "Prefs.AppendWindows", append)
+            for key, desc in Map("Prefs.Section.DateRename", renamed, "Prefs.Section.DateAppend", added)
                 desc.Value := I18n.T(key ".Desc", PrefsForm.Examples[key].Call())
         }
-        for desc in [rename, append]
+        for desc in [renamed, added]
             desc.Opt("+0x80")                                               ; SS_NOPREFIX: a format can have an &
         formatBox.OnEvent("Change", Show), separatorBox.OnEvent("Change", Show)
+    }
+
+    ; The programs the date stamp works in, with "Detect..." and "Advanced..." below for more
+    static _DateTable(path, header, labelKey, rename, shown, rows*) {
+        table := CheckTable(rows, {Headers: ["Prefs.DateCol.Programs", header], Rows: shown, Added: {Path: path, Off: path "Off", About: "Prefs.QSAdded", Desc: "Prefs.QSAdded.Desc"}})
+        table.Buttons(labelKey, (info, lines) => PrefsToolPages.DetectDate(info, lines, table.Covers(info), rename))
+        return table
     }
 
     ; What the date stamp makes with the format and separator in the boxes: a file's new name, or what is added at the end of a line. Always
