@@ -150,7 +150,7 @@ class AutoDate {
             Win.WaitModifiersUp()
             return SendInput("{Text}" text)
         }
-        if (ActionCatalog.IsPacedClass(focused) && AutoDate._AppendToLine(focused, text))
+        if (ActionCatalog.IsPacedClass(focused) && AutoDate._AppendToLine(ControlGetFocus("A"), text))
             return
         SendInput("{End}")
         Sleep(10)
@@ -161,10 +161,10 @@ class AutoDate {
     ; 1 of 6 on Windows CI), so its box is told what to do: the caret to the end of its line, then the text there, one step for Ctrl+Z.
     ; Keys pressed just before can still be on their way, and one that selects would have the date replace the selection: the text only goes
     ; in when the caret stayed where it was put
-    static _AppendToLine(classNN, text) {
+    static _AppendToLine(box, text) {
         static EM_GETSEL := 0xB0, EM_SETSEL := 0xB1, EM_LINEINDEX := 0xBB, EM_LINELENGTH := 0xC1
         try {
-            box := ControlGetHwnd(classNN, "A"), ask := (msg, wParam, lParam := 0) => SendMessage(msg, wParam, lParam, box, , , , , 1000)
+            ask := (msg, wParam, lParam := 0) => SendMessage(msg, wParam, lParam, box, , , , , 1000)
             loop 10 {
                 start := ask(EM_LINEINDEX, -1), lineEnd := start + ask(EM_LINELENGTH, start)
                 ask(EM_SETSEL, lineEnd, lineEnd)

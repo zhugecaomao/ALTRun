@@ -12,6 +12,23 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.136]
+
+测试版。
+
+Test build.
+
+### 新增
+- 一键加日期 → 文字末尾新增三个勾选框:
+  - **记事本 (Windows)**, 默认勾选. Windows 11 新版记事本的 `Ctrl+D` 本来是 "重写" (AI), 勾选后改为加日期, 右键菜单和工具栏里仍然有 "重写"
+  - **Notepad++**, 默认不勾, 因为它的 `Ctrl+D` 是复制当前行
+  - **Excel / WPS 表格**, 默认勾选, 只在正在编辑单元格时加日期 (加在光标处); 只是选中单元格时, `Ctrl+D` 仍然是向下填充
+- 已经保存过的设置保持不变, 新的勾选框要自己勾一下. Wiki (一键加日期) 写明了各个程序自己的 `Ctrl+D` 是什么
+
+### 修复
+- 一键加日期: 把 Excel 加到 "文字末尾" 的其它程序里时, 没有编辑单元格就按热键会用日期覆盖单元格, 现在不会了
+- 一键加日期: 在 Windows 11 新版记事本里日期可能变成一串相同的数字, 现在直接写进编辑框 (同样的原因见 #572)
+
 ## [2026.12.16.135]
 
 测试版。
@@ -3477,7 +3494,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.135...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.136...HEAD
+[2026.12.16.136]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.135...2026.12.16.136
 [2026.12.16.135]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.134...2026.12.16.135
 [2026.12.16.134]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.133...2026.12.16.134
 [2026.12.16.133]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.132...2026.12.16.133

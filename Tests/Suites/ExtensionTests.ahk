@@ -463,6 +463,13 @@ class ExtensionTests {
         ; Excel: only while a cell is being edited (in the cell, in the formula bar), not in the sheet or with an unknown focus; other programs always
         eq("Excel: only while editing", AutoDate.MayAppend("XLMAIN", "EXCEL61") AutoDate.MayAppend("XLMAIN", "EXCEL<1") AutoDate.MayAppend("XLMAIN", "EXCEL71") AutoDate.MayAppend("XLMAIN", ""), "1100")
         eq("other programs: always", AutoDate.MayAppend("Notepad", "Edit1") AutoDate.MayAppend("TCmtEditForm", ""), "11")
+        ; Windows 11's Notepad: the text goes into the box, at the end of the caret's line; selected text stays (an Edit box takes the same messages)
+        g := Gui(), box := g.AddEdit("w300 r4", "first`nsecond`n`nlast"), put := (from, to) => (SendMessage(0xB1, from, to, box), AutoDate._AppendToLine(box.Hwnd, " - X"))
+        eq("into the box: the caret's line", put(8, 8) "|" StrReplace(box.Value, "`n", "/"), "1|first/second - X//last")
+        eq("into the box: a selected line stays", put(0, 5) "|" StrReplace(box.Value, "`n", "/"), "1|first - X/second - X//last")
+        eq("into the box: an empty line, the last line", put(23, 23) put(31, 31) "|" StrReplace(box.Value, "`n", "/"), "11|first - X/second - X/ - X/last - X")
+        g.Destroy()
+        eq("a box that is gone: typed instead", AutoDate._AppendToLine(box, " - X"), false)
         eq("with ext", AutoDate.AddDateToName("Report.docx", today), "Report - 23.09.2026.docx")
         eq("update date", AutoDate.AddDateToName("Report - 01.01.2020.docx", today), "Report - 23.09.2026.docx")
         eq("update dash date", AutoDate.AddDateToName("Report-01.01.2020.docx", today), "Report - 23.09.2026.docx")
