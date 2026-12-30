@@ -65,13 +65,17 @@ class BlenderDialog {
             if (shown != "")
                 SendInput("{Enter}")                                        ; another box was being edited
         }
-        BlenderDialog._MustBeInFront(dialog)
-        if !ClipboardData.Write(folder)
-            throw Error("the clipboard is busy")
-        if (BlenderDialog._Copied("^a^v", 2000) != folder) {
-            if WinActive("ahk_id " dialog)
-                SendInput("{Esc}")                                          ; the box is still being edited: as it was
-            throw Error("the folder's box didn't take the folder")
+        loop {                                                              ; again when a copy asked for above came late, over the folder
+            BlenderDialog._MustBeInFront(dialog)
+            if !ClipboardData.Write(folder)
+                throw Error("the clipboard is busy")
+            if (BlenderDialog._Copied("^a^v", 2000) = folder)
+                break
+            if (A_TickCount - started > BlenderDialog.WaitMs) {
+                if WinActive("ahk_id " dialog)
+                    SendInput("{Esc}")                                      ; the box is still being edited: as it was
+                throw Error("the folder's box didn't take the folder")
+            }
         }
         BlenderDialog._MustBeInFront(dialog)
         SendInput("{Enter}")
