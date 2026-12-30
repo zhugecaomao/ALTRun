@@ -48,6 +48,7 @@ A window you want to keep open but not see can be hidden: it leaves the screen, 
 The rules:
 - **How it comes back**: in the same place and size, maximized or minimized as it was. Once shown, it is off the hidden list
 - **Windows that belong to it**: tool palettes and dialogs of a window are hidden and shown with it. With a dialog or palette in front, **Hide Window** hides the window it belongs to
+- **Floating windows that aren't on the taskbar**, such as an image pinned with PixPin, can be hidden too: click it, then use the hotkey, or open ALTRun and type `hide window`. (`w` doesn't list them while they are shown.) Each pinned image is a window of its own, so each is hidden by itself; they all have the same name in the list, the last one hidden first, and **Show All Hidden Windows** brings all of them back. A window without a title is listed under its program's name
 - **After hiding**, the next window gets the keyboard, as after closing one, and a notification says what to type to get the window back. To see one only when a window couldn't be hidden, turn off **Say when a window was hidden** in Preferences → Features → Terminal and system
 - **Only windows hidden with ALTRun are listed**. Programs have many hidden windows of their own; showing those could disturb them
 - **When you quit ALTRun**, every hidden window is shown again. When ALTRun restarts (saving Preferences, an update), they stay hidden and stay on the list. If ALTRun is ended by force or crashes, they are shown the next time it starts
@@ -59,7 +60,7 @@ The rules:
 
 | What can't be hidden | You see |
 |---|---|
-| The desktop, the taskbar, ALTRun's own windows, windows without a title | "There is no window here that can be hidden" |
+| The desktop, the taskbar, the Start menu, ALTRun's own windows | "There is no window here that can be hidden" |
 | Windows of programs running as administrator, while ALTRun isn't | "Can't hide ...: Windows doesn't allow it..." |
 | A window whose program isn't responding | "Not hidden: ... isn't responding"; it stays as it is |
 | A window that its program shows again within a second | "Not hidden: ... has shown itself again"; it isn't on the hidden list |

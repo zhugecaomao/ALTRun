@@ -89,7 +89,7 @@ class HiddenWindows {
     }
 
     static _Hide(target) {
-        title := WinGetTitle(target), pid := WinGetPID(target)
+        title := WindowProvider.NameOf(target), pid := WinGetPID(target)
         entry := {Hwnd: target, Pid: pid, Started: HiddenWindows.ProcessStarted(pid), Owned: HiddenWindows.OwnedBy(target), At: 0}
         next := HiddenWindows._NextWindow(entry)
         HiddenWindows._Save(entry)                                          ; first: known to the next start if ALTRun is killed right after hiding it
@@ -201,16 +201,35 @@ class HiddenWindows {
                 HiddenWindows.Show(entry, false)
     }
 
-    ; The window to hide for hwnd: itself or, for a dialog or tool palette, the window on the taskbar that owns it; 0 for what can't be
-    ; hidden: the desktop, the taskbar, ALTRun's own windows
+    ; The window to hide for hwnd: itself or, for a dialog or tool palette, the window on the taskbar that owns it. Without one on the
+    ; taskbar, the floating window itself: an image pinned with PixPin is a tool window nothing owns. 0 for what can't be hidden:
+    ; the desktop, the taskbar, ALTRun's own windows
     static Target(hwnd) {
-        target := 0
+        target := 0, floating := 0
         while hwnd {
             if WindowProvider.IsSwitchable(hwnd)
                 target := hwnd
+            else if HiddenWindows.IsFloating(hwnd)
+                floating := hwnd
             hwnd := DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr")     ; GW_OWNER
         }
-        return target
+        return target ? target : floating
+    }
+
+    ; A window on the screen that the taskbar doesn't show. Not those of Windows itself: the desktop, the taskbar and all else its
+    ; program has (the tray's flyouts), the Start menu; nor the 1-pixel windows programs keep for themselves
+    static IsFloating(hwnd) {
+        try {
+            if (!HiddenWindows._IsShown(hwnd) || WindowProvider.IsCloaked(hwnd))
+                return false
+            pid := WinGetPID(hwnd), taskbar := WinExist("ahk_class Shell_TrayWnd")
+            if (pid = DllCall("GetCurrentProcessId") || taskbar && pid = WinGetPID(taskbar)
+                || TextTools.Match(WinGetClass(hwnd), "^(#32769|Progman|WorkerW|Shell_TrayWnd|Shell_SecondaryTrayWnd|Windows\.UI\.Core\.CoreWindow)$"))
+                return false
+            WinGetPos(, , &w, &h, hwnd)
+            return w > 1 && h > 1
+        }
+        return false
     }
 
     ; The visible windows hwnd owns, directly or through another one. Not tooltips: they go by themselves, and would come back as a
