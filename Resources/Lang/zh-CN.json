@@ -714,6 +714,7 @@
   "Prefs.Section.ClipOpen": "打开历史",
   "Prefs.Section.ClipList": "列表里",
   "Prefs.Section.ClipRecording": "记录什么",
+  "Prefs.Section.ClipNever": "不记录的程序",
   "Prefs.Section.ClipKeep": "保留多少",
   "Prefs.Section.ClipSaving": "退出 ALTRun 以后",
   "Prefs.Section.CustomHotkeys": "自定义热键",

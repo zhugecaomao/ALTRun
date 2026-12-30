@@ -1837,7 +1837,7 @@ class PreferencesTests {
 
                 order := ""                                                 ; every row in its place: "1:" = the tab
                 keys := ["Prefs.Section.ClipOpen", "Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.Section.ClipList", "Prefs.ClipSnippets", "Prefs.ClipFillThumbs"
-                    , "", "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipMerge", "Prefs.ClipIgnoreApps", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipClear"
+                    , "", "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipMerge", "Prefs.Section.ClipNever", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipClear"
                     , "Prefs.Section.ClipSaving", "Prefs.ClipPersist", "Prefs.ClipStorage", "Prefs.ClipImages", "Prefs.ClipMaxImages"], expected := "", onTab := 1
                 for key in keys
                     key = "" ? onTab += 1 : expected .= onTab ":" key " "
@@ -1883,6 +1883,10 @@ class PreferencesTests {
         saved := () => TextTools.JoinList(PreferencesWindow.BoundValue(base)) " | " TextTools.JoinList(PreferencesWindow.BoundValue(base "Off"))
         press := (row) => (list.Modify(0, "-Select"), list.Modify(row, "Select Focus"), SendMessage(0x100, 0x20, 0, list), Sleep(50))
         detect := (exe) => PrefsSearchPages.DetectClip({Exe: exe}, table.Lines(), table.Covers({Exe: exe}))
+        notes := 0
+        for ctrl in PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            notes += ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipIgnoreApps.Desc")
+        eq("programs: the description only once", notes, 1)
         eq("programs: as saved", saved(), TextTools.JoinList(AppSettings.Defaults()["Features"]["Clipboard"]["IgnoreApps"]) " | ")
         eq("programs: a row", list.GetText(1, 1) "|" list.GetText(1, 2) "|" table.Rows[1].Text, "KeePass|" I18n.T("Prefs.ClipPassword") "|" I18n.T("Prefs.ClipPassword.Desc", "KeePass"))
         eq("programs: Detect on one of the rows", detect("KEEPASS.exe").Row, "KeePass")

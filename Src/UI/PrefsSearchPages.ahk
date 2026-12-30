@@ -133,7 +133,7 @@ class PrefsSearchPages {
             PrefsForm.Section("Prefs.Section.ClipRecording")
             PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", 120, "number")
             check("Prefs.ClipTwice", "MergeDoubleCopy", "Prefs.ClipMerge")
-            PrefsForm.Section("Prefs.ClipIgnoreApps")
+            PrefsForm.Section("Prefs.Section.ClipNever")
             PrefsSearchPages.ClipPrograms := PrefsSearchPages._ClipTable(base "IgnoreApps")
         }
         KeepingAndSaving() {

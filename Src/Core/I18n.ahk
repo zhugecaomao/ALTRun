@@ -1402,6 +1402,7 @@ class I18n {
         s["Prefs.Section.ClipList"]    := "In the list"
         s["Prefs.Section.ClipSaving"]  := "After ALTRun quits"
         s["Prefs.Section.ClipRecording"] := "What is recorded"
+        s["Prefs.Section.ClipNever"]   := "Never record from"
         s["Prefs.Section.ClipKeep"]    := "How much is kept"
         s["Prefs.Toggle.Clipboard"]      := "Record the clipboard history"
         s["Prefs.ClipKeyword"]         := "Keyword"

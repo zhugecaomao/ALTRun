@@ -714,6 +714,7 @@
   "Prefs.Section.ClipOpen": "履歴を開く",
   "Prefs.Section.ClipList": "一覧の表示",
   "Prefs.Section.ClipRecording": "記録する内容",
+  "Prefs.Section.ClipNever": "記録しないプログラム",
   "Prefs.Section.ClipKeep": "保持する量",
   "Prefs.Section.ClipSaving": "ALTRun 終了後",
   "Prefs.Section.CustomHotkeys": "カスタムホットキー",
