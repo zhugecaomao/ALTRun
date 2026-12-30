@@ -1536,17 +1536,17 @@ class PreferencesTests {
                             ctrl.GetPos(, , &w), widths.Push(w)
                     TestRunner.Equal("PreferencesFit." lang " date stamp widths", widths[1] " " widths[2], widths[1] " " widths[1])
                 }
-                if (page.Key = "Prefs.Page.Window") {                     ; "Keep the last search for" is a sub-option: indented to the check box's text
-                    checkX := "", labelX := ""
+                if (page.Key = "Prefs.Page.Window") {                     ; "Keep the last search for": its name in the column of the names
+                    nameX := "?", labelX := ""
                     for ctrl in page.Controls {
-                        if (ctrl.Type = "CheckBox" && ctrl.Text = I18n.T("Prefs.KeepLastQuery"))
-                            ctrl.GetPos(&checkX)
+                        if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.Window.LastSearch"))
+                            ctrl.GetPos(&nameX)
                         else if (ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.KeepLastQueryMinutes"))
                             ctrl.GetPos(&labelX)
                     }
-                    TestRunner.Equal("PreferencesFit." lang " keep minutes indented", labelX, checkX = "" ? "?" : checkX + PrefsForm.CheckIndent)
+                    TestRunner.Equal("PreferencesFit." lang " keep minutes: name in the left column", labelX, nameX)
                     ; the empty search box (#514, #670): Edit... / Clear... / Clear... each on its check box's row, ending at the right edge of the tab; the number
-                    ; boxes in the column of the placeholder box above; nothing running into the buttons; the number labels indented like "Keep the last search for".
+                    ; boxes in the column of the placeholder box above; nothing running into the buttons; the names of the numbers in the left column.
                     ; The two Clear... have the same text: the frequent items' one comes first
                     found := Map()
                     for ctrl in page.Controls
@@ -1574,15 +1574,15 @@ class PreferencesTests {
                             , Abs(editPos.M - pos["Prefs.ShowPinned"].M) <= 2 && Abs(clearFreqPos.M - pos["Prefs.ShowFrequent"].M) <= 2 && Abs(clearPos.M - pos["Prefs.ShowRecent"].M) <= 2)
                         TestRunner.True("PreferencesFit." lang " empty box: room before the buttons (" pos["Prefs.ShowPinned"].R " " pos["Prefs.ShowFrequent"].R " " pos["Prefs.ShowRecent"].R ")"
                             , pos["Prefs.ShowPinned"].R <= editPos.X && pos["Prefs.ShowFrequent"].R + 4 <= clearFreqPos.X && pos["Prefs.ShowRecent"].R + 4 <= clearPos.X)
-                        TestRunner.True("PreferencesFit." lang " empty box: number row below Clear..., label indented ("
+                        TestRunner.True("PreferencesFit." lang " empty box: number row below Clear..., its name in the left column ("
                             pos["Prefs.RecentCount"].X " " pos["Prefs.ShowRecent"].X ")"
-                            , countY >= clearPos.Y + 20 && pos["Prefs.RecentCount"].X = pos["Prefs.ShowRecent"].X + PrefsForm.CheckIndent
+                            , countY >= clearPos.Y + 20 && pos["Prefs.ShowRecent"].X = countX && pos["Prefs.RecentCount"].X = labelX
                             && pos["Prefs.RecentCount"].R <= countX && Abs(pos["Prefs.RecentCount"].M - (countY + countH / 2)) <= 3)
                         freqPos := pos["Prefs.ShowFrequent"]
-                        TestRunner.True("PreferencesFit." lang " empty box: frequent row between Edit... and Clear..., its number below it, label indented ("
+                        TestRunner.True("PreferencesFit." lang " empty box: frequent row between Edit... and Clear..., its number below it, its name in the left column ("
                             editPos.Y " " freqPos.Y " " frequentY " " clearPos.Y ")"
                             , freqPos.Y >= editPos.Y + 20 && frequentY >= clearFreqPos.Y + 20 && frequentY + frequentH <= clearPos.Y
-                            && pos["Prefs.FrequentCount"].X = freqPos.X + PrefsForm.CheckIndent && pos["Prefs.FrequentCount"].R <= frequentX
+                            && freqPos.X = frequentX && pos["Prefs.FrequentCount"].X = labelX && pos["Prefs.FrequentCount"].R <= frequentX
                             && Abs(pos["Prefs.FrequentCount"].M - (frequentY + frequentH / 2)) <= 3)
                     }
                 }
@@ -2687,6 +2687,14 @@ class PreferencesTests {
                 for key in ["Prefs.HideOnDeactivate", "Prefs.KeepLastQuery", "Prefs.SingleClick", "Prefs.SwitchToRunning", "Prefs.MenuIcon", "Prefs.StatusBar", "Prefs.ShowTips", "Prefs.ShowPinned", "Prefs.ShowFrequent", "Prefs.ShowRecent"]
                     on .= PreferencesWindow.TabOf(page, find(controls, "CheckBox", key))
                 eq("what is on each tab", on, "1111112222")
+                left(ctrl) => (ctrl.GetPos(&x), x " ")
+                labels := column := ""
+                for key in ["Hiding", "LastSearch", "Mouse", "EnterKey", "Menu", "Bar", "Usage", "Pinned", "Frequent", "Recent"]
+                    label := find(controls, "Text", "Prefs.Window." key), labels .= left(label), column .= left(PreferencesTests._Next(controls, label))
+                for key in ["Prefs.KeepLastQueryMinutes", "Prefs.Placeholder", "Prefs.FrequentCount", "Prefs.RecentCount"]
+                    label := find(controls, "Text", key), labels .= left(label), column .= left(PreferencesTests._Next(controls, label))
+                eq("the names at one line", TextTools.Replace(labels, "^(\d+ )\1{13}$", "same"), "same")
+                eq("boxes and check boxes at another", TextTools.Replace(column, "^(\d+ )\1{13}$", "same"), "same")
                 state(key) => (label := find(controls, "Text", key), label.Enabled PreferencesTests._Next(controls, label).Enabled)
                 eq("minutes grayed with the check box", state("Prefs.KeepLastQueryMinutes"), "00")
                 PreferencesWindow.ShowTab(2)
