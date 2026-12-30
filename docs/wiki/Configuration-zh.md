@@ -242,6 +242,7 @@
 | MergeDoubleCopy | 0 | 1 = 快速按两次 `Ctrl+C` 时把这次复制的文字接到上一条后面 |
 | ShowSnippets | 0 | 1 = 剪贴板历史 (`clip`、它的热键) 也列出匹配的文字片段, 排在剪贴板条目后面 |
 | IgnoreApps | KeePass、KeePassXC、1Password、Bitwarden | 不记录这些程序复制的内容 (进程名) |
+| IgnoreAppsOff | `[]` | 在偏好设置里加过, 后来取消勾选的进程名: 留在那里, 不起作用 |
 
 ### Calculator 计算器
 | 键 | 默认 | 说明 |

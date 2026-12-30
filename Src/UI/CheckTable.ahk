@@ -9,6 +9,8 @@
 ; lines whose check box was cleared, About, Desc: text keys}; see Add, Edited and Buttons
 ; [lines, labelKey] instead of a path: a row for the usual lines of the list at Added.Path, not a setting of its own. Ticked = its lines are in
 ; the list. A list edited by hand can have only some of them: ticked, and kept that way (Some) until the check box is clicked
+; {Name, About, Desc} instead of a labelKey: a program's name, the same in all languages, and two text keys; Desc gets the name
+; Added.Names: the list is one of process names (program.exe), not of window conditions. Tall: as high as Rows rows even with fewer
 ;===============================================================================
 
 class CheckTable {
@@ -17,7 +19,8 @@ class CheckTable {
     __New(settings, options) {
         this.Rows := [], this.Options := options, this._filling := false, this.NameW := 0, left := PrefsForm.LabelX()
         for each in settings {
-            this.Rows.Push(row := {Name: I18n.T(each[2]), About: I18n.T(each[2] ".About"), Text: I18n.T(each[2] ".Desc"), On: 0, Shield: false})
+            texts := IsObject(each[2]) ? each[2] : {Name: I18n.T(each[2]), About: each[2] ".About", Desc: each[2] ".Desc"}
+            this.Rows.Push(row := {Name: texts.Name, About: I18n.T(texts.About), Text: I18n.T(texts.Desc, texts.Name), On: 0, Shield: false})
             if (each[1] is Array)
                 row.Usual := each[1], row.Some := []
             else
@@ -97,10 +100,12 @@ class CheckTable {
         for row in this.Rows
             if row.HasOwnProp("Usual")
                 for line in row.Usual
-                    if QuickSwitch._Matches(line, info.Hwnd)
+                    if (this._OfNames() ? line = info.Exe : QuickSwitch._Matches(line, info.Hwnd))
                         return row.Name
         return ""
     }
+
+    _OfNames() => this.Options.HasOwnProp("Added") && this.Options.Added.HasOwnProp("Names")
 
     ; The user's own lines: those ticked (1), not ticked (0) or, without on, all
     Lines(on := "") {
@@ -155,7 +160,7 @@ class CheckTable {
         }
         Advanced(*) {
             state := {Lines: this.Lines()}, before := state.Lines
-            PrefsForm.EditLines(labelKey, state, {Value: ""}, (lines) => "", , , "wintitle")
+            PrefsForm.EditLines(labelKey, state, {Value: ""}, (lines) => "", , , this._OfNames() ? "exe" : "wintitle")
             if (state.Lines != before)
                 this.Edited(state.Lines)
         }
@@ -192,13 +197,13 @@ class CheckTable {
         this._filling := false
     }
 
-    ; As high as the header and the rows need, whatever the font and scaling; more than Options.Rows rows scroll
+    ; As high as the header and the rows (Tall: Options.Rows of them) need, whatever the font and scaling; more than Options.Rows rows scroll
     _Size() {
         rect := Buffer(16, 0), list := this.List, header := SendMessage(0x101F, 0, 0, list.Hwnd)   ; LVM_GETHEADER
         SendMessage(0x100E, 0, rect.Ptr, list.Hwnd)                         ; LVM_GETITEMRECT
         rowH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
         DllCall("GetWindowRect", "Ptr", header, "Ptr", rect), headerH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
-        list.Move(, , , Ceil((headerH + rowH * Min(this.Rows.Length, this.Options.Rows)) * 96 / A_ScreenDPI) + 4)   ; 4: the border
+        list.Move(, , , Ceil((headerH + rowH * (this.Options.HasOwnProp("Tall") ? this.Options.Rows : Min(this.Rows.Length, this.Options.Rows))) * 96 / A_ScreenDPI) + 4)   ; 4: the border
         PrefsForm.FitColumns(list)
     }
 

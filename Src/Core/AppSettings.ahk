@@ -772,7 +772,8 @@ class AppSettings {
                     "FillThumbnails", 1,                                    ; image thumbnails fill the icon square (cropped); 0 = the whole image, shrunk to fit
                     "MergeDoubleCopy", 0,                                   ; press Ctrl+C twice quickly: append to the previous entry
                     "ShowSnippets" , 0,                                     ; the clipboard history ("clip", its hotkey) also lists matching snippets, after the entries
-                    "IgnoreApps"   , ["KeePass.exe", "KeePassXC.exe", "1Password.exe", "Bitwarden.exe"]
+                    "IgnoreApps"   , ["KeePass.exe", "KeePassXC.exe", "1Password.exe", "Bitwarden.exe"],
+                    "IgnoreAppsOff", []                                     ; the user's own of those whose check box in Preferences was cleared: kept there, without effect
                 ),
                 "Calculator", Map(
                     "Enabled"       , 1,

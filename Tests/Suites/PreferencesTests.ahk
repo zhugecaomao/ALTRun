@@ -1825,7 +1825,7 @@ class PreferencesTests {
                 page := PreferencesWindow.Pages[PreferencesWindow._page], controls := page.Controls
                 find := (type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
                 box := (key) => PreferencesTests._Next(controls, find("Text", key))
-                PreferencesWindow.ShowTab(2)                                ; the controls of a tab not shown are disabled
+                PreferencesWindow.ShowTab(3)                                ; the controls of a tab not shown are disabled
                 persist := find("CheckBox", "Prefs.ClipPersist"), images := find("CheckBox", "Prefs.ClipImages")
                 state := () => box("Prefs.ClipStorage").Enabled " " images.Enabled " " box("Prefs.ClipMaxImages").Enabled
                 eq("enabled " combo[1] " " combo[2], state(), combo[3])
@@ -1835,19 +1835,19 @@ class PreferencesTests {
                 press(images), was := state(), press(persist), was .= " | " state(), press(persist), was .= " | " state(), press(images)
                 eq("images off, history off, history on, images on", was " | " state(), "1 1 0 | 0 0 0 | 1 1 0 | 1 1 1")
 
-                order := ""                                                 ; every row in its place: "1:" / "2:" = the tab
+                order := ""                                                 ; every row in its place: "1:" = the tab
                 keys := ["Prefs.Section.ClipOpen", "Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.Section.ClipList", "Prefs.ClipSnippets", "Prefs.ClipFillThumbs"
-                    , "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipIgnoreApps", "Prefs.ClipMerge", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipClear"
+                    , "", "Prefs.Section.ClipRecording", "Prefs.ClipMaxLength", "Prefs.ClipMerge", "Prefs.Section.ClipNever", "", "Prefs.Section.ClipKeep", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipClear"
                     , "Prefs.Section.ClipSaving", "Prefs.ClipPersist", "Prefs.ClipStorage", "Prefs.ClipImages", "Prefs.ClipMaxImages"], expected := "", onTab := 1
                 for key in keys
-                    key = "" ? onTab := 2 : expected .= onTab ":" key " "
+                    key = "" ? onTab += 1 : expected .= onTab ":" key " "
                 for ctrl in controls
                     for key in keys
                         if (key != "" && ctrl.Type != "Tab3" && ctrl.Text = I18n.T(key))
                             order .= PreferencesWindow.TabOf(page, ctrl) ":" key " "
                 eq("rows", order, expected)
 
-                boxes := ""                                                 ; x and width: one column, one width on each tab: 120 next to the list (maintainer 12-30), 190 with the button (12-28)
+                boxes := ""                                                 ; x and width: one column, one width on each tab: 120 (maintainer 12-30), 190 with the button (12-28)
                 for key in ["Prefs.ClipHotkey", "Prefs.ClipKeyword", "Prefs.ClipMaxLength", "Prefs.ClipMaxItems", "Prefs.ClipKeepDays", "Prefs.ClipMaxImages"]
                     box(key).GetPos(&x, , &w), boxes .= (x - Win.Scale(PrefsForm.ContentX + 16)) " " w " | "
                 first := StrSplit(boxes, " | ")[1]
@@ -1861,16 +1861,40 @@ class PreferencesTests {
                 box("Prefs.ClipMaxLength").GetPos(&x, &y, &w), find("Text", "Prefs.ClipMaxLength.Unit").GetPos(&ux, &uy)
                 eq("unit after the box, on its row", (ux - (x + w)) " " (uy - y), "6 3")
 
-                lefts := []                                                 ; dependent rows (Decisions 12-01): one step in, Keep images one more
-                for spec in [["CheckBox", "Prefs.ClipPersist"], ["Text", "Prefs.ClipStorage"], ["CheckBox", "Prefs.ClipImages"], ["Text", "Prefs.ClipMaxImages"]]
-                    find(spec*).GetPos(&x), lefts.Push(x)
-                step := Win.Scale(PrefsForm.CheckIndent)
-                eq("dependent rows indented", (lefts[2] - lefts[1]) " " (lefts[3] - lefts[1]) " " (lefts[4] - lefts[1]), step " " step " " (2 * step))
+                off := ""                                                   ; the check boxes start where the boxes do, each with its title on the left
+                for key, title in Map("Prefs.ClipSnippets", "Prefs.Page.Snippets", "Prefs.ClipFillThumbs", "Prefs.ClipThumbs", "Prefs.ClipMerge", "Prefs.ClipTwice", "Prefs.ClipPersist", "Prefs.ClipHistory", "Prefs.ClipImages", "Prefs.ClipPictures") {
+                    find("CheckBox", key).GetPos(&x, &y), find("Text", title).GetPos(&tx, &ty)
+                    if (x != Integer(StrSplit(first, " ")[1]) + Win.Scale(PrefsForm.ContentX + 16) || Abs(ty - y) > 3)
+                        off .= key " "
+                }
+                eq("check boxes lined up with the boxes", off, "")
+                PreferencesTests._ClipTable(eq)
             } finally {
                 PreferencesWindow.Close()
                 options["Persist"] := saved[1], options["Images"] := saved[2]
             }
         }
+    }
+
+    ; "Never record from": the default password managers and the user's own programs, by process name
+    static _ClipTable(eq) {
+        PreferencesWindow.ShowTab(2)
+        table := PrefsSearchPages.ClipPrograms, list := table.List, base := "Features.Clipboard.IgnoreApps"
+        saved := () => TextTools.JoinList(PreferencesWindow.BoundValue(base)) " | " TextTools.JoinList(PreferencesWindow.BoundValue(base "Off"))
+        press := (row) => (list.Modify(0, "-Select"), list.Modify(row, "Select Focus"), SendMessage(0x100, 0x20, 0, list), Sleep(50))
+        detect := (exe) => PrefsSearchPages.DetectClip({Exe: exe}, table.Lines(), table.Covers({Exe: exe}))
+        notes := 0
+        for ctrl in PreferencesWindow.Pages[PreferencesWindow._page].Controls
+            notes += ctrl.Type = "Text" && ctrl.Text = I18n.T("Prefs.ClipIgnoreApps.Desc")
+        eq("programs: the description only once", notes, 1)
+        eq("programs: as saved", saved(), TextTools.JoinList(AppSettings.Defaults()["Features"]["Clipboard"]["IgnoreApps"]) " | ")
+        eq("programs: a row", list.GetText(1, 1) "|" list.GetText(1, 2) "|" table.Rows[1].Text, "KeePass|" I18n.T("Prefs.ClipPassword") "|" I18n.T("Prefs.ClipPassword.Desc", "KeePass"))
+        eq("programs: Detect on one of the rows", detect("KEEPASS.exe").Row, "KeePass")
+        table.Add(detect("Vault.exe").Line), eq("programs: one added", saved(), "KeePass.exe, KeePassXC.exe, 1Password.exe, Bitwarden.exe, Vault.exe | ")
+        eq("programs: Detect on it again", detect("vault.exe").Note, I18n.T("Prefs.List.Listed", "vault.exe"))
+        press(3), press(5), eq("programs: two cleared, the user's own is kept", saved(), "KeePass.exe, KeePassXC.exe, Bitwarden.exe | Vault.exe")
+        eq("programs: a row that is off", detect("1password.exe").Row, "1Password")
+        table.Edited(["Vault.exe", "1Password.exe", "Chat.exe"]), eq("programs: Advanced", saved(), "KeePass.exe, KeePassXC.exe, 1Password.exe, Bitwarden.exe, Chat.exe | Vault.exe")
     }
 
     ; Preferences → Clipboard with clipboard history off: every setting grayed out (its hotkey isn't even registered, #751) but the
@@ -1883,7 +1907,7 @@ class PreferencesTests {
         page := (key) => PreferencesWindow.Pages[PreferencesWindow._PageIndex(key)].Controls
         press := (ctrl) => (SendMessage(0xF5, 0, 0, ctrl), Sleep(50))        ; BM_CLICK, then the Click event runs
         state := () => (
-            PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Clipboard")].Tab.Choose(2)   ; (the controls of a tab not shown are disabled)
+            PreferencesWindow.Pages[PreferencesWindow._PageIndex("Prefs.Page.Clipboard")].Tab.Choose(3)   ; (the controls of a tab not shown are disabled)
             , controls := page("Prefs.Page.Clipboard")
             , toggle := find(controls, "CheckBox", "Prefs.Toggle.Clipboard")
             , persist := find(controls, "CheckBox", "Prefs.ClipPersist"), clear := find(controls, "Button", "Prefs.ClipClear")

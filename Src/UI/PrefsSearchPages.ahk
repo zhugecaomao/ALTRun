@@ -108,7 +108,7 @@ class PrefsSearchPages {
     ; applies, the hotkey isn't even registered (#751): all are grayed out. "Clear History Now" stays: what was saved is still on the disk
     static BuildClipboard() {
         PrefsForm.BeginPage("Prefs.Page.Clipboard", 146, true), page := PrefsForm._current
-        base := "Features.Clipboard.", boxW := 190, grayOut := update := "", kept := []   ; the short boxes and the button of Keeping and saving, as on Appearance (maintainer 12-28); 120 on the other tab, shorter than its list's box (12-30)
+        base := "Features.Clipboard.", boxW := 190, grayOut := update := "", kept := []   ; the short boxes and the button of Keeping and saving, as on Appearance (maintainer 12-28); 120 on the other tabs (12-30)
         toggle := PrefsForm.FeatureToggle("Clipboard", "Prefs.Toggle.Clipboard", () => grayOut.Call())
         after := page.Controls.Length, PrefsForm._y += 2
         since(from) {                                                       ; the controls added after from
@@ -117,17 +117,24 @@ class PrefsSearchPages {
                 rows.Push(page.Controls[from + A_Index])
             return rows
         }
-        OpeningAndRecording() {
+        check(title, setting, labelKey) {                                   ; one check box, with its title in the column of the labels
+            PrefsForm.Label(title, 1)
+            return PrefsForm.Checks([base setting, labelKey])[1]
+        }
+        Opening() {
             PrefsForm.Section("Prefs.Section.ClipOpen")
             PrefsForm.Row(base "Hotkey", "Prefs.ClipHotkey", 120, "hotkey")
             PrefsForm.Row(base "Keyword", "Prefs.ClipKeyword", 120)
             PrefsForm.Section("Prefs.Section.ClipList")
-            PrefsForm.Check(base "ShowSnippets", "Prefs.ClipSnippets")      ; snippets after the entries (#889)
-            PrefsForm.Check(base "FillThumbnails", "Prefs.ClipFillThumbs")  ; also for images already in the history
+            check("Prefs.Page.Snippets", "ShowSnippets", "Prefs.ClipSnippets")   ; snippets after the entries (#889)
+            check("Prefs.ClipThumbs", "FillThumbnails", "Prefs.ClipFillThumbs")   ; also for images already in the history
+        }
+        Recording() {
             PrefsForm.Section("Prefs.Section.ClipRecording")
             PrefsForm.Row(base "MaxItemLength", "Prefs.ClipMaxLength", 120, "number")
-            PrefsForm.LinesButton(base "IgnoreApps", "Prefs.ClipIgnoreApps", {Pick: "exe", DescBelowBox: true, Summary: (lines) => WindowLists.Names(lines), Detect: (info, lines) => WindowLists.AddName(info, lines)})
-            PrefsForm.Check(base "MergeDoubleCopy", "Prefs.ClipMerge")
+            check("Prefs.ClipTwice", "MergeDoubleCopy", "Prefs.ClipMerge")
+            PrefsForm.Section("Prefs.Section.ClipNever")
+            PrefsSearchPages.ClipPrograms := PrefsSearchPages._ClipTable(base "IgnoreApps")
         }
         KeepingAndSaving() {
             PrefsForm.Section("Prefs.Section.ClipKeep")
@@ -137,21 +144,33 @@ class PrefsSearchPages {
             PrefsForm.AlignButton(PrefsForm.Button("Prefs.ClipClear", (*) => PrefsSearchPages.ClearClipboard()), PrefsForm.InputX(), boxW)
             kept := since(before)                                           ; also with the history off: for one saved before
             PrefsForm.Section("Prefs.Section.ClipSaving")
-            persist := PrefsForm.Check(base "Persist", "Prefs.ClipPersist")
-            PrefsForm.Sub(1), before := page.Controls.Length                ; where and images: only while the history is kept after quitting (Prefs.ClipImages.Desc)
+            persist := check("Prefs.ClipHistory", "Persist", "Prefs.ClipPersist")
+            before := page.Controls.Length                                  ; where and images: only while the history is kept after quitting (Prefs.ClipImages.Desc)
             PrefsForm.Row(base "LocalFiles", "Prefs.ClipStorage", "L", "choice", [0, 1, 2]   ; where it is stored (ClipboardProvider.PlaceStorage)
                 , [I18n.T("Prefs.ClipStorage.Data"), I18n.T("Prefs.ClipStorage.Files"), I18n.T("Prefs.ClipStorage.All")])
-            images := PrefsForm.Check(base "Images", "Prefs.ClipImages")
-            PrefsForm.Sub(2), beforeCount := page.Controls.Length
+            images := check("Prefs.ClipPictures", "Images", "Prefs.ClipImages"), beforeCount := page.Controls.Length
             PrefsForm.Row(base "MaxImages", "Prefs.ClipMaxImages", boxW, "number")
-            PrefsForm.Sub(0)
             saving := since(before), counts := since(beforeCount)
             update := (*) => (PrefsForm._EnableAll(saving, persist.Value = 1), PrefsForm._EnableAll(counts, persist.Value = 1 && images.Value = 1))
             update(), persist.OnEvent("Click", update), images.OnEvent("Click", update)
         }
-        tab := PrefsForm.Tabs(["Prefs.Clip.Tab.Open", OpeningAndRecording], ["Prefs.Clip.Tab.Keep", KeepingAndSaving])
+        tab := PrefsForm.Tabs(["Prefs.Clip.Tab.Open", Opening], ["Prefs.Clip.Tab.Record", Recording], ["Prefs.Clip.Tab.Keep", KeepingAndSaving])
         grayOut := PrefsForm.EnableWith(toggle, page.Controls, after + 1, [tab, kept*], () => update())   ; the tabs can still be looked at while it is off
     }
+
+    static ClipPrograms := ""                                               ; the table, for the tests
+    ; The programs nothing is recorded from: the password managers of the default settings, then the user's own
+    static _ClipTable(path) {
+        rows := []
+        for name in ["KeePass", "KeePassXC", "1Password", "Bitwarden"]
+            rows.Push([[name ".exe"], {Name: name, About: "Prefs.ClipPassword", Desc: "Prefs.ClipPassword.Desc"}])
+        table := CheckTable(rows, {Headers: ["Prefs.DateCol.Programs", "Prefs.Col.Kind"], Rows: 8, Tall: true
+            , Added: {Path: path, Off: path "Off", About: "Prefs.QSAdded", Desc: "Prefs.ClipAddedTip", Names: true}})
+        table.Buttons("Prefs.ClipIgnoreApps", (info, lines) => PrefsSearchPages.DetectClip(info, lines, table.Covers(info)))
+        return table
+    }
+    ; covers: the name of the row that is for the program already ("" = none)
+    static DetectClip(info, lines, covers) => covers ? {Note: I18n.T("Prefs.DateDetect.Covered", covers), Row: covers} : WindowLists.AddName(info, lines)
 
     static ClearClipboard() {
         counts := ClipboardProvider.Counts()

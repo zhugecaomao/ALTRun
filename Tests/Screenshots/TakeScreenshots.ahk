@@ -39,7 +39,7 @@ class Shots {
     static NormalScale := ["prefs-screenshots", "prefs-screenshots-save", "prefs-screenshots-after", "prefs-screenshots-more", "quickswitch", "quickswitch-favorites", "quickswitch-maximized", "demo-quickswitch", "pttools", "spf2m", "sendto", "prefs-general", "prefs-general-programs", "prefs-appearance", "prefs-appearance-size", "prefs-filesearch", "prefs-filesearch-results", "prefs-searchsources", "prefs-commands", "prefs-commands-placeholders", "command-editor-placeholders", "command-editor", "prefs-selection", "prefs-snippets", "prefs-snippets-search", "prefs-snippets-expand", "prefs-calculator", "prefs-scripts"
                          , "prefs-keyboard", "prefs-hotkeys", "prefs-quickswitch", "prefs-quickswitch-row", "prefs-dialogpanel", "prefs-datestamp", "lines-editor-picker", "window-pick-choice", "delayedstart", "delayedstart-startupapps", "prefs-sync", "sync-editor", "sync-editor-advanced", "sync-preview", "hotkey-editor", "hotkey-editor-command", "command-picker", "prefs-hotkeys-commands", "command-editor-hotkeys", "hotkey-editor-clash"
                          , "hotkey-editor-script", "command-picker-scripts", "selection-type-editor", "selection-type-editor-file", "window-info", "window-info-control"
-                         , "prefs-window", "prefs-window-empty", "prefs-variables", "pinned-editor", "prefs-features", "prefs-features-windows", "prefs-features-system", "prefs-applications", "prefs-clipboard", "prefs-clipboard-saving", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
+                         , "prefs-window", "prefs-window-empty", "prefs-variables", "pinned-editor", "prefs-features", "prefs-features-windows", "prefs-features-system", "prefs-applications", "prefs-clipboard", "prefs-clipboard-recording", "prefs-clipboard-saving", "prefs-search", "prefs-websearch", "websearch-editor", "prefs-usage", "prefs-advanced", "data-location", "data-location-list", "problem-report", "changed-settings", "first-run"]   ; scenes shot at 100% (see screenshots.yml)
 
     ; the theme scenes (theme-dark ...): "themes" in the scene list (screenshots.yml shoots them on a runner of their own)
     static Themes() {
@@ -146,7 +146,8 @@ class Shots {
             ["prefs-features-system", Shots.Theme, "-Preferences Features:3", () => Shots.Preferences()],
             ["prefs-applications", Shots.Theme, "-Preferences Applications", () => Shots.Preferences()],    ; Wiki: automatic app index updates
             ["prefs-clipboard",  Shots.Theme, "-Preferences Clipboard", () => Shots.Preferences(), () => Shots.ClipboardDefault()],     ; Wiki: clipboard history
-            ["prefs-clipboard-saving", Shots.Theme, "-Preferences Clipboard:2", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
+            ["prefs-clipboard-recording", Shots.Theme, "-Preferences Clipboard:2", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
+            ["prefs-clipboard-saving", Shots.Theme, "-Preferences Clipboard:3", () => Shots.Preferences(), () => Shots.ClipboardDefault()],
             ["prefs-search",     Shots.Theme, "-Preferences General", () => Shots.PrefsSearch()],   ; Wiki: settings reference (searching settings)
             ["prefs-websearch",  Shots.Theme, "-Preferences WebSearch", () => Shots.Preferences()],     ; Wiki: web search
             ["websearch-editor", Shots.Theme, "-Preferences WebSearch", () => Shots.SyncWindow("Edit...", "Web Search", 1), () => Shots.TwoDictionaries()],   ; Wiki: an engine with two addresses, one per line (#565)
