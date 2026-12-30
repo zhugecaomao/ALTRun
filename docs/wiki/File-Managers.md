@@ -86,6 +86,7 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 - Only the tab shown in each pane is read, not the other tabs
 - Search results give the folder that was searched. This PC, the Recycle Bin and other virtual locations are no folder: `Ctrl+G` can't jump there, and the panel has no row for that pane
 - Reveal uses `/select=` only when **File manager** has no parameters after `XYplorer.exe` and the item isn't a drive itself (`D:\`); otherwise it opens the folder that holds the item
+- **Open folders in a new tab** doesn't change XYplorer: it uses tabs anyway (its own settings decide)
 - The program's file name must be `XYplorer.exe`: its windows can't be told from those of other programs any other way
 - XYplorer running **as administrator** while ALTRun isn't: Windows doesn't pass the messages up, so ALTRun can't read its folders. Run both with the same rights
 
