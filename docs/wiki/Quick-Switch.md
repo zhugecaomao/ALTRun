@@ -99,7 +99,7 @@ PDF-XChange Editor uses Windows' standard dialogs by default, and those work lik
 | Open Files | The dialog goes to the folder |
 | Save File As | The dialog goes to the folder, and the file name is put back: `Plan.pdf` stays `Plan.pdf` |
 
-- It usually takes a quarter of a second. PDF-XChange is sometimes busy for 2 to 3 seconds when it lists a folder: wait until the file name is back before you click **Save**.
+- It usually takes about half a second. PDF-XChange is sometimes busy for 2 to 3 seconds when it lists a folder: wait until the file name is back before you click **Save**.
 - When the dialog doesn't follow (it doesn't show the folder within 5 seconds), ALTRun stops there and doesn't press anything else. The file name box may be empty then: type the name again.
 - The dialogs are recognized by PDF-XChange's own names for their parts, not by their titles, so its language shouldn't matter (tested in English). Its other windows, such as its message boxes and Preferences, are left alone.
 - The panel's search finds folders here, not files. Not in PDF-XChange running as administrator.
