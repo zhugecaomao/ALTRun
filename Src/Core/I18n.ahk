@@ -1826,6 +1826,7 @@ class I18n {
         s["Prefs.QSHotkey.Desc"]        := "Jumps to the folder of the Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer window you used last."
         s["Prefs.QSMenu"]              := "Hotkey"
         s["Prefs.QSPanel"]             := "Show the folder panel below dialogs"
+        s["Prefs.QSPanelShow"]         := "Panel"
         s["Prefs.QSPanelSection"]      := "Folder panel"
         s["Prefs.QSPanelSection.Desc"] := "Below Open / Save dialogs: both panels of every Total Commander, XYplorer and Arke window, Directory Opus, ZSDesk and Explorer windows, recent folders and a search box; favorite folders are in the star menu. Click a folder to jump there. Colors follow the ALTRun theme."
         s["Prefs.QSMenuSection"]       := "Going to the panel"
