@@ -119,6 +119,8 @@ Nothing to set up in these: their Open and Save As dialogs are Windows' standard
 | Visual Studio Code 1.151 | Open File, Open Folder, Save As |
 | Notepad++ 8.9 | Open, Save As |
 | LibreOffice 26.8 | Open, Save As (with "Use LibreOffice dialogs" off, as it is by default) |
+| Foxit PDF Reader 2026.2, SumatraPDF 3.6 | Open, Save As |
+| Inkscape 1.4 | Open, Save As. An older kind of dialog, with a "Look in" list instead of an address bar: with "Search box finds" on Automatic, the folder panel finds only folders there |
 | AutoCAD LT 2026 | See [AutoCAD](#autocad-and-autocad-lt) |
 
 Most other programs use the same dialogs and work too.
