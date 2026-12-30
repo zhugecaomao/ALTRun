@@ -2,6 +2,7 @@
 ; InfoTip.ahk - a hint of the moment in a small window below a control (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ;   InfoTip.Add(controls, box, "Folder", "This computer: C:\Pictures")   returns the tip, for SetText; no text: not shown
+;   InfoTip.AddRows(list, (row) => {Title, Text} or "", () => all of it)   a tip for each row of a ListView, beside its first column
 ;   InfoTip.Keep(box, title, text, alert := false)   stays until Release (HotkeyBox while it records); another one comes up over it meanwhile
 ; For what comes and goes: how to record a hotkey or drag the finder tool, a path in full. What a setting does is on the page, in gray
 ; (PrefsForm.Desc). Comes up while the mouse rests on one of the controls (a label, its box), not for
@@ -13,11 +14,20 @@ class InfoTip {
     static WaitMs := 400, NextMs := 100, Width := 340, Tab := 116            ; to the first one, to the next while one is shown (as Windows); at 96 DPI
     static Back := "FFFFFF", TitleColor := "1B1B1B", AlertColor := "C42B1C", TextColor := "505050", Accent := "0078D4", Edge := "C8C8C8"
     static Gui := "", Shown := "", _tips := Map(), _over := 0, _kept := "", _root := 0
+    static _rows := Map(), _row := 0                                       ; the lists of AddRows, the row the mouse is over
 
-    static Add(controls, box, title, text) {
+    static _Listen() {
         static listening := false
         if !listening
             listening := true, OnMessage(0x200, (wParam, lParam, msg, hwnd) => InfoTip._OnMove(hwnd)), OnMessage(0x2A3, (wParam, lParam, msg, hwnd) => InfoTip._OnLeave(hwnd))   ; WM_MOUSEMOVE, WM_MOUSELEAVE
+    }
+    static AddRows(list, tipOf, words) {                                    ; words: the texts of all rows, for TextOf
+        InfoTip._Listen(), InfoTip._Forget(0)
+        InfoTip._rows[list.Hwnd] := {List: list, Root: DllCall("GetAncestor", "Ptr", list.Hwnd, "UInt", 2, "Ptr"), Of: tipOf, Words: words}
+    }
+
+    static Add(controls, box, title, text) {
+        InfoTip._Listen()
         tip := InfoTip._New(box, title, text)
         if (tip.Root != InfoTip._root)
             InfoTip._root := tip.Root, InfoTip._Forget(0)
@@ -42,7 +52,7 @@ class InfoTip {
         if (InfoTip.Shown = tip)
             InfoTip.Hide(), InfoTip.Show(tip)
     }
-    static TextOf(hwnd) => InfoTip._tips.Has(hwnd) ? InfoTip._tips[hwnd].Text : ""
+    static TextOf(hwnd) => InfoTip._rows.Has(hwnd) ? InfoTip._rows[hwnd].Words.Call() : InfoTip._tips.Has(hwnd) ? InfoTip._tips[hwnd].Text : ""
 
     static Clear(root) {                                                    ; the window closes
         if (IsObject(InfoTip.Shown) && InfoTip.Shown.Root = root)
@@ -50,9 +60,10 @@ class InfoTip {
         InfoTip._Forget(root), InfoTip._over := 0
     }
     static _Forget(root) {                                                  ; the tips of this window and of closed ones: a control's handle can be another one's later
-        for hwnd in [InfoTip._tips*]
-            if (InfoTip._tips[hwnd].Root = root || !DllCall("IsWindow", "Ptr", hwnd))
-                InfoTip._tips.Delete(hwnd)
+        for tips in [InfoTip._tips, InfoTip._rows]
+            for hwnd in [tips*]
+                if (tips[hwnd].Root = root || !DllCall("IsWindow", "Ptr", hwnd))
+                    tips.Delete(hwnd)
     }
 
     static Keep(box, title, text, alert := false) {
@@ -68,11 +79,32 @@ class InfoTip {
     }
 
     static _OnMove(hwnd) {
+        if InfoTip._rows.Has(hwnd)
+            return InfoTip._OnRow(hwnd)
         if (hwnd = InfoTip._over || !InfoTip._tips.Has(hwnd))
             return
         InfoTip._over := hwnd, tip := InfoTip._tips[hwnd]
         track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
         SetTimer(() => (InfoTip._over = hwnd && !SendMessage(0x157, 0, 0, tip.Box)) ? InfoTip.Show(InfoTip._For(tip)) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))   ; CB_GETDROPPEDSTATE
+    }
+    static _OnRow(hwnd) {
+        row := InfoTip.RowAt(hwnd)
+        if (hwnd = InfoTip._over && row = InfoTip._row)
+            return
+        InfoTip._over := hwnd, InfoTip._row := row
+        track := Buffer(24, 0), NumPut("UInt", 24, "UInt", 2, "Ptr", hwnd, track), DllCall("TrackMouseEvent", "Ptr", track)   ; TME_LEAVE
+        SetTimer(() => (InfoTip._over = hwnd && InfoTip._row = row) ? InfoTip.ShowRow(hwnd, row) : 0, -(IsObject(InfoTip.Shown) ? InfoTip.NextMs : InfoTip.WaitMs))
+    }
+    static ShowRow(hwnd, row) {
+        if !InfoTip._rows.Has(hwnd)
+            return
+        if (row && IsObject(about := InfoTip._rows[hwnd].Of.Call(row)))
+            tip := InfoTip._New(InfoTip._rows[hwnd].List, about.Title, about.Text), tip.Row := row, InfoTip.Show(tip)
+        else InfoTip.Hide()
+    }
+    static RowAt(hwnd) {                                                    ; the row of a list the mouse is over, 0: none
+        hit := Buffer(24, 0), DllCall("GetCursorPos", "Ptr", hit), DllCall("ScreenToClient", "Ptr", hwnd, "Ptr", hit)
+        return SendMessage(0x1039, 0, hit.Ptr, hwnd) + 1                    ; LVM_SUBITEMHITTEST
     }
     static _For(tip) => (IsObject(InfoTip._kept) && InfoTip._kept.Box = tip.Box) ? InfoTip._kept : tip   ; over the box that records: how to record, not what the setting does
     static _OnLeave(hwnd) {                                                 ; a moment later: from a label to its box it stays
@@ -115,6 +147,10 @@ class InfoTip {
 
     static _At(tip, g) {
         WinGetPos(, , &w, &h, g.Hwnd), WinGetPos(&x, &y, , &boxH, tip.Box)
+        if tip.HasOwnProp("Row") {                                          ; below its row, from the second column on: the check boxes and names stay in sight
+            rect := Buffer(16, 0), NumPut("Int", 0, "Int", 1, rect), SendMessage(0x1038, tip.Row - 1, rect.Ptr, tip.Box)   ; LVM_GETSUBITEMRECT
+            boxH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int"), DllCall("ClientToScreen", "Ptr", tip.Box, "Ptr", rect), x := NumGet(rect, 0, "Int"), y := NumGet(rect, 4, "Int")
+        }
         info := Buffer(40, 0), NumPut("UInt", 40, info), DllCall("GetMonitorInfoW", "Ptr", DllCall("MonitorFromWindow", "Ptr", tip.Box, "UInt", 2, "Ptr"), "Ptr", info)
         return InfoTip.Place(x, y, boxH, w, h, {Left: NumGet(info, 20, "Int"), Top: NumGet(info, 24, "Int"), Right: NumGet(info, 28, "Int"), Bottom: NumGet(info, 32, "Int")}, Win.Scale(6))
     }

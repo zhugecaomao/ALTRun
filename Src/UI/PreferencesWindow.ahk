@@ -500,7 +500,7 @@ class PreferencesWindow {
     ; shown has none, the first page with one is shown. In the box ↓ ↑ go to the next / previous page with a match, Enter goes into the
     ; page to the first matching setting, Esc empties the box (in an empty box it closes Preferences, as anywhere in the window).
     ; A setting matches when each word typed is in its text or in its page's name ("clipboard max"). Values in the boxes and the items
-    ; of the list pages (commands, snippets...) aren't searched. On the page shown, a bar in the highlight color left of each matching
+    ; of the list pages (commands, snippets...) aren't searched; the rows of a CheckTable are. On the page shown, a bar in the highlight color left of each matching
     ; setting shows where it is (standard labels and check boxes can't color only the letters that match)
     ;---------------------------------------------------------------------------
     static _searchBox := "", _matches := "", _searchTexts := ""             ; _matches: Map(page number -> its first matching control, or "" for its name only); "" while the box is empty
@@ -546,7 +546,9 @@ class PreferencesWindow {
             name := StrLower(page.Name)
             texts.Push({Page: index, Ctrl: "", Name: name, Text: ""})
             for ctrl in page.Controls
-                if (PreferencesWindow.Searchable(ctrl.Type) && (text := PreferencesWindow.SearchText(ctrl.Text)) != "")
+                if (ctrl.Type = "ListView" && (words := InfoTip.TextOf(ctrl.Hwnd)) != "")   ; a table of settings (CheckTable)
+                    texts.Push({Page: index, Ctrl: ctrl, Name: name, Text: StrLower(words)})
+                else if (PreferencesWindow.Searchable(ctrl.Type) && (text := PreferencesWindow.SearchText(ctrl.Text)) != "")
                     texts.Push({Page: index, Ctrl: ctrl, Name: name, Text: StrLower(text " " InfoTip.TextOf(ctrl.Hwnd))})
         }
         return texts
@@ -813,15 +815,25 @@ class PreferencesWindow {
         return pages.Has(nameKey) ? pages[nameKey] : "Configuration"
     }
 
+    ; own: a handle for a Picture control, which destroys it with the window; otherwise one handle for drawing, kept
+    static ShieldIcon(size, own := false) {
+        static drawn := Map()
+        if (!own && drawn.Has(size))
+            return drawn[size]
+        hIcon := 0
+        DllCall("user32\PrivateExtractIconsW", "WStr", "imageres.dll", "Int", -78, "Int", size, "Int", size, "Ptr*", &hIcon, "Ptr", 0, "UInt", 1, "UInt", 0)
+        if !hIcon
+            hIcon := DllCall("LoadImageW", "Ptr", 0, "Ptr", 32518, "UInt", 1, "Int", size, "Int", size, "UInt", 0x8000, "Ptr")   ; IDI_SHIELD, IMAGE_ICON, LR_SHARED
+        if !own
+            drawn[size] := hIcon
+        return hIcon
+    }
+
     ; UAC shield right after the checkbox text: changing the option asks for UAC (imageres.dll icon 78, as for "Run as
     ; administrator" in the actions panel; IDI_SHIELD when missing). A checkbox can't hold an icon (BCM_SETSHIELD is for
     ; buttons only), so it is a picture beside it, not on top: one over the checkbox was painted over when it was enabled / disabled
     static _ShieldAfter(check) {
-        size := Win.Scale(16), hIcon := 0
-        DllCall("user32\PrivateExtractIconsW", "WStr", "imageres.dll", "Int", -78, "Int", size, "Int", size, "Ptr*", &hIcon, "Ptr", 0, "UInt", 1, "UInt", 0)
-        if !hIcon
-            hIcon := DllCall("LoadImageW", "Ptr", 0, "Ptr", 32518, "UInt", 1, "Int", size, "Int", size, "UInt", 0x8000, "Ptr")   ; IDI_SHIELD, IMAGE_ICON, LR_SHARED
-        if !hIcon
+        if !(hIcon := PreferencesWindow.ShieldIcon(Win.Scale(16), true))
             return
         check.GetPos(&x, &y, , &h)
         textW := Ceil(Win.TextExtent(check.Hwnd, check.Text) * 96 / A_ScreenDPI)

@@ -87,6 +87,7 @@
 #Include %A_ScriptDir%\..\Src\UI\PrefsSearchPages.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsListPages.ahk
 #Include %A_ScriptDir%\..\Src\UI\PrefsToolPages.ahk
+#Include %A_ScriptDir%\..\Src\UI\CheckTable.ahk
 #Include %A_ScriptDir%\..\Src\UI\ProblemReport.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ClipboardProvider.ahk
 #Include %A_ScriptDir%\..\Src\Providers\ApplicationProvider.ahk

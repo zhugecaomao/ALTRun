@@ -106,7 +106,7 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 
 | Where | The finder tool | What it adds |
 |---|---|---|
-| Preferences → Quick Switch → **Other dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#adding-a-program-with-detect)) | The **Detect...** button beside the list: click it, then click the window, or drag from it | The program (for **Other dialogs** its window class too), at once |
+| Preferences → Quick Switch → **Supported dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#adding-a-program-with-detect)) | The **Detect...** button beside or below the list: click it, then click the window, or drag from it | The program (for **Supported dialogs** its window class too), at once |
 | Preferences → Date Stamp → both **Other programs** lists ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Same | The window class and the program, at once |
 | Preferences → Snippets → Expand while typing → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The program, at once |
 | Preferences → Clipboard → Opening and recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |

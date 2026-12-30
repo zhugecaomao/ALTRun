@@ -117,6 +117,7 @@
 #Include Src\UI\PrefsSearchPages.ahk
 #Include Src\UI\PrefsListPages.ahk
 #Include Src\UI\PrefsToolPages.ahk
+#Include Src\UI\CheckTable.ahk
 #Include Src\UI\ProblemReport.ahk
 
 ; --- Src\Providers ---

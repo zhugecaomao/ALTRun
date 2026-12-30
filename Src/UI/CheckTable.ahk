@@ -1,0 +1,144 @@
+;===============================================================================
+; CheckTable.ahk - settings that are on or off, as a table with check boxes on a Preferences page (AutoHotkey v2)
+;-------------------------------------------------------------------------------
+; Column 1: the check box and what it is for; column 2, in gray: a few words about it; the whole description comes up beside the row
+; (InfoTip.AddRows). For lists of programs that keep getting longer: more rows scroll, the page stays as it is.
+;   table := CheckTable([[path, labelKey], ...], {Headers: [labelKey, labelKey], Rows: 9, Shield: path, Added: {...}})
+; labelKey, labelKey ".About" and labelKey ".Desc" are the three texts. Shield: the row that asks for UAC has its shield after the text.
+; Added: rows of the user's own below those, one per line of a list of window conditions. {Path: the lines in use, Off: the setting with the
+; lines whose check box was cleared, About, Desc: text keys}; see Add and Edit
+;===============================================================================
+
+class CheckTable {
+    static RowH := 20, Gap := 24                                            ; at 96 DPI; Gap: between the longest text of column 1 and column 2
+
+    __New(settings, options) {
+        this.Rows := [], this.Options := options, this._filling := false, left := PrefsForm.LabelX()
+        for each in settings
+            this.Rows.Push({Path: each[1], Name: I18n.T(each[2]), About: I18n.T(each[2] ".About"), Text: I18n.T(each[2] ".Desc")
+                , On: PreferencesWindow.GetPath(PreferencesWindow.Working, each[1]) ? 1 : 0, Shield: options.HasOwnProp("Shield") && options.Shield = each[1]})
+        this.Fixed := this.Rows.Length
+        this.List := list := PrefsForm.Add("ListView", "x" left " w" (PrefsForm.ContentX + PrefsForm.ContentW - left) " h200 Checked NoSort NoSortHdr -Multi ReadOnly LV0x10000"   ; LVS_EX_DOUBLEBUFFER
+            , [I18n.T(options.Headers[1]), I18n.T(options.Headers[2])])
+        DllCall("uxtheme\SetWindowTheme", "Ptr", list.Hwnd, "WStr", "Explorer", "Ptr", 0)   ; a light bar on the selected row: the gray text stays readable
+        this._images := DllCall("comctl32\ImageList_Create", "Int", 1, "Int", Win.Scale(CheckTable.RowH) - 1, "UInt", 0x20, "Int", 1, "Int", 1, "Ptr")   ; taller rows: as high as the (empty) images
+        list.SetImageList(this._images, 1)
+        for index, row in this.Rows
+            PrefsForm.Bind(row.Path, this._ReaderOf(row))
+        if options.HasOwnProp("Added") {
+            for line in this._Saved(options.Added.Path)
+                this._Push(line, 1)
+            for line in this._Saved(options.Added.Off)
+                this._Push(line, 0)
+            PrefsForm.Bind(options.Added.Path, () => this.Lines(1)), PrefsForm.Bind(options.Added.Off, () => this.Lines(0))
+        }
+        this._Fill()
+        list.OnEvent("ItemCheck", (*) => this._filling || PreferencesWindow.MarkDirty())
+        list.OnNotify(-12, (ctrl, lParam) => this._Draw(lParam))            ; NM_CUSTOMDRAW
+        InfoTip.AddRows(list, (row) => (row <= this.Rows.Length) ? {Title: this.Rows[row].Name, Text: this.Rows[row].Text} : "", () => this._Words())
+        this._Size(), PrefsForm.Below(8, list)
+    }
+
+    _ReaderOf(row) => () => (this._Read(), row.On)
+    _Read() {                                                               ; the check boxes as they are now
+        ticked := Map(), item := 0
+        while (item := this.List.GetNext(item, "C"))
+            ticked[item] := true
+        for index, row in this.Rows
+            row.On := ticked.Has(index) ? 1 : 0
+    }
+    _Words() {                                                              ; for the search in Preferences
+        text := ""
+        for row in this.Rows
+            text .= row.Name " " row.About " " row.Text "`n"
+        return text
+    }
+    _Saved(path) => ((lines := PreferencesWindow.GetPath(PreferencesWindow.Working, path)) is Array) ? lines : []
+    _Push(line, on) => this.Rows.Push({Line: line, Name: (name := WindowLists.Name(line)) = "" ? line : name, About: I18n.T(this.Options.Added.About)
+        , Text: I18n.T(this.Options.Added.Desc, line), On: on, Shield: false})
+
+    ; The user's own lines: those ticked (1), not ticked (0) or, without on, all
+    Lines(on := "") {
+        lines := [], this._Read()
+        for row in this.Rows
+            if (row.HasOwnProp("Line") && (on = "" || row.On = on))
+                lines.Push(row.Line)
+        return lines
+    }
+
+    ; A new line of the user's own, ticked: its row is selected, scrolled to if need be
+    Add(line) {
+        this._Read(), this._Push(line, 1), this._Fill(this.Rows.Length)
+        PreferencesWindow.MarkDirty()
+    }
+
+    ; Selects the row with this text (the row that is for a window already): false when there is none
+    Select(name) {
+        for index, row in this.Rows
+            if (row.Name = name)
+                return (this.List.Modify(0, "-Select"), this.List.Modify(index, "Select Focus Vis"), true)
+        return false
+    }
+
+    ; The user's own lines were edited as text ("Advanced..."): a line that was there before stays ticked or not
+    Edited(lines) {
+        off := this.Lines(0)
+        this.Rows.Length := this.Fixed
+        for line in lines
+            this._Push(line, WindowLists._Has(off, line) ? 0 : 1)
+        this._Fill()
+        PreferencesWindow.MarkDirty()
+    }
+
+    _Fill(select := 0) {                                                    ; filling checks rows: not a change by the user
+        this._filling := true, list := this.List
+        list.Opt("-Redraw"), list.Delete()
+        for row in this.Rows
+            list.Add(row.On ? "Check" : "", row.Name, row.About)
+        if select
+            list.Modify(select, "Select Focus Vis")
+        width := 0
+        for row in this.Rows
+            width := Max(width, Win.TextExtent(list.Hwnd, row.Name) + (row.Shield ? Win.Scale(22) : 0))
+        list.ModifyCol(1, Round(Min(width * 96 / A_ScreenDPI + CheckTable.Gap + 22, 300)))   ; 22: the check box
+        PrefsForm.FitColumns(list), list.Opt("+Redraw")
+        this._filling := false
+    }
+
+    ; As high as the header and Options.Rows rows need, whatever the font and scaling
+    _Size() {
+        rect := Buffer(16, 0), list := this.List, header := SendMessage(0x101F, 0, 0, list.Hwnd)   ; LVM_GETHEADER
+        SendMessage(0x100E, 0, rect.Ptr, list.Hwnd)                         ; LVM_GETITEMRECT
+        rowH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
+        DllCall("GetWindowRect", "Ptr", header, "Ptr", rect), headerH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
+        list.Move(, , , Ceil((headerH + rowH * this.Options.Rows) * 96 / A_ScreenDPI) + 4)   ; 4: the border
+        PrefsForm.FitColumns(list)
+    }
+
+    ; NM_CUSTOMDRAW: column 2 in gray, the shield after a text. Everything in gray while the feature is off (a list that is disabled keeps black text)
+    _Draw(lParam) {
+        static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDDS_ITEMPOSTPAINT := 0x10002, CDDS_SUBITEMPREPAINT := 0x30001
+        static CDRF_NEWFONT := 0x2, CDRF_NOTIFYPOSTPAINT := 0x10, CDRF_NOTIFYITEMDRAW := 0x20
+        static ItemAt := (A_PtrSize = 8) ? 56 : 36, ColorAt := (A_PtrSize = 8) ? 80 : 48, SubItemAt := (A_PtrSize = 8) ? 88 : 56   ; NMLVCUSTOMDRAW
+        stage := NumGet(lParam, A_PtrSize * 3, "UInt"), item := NumGet(lParam, ItemAt, "UPtr") + 1
+        switch stage {
+            case CDDS_PREPAINT: return CDRF_NOTIFYITEMDRAW
+            case CDDS_ITEMPREPAINT: return CDRF_NOTIFYITEMDRAW | ((item <= this.Rows.Length && this.Rows[item].Shield) ? CDRF_NOTIFYPOSTPAINT : 0)   ; the same value asks for the columns
+            case CDDS_SUBITEMPREPAINT:
+                gray := NumGet(lParam, SubItemAt, "Int") = 1 || !this.List.Enabled
+                NumPut("UInt", DllCall("GetSysColor", "Int", gray ? 17 : 8, "UInt"), lParam, ColorAt)   ; COLOR_GRAYTEXT, COLOR_WINDOWTEXT
+                return CDRF_NEWFONT
+            case CDDS_ITEMPOSTPAINT: this._DrawShield(NumGet(lParam, A_PtrSize * 4, "Ptr"), item)
+        }
+        return 0
+    }
+
+    _DrawShield(hdc, item) {
+        size := Win.Scale(16), icon := PreferencesWindow.ShieldIcon(size), rect := Buffer(16, 0)
+        NumPut("Int", 2, rect)                                              ; LVIR_LABEL
+        if (!icon || !SendMessage(0x100E, item - 1, rect.Ptr, this.List.Hwnd))   ; LVM_GETITEMRECT
+            return
+        x := NumGet(rect, 0, "Int") + Win.TextExtent(this.List.Hwnd, this.Rows[item].Name) + Win.Scale(8), y := (NumGet(rect, 4, "Int") + NumGet(rect, 12, "Int") - size) // 2
+        DllCall("DrawIconEx", "Ptr", hdc, "Int", x, "Int", y, "Ptr", icon, "Int", size, "Int", size, "UInt", 0, "Ptr", 0, "UInt", 3)   ; DI_NORMAL
+    }
+}

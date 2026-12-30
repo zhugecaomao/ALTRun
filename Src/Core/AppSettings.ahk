@@ -931,6 +931,7 @@ class AppSettings {
                     "AutoSwitchOnOpen" , 0,                                 ; a dialog that has just opened jumps too, to the file manager used last (overrides the folder the program remembers)
                     "StandardDialogs"  , 1,                                 ; the standard Open / Save dialogs (ahk_class #32770)
                     "DialogWindows"    , [],                                ; dialogs programs draw themselves, e.g. "ahk_class SunAwtDialog" (Java)
+                    "DialogWindowsOff" , [],                                ; those of them whose check box in Preferences was cleared: kept there, Quick Switch doesn't act in them
                     "BrowseDialogs"    , 1,                                 ; also the old "Browse for Folder" dialog (folder tree only, SHBrowseForFolder)
                     "ExtractDialogs"   , 1,                                 ; also the extract windows of WinRAR / 7-Zip: the folder goes into the path box, no Enter (Enter would extract), no automatic jump
                     "WpsDialogs"       , 1,                                 ; also the Open / Save dialogs of WPS Office, which it draws itself (FileDialogs.LooksLikeWpsDialog)
