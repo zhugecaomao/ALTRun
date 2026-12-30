@@ -1822,7 +1822,7 @@ class I18n {
         s["Prefs.QSAutoOpen"]          := "Also jump when a dialog opens, to the file manager used last"
         s["Prefs.Section.QSDialogs"]    := "Dialogs"
         s["Prefs.Section.QSAuto"]       := "When a dialog opens"
-        s["Prefs.QSStandard"]           := "Standard Open / Save dialogs (ahk_class #32770)"
+        s["Prefs.QSStandard"]           := "Standard Open / Save dialogs (most programs, including AutoCAD / AutoCAD LT)"
         s["Prefs.QSBrowse"]             := "Browse for Folder dialogs (folder tree only)"
         s["Prefs.QSExtract"]            := "WinRAR / 7-Zip extract windows (fills in the folder only)"
         s["Prefs.QSAdmin"]              := "Dialogs of programs running as administrator"
