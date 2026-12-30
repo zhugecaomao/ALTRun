@@ -1443,6 +1443,7 @@
   "Prefs.SnippetSearchText.Desc": "输入 3 个字以上时也搜正文。只有正文匹配的片段, 排在名称或关键字匹配的后面",
   "Prefs.SpacePrefix": "空搜索框里按空格搜索文件",
   "Prefs.SpacePrefix.Desc": "然后输入名称的一部分; 按 Backspace 回到普通搜索",
+  "Prefs.SpaceKey": "空格键",
   "Prefs.SpaceToRun": "按空格执行选中项 (Shift+空格输入空格)",
   "Prefs.SwitchToRunning": "回车切换到已在运行的程序",
   "Prefs.SwitchToRunning.Desc": "把它的窗口调到前面, 不再启动一个新的; 按 Shift+Enter 再开一个",

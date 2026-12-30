@@ -2415,29 +2415,49 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Keyboard in sections: the labels and the check boxes share one left edge, the ones that depend on the drop-down above
-    ; (Caps Lock notice, Switch back) one step in (Decisions 12-01); no group label for Space
+    ; Preferences → Keyboard in sections: the labels at one line, the boxes, check boxes and the descriptions of the boxes at another; the
+    ; check boxes that depend on a drop-down grayed out with it
     static KeyboardPage() {
         eq := (n, a, e) => TestRunner.Equal("KeyboardPage." n, a, e)
+        keyboard := AppSettings.Keyboard, saved := [keyboard["CapsLock"], keyboard["SwitchToEnglishInput"]]
+        keyboard["CapsLock"] := "", keyboard["SwitchToEnglishInput"] := 0
         PreferencesWindow.Show("Prefs.Page.Keyboard", -3000, -3000)
         try {
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
-            lefts := ""
-            for key in ["Prefs.CapsLock", "Prefs.CapsLockNotify", "Prefs.EnglishInput", "Prefs.RestoreInput", "Prefs.SpaceToRun", "Prefs.TabKey", "Prefs.HistorySize", "Prefs.SearchHistoryKeyword"] {
-                ctrl := PreferencesTests._Find(controls, InStr(key, "Notify") || InStr(key, "Restore") || InStr(key, "SpaceToRun") ? "Checkbox" : "Text", I18n.T(key))
+            find := (type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
+            left(ctrl) {
                 x := "none"
                 if IsObject(ctrl)
                     ctrl.GetPos(&x)
-                lefts .= (lefts = "" ? "" : " ") x
+                return x " "
             }
-            title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Group.InputMethod"))
-            title.GetPos(&titleX)
-            edge := titleX + PrefsForm.Indent
-            step := edge + Win.Scale(PrefsForm.CheckIndent)
-            eq("one left edge, dependent rows one step in", lefts, Format("{1} {2} {1} {2} {1} {1} {1} {1}", edge, step))
-            eq("no Space key group label", IsObject(PreferencesTests._Find(controls, "Text", "Space key")), false)
+            labels := column := "", rows := ["Prefs.CapsLock", "Prefs.EnglishInput", "Prefs.TabKey", "Prefs.HistorySize", "Prefs.SearchHistoryKeyword"]
+            for key in ["Prefs.SpaceKey", rows*]
+                labels .= left(find("Text", key))
+            for key in rows
+                column .= left(PreferencesTests._Next(controls, find("Text", key))) left(find("Text", key ".Desc"))
+            for key in ["Prefs.CapsLockNotify", "Prefs.CapsLockElevated", "Prefs.RestoreInput", "Prefs.SpaceToRun"]
+                column .= left(find("CheckBox", key))
+            find("Text", "Prefs.Group.InputMethod").GetPos(&titleX)
+            alike(x, count) {
+                text := ""
+                Loop count
+                    text .= x " "
+                return text
+            }
+            eq("the labels at one line", labels, alike(titleX + PrefsForm.Indent, 6))
+            eq("boxes, descriptions and check boxes at another", column, alike(StrSplit(column, " ")[1], 14))
+            find("Text", "Prefs.SpaceKey").GetPos(, &y), find("CheckBox", "Prefs.SpaceToRun").GetPos(, &checkY), eq("Space key beside its check box", Abs(y - checkY) <= 3, true)
+            state := () => find("CheckBox", "Prefs.CapsLockNotify").Enabled find("CheckBox", "Prefs.CapsLockElevated").Enabled find("CheckBox", "Prefs.RestoreInput").Enabled
+            pick(key, row) {                                                ; as a user does it: Choose doesn't raise Change
+                box := PreferencesTests._Next(controls, find("Text", key)), box.Choose(row)
+                SendMessage(0x111, 1 << 16 | (DllCall("GetDlgCtrlID", "Ptr", box.Hwnd) & 0xFFFF), box.Hwnd, DllCall("GetParent", "Ptr", box.Hwnd, "Ptr")), Sleep(50)   ; WM_COMMAND, CBN_SELCHANGE
+                return state() " "
+            }
+            eq("grayed out while they don't apply", state() " " pick("Prefs.CapsLock", 2) pick("Prefs.EnglishInput", 3) pick("Prefs.CapsLock", 1), "000 110 111 001 ")
         } finally {
             PreferencesWindow.Close()
+            keyboard["CapsLock"] := saved[1], keyboard["SwitchToEnglishInput"] := saved[2]
         }
     }
 

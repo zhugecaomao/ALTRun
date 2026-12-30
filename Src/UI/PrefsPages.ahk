@@ -227,34 +227,26 @@ class PrefsPages {
             RecentProvider.ClearRecent()
     }
 
-    ; Keyboard: input method switching (Caps Lock, English when shown) and the keys in the search box.
-    ; A two-column form like the General page: labels right-aligned on the left, every control starting on one line
+    ; Keyboard: input method switching (Caps Lock, English when shown) and the keys in the search box. Labels on the left, every control and
+    ; description starting on one line; the check boxes that depend on a drop-down are right below it, grayed out while they don't apply
     static BuildKeyboard() {
-        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150, true)                ; in sections: labels, check boxes and descriptions at one left edge (as on Clipboard), dependent rows one step in
+        PrefsForm.BeginPage("Prefs.Page.Keyboard", 150, true)
+        choice := (setting, labelKey, values, texts*) => PrefsForm.Row("Keyboard." setting, labelKey, "M", "choice", values, PrefsToolPages._Texts("", texts)).Box
         PrefsForm.Section("Prefs.Group.InputMethod")
-        capsLabels := [I18n.T("Prefs.CapsLock.Off"), I18n.T("Prefs.CapsLock.Layout"), I18n.T("Prefs.CapsLock.Mode")]
-        capsLock := PrefsForm.Choice("Keyboard.CapsLock", "Prefs.CapsLock", ["", "Layout", "Mode"], capsLabels)            ; Caps Lock switches the input method (CapsLockSwitch)
-        PrefsForm.Sub(1)                                                    ; only while Caps Lock switches the input method: one step in from the row they depend on
-        notice := PrefsForm.Check("Keyboard.CapsLockNotify", "Prefs.CapsLockNotify")            ; hint when Caps Lock turns on / off
-        elevated := PrefsForm.Check("Keyboard.CapsLockElevated", "Prefs.CapsLockElevated")   ; also in administrator windows (AdminHelper)
-        PrefsForm.Sub(0)
-        PreferencesWindow._ShieldAfter(elevated)                            ; turning it on / off asks for UAC
-        update := (*) => (notice.Enabled := elevated.Enabled := capsLock.Value > 1)   ; only grayed out: moving rows while the page is shown leaves their old text behind
-        update()
-        capsLock.OnEvent("Change", update)
-        englishLabels := [I18n.T("Prefs.EnglishInput.Off"), I18n.T("Prefs.EnglishInput.Keyboard"), I18n.T("Prefs.EnglishInput.Mode")]
-        english := PrefsForm.Choice("Keyboard.SwitchToEnglishInput", "Prefs.EnglishInput", [0, 1, 2], englishLabels)            ; switch to English when shown
-        PrefsForm.Sub(1)                                                    ; only while switching to English by mode
-        restore := PrefsForm.Check("Keyboard.RestoreInput", "Prefs.RestoreInput")
-        PrefsForm.Sub(0)
+        capsLock := choice("CapsLock", "Prefs.CapsLock", ["", "Layout", "Mode"], "Prefs.CapsLock.Off", "Prefs.CapsLock.Layout", "Prefs.CapsLock.Mode")   ; Caps Lock switches the input method (CapsLockSwitch)
+        checks := PrefsForm.Checks(["Keyboard.CapsLockNotify", "Prefs.CapsLockNotify"], ["Keyboard.CapsLockElevated", "Prefs.CapsLockElevated"])   ; hint when Caps Lock turns on / off; also in administrator windows (AdminHelper)
+        PreferencesWindow._ShieldAfter(checks[2])                           ; turning it on / off asks for UAC
+        update := (*) => PrefsForm._EnableAll(checks, capsLock.Value > 1)   ; only grayed out: moving rows while the page is shown leaves their old text behind
+        update(), capsLock.OnEvent("Change", update)
+        english := choice("SwitchToEnglishInput", "Prefs.EnglishInput", [0, 1, 2], "Prefs.EnglishInput.Off", "Prefs.EnglishInput.Keyboard", "Prefs.EnglishInput.Mode")   ; switch to English when shown
+        restore := PrefsForm.Checks(["Keyboard.RestoreInput", "Prefs.RestoreInput"])[1]
         restore.Enabled := english.Value > 1
         english.OnEvent("Change", (*) => restore.Enabled := english.Value > 1)
         PrefsForm.Section("Prefs.Group.SearchKeys")
-        PrefsForm.Check("Keyboard.SpaceToRun", "Prefs.SpaceToRun")
-        tabLabels := [I18n.T("Prefs.TabKey.Complete"), I18n.T("Prefs.TabKey.Next")]
-        tab := PrefsForm.Choice("Keyboard.TabKey", "Prefs.TabKey", ["Complete", "Next"], tabLabels)
-        PrefsForm.Field("Keyboard.HistorySize", "Prefs.HistorySize", 120, "number")   ; the two: 120 (maintainer 12-16)            ; Ctrl+↑ / ↓ recall earlier searches
-        PrefsForm.Field("Features.SearchHistory.Keyword", "Prefs.SearchHistoryKeyword", 120)   ; "hs words" searches them (#840); on / off on the Features page
+        PrefsForm.TitledCheck("Keyboard.SpaceToRun", "Prefs.SpaceKey", "Prefs.SpaceToRun")
+        tab := choice("TabKey", "Prefs.TabKey", ["Complete", "Next"], "Prefs.TabKey.Complete", "Prefs.TabKey.Next")
+        PrefsForm.Row("Keyboard.HistorySize", "Prefs.HistorySize", 120, "number")   ; the two: 120 (maintainer 12-16)            ; Ctrl+↑ / ↓ recall earlier searches
+        PrefsForm.Row("Features.SearchHistory.Keyword", "Prefs.SearchHistoryKeyword", 120)   ; "hs words" searches them (#840); on / off on the Features page
         PrefsForm.SameWidth(capsLock, english, tab)
     }
 
