@@ -73,15 +73,17 @@ To see what expands what, type `snip` in the search window: each snippet's secon
 ## Don't expand in
 ![Preferences → Snippets → Expand while typing](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets-expand.png)
 
-Preferences → Snippets → Expand while typing → "Don't expand in" (`Features.Snippets.ExpandExclude`): typing `;keyword` in these windows doesn't expand anything. Useful for Remote Desktop, password managers, games, or programs where you really type text starting with `;`.
+Preferences → Snippets → Expand while typing → "Don't expand in" (`Features.Snippets.ExpandExclude`): a table of programs. Typing `;keyword` in a ticked one doesn't expand anything. Useful for Remote Desktop, password managers, games, or programs where you really type text starting with `;`.
 
-- Click **Detect...**, then click a window of the program: the program is in the list ([step by step](Quick-Switch#adding-a-program-with-detect)). The page shows the programs' names
-- To remove a program or write a rule by hand, click **Advanced...**: one window per line, for example `ahk_exe mstsc.exe`, `ahk_exe KeePass.exe`, `ahk_class Notepad`
+- In the table from the start, ticked: the remote desktop programs Remote Desktop (`mstsc.exe`), ToDesk, Sunlogin (`SunloginClient.exe`), AnyDesk, TeamViewer and RustDesk, and the password managers KeePass and KeePassXC. Clear a check box to expand snippets in that program
+- What you type in a remote desktop program goes to the other PC, so the ALTRun there expands the keyword; if both did, the text would arrive broken
+- To add a program, click **Detect...** below the table, then click a window of the program ([step by step](Quick-Switch#adding-a-program-with-detect)). It becomes a row of its own ("Added by you"), and can be turned off without removing it. A program that has a row already isn't added twice: its row is selected instead
+- To remove a program you added or write a rule by hand, click **Advanced...**: one window per line, for example `ahk_exe game.exe`, `ahk_class Notepad`
 - Each item can be:
   - `ahk_exe program.exe`: every window of that program (Task Manager → Details shows the program name)
   - `ahk_class ClassName`: windows of that class
   - part of the window title (case-sensitive), for example `Remote Desktop Connection`
-- Default: the remote desktop programs Remote Desktop (`mstsc.exe`), ToDesk, Sunlogin (`SunloginClient.exe`), AnyDesk, TeamViewer and RustDesk, and the password managers KeePass and KeePassXC
+- In `ALTRun.json`, `ExpandExclude` has the windows of all ticked rows, and `ExpandExcludeOff` those you added and then unticked
 - Remote desktops: what you type in a remote desktop window passes through this PC first, so the ALTRun here would expand it too, and the result reaches the remote PC broken (for example only a `v`, or nothing): the ALTRun on the remote PC should expand it. For a remote desktop in the browser (Chrome Remote Desktop), add part of its window title (usually the remote PC's name) together with the browser, for example `OFFICE-PC ahk_exe msedge.exe` (Chrome: `ahk_exe chrome.exe`); other browser windows still expand
 - Whatever is listed here, snippets never expand in ALTRun's own search window or in Windows password boxes
 - To keep a single snippet from expanding, untick "Expand automatically when typed" in its edit window instead

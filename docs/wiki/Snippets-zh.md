@@ -73,15 +73,17 @@
 ## 不展开的窗口
 ![偏好设置 → 文字片段 → 输入时展开](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-snippets-expand.png)
 
-偏好设置 → 文字片段 → 输入时展开 → "不展开的窗口" (`Features.Snippets.ExpandExclude`): 在这些窗口里输入 `;关键字` 不会展开, 适合远程桌面、密码管理器、游戏, 或者本来就要输入 `;` 开头文字的程序。
+偏好设置 → 文字片段 → 输入时展开 → "不展开的窗口" (`Features.Snippets.ExpandExclude`): 一个程序表, 在勾选的程序里输入 `;关键字` 不会展开, 适合远程桌面、密码管理器、游戏, 或者本来就要输入 `;` 开头文字的程序。
 
-- 点 **检测...**, 再点那个程序的窗口, 程序就加进列表 ([操作步骤](Quick-Switch-zh#用检测添加程序))。页面上显示的是程序名
-- 要删掉程序或者自己写规则, 点 **高级...**: 每行一个窗口, 例如 `ahk_exe mstsc.exe`、`ahk_exe KeePass.exe`、`ahk_class Notepad`
+- 一开始就在表里并且勾选的: 远程桌面程序 Windows 远程桌面 (`mstsc.exe`)、ToDesk、向日葵 (`SunloginClient.exe`)、AnyDesk、TeamViewer、RustDesk, 和密码管理器 KeePass、KeePassXC。想在某个程序里展开, 取消它的勾选
+- 在远程桌面程序里输入的内容会传到对方电脑, 由那边的 ALTRun 展开; 两边都展开的话, 传过去的文字会乱
+- 添加程序: 点表下面的 **检测...**, 再点那个程序的窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。它会变成单独的一行 ("自己添加的"), 不想用时取消勾选就行, 不用删掉。表里已经有的程序不会重复添加, 只会选中那一行
+- 要删掉自己加的程序或者自己写规则, 点 **高级...**: 每行一个窗口, 例如 `ahk_exe game.exe`、`ahk_class Notepad`
 - 每一项可以是:
   - `ahk_exe 程序名.exe`: 这个程序的所有窗口 (程序名在任务管理器 → 详细信息里可以看到)
   - `ahk_class 窗口类名`: 这一类窗口
   - 窗口标题里的一段文字 (区分大小写), 例如 `远程桌面连接`
-- 默认: 远程桌面程序 Windows 远程桌面 (`mstsc.exe`)、ToDesk、向日葵 (`SunloginClient.exe`)、AnyDesk、TeamViewer、RustDesk, 和密码管理器 KeePass、KeePassXC
+- 在 `ALTRun.json` 里, `ExpandExclude` 是所有勾选的行的窗口, `ExpandExcludeOff` 是自己加过, 后来取消勾选的
 - 远程桌面: 在远程桌面窗口里打的字先经过这台电脑, 这里的 ALTRun 也会展开, 传到远程电脑时结果就不对了 (例如只剩一个 `v`, 或者什么都没有); 应该由远程电脑上的 ALTRun 展开。在浏览器里用的远程桌面 (Chrome 远程桌面): 填窗口标题里的一部分 (一般是远程电脑的名字) 加上浏览器, 例如 `OFFICE-PC ahk_exe msedge.exe` (Chrome 是 `ahk_exe chrome.exe`), 其他浏览器窗口照常展开
 - 不管这里怎么设, ALTRun 自己的搜索窗口和 Windows 的密码输入框里都不会展开
 - 只想让某一个片段不展开时, 在它的编辑窗口里取消 "自动展开" 即可, 不用加到这里

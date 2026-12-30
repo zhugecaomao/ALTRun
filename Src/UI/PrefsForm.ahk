@@ -705,6 +705,12 @@ class PrefsForm {
         return boxes
     }
 
+    ; One check box as a row of its own, with a title in the column of the labels
+    static TitledCheck(path, titleKey, labelKey) {
+        PrefsForm.Label(titleKey, 1)
+        return PrefsForm.Checks([path, labelKey])[1]
+    }
+
     ; Screen readers say the description with the box: going from box to box they skip the gray text
     static _Describe(box, labelKey) {
         if PrefsForm.HasDesc(labelKey)

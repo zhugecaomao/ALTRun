@@ -225,6 +225,7 @@
 | AutoExpand | 1 | 在任何程序里输入 前缀 + 关键字 自动展开 |
 | ExpandPrefix | `;` | 自动展开的前缀 |
 | ExpandExclude | `["ahk_exe mstsc.exe", "ahk_exe ToDesk.exe", "ahk_exe SunloginClient.exe", "ahk_exe AnyDesk.exe", "ahk_exe TeamViewer.exe", "ahk_exe rustdesk.exe", "ahk_exe KeePass.exe", "ahk_exe KeePassXC.exe"]` | 这些窗口里不自动展开 (每一项: `ahk_exe`、`ahk_class` 或标题的一部分); 密码输入框里总是不展开 |
+| ExpandExcludeOff | `[]` | 在偏好设置里加过, 后来取消勾选的窗口: 留在那里, 不起作用 |
 
 ### Clipboard 剪贴板历史
 | 键 | 默认 | 说明 |
