@@ -3099,7 +3099,10 @@ class ProviderTests {
             . '`nd := Gui("+Owner" g.Hwnd, "' title ' dialog")`nd.Show("Hide w120 h60")'
             . '`nc := Buffer(80, 0), NumPut("UInt", 80, c), NumPut("Ptr", DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "user32", "Ptr"), "AStr", "DefWindowProcW", "Ptr"), c, 8), NumPut("Ptr", StrPtr(n := "PseudoConsoleWindow"), c, 64)'
             . '`nDllCall("RegisterClassExW", "Ptr", c), DllCall("CreateWindowExW", "UInt", 0x80, "Str", n, "Ptr", 0, "UInt", 0x90000000, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "Ptr", g.Hwnd, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr")'
-            . '`ns := Gui(, "' title ' second")`ns.OnEvent("Close", (*) => s.Destroy())`ns.Show("x400 y40 w300 h120")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
+            . '`nNumPut("Ptr", StrPtr(m := "Windows.UI.Core.CoreWindow"), c, 64), DllCall("RegisterClassExW", "Ptr", c), DllCall("CreateWindowExW", "UInt", 0, "Str", m, "Str", "start ' title '", "UInt", 0x90000000, "Int", 5, "Int", 300, "Int", 60, "Int", 60, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr")'
+            . '`ns := Gui(, "' title ' second")`ns.OnEvent("Close", (*) => s.Destroy())`ns.Show("x400 y40 w300 h120")'
+            . '`nt := Gui("+ToolWindow -Caption +AlwaysOnTop", ""), t.Show("x400 y240 w120 h60 NA"), k := Gui("+ToolWindow -Caption +Owner" t.Hwnd, "' title ' toolbar"), k.Show("x400 y310 w120 h30 NA")'
+            . '`no := Gui("+ToolWindow -Caption", "' title ' dot"), o.Show("x5 y5 w1 h1 NA")`nSetTimer(() => ExitApp(), -60000)', script, "UTF-8")
         Run('"' A_AhkPath '" "' script '"', , , &pid)
         exact := A_TitleMatchMode, SetTitleMatchMode(3), notices := []
         savedFile := HiddenWindows.File, savedNotify := App.GetOwnPropDesc("Notify"), options := AppSettings.Feature("Windows")
@@ -3200,8 +3203,16 @@ class ProviderTests {
             eq("Show All", TestUtil.WaitFor(() => shown(main) = "1") "|" notices[notices.Length], "1|" I18n.T("Hidden.AllShown", 1))
             HiddenWindows.OpenList()
             eq("Hidden Windows without any", notices[notices.Length], I18n.T("Hidden.None"))
+            toolbar := WinExist(title " toolbar"), pinned := DllCall("GetWindow", "Ptr", toolbar, "UInt", 4, "Ptr")   ; a pinned image: no title, not on the taskbar
+            eq("a floating window, by the toolbar it owns", HiddenWindows.Hide(toolbar) "|" TestUtil.WaitFor(() => shown(pinned, toolbar) = "00"), "1|1")
+            WindowProvider.Forget(), items := WindowProvider.Search(SearchQuery("w hidden")), program := TextTools.Replace(WinGetProcessName(main), "i)\.exe$")
+            eq("... its program's name stands for the title", items.Length ? items[1].Title "|" (InStr(notices[notices.Length], program) > 0) : "none", I18n.T("Win.HiddenTitle", program) "|1")
+            if items.Length
+                items[1].OnRun.Call()
+            eq("... shown again", TestUtil.WaitFor(() => shown(pinned, toolbar) = "11") "|" HiddenWindows.Entries.Length, "1|0")
             mine := Gui(, "ALTRun own window " A_TickCount), mine.Show("w200 h80")
-            for name, hwnd in Map("no window", 0, "ALTRun's own", mine.Hwnd, "the desktop", DllCall("GetDesktopWindow", "Ptr"))
+            for name, hwnd in Map("no window", 0, "ALTRun's own", mine.Hwnd, "the desktop", DllCall("GetDesktopWindow", "Ptr"), "a 1-pixel window", WinExist(title " dot"), "the Start menu", WinExist("start " title)
+                , "the taskbar", WinExist("ahk_class Shell_TrayWnd"), "the desktop's icons", WinExist("ahk_class Progman"))
                 eq("not hidden: " name, HiddenWindows.Hide(hwnd) "|" notices[notices.Length], "0|" I18n.T("Hidden.NoWindow"))
             mine.Destroy()
 

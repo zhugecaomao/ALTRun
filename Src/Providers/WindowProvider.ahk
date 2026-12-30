@@ -118,7 +118,7 @@ class WindowProvider {
 
     ; A window as List gives it, "" when it is gone. The handle itself, not "ahk_id": that wouldn't find a hidden window
     static _Describe(hwnd) {
-        try title := WinGetTitle(hwnd), process := WinGetProcessName(hwnd)
+        try title := WindowProvider.NameOf(hwnd), process := WinGetProcessName(hwnd)
         catch
             return ""
         exePath := "", className := ""
@@ -166,9 +166,7 @@ class WindowProvider {
                 return false
             if DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr") && !(exStyle & 0x40000)   ; GW_OWNER: dialogs etc.
                 return false
-            cloaked := 0
-            DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", &cloaked, "UInt", 4)   ; DWMWA_CLOAKED
-            if cloaked
+            if WindowProvider.IsCloaked(hwnd)
                 return false
             if (WinGetPID("ahk_id " hwnd) = DllCall("GetCurrentProcessId"))  ; ALTRun's own windows
                 return false
@@ -176,6 +174,15 @@ class WindowProvider {
         }
         return false
     }
+
+    static IsCloaked(hwnd) {
+        cloaked := 0
+        DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", &cloaked, "UInt", 4)   ; DWMWA_CLOAKED
+        return cloaked != 0
+    }
+
+    ; Its title, or its program's name when it has none (a hidden window: HiddenWindows)
+    static NameOf(hwnd) => (title := WinGetTitle(hwnd)) != "" ? title : TextTools.Replace(WinGetProcessName(hwnd), "i)\.exe$")
 
     ; tab: an Explorer tab to show first (a tab closed meanwhile: the window as it is)
     static Activate(hwnd, tab := 0) {
