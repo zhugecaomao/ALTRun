@@ -242,6 +242,7 @@ The index updates itself by watching the `Folders`: when a shortcut is added, re
 | MergeDoubleCopy | 0 | 1 = pressing `Ctrl+C` twice quickly appends the copied text to the previous item |
 | ShowSnippets | 0 | 1 = clipboard history (`clip`, its hotkey) also lists the matching snippets, after the clipboard items |
 | IgnoreApps | KeePass, KeePassXC, 1Password, Bitwarden | Don't record what these programs copy (process names) |
+| IgnoreAppsOff | `[]` | Process names you added in Preferences and then unticked: kept there, without effect |
 
 ### Calculator
 | Key | Default | Description |

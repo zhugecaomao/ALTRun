@@ -7,7 +7,7 @@ Press `Ctrl+Alt+C` or type `clip` to list the text, files and images you copied 
 
 | To do this | Press / type |
 |---|---|
-| Open the history | `Ctrl+Alt+C` (change it in Preferences → Clipboard → Opening and recording), or type `clip` and a space |
+| Open the history | `Ctrl+Alt+C` (change it in Preferences → Clipboard → Opening), or type `clip` and a space |
 | Find an item | `clip keywords`, e.g. `clip invoice`; `clip image` lists images only |
 | Paste into the window you came from | `Enter` |
 | Copy without pasting | `→` → Copy |
@@ -40,7 +40,7 @@ Images and files in the history don't get these rows.
 ## Images
 - Images are saved as PNG files in the `Clipboard\` folder (by default on this PC in `%LOCALAPPDATA%\ALTRun\Clipboard`, so they aren't uploaded every time when `Data\` is in a synced folder), at most 50 by default (`MaxImages`), and only recorded while "Keep history after ALTRun quits" is on; to stop recording images, turn off "Also record images" in Preferences → Clipboard → Keeping and saving
 - Type `clip image` to see only images
-- Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard → Opening and recording (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
+- Thumbnails fill the icon square, cropped to the middle, so a wide screenshot doesn't become a thin strip; to see the whole image shrunk instead, turn off "Crop thumbnails to fill the icon" in Preferences → Clipboard → Opening (`FillThumbnails`). To see an image at full size, press `→` and open it in the image viewer
 
 ## Formatted text
 (Since 2026.12.09.) Text copied from a web page, Word, Outlook and other programs that copy it with formatting (bold, links, tables, fonts...) pastes formatted again, as it would have right after copying. ALTRun keeps two formats with the text, the ones programs paste formatted text from: HTML (`HTML Format`) and RTF (`Rich Text Format`). `→` → "Copy to Clipboard" on the item puts the formatting on the clipboard too.
@@ -63,15 +63,20 @@ Rules and limits:
 
 ## Search, pin, paste as plain text, merge
 - **Search the text**: select a text item and press `→` to search it on each site from [Web Search](Web-Search)
-- **Snippets in the list** (off by default, Preferences → Clipboard → Opening and recording → "Also list matching snippets"): `clip`, `clip xxx` and the hotkey also list the [snippets](Snippets) that match, after the clipboard items (pinned items still come first). `Enter` pastes the snippet; `F3` / `Ctrl+Del` edit or delete the snippet itself. Handy when the text you need is either something you copied recently or something you saved
+- **Snippets in the list** (off by default, Preferences → Clipboard → Opening → "Also list matching snippets"): `clip`, `clip xxx` and the hotkey also list the [snippets](Snippets) that match, after the clipboard items (pinned items still come first). `Enter` pastes the snippet; `F3` / `Ctrl+Del` edit or delete the snippet itself. Handy when the text you need is either something you copied recently or something you saved
 - **Pin**: select an item, press `→` and choose "Pin". Pinned items always stay at the top (with a pin at the bottom right of the icon), are never pushed out when the history is full, and are kept by "Clear Clipboard History"; good for addresses, account names and the like
 - **Paste as plain text**: an item copied with formatting has "Paste as Plain Text" in its `→` panel (see [Formatted text](#formatted-text)). The system command "Paste as Plain Text" pastes the clipboard content without formatting (fonts, colors, tables...) and restores the clipboard afterwards. It's handiest as `Ctrl+Shift+V` in [custom hotkeys](Hotkeys)
-- **Merge copies** (off by default, Preferences → Clipboard → Opening and recording → "Press Ctrl+C twice to append to the previous item"): copy one piece, then select the next and press `Ctrl+C` twice quickly; both become one item (separated by a line break) and the clipboard holds the merged text, ready to paste. Like Alfred's Merging, handy for collecting bits from several places. Note: translators such as DeepL also use "press Ctrl+C twice", so with this on both react
+- **Merge copies** (off by default, Preferences → Clipboard → Recording → "Press Ctrl+C twice to append to the previous item"): copy one piece, then select the next and press `Ctrl+C` twice quickly; both become one item (separated by a line break) and the clipboard holds the merged text, ready to paste. Like Alfred's Merging, handy for collecting bits from several places. Note: translators such as DeepL also use "press Ctrl+C twice", so with this on both react
 
 ## Privacy and where it is stored
 - Content copied from password managers (KeePass, 1Password, Bitwarden...) is never recorded, nor is content marked "don't add to clipboard history"
 - The clipboard is read about 0.15 s after a copy and closed right away (images are saved as PNG after it is closed), so screen capture tools and other programs that use the clipboard again right after writing it are not blocked
-- Add other programs you don't want recorded in Preferences → Clipboard → Opening and recording → **Never record from** (`Features.Clipboard.IgnoreApps`, one program name per line, such as `KeePass.exe`): click **Detect...**, then click a window of the program ([step by step](Quick-Switch#adding-a-program-with-detect)). **Advanced...** opens the list, to remove a program or type a name
+- **Never record from** (Preferences → Clipboard → Recording) is the table of programs whose copies are never recorded. A ticked program is left out while its window is in front; clear its check box to record it again
+  - KeePass, KeePassXC, 1Password and Bitwarden are in it, ticked, from the start
+  - To add a program, click **Detect...** below the table, then click a window of the program ([step by step](Quick-Switch#adding-a-program-with-detect)). It becomes a row of its own ("Added by you"), and can be turned off without removing it. A program that has a row already isn't added twice: its row is selected instead
+  - **Advanced...** opens the programs you added as text, one program name per line, such as `Vault.exe`: remove one there or type a name
+  - In `ALTRun.json`, `IgnoreApps` has the names of all ticked rows, and `IgnoreAppsOff` those you added and then unticked
+  - What a program marks as private is never recorded, whether the program is ticked or not
 - With `Persist = 0` the history is kept in memory only and is gone when ALTRun quits (no images either); turning it off in Preferences asks whether to delete the history saved so far too; otherwise it's saved on this PC only, in `%LOCALAPPDATA%\ALTRun\ClipboardHistory.json` (very long items, images and formatting separately in `%LOCALAPPDATA%\ALTRun\Clipboard\`), so it doesn't travel with a synced or portable Data folder. Preferences → Clipboard → Keeping and saving → "Save in" can keep the text history in the Data folder instead (`LocalFiles = 1`), or everything (`LocalFiles = 0`)
 - Old items can be deleted automatically, see [Delete items after some days](#delete-items-after-some-days)
 - Preferences → Clipboard → Keeping and saving → "Clear History Now" clears the history: it first says how many items it deletes, then does it right away, without OK or Apply; pinned items are kept
@@ -94,18 +99,21 @@ Off by default: items stay until there are more than "Keep items". To have old o
 - While "Record the clipboard history" is off nothing is deleted; "Clear History Now" still works
 
 ## Settings
-Preferences → Clipboard, on two tabs:
+Preferences → Clipboard, on three tabs:
 
 | Tab | What is there |
 |---|---|
-| **Opening and recording** | The hotkey and the keyword (`clip`) that open the history; what its list shows: matching snippets, how thumbnails look; what is recorded: the longest text, the programs never recorded, `Ctrl+C` twice |
+| **Opening** | The hotkey and the keyword (`clip`) that open the history; what its list shows: matching snippets, how thumbnails look |
+| **Recording** | The longest text recorded, `Ctrl+C` twice, and the table of the programs never recorded |
 | **Keeping and saving** | How many items are kept and for how many days, "Clear History Now"; whether the history is kept after ALTRun quits, where it is saved, images and how many |
 
-![Preferences → Clipboard → Opening and recording](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard.png)
+![Preferences → Clipboard → Opening](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard.png)
+
+![Preferences → Clipboard → Recording](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard-recording.png)
 
 ![Preferences → Clipboard → Keeping and saving](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-clipboard-saving.png)
 
-Settings that depend on another one are one step in and gray while they don't apply: "Save in" and "Also record images" without "Keep history after ALTRun quits", "Keep images" without "Also record images".
+Settings that depend on another one are gray while they don't apply: "Save in" and "Also record images" without "Keep history after ALTRun quits", "Keep images" without "Also record images".
 
 The same settings are in `Features.Clipboard` in `ALTRun.json`; every key with its default is in the [settings reference](Configuration#clipboard).
 
@@ -121,7 +129,8 @@ Clipboard history itself is turned on and off with "Record the clipboard history
 | `Persist` / `LocalFiles` | 1 / 2 | Keep the history after quitting, and where (see above) |
 | `MergeDoubleCopy` | 0 | `Ctrl+C` twice appends to the previous item |
 | `ShowSnippets` | 0 | Also list matching snippets, after the clipboard items |
-| `IgnoreApps` | KeePass, KeePassXC, 1Password, Bitwarden | Programs whose copies are never recorded |
+| `IgnoreApps` | KeePass, KeePassXC, 1Password, Bitwarden | Programs whose copies are never recorded ([more](#privacy-and-where-it-is-stored)) |
+| `IgnoreAppsOff` | `[]` | Programs you added and then unticked: kept in the table, without effect (a list) |
 
 ## Related pages
 - [Snippets](Snippets): text you paste often, with placeholders and `;keyword` expansion; `F3` on a text item saves it as one

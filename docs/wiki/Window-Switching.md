@@ -110,7 +110,7 @@ Several settings take a list of windows (one condition per line: `ahk_exe progra
 | Preferences → Quick Switch → **Supported dialogs**, **Never in**, **No auto jump in** ([Quick Switch](Quick-Switch#adding-a-program-with-detect)) | The **Detect...** button beside or below the list: click it, then click the window, or drag from it | The program (for **Supported dialogs** its window class too), at once |
 | Preferences → Date Stamp → **Detect...** and **Advanced...** below each of the two tables ([Date Stamp](Date-Stamp#choosing-where-it-works)) | Same | The window class and the program, at once |
 | Preferences → Snippets → Expand while typing → **Don't expand in** ([Snippets](Snippets#dont-expand-in)) | Same | The program, at once |
-| Preferences → Clipboard → Opening and recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
+| Preferences → Clipboard → Recording → **Never record from** ([Clipboard](Clipboard#privacy-and-where-it-is-stored)) | Same | The program name alone (`KeePass.exe`), at once: this list takes program names |
 | All these lists | The box with a crosshair at the bottom left of the **Advanced...** window | The line you choose (**Never record from**: the program name, at once) |
 | A hotkey's **Works in** ([Custom hotkeys](Hotkeys)) | The **Detect...** button beside the window box, used the same way | **Add Window** opens (below); the line you choose replaces the box, and "Only in windows matching" is selected |
 | [Window Info](System-Commands#window-info) (`window info`) | Top left | Nothing: it shows the window you drop it on; while you drag, the control under the mouse is framed in yellow too |
