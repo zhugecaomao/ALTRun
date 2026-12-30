@@ -1198,7 +1198,7 @@
   "Prefs.QSHotkey": "热键",
   "Prefs.QSHotkey.Desc": "跳到最近用过的 Total Commander、Directory Opus、Arke、ZSDesk 或资源管理器窗口的文件夹",
   "Prefs.QSMenu": "热键",
-  "Prefs.QSMenuSection": "热键",
+  "Prefs.QSMenuSection": "跳到面板",
   "Prefs.QSMenuSection.Desc": "在对话框里按热键, 光标跳到面板的搜索框; ↑ ↓ 选择, Enter 跳转, Esc 回到对话框。没有打开自动显示面板时也可以用",
   "Prefs.QSWps": "WPS Office 的对话框 (国际版 / 国内版)",
   "Prefs.QSGimp": "GIMP 的对话框 (打开 / 保存 / 导出)",

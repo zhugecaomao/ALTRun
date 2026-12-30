@@ -1198,7 +1198,7 @@
   "Prefs.QSHotkey": "ホットキー",
   "Prefs.QSHotkey.Desc": "最後に使った Total Commander、Directory Opus、Arke、ZSDesk、エクスプローラーのウィンドウのフォルダーへ移動します。",
   "Prefs.QSMenu": "ホットキー",
-  "Prefs.QSMenuSection": "ホットキー",
+  "Prefs.QSMenuSection": "パネルへの移動",
   "Prefs.QSMenuSection.Desc": "ダイアログでホットキーを押すとパネルの検索ボックスに移動します。↑ ↓ で選択、Enter で移動、Esc でダイアログに戻ります。パネルを自動表示しない場合も使えます。",
   "Prefs.QSWps": "WPS Office のダイアログ (国際版 / 中国版)",
   "Prefs.QSGimp": "GIMP のダイアログ (開く / 保存 / エクスポート)",

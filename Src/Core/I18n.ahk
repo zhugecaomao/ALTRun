@@ -1808,7 +1808,7 @@ class I18n {
         s["Prefs.QSPanel"]             := "Show the folder panel below dialogs"
         s["Prefs.QSPanelSection"]      := "Folder panel"
         s["Prefs.QSPanelSection.Desc"] := "Below Open / Save dialogs: both panels of every Total Commander and Arke window, Directory Opus, ZSDesk and Explorer windows, recent folders and a search box; favorite folders are in the star menu. Click a folder to jump there. Colors follow the ALTRun theme."
-        s["Prefs.QSMenuSection"]       := "Hotkey"
+        s["Prefs.QSMenuSection"]       := "Going to the panel"
         s["Prefs.QSMenuSection.Desc"]  := "In a dialog, press the hotkey to jump into the panel's search box, then ↑ ↓ to pick, Enter to jump, Esc to go back. Also works when the panel is not shown automatically."
         s["Prefs.QSPanelSearch"]       := "Search box finds"
         s["Prefs.QSPanelSearch.Desc"]  := "Automatic: folders and files in dialogs that open files, only folders in Save As and the others. Picking a file jumps to its folder. Uses Everything when it is running, otherwise the built-in index."
