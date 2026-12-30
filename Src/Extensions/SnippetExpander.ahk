@@ -23,7 +23,11 @@ class SnippetExpander {
     static MaxAbbreviation := 40                                            ; AHK hotstring abbreviations (prefix + keyword) are at most 40 characters
     static _texts := Map()                                                  ; registered abbreviation -> text
     static _exclude := []                                                   ; windows where nothing expands
-    static _criterion := (*) => SnippetExpander.ShouldExpand()              ; all hotstrings share one condition (turning them off needs the same one)
+    ; Each abbreviation is registered twice, for all windows and for the text box of Windows 11's Notepad: AHK's own Backspaces would still be
+    ; on their way there when the text goes in (see PacedBox). There the typed text stays (B0, Z: a new start afterwards) and is replaced as a
+    ; whole. The conditions are kept: turning a hotstring off needs the same one
+    static _kinds := [{Options: ":*?:", Paced: false, If: (*) => SnippetExpander.ShouldExpand() && !PacedBox.Focused()}
+        , {Options: ":*?B0Z:", Paced: true, If: (*) => SnippetExpander.ShouldExpand() && PacedBox.Focused()}]
 
     static Init() {
         SnippetExpander.Refresh()
@@ -42,16 +46,21 @@ class SnippetExpander {
             }
         }
         SnippetExpander._exclude := options["ExpandExclude"]
-        HotIf(SnippetExpander._criterion)
-        for abbreviation in SnippetExpander._texts
-            if !wanted.Has(abbreviation)
-                try Hotstring(":*?:" abbreviation, , "Off")
+        for kind in SnippetExpander._kinds {
+            HotIf(kind.If)
+            for abbreviation in SnippetExpander._texts
+                if !wanted.Has(abbreviation)
+                    try Hotstring(kind.Options abbreviation, , "Off")
+        }
         registered := Map()
         registered.CaseSense := "Off"
         for abbreviation, text in wanted {
             try {
-                ; * = no end character needed, ? = also fires right after other characters; AHK deletes the typed abbreviation itself
-                Hotstring(":*?:" abbreviation, SnippetExpander._Expander(abbreviation), "On")
+                ; * = no end character needed, ? = also fires right after other characters; AHK deletes the typed abbreviation itself (without B0)
+                for kind in SnippetExpander._kinds {
+                    HotIf(kind.If)
+                    Hotstring(kind.Options abbreviation, SnippetExpander._Expander(abbreviation, kind.Paced), "On")
+                }
                 registered[abbreviation] := text
             } catch as e {
                 Logger.Error("SnippetExpander: cannot register " abbreviation " - " e.Message)
@@ -96,7 +105,7 @@ class SnippetExpander {
     }
 
     ; a separate method makes the closure; the text is looked up when it fires, so nothing needs regenerating after a snippet changes
-    static _Expander(abbreviation) {
-        return (*) => (Usage.Count("SnippetExpand"), SnippetProvider.Paste(SnippetExpander._texts[abbreviation], false))
+    static _Expander(abbreviation, paced) {
+        return (*) => (Usage.Count("SnippetExpand"), SnippetProvider.Paste(SnippetExpander._texts[abbreviation], false, paced ? abbreviation : ""))
     }
 }

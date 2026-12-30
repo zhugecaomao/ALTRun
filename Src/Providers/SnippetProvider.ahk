@@ -227,13 +227,21 @@ class SnippetProvider {
     }
 
     ; focusPrevious = false: auto expansion pastes into the current window directly
-    static Paste(text, focusPrevious := true) {
+    ; typed: the abbreviation, still in the text box and replaced here (Windows 11's Notepad, see SnippetExpander)
+    static Paste(text, focusPrevious := true, typed := "") {
         parts := SnippetProvider.KeyParts(text)                             ; split first: {enter} in the clipboard text is only text
         if focusPrevious {
             if !App.FocusPreviousWindow()                                   ; no keys into another window: the whole text is copied instead
                 return ActionCatalog.CopyInstead(() => ClipboardData.Write(SnippetProvider.PlainText(parts)))
             Win.WaitModifiersUp()
         }
+        if (box := PacedBox.Focused()) {                                    ; in one piece: the next part would overtake an Enter that is still on its way
+            whole := SnippetProvider.InOnePiece(parts, &caretBack)
+            if (typed != "" ? PacedBox.Replace(box, typed, whole, caretBack) : PacedBox.Insert(box, whole, caretBack))
+                return
+        }
+        if (typed != "")
+            SetKeyDelay(10, 10), SendEvent("{BS " StrLen(typed) "}")
         for index, part in parts {
             text := SnippetProvider.Expand(part.Text)
             if (index < parts.Length)                                       ; {cursor} counts only after the last key: the caret can't go back past one
@@ -268,10 +276,15 @@ class SnippetProvider {
     }
 
     ; KeyParts as one text for the clipboard: a line break and a tab for the keys, without {cursor}
-    static PlainText(parts) {
-        text := ""
-        for part in parts
-            text .= StrReplace(SnippetProvider.Expand(part.Text), "{cursor}") (part.Key = "Enter" ? "`r`n" : part.Key = "Tab" ? "`t" : "")
+    static PlainText(parts) => SnippetProvider.InOnePiece(parts, &caretBack)
+
+    ; The same, and how many characters the caret goes back afterwards ({cursor}, only after the last key like in Paste)
+    static InOnePiece(parts, &caretBack) {
+        text := "", caretBack := 0
+        for part in parts {
+            piece := SnippetProvider.Expand(part.Text), caretBack := SnippetProvider.CaretBack(&piece)
+            text .= piece (part.Key = "Enter" ? "`r`n" : part.Key = "Tab" ? "`t" : "")
+        }
         return text
     }
 
