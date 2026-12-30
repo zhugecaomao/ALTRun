@@ -89,8 +89,8 @@ class BlenderDialog {
     ; Sends the keys, then copies: the text of the box being edited, "" when none is (or not within ms). The clipboard's number tells
     ; that Blender copied. Emptying it first instead would take away what Blender has yet to paste: it reads the keys later
     static _Copied(keys, ms) {
-        number := DllCall("GetClipboardSequenceNumber", "UInt"), SendInput(keys "^a^c"), started := A_TickCount
-        while (DllCall("GetClipboardSequenceNumber", "UInt") = number || !DllCall("IsClipboardFormatAvailable", "UInt", 13)) {   ; CF_UNICODETEXT
+        before := DllCall("GetClipboardSequenceNumber", "UInt"), SendInput(keys "^a^c"), started := A_TickCount
+        while (DllCall("GetClipboardSequenceNumber", "UInt") = before || !DllCall("IsClipboardFormatAvailable", "UInt", 13)) {   ; CF_UNICODETEXT
             if (A_TickCount - started > ms)
                 return ""
             Sleep(10)
