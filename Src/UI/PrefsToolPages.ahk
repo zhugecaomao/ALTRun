@@ -43,14 +43,15 @@ class PrefsToolPages {
         return {Line: WindowLists.KindLine(info)}
     }
 
-    ; "Detect..." of the date stamp's "Works in", for file names: not a window without a box the date stamp can read and write. The kind of
-    ; window, not only the program: Total Commander's rename box and its comment window belong to different lists
-    static DetectRename(info, lines) {
-        if (info.Class = "ArkeWindow")                                      ; AutoDate.ArkeRenaming: whatever the list says
-            return {Note: I18n.T("Prefs.DateDetect.BuiltIn", info.Exe)}
-        if (note := WindowLists.Listed(info, lines))
-            return {Note: note}
-        return info.SelfDrawn ? {Note: I18n.T("Prefs.DateDetect.SelfDrawn", info.Exe)} : {Line: WindowLists.KindLine(info)}
+    ; "Detect..." of the date stamp's lists. boxes: WindowLists.Boxes, windows with a check box aren't added. The kind of window, not only the
+    ; program: Total Commander's rename box and its comment window belong to different lists. For file names, not a window without a box the
+    ; date stamp can read and write; Arke has its own way (AutoDate.ArkeRenaming)
+    static DetectDate(info, lines, boxes, rename) {
+        if (key := (rename && info.Class = "ArkeWindow") ? "Prefs.DateArke" : boxes.Covers.Call(info))
+            return {Note: I18n.T("Prefs.DateDetect.Covered", I18n.T(key))}
+        if (rename && info.SelfDrawn && !WindowLists.Listed(info, lines))
+            return {Note: I18n.T("Prefs.DateDetect.SelfDrawn", info.Exe)}
+        return WindowLists.AddKind(info, lines)
     }
 
     ; The dialog panel (part of QuickSwitch): the folder list and search box below open / save dialogs, and the folder menu for the keyboard.
@@ -180,9 +181,15 @@ class PrefsToolPages {
         PrefsForm.Section("Prefs.Section.DateRename")
         PrefsForm.Examples["Prefs.RenameWindows"] := () => PrefsToolPages._DateExample(true)
         PrefsForm.Examples["Prefs.AppendWindows"] := () => PrefsToolPages._DateExample(false)
-        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle", Summary: names, Detect: (info, lines) => PrefsToolPages.DetectRename(info, lines)})
+        files := WindowLists.Boxes(base "RenameWindows", ["Prefs.DateExplorer", "ahk_class CabinetWClass", "ahk_class Progman", "ahk_class WorkerW"]
+            , ["Prefs.DateDialogs", "ahk_class #32770"], ["Prefs.DateTC", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG", "ahk_class TCOMBOINPUT"])   ; its main window, dialogs, rename box
+        PrefsForm.Check(base "Arke", "Prefs.DateArke")
+        rename := PrefsForm.LinesButton(base "RenameWindows", "Prefs.RenameWindows", {Pick: "wintitle", Summary: names, Boxes: files
+            , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, files, true)})
         PrefsForm.Section("Prefs.Section.DateAppend")
-        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle", Summary: names, Detect: (info, lines) => WindowLists.AddKind(info, lines)})
+        texts := WindowLists.Boxes(base "AppendWindows", ["Prefs.DateTCComments", "ahk_class TCmtEditForm"], ["Prefs.DateNotepad4", "ahk_exe Notepad4.exe"])
+        append := PrefsForm.LinesButton(base "AppendWindows", "Prefs.AppendWindows", {Pick: "wintitle", Summary: names, Boxes: texts
+            , Detect: (info, lines) => PrefsToolPages.DetectDate(info, lines, texts, false)})
         PrefsForm.EnableWith(toggle, page.Controls, after + 1)
         Show(*) {                                                           ; the examples as the two boxes are now
             for key, desc in Map("Prefs.RenameWindows", rename, "Prefs.AppendWindows", append)

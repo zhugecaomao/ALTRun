@@ -7,7 +7,7 @@
 ## 重命名文件
 在编辑文件名时按热键 (资源管理器里按 `F2`, Total Commander 里按 `Shift+F6`, 桌面和打开 / 保存对话框也可以). ALTRun 在扩展名前加上 ` - 日期` (或别的 [分隔符](#分隔符)); 文件名末尾已经有日期时换成今天的, 不会出现两个日期. 光标停在日期后面, 照常按 `Enter` 才真正改名.
 
-[Arke](File-Managers-zh#arke) 0.15 及以上的改名框 (`F2`) 里也一样, 所有 Arke 窗口都行, 不用加进列表: Arke 的改名框是自己画的, ALTRun 通过 Arke 的接口读取和填入。Arke 设成隐藏扩展名时, 日期加在显示的名字末尾。`Ctrl+Z` 可以撤回; 不在改名框里时, 热键照常交给 Arke。
+[Arke](File-Managers-zh#arke) 0.15 及以上的改名框 (`F2`) 里也一样, 所有 Arke 窗口都行, 只要 偏好设置 → 一键加日期 里勾选了 **Arke** (默认勾选): Arke 的改名框是自己画的, ALTRun 通过 Arke 的接口读取和填入。Arke 设成隐藏扩展名时, 日期加在显示的名字末尾。`Ctrl+Z` 可以撤回; 不在改名框里时, 热键照常交给 Arke。
 
 | 原来的名字 | 按 `Ctrl+D` 后 (2026-09-23) | 原因 |
 |---|---|---|
@@ -23,28 +23,36 @@
 热键只在焦点在重命名输入框里时起作用; 在文件列表里按 `Ctrl+D` 仍是原程序的操作 (例如资源管理器里是删除)。
 
 ## 在文本末尾添加日期
-在 "追加" 列表里的窗口中, 按热键会跳到当前行末尾并输入 ` - 日期` (用你选的分隔符): `已审核` 变成 `已审核 - 23.09.2026`. 适合 Total Commander 的文件备注 (`Ctrl+Z`) 或文本编辑器里的记录. 默认在 Total Commander 的备注窗口 (`ahk_class TCmtEditForm`) 和 Notepad4 里生效.
+在 **文字末尾** 一节选好的窗口里, 按热键会跳到当前行末尾并输入 ` - 日期` (用你选的分隔符): `已审核` 变成 `已审核 - 23.09.2026`. 适合 Total Commander 的文件备注 (`Ctrl+Z`) 或文本编辑器里的记录. 默认在 Total Commander 的备注窗口 (`ahk_class TCmtEditForm`) 和 Notepad4 里生效.
 
 ## 选择在哪里生效
 ![偏好设置 → 一键加日期](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口在哪个 "生效的窗口" 列表里决定。页面上用简短的名字显示: 资源管理器、桌面、对话框 (打开 / 保存等标准对话框)、TC (Total Commander)。
+偏好设置 → 一键加日期只有一个 "热键", 两种场景共用; 按下时做哪一种, 由所在的窗口决定。勾选要用它的程序:
 
-添加窗口: 点列表旁边的 **检测...**, 再点那个窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。加进去的是窗口类和程序, 例如 `ahk_class Notepad++ ahk_exe notepad++.exe`, 不影响这个程序的其它窗口: Total Commander 的改名框和注释窗口就属于不同的列表。
+| 分节 | 勾选框 | 窗口 |
+|---|---|---|
+| **文件名** | **资源管理器和桌面** | `CabinetWClass`、`Progman`、`WorkerW` |
+| | **打开 / 保存对话框** | `#32770`: 所有标准对话框 |
+| | **Total Commander** | 主窗口, 重命名和复制对话框: `TTOTAL_CMD`、`TSTDTREEDLG`、`TCOMBOINPUT` |
+| | **Arke (0.15 或更新版本)** | 它的改名框 (`F2`), 见 [重命名文件](#重命名文件) |
+| **文字末尾** | **Total Commander 的文件备注** | `TCmtEditForm` |
+| | **Notepad4** | `ahk_exe Notepad4.exe` |
 
-- **文件名**: 选你改文件名的那个窗口。里面要有标准的输入框; 程序自己画的窗口没有, 所以不添加, 并说明原因。Arke 不用添加, 在它的改名框里本来就能用。
+默认全部勾选。没有勾选的程序里, 这个热键照常起程序自己的作用。
+
+**其它程序** 用来加没有勾选框的窗口: 点旁边的 **检测...**, 再点那个窗口 ([操作步骤](Quick-Switch-zh#用检测添加程序))。加进去的是窗口类和程序, 例如 `ahk_class Notepad++ ahk_exe notepad++.exe`, 不影响这个程序的其它窗口。有勾选框的窗口不会添加, 会提示是哪一个勾选框。
+
+- **文件名**: 选你改文件名的那个窗口。里面要有标准的输入框; 程序自己画的窗口没有, 所以不添加, 并说明原因。
 - **文字末尾**: 任何可以打字的窗口。
 
-**高级...** 打开列表本身, 每行一个窗口条件, 在里面删掉或者自己写, 例如 `ahk_class CabinetWClass` (资源管理器)、`ahk_class TTOTAL_CMD` (Total Commander)、`ahk_exe notepad++.exe`。左下角的 [查找工具](Window-Switching-zh#把窗口加入列表-查找工具) 可以选按哪一种加入: 程序、窗口类或标题。
+**高级...** 打开列表本身, 每行一个窗口条件, 在里面删掉或者自己写, 例如 `ahk_exe notepad++.exe`。属于某个勾选框的行会直接勾上那个框, 不留在列表里。左下角的 [查找工具](Window-Switching-zh#把窗口加入列表-查找工具) 可以选按哪一种加入: 程序、窗口类或标题。
 
-![生效的窗口列表: 左下角的查找工具添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
+![其它程序的列表: 左下角的查找工具添加窗口](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 
 页面顶部的 **启用一键加日期** (默认开) 打开或关闭整个功能: 关掉时热键不注册, `Ctrl+D` 在各个程序里照常起原来的作用, 页面其余设置变灰。
 
-| 列表 | 默认 |
-|---|---|
-| 重命名 (`RenameWindows`) | 资源管理器和桌面 (`CabinetWClass`、`Progman`、`WorkerW`)、打开 / 保存对话框 (`#32770`)、Total Commander 主窗口及其重命名和复制对话框 (`TTOTAL_CMD`、`TSTDTREEDLG`、`TCOMBOINPUT`) |
-| 追加 (`AppendWindows`) | Total Commander 备注窗口 (`TCmtEditForm`)、Notepad4 (`ahk_exe Notepad4.exe`) |
+在 `ALTRun.json` 里, 勾选框和其它程序合在一起: `RenameWindows` 和 `AppendWindows` 各一个列表 ([设置](#设置))。手工改过的列表里, 有勾选框的任意一个窗口, 那个框就显示勾选; 不点它, 列表保持原样。Arke 有自己的设置 `Arke`。
 
 如果你用的某个对话框自己要用 `Ctrl+D`, 见 [常见问题](FAQ-zh#用-altgr-打的字符-或对话框里的-ctrld-变成了别的功能)。
 
@@ -83,6 +91,7 @@
 | `Enabled` | `1` | 是否启用一键加日期 |
 | `Hotkey` | `^d` (`Ctrl+D`) | 热键, 重命名和追加日期共用 (设置版本 6 以前叫 `RenameHotkey`) |
 | `RenameWindows` | 见上 | 允许重命名操作生效的窗口 (窗口条件列表) |
+| `Arke` | `1` | 热键在 Arke 的改名框里是否生效 |
 | `AppendWindows` | 见上 | 允许文本追加操作生效的窗口 (窗口条件列表) |
 | `DateFormat` | `dd.MM.yyyy` | 日期格式, 也用于文字片段的 `{date}` 占位符 |
 | `Separator` | `" - "` | 日期前面放什么; `""` 表示紧跟在名字后面 (见 [分隔符](#分隔符)) |

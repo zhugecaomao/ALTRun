@@ -428,10 +428,11 @@ class PrefsForm {
     ;   DescBelowBox: true = the description below the box, on a page of rows from Row
     static LinesButton(path, labelKey, options := "") {
         label := PrefsForm.Label(labelKey)
-        value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        boxes := (IsObject(options) && options.HasOwnProp("Boxes")) ? options.Boxes : ""   ; WindowLists.Boxes: check boxes have some of the lines
+        value := boxes ? boxes.Others : PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         state := {Lines: (value is Array) ? value.Clone() : []}
         summarize := (IsObject(options) && options.HasOwnProp("Summary")) ? options.Summary : (lines) => TextTools.JoinList(lines)
-        parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : (lines) => lines
+        parse := (IsObject(options) && options.HasOwnProp("Parse")) ? options.Parse : boxes ? boxes.Take : (lines) => lines
         check := (IsObject(options) && options.HasOwnProp("Check")) ? options.Check : ""
         pick := (IsObject(options) && options.HasOwnProp("Pick")) ? options.Pick : ""      ; "wintitle" / "exe": windows can be picked (WindowPicker)
         detect := (IsObject(options) && options.HasOwnProp("Detect")) ? options.Detect : "", width := detect ? PrefsForm.WidthD : PrefsForm.WidthS
@@ -443,7 +444,7 @@ class PrefsForm {
                 , (info) => PrefsForm._Detected(detect.Call(info, state.Lines), labelKey, state, box, summarize), I18n.T("WindowPicker.Detect.Tip"))
         button := PrefsForm.Add("Button", "x" buttonX (detect ? " yp w" : " yp-1 w") width " h" (boxH + 2), I18n.T(detect ? "Prefs.AdvancedList" : "Prefs.EditList"))
         button.OnEvent("Click", (*) => PrefsForm.EditLines(labelKey, state, box, summarize, parse, check, pick))
-        PrefsForm.Bind(path, () => state.Lines)
+        PrefsForm.Bind(path, () => boxes ? boxes.All.Call(state.Lines) : state.Lines)
         if !(IsObject(options) && options.HasOwnProp("DescBelowBox"))
             return PrefsForm.BelowInput(labelKey, label, box, button)
         PrefsForm.Below(3, box, button), PrefsForm._Describe(box, labelKey)

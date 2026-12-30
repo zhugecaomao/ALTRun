@@ -1996,6 +1996,7 @@ class PreferencesTests {
                 toggle.GetPos(&tx), dateLabel.GetPos(&fx)
                 eq("labels at the check box's left edge", fx, tx)
                 eq("labels left-aligned", ControlGetStyle(dateLabel) & 0x2, 0)    ; SS_RIGHT
+                PreferencesTests._DateStampChecks(eq, controls, find)
                 ; the examples follow the format and separator, before Apply
                 examples() {
                     texts := ""
@@ -2022,6 +2023,44 @@ class PreferencesTests {
             }
         } finally {
             options["Enabled"] := saved
+        }
+    }
+
+    ; The check boxes for the usual windows: they and the list below them are one setting. As the lists were when the page opened: the defaults
+    static _DateStampChecks(eq, controls, find) {
+        options := AppSettings.Defaults()["Extensions"]["AutoDate"], join := (lines) => TextTools.JoinList(lines), files := () => join(PreferencesWindow.BoundValue("Extensions.AutoDate.RenameWindows"))
+        press := (key) => (SendMessage(0xF5, 0, 0, find(controls, "CheckBox", key)), Sleep(50)), ticked := ""
+        for key in ["Prefs.DateExplorer", "Prefs.DateDialogs", "Prefs.DateTC", "Prefs.DateArke", "Prefs.DateTCComments", "Prefs.DateNotepad4"]
+            ticked .= find(controls, "CheckBox", key).Value
+        eq("check boxes: all ticked by default", ticked, "111111")
+        eq("untouched: the same lines, in the same order", files() " | " join(PreferencesWindow.BoundValue("Extensions.AutoDate.AppendWindows")), join(options["RenameWindows"]) " | " join(options["AppendWindows"]))
+        press("Prefs.DateTC")
+        eq("a box cleared: its lines are gone", files(), "ahk_class CabinetWClass, ahk_class Progman, ahk_class WorkerW, ahk_class #32770")
+        press("Prefs.DateTC")
+        eq("ticked again: all back", files(), join(options["RenameWindows"]))
+        press("Prefs.DateArke")
+        eq("Arke: a setting of its own", PreferencesWindow.BoundValue("Extensions.AutoDate.Arke") "|" (files() = join(options["RenameWindows"])), "0|1")
+        press("Prefs.DateArke")
+
+        listPath := "Extensions.AutoDate.RenameWindows", working := PreferencesWindow.Working["Extensions"]["AutoDate"], was := working["RenameWindows"], count := controls.Length
+        try {                                                               ; a list edited by hand
+            working["RenameWindows"] := ["ahk_exe a.exe", "ahk_class Progman", "AHK_CLASS ttotal_cmd"]
+            boxes := WindowLists.Boxes(listPath, ["Prefs.DateExplorer", "ahk_class CabinetWClass", "ahk_class Progman"], ["Prefs.DateDialogs", "ahk_class #32770"], ["Prefs.DateTC", "ahk_class TTOTAL_CMD", "ahk_class TSTDTREEDLG"])
+            made := [controls[count + 1], controls[count + 2], controls[count + 3]], values := () => made[1].Value made[2].Value made[3].Value " "
+            eq("by hand: the others, the boxes", join(boxes.Others) " | " values(), "ahk_exe a.exe | 101 ")
+            eq("by hand: kept as it is", join(boxes.All.Call(boxes.Others)), "ahk_class Progman, AHK_CLASS ttotal_cmd, ahk_exe a.exe")
+            eq("Advanced: a line with a box goes to the box", join(boxes.Take.Call(["ahk_exe b.exe", "ahk_class #32770", "ahk_class CabinetWClass"])) " | " values() join(boxes.All.Call(["ahk_exe b.exe"]))
+                , "ahk_exe b.exe | 111 ahk_class Progman, ahk_class CabinetWClass, ahk_class #32770, AHK_CLASS ttotal_cmd, ahk_exe b.exe")
+            SendMessage(0xF5, 0, 0, made[3]), Sleep(50), SendMessage(0xF5, 0, 0, made[3]), Sleep(50)
+            eq("cleared and ticked: all its lines", join(boxes.All.Call([])), "ahk_class Progman, ahk_class CabinetWClass, ahk_class #32770, ahk_class TTOTAL_CMD, ahk_class TSTDTREEDLG")
+            g := Gui(, "Rename")
+            working["RenameWindows"] := [], own := WindowLists.Boxes(listPath, ["Prefs.DateTC", "ahk_class TTOTAL_CMD", "ahk_class AutoHotkeyGUI"]), made.Push(controls[count + 4])
+            eq("Detect: the box for a window", own.Covers.Call({Hwnd: g.Hwnd}) "|" boxes.Covers.Call({Hwnd: g.Hwnd}), "Prefs.DateTC|")
+            g.Destroy()
+        } finally {
+            working["RenameWindows"] := was
+            while (controls.Length > count)
+                DllCall("DestroyWindow", "Ptr", controls.Pop().Hwnd)
         }
     }
 
@@ -3011,17 +3050,17 @@ class PreferencesTests {
             eq("Never in: listed already", program("ahk_exe other.exe", "ahk_exe " exe), "note: " I18n.T("Prefs.List.Listed", "ahk_exe " exe))
             g.Title := "Document 1"
             eq("not an Open / Save dialog: not added", dialog(), "note: " I18n.T("Prefs.QSDetect.NotDialog", exe))
-            defaults := AppSettings.Defaults(), date := defaults["Extensions"]["AutoDate"], shown := (keys*) => PreferencesTests._Texts("Prefs.List.", keys)
-            eq("date stamp: the default lists in words", names(date["RenameWindows"]*) " | " names(date["AppendWindows"]*), shown("Explorer", "Desktop", "Dialogs", "TC") " | " shown("TCComment") ", Notepad4.exe")
-            eq("snippets: programs by name", names(defaults["Features"]["Snippets"]["ExpandExclude"]*), "mstsc.exe, ToDesk.exe, SunloginClient.exe, AnyDesk.exe, TeamViewer.exe, rustdesk.exe, KeePass.exe, KeePassXC.exe")
-            eq("known lines in any case", names("AHK_CLASS cabinetwclass"), shown("Explorer"))
-            rename := (lines*) => result(PrefsToolPages.DetectRename(WindowPicker.Info(g.Hwnd), lines))
-            eq("date stamp, a window without controls: not added", rename(), "note: " I18n.T("Prefs.DateDetect.SelfDrawn", exe))
+            eq("snippets: programs by name", names(AppSettings.Defaults()["Features"]["Snippets"]["ExpandExclude"]*), "mstsc.exe, ToDesk.exe, SunloginClient.exe, AnyDesk.exe, TeamViewer.exe, rustdesk.exe, KeePass.exe, KeePassXC.exe")
+            covered := "", boxes := {Covers: (info) => covered}
+            date := (rename, lines*) => result(PrefsToolPages.DetectDate(WindowPicker.Info(g.Hwnd), lines, boxes, rename))
+            eq("date stamp, a window without controls: not for file names", date(true) "|" date(false), "note: " I18n.T("Prefs.DateDetect.SelfDrawn", exe) "|ahk_class AutoHotkeyGUI ahk_exe " exe)
             g.AddEdit()
-            eq("date stamp: the kind of window", rename(), "ahk_class AutoHotkeyGUI ahk_exe " exe)
-            eq("date stamp, Arke: works anyway", result(PrefsToolPages.DetectRename({Hwnd: 0, Exe: "Arke.exe", Class: "ArkeWindow", SelfDrawn: true}, [])), "note: " I18n.T("Prefs.DateDetect.BuiltIn", "Arke.exe"))
-            eq("listed already by a known line: in words too", result(WindowLists.AddKind(WindowPicker.Info(DllCall("GetShellWindow", "Ptr") || g.Hwnd), ["ahk_class Progman", "ahk_class AutoHotkeyGUI"]))
-                , "note: " I18n.T("Prefs.List.Listed", DllCall("GetShellWindow", "Ptr") ? shown("Desktop") " (ahk_class Progman)" : "ahk_class AutoHotkeyGUI"))
+            eq("date stamp: the kind of window", date(true), "ahk_class AutoHotkeyGUI ahk_exe " exe)
+            eq("date stamp: listed already", date(true, "ahk_exe " exe), "note: " I18n.T("Prefs.List.Listed", "ahk_exe " exe))
+            covered := "Prefs.DateTC"
+            eq("date stamp: a window with a check box", date(true), "note: " I18n.T("Prefs.DateDetect.Covered", I18n.T("Prefs.DateTC")))
+            covered := ""
+            eq("date stamp, Arke: its check box", result(PrefsToolPages.DetectDate({Hwnd: 0, Exe: "Arke.exe", Class: "ArkeWindow", SelfDrawn: true}, [], boxes, true)), "note: " I18n.T("Prefs.DateDetect.Covered", I18n.T("Prefs.DateArke")))
             name := (exe, lines*) => result(WindowLists.AddName({Exe: exe}, lines))
             eq("clipboard: the process name, once", name("Vault.exe", "KeePass.exe") " | " name("keepass.EXE", "KeePass.exe"), "Vault.exe | note: " I18n.T("Prefs.List.Listed", "keepass.EXE"))
             kinds := ""
@@ -3099,6 +3138,13 @@ class PreferencesTests {
             eq("the keyboard: as a click", TestUtil.WaitFor(covered), true)
             toWindow(), Click("Right")
             eq("a right click: nothing picked, not passed on", TestUtil.WaitFor(idle) "|" boxes[3].Value "|" title(), "1|" I18n.T("Prefs.List.None") "|Save As 0")
+            dismiss := InfoTip.GetOwnPropDesc("Dismiss")
+            InfoTip.DefineProp("Dismiss", {Call: (*) => Sleep(50)})   ; a busy PC: the release comes before the press is dealt with
+            try over(buttons[3]), Click(), waiting := TestUtil.WaitFor(covered)
+            finally InfoTip.DefineProp("Dismiss", dismiss)
+            eq("a quick click, slowly dealt with: waiting for the next one", waiting, true)
+            SendLevel(1), Send("{Escape}"), SendLevel(level)
+            eq("Esc then", TestUtil.WaitFor(idle) "|" WinGetTransparent(window), "1|")
             dialogPid := start("dialog"), dialog := () => WinExist("ALTRun detect test: Save ahk_class #32770 ahk_pid " dialogPid)
             eq("a Save dialog shown", TestUtil.WaitFor(() => dialog() && ControlGetHwnd("Edit1"), 10000), true)
             Sleep(500)
@@ -3210,13 +3256,6 @@ class PreferencesTests {
             if (IsObject(ctrl) && each = ctrl && index < controls.Length)
                 return controls[index + 1]
         return ""
-    }
-
-    static _Texts(prefix, keys) {
-        texts := []
-        for key in keys
-            texts.Push(I18n.T(prefix key))
-        return TextTools.JoinList(texts)
     }
 
     static _Find(controls, type, text) {
