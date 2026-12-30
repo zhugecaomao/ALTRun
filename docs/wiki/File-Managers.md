@@ -1,7 +1,7 @@
 **English** · [中文](File-Managers-zh)
 
 # File managers
-ALTRun opens folders in the file manager you choose, and reads the folder open in it for [Quick Switch](Quick-Switch), the [Dialog Folder Panel](Quick-Switch-Panel), "Open terminal here" and the action panel. File Explorer, Total Commander, Directory Opus, Arke (0.8.0 or later) and ZSDesk (0.3.6 or later) are supported in full; any other file manager that takes a folder on its command line can open folders.
+ALTRun opens folders in the file manager you choose, and reads the folder open in it for [Quick Switch](Quick-Switch), the [Dialog Folder Panel](Quick-Switch-Panel), "Open terminal here" and the action panel. File Explorer, Total Commander, Directory Opus, XYplorer, Arke (0.8.0 or later) and ZSDesk (0.3.6 or later) are supported in full; any other file manager that takes a folder on its command line can open folders.
 
 ## Choosing the file manager
 Preferences → General → **File manager**: the program, optionally followed by its parameters (setting `General.FileManager`, see [Settings reference](Configuration)). When the program isn't found, File Explorer opens the folder (noted in the log).
@@ -41,20 +41,20 @@ Preferences → General → **File manager**: the program, optionally followed b
 
 ## What works with each file manager
 
-| | File Explorer | Total Commander | Directory Opus | Arke 0.8.0+ | ZSDesk 0.3.6+ | Others |
-|---|---|---|---|---|---|---|
-| Open a folder (`Enter` on a folder, folder commands) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Reveal in File Manager (`Ctrl+Enter`): the folder, with the item selected | ✓ | ✓ (ALTRun adds `/P`) | the folder only | with "new tab": ✓; else the folder only | ✓ (`/select,`) | the folder only ([Pulse](#pulse): ✓) |
-| Switch to a folder that is already open | ✓ | - | - | - | - | - |
-| Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | ✓ (asked through its interface) | its own settings | its own parameters |
-| `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and the other pane of every window, then its other tabs | the tab shown of every window | - |
-| "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
-| [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - |
-| Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-| [Date Stamp](Date-Stamp) `Ctrl+D` while renaming | ✓ | ✓ | add its windows to the list | 0.15 or later | add its windows to the list | add its windows to the list |
-| [`recent` lists the folders left in it](File-Search#folders-left-in-the-file-manager) (off by default) | - | ✓ (both panels, while it is in front) | - | - | - | - |
+| | File Explorer | Total Commander | Directory Opus | XYplorer | Arke 0.8.0+ | ZSDesk 0.3.6+ | Others |
+|---|---|---|---|---|---|---|---|
+| Open a folder (`Enter` on a folder, folder commands) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Reveal in File Manager (`Ctrl+Enter`): the folder, with the item selected | ✓ | ✓ (ALTRun adds `/P`) | the folder only | ✓ (`/select=`) | with "new tab": ✓; else the folder only | ✓ (`/select,`) | the folder only ([Pulse](#pulse): ✓) |
+| Switch to a folder that is already open | ✓ | - | - | - | - | - | - |
+| Open folders in a new tab | ✓ (Windows 11 22H2 or later) | ✓ (`/O /T` added) | its own parameters | always a new tab, or the tab already open | ✓ (asked through its interface) | its own settings | its own parameters |
+| `Ctrl+G` in a dialog, auto switch, jump when a dialog opens | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| Folders listed in the Dialog Folder Panel | every window | both panels of every window | the source tab and the other side of every window | the active pane and, with Dual Pane on, the other pane of every window | the active pane and the other pane of every window, then its other tabs | the tab shown of every window | - |
+| "Open terminal here" (`TerminalHere`) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| "Search Current Folder" (`SearchHere`) | ✓, `Enter` shows the result in that window | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | ✓, `Enter` opens it | - |
+| [Type to Search](File-Search#searching-the-current-folder): typing in the file list searches that folder (off by default) | ✓ | - | - | - | - | - | - |
+| Action panel: Copy / Move to Current Folder in ... | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| [Date Stamp](Date-Stamp) `Ctrl+D` while renaming | ✓ | ✓ | add its windows to the list | add its windows to the list | 0.15 or later | add its windows to the list | add its windows to the list |
+| [`recent` lists the folders left in it](File-Search#folders-left-in-the-file-manager) (off by default) | - | ✓ (both panels, while it is in front) | - | - | - | - | - |
 
 The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
 

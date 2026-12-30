@@ -29,7 +29,7 @@
 | `HideWindow` | 隐藏窗口: 隐藏最前面的窗口, 需要时再显示 (见 [隐藏窗口](Window-Switching-zh#隐藏窗口)) |
 | `HiddenWindows` | 已隐藏的窗口: 列出用 ALTRun 隐藏的窗口, 按 `Enter` 重新显示 |
 | `ShowHiddenWindows` | 显示所有隐藏的窗口 |
-| `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、Arke、ZSDesk; 见 [文件管理器](File-Managers-zh)) |
+| `TerminalHere` | 在前台窗口当前的文件夹打开终端 (资源管理器、Total Commander、Directory Opus、XYplorer、Arke、ZSDesk; 见 [文件管理器](File-Managers-zh)) |
 | `SearchHere` | 搜索当前文件夹: 在前台窗口当前的文件夹和子文件夹里搜索; 从资源管理器开始时 `Enter` 在那个窗口里显示结果 (见 [搜索当前文件夹](File-Search-zh#搜索当前文件夹)) |
 | **剪贴板文字** (处理后放回剪贴板) | |
 | `TextUpper` `TextLower` `TextTitle` | 大写 / 小写 / 首字母大写 |

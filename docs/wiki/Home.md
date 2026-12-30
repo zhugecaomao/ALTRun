@@ -49,9 +49,9 @@ ALTRun is a launcher for Windows modeled on [Alfred](https://www.alfredapp.com/)
 ### Dialogs and file managers
 | Page | Contents |
 |---|---|
-| [Quick Switch](Quick-Switch) | Jump to a folder open in File Explorer, Total Commander, Directory Opus, Arke or ZSDesk |
+| [Quick Switch](Quick-Switch) | Jump to a folder open in File Explorer, Total Commander, Directory Opus, XYplorer, Arke or ZSDesk |
 | [Dialog Folder Panel](Quick-Switch-Panel) | Search and pick folders in an Open / Save dialog |
-| [File managers](File-Managers) | Open folders in Total Commander, Directory Opus, Arke or ZSDesk; what works with each |
+| [File managers](File-Managers) | Open folders in Total Commander, Directory Opus, XYplorer, Arke or ZSDesk; what works with each |
 | [Date Stamp](Date-Stamp) | Add dates when renaming files or at the end of text |
 | [Screenshots](Screenshots) | Capture, draw on, pin and save the screen; long screenshots, recording, OCR |
 
@@ -93,7 +93,7 @@ ALTRun is a launcher for Windows modeled on [Alfred](https://www.alfredapp.com/)
 | Run a command | `>ipconfig /all` |
 | Lock / shut down | `lock` / `shutdown` |
 | Paste text you use often | type `;sig` in any program to expand your signature |
-| Jump an Open / Save dialog to a folder | click it in the [Dialog Folder Panel](Quick-Switch-Panel) below the dialog, or `Ctrl+G` for the folder of the file manager you used last (File Explorer, Total Commander, Directory Opus, Arke or ZSDesk) |
+| Jump an Open / Save dialog to a folder | click it in the [Dialog Folder Panel](Quick-Switch-Panel) below the dialog, or `Ctrl+G` for the folder of the file manager you used last (File Explorer, Total Commander, Directory Opus, XYplorer, Arke or ZSDesk) |
 | Edit the selected command | `F3` |
 | More actions | `→` or right-click |
 | Forgot the syntax | `?` lists every search syntax and shortcut |

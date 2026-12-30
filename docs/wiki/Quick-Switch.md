@@ -10,16 +10,16 @@ Quick Switch jumps an Open / Save dialog to a folder you already have open, with
 
 In a standard Open / Save file dialog:
 
-- `Ctrl+G`: jump to the folder open in the file manager you used last: Total Commander, Directory Opus, Arke, ZSDesk or File Explorer. ALTRun looks at the windows from front to back and takes the first of the five, so with several open it is the one you used most recently; the [folder panel](Quick-Switch-Panel) lists all of them
+- `Ctrl+G`: jump to the folder open in the file manager you used last: Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer. ALTRun looks at the windows from front to back and takes the first of the five, so with several open it is the one you used most recently; the [folder panel](Quick-Switch-Panel) lists all of them
 - `Ctrl+Shift+G`: show the folder panel and focus its search box so you can pick a folder or file with the keyboard
 
 The existing file name is preserved when jumping. For example, a name suggested by a Save As dialog is not cleared.
 
 ## Automatic switching
 
-Tick **When switching from a file manager to a dialog** in Preferences → Quick Switch → **When a dialog opens** (`AutoSwitch`) to jump automatically when you switch from Total Commander, Directory Opus, Arke, ZSDesk or File Explorer to an Open / Save dialog: the dialog goes to the folder of the window you came from. It works however you switch (taskbar, Alt+Tab, a click on the dialog's title bar). In standard Open / Save dialogs the folder is put into the file name box and the dialog is told to go there with window messages, without simulated keys; a name Save As suggested stays in the box.
+Tick **When switching from a file manager to a dialog** in Preferences → Quick Switch → **When a dialog opens** (`AutoSwitch`) to jump automatically when you switch from Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer to an Open / Save dialog: the dialog goes to the folder of the window you came from. It works however you switch (taskbar, Alt+Tab, a click on the dialog's title bar). In standard Open / Save dialogs the folder is put into the file name box and the dialog is told to go there with window messages, without simulated keys; a name Save As suggested stays in the box.
 
-Tick **When a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
+Tick **When a dialog opens, to the file manager used last** (`AutoSwitchOnOpen`, off by default) and a dialog that has just opened jumps once too, to the folder of the Total Commander / Directory Opus / XYplorer / Arke / ZSDesk / Explorer window used last (the frontmost one), for example after browsing a folder in Explorer and pressing Ctrl+O in Word. It overrides the folder the program remembers (such as where Save As suggests saving), so it is off by default; **No auto jump in** applies to it too.
 
 **Supported dialogs** is a table: a tick means Quick Switch works there, and the gray text says what the row covers. Rest the mouse on a row for more about it.
 
@@ -194,8 +194,8 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | Setting | Default / purpose |
 |---|---|
 | `Enabled` | `1` = enable Quick Switch |
-| `Hotkey` | The jump hotkey, default `Ctrl+G`: the folder of the Total Commander / Directory Opus / Arke / ZSDesk / File Explorer window used last (`TotalCmdHotkey` before settings version 6) |
-| `AutoSwitch` | Jump automatically when switching from Total Commander, Directory Opus, Arke, ZSDesk or File Explorer to a dialog, default `0` (off) |
+| `Hotkey` | The jump hotkey, default `Ctrl+G`: the folder of the Total Commander / Directory Opus / XYplorer / Arke / ZSDesk / File Explorer window used last (`TotalCmdHotkey` before settings version 6) |
+| `AutoSwitch` | Jump automatically when switching from Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer to a dialog, default `0` (off) |
 | `AutoSwitchOnOpen` | A dialog that has just opened jumps once too, to the folder of the file manager used last, default `0` (off) |
 | `StandardDialogs` | `1` = in the standard Open / Save dialogs (`ahk_class #32770`) |
 | `DialogWindows` | Other dialogs where Quick Switch works (dialogs programs draw themselves), a list of window conditions, default `[]` |
