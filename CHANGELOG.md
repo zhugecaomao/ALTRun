@@ -12,6 +12,19 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.133]
+
+测试版。
+
+Test build.
+
+### 改进
+- 偏好设置 → 一键加日期: 支持的程序改成勾选框: 资源管理器和桌面, 打开 / 保存对话框, Total Commander, Arke, Total Commander 的文件备注, Notepad4, 默认全部勾选. 其它程序用 **检测...** 添加. 已保存的列表照旧有效, 自动对应到勾选框
+- Arke 的改名框里要不要用一键加日期, 现在可以关掉
+
+### 修复
+- **检测...** 按钮: 电脑忙的时候很快地点一下, 有时没有进入 "再点那个窗口" 的状态
+
 ## [2026.12.16.132]
 
 测试版。
@@ -3443,7 +3456,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.132...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.133...HEAD
+[2026.12.16.133]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.132...2026.12.16.133
 [2026.12.16.132]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.131...2026.12.16.132
 [2026.12.16.131]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.130...2026.12.16.131
 [2026.12.16.130]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.129...2026.12.16.130

@@ -148,14 +148,18 @@ class WindowPicker {
     static _OnDown(hwnd) {
         if !WindowPicker._targets.Has(hwnd)
             return
-        target := WindowPicker._targets[hwnd], drag := WindowPicker._Begin(target)
+        target := WindowPicker._targets[hwnd], WindowPicker._early := false
+        DllCall("SetCapture", "Ptr", target.Box.Gui.Hwnd)                   ; every mouse message to the finder's window until released
+        drag := WindowPicker._Begin(target)
         if target.Click
             target.Box.Focus()                                              ; as a button does when pressed
-        DllCall("SetCapture", "Ptr", drag.Hwnd)                             ; every mouse message to the finder's window until released
         DllCall("SetCursor", "Ptr", WindowPicker.FinderIcon(true))
         WindowPicker._OnMove(drag.Hwnd)
+        if WindowPicker._early
+            WindowPicker._OnUp(drag.Hwnd, true)
         return 0
     }
+    static _early := false                                                  ; a quick click on a busy PC: released while _OnDown still ran, before there was a drag to end
 
     ; Picking begins: ALTRun's windows out of the way
     static _Begin(target) {
@@ -236,8 +240,10 @@ class WindowPicker {
     }
 
     static _OnUp(hwnd, dropped) {
-        if !(IsObject(drag := WindowPicker._drag) && hwnd = drag.Hwnd)
+        if !(IsObject(drag := WindowPicker._drag) && hwnd = drag.Hwnd) {
+            WindowPicker._early := WindowPicker._early || dropped
             return
+        }
         if (dropped && drag.Target.Click && WindowPicker._OverButton(drag.Target)) {
             if !IsObject(drag.Cover)
                 return (WindowPicker._Cover(drag), 0)

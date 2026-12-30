@@ -133,7 +133,7 @@ class Shots {
             ["prefs-dialogpanel", Shots.Theme, "-Preferences QSPanel", () => Shots.Preferences()],    ; Wiki: the dialogs' folder panel
             ["typetosearch-explorer", Shots.Theme, "-Startup", () => Shots.TypeInExplorer(), () => Shots.EnableTyping()],   ; Wiki: file search (the Type to Search panel in File Explorer)
             ["prefs-datestamp",  Shots.Theme, "-Preferences DateStamp", () => Shots.Preferences()],     ; Wiki: date stamp
-            ["lines-editor-picker", Shots.Theme, "-Preferences DateStamp", () => Shots.SyncWindow("Advanced...", "Works in", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
+            ["lines-editor-picker", Shots.Theme, "-Preferences DateStamp", () => Shots.SyncWindow("Advanced...", "Other programs", 0)],   ; Wiki: date stamp (the crosshair of a window list's editor)
             ["window-pick-choice", Shots.Theme, "-Preferences DateStamp", () => Shots.PickChoice()],   ; the crosshair dragged onto Notepad: the choice of lines below it
             ["prefs-window",     Shots.Theme, "-Preferences Window", () => Shots.Preferences()],      ; Wiki: search and shortcuts (a tab each)
             ["prefs-window-empty", Shots.Theme, "-Preferences Window:2", () => Shots.Preferences(), () => Shots.WritePinnedAndRecent()],   ; Wiki: pinned and recent items
@@ -1240,7 +1240,7 @@ class Shots {
 
     ; The window list editor's finder dragged onto Notepad with the mouse: the small window that offers ahk_exe / ahk_class / the title
     static PickChoice() {
-        editor := Shots.SyncWindow("Advanced...", "Works in", 0)
+        editor := Shots.SyncWindow("Advanced...", "Other programs", 0)
         notes := Shots.AppDir "\Packing List.txt"
         if !FileExist(notes)
             FileAppend("Passport`r`nCharger`r`nUmbrella`r`n", notes, "UTF-8")

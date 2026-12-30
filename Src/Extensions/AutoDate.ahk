@@ -9,7 +9,7 @@
 ; Date format: see DateFormat (default dd.MM.yyyy). Separator: default " - ", "" puts the date right after the name (#830).
 ;
 ; Settings (ALTRun.json -> Extensions.AutoDate):
-;   Enabled / DateFormat / Separator / Hotkey (one hotkey for both) / RenameWindows / AppendWindows (arrays of window conditions)
+;   Enabled / DateFormat / Separator / Hotkey (one hotkey for both) / RenameWindows / Arke / AppendWindows (arrays of window conditions)
 ;
 ; Usage:
 ;   AutoDate.Init(AppSettings.Extension("AutoDate"))    at start-up
@@ -36,8 +36,10 @@ class AutoDate {
             HotIfWinActive("ahk_group ALTRunAppendWindows")                 ; the same hotkey: the window decides
             Hotkey(options["Hotkey"], (*) => AutoDate._OnAppend())
             ; Arke: only while its rename box is open (asked when the key is pressed); in the file list the key stays Arke's
-            HotIf((*) => WinActive("ahk_class ArkeWindow") && AutoDate.ArkeRenaming(WinExist("A")))
-            Hotkey(options["Hotkey"], (*) => AutoDate._OnArkeRename(WinExist("A")))
+            if options["Arke"] {
+                HotIf((*) => WinActive("ahk_class ArkeWindow") && AutoDate.ArkeRenaming(WinExist("A")))
+                Hotkey(options["Hotkey"], (*) => AutoDate._OnArkeRename(WinExist("A")))
+            }
         } catch as e {
             Logger.Error("AutoDate: cannot register hotkeys - " e.Message)
         }

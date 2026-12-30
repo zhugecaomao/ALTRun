@@ -7,14 +7,10 @@
 ;===============================================================================
 
 class WindowLists {
-    ; The lines of the default settings that name a window class, in the words of the page ("": not shown, only in "Advanced...": they keep
-    ; Quick Switch out of Explorer's own windows)
-    static Known := WindowLists._Known("ahk_class CabinetWClass", "Prefs.List.Explorer", "ahk_class Progman", "Prefs.List.Desktop", "ahk_class WorkerW", "Prefs.List.Desktop", "ahk_class #32770", "Prefs.List.Dialogs"
-        , "ahk_class TTOTAL_CMD", "Prefs.List.TC", "ahk_class TSTDTREEDLG", "Prefs.List.TC", "ahk_class TCOMBOINPUT", "Prefs.List.TC", "ahk_class TCmtEditForm", "Prefs.List.TCComment"
-        , "ahk_class SysListView32", "", "ahk_exe Explorer.exe", "")
-    static _Known(items*) => (known := Map(), known.CaseSense := false, known.Set(items*), known)
+    ; Lines of the default settings that the page leaves out, only in "Advanced...": they keep Quick Switch out of Explorer's own windows
+    static Hidden := ["ahk_class SysListView32", "ahk_exe Explorer.exe"]
 
-    ; What the page shows: programs by name, the known lines above in words, each once; other lines as they are
+    ; What the page shows: programs by name, each once; other lines as they are
     static Names(lines) {
         shown := [], seen := Map(), seen.CaseSense := false
         for line in lines
@@ -24,9 +20,65 @@ class WindowLists {
     }
 
     static Name(line) {
-        if WindowLists.Known.Has(line := Trim(line))
-            return (key := WindowLists.Known[line]) = "" ? "" : I18n.T(key)
+        if WindowLists._Has(WindowLists.Hidden, line := Trim(line))
+            return ""
         return TextTools.Match(line, "i)\bahk_exe\s+(\S.*)$", &found) ? found[1] : line
+    }
+
+    ; Check boxes for the usual lines of the list at path, above its LinesButton, which then only has the other lines. boxes: [labelKey, line...].
+    ; Not settings of their own: ticked = its lines are in the list. A list edited by hand can have some of the lines of a box: ticked, and
+    ; kept that way until the box is clicked. Returns Others (the lines without a box), Take (lines -> the others, ticking the boxes of the
+    ; rest), All (the others -> the whole list) and Covers (WindowPicker.Info -> the label of the box for that window, "" = none)
+    static Boxes(path, boxes*) {
+        groups := [], value := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
+        for each in boxes {
+            ctrl := PrefsForm.Add("Checkbox", "x" PrefsForm.LabelX() " w" (PrefsForm.ContentX + PrefsForm.ContentW - PrefsForm.LabelX()), I18n.T(each[1]))
+            PrefsForm.Below(6, ctrl)
+            group := {Key: each[1], Lines: each.Clone(), Some: [], Box: ctrl}, group.Lines.RemoveAt(1)
+            ctrl.OnEvent("Click", ((group, *) => group.Some := []).Bind(group))
+            groups.Push(group)
+        }
+        return {Others: Take((value is Array) ? value : []), Take: Take, All: All, Covers: Covers}
+
+        Take(lines) {
+            others := []
+            for line in lines {
+                owner := ""
+                for group in groups
+                    if WindowLists._Has(group.Lines, Trim(line))
+                        owner := group
+                if !owner
+                    others.Push(line)
+                else if (!owner.Box.Value || (owner.Some.Length && !WindowLists._Has(owner.Some, Trim(line)))) {
+                    if !owner.Box.Value
+                        owner.Some := [], owner.Box.Value := 1
+                    owner.Some.Push(Trim(line)), PreferencesWindow.MarkDirty()
+                }
+            }
+            return others
+        }
+        All(others) {
+            lines := []
+            for group in groups
+                if group.Box.Value
+                    lines.Push((group.Some.Length ? group.Some : group.Lines)*)
+            lines.Push(others*)
+            return lines
+        }
+        Covers(info) {
+            for group in groups
+                for line in group.Lines
+                    if QuickSwitch._Matches(line, info.Hwnd)
+                        return group.Key
+            return ""
+        }
+    }
+
+    static _Has(lines, wanted) {                                           ; in any case, as Windows compares class and program names
+        for line in lines
+            if (line = wanted)
+                return true
+        return false
     }
 
     ; The program, for lists that are about whole programs
@@ -57,7 +109,7 @@ class WindowLists {
     static Listed(info, lines) {
         for line in lines
             if (Trim(line) != "" && QuickSwitch._Matches(line, info.Hwnd))
-                return I18n.T("Prefs.List.Listed", ((name := WindowLists.Name(line)) = "" || InStr(line, name)) ? line : name " (" line ")")
+                return I18n.T("Prefs.List.Listed", line)
         return ""
     }
 }

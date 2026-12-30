@@ -7,7 +7,7 @@ One hotkey adds today's date while you rename a file or type a note: `Report.doc
 ## Renaming files
 Press the hotkey while the file name is being edited (`F2` in File Explorer, `Shift+F6` in Total Commander, on the desktop or in an Open / Save dialog). ALTRun puts ` - date` before the extension (or another [separator](#separator)); a date that is already at the end of the name is replaced by today's, so the name never gets two dates. The cursor ends up after the date, and nothing is renamed until you press `Enter` as usual.
 
-In [Arke](File-Managers#arke) 0.15 or later it works the same in its rename box (`F2`), in every Arke window, with nothing to add to the list: Arke draws the box itself, so ALTRun reads and fills it in through Arke's interface. With extensions hidden in Arke, the date goes at the end of the name shown. `Ctrl+Z` takes it back; outside the rename box the hotkey stays Arke's.
+In [Arke](File-Managers#arke) 0.15 or later it works the same in its rename box (`F2`), in every Arke window, while **Arke** is ticked in Preferences → Date Stamp (on by default): Arke draws the box itself, so ALTRun reads and fills it in through Arke's interface. With extensions hidden in Arke, the date goes at the end of the name shown. `Ctrl+Z` takes it back; outside the rename box the hotkey stays Arke's.
 
 | The name before | After `Ctrl+D` (on 23.09.2026) | Why |
 |---|---|---|
@@ -23,28 +23,36 @@ Only a date written in the current date format is recognized: after changing the
 The hotkey only acts while the focus is in the rename box; in a file list, `Ctrl+D` still does what the program does with it (Delete in File Explorer, for example).
 
 ## Appending a date to text
-In the windows of the "Append" list, the hotkey goes to the end of the current line and types ` - date` (with the separator you chose): `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window (`ahk_class TCmtEditForm`) and in Notepad4.
+In the windows chosen under **End of the text**, the hotkey goes to the end of the current line and types ` - date` (with the separator you chose): `Checked` becomes `Checked - 23.09.2026`. Useful for Total Commander's file comments (`Ctrl+Z`) or a log in a text editor. By default this is on in Total Commander's comment window (`ahk_class TCmtEditForm`) and in Notepad4.
 
 ## Choosing where it works
 ![Preferences → Date Stamp](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-datestamp.png)
 
-Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in, set in the **Works in** list of each action. The page shows the lists in short words: Explorer, Desktop, Dialogs (Open / Save and other standard dialogs), TC (Total Commander).
+Preferences → Date Stamp has one **Hotkey** for both actions; which one runs depends on the window you are in. Tick the programs in which you want it:
 
-To add a window, click **Detect...** beside the list, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class Notepad++ ahk_exe notepad++.exe`, so other windows of the program aren't affected: Total Commander's rename box and its comment window belong to different lists.
+| Section | Check box | Windows |
+|---|---|---|
+| **File names** | **File Explorer and the desktop** | `CabinetWClass`, `Progman`, `WorkerW` |
+| | **Open / Save dialogs** | `#32770`: all standard dialogs |
+| | **Total Commander** | Its main window and its rename and copy dialogs: `TTOTAL_CMD`, `TSTDTREEDLG`, `TCOMBOINPUT` |
+| | **Arke (version 0.15 or later)** | Its rename box (`F2`), see [Renaming files](#renaming-files) |
+| **End of the text** | **Total Commander's file comments** | `TCmtEditForm` |
+| | **Notepad4** | `ahk_exe Notepad4.exe` |
 
-- **File names**: pick the window in which you rename files. The date stamp needs a standard text box there; a window the program draws itself has none, so it isn't added, and a message says so. Arke needs no line: its rename box works already.
+All are ticked by default. In a program that isn't ticked, the hotkey does what the program itself does with it.
+
+**Other programs** is for windows without a check box. Click **Detect...** beside it, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class Notepad++ ahk_exe notepad++.exe`, so other windows of the program aren't affected. A window that has a check box isn't added; a message names the box.
+
+- **File names**: pick the window in which you rename files. The date stamp needs a standard text box there; a window the program draws itself has none, so it isn't added, and a message says so.
 - **End of the text**: any window you type in.
 
-**Advanced...** opens the list itself, one window condition per line, to remove one or write it by hand, for example `ahk_class CabinetWClass` (File Explorer), `ahk_class TTOTAL_CMD` (Total Commander) or `ahk_exe notepad++.exe`. The [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at its bottom left lets you choose which line to add: program, window class or title.
+**Advanced...** opens the list itself, one window condition per line, to remove one or write it by hand, for example `ahk_exe notepad++.exe`. A line that belongs to a check box ticks that box instead of staying in the list. The [finder tool](Window-Switching#adding-a-window-to-a-list-the-finder-tool) at its bottom left lets you choose which line to add: program, window class or title.
 
-![The Works in list: the finder tool at the bottom left adds a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
+![The list of other programs: the finder tool at the bottom left adds a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/lines-editor-picker.png)
 
 **Turn on the date stamp** at the top of the page (on by default) switches the whole feature: while it is off, the hotkey is not registered, so `Ctrl+D` does what it normally does in each program, and the rest of the page is grayed out.
 
-| List | By default |
-|---|---|
-| Rename (`RenameWindows`) | File Explorer and the desktop (`CabinetWClass`, `Progman`, `WorkerW`), Open / Save dialogs (`#32770`), Total Commander's main window and its rename and copy dialogs (`TTOTAL_CMD`, `TSTDTREEDLG`, `TCOMBOINPUT`) |
-| Append (`AppendWindows`) | Total Commander's comment window (`TCmtEditForm`), Notepad4 (`ahk_exe Notepad4.exe`) |
+In `ALTRun.json` the check boxes and the other programs are one list each: `RenameWindows` and `AppendWindows` ([Settings](#settings)). In a list edited by hand, a box is ticked when any of its windows is there, and the list stays as it is until you click the box. Arke has a setting of its own, `Arke`.
 
 If a dialog you use needs `Ctrl+D` itself, see the [FAQ](FAQ#a-character-typed-with-altgr-or-ctrld-in-a-dialog-does-something-else).
 
@@ -83,6 +91,7 @@ Stored under `Extensions.AutoDate`:
 | `Enabled` | `1` | Whether Date Stamp is enabled |
 | `Hotkey` | `^d` (`Ctrl+D`) | The hotkey, for both renaming and appending (`RenameHotkey` before settings version 6) |
 | `RenameWindows` | see above | Windows where renaming is enabled (a list of window conditions) |
+| `Arke` | `1` | Whether the hotkey works in Arke's rename box |
 | `AppendWindows` | see above | Windows where appending a date is enabled (a list of window conditions) |
 | `DateFormat` | `dd.MM.yyyy` | Date format, also used by the snippet `{date}` placeholder |
 | `Separator` | `" - "` | What goes before the date; `""` puts it right after the name (see [Separator](#separator)) |
