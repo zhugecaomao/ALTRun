@@ -21,6 +21,9 @@ Test build.
 ### 新增
 - 对话框跳转支持 **GIMP**: 打开, 保存, 导出图像的对话框里, 文件夹面板, `Ctrl+G` 和自动跳转都能用. 打开时进入那个文件夹; 保存和导出时把文件夹写在文件名前面, 文件名保留, 不会替你存盘. 偏好设置 → 对话框跳转里新增一个勾选框, 默认勾选. Wiki 里列出了试过的软件: Chrome, Firefox, VS Code, Notepad++, LibreOffice 都不用设置
 
+### 改进
+- 偏好设置 → 对话框跳转: "标准的 打开 / 保存 对话框" 下面的灰色说明列出常用的程序 (AutoCAD, AutoCAD LT, Chrome, Firefox, VS Code, Notepad++, LibreOffice)
+
 ## [2026.12.16.134]
 
 测试版。

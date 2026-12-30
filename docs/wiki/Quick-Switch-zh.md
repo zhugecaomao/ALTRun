@@ -57,7 +57,7 @@ WinRAR 的 "解压路径和选项" 和 7-Zip 的 "解压" 窗口 (还有 7-Zip �
 
 ## AutoCAD 和 AutoCAD LT
 
-AutoCAD 打开和保存图纸的对话框 (`Ctrl+O`、`Ctrl+Shift+S`) 就是 Windows 的标准对话框, 不用另外设置: 文件夹面板、`Ctrl+G`、自动跳转都能用。在偏好设置 → 对话框跳转里由 “标准的 打开 / 保存 对话框 (大多数程序, 包括 AutoCAD / AutoCAD LT)” 管 (默认勾选)。在 AutoCAD LT 2026 上试过。
+AutoCAD 打开和保存图纸的对话框 (`Ctrl+O`、`Ctrl+Shift+S`) 就是 Windows 的标准对话框, 不用另外设置: 文件夹面板、`Ctrl+G`、自动跳转都能用。在偏好设置 → 对话框跳转里由 “标准的 打开 / 保存 对话框 (大多数程序)” 管 (默认勾选)。在 AutoCAD LT 2026 上试过。
 
 - 只想让 AutoCAD 不跳转: 用 [检测](#用检测添加程序) 把它加到 “不生效的窗口”; 只想关掉自动跳转: 加到 “不自动跳转的对话框”。
 - AutoCAD 不弹出对话框, 而是在命令行里问文件名: 它的系统变量 `FILEDIA` 是 0。输入 `FILEDIA`, 设成 1。

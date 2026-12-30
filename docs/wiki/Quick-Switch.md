@@ -57,7 +57,7 @@ The extract windows of WinRAR ("Extraction path and options") and 7-Zip ("Extrac
 
 ## AutoCAD and AutoCAD LT
 
-The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs, including AutoCAD / AutoCAD LT)**, on by default. Tested with AutoCAD LT 2026.
+The dialogs of AutoCAD for opening and saving a drawing (`Ctrl+O`, `Ctrl+Shift+S`) are Windows' standard ones, so there is nothing to set up: the folder panel, `Ctrl+G` and automatic switching work there. In Preferences → Quick Switch they belong to **Standard Open / Save dialogs (most programs)**, on by default. Tested with AutoCAD LT 2026.
 
 - To leave only AutoCAD alone, add it to **Never in** with [Detect](#adding-a-program-with-detect); to switch off only the automatic jump, add it to **No auto jump in**.
 - AutoCAD asks for the file on the command line instead of showing a dialog: its system variable `FILEDIA` is 0. Type `FILEDIA` and set it to 1.
