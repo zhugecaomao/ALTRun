@@ -91,9 +91,9 @@ def several_windows(images):
     return frames
 
 
-def main(frame_dir, output):
-    frame_dir = Path(frame_dir)
-    entries = []                                                        # (image, ms, keys: no longer used)
+def load_frames(frame_dir):
+    """The frames a scene saved: [(image, ms, keys: no longer used)]"""
+    entries = []
     for line in (frame_dir / "frames.txt").read_text(encoding="utf-8").splitlines():
         if line.strip():
             fields = line.split("\t") if "\t" in line else line.rsplit(" ", 1)
@@ -101,7 +101,12 @@ def main(frame_dir, output):
             entries.append((Image.open(frame_dir / fields[0]).convert("RGB"), int(fields[1]), fields[2]))
     if not entries:
         raise SystemExit("no frames")
+    return entries
 
+
+def main(frame_dir, output):
+    frame_dir = Path(frame_dir)
+    entries = load_frames(frame_dir)
     if (frame_dir / "windows").exists():
         frames = several_windows([entry[0] for entry in entries])
         save(frames, entries, output)
