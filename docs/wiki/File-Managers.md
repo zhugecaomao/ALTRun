@@ -11,6 +11,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | File Explorer | `explorer.exe` (the default) | |
 | Total Commander | `C:\Apps\TotalCMD64\TOTALCMD64.exe /O /T /S` | `/O` the window already open, `/T` a new tab, `/S` the active panel; `/R={path}` always the right panel |
 | Directory Opus | the path of `dopus.exe`, with its own parameters if you want | the folder is added after the parameters, or where `{path}` is |
+| XYplorer | `C:\Apps\XYplorer\XYplorer.exe` | without parameters, so Reveal can select the item (see [XYplorer](#xyplorer)) |
 | Arke | `C:\Apps\Arke\arke.exe` | the file name must be `arke.exe` for folders in a new tab (see [Arke](#arke)) |
 | ZSDesk | `"C:\Program Files\ZSDesk\ZSDesk.exe"` | without parameters, so Reveal can select the item (see [ZSDesk](#zsdesk)) |
 | Pulse | `"C:\Program Files\Pulse\pulse.exe"` | without parameters, so Reveal can select the item (see [Pulse](#pulse)) |
@@ -56,7 +57,7 @@ Preferences → General → **File manager**: the program, optionally followed b
 | [Date Stamp](Date-Stamp) `Ctrl+D` while renaming | ✓ | ✓ | add its windows to the list | add its windows to the list | 0.15 or later | add its windows to the list | add its windows to the list |
 | [`recent` lists the folders left in it](File-Search#folders-left-in-the-file-manager) (off by default) | - | ✓ (both panels, while it is in front) | - | - | - | - | - |
 
-The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
+The reading columns (from `Ctrl+G` down) don't depend on the **File manager** setting: with Explorer as the file manager, `Ctrl+G` still jumps to the folder of a Total Commander, XYplorer, Arke or ZSDesk window when you used it last. ALTRun looks at the windows from front to back and takes the first file manager window, so it is the one you used most recently.
 
 How ALTRun reads the folder, without the clipboard (the paths don't appear in Windows clipboard history):
 
@@ -65,8 +66,28 @@ How ALTRun reads the folder, without the clipboard (the paths don't appear in Wi
 | File Explorer | the Shell windows list | - |
 | Total Commander | its `WM_COPYDATA` interface (TC 8.0 or later) | 0.5 s |
 | Directory Opus | its own `dopusrt.exe /info …,paths` (next to the running `dopus.exe`); a result is reused for 1.5 s | 3 s |
+| XYplorer | its `WM_COPYDATA` interface: a one-line script that sends back the folders of both panes (`::copydata`) | 0.5 s |
 | Arke | its `WM_COPYDATA` interface (`state`), one request for all its windows; from Arke 0.9.1 without the selected files, so it stays fast with thousands selected | 0.5 s |
 | ZSDesk | the text of a hidden window it keeps in each of its windows for Listary (`ZSDesk.Listary.Folder.v1`); no program started | - |
+
+## XYplorer
+[XYplorer](https://www.xyplorer.com/) runs scripts that other programs send it; ALTRun uses this to ask for the folders of its two panes. There's nothing to turn on in XYplorer. Checked with XYplorer 27.20; older versions haven't been tried.
+
+1. Preferences → General → **File manager**: `C:\Apps\XYplorer\XYplorer.exe` (where your `XYplorer.exe` is), without parameters. Click **OK**. This is only for opening folders in XYplorer; `Ctrl+G` and the folder panel work without it
+
+| You do | What happens |
+|---|---|
+| `Enter` on a folder, folder commands | `XYplorer.exe "folder"`: the window already open shows it in a new tab, or switches to the tab that has it |
+| `Ctrl+Enter` on a file or folder (Reveal in File Manager) | `XYplorer.exe /select="C:\Data\report.docx"`: XYplorer opens `C:\Data` with `report.docx` selected, whether it was running or not |
+| In Word press `Ctrl+O`, then `Ctrl+G` | the dialog jumps to the folder of XYplorer's active pane |
+| Look at the folder panel below that dialog | each XYplorer window has a row "XYplorer" (the active pane) and, with Dual Pane on, "XYplorer (other pane)" |
+| Add a [custom hotkey](Hotkeys) with the action `TerminalHere` and the window `ahk_exe XYplorer.exe`, then press it in XYplorer | a terminal opens in the folder of the active pane |
+
+- Only the tab shown in each pane is read, not the other tabs
+- Search results give the folder that was searched. This PC, the Recycle Bin and other virtual locations are no folder: `Ctrl+G` can't jump there, and the panel has no row for that pane
+- Reveal uses `/select=` only when **File manager** has no parameters after `XYplorer.exe` and the item isn't a drive itself (`D:\`); otherwise it opens the folder that holds the item
+- The program's file name must be `XYplorer.exe`: its windows can't be told from those of other programs any other way
+- XYplorer running **as administrator** while ALTRun isn't: Windows doesn't pass the messages up, so ALTRun can't read its folders. Run both with the same rights
 
 ## Arke
 [Arke](https://github.com/Koimsurai/Arke) 0.8.0 and later has an interface for launchers and scripts; ALTRun uses it, and there's nothing to turn on in Arke. Older versions still open folders (`arke.exe "D:\Folder"`), but ALTRun can't read their current folder.

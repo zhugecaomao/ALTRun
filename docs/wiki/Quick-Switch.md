@@ -10,7 +10,7 @@ Quick Switch jumps an Open / Save dialog to a folder you already have open, with
 
 In a standard Open / Save file dialog:
 
-- `Ctrl+G`: jump to the folder open in the file manager you used last: Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer. ALTRun looks at the windows from front to back and takes the first of the five, so with several open it is the one you used most recently; the [folder panel](Quick-Switch-Panel) lists all of them
+- `Ctrl+G`: jump to the folder open in the file manager you used last: Total Commander, Directory Opus, XYplorer, Arke, ZSDesk or File Explorer. ALTRun looks at the windows from front to back and takes the first of the six, so with several open it is the one you used most recently; the [folder panel](Quick-Switch-Panel) lists all of them
 - `Ctrl+Shift+G`: show the folder panel and focus its search box so you can pick a folder or file with the keyboard
 
 The existing file name is preserved when jumping. For example, a name suggested by a Save As dialog is not cleared.
@@ -175,6 +175,7 @@ The helper only jumps: it takes a request only for the dialog in front, a standa
 None of them go through the clipboard, so the paths don't appear in Windows clipboard history (`Win+V`):
 - **Total Commander**: asked directly through its `WM_COPYDATA` interface (TC 8.0 or later)
 - **Directory Opus**: Opus's own `dopusrt.exe /info …,paths`, which lists the tabs of every Opus window (found next to the running `dopus.exe`, nothing to set up). It runs only while an Opus window is open, when a folder is actually needed (the hotkey, auto switch, or the panel when a dialog opens; the panel shows the other folders first and adds Opus's a moment later), and a result is reused for 1.5 s. With logging on, the log shows how long each read took (`Perf: Directory Opus paths … ms`)
+- **XYplorer**: asked directly through its `WM_COPYDATA` interface: the folder of the active pane and, with Dual Pane on, the other pane of each window. Search results give the folder searched; This PC, the Recycle Bin and other virtual locations aren't folders. See [File managers](File-Managers#xyplorer)
 - **Arke** (0.8.0 or later): asked directly through its `WM_COPYDATA` interface, one request for all its windows: the active pane of each window's active tab, and the other pane in split view. The folder panel (`Ctrl+Shift+G`) also lists the folders of the window's other tabs, after the ones shown now; `Ctrl+G` and the automatic jumps go to the active tab. Home, search results, the Recycle Bin and remote locations aren't folders. See [File managers](File-Managers#arke)
 - **ZSDesk** (0.3.6 or later): the folder of the tab shown in each window, the text of the hidden window ZSDesk keeps there for Listary. Search results and virtual locations aren't folders. See [File managers](File-Managers#zsdesk)
 - **File Explorer**: the Shell windows list
