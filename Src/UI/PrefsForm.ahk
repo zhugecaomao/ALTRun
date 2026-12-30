@@ -7,7 +7,7 @@
 ;   PrefsForm.Section("Prefs.Section.Startup")
 ;   PrefsForm.Check("General.LaunchAtLogin", "Prefs.LaunchAtLogin")
 ;   PrefsForm.Field("Features.Snippets.Keyword", "Prefs.SnippetKeyword", "M")      widths "S" / "M" / "K" / "L"
-;   PrefsForm.Pair([...], [...]) / Choice(...) / LinesButton(...) / List(...) / Button(...)
+;   PrefsForm.Choice(...) / LinesButton(...) / List(...) / Button(...)
 ; Paths are keys in ALTRun.json joined with "."; values are read from and written back to PreferencesWindow.Working.
 ; Two layouts: group labels right-aligned in the left column (BeginPage without sectioned), or sections
 ; (BeginPage(key, labelW, true)): Section titles, the content indented under them, labels left-aligned, check boxes at the labels' edge
@@ -33,9 +33,9 @@ class PrefsForm {
 
     ; State of the page being built
     static _current := "", _y := 0, _top := 0                               ; the page, the y of its next row and of its first one (on the page or a tab)
-    static _pairX := 0, _pairFirstW := 0, _pairSecondW := 0, _pairSizes := ["", ""]
     static _pageKey := "", Wider := Map()                                   ; the page being built; pages whose labels don't fit -> the left column width they need
     static Sectioned := false                                               ; the page being built is in sections (see BeginPage)
+    static DescAtBox := false                                               ; on a page in sections: descriptions start at the boxes, not at the labels (see BelowInput)
     static SubIndent := 0                                                   ; on a page in sections: rows that depend on a check box above (see Sub)
     static Links := Map()                                                   ; setting path -> {Value, Controls}: check boxes on several pages for one setting, see LinkCheck
     static LabelWidths := Map()                                             ; "language page" -> the widened left column (remembered once opened)
@@ -51,8 +51,7 @@ class PrefsForm {
         PrefsForm._current := page
         PrefsForm._y := PrefsForm._top := 14
         PrefsForm._pageKey := nameKey
-        PrefsForm._pairX := 0                                               ; right-column position of this page's paired settings, see Pair
-        PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0
+        PrefsForm.Sectioned := sectioned, PrefsForm.SubIndent := 0, PrefsForm.DescAtBox := false
         PrefsForm.LabelW := Max(labelW, PrefsForm.LabelWidths.Get(I18n.Lang " " nameKey, 0))
     }
 
@@ -329,11 +328,13 @@ class PrefsForm {
     }
 
     ; After a label + input box row: a description goes right below the box (on a page in sections below the label, as on the
-    ; Search Window page: the whole width, fewer lines)
+    ; Search Window page: the whole width, fewer lines), unless the page sets DescAtBox. controls: the label, the box...
     static BelowInput(labelKey, controls*) {
         hasDesc := PrefsForm.HasDesc(labelKey)
         PrefsForm.Below(hasDesc ? 3 : 8, controls*)
-        return PrefsForm.Desc(labelKey, PrefsForm.Sectioned ? PrefsForm.LabelX() : PrefsForm.InputX())
+        if PrefsForm.DescAtBox
+            PrefsForm._Describe(controls[2], labelKey)
+        return PrefsForm.Desc(labelKey, PrefsForm.Sectioned && !PrefsForm.DescAtBox ? PrefsForm.LabelX() : PrefsForm.InputX())
     }
 
     static Choice(path, labelKey, values, labels, size := "M") {
@@ -557,9 +558,9 @@ class PrefsForm {
         button.Move(x, , right - x)
     }
 
-    ; Where the right box of Pair goes after a left box of width firstW and the right label rightKey (measured with the font of the
-    ; control hwnd): for a button lined up with the right column of another page (Applications' Rebuild Index with Search Sources')
-    static PairSecondX(firstW, rightKey, hwnd) => PrefsForm.InputX() + firstW + 18 + Ceil(Win.TextExtent(hwnd, I18n.T(rightKey)) * 96 / A_ScreenDPI) + 8
+    ; Where the Rebuild button of Applications and Search Sources starts, the same on both: after a box of width firstW and the text rightKey
+    ; (measured with the font of the control hwnd)
+    static RebuildX(firstW, rightKey, hwnd) => PrefsForm.InputX() + firstW + 18 + Ceil(Win.TextExtent(hwnd, I18n.T(rightKey)) * 96 / A_ScreenDPI) + 8
 
     ; Several buttons side by side, from the labels' left edge to the right edge: specs = [labelKey, fn], ...; the description is the first button's "<labelKey>.Desc"
     static Buttons(specs*) => PrefsForm._ButtonRow("", specs.Length, specs, , PrefsForm.LabelX())
@@ -587,64 +588,6 @@ class PrefsForm {
         }
         PrefsForm.Below(PrefsForm.HasDesc(specs[1][1]) ? 2 : 6, controls*)
         PrefsForm.Desc(specs[1][1], left)
-    }
-
-    ; Two settings on one row: the left one's label in the left column, the right one's label right after the left input box.
-    ; left / right = [path, labelKey, size, kind := "text", values, labels] (kind: text / number / csv / choice / combo)
-    ; the description is the left one's "<labelKey>.Desc"
-    static Pair(left, right) {
-        label := PrefsForm.Label(left[2])
-        first := PrefsForm.Input(PrefsForm.InputX(), left*)
-        first.GetPos(&x, , &w)
-        sameAsFirstRow := PrefsForm._pairX && left[3] = PrefsForm._pairSizes[1] && right[3] = PrefsForm._pairSizes[2]
-        if sameAsFirstRow {                                                 ; the same kind of input box as the first row of the page: the same width, right side aligned to the same column
-            w := PrefsForm._pairFirstW
-            first.Move(, , w)
-        }
-        PrefsForm._y += 3
-        label2 := PrefsForm.Add("Text", "x" (x + w + 18), I18n.T(right[2]))
-        PrefsForm._y -= 3
-        label2.GetPos(&x2, , &w2)
-        ; With a widened left column the control column is narrower: if it doesn't fit, shorten the left input box (down to "S"); with the same kind of box on both sides shorten both, keeping them equal
-        secondW := sameAsFirstRow ? PrefsForm._pairSecondW : 0
-        overflow := x2 + w2 + 8 + (secondW ? secondW : PrefsForm.Width(right[3])) - (PrefsForm.ContentX + PrefsForm.ContentW)
-        if (!sameAsFirstRow && overflow > 0 && left[3] = right[3] && w > PrefsForm.WidthS) {
-            w := Max(PrefsForm.WidthS, (PrefsForm.ContentX + PrefsForm.ContentW - x - 18 - w2 - 8) // 2)
-            first.Move(, , w)
-            label2.Move(x + w + 18)
-            label2.GetPos(&x2)
-            secondW := w, overflow := x2 + w2 + 8 + w - (PrefsForm.ContentX + PrefsForm.ContentW)
-        }
-        if (overflow > 0 && w > PrefsForm.WidthS) {
-            shrink := Min(overflow, w - PrefsForm.WidthS)
-            w -= shrink, overflow -= shrink
-            first.Move(, , w)
-            label2.Move(x + w + 18)
-            label2.GetPos(&x2)
-        }
-        if (overflow > 0) {                                                 ; still doesn't fit: the right one moves to the next row
-            first.GetPos(, &firstY, , &firstH)
-            PrefsForm._y := firstY + firstH + 6
-            label2.Move(PrefsForm.InputX(), PrefsForm._y + 3)
-            label2.GetPos(&x2)
-        }
-        secondX := x2 + w2 + 8
-        ; Paired settings on several rows of a page, with the left boxes as wide or narrower: the right boxes align with the first row's right box (labels right-aligned against the boxes)
-        if (overflow <= 0) {
-            target := PrefsForm._pairX
-            if !target
-                PrefsForm._pairX := secondX, PrefsForm._pairFirstW := w, PrefsForm._pairSizes := [left[3], right[3]]
-                , PrefsForm._pairSecondW := secondW ? secondW : PrefsForm.Width(right[3])
-            else if (w <= PrefsForm._pairFirstW && target >= secondX && target + (secondW ? secondW : PrefsForm.Width(right[3])) <= PrefsForm.ContentX + PrefsForm.ContentW) {
-                label2.Move(target - 8 - w2)
-                secondX := target
-            }
-        }
-        second := PrefsForm.Input(secondX, right*)
-        if secondW
-            second.Move(, , secondW)
-        PrefsForm.BelowInput(left[2], label, first, label2, second)
-        return {First: first, Label2: label2, Second: second}
     }
 
     ; Tabs on a page, for more settings than fit on one: each [titleKey, build]; build() adds the rows of that tab, as on a page in sections.

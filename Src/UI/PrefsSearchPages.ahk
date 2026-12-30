@@ -25,7 +25,7 @@ class PrefsSearchPages {
         PrefsForm.LinesButton("Features.Applications.FileTypes", "Prefs.AppFileTypes", {Parse: PrefsSearchPages.FileTypes})
         PrefsForm.TextButton("Features.Applications.Exclude", "Prefs.AppExclude")
         depth := PrefsForm.FieldButton("Features.Applications.Depth", "Prefs.AppDepth", "Prefs.RebuildIndex", (button, *) => PrefsSearchPages._RebuildApps(button), 120, &rebuild)   ; no refresh interval: the folders are watched and updated on changes
-        PrefsForm.ButtonToEdge(rebuild, PrefsForm.PairSecondX(120, "Prefs.RefreshMinutes", depth.Hwnd))   ; as on Search Sources (maintainer 12-16)
+        PrefsForm.ButtonToEdge(rebuild, PrefsForm.RebuildX(120, "Prefs.RefreshMinutes", depth.Hwnd))   ; as on Search Sources (maintainer 12-16)
         PrefsForm.Section("Prefs.Section.AppResults")
         PrefsForm.LinesButton("Features.Applications.Hidden", "Prefs.AppHidden", {Summary: (lines) => PrefsSearchPages.NameSummary(lines)})
         PrefsForm.Check("Features.Applications.StoreApps", "Prefs.StoreApps")
@@ -82,23 +82,26 @@ class PrefsSearchPages {
 
     ; Search sources: Everything (searches the whole disk while it runs) and the built-in file index when Everything isn't running
     static BuildFileIndex() {
-        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true)
+        PrefsForm.BeginPage("Prefs.Page.FileIndex", 130, true), PrefsForm.DescAtBox := true   ; one setting per row: names on the left, every box, check box and description at one line
+        base := "Features.FileSearch."
         PrefsForm.Section("Prefs.Section.Everything")
         pinyinHelp := HelpProvider.WikiPage("File-Search") (SubStr(I18n.Lang, 1, 2) = "zh" ? "#常见问题" : "#troubleshooting")
         PrefsForm.LinkDesc(I18n.T("Prefs.EverythingPinyin", pinyinHelp), PrefsForm.ContentX)                    ; the section's description: how to make Everything support pinyin (to compare with the pinyin note in the built-in index section)
-        PrefsForm.Check("Features.FileSearch.UseEverything", "Prefs.UseEverything", , I18n.T(Everything.IsRunning() ? "Prefs.Running" : "Prefs.NotRunning"))            ; whether it is running now
-        PrefsForm.Check("Features.FileSearch.EverythingMatchPath", "Prefs.EverythingMatchPath", , I18n.T("Prefs.EverythingMatchPath.Desc"))   ; #909
-        PrefsForm.TextButton("Features.FileSearch.EverythingFilter", "Prefs.EverythingFilter")
-        location := PrefsForm.Field("Features.FileSearch.EverythingPath", "Prefs.EverythingPath", "L", "folder")
+        state := I18n.T(Everything.IsRunning() ? "Prefs.Running" : "Prefs.NotRunning")   ; whether it is running now
+        PrefsForm.Label("Prefs.Sources.Everything", 1)
+        InfoTip.Describe(PrefsForm.Check(base "UseEverything", "Prefs.UseEverything", PrefsForm.InputX(), state).Hwnd, state)
+        PrefsForm.TitledCheck(base "EverythingMatchPath", "Prefs.Sources.Path", "Prefs.EverythingMatchPath")   ; #909
+        PrefsForm.TextButton(base "EverythingFilter", "Prefs.EverythingFilter")
+        location := PrefsForm.Row(base "EverythingPath", "Prefs.EverythingPath", "L", "folder").Box
         found := FileSearchProvider.FindEverythingExe("")                  ; shown while the box is empty: what is used without a path (#909)
         Win.SetCueBanner(location.Hwnd, (found.Path != "") ? I18n.T("Prefs.EverythingPath.Found", found.Path) : I18n.T("Prefs.EverythingPath.None"))
         PrefsForm.Section("Prefs.Section.BuiltinIndex")
-        PrefsForm.LinesButton("Features.FileSearch.ScopeFolders", "Prefs.ScopeFolders")
-        PrefsForm.FieldButton("Features.FileSearch.ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button), 120, &rebuild)
-        PrefsForm.TextButton("Features.FileSearch.ScopeExclude", "Prefs.ScopeExclude")
-        counts := PrefsForm.Pair(["Features.FileSearch.MaxEntries", "Prefs.MaxEntries", 120, "number"], ["Features.FileSearch.RefreshMinutes", "Prefs.RefreshMinutes", 120, "number"])   ; with Depth above: 120 (Decisions 12-16)
-        counts.Second.GetPos(&refreshX, , &refreshW)
-        PrefsForm.ButtonToEdge(rebuild, refreshX)                           ; Rebuild File Index from the Refresh box to the right edge (maintainer 12-16)
+        PrefsForm.LinesButton(base "ScopeFolders", "Prefs.ScopeFolders")
+        depth := PrefsForm.FieldButton(base "ScopeDepth", "Prefs.ScopeDepth", "Prefs.RebuildFileIndex", (button, *) => PrefsSearchPages._RebuildFiles(button), 120, &rebuild)
+        PrefsForm.ButtonToEdge(rebuild, PrefsForm.RebuildX(120, "Prefs.RefreshMinutes", depth.Hwnd))   ; to the right edge, as on Applications (maintainer 12-16)
+        PrefsForm.TextButton(base "ScopeExclude", "Prefs.ScopeExclude")
+        PrefsForm.Row(base "MaxEntries", "Prefs.MaxEntries", 120, "number")   ; with Depth above: 120 (Decisions 12-16)
+        PrefsForm.Row(base "RefreshMinutes", "Prefs.RefreshMinutes", 120, "number")
     }
 
     ; Clipboard, on two tabs: opening the history, its list, what is recorded / how much is kept, saving it (images too: only recorded while

@@ -2347,7 +2347,7 @@ class PreferencesTests {
         }
     }
 
-    ; Preferences → Search Sources in sections: the check box and the left-column labels at one left edge, labels left-aligned
+    ; Preferences → Search Sources in sections: the names at one left edge, left-aligned; boxes, check boxes and descriptions at another
     static SearchSourcesPage() {
         eq := (n, a, e) => TestRunner.Equal("SearchSourcesPage." n, a, e)
         find := (controls, type, key) => PreferencesTests._Find(controls, type, I18n.T(key))
@@ -2360,8 +2360,17 @@ class PreferencesTests {
             eq("controls found", found, "1 1 1")
             if (found != "1 1 1")
                 return
-            use.GetPos(&ux), filter.GetPos(&fx), folders.GetPos(&sx)
-            eq("left edges", fx " " sx, ux " " ux)
+            left(ctrl) => IsObject(ctrl) ? (ctrl.GetPos(&x), x " ") : "none "
+            names := column := notes := ""
+            for key in ["Prefs.EverythingFilter", "Prefs.EverythingPath", "Prefs.ScopeFolders", "Prefs.ScopeDepth", "Prefs.ScopeExclude", "Prefs.MaxEntries", "Prefs.RefreshMinutes"]
+                label := find(controls, "Text", key), names .= left(label), column .= left(PreferencesTests._Next(controls, label)), notes .= left(find(controls, "Text", key ".Desc"))
+            for key in ["Prefs.Sources.Everything", "Prefs.Sources.Path"]
+                names .= left(find(controls, "Text", key))
+            for key in ["Prefs.UseEverything", "Prefs.EverythingMatchPath"]
+                column .= left(find(controls, "CheckBox", key))
+            same := (text) => TextTools.Replace(text, "^(\d+ )\1+$", "same")
+            eq("names at one line, boxes and check boxes at another", same(names) " " same(column), "same same")
+            eq("the descriptions at the line of the boxes", (same(notes) = "same") " " (Abs(StrSplit(notes, " ")[1] - StrSplit(column, " ")[1]) <= 1), "1 1")
             eq("labels left-aligned", (ControlGetStyle(filter) & 0x2) " " (ControlGetStyle(folders) & 0x2), "0 0")   ; SS_RIGHT
             ; Filter and Exclude (regex): a read-only box with Edit... at its right on the same row, like Folders; Edit... opens the text
             ; wrapped, Enter is OK there and pasted line breaks become spaces
@@ -2380,13 +2389,12 @@ class PreferencesTests {
                 rows .= (IsObject(box) && (ControlGetStyle(box) & 0x800) ? 1 : 0) (IsObject(button) ? 1 : 0) " "   ; ES_READONLY: changed with Edit... only
             }
             eq("text boxes with Edit...", rows, "11 11 ")
-            widths := ""                                                    ; Depth, Max entries | Refresh: 120 (Decisions 12-16)
+            widths := ""                                                    ; Depth, Max entries, Refresh: 120 (Decisions 12-16)
             for key in ["Prefs.ScopeDepth", "Prefs.MaxEntries", "Prefs.RefreshMinutes"]
                 (box := PreferencesTests._Next(controls, find(controls, "Text", key))) ? (box.GetPos(, , &w), widths .= w " ") : (widths .= "? ")
             eq("number boxes 120 wide", widths, Format("{1} {1} {1} ", Win.Scale(120)))
-            PreferencesTests._Next(controls, find(controls, "Text", "Prefs.RefreshMinutes")).GetPos(&rx, , &rw)
             find(controls, "Button", "Prefs.RebuildFileIndex").GetPos(&bx, , &bw)
-            eq("Rebuild File Index from the Refresh box to the right edge", bx " " (Abs(bx + bw - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)) <= 1), rx " 1")
+            eq("Rebuild File Index to the right edge", Abs(bx + bw - Win.Scale(PrefsForm.ContentX + PrefsForm.ContentW)) <= 1, 1)   ; its left edge: ShortBoxes120
             seen := {Style: 0}
             SetTimer(EditAndOk, -200)
             SetTimer(GiveUp, -15000)                                        ; still open then: closed, so the test fails instead of hanging the run
