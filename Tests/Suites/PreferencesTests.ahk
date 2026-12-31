@@ -3732,8 +3732,10 @@ class PreferencesTests {
         expected := counts()
         PreferencesWindow.Close()
         PreferencesWindow.Show("Prefs.Page.General", -3000, -3000)
-        count := PreferencesWindow.Pages.Length, stray := 0, wrongRow := 0
-        tick() {
+        count := PreferencesWindow.Pages.Length, stray := 0, wrongRow := 0, left := 0
+        tick() {                                                            ; a limited number each round: the timers interrupt each other, and on a slow PC
+            if (--left < 0)                                                 ; a switch takes longer than their periods, so Sleep below might never get its turn
+                return switching(false)
             try PreferencesWindow.PageList.Modify(0, "-Select")
             try PreferencesWindow.PageList.Modify(Random(1, count), "Select Focus")
         }
@@ -3745,7 +3747,7 @@ class PreferencesTests {
         }
         try {
             Loop 8 {
-                switching(true), Sleep(60)
+                left := 30, switching(true), Sleep(60)
                 switching(false), Sleep(150)
                 for index, page in PreferencesWindow.Pages
                     for ctrl in page.Controls
