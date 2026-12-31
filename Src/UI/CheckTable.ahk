@@ -212,6 +212,7 @@ class CheckTable {
         static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDDS_ITEMPOSTPAINT := 0x10002, CDDS_SUBITEMPREPAINT := 0x30001
         static CDRF_NEWFONT := 0x2, CDRF_NOTIFYPOSTPAINT := 0x10, CDRF_NOTIFYITEMDRAW := 0x20
         static ItemAt := (A_PtrSize = 8) ? 56 : 36, ColorAt := (A_PtrSize = 8) ? 80 : 48, SubItemAt := (A_PtrSize = 8) ? 88 : 56   ; NMLVCUSTOMDRAW
+        Critical("On")                                                      ; as in ResultRows.OnCustomDraw
         stage := NumGet(lParam, A_PtrSize * 3, "UInt"), item := NumGet(lParam, ItemAt, "UPtr") + 1
         switch stage {
             case CDDS_PREPAINT: return CDRF_NOTIFYITEMDRAW

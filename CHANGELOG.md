@@ -101,6 +101,7 @@
 - Preferences → Date Stamp: the examples follow the date format and the separator you choose
 
 ### Fixes
+- ALTRun could hang when pages were switched quickly in Preferences, for example by holding `↓` in the page list: the list was asked to paint while it was painting. The other lists of Preferences and the dialog panel are protected in the same way
 - Preferences: changes saved elsewhere while it was open were undone by OK / Apply, such as a snippet, command or web search edited in the results, a favorite folder or a hidden program. Both sides' changes are kept now; for an item changed on both, the one in Preferences counts
 - Saving with a full disk reported success but replaced the good file with a cut-off one: `ALTRun.json`, the clipboard history, the learned ranking and the usage counts. The size is checked before the old file is replaced
 - The learned ranking, search history and usage counts could be wiped when another program (a sync or antivirus program) held their files while ALTRun started
@@ -236,6 +237,7 @@
 - 偏好设置 → 一键加日期: 例子跟着你选的日期格式和分隔符变化
 
 #### 修复
+- 在偏好设置里快速换页时 (例如在左侧列表按住 `↓`), ALTRun 可能卡死: 列表正在画的时候又被要求重画. 偏好设置里的其他列表和对话框面板也一起防住
 - 偏好设置开着时在别处保存的改动, 点 "确定" / "应用" 后会被改回去, 例如在搜索结果里编辑的片段、命令、网页搜索, 收藏的文件夹, 隐藏的程序. 现在两边的改动都保留; 同一条两边都改了时, 用偏好设置里的
 - 磁盘写满时保存会报告成功, 实际用只写了一半的文件盖掉了好的: `ALTRun.json`, 剪贴板历史, 学到的排名, 使用统计. 现在先核对大小再替换
 - 启动时如果同步或杀毒软件正占着文件, 学到的排名、搜索历史和使用统计可能被清空

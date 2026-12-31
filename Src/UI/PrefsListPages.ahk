@@ -716,6 +716,7 @@ class PrefsListPages {
     ; The Scripts list: rows of filter scripts with a problem (ScriptFilter.Problem) in the red of a broken hotkey
     static _ScriptRowDraw(lParam) {
         static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDRF_NEWFONT := 0x2, CDRF_NOTIFYITEMDRAW := 0x20
+        Critical("On")                                                      ; as in ResultRows.OnCustomDraw
         stage := NumGet(lParam, A_PtrSize * 3, "UInt")
         if (stage = CDDS_PREPAINT)
             return CDRF_NOTIFYITEMDRAW
