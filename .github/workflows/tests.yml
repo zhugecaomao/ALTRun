@@ -197,12 +197,12 @@ jobs:
             try { $null = Invoke-Library 'Translate.ahk' $case.Text $case.Vars } catch { Write-Host "INFO: Translate [$($case.Text)]: $_" }
           }
           # Quick Note: Chinese text and quotes reach the file as they were typed
-          $notes = Join-Path $env:RUNNER_TEMP 'Notes.md'
+          $notes = Join-Path $env:RUNNER_TEMP 'Notes.txt'                      # not .md: no program opens that on a runner (Windows asks)
           $out = Invoke-Library 'Quick Note.ahk' '给客户回电 "tomorrow"' @{ QUICKNOTE_FILE = $notes }
           $line = Get-Content $notes -Encoding utf8
           if ($line -notmatch '^- \d{4}-\d\d-\d\d \d\d:\d\d 给客户回电 "tomorrow"$') { throw "Quick Note wrote: $line" }
           # ... without a note: opens the file, made first when it isn't there; nothing is added
-          $before = @(Get-Process).Id; $newNotes = Join-Path $env:RUNNER_TEMP 'New notes.md'
+          $before = @(Get-Process).Id; $newNotes = Join-Path $env:RUNNER_TEMP 'New notes.txt'
           foreach ($file in $notes, $newNotes) {
             $out = Invoke-Library 'Quick Note.ahk' '' @{ QUICKNOTE_FILE = $file }
             if ($out -ne "Opened $(Split-Path $file -Leaf)") { throw "Quick Note without a note: $out" }

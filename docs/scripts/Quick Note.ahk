@@ -11,7 +11,8 @@
 ;
 ; Type "note call the client back tomorrow" in ALTRun and press Enter: "- 2026-11-17 16:30 call the client back tomorrow" is
 ; added at the end of the notes file, which is created when it doesn't exist yet. "note" + Enter completes "note "; Enter again opens
-; the file in the program Windows opens it with (ALTRun 2026.12.09 or later: the argument is optional).
+; the file in the program Windows opens it with (ALTRun 2026.12.09 or later: the argument is optional); when there is none for .md
+; files yet, Windows asks which one to use.
 ; Another file: set NotesFile below, or QUICKNOTE_FILE to its full path in ALTRun's Preferences → Variables.
 ; A hotkey for this script adds the selected text, and opens the file when nothing is selected. A hotkey to type a note: choose
 ; "Search in ALTRun" for it, with "note " (and the space) as the text.
@@ -28,9 +29,7 @@ if (text = "") {
     try {
         if !FileExist(notes)
             FileAppend("", notes, "UTF-8-RAW")
-        try Run('"' notes '"')
-        catch                                                               ; no program for this type of file
-            Run('notepad.exe "' notes '"')
+        Run('"' notes '"')
     } catch as e {
         FileAppend((Chinese ? "打不开 " : "Can't open ") notes ": " e.Message "`n", "**", "UTF-8-RAW")
         ExitApp(1)
