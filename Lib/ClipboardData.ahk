@@ -408,7 +408,7 @@ class ClipboardData {
     static StartGdiplus() {
         if ClipboardData._token
             return true
-        DllCall("LoadLibrary", "Str", "gdiplus")
+        DllCall("LoadLibraryExW", "Str", "gdiplus", "Ptr", 0, "UInt", 0x800, "Ptr")   ; LOAD_LIBRARY_SEARCH_SYSTEM32: by name, one in ALTRun's folder would come first
         input := Buffer(24, 0)
         NumPut("UInt", 1, input)
         token := 0

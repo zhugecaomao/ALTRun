@@ -92,6 +92,7 @@ class Picture {
         return memory
     }
 
+    ; Written beside it first: with the disk full, half a file would take the place of the one that was there
     Save(file, quality := 90) {
         SplitPath(file, , , &ext), ext := StrLower(ext), params := 0
         if (ext = "jpg" || ext = "jpeg") {
@@ -99,8 +100,12 @@ class Picture {
             NumPut("UInt", 1, params), DllCall("ole32\CLSIDFromString", "Str", "{1D5BE4B5-FA4A-452D-9CDD-5DB35105E7EB}", "Ptr", params.Ptr + 8)
             NumPut("UInt", 1, "UInt", 4, "Ptr", value.Ptr, params, 24)
         }
-        status := code := 0
-        this._Image((image) => (status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", file, "Ptr", Gdip.Encoder(ext), "Ptr", params), code := A_LastError))
+        status := code := 0, part := file ".part"
+        this._Image((image) => (status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", part, "Ptr", Gdip.Encoder(ext), "Ptr", params), code := A_LastError))
+        if (!status && !DllCall("MoveFileExW", "Str", part, "Str", file, "UInt", 1)   ; MOVEFILE_REPLACE_EXISTING: not while a program has it open;
+            && !DllCall("CopyFileW", "Str", part, "Str", file, "Int", 0))   ; written into it then
+            status := -1, code := A_LastError                               ; the picture was written, but not under this name
+        try FileDelete(part)
         this.Fault := status ? "GDI+ " status ", Windows " code : ""
         return !status
     }
@@ -144,7 +149,8 @@ class Gdip {
     static Start() {
         if Gdip._token
             return
-        DllCall("LoadLibraryW", "Str", "gdiplus", "Ptr"), input := Buffer(24, 0), NumPut("UInt", 1, input)
+        DllCall("LoadLibraryExW", "Str", "gdiplus", "Ptr", 0, "UInt", 0x800, "Ptr")   ; from Windows' folder only: by name, one in ALTRun's folder would come first
+        input := Buffer(24, 0), NumPut("UInt", 1, input)
         DllCall("gdiplus\GdiplusStartup", "Ptr*", &token := 0, "Ptr", input, "Ptr", 0), Gdip._token := token
     }
 

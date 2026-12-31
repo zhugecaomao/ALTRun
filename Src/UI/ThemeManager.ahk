@@ -106,7 +106,7 @@ class ThemeManager {
         if (mode = ThemeManager.MenuMode || !ThemeManager.SupportsMenuMode())
             return false
         try {
-            module := DllCall("GetModuleHandle", "Str", "uxtheme", "Ptr") || DllCall("LoadLibrary", "Str", "uxtheme", "Ptr")
+            module := DllCall("GetModuleHandle", "Str", "uxtheme", "Ptr") || DllCall("LoadLibraryExW", "Str", "uxtheme", "Ptr", 0, "UInt", 0x800, "Ptr")
             setMode := DllCall("GetProcAddress", "Ptr", module, "Ptr", 135, "Ptr")
             flush := DllCall("GetProcAddress", "Ptr", module, "Ptr", 136, "Ptr")
             if (!setMode || !flush)

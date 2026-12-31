@@ -147,8 +147,9 @@ class Mp4Writer {
     Writer := 0, SoundStream := ""
     __Delete() => this.Writer ? ObjRelease(this.Writer) : 0                 ; it could not start: lets go of the file, so it can be deleted
     __New(file, w, h, fps, sound := false) {
-        if !DllCall("LoadLibraryW", "Str", "mfreadwrite", "Ptr") || !DllCall("LoadLibraryW", "Str", "mfplat", "Ptr")
-            throw Error("Media Foundation")
+        for dll in ["mfplat", "mfreadwrite"]
+            if !DllCall("LoadLibraryExW", "Str", dll, "Ptr", 0, "UInt", 0x800, "Ptr")   ; from Windows' folder only (as Gdip.Start)
+                throw Error("Media Foundation")
         this.Scale := Min(1, 4096 / w, 2304 / h), this.InW := w, this.InH := h, w := Round(w * this.Scale) & ~1, h := Round(h * this.Scale) & ~1   ; the encoder's limits
         this.W := w, this.H := h, this.Small := (this.Scale < 1) ? Picture(w, h) : "", this.Step := 10000000 // fps
         DllCall("mfplat\MFStartup", "UInt", 0x20070, "UInt", 1, "HRESULT")
