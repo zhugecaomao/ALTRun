@@ -779,6 +779,8 @@ RecordPart() {
         } else
             Say("INFO Edge didn't open")
     }
+    if (package = "")                                                       ; last: it shows another desktop for a moment
+        failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\RecordLockCheck.ahk" "' out '\locked.txt"'), Say(RTrim(FileRead(out "\locked.txt"), "`n"))
 }
 
 AltrunPart() {

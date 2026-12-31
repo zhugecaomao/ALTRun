@@ -210,7 +210,7 @@ A pinned picture is a program of its own: it stays on the screen when ALTRun is 
 **Let Clicks Through** sends the mouse to the window under the picture, for example to trace over it. Run "Let Pinned Pictures Be Clicked Again" to get it back. With **Let clicks go through to the window below** in Preferences → Screenshots → Pins and recording every new pinned picture starts that way. That box is a switch for the pictures on the screen too: it is ticked while one of them lets clicks through, and changing it (**Apply** or **OK**) is for all of them at once.
 
 ## Long screenshots
-Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Maximum height**, 20000), or with the stop button or `Esc`; what it has by then is copied. Don't use the mouse meanwhile. A very long picture takes a moment to copy (about 1 second for 1000 × 20000 pixels): **Copying the screenshot...** shows in the middle of the area until it is on the clipboard, then the small bar says that it was copied. Pages with moving pictures or videos in them may not join.
+Choose the part that scrolls, without its scroll bar if you can. ALTRun turns the wheel, waits until the page is still, and adds the new rows; a heading that stays at the top is kept only once. It ends at the bottom, at the longest length (**Maximum height**, 20000), or with the stop button or `Esc`; what it has by then is copied. It also ends when you lock the PC or Windows asks for permission (UAC), with what it has. Don't use the mouse meanwhile. A very long picture takes a moment to copy (about 1 second for 1000 × 20000 pixels): **Copying the screenshot...** shows in the middle of the area until it is on the clipboard, then the small bar says that it was copied. Pages with moving pictures or videos in them may not join.
 
 ## Recording
 Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in the bar while adjusting a screenshot. Recording starts at once. A red frame shows the area, the bar beside it the time and the stop button. They are outside the area, so they aren't in the recording. The area stays where it is, it doesn't follow a window that is moved. An MP4 has [the sound the computer plays](#sound). Screenshots can be taken meanwhile; they don't end the recording, but choosing the area is seen in it.
@@ -221,6 +221,8 @@ Run "Record the Screen (MP4 / GIF)" and choose an area, or click the camera in t
 | ✕ | Throws the recording away, nothing is saved |
 
 Another way to stop: run "Record the Screen (MP4 / GIF)" again while it records (or press its hotkey). It stops and saves, as with the stop button. `Esc` doesn't end a recording.
+
+When you lock the PC (`Win+L`) or Windows asks for permission (UAC) while it records, the recording goes on: Windows lets no program see those screens, so the last picture stays in the video until you are back, and the sound goes on. A password typed there is never in it. A recording you forgot keeps running while the PC is locked, so stop it before you leave.
 
 When there is no room for the bar beside the area, as with the whole screen, see [Recording the whole screen](#recording-the-whole-screen).
 
