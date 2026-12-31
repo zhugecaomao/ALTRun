@@ -269,7 +269,7 @@ class ProjectTests {
     }
 
     ; A list that paints with our help (NM_CUSTOMDRAW) must not be interrupted while painting: asked to paint again meanwhile, it never does,
-    ; Windows keeps asking and ALTRun hangs (ResultRows.OnCustomDraw; the page list of Preferences on 2027-01-01). So each handler starts with Critical
+    ; Windows keeps asking and ALTRun hangs (ResultRows.OnCustomDraw; the page list of Preferences on 2027-01-01). So each handler starts with Critical(1000)
     static ListPaintCritical() {
         root := RegExReplace(A_ScriptDir, "\\[^\\]+$"), handlers := 0, open := ""
         for folder in ["Src", "Lib"]
@@ -278,7 +278,7 @@ class ProjectTests {
                 while (pos := RegExMatch(code, "OnNotify\(-12, \(ctrl, lParam\) => (?:\w+\.)?(\w+)\(lParam\)\)", &m, pos)) {
                     pos += m.Len, handlers++
                     where := (m[1] = "OnCustomDraw") ? FileRead(root "\Src\UI\ResultRows.ahk", "UTF-8") : code
-                    if !RegExMatch(where, "m)^\s*(?:static )?" m[1] "\(lParam\) \{[^\n]*\n(?:\s*static [^\n]*\n)*\s*Critical\(")
+                    if !RegExMatch(where, "m)^\s*(?:static )?" m[1] "\(lParam\) \{[^\n]*\n(?:\s*static [^\n]*\n)*\s*Critical\(1000\)")
                         open .= A_LoopFileName " " m[1] ", "
                 }
                 RegExReplace(code, "OnNotify\(-12,", , &all), RegExReplace(code, "OnNotify\(-12, \(ctrl, lParam\) => (?:\w+\.)?\w+\(lParam\)\)", , &known)

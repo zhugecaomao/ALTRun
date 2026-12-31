@@ -447,7 +447,7 @@ class TypeToSearchPanel {
     ; Painting (NM_CUSTOMDRAW): every row drawn here. Critical as in ResultRows.OnCustomDraw (a timer in the middle of painting)
     ;---------------------------------------------------------------------------
     static _OnCustomDraw(lParam) {
-        Critical("On")
+        Critical(1000)
         stage := NumGet(lParam, A_PtrSize * 3, "UInt")
         if (stage = 0x1)                                                    ; CDDS_PREPAINT
             return 0x20                                                     ; CDRF_NOTIFYITEMDRAW

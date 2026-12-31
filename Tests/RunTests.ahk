@@ -296,11 +296,12 @@ class TestRunner {
         if ((ms := A_TickCount - started) >= TestRunner.SlowMs)
             FileAppend("SLOW " Round(ms / 1000, 1) " s " suite.Prototype.__Class "." name "`n", "*")
         if ((after := TestRunner._State()) != state)                    ; each test puts back what it changed, so the order doesn't matter
-            TestRunner.Fail(name, "left shared state changed (settings, language or logging): " TestRunner._Changed(state, after))
+            TestRunner.Fail(name, "left shared state changed (settings, language, logging or Critical): " TestRunner._Changed(state, after))
+        Critical("Off")                                                 ; left on, it would keep the timers of the tests after this one waiting
     }
 
-    ; What a test must leave as it found it: the settings, the UI language, the log switches
-    static _State() => JSON.Stringify(AppSettings.Data) "`n" I18n.Lang "`n" Logger.Enabled "|" Logger.File "|" Logger.Immediate
+    ; What a test must leave as it found it: the settings, the UI language, the log switches, Critical (a paint handler called here turns it on)
+    static _State() => JSON.Stringify(AppSettings.Data) "`n" I18n.Lang "`n" Logger.Enabled "|" Logger.File "|" Logger.Immediate "|Critical " A_IsCritical
 
     ; The first difference, short enough to read in the CI annotation
     static _Changed(before, after) {

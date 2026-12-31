@@ -272,7 +272,7 @@ class QuickSwitchPanel {
     static _OnCustomDraw(lParam) {
         static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDDS_SUBITEMPREPAINT := 0x30001
         static CDRF_NEWFONT := 0x2, CDRF_NOTIFYITEMDRAW := 0x20, CDRF_NOTIFYSUBITEMDRAW := 0x20
-        Critical("On")                                                      ; as in ResultRows.OnCustomDraw
+        Critical(1000)                                                      ; as in ResultRows.OnCustomDraw
         x64 := (A_PtrSize = 8)
         stage := NumGet(lParam, A_PtrSize * 3, "UInt")
         if (stage = CDDS_PREPAINT)

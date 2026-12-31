@@ -365,7 +365,7 @@ class PreferencesWindow {
     ; window color and gray text (so it follows high contrast themes), inset like the rows' highlight. Critical as in ResultRows.OnCustomDraw:
     ; a page switch in the middle of painting never ended (the list was asked to paint again and again, and ALTRun hung)
     static _OnPageListDraw(lParam) {
-        Critical("On")
+        Critical(1000)
         stage := NumGet(lParam, 3 * A_PtrSize, "UInt")                      ; NMCUSTOMDRAW.dwDrawStage
         if (stage = 0x1)                                                    ; CDDS_PREPAINT
             return 0x30                                                     ; CDRF_NOTIFYITEMDRAW | CDRF_NOTIFYPOSTPAINT
