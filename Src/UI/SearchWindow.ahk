@@ -135,7 +135,7 @@ class SearchWindow {
         g.OnEvent("Close", (*) => SearchWindow.Hide())
 
         SearchWindow.Gui := g, SearchWindow.Input := searchBox, SearchWindow.List := list, SearchWindow.Separator := separator, SearchWindow.MenuIcon := menuIcon
-        SearchStatusBar.Create(g, w, pad)
+        SearchStatusBar.Create(g, w)
 
         OnMessage(0x100, (p*) => SearchKeys.OnKeyMessage(p*))               ; WM_KEYDOWN
         OnMessage(0x104, (p*) => SearchKeys.OnKeyMessage(p*))               ; WM_SYSKEYDOWN (Alt+..., F10)

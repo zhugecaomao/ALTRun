@@ -6,7 +6,7 @@
 ; layout it uses. The menu is the icon right of the search box (SearchWindow.ShowMenu).
 ;
 ; Usage:
-;   SearchStatusBar.Create(gui, width, padding)   while the window is built
+;   SearchStatusBar.Create(gui, width)            while the window is built
 ;   SearchStatusBar.Place(visibleRows)            after the layout changed
 ;   SearchStatusBar.Update()                      after the results / selection changed (repaints only on changes)
 ;===============================================================================
@@ -19,7 +19,7 @@ class SearchStatusBar {
     static Height := 0, Control := "", _key := ""
 
     ; Status bar: a picture control whose contents (background, separators, icons, tip, keycaps) are drawn into a bitmap, see _Render
-    static Create(g, w, pad) {
+    static Create(g, w) {
         SearchStatusBar.Height := 0, SearchStatusBar.Control := "", SearchStatusBar._key := ""
         if !SearchStatusBar.Enabled()
             return
