@@ -268,6 +268,27 @@ class ProjectTests {
             TestRunner.True("UnusedFunctions." name " is still there", defined.Has(name))
     }
 
+    ; A list that paints with our help (NM_CUSTOMDRAW) must not be interrupted while painting: asked to paint again meanwhile, it never does,
+    ; Windows keeps asking and ALTRun hangs (ResultRows.OnCustomDraw; the page list of Preferences on 2027-01-01). So each handler starts with Critical(1000)
+    static ListPaintCritical() {
+        root := RegExReplace(A_ScriptDir, "\\[^\\]+$"), handlers := 0, open := ""
+        for folder in ["Src", "Lib"]
+            Loop Files, root "\" folder "\*.ahk", "R" {
+                code := RegExReplace(FileRead(A_LoopFileFullPath, "UTF-8"), "m)(^|\s);.*$"), pos := 1
+                while (pos := RegExMatch(code, "OnNotify\(-12, \(ctrl, lParam\) => (?:\w+\.)?(\w+)\(lParam\)\)", &m, pos)) {
+                    pos += m.Len, handlers++
+                    where := (m[1] = "OnCustomDraw") ? FileRead(root "\Src\UI\ResultRows.ahk", "UTF-8") : code
+                    if !RegExMatch(where, "m)^\s*(?:static )?" m[1] "\(lParam\) \{[^\n]*\n(?:\s*static [^\n]*\n)*\s*Critical\(1000\)")
+                        open .= A_LoopFileName " " m[1] ", "
+                }
+                RegExReplace(code, "OnNotify\(-12,", , &all), RegExReplace(code, "OnNotify\(-12, \(ctrl, lParam\) => (?:\w+\.)?\w+\(lParam\)\)", , &known)
+                if (all != known)
+                    open .= A_LoopFileName " (another form), "
+            }
+        TestRunner.Equal("ListPaintCritical", RTrim(open, ", "), "")
+        TestRunner.True("ListPaintCritical.the handlers are found", handlers >= 7)
+    }
+
     ; Wiki pages in English and Chinese (English Usage / Chinese Usage-zh): every page has a Chinese page, Wiki links in pages point to pages that exist,
     ; and the help pages the program opens (cheat sheet, F1 in Preferences) exist in both languages; no old en- pages any more
     static WikiPages() {

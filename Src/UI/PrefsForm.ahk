@@ -901,6 +901,7 @@ class PrefsForm {
         Option(name) => IsObject(options) && options.HasOwnProp(name) && IsObject(options.%name%)
         RowDraw(lParam) {                                                   ; NM_CUSTOMDRAW: RowColor's text color for the rows that have one
             static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001, CDRF_NEWFONT := 0x2, CDRF_NOTIFYITEMDRAW := 0x20
+            Critical(1000)                                                  ; as in ResultRows.OnCustomDraw
             stage := NumGet(lParam, A_PtrSize * 3, "UInt")
             if (stage = CDDS_PREPAINT)
                 return CDRF_NOTIFYITEMDRAW

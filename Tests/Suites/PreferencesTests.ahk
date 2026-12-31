@@ -887,6 +887,7 @@ class PreferencesTests {
         eq("custom draw asks for each row and after painting", PreferencesWindow._OnPageListDraw(draw.Ptr), 0x30)
         NumPut("UInt", 0x10001, draw, 3 * A_PtrSize), NumPut("UInt", 0x11, draw, 6 * A_PtrSize + 16)   ; CDIS_SELECTED | CDIS_FOCUS
         PreferencesWindow._OnPageListDraw(draw.Ptr)
+        Critical("Off")                                                     ; drawing turned it on in this thread
         eq("row drawn without the focus rectangle", NumGet(draw, 6 * A_PtrSize + 16, "UInt"), 0x1)
         listRect := Buffer(16)
         DllCall("GetClientRect", "Ptr", PreferencesWindow.PageList.Hwnd, "Ptr", listRect)
@@ -1039,6 +1040,7 @@ class PreferencesTests {
         eq("draw: a page without a match in gray", P._OnPageListDraw(draw.Ptr) "|" NumGet(draw, 8 * A_PtrSize + 16, "UInt"), "2|" DllCall("GetSysColor", "Int", 17, "UInt"))
         NumPut("UPtr", clipPage - 1, draw, 5 * A_PtrSize + 16), NumPut("UInt", 0, draw, 8 * A_PtrSize + 16)
         eq("draw: a page with a match as usual", P._OnPageListDraw(draw.Ptr) "|" NumGet(draw, 8 * A_PtrSize + 16, "UInt"), "0|0")
+        Critical("Off")
         P._OnSearchKey(0x28, P._searchBox.Hwnd)                             ; ↓: the next page with a match
         eq("down: the next page with a match", P._page, P.NextMatch(P._matches, clipPage, 1))
         eq("Esc: empties the box, no search", P._OnSearchKey(0x1B, P._searchBox.Hwnd) "|" P._searchBox.Value "|" IsObject(P._matches), "0||0")

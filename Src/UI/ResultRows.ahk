@@ -84,10 +84,11 @@ class ResultRows {
     ; An icon timer slipping in then asks for a list repaint (_Repaint) while the list is painting; that doesn't re-enter, so the repaint request stays pending and Windows keeps sending WM_PAINT:
     ; AutoHotkey keeps handling WM_PAINT and never returns to the thread painting the row, and the lower-priority WM_TIMER never gets a turn either -- the result rows stay blank, and timers, hotkeys and
     ; the tray don't respond, yet the window doesn't count as "not responding" (confirmed by a controlled experiment on Windows on GitHub, 2026-10). When not interruptible, timers wait until painting is done
+    ; 1000, not "On": with that AutoHotkey still handles messages every 16 ms, WM_PAINT of this list too (seen on Windows CI, 2027-01-01)
     static OnCustomDraw(lParam) {
         static CDDS_PREPAINT := 0x1, CDDS_ITEMPREPAINT := 0x10001
         static CDRF_DODEFAULT := 0x0, CDRF_SKIPDEFAULT := 0x4, CDRF_NOTIFYITEMDRAW := 0x20
-        Critical("On")
+        Critical(1000)
         stage := NumGet(lParam, A_PtrSize * 3, "UInt")
         if (stage = CDDS_PREPAINT) {
             SearchWindow._paints++                                          ; the custom-draw callback ran (see SearchWindow._CheckPaint)
