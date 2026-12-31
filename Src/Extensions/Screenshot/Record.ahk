@@ -36,15 +36,16 @@ class Record {
         Record.SoundNote := ", without sound"
         if Settings.Get("RecordSound") {
             try {
-                source := SpeakerSound(), writer := Mp4Writer(Record.File, w, h, fps, true)
-                Record.Track := SoundTrack(writer, source), Record.SoundNote := ", with sound"
-                return writer
-            } catch as e {
-                if (e is OSError && (e.Number & 0xFFFFFFFF) = SpeakerSound.NoDevice)
-                    Record.SoundNote .= " (nothing here plays sound)"
+                writer := Mp4Writer(Record.File, w, h, fps, true), track := SoundTrack(writer, SpeakerSound), Record.Track := track
+                if IsObject(track.Source)
+                    Record.SoundNote := ", with sound"
+                else if (track.Missing is OSError && (track.Missing.Number & 0xFFFFFFFF) = SpeakerSound.NoDevice)
+                    Record.SoundNote .= " (nothing here plays sound yet)"
                 else
-                    Clip.Failed("no sound in the recording", e)
-            }
+                    Clip.Failed("no sound in the recording yet", track.Missing)
+                return writer
+            } catch as e
+                Clip.Failed("no sound in the recording", e)
         }
         return Mp4Writer(Record.File, w, h, fps)
     }
@@ -114,7 +115,7 @@ class Record {
             return
         SetTimer(Record._tickTimer, 0), Record.Writer := "", time := Round(Record.Now() - Record.Started), heard := ""
         if IsObject(Record.Track)
-            Record.Track.Close(time), heard := ", " Round(Record.Track.Heard / 1000, 1) " s of sound", Record.Track := ""
+            Record.Track.Close(time), heard := ", " Round(Record.Track.Heard / 1000, 1) " s of sound" (Record.Track.Sources > 1 ? " (devices: " Record.Track.Sources ")" : ""), Record.Track := ""
         writer.Close(time), Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames" (Record.Unseen ? " (" Record.Unseen " without the screen: locked or UAC)" : "") heard)
     }
 

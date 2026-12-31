@@ -706,7 +706,7 @@ RecordPart() {
         Loop Files, out "\rec_*." kind
             found := A_LoopFileFullPath, size := A_LoopFileSize
         Check(kind " recorded", found != "" && size > 3000, found != "" ? size " bytes" : Windows(pid)), Check(kind " on the clipboard as a file", DllCall("IsClipboardFormatAvailable", "UInt", 15) != 0), Shot("r-" kind "-end"), ProcessClose(pid), g.Move(200), Sleep(300)
-        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", (30|10) fps, \d+ x \d+" (kind = "gif" ? "" : "(?:, with sound|, without sound \(nothing here plays sound\))") "`n-ScreenshotStep`nrecording stopped: ([\d.]+) s, (\d+) frames(?:, [\d.]+ s of sound)?`n$", &m), told)
+        Check(kind " in the log", RegExMatch(told, "^-ScreenshotStep`nrecording: " kind ", (30|10) fps, \d+ x \d+" (kind = "gif" ? "" : "(?:, with sound|, without sound \(nothing here plays sound yet\))") "`n-ScreenshotStep`nrecording stopped: ([\d.]+) s, (\d+) frames(?:, [\d.]+ s of sound)?`n$", &m), told)
         ; with a timer of 1000 // fps it was 21 instead of 30 at best (8 instead of 10); some room for a busy computer
         Check(kind ": about as many pictures as set", IsObject(m) && m[3] / m[2] > m[1] * 0.8, IsObject(m) ? Round(m[3] / m[2], 1) " a second, set " m[1] : "")
     }
