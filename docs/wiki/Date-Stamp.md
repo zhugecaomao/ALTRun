@@ -57,7 +57,7 @@ Preferences → Date Stamp has one **Hotkey** for both actions; which one runs d
 | | **Notepad++** | `ahk_exe notepad++.exe` |
 | | **Excel, WPS Spreadsheets** | `ahk_class XLMAIN` (both programs), only while a cell is being edited |
 
-All but Notepad++ are ticked by default. Settings saved before version 2026.12.16.136 keep their choice: tick Notepad and Excel yourself there. In a program that isn't ticked, the hotkey does what the program itself does with it.
+All but Notepad++ are ticked by default. Settings saved before version 2027.01.01 keep their choice: tick Notepad and Excel yourself there. In a program that isn't ticked, the hotkey does what the program itself does with it.
 
 For a program that isn't in a table, click **Detect...** below it, then click the window ([step by step](Quick-Switch#adding-a-program-with-detect)). It is added with its window class and its program, for example `ahk_class AkelPad4 ahk_exe AkelPad.exe`, so other windows of the program aren't affected, and gets a ticked row of its own, **Added by you**. Clear its check box to turn it off for a while: the row stays, and you can tick it again later. A window that one of the rows is for isn't added; a message names the row.
 

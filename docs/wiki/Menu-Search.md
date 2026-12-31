@@ -57,7 +57,7 @@ Preferences → Features: "Menu search" turns it on or off; on the "Bookmarks an
 To use another keyword (for example `mm` when `m` is one of your own keywords), change "Keyword". Menu search never shows up in normal search, only with its keyword, and its commands aren't added to the recent items.
 
 ## How it works
-ALTRun reads the menu bar of the window that was in front before it was shown (`GetMenu`, `GetMenuItemInfo`, `GetMenuString`), once when you type `m `; it is read again for another window, or after 3 seconds. `Enter` sends that window `WM_COMMAND` with the command's number, as Windows does when the command is picked in the menu. Nothing is sent anywhere else. Until test build 2026.12.16.25 this was the library script Menu Commands; delete `Menu Commands.ahk` from your `Scripts\` folder if you saved it.
+ALTRun reads the menu bar of the window that was in front before it was shown (`GetMenu`, `GetMenuItemInfo`, `GetMenuString`), once when you type `m `; it is read again for another window, or after 3 seconds. `Enter` sends that window `WM_COMMAND` with the command's number, as Windows does when the command is picked in the menu. Nothing is sent anywhere else. Before 2027.01.01 this was the library script Menu Commands; delete `Menu Commands.ahk` from your `Scripts\` folder if you saved it.
 
 ## Related pages
 - [Window switching](Window-Switching): `w` switches to an open window
