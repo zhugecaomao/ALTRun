@@ -12,6 +12,19 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.161]
+
+测试版。
+
+Test build.
+
+### 改进
+- 对话框跳转 (PDF-XChange, Blender): 程序正忙, 跳转要等它几秒时, ALTRun 的热键和窗口通常不到 1 秒就能用了, 以前要等跳转结束才有反应. 这时再选的文件夹, 等这次跳转完成后再跳
+
+### 修复
+- 对话框跳转 (PDF-XChange): 开始跳转时程序正好没有响应, 路径可能被直接打进窗口并按下 Enter. 现在先等它响应 (最多约 4 秒), 等不到就不跳
+- 对话框跳转 (PDF-XChange): 程序忙 1 秒以上时跳转可能中途放弃, 现在会多等几秒
+
 ## [2026.12.16.160]
 
 测试版。
@@ -3734,7 +3747,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.160...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.161...HEAD
+[2026.12.16.161]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.160...2026.12.16.161
 [2026.12.16.160]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.159...2026.12.16.160
 [2026.12.16.159]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.158...2026.12.16.159
 [2026.12.16.158]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.157...2026.12.16.158
