@@ -2,7 +2,7 @@
 ; SoundCheck.ahk - the sound of a recording (Src\Extensions\Screenshot\Sound.ahk, Mp4Writer in Record.ahk) (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; A made-up source takes the place of the speakers: Windows on GitHub has no sound device. First the track alone (no hole, silence, what comes
-; late, a source that fails), then a file that is written and read back: is the sound where it belongs, and do the pictures wait for it?
+; late, a source that fails, another device), then a file that is written and read back: is the sound where it belongs, and do the pictures wait for it?
 ; Run by ScreenshotCheck (part "record"); also on its own. Argument: the file for the results, else they are printed. The exit code is the
 ; number that failed.
 ;===============================================================================
@@ -16,13 +16,14 @@ EnvSet("ALTRUN_SHOT", "Folder=" A_Temp)
 
 ; Has pieces of 10 ms wherever playing(ms) says so; each can be had "delay" ms after it began
 class MadeUpSource {
-    Now := 0, Next := 0, FailsAt := "", Released := 0
+    Now := 0, Next := 0, FailsAt := "", Replaced := "", Started := 0         ; Replaced: from then on Windows plays on another device
     __New(playing, delay := 30) {
         this.Playing := playing, this.Delay := delay, this.Tone := Buffer(480 * 4)
         Loop 480
             v := Round(12000 * Sin(6.283185307 * A_Index / 48)), NumPut("Short", v, "Short", v, this.Tone, (A_Index - 1) * 4)
     }
-    Start() => 0
+    Start() => this.Started++
+    IsDefault() => this.Replaced = "" || this.Now < this.Replaced
     Read(put) {
         playing := this.Playing
         while (this.Next + this.Delay <= this.Now) {
@@ -44,7 +45,7 @@ class Pieces {                                                              ; in
     }
 }
 Written(playing, seconds, delay := 30, failsAt := "") {
-    writer := Pieces(), source := MadeUpSource(playing, delay), source.FailsAt := failsAt, track := SoundTrack(writer, source), track.Start(0), behind := 0
+    writer := Pieces(), source := MadeUpSource(playing, delay), source.FailsAt := failsAt, track := SoundTrack(writer, () => source), track.Start(0), behind := 0
     Loop seconds * 20
         source.Now := A_Index * 50, track.Pump(A_Index * 50), behind := Max(behind, A_Index * 50 - writer.End)
     source.Now := seconds * 1000 + 7, track.Close(seconds * 1000 + 7)
@@ -60,10 +61,51 @@ w := Written((ms) => ms >= 1000 && ms < 1500, 3), Report(Trim(w.Loud) = "1000 15
 w := Written((ms) => ms >= 1000 && ms < 2000, 3, 250), at := StrSplit(Trim(w.Loud), " "), Report(!w.Holes && at.Length = 2 && at[1] >= 1000 && at[1] <= 1100 && at[2] = 2000, "it comes in late: no shift", Say(w))
 w := Written((ms) => true, 3, 30, 1200), Report(Trim(w.Loud) = "0 1200" && !w.Holes && Abs(w.End - 3007) < 1, "the device goes away: silence from there", Say(w))
 
+; Devices one after the other, each plays all the time: there from "there" on; gone at "gone", or not the default any more at "replaced"
+Followed(devices, seconds) {
+    writer := Pieces(), now := 0, writer.Behind := 0
+    open() {
+        for d in devices
+            if (now >= d.there && !d.HasProp("Opened")) {
+                d.Opened := true, s := MadeUpSource((ms) => true), s.Now := s.Next := now
+                if d.HasProp("gone")
+                    s.FailsAt := d.gone
+                if d.HasProp("replaced")
+                    s.Replaced := d.replaced
+                return (sources.Push(s), s)
+            }
+        throw OSError(0x80070490)                                           ; nothing here plays sound
+    }
+    sources := [], track := SoundTrack(writer, open), track.Start(0)
+    Loop seconds * 20 {
+        now := A_Index * 50
+        for s in sources
+            s.Now := now
+        track.Pump(now), writer.Behind := Max(writer.Behind, Round(now - writer.End))
+    }
+    track.Close(seconds * 1000), writer.Sources := track.Sources, writer.Started := ""
+    for s in sources
+        writer.Started .= s.Started
+    return writer
+}
+; when the sound starts and stops: what there is, to 100 ms
+Times(w) {
+    text := ""
+    for ms in StrSplit(Trim(w.Loud), " ")
+        text .= Round(ms / 100) * 100 " "
+    return Trim(text)
+}
+w := Followed([{there: 0, gone: 1200}, {there: 1200}], 5), Report(Times(w) = "0 1200 2000 5000" && !w.Holes && w.Started = "11" && Abs(w.End - 5000) < 1, "headphones unplugged: the speakers within a second", Say(w))
+w := Followed([{there: 0, gone: 1200}, {there: 3500}], 6), Report(Times(w) = "0 1200 4000 6000" && !w.Holes && w.Sources = 2, "unplugged and plugged in again: sound again", Say(w))
+w := Followed([{there: 0, replaced: 1500}, {there: 1500}], 5), Report(Times(w) = "0 5000" && !w.Holes && w.Sources = 2 && Abs(w.End - 5000) < 1, "headphones plugged in: from the speakers to them", Say(w))
+w := Followed([{there: 0, replaced: 1500}], 4), Report(Times(w) = "0 4000" && !w.Holes && w.Sources = 1, "the new one can't be opened: stays with the old one", Say(w))
+w := Followed([{there: 1700}], 4), Report(Times(w) = "2000 4000" && !w.Holes && w.Sources = 1 && w.Started = "1", "no device at first: sound once there is one", Say(w))
+w := Followed([], 3), Report(w.Loud = "" && !w.Holes && Abs(w.End - 3000) < 1 && !w.Sources, "no device at all: silence", Say(w))
+
 ; a file: tones of 200 ms at 1, 2 and 3.5 s
 path := A_Temp "\altrun-soundcheck.mp4", tones := Map(1000, 1, 2000, 1, 3500, 1)
 try {
-    shot := Picture(640, 480), writer := Mp4Writer(path, 640, 480, 30, true), source := MadeUpSource((ms) => tones.Has(ms - Mod(ms, 500)) && Mod(ms, 500) < 200), track := SoundTrack(writer, source), track.Start(0), slowest := 0
+    shot := Picture(640, 480), writer := Mp4Writer(path, 640, 480, 30, true), source := MadeUpSource((ms) => tones.Has(ms - Mod(ms, 500)) && Mod(ms, 500) < 200), track := SoundTrack(writer, () => source), track.Start(0), slowest := 0
     Loop 150 {
         now := (A_Index - 1) * 1000 / 30, source.Now := now, began := Record.Now(), track.Pump(now), writer.Add(shot, now), slowest := Max(slowest, Record.Now() - began)
     }

@@ -270,13 +270,13 @@ Sound adds about 1 MB a minute.
 
 | | |
 |---|---|
-| What is recorded | Everything this computer plays on its default device: the video in the area, but also music in the background and the sounds of notifications. It can't be only one program's. Pause the music first, or turn the setting off |
+| What is recorded | Everything this computer plays on the device Windows plays on (its default device): the video in the area, but also music in the background and the sounds of notifications. It can't be only one program's. Pause the music first, or turn the setting off |
 | The microphone | Isn't recorded, and Windows doesn't ask for permission to use it |
 | Nothing plays | The recording is silent there, the rest stays in step with the picture |
-| No sound device | The recording is made without sound |
-| The device goes away while recording, for example headphones are unplugged | The picture goes on, from there without sound. The next recording uses the device Windows plays on then |
+| Headphones are unplugged, plugged in, or you choose another device in Windows while it records | The sound follows Windows to the device it plays on now, within about a second. That second can be silent in the recording; the picture goes on, and what comes after is still in step with it |
+| No sound device | The recording is silent. When a device appears while it records, for example headphones are plugged in, its sound is recorded from then on |
 
-With "Write a debug log" on (Preferences → Advanced → Troubleshooting) the log says whether there was sound: "recording: mp4, 30 fps, 800 x 600, with sound" and, at the end, "12.3 s, 369 frames, 8.1 s of sound". 0.0 s means that nothing played.
+With "Write a debug log" on (Preferences → Advanced → Troubleshooting) the log says whether there was sound: "recording: mp4, 30 fps, 800 x 600, with sound" and, at the end, "12.3 s, 369 frames, 8.1 s of sound". 0.0 s means that nothing played. When the device changed, the end also says how many there were: "8.1 s of sound (devices: 2)".
 
 ### The pointer in a recording
 **Include the mouse pointer** (`RecordCursor`, on by default) draws the mouse pointer into the recording, so people can follow what you point at. Turn it off when only the contents matter, or when the pointer would cover them. Clicks aren't marked. It is for recordings only; for screenshots there is another **Include the mouse pointer** (`Cursor`), on the tab **Picture and file** under **Picture**, off by default.
