@@ -1133,7 +1133,6 @@ class Screenshot {
             return
         if Screenshot.Out.Save(file := Settings.NewFile("", Screenshot.Out), Settings.Get("JpegQuality"))
             return (Clip.Step("saved by itself: " Settings.Get("Format") ", " Screenshot.Out.Size), Screenshot.Saved := file)
-        try FileDelete(file)                                                ; half of it, when the disk is full
         Clip.Tell(Words.Get("NotSaved", file), "-ScreenshotProblem", "not saved by itself: " Settings.Get("Format") ", " Screenshot.Out.Size " (" Screenshot.Out.Fault ")")
     }
 
