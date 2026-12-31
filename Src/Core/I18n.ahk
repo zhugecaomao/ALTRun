@@ -1523,6 +1523,8 @@ class I18n {
         s["Shot.ClipboardBusy"] := "Another program is holding the clipboard. Try again."
         s["Shot.ColorCopied"] := "Copied {1}"
         s["Shot.MagnifierHint"] := "C: copy the color"
+        s["Shot.FreeHint"] := "F: draw any shape"                            ; as wide as the magnifier: about 20 letters
+        s["Shot.RectHint"] := "F: rectangles again"
         s["Shot.SaveTitle"] := "Save Screenshot"
         s["Shot.Replace"] := "This file already exists. Replace it?`n`n{1}"
         s["Shot.NotSaved"] := "The screenshot was not saved, the file can't be written: {1}"

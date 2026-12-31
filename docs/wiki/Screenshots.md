@@ -34,7 +34,7 @@ The screen stops as it is, open menus too.
 | Middle button | Pins the outlined window on the screen at once; **Middle click** can also save it, read its text or do nothing |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
-| `F` | Draw any shape by hand, and back to rectangles; a notice low on the screen says which. Once an area is chosen and the bar is there, `F` [pins it](#adjusting-and-drawing) |
+| `F` | Draw any shape by hand, and back to rectangles; a notice low on the screen says which. The magnifier names the key: **F: draw any shape**, then **F: rectangles again**. To start like that at once, run "Screenshot: Any Shape". Once an area is chosen and the bar is there, `F` [pins it](#adjusting-and-drawing) |
 | Arrow keys, with `Shift` | Move the mouse 1 pixel, 10 pixels |
 | `C` | Copy the color under the mouse (`#3366CC`); a notice low on the screen says so |
 | `Esc` or right click | Cancel |
@@ -328,7 +328,7 @@ Preferences → **Screenshots**; in `ALTRun.json` under `Features.Screenshot`. T
 | Choosing an area: Middle click | `Middle` | `pin` | `pin`, `save`, `ocr`, `off` | What the middle button does with the outlined window, or with the area while adjusting: Pin to the screen, Save, Read the text, Nothing |
 | Choosing an area: After choosing | `AfterChoosing` | `adjust` | `adjust`, `copy` | What comes after choosing. Adjust and draw: the outline stays, to change it and draw on the picture. Copy at once: copied right away, for when you rarely draw. `Ctrl` while letting go takes the other one, once |
 | Snap to window edges (Alt: place freely) | `Snap` | 0 | 0, 1 | On: while you drag an area for a screenshot or a recording, the outline goes to an edge of a window or monitor that is near (with **Click selects** on Window or control, of a control too), and `Alt` turns that off for one drag. Off: the outline is exactly where you drag it; to take a whole window, click it |
-| Show a magnifier (C copies the color) | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position and the color. `C` copies the color with the magnifier off too |
+| Show a magnifier (C copies the color) | `Magnifier` | 1 | 0, 1 | Beside the mouse, the pixels around it enlarged, with the position, the color and the keys `C` and `F` (draw any shape). Both keys work with the magnifier off too. `F` isn't named for a long screenshot or a recording, which are always rectangles, or while you change the size of a chosen area |
 | Outline: Color | `OutlineColor` | `0078D7` (blue) | A color as `RRGGBB` | The color of the outline while choosing, also of the border around pinned pictures (**Show an outline**) and around the picture (**Add a border in the color of the outline**). Preferences lists six colors; any other can be written in `ALTRun.json`, for example `FF00FF`. Choose one that stands out from what you usually capture |
 | Outline: Width | `OutlineWidth` | 2 | 1 to 10 pixels | How thick the outline is, and the border around the picture (**Add a border in the color of the outline**). The outline is drawn outside the area, so it covers nothing in it |
 | Outline: Darken the rest | `Dim` | 45 | 0 to 90 | How much the screen around the area is darkened while choosing. 0: not at all; more makes the area stand out. The picture itself isn't darkened |

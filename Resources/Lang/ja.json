@@ -820,6 +820,8 @@
   "Shot.ClipboardBusy": "クリップボードは他のプログラムが使用中です。もう一度お試しください",
   "Shot.ColorCopied": "{1} をコピーしました",
   "Shot.MagnifierHint": "C: 色をコピー",
+  "Shot.FreeHint": "F: 自由な形で描く",
+  "Shot.RectHint": "F: 四角形に戻す",
   "Shot.SaveTitle": "スクリーンショットを保存",
   "Shot.Replace": "ファイルは既にあります。置き換えますか?\n\n{1}",
   "Shot.NotSaved": "スクリーンショットを保存できません。ファイルに書き込めません: {1}",

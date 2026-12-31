@@ -820,6 +820,8 @@
   "Shot.ClipboardBusy": "剪贴板正被其他程序占用, 请再试一次",
   "Shot.ColorCopied": "已复制 {1}",
   "Shot.MagnifierHint": "按 C 复制颜色",
+  "Shot.FreeHint": "按 F 手画形状",
+  "Shot.RectHint": "按 F 改回矩形",
   "Shot.SaveTitle": "保存截图",
   "Shot.Replace": "文件已存在, 要替换吗?\n\n{1}",
   "Shot.NotSaved": "截图没有存下来, 文件写不进去: {1}",

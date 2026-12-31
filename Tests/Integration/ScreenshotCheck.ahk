@@ -55,6 +55,14 @@ State(name := "") {                                                         ; wh
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (?:(-?\d+)|"([^"]*)")', &m) ? m[1] m[2] : ""
 }
+; Whether the magnifier beside the mouse at x, y has its third line (F: draw any shape), with room left and right of the text: dark there from top to bottom
+FreeLine(x, y) {
+    left := x + Round(20 * Scale), top := y + Round(20 * Scale) + Round(9 * Scale) * 15 + 2 * Round(20 * Scale), right := left + Round(9 * Scale) * 15 - 1
+    Loop Round(20 * Scale) - 2
+        if (PixelGetColor(left + 2, top + A_Index - 1) != "0x202020" || PixelGetColor(right - 2, top + A_Index - 1) != "0x202020")
+            return false
+    return true
+}
 ; The text of a notice whose program is busy: WinGetText asks that program and waits, and by its answer the notice is gone
 TextNow(window) {
     text := Buffer(400, 0)
@@ -121,9 +129,9 @@ Shot(name) {
 ; no snapping but in the "options" part: another window that happens to have an edge near (the console of the CI) would change the area
 EnvSet("ALTRUN_SHOT_TEXT", Texts()), base := "Detect=window`nSnap=0`nStateFile=" out "\state.json`nFolder=" out "`nAfterChoosing="
 ; the English texts, as ALTRun gives them (ScreenshotProvider.TextLines)
-Texts() {
-    lines := "", source := FileRead(A_ScriptDir "\..\..\Src\Core\I18n.ahk", "UTF-8"), pos := 1
-    while (pos := RegExMatch(source, 's\["Shot\.([\w.]+)"\] := "(.*)"', &m, pos))
+Texts(language := "en") {
+    english := language = "en", lines := "", source := FileRead(A_ScriptDir "\..\..\" (english ? "Src\Core\I18n.ahk" : "Resources\Lang\" language ".json"), "UTF-8"), pos := 1
+    while (pos := RegExMatch(source, english ? 's\["Shot\.([\w.]+)"\] := "(.*)"' : '"Shot\.([\w.]+)": "(.*)"', &m, pos))
         lines .= m[1] "=" StrReplace(StrReplace(m[2], "``n", "\n"), '``"', '"') "`n", pos += m.Len
     return lines
 }
@@ -203,7 +211,7 @@ Say(failed " failed"), ExitApp(failed)
 OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !Copied(), Windows(pid)), Shot("a1-adjust")
-    Hold(L + 200, T + 100, L + 250, T + 130), Check("the bar is out of the way", WaitFor(() => !WinExist(Bar))), Shot("a2-resize"), Click("Up"), began := A_TickCount, back := WaitFor(() => WinExist(Bar)), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
+    Hold(L + 200, T + 100, L + 250, T + 130), Check("the bar is out of the way", WaitFor(() => !WinExist(Bar))), Check("the magnifier doesn't name F here: it pins now", !FreeLine(L + 250, T + 130)), Shot("a2-resize"), Click("Up"), began := A_TickCount, back := WaitFor(() => WinExist(Bar)), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     Check("the area is remembered", State("X") = L && State("Y") = T && State("W") = 250 && State("H") = 130, State())
     A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Check("the last area: chosen again", WaitFor(() => WinExist(Bar)) != 0), Sleep(100), Press("Done"), Check("... and copied", Clipped(250, 130), Got())
@@ -489,7 +497,12 @@ PinsPart() {
     Check("saved by itself as JPG", files = 1, files)
     Mode("adjust"), pid := Start(), MouseMove(L + 40, T + 40, 2), Sleep(150), Send("c"), Check("C copies the color", WaitFor(() => A_Clipboard = "#FF8800"), A_Clipboard), Noticed("... and says so", pid, "Copied #FF8800"), Shot("p4-color-copied")
     WinGetPos(&nx, &ny, &nw, &nh, "ALTRun Notice"), MonitorGetWorkArea(, &left, &top, &right, &bottom), Check("... low in the middle of the screen", Abs(nx + nw // 2 - (left + right) // 2) < 3 && ny > (top + bottom) // 2 && ny + nh < bottom, nx " " ny " " nw " " nh)
-    Check("... gone by itself", WaitFor(() => NoticeOf(pid) = "")), Send("f"), Noticed("F: drawing by hand", pid, "Draw around"), Shot("p5-free"), Send("{Esc}"), Sleep(200)
+    Check("... gone by itself", WaitFor(() => NoticeOf(pid) = "")), Check("the magnifier names F", FreeLine(L + 40, T + 40)), Send("f"), Noticed("F: drawing by hand", pid, "Draw around"), Check("... still a line, now for rectangles", FreeLine(L + 40, T + 40)), Shot("p5-free"), Send("{Esc}"), Sleep(200)
+    for language in ["zh-CN", "zh-TW", "ja"] {
+        EnvSet("ALTRUN_SHOT_TEXT", Texts(language)), pid := Start(), MouseMove(L + 40, T + 40, 2), Sleep(150), first := FreeLine(L + 40, T + 40), Shot("p5-" language), Send("f"), Sleep(150)
+        Check("... both fit in " language, first && FreeLine(L + 40, T + 40)), Shot("p5-" language "-free"), Send("{Esc}"), Sleep(200)
+    }
+    EnvSet("ALTRUN_SHOT_TEXT", Texts())
     ; dark, as with ALTRun's dark theme; a copied pin; clicks through a pin; nothing to pin
     dark := "`nNoticeBack=1E1F22`nNoticeText=E8E8E8`nNoticeEdge=3C3F44", Mode("copy", dark), A_Clipboard := "R&D pin", p1 := Run2("clip"), WinActivate(PinOf(p1)), Sleep(200), Send("^c"), Noticed("a pin copied", p1, "Copied "), Shot("p6-pin-copied"), ProcessClose(p1)
     Mode("copy", dark "`nPinThrough=1"), A_Clipboard := "Hello pin", p1 := Run2("clip"), Noticed("clicks go through a pin: how to get it back", p1, "Clicks go through"), Shot("p7-through"), ProcessClose(p1)
