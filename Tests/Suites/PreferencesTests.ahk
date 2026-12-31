@@ -3314,7 +3314,11 @@ class PreferencesTests {
             SendLevel(1), Send("{Escape}"), SendLevel(level)
             eq("Esc then", TestUtil.WaitFor(idle) "|" WinGetTransparent(window), "1|")
             dialogPid := start("dialog"), dialog := () => WinExist("ALTRun detect test: Save ahk_class #32770 ahk_pid " dialogPid)
-            eq("a Save dialog shown", TestUtil.WaitFor(() => dialog() && ControlGetHwnd("Edit1"), 10000), true)
+            nameBox() {                                                     ; the window is there a moment before its controls: ControlGetHwnd throws then
+                try return ControlGetHwnd("Edit1", "ahk_id " dialog())
+                return 0
+            }
+            eq("a Save dialog shown", TestUtil.WaitFor(nameBox, 10000), true)
             Sleep(500)
             eq("a standard dialog: its check box is named", (dialog() ? FileDialogs.CheckBoxFor(WindowPicker.Info(dialog())) : ""), "Prefs.QSStandard")
         } finally {
