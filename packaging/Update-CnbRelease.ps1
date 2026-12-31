@@ -71,6 +71,11 @@ if (-not $release) {
     Write-Host "Creating the CNB release $Tag"
     $release = Invoke-Cnb POST '-/releases' ($fields + @{ tag_name = $Tag; target_commitish = $Sha; draft = $false })
 } else {
+    # what CNB counted so far, before anything is replaced: to see whether download_count is there and ever more than 0
+    foreach ($asset in @($release.assets | Where-Object { $_ })) {
+        $count = $asset.PSObject.Properties['download_count']
+        Write-Host "CNB download_count of $($asset.name): $(if ($count) { ConvertTo-Json $count.Value -Compress } else { 'no such field' })"
+    }
     Write-Host "Editing the CNB release $Tag"
     Invoke-Cnb PATCH "-/releases/$($release.id)" $fields | Out-Null
 }
