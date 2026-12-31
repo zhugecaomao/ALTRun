@@ -226,11 +226,11 @@ OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin"), Check("pinned from the bar", WaitFor(() => Windows(pid) = "[ALTRun Pinned Picture] `; "), Windows(pid)), ProcessClose(pid)
     ; what a button does: below the bar, a moment later; gone with a click
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Pin", , false), Sleep(150), hint := WinExist("ahk_class tooltips_class32 ahk_pid " pid), early := hint && DllCall("IsWindowVisible", "Ptr", hint), hint := WaitFor(() => WinExist("ahk_class tooltips_class32 ahk_pid " pid)), Sleep(100)
-    WinGetPos(&bx, &by, , &bh, WinExist(Bar)), ty := 0, hint && WinGetPos(&tx, &ty, , , hint), Check("a button's tip: not at once, below the bar", !early && hint && ty >= by + bh && InStr(ControlGetText(hint), "Pin in front"), "early " early " y " ty " bar " by + bh), Check("... with the middle button", hint && InStr(ControlGetText(hint), "(middle click)"), hint ? ControlGetText(hint) : ""), Shot("a6-button-tip")
+    WinGetPos(&bx, &by, , &bh, WinExist(Bar)), ty := 0, hint && WinGetPos(&tx, &ty, , , hint), Check("a button's tip: not at once, below the bar", !early && hint && ty >= by + bh && InStr(ControlGetText(hint), "Pin in front"), "early " early " y " ty " bar " by + bh), Check("... with F and the middle button", hint && InStr(ControlGetText(hint), "(F, middle click)"), hint ? ControlGetText(hint) : ""), Shot("a6-button-tip")
     Press("Rect"), Check("... gone with a click", WaitFor(() => !WinExist("ahk_class tooltips_class32 ahk_pid " pid))), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(200), ProcessClose(pid)
     ; the middle button saves: on that button, not on Pin
     TipOf(id) => (Press(id, , false), hint := WaitFor(() => (each := WinExist("ahk_class tooltips_class32 ahk_pid " pid)) && InStr(ControlGetText(each), (id = "Pin") ? "Pin" : "Save") ? each : 0), hint ? ControlGetText(hint) : "")
-    Mode("adjust", "Middle=save"), pid := Start(), Pick(L, T, L + 199, T + 99), tips := TipOf("Save") " | " TipOf("Pin"), Check("the middle button saves: its tip", tips = "Save... (Ctrl+S, middle click) | Pin in front of the other windows", tips), ProcessClose(pid), Mode("adjust")
+    Mode("adjust", "Middle=save"), pid := Start(), Pick(L, T, L + 199, T + 99), tips := TipOf("Save") " | " TipOf("Pin"), Check("the middle button saves: its tip", tips = "Save... (Ctrl+S, middle click) | Pin in front of the other windows (F)", tips), ProcessClose(pid), Mode("adjust")
     pid := Start(), Pick(L, T, L + 199, T + 99), Press("Save"), began := A_TickCount, dialog := WinWait("Save Screenshot ahk_class #32770 ahk_pid " pid, , 25), (dialog || Shot("a5-no-dialog"))   ; the first one on a new PC: up to 2.5 s in 50 runs, more than 8 s in 2 of about 100
     Check("save dialog", dialog != 0, (A_TickCount - began) " ms " Windows(pid)), ProcessClose(pid)
     pid := Start(), Send("{Enter}"), WaitFor(() => WinExist(Bar)), Sleep(100), Shot("a4-monitor"), Press("Done"), Check("the monitor, bar inside", Clipped(A_ScreenWidth, A_ScreenHeight), Got())
@@ -542,6 +542,9 @@ OptionsPart() {
     Loop Files, EnvGet("USERPROFILE") "\" name ".png", "FR"
         found += 1, FileDelete(A_LoopFileFullPath)
     Check("a drive that isn't there: in the Pictures folder", found = 1, found)
+    ; F pins the area once it is chosen (before that it draws by hand), also with the middle button for something else; in a text it is a letter
+    With("Middle=off", "adjust"), Pick(L, T, L + 199, T + 99), Send("f"), pin := WaitFor(() => PinOf(pid)), pin && WinGetPos(, , &pw, &ph, pin), Check("F pins the area", pin && Abs(pw - 200) <= 2 && Abs(ph - 100) <= 2 && !WinExist("ALTRun Screenshot ahk_pid " pid), pin ? pw " x " ph : Windows(pid)), ProcessClose(pid)
+    With("", "adjust"), Pick(L, T, L + 199, T + 99), Press("Text"), Sleep(100), MouseMove(L + 50, T + 40, 2), Click(), Sleep(300), Send("f"), Sleep(400), Check("... not while a text is typed", !PinOf(pid) && WinExist("ALTRun Screenshot ahk_pid " pid), Windows(pid)), Shot("o9-text-f"), ProcessClose(pid)
     ; the middle button pins the area, or the window under the mouse; a copy that is pinned too
     With("", "adjust"), Pick(L, T, L + 199, T + 99), MouseMove(L + 50, T + 50, 2), Click("Middle"), Check("the middle button pins", WaitFor(() => PinOf(pid)) != 0, Windows(pid)), ProcessClose(pid)
     With("", "adjust"), MouseMove(cx + 80, cy + 60, 2), Sleep(100), Click("Middle"), pin := WaitFor(() => PinOf(pid)), pin && WinGetPos(, , &pw, , pin), Check("... the window at once", pin && Abs(pw - fw) <= 2, pin ? pw : ""), ProcessClose(pid)
