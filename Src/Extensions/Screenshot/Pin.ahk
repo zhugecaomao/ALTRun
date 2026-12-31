@@ -63,7 +63,7 @@ class Pin {
 
     ;--- to every pin -------------------------------------------------------
     static TellAll(what) {
-        SetTitleMatchMode(3)
+        SetTitleMatchMode(3), DetectHiddenWindows(true)                     ; also those hidden with "Hide Window"
         for hwnd in WinGetList(Pin.Title)
             PostMessage(Pin.Message, (what = "Close") ? 1 : 2, 0, , hwnd)
     }
