@@ -856,7 +856,7 @@ AltrunPart() {
     for text in ["A pinned text", "Another pinned text, a longer one"]
         A_Clipboard := text, MouseMove(300 * A_Index, 300, 2), Run(program ' "' script '" clip', , , &pinPid), pinned.Push(WinWait("ALTRun Pinned Picture ahk_pid " pinPid, , 8))
     for each in pinned
-        WinActivate(each), WinWaitActive(each, , 3), Search("hide window"), Send("{Enter}"), Check("pinned picture " A_Index " hidden", WaitFor(() => !Seen(each), 3000)), Sleep(1500)
+        pin := each, WinActivate(pin), WinWaitActive(pin, , 3), Search("hide window"), Send("{Enter}"), Check("pinned picture " A_Index " hidden", WaitFor(() => !Seen(pin), 3000)), Sleep(1500)
     Search("w hidden"), Shot("q7-hidden-pins"), Send("{Enter}"), Check("... Enter in the list shows the last one", WaitFor(() => Seen(pinned[2]), 3000) && !Seen(pinned[1]))
     Run(program ' "' script '" unpin'), Check("... all closed, the hidden one too", WaitFor(() => !DllCall("IsWindow", "Ptr", pinned[1]) && !DllCall("IsWindow", "Ptr", pinned[2]), 8000)), WinActivate(g.Hwnd), Sleep(300)
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), ControlOf("Delay", prefs), Sleep(500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
