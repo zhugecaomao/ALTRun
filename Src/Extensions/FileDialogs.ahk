@@ -421,11 +421,35 @@ class FileDialogs {
     ; program's keyboard hook), and a second click in the panel meanwhile started a second jump whose path was typed into the middle
     ; of the first (#600). Now it waits until this one is done, then runs
     ; jump: its number (_jumps); a later one that already ran, while this one waited for the dialog's answer, counts: this one isn't made
+    ; One asked for while a jump lets the rest of ALTRun go on (Rest) can't wait here, on top of it: made once that one is over, only the last
     static Jump(folder, dialog, jump := 0) {
+        if FileDialogs._jumping {
+            FileDialogs._gaveUp := true                                     ; not made yet: no file name goes in now (PickFile)
+            FileDialogs._next := () => FileDialogs.Jump(folder, dialog)
+            return ""
+        }
         wasCritical := A_IsCritical
         Critical
+        FileDialogs._jumping := A_TickCount || 1
         try return (jump && jump != FileDialogs._jumps) ? "" : FileDialogs._Jump(folder, dialog)
-        finally Critical(wasCritical)
+        finally {
+            FileDialogs._jumping := 0
+            if (next := FileDialogs._next)
+                FileDialogs._next := "", SetTimer(next, -1)
+            Critical(wasCritical)
+        }
+    }
+    static _jumping := 0, _next := ""                                       ; since when a jump is being made (A_TickCount), the one after it
+
+    ; Waiting in a jump for a program that is busy: after RestAfterMs hotkeys and windows of ALTRun work meanwhile. Not at once: an
+    ; ordinary jump is over by then, and nothing should come between its keys
+    static RestAfterMs := 700
+    static Rest(ms) {
+        wasCritical := A_IsCritical
+        if (FileDialogs._jumping && A_TickCount - FileDialogs._jumping > FileDialogs.RestAfterMs)
+            Critical("Off")
+        Sleep(ms)
+        Critical(wasCritical)
     }
 
     static LastTyped := false                                               ; whether the last jump typed the folder (for the tests)
@@ -766,8 +790,8 @@ class FileDialogs {
             return "browse"
         if FileDialogs.IsWpsDialog(dialog)
             return "wps"
-        if PdfxDialog.Is(dialog)
-            return "pdfx"
+        if QuickSwitch._Matches("ahk_group ALTRunPdfxDialogs", dialog)      ; not PdfxDialog.Is: a busy one doesn't say what it is, and
+            return "pdfx"                                                   ; the folder must not be typed into it blindly then
         if BlenderDialog.Is(dialog)
             return "blender"
         className := "", hasEdit := false

@@ -65,7 +65,7 @@ class BlenderDialog {
             if (A_TickCount - started > BlenderDialog.WaitMs)
                 throw Error("it doesn't edit the folder's box")
             if (shown != "")
-                SendInput("{Enter}")                                        ; another box was being edited
+                BlenderDialog._MustBeInFront(dialog), SendInput("{Enter}")  ; another box was being edited
         }
         loop {                                                              ; again when a copy asked for above came late, over the folder
             BlenderDialog._MustBeInFront(dialog), pasted++
@@ -103,7 +103,7 @@ class BlenderDialog {
             }
             if (A_TickCount - started > ms)
                 return ""
-            Sleep(10)
+            FileDialogs.Rest(10)
         }
     }
 

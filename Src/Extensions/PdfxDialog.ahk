@@ -32,9 +32,11 @@ class PdfxDialog {
         static known := {Hwnd: 0, Title: "", Kind: ""}
         title := ""
         try title := WinGetTitle("ahk_id " hwnd)
-        if (title = "" || !Win.Answers(hwnd, 200))
+        if (title = "")
             return ""
         if (known.Hwnd != hwnd || known.Title != title) {
+            if !Win.Answers(hwnd, 200)
+                return ""
             kind := ""
             try kind := PdfxDialog.KindOf(PdfxDialog._Text(PdfxDialog._Root(hwnd), 30011))   ; AutomationId
             if (kind = "")                                                  ; not remembered: a dialog just opened may not have its id yet
@@ -59,8 +61,11 @@ class PdfxDialog {
     }
 
     static _Jump(folder, dialog) {
-        saving := PdfxDialog.Kind(dialog) = "save", name := saving ? PdfxDialog._Name(dialog) : ""
-        crumbs := PdfxDialog._Crumbs(dialog), at := PdfxDialog.PlaceOf(folder, crumbs)
+        kind := "", PdfxDialog._Until(() => (kind := PdfxDialog.Kind(dialog)) != "", dialog, PdfxDialog.TypeMs)   ; "" from a busy one: its name would be lost
+        if (kind = "")
+            throw Error("it doesn't answer")
+        saving := kind = "save", name := saving ? PdfxDialog._Read(dialog, () => PdfxDialog._Name(dialog)) : ""
+        crumbs := PdfxDialog._Read(dialog, () => PdfxDialog._Crumbs(dialog)), at := PdfxDialog.PlaceOf(folder, crumbs)
         if (at && at = crumbs.Length)
             return true                                                     ; there already
         if !at {
@@ -71,11 +76,11 @@ class PdfxDialog {
                 throw e
             }
         }
-        try PdfxDialog._Press(dialog, at ? PdfxDialog._CrumbId(at) : "btn.ok@")   ; a busy dialog answers too late (an error), and goes there all the same
+        PdfxDialog._Press(dialog, at ? PdfxDialog._CrumbId(at) : "btn.ok@")
         left := at ? name : ""                                              ; its button may leave the box as it is
         if !PdfxDialog._Until(() => ((now := PdfxDialog._Name(dialog)) = "" || now == left) && PdfxDialog._Shows(dialog, folder), dialog, PdfxDialog.GoMs, 150)
             throw Error("it didn't go to the folder" (saving ? ", the file name isn't put back" : ""))
-        if (saving && PdfxDialog._Name(dialog) = "" && FileDialogs.ShouldRestoreName(name))
+        if (saving && PdfxDialog._Read(dialog, () => PdfxDialog._Name(dialog)) = "" && FileDialogs.ShouldRestoreName(name))
             PdfxDialog._Type(dialog, name)
         return true
     }
@@ -83,10 +88,12 @@ class PdfxDialog {
     ; Types over what the file name box holds; an error when the box hasn't the focus before, or not exactly this text after
     static _Type(dialog, text) {
         static UIA_EditControlTypeId := 50004, UIA_ComboBoxControlTypeId := 50003
-        box := PdfxDialog._Find(dialog, "fileDlg.names@", UIA_EditControlTypeId)
-        combo := PdfxDialog._Find(dialog, "fileDlg.names@", UIA_ComboBoxControlTypeId)   ; around it, with the same id: either says it has the focus
-        ComCall(3, box)                                                     ; SetFocus
-        if !PdfxDialog._Until(() => PdfxDialog._HasFocus(box) || PdfxDialog._HasFocus(combo), dialog, 1000)
+        if !WinActive("ahk_id " dialog)                                     ; before it gets the focus: the user may have gone on elsewhere (Rest)
+            throw Error("it isn't in front any more")
+        box := PdfxDialog._Read(dialog, () => PdfxDialog._Find(dialog, "fileDlg.names@", UIA_EditControlTypeId))
+        combo := PdfxDialog._Read(dialog, () => PdfxDialog._Find(dialog, "fileDlg.names@", UIA_ComboBoxControlTypeId))   ; around it, with the same id: either says it has the focus
+        try ComCall(3, box)                                                 ; SetFocus: a busy dialog answers too late (an error), and does it all the same
+        if !PdfxDialog._Until(() => PdfxDialog._HasFocus(box) || PdfxDialog._HasFocus(combo), dialog, PdfxDialog.TypeMs)
             throw Error("the file name box didn't get the focus")
         if !WinActive("ahk_id " dialog)
             throw Error("it isn't in front any more")
@@ -96,27 +103,46 @@ class PdfxDialog {
     }
 
     static _Press(dialog, id) {
-        button := PdfxDialog._Find(dialog, id), pattern := 0
-        ComCall(14, button, "Int", 10000, "Ptr", ExplorerTabs._Guid("{FB377FBE-8EA6-46D5-9C73-6499642D3059}"), "Ptr*", &pattern)   ; GetCurrentPatternAs, Invoke
+        pattern := PdfxDialog._Read(dialog, () => PdfxDialog._Invoke(PdfxDialog._Find(dialog, id)))
         if !pattern
             throw Error("its button can't be pressed")
-        ComCall(3, ComValue(13, pattern))
+        try ComCall(3, pattern)                                             ; (as SetFocus above)
     }
 
-    ; Until it has been so for hold ms. Asking fails for a moment while the dialog builds its parts anew: not yet
+    static _Invoke(button) {
+        ComCall(14, button, "Int", 10000, "Ptr", ExplorerTabs._Guid("{FB377FBE-8EA6-46D5-9C73-6499642D3059}"), "Ptr*", &pattern := 0)   ; GetCurrentPatternAs
+        return pattern ? ComValue(13, pattern) : ""
+    }
+
+    ; What get() gives, asked again while the dialog is too busy to answer
+    static _Read(dialog, get) {
+        value := "", wrong := ""
+        ask() {
+            try return (value := get(), true)
+            catch as e
+                return (wrong := e.Message, false)
+        }
+        if !PdfxDialog._Until(ask, dialog, PdfxDialog.TypeMs)
+            throw Error("it doesn't answer: " wrong)
+        return value
+    }
+
+    ; Until it has been so for hold ms. Asking fails for a moment while the dialog builds its parts anew: not yet. A dialog that doesn't
+    ; answer isn't asked: UI Automation waits for it for seconds, and ALTRun with it
     static _Until(check, dialog, ms, hold := 0) {
         started := A_TickCount, since := 0
         loop {
             if !WinExist("ahk_id " dialog)
                 throw Error("it was closed")
             so := false
-            try so := check()
+            if Win.Answers(dialog, 50)
+                try so := check()
             since := !so ? 0 : since ? since : A_TickCount
             if (so && A_TickCount - since >= hold)
                 return true
             if (A_TickCount - started > ms + (so ? hold : 0))
                 return false
-            Sleep(20)
+            FileDialogs.Rest(20)
         }
     }
 
@@ -173,7 +199,7 @@ class PdfxDialog {
         if !IsObject(ui) {
             ui := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}", "{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")   ; CUIAutomation8, IUIAutomation2
             ComCall(59, ui, "Int", 0)                                       ; AutoSetFocus off: pressing the button leaves the focus in the box
-            ComCall(61, ui, "UInt", 1000), ComCall(63, ui, "UInt", 3000)    ; ConnectionTimeout, TransactionTimeout
+            ComCall(61, ui, "UInt", 400), ComCall(63, ui, "UInt", 400)     ; ConnectionTimeout, TransactionTimeout: ALTRun stands still that long
         }
         return ui
     }
