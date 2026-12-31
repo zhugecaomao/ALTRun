@@ -184,7 +184,7 @@ What works with each file manager, and how to set one up: [File managers](File-M
 
 A network folder (`\\server\share`, a mapped drive) must answer within 0.5 s, or the dialog isn't jumped there: a server that is offline would otherwise keep ALTRun waiting about 20 s. With logging on, the log says which folder didn't answer.
 
-While a File Explorer window doesn't respond, the panel leaves out File Explorer's folders and dialogs don't jump to them; other file managers and the recent folders work as usual. They are back once the window responds (since 2026.12.16.50).
+While a File Explorer window doesn't respond, the panel leaves out File Explorer's folders and dialogs don't jump to them; other file managers and the recent folders work as usual. They are back once the window responds (since 2027.01.01).
 
 ## Settings
 
@@ -208,7 +208,7 @@ Preferences → Quick Switch controls the hotkeys, eligible windows and automati
 | `PdfxDialogs` | `1` = also in the open and save dialogs PDF-XChange Editor draws itself (see above); default `1` |
 | `BlenderDialogs` | `1` = also in Blender's own file window (see above); default `1` |
 | `AdminDialogs` | `1` = also in dialogs of programs running as administrator, through a small helper with administrator rights (see above); default `0` |
-| `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to test build 2026.12.16.7 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
+| `ExcludeWindows` | Windows where Quick Switch is fully disabled, also the [folder panel](Quick-Switch-Panel) (a list), default `["ahk_class SysListView32", "ahk_exe Explorer.exe"]`. Up to 2026.12.16 it also had `ahk_exe TOTALCMD64.exe`, so the Open / Save dialogs inside Total Commander (such as Open in the lister, F3) had no panel; settings saved by those versions keep that line: remove it from **Never in** to use Quick Switch there. Total Commander's own copy, unpack and similar windows aren't standard dialogs, so they aren't affected |
 | `AutoSwitchExclude` | Windows where automatic switching is disabled but manual hotkeys still work (a list), default `[]` |
 | `AddressBarDialogs` | Standard dialogs that jump through the address bar (a list), default `["ahk_exe WXWork.exe"]` (WeCom); QQ is built in; not in Preferences, see [WeCom and similar](#wecom-and-similar-jumping-through-the-address-bar) |
 

@@ -4,6 +4,8 @@
 
 Capture an area, a window or the whole screen, draw on it, then copy, save or pin it. Long screenshots, screen recording (MP4 / GIF) and reading the text in a picture are built in too. Everything stays on this PC: nothing is uploaded.
 
+Every key at a glance: [All keys](#all-keys).
+
 ## Starting
 - **Hotkey**: Preferences → Screenshots → **Hotkey**, `PrintScreen` by default (clear it to leave that key to Windows or another program). It works also while "Use the Print screen key to open screen capture" is on in Windows Settings → Accessibility → Keyboard. In front of a program running as administrator Windows' own screenshot opens, unless ALTRun runs as administrator too. If a **custom command** or a script has this key as well, that one runs; delete it or give it another key, and the key takes screenshots again
 - **Keyword**: `ss ` lists every screenshot command (another one can be set in Preferences)
@@ -198,7 +200,7 @@ Characters a file name can't have (`\ / : * ? " < > |`) become `-`. If there is 
 ## Pinned pictures
 | Do this | |
 |---|---|
-| Drag / wheel / `Ctrl`+wheel | Move / size / opacity |
+| Drag / wheel (or `+` `-`) / `Ctrl`+wheel | Move / size / opacity |
 | `1` `2` / `3` `4` | Turn left, right / mirror, flip |
 | `Ctrl+C` / `Ctrl+S` | Copy (with a notice) / save |
 | `Shift`+double-click | Small, and back |
@@ -295,6 +297,72 @@ With room beside the area this setting changes nothing: the red frame and the ba
 
 ## Reading text
 Uses Windows' own text recognition, offline; a language needs its pack in Windows Settings → Time & language → Language. ALTRun calls it directly, without saving the picture. With [OCR.ahk](https://zhugecaomao.github.io/ALTRun/#scripts) from the script library in the Scripts folder and your key for its online recognition (`VOLC_AK`, `VOLC_SK` in Preferences → Variables), that script reads online instead.
+
+## All keys
+Every key and mouse action in one place; the sections above explain them. The keys work without clicking the picture first.
+
+**While choosing**
+
+| Key or mouse | Does |
+|---|---|
+| Drag | An area. Hold `Alt` to keep the outline from going to the edges of windows (with **Snap to window edges** on) |
+| Click | The outlined window |
+| Wheel | From the outlined window to the whole monitor, and back; with **Click selects** set to **Window or control** also from a control to what is around it |
+| Middle button | Pins the outlined window at once; **Middle click** can change that |
+| `Ctrl` held as you let go of the mouse | The other choice of **After choosing**, just this once |
+| `Enter` / `Ctrl+A` | The monitor the mouse is on / all monitors |
+| `R` | The last area again |
+| `F` | Draw any shape by hand, and back to rectangles |
+| `C` | Copies the color under the mouse |
+| Arrow keys, with `Shift` or `Ctrl` | Move the mouse 1 pixel, 10 pixels |
+| `Esc`, right click | Cancel |
+
+**After choosing, with the toolbar**
+
+| Key or mouse | Does |
+|---|---|
+| `Enter`, `Ctrl+C`, double-click | Copy |
+| `Ctrl+S` | Save |
+| `F`, middle button | Pin (the middle button: see **Middle click**) |
+| `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` | Undo / redo |
+| Arrow keys, with `Ctrl` | Move the selected mark, or the outline when none is selected, 1 pixel, 10 pixels |
+| `Shift` or `Ctrl+Shift` + arrow keys | With no mark selected: move the right and bottom edge of the outline 1 pixel, 10 pixels |
+| `Delete` | Remove the selected mark |
+| `Shift` held while drawing or changing the size | A square or circle; a line level, upright or at 45 degrees |
+| `Ctrl` held while drawing | Starts a new mark on the border of another one, instead of moving that one |
+| Wheel / `Ctrl`+wheel | Width / opacity; for mosaic and blur the size, for a spotlight how dark the rest is |
+| `Esc` | Puts the tool away; without a tool: cancels |
+
+**While typing a text** on the picture the keys above are off, so `F` and `C` are letters
+
+| Key or mouse | Does |
+|---|---|
+| `Enter` | A new line |
+| `Ctrl+Enter`, a click beside it | Done |
+| `Esc` | Drops the text |
+| Double-click a text (later) | Change it |
+
+**On a pinned picture** (click it first for the keys)
+
+| Key or mouse | Does |
+|---|---|
+| Drag | Move |
+| Wheel, or `+` / `-` | Larger, smaller |
+| `Ctrl`+wheel | Opacity |
+| `1` / `2` | Turn left / right |
+| `3` / `4` | Mirror / turn upside down |
+| `Ctrl+C` / `Ctrl+S` | Copy / save |
+| `Shift`+double-click | Small, and back |
+| Double-click, `Esc` | Close |
+| Right click | The menu with all of these, reading the text and letting clicks through |
+
+**Long screenshots and recordings**
+
+| Key | Does |
+|---|---|
+| `Esc` during a long screenshot | Ends it and copies what it has; so does the stop button |
+| The hotkey of "Record the Screen (MP4 / GIF)" again | Ends the recording and saves it, as the stop button; `Esc` doesn't end it |
+| `Esc` during the countdown of "Screenshot: After a Delay" | Cancels |
 
 ## With the script library
 Two scripts from the [script library](https://zhugecaomao.github.io/ALTRun/#scripts) go near what is built in. You need them only for this:

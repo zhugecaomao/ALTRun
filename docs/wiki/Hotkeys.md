@@ -56,7 +56,7 @@ New installs come with six examples:
 Delete or change them as you like; existing settings keep their own list. **Add Examples** below the list adds the ones you don't have (a hotkey with the same key and window counts as already there) and tells you how many were added and skipped; they are saved when you press OK / Apply. To go straight to another scope, add a Search hotkey of your own, for example `pic {selection}` for pictures or `g {selection}` to search Google for the selected text. `F1`–`F4` in the search window are built in, see [Shortcuts](Usage#shortcuts).
 
 ## Other hotkeys
-**Other hotkeys** below the list shows the hotkeys of ALTRun's own features. They are set on the feature's page; double-click a row to go there. The list shows the boxes as they are now (before OK / Apply too).
+**Other hotkeys** below the list shows the hotkeys of ALTRun's own features (the keys during a screenshot: [Screenshots](Screenshots#all-keys)). They are set on the feature's page; double-click a row to go there. The list shows the boxes as they are now (before OK / Apply too).
 
 | Used for | Page | Works in |
 |---|---|---|
