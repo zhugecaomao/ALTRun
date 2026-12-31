@@ -142,12 +142,20 @@ class Words {
             result := StrReplace(result, "{" A_Index "}", value)
         return result
     }
-    ; What a button does and its keys; while choosing also the middle button, on the one it stands for (Settings.Middle)
+    ; What a button does and its keys; while choosing also F for the pin, and the middle button on the one it stands for (Settings.Middle):
+    ; the bar beside a copied picture has neither
     static Tip(id) {
         tip := Words.Get("Tip." (TextTools.Match(id, "^(Width|Block|Color|Dark)\d+$", &m) ? m[1] : id))
-        if (!IsObject(Screenshot.Overlay) || id != Settings.Get("Middle"))
-            return (id = "Font") ? tip ": " Marks.FontOf({Font: Marks.Style("Font")}) : tip
-        return (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") Words.Get("Tip.Middle") ")"
+        if (id = "Font")
+            return tip ": " Marks.FontOf({Font: Marks.Style("Font")})
+        add(key) => tip := (SubStr(tip, -1) = ")" ? SubStr(tip, 1, -1) ", " : tip " (") key ")"
+        if IsObject(Screenshot.Overlay) {
+            if (id = "Pin")
+                add("F")
+            if (id = Settings.Get("Middle"))
+                add(Words.Get("Tip.Middle"))
+        }
+        return tip
     }
 }
 
@@ -454,7 +462,8 @@ class Screenshot {
                 case "^z":    return Screenshot.Do("Undo")
                 case "^y", "^+z": return Screenshot.Do("Redo")
                 case "Del":   return Marks.Selected ? (Marks.Remove(Marks.Selected), Screenshot.RedrawAll(), Screenshot.RefreshBar()) : 0
-                case "c", "r", "f", "^a": return
+                case "f":     return Screenshot.Do("Pin")                   ; before the area is chosen: drawing by hand (below)
+                case "c", "r", "^a": return
             }
             return Screenshot.KeyAdjust(name, shift, ctrl ? 10 : 1)
         }

@@ -34,7 +34,7 @@ The screen stops as it is, open menus too.
 | Middle button | Pins the outlined window on the screen at once; **Middle click** can also save it, read its text or do nothing |
 | `Enter` / `Ctrl+A` | The monitor the mouse is on / every monitor |
 | `R` | The last area |
-| `F` | Draw any shape by hand, and back to rectangles; a notice low on the screen says which |
+| `F` | Draw any shape by hand, and back to rectangles; a notice low on the screen says which. Once an area is chosen and the bar is there, `F` [pins it](#adjusting-and-drawing) |
 | Arrow keys, with `Shift` | Move the mouse 1 pixel, 10 pixels |
 | `C` | Copy the color under the mouse (`#3366CC`); a notice low on the screen says so |
 | `Esc` or right click | Cancel |
@@ -135,7 +135,7 @@ The outline stays and a bar appears below it. Rest the mouse on a button: below 
 |---|---|
 | `Enter`, double-click, `Ctrl+C` or ✓ | Copy |
 | `Ctrl+S` or the disk | Save as PNG, JPG or BMP |
-| The pin or the middle button | Keep it in front of the other windows (**Middle click** can also save, read the text or do nothing) |
+| `F`, the pin or the middle button | Keep it in front of the other windows. In a text you are typing, `F` is a letter. **Middle click** can also save, read the text or do nothing; `F` always pins |
 | OCR | Copy its text |
 | The up-down arrows / the camera | Long screenshot / record this area |
 
