@@ -134,6 +134,13 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 ## A hotkey for a script
 In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Action": "script:<file name>"`, for example `script:hash.ps1`; a script in a subfolder with its path from the Scripts folder, for example `script:Tools\OCR.ahk`, so scripts with the same name in two folders are told apart). A script with `@altrun.argument` or `@altrun.selection` gets the selection as its argument, with the same checks; with nothing selected, one with an argument and a keyword opens the search window with the keyword typed (one whose argument is optional runs without it). Renaming the file breaks the hotkey: it is shown in red as `(script not found) script:<file name>` until you choose the script again.
 
+**To type the text yourself instead of taking the selection**: choose "Search in ALTRun" as the action, with the keyword and a space as the text, for example `note ` (the library's Quick Note). The hotkey opens the search window with `note ` typed, ready for the rest. A hotkey for the script itself first presses `Ctrl+C` to get the selection: with nothing selected that takes a moment (up to 2 seconds), and some editors (Notepad++ for one) then copy the whole line the cursor is on.
+
+| Hotkey | With text selected | With nothing selected |
+|---|---|---|
+| "Search in ALTRun", `note ` | Opens the search window for you to type the note | The same |
+| The Quick Note script | Adds the selected text as a note | Opens the notes file |
+
 **Another Scripts folder**: when you change the folder in Preferences → Scripts → Folder and search, **OK** / **Apply** also updates the hotkeys, where the new folder has the very same file:
 
 | Scripts folder before → after | The hotkey before → after |

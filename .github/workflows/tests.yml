@@ -197,10 +197,21 @@ jobs:
             try { $null = Invoke-Library 'Translate.ahk' $case.Text $case.Vars } catch { Write-Host "INFO: Translate [$($case.Text)]: $_" }
           }
           # Quick Note: Chinese text and quotes reach the file as they were typed
-          $notes = Join-Path $env:RUNNER_TEMP 'Notes.md'
+          $notes = Join-Path $env:RUNNER_TEMP 'Notes.txt'                      # not .md: no program opens that on a runner (Windows asks)
           $out = Invoke-Library 'Quick Note.ahk' '给客户回电 "tomorrow"' @{ QUICKNOTE_FILE = $notes }
           $line = Get-Content $notes -Encoding utf8
           if ($line -notmatch '^- \d{4}-\d\d-\d\d \d\d:\d\d 给客户回电 "tomorrow"$') { throw "Quick Note wrote: $line" }
+          # ... without a note: opens the file, made first when it isn't there; nothing is added
+          $before = @(Get-Process).Id; $newNotes = Join-Path $env:RUNNER_TEMP 'New notes.txt'
+          foreach ($file in $notes, $newNotes) {
+            $out = Invoke-Library 'Quick Note.ahk' '' @{ QUICKNOTE_FILE = $file }
+            if ($out -ne "Opened $(Split-Path $file -Leaf)") { throw "Quick Note without a note: $out" }
+            $opened = $null
+            for ($i = 0; $i -lt 20 -and -not $opened; $i++) { Start-Sleep -Milliseconds 500; $opened = Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -notin $before -and $_.CommandLine -like "*$(Split-Path $file -Leaf)*" } }
+            if (-not $opened) { throw "Quick Note: no program has $file open" }
+            $opened | ForEach-Object { Write-Host "Opened by: $($_.CommandLine)"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          }
+          if ((Get-Content $notes -Encoding utf8) -ne $line -or (Get-Item $newNotes).Length) { throw "Quick Note without a note changed the file" }
           # Dark Mode: sets the mode it is given, switches without one (on this runner only)
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
           $null = Invoke-Library 'Dark Mode.ahk' 'dark'
