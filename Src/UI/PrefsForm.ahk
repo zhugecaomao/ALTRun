@@ -588,7 +588,7 @@ class PrefsForm {
     ; A setting on a row of its own: the title, the box (kind as in Input), then its unit ("<labelKey>.Unit" in I18n), with the description
     ; below the box. Returns {Box, All: its controls}
     static Row(path, labelKey, size, kind := "text", values := "", labels := "") {
-        label := PrefsForm.Label(labelKey), box := PrefsForm.Input(PrefsForm.InputX(), path, labelKey, size, kind, values, labels), all := [label, box]
+        label := PrefsForm.Label(labelKey), box := PrefsForm.Input(PrefsForm.InputX(), path, size, kind, values, labels), all := [label, box]
         if I18n.Strings.Has(labelKey ".Unit")
             all.Push(PrefsForm.Unit(box, labelKey ".Unit"))
         PrefsForm.Below(PrefsForm.HasDesc(labelKey) ? 3 : 8, box), PrefsForm.Desc(labelKey, PrefsForm.InputX()), PrefsForm._Describe(box, labelKey)
@@ -652,7 +652,7 @@ class PrefsForm {
     }
 
     ; A single input control (without a label) bound to path; kind: text / number / csv / choice / combo / hotkey, or file / folder: a box with "..." beside it to choose one
-    static Input(x, path, labelKey, size, kind := "text", values := "", labels := "") {
+    static Input(x, path, size, kind := "text", values := "", labels := "") {
         current := PreferencesWindow.GetPath(PreferencesWindow.Working, path)
         if (kind = "hotkey")
             return PrefsForm.HotkeyField(x, path, IsInteger(size) ? size : 0)

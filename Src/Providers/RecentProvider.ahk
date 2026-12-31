@@ -162,7 +162,7 @@ class RecentProvider {
             for command in SystemProvider.Commands() {
                 if (command["Id"] = id) {
                     extra.Icon := command["Icon"], extra.OnRun := SystemProvider._Runner(command["Id"])
-                    return RecentProvider._Item(command["Title"], command["Subtitle"], extra, pinned)
+                    return RecentProvider._Item(command["Title"], command["Subtitle"], extra)
                 }
             }
             return ""
@@ -174,10 +174,10 @@ class RecentProvider {
             icon := (kind = "folder") ? IconCache.FolderIcon(entry["Arg"]) : (kind = "url") ? "url:" : Path.Resolve(entry["Arg"])
         extra.Kind := kind, extra.Arg := entry["Arg"], extra.Arguments := entry.Has("Arguments") ? entry["Arguments"] : "", extra.Icon := icon
         extra.WindowArgs := entry.Has("WindowArgs") && entry["WindowArgs"] ? true : false
-        return RecentProvider._Item(entry["Title"], entry.Has("Subtitle") ? entry["Subtitle"] : "", extra, pinned)
+        return RecentProvider._Item(entry["Title"], entry.Has("Subtitle") ? entry["Subtitle"] : "", extra)
     }
 
-    static _Item(title, subtitle, extra, pinned) {
+    static _Item(title, subtitle, extra) {
         item := ResultItem(title, subtitle)
         for name, value in extra.OwnProps()
             item.%name% := value

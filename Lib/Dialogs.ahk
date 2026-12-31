@@ -1,15 +1,14 @@
 ;===============================================================================
-; Dialogs.ahk - the system font / color dialogs, and a message with a heading (AutoHotkey v2)
+; Dialogs.ahk - the system color dialog, and a message with a heading (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
-; Calls the Win32 ChooseFont / ChooseColor common dialogs directly; doesn't depend on the settings or the UI.
+; Calls the Win32 ChooseColor common dialog directly; doesn't depend on the settings or the UI.
 ;
 ; Usage:
-;   fontObj := FontDialog.Choose(fontObj, hwnd)      ; fontObj: see the fields below
 ;   color   := ColorDialog.Choose(color, hwnd, &customColors, "full")
 ;   if (HeadingDialog.Show(title, heading, text, ["Yes", "No"], "Info", fontName) = 1)
 ;
-; Naming: AutoHotkey names are case-insensitive, so the parameters of these two classes deliberately avoid
-; names like "font" / "color" / "FontDialog" / "ColorDialog" that would collide with class names or other identifiers.
+; Naming: AutoHotkey names are case-insensitive, so the parameters of these classes deliberately avoid
+; names like "color" / "ColorDialog" that would collide with class names or other identifiers.
 ; Path.Resolve() in Lib/Util.ahk once had a real bug because its parameter was called path (the same as the class Path);
 ; this is the lesson from it.
 ;===============================================================================
@@ -77,89 +76,6 @@ class ColorDialog {
 
         pickedBgr := NumGet(CHOOSECOLOR, 3 * A_PtrSize, "UInt")
         return ColorDialog.Hex(ColorDialog.RgbBgr(pickedBgr))       ; convert the output color, BGR -> RGB
-    }
-}
-
-;===============================================================================
-; FontDialog - font dialog
-;-------------------------------------------------------------------------------
-; Shows the system font dialog (ChooseFont).
-; spec (optional) : initial font Map with name / size / color / bold / italic / underline / strike.
-;                   Only the fields to preselect are needed, e.g. Map("name", "Terminal", "size", 14).
-; ownerHwnd   : optional owner window handle; with it the dialog is modal.
-; withEffects : true = show the underline / strikeout effect options, false = don't.
-; Returns false when the user cancels; otherwise spec with these fields added:
-;   ["str"] : an options string that can be passed to SetFont directly.
-;===============================================================================
-class FontDialog {
-    static Choose(spec := "", ownerHwnd := 0, withEffects := 1) {
-        spec := (spec = "") ? Map() : spec
-        logfont := Buffer((A_PtrSize = 4) ? 60 : 92, 0)
-        dc := DllCall("GetDC", "Ptr", 0, "Ptr")
-        dpi := DllCall("GetDeviceCaps", "Ptr", dc, "UInt", 90, "Int")
-        DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
-        effectFlags := 0x041 + (withEffects ? 0x100 : 0)
-
-        initName := spec.Has("name") ? spec["name"] : ""
-        initBold := spec.Has("bold") ? spec["bold"] : 0
-        initBold := initBold ? 700 : 400
-        initItalic := spec.Has("italic") ? spec["italic"] : 0
-        initUnderline := spec.Has("underline") ? spec["underline"] : 0
-        initStrikeout := spec.Has("strike") ? spec["strike"] : 0
-        initSize := spec.Has("size") ? spec["size"] : 10
-        initSize := initSize ? Floor(initSize * dpi / 72) : 16
-        initColorVal := spec.Has("color") ? spec["color"] : 0
-        initBgr := ColorDialog.RgbBgr(initColorVal)                ; convert the input color, RGB -> BGR
-
-        NumPut "UInt", initSize, logfont
-        NumPut "UInt", initBold, "UChar", initItalic, "UChar", initUnderline, "UChar", initStrikeout, logfont, 16
-
-        choosefont := Buffer(A_PtrSize = 8 ? 104 : 60, 0), cap := choosefont.size
-        NumPut "UInt", cap, choosefont, 0
-        NumPut "UPtr", ownerHwnd, choosefont, A_PtrSize
-        offset1 := (A_PtrSize = 8) ? 24 : 12
-        offset2 := (A_PtrSize = 8) ? 36 : 20
-        offset3 := (A_PtrSize = 4) ? 6 * A_PtrSize : 5 * A_PtrSize
-        NumPut "UPtr", logfont.ptr, choosefont, offset1
-        NumPut "UInt", effectFlags, choosefont, offset2
-        NumPut "UInt", initBgr, choosefont, offset3
-
-        StrPut(initName, logfont.ptr + 28, "UTF-16")
-        ok := DllCall("comdlg32\ChooseFont", "UPtr", choosefont.ptr)
-        pickedName := StrGet(logfont.ptr + 28, "UTF-16")
-
-        if !ok
-            return false
-
-        spec["bold"] := NumGet(logfont, 16, "UChar")
-        spec["italic"] := NumGet(logfont, 20, "UChar")
-        spec["underline"] := NumGet(logfont, 21, "UChar")
-        spec["strike"] := NumGet(logfont, 22, "UChar")
-
-        spec["bold"] := (spec["bold"] < 188) ? 0 : 1
-
-        pickedBgr := NumGet(choosefont, (A_PtrSize = 4) ? 6 * A_PtrSize : 5 * A_PtrSize, "UInt")
-        spec["color"] := ColorDialog.Hex(ColorDialog.RgbBgr(pickedBgr))  ; convert the output color, BGR -> RGB
-
-        pickedSize := NumGet(choosefont, A_PtrSize = 8 ? 32 : 16, "UInt") / 10  ; iPointSize is in tenths of a point
-        spec["size"] := pickedSize
-        spec["name"] := pickedName
-
-        str := "norm"
-        if (spec["bold"])
-            str .= " bold"
-        if (spec["italic"])
-            str .= " italic"
-        if (spec["strike"])
-            str .= " strike"
-        if (spec["color"])
-            str .= " c" spec["color"]
-        if (spec["size"])
-            str .= " s" spec["size"]
-        if (spec["underline"])
-            str .= " underline"
-        spec["str"] := str
-        return spec
     }
 }
 
