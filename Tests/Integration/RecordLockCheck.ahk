@@ -10,7 +10,7 @@
 #Include ..\..\Src\Extensions\Screenshot\Screenshot.ahk
 
 results := A_Args.Length ? A_Args[1] : "*", failed := 0, shown := DllCall("OpenInputDesktop", "UInt", 0, "Int", 0, "UInt", 0x100, "Ptr"), other := 0   ; DESKTOP_SWITCHDESKTOP
-EnvSet("ALTRUN_SHOT", "RecordFormat=gif`nRecordFps=10`nRecordSound=0`nRecordHideBar=0`nFolder=" A_Temp "`nFileName=lockcheck"), Persistent()
+EnvSet("ALTRUN_SHOT", "RecordFormat=gif`nRecordFps=10`nRecordSound=0`nRecordHideBar=0`nFolder=" A_Temp "`nFileName=lockcheck"), Settings.Get("RecordFps"), Persistent()   ; (read now: changed below)
 Screenshot.X := 0, Screenshot.Y := 0, Screenshot.W := A_ScreenWidth, Screenshot.H := A_ScreenHeight, area := {X: 100, Y: 100, W: 400, H: 300}
 if (results = "fail") {                                                     ; started below: an error nothing catches while it records
     OnError((e, *) => (Screenshot.Fail(e), 1)), OnExit((*) => (Record._Delete(), 0)), SetTimer(() => Record.Begin(area), -10), SetTimer(Broken, -1500)
