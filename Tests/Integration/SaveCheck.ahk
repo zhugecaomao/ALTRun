@@ -12,6 +12,7 @@
 failed := 0, results := A_Args.Length ? A_Args[1] : "*", disk := A_Temp "\ALTRun SaveCheck.vhd", dir := (A_Args.Length > 1) ? A_Args[2] : ""
 if (results != "*" && FileExist(results))
     FileDelete(results)
+OnError((e, *) => (Result("no error", false, e.Message " " e.Extra " line " e.Line), ExitApp(failed)))   ; no message box, nobody would close it
 if (dir = "") {
     try FileDelete(disk)
     DiskPart("create vdisk file=`"" disk "`" maximum=8 type=fixed`nselect vdisk file=`"" disk "`"`nattach vdisk`ncreate partition primary`nformat fs=fat quick`nassign letter=S")
