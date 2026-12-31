@@ -989,10 +989,10 @@ class Screenshot {
         if (Marks.Selected && Marks.Selected <= Marks.List.Length)
             part := Marks.Bounds(Marks.List[Marks.Selected]), part.Is := "Selected", part.Edge := Round(8 * Marks.Scale), parts.Push(part)
         if (Settings.Get("Magnifier") && !IsObject(Marks.Current) && (!Screenshot.Adjusting || IsObject(grab) && grab.Part != "Move" && grab.Part != "Mark")) {
-            size := Round(9 * s) * 15, textH := Round(20 * s), gap := Round(20 * s)   ; 15 x 15 pixels, each 9 times as large
+            size := Round(9 * s) * 15, textH := Round(20 * s), gap := Round(20 * s), hints := Screenshot.MagnifierHints(), linesH := (1 + hints.Length) * textH   ; 15 x 15 pixels, each 9 times as large
             x := (mouse.X + gap + size > monitor.X + monitor.W) ? mouse.X - gap - size : mouse.X + gap
-            y := (mouse.Y + gap + size + 2 * textH > monitor.Y + monitor.H) ? mouse.Y - gap - size - 2 * textH : mouse.Y + gap
-            parts.Push({X: x - Screenshot.X, Y: y - Screenshot.Y, W: size, H: size + 2 * textH, Is: "Magnifier", Size: size, Scale: s})
+            y := (mouse.Y + gap + size + linesH > monitor.Y + monitor.H) ? mouse.Y - gap - size - linesH : mouse.Y + gap
+            parts.Push({X: x - Screenshot.X, Y: y - Screenshot.Y, W: size, H: size + linesH, Is: "Magnifier", Size: size, Hints: hints, Scale: s})
         }
         return parts
     }
@@ -1093,15 +1093,26 @@ class Screenshot {
         DllCall("DrawTextW", "Ptr", dc, "Str", caption, "Int", -1, "Ptr", rect, "UInt", 0x25)   ; centered both ways, one line
     }
 
+    ; The keys under the magnifier, below the position and the color. F is there because drawing by hand is a way to choose that nothing else
+    ; shows (#1158); not for a long screenshot or a recording, which are rectangles. None once the area is chosen: C does nothing then, F pins it
+    static MagnifierHints() {
+        if Screenshot.Adjusting
+            return []
+        hints := [Words.Get("MagnifierHint")]
+        if !(Screenshot.Then = "Scroll" || Screenshot.Then = "Record")
+            hints.Push(Words.Get(Screenshot.Free ? "RectHint" : "FreeHint"))
+        return hints
+    }
+
     static Magnify(dc, part) {
-        x := Screenshot.Mouse.X - Screenshot.X, y := Screenshot.Mouse.Y - Screenshot.Y, cell := part.Size // 15, line := (part.H - part.Size) // 2
+        x := Screenshot.Mouse.X - Screenshot.X, y := Screenshot.Mouse.Y - Screenshot.Y, cell := part.Size // 15, line := (part.H - part.Size) // (1 + part.Hints.Length)
         rect := Buffer(16), NumPut("Int", part.X, "Int", part.Y, "Int", part.X + part.W, "Int", part.Y + part.H, rect)
         DllCall("FillRect", "Ptr", dc, "Ptr", rect, "Ptr", DllCall("GetStockObject", "Int", 4, "Ptr"))   ; black: what is off the screen
         DllCall("SetStretchBltMode", "Ptr", dc, "Int", 3)                   ; COLORONCOLOR: sharp pixels
         DllCall("StretchBlt", "Ptr", dc, "Int", part.X, "Int", part.Y, "Int", part.Size, "Int", part.Size, "Ptr", Screenshot.Screen.Dc, "Int", x - 7, "Int", y - 7, "Int", 15, "Int", 15, "UInt", 0xCC0020)
         Screenshot.Frame(dc, {X: part.X + 7 * cell, Y: part.Y + 7 * cell, W: cell, H: cell}, 0, 1)   ; the pixel under the mouse
         Screenshot.Frame(dc, {X: part.X + 7 * cell - 1, Y: part.Y + 7 * cell - 1, W: cell + 2, H: cell + 2}, 0xFFFFFF, 1)
-        for caption in [Screenshot.Mouse.X ", " Screenshot.Mouse.Y "  #" Format("{:06X}", Screenshot.Screen.Pixel(x, y)), Words.Get("MagnifierHint")]
+        for caption in [Screenshot.Mouse.X ", " Screenshot.Mouse.Y "  #" Format("{:06X}", Screenshot.Screen.Pixel(x, y)), part.Hints*]
             Screenshot.Label(dc, {X: part.X, Y: part.Y + part.Size + (A_Index - 1) * line, W: part.W, H: line, Scale: part.Scale * (A_Index = 1 ? 1 : 0.85)}, caption)
         Screenshot.Frame(dc, part, 0xFFFFFF, 1)
     }
