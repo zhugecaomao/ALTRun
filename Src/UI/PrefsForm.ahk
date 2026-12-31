@@ -74,8 +74,9 @@ class PrefsForm {
     }
 
     static Bind(path, readFn) {
-        PreferencesWindow.Binds.Push({Path: path, Read: readFn})
+        PreferencesWindow.Binds.Push({Path: path, Read: readFn, Tab: PrefsForm._tabNumber})
     }
+    static _tabNumber := 0                                                  ; the tab being built (Tabs), 0: none
 
     ; Moves _y below the lowest of these controls (their real height, so wrapped text never overlaps)
     static Below(gap, controls*) {
@@ -556,13 +557,13 @@ class PrefsForm {
         try {
             PrefsForm.ContentX += 16, PrefsForm.ContentW -= 32, PrefsForm.Indent := 0, PrefsForm.SectionGap := 16
             for index, each in tabs {
-                tab.UseTab(index), PrefsForm._y := PrefsForm._top := top + 38, before := page.Controls.Length
+                tab.UseTab(index), PrefsForm._tabNumber := index, PrefsForm._y := PrefsForm._top := top + 38, before := page.Controls.Length
                 each[2].Call()
                 Loop page.Controls.Length - before
                     page.TabOf[page.Controls[before + A_Index].Hwnd] := index
             }
         } finally
-            tab.UseTab(), PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
+            tab.UseTab(), PrefsForm._tabNumber := 0, PrefsForm.ContentX := saved[1], PrefsForm.ContentW := saved[2], PrefsForm.Indent := saved[3], PrefsForm.SectionGap := saved[4]
         ; AutoHotkey puts the controls of a Tab3 in a window of their own and shows it even while the tab is hidden: a page built but not shown yet (a
         ; search builds them all) then covered the page shown with an empty one. Showing and hiding the tab does the same to that window from then on
         if (surface := PrefsForm.TabSurface(page))

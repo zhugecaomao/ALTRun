@@ -632,6 +632,13 @@ class PreferencesWindow {
         if (page.HasOwnProp("Tab") && number >= 1 && number <= page.TabCount)
             page.Tab.Choose(number), PreferencesWindow.OnTab()
     }
+    ; Shows the page a setting is on, and its tab when the page has tabs (it may show another one, as it was left)
+    static ShowSetting(pageKey, path) {
+        PreferencesWindow._SelectRow(PreferencesWindow._PageIndex(pageKey))
+        for bind in PreferencesWindow.Binds
+            if (bind.Path = path)
+                return PreferencesWindow.ShowTab(bind.Tab)
+    }
     ; The settings of the page shown that match, "" / none while not searching
     static _Found() => (IsObject(PreferencesWindow._matches) && IsObject(PreferencesWindow._searchTexts) && PreferencesWindow._page)
         ? PreferencesWindow.MatchedControls(PreferencesWindow._searchTexts, PreferencesWindow._page, PreferencesWindow._typed) : []

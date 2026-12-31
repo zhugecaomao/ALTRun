@@ -3592,6 +3592,16 @@ class PreferencesTests {
             PrefsListPages.GoToOtherHotkey(selection)
             eq("double-click goes to its page", PreferencesWindow.Pages[PreferencesWindow._page].Key, "Prefs.Page.Selection")
             eq("page list follows", PreferencesWindow.PageList.GetNext(), PreferencesWindow._page)
+            for index, each in ui.Items {                                       ; and to the tab with its box, also when the page was left on another
+                PreferencesWindow._SelectRow(PreferencesWindow._PageIndex(each.Page))
+                page := PreferencesWindow.Pages[PreferencesWindow._page], PreferencesWindow.ShowTab(page.HasOwnProp("Tab") ? page.TabCount : 0)
+                PrefsListPages.GoToOtherHotkey(index)
+                boxes := 0
+                for ctrl in page.Controls
+                    boxes += HotkeyBox.Boxes.Has(ctrl.Hwnd) && DllCall("IsWindowVisible", "Ptr", ctrl.Hwnd)
+                eq("its box can be seen: " each.Path, boxes > 0, true)
+            }
+            PrefsListPages.GoToOtherHotkey(selection)
             PrefsListPages.GoToOtherHotkey(99)                                  ; no such row: nothing happens
             eq("a row that isn't there", PreferencesWindow.Pages[PreferencesWindow._page].Key, "Prefs.Page.Selection")
         } finally {
