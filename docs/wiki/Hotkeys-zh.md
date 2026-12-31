@@ -29,7 +29,7 @@
 ![热键列表: 红字的热键运行的命令已删除, 或者脚本文件夹里没有这个脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-hotkeys-commands.png)
 
 ### 运行脚本
-写了 `@altrun.argument` 或 `@altrun.selection` 的脚本规则相同 (存成 `"Action": "script:<文件名>"`), 见 [脚本](Scripts-zh)。改了文件名热键就失效 (显示成红字 `(脚本不存在) script:<文件名>`)。
+写了 `@altrun.argument` 或 `@altrun.selection` 的脚本规则相同 (存成 `"Action": "script:<文件名>"`), 见 [脚本](Scripts-zh)。改了文件名热键就失效 (显示成红字 `(脚本不存在) script:<文件名>`)。换脚本文件夹时, 热键会 [跟着脚本更新](Scripts-zh#给脚本设热键).
 
 ![偏好设置 → 自定义热键 → 修改](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor.png)
 

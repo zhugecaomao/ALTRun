@@ -4496,6 +4496,64 @@ class ProviderTests {
         }
     }
 
+    ; Another Scripts folder (#1157): a hotkey follows its script where the very same file is in the new folder too, both ways; not to
+    ; another file of the same name. Then the same through Preferences: only what is saved changes
+    static ScriptHotkeysFollow() {
+        eq := (n, a, e) => TestRunner.Equal("ScriptHotkeysFollow." n, a, e)
+        root := A_Temp "\ALTRun-script-follow-test"
+        try DirDelete(root, true)
+        for each in ["own.ahk", "same.ahk", "Tools\ocr.ahk", "Tools\same.ahk", "Tools\Deep\x.ahk", "Tools2\ocr.ahk"] {
+            SplitPath(root "\" each, , &dir), DirCreate(dir)
+            FileAppend("; " each, root "\" each, "UTF-8")
+        }
+        settings := Map("Hotkeys", []), tools := root "\Tools"
+        set(actions*) {
+            settings["Hotkeys"] := []
+            for action in actions
+                settings["Hotkeys"].Push(Map("Key", "F" A_Index, "Action", action))
+        }
+        actions(data) {
+            text := ""
+            for entry in data["Hotkeys"]
+                text .= (entry.Has("Action") ? entry["Action"] : "-") "|"
+            return text
+        }
+        try {
+            set("script:own.ahk", "script:tools\OCR.ahk", "script:Tools\Deep\x.ahk", "script:same.ahk", "script:Tools2\ocr.ahk", "script:Tools\gone.ahk", "custom:ocr.ahk", "Lock")
+            settings["Hotkeys"].Push(Map("Key", "F9"))
+            before := actions(settings)
+            eq("to a subfolder: how many", ScriptProvider.FollowFolder(settings, root, tools), 2)
+            eq("to a subfolder", actions(settings), "script:own.ahk|script:OCR.ahk|script:Deep\x.ahk|script:same.ahk|script:Tools2\ocr.ahk|script:Tools\gone.ahk|custom:ocr.ahk|Lock|-|")
+            set("script:ocr.ahk", "script:Deep\x.ahk", "script:own.ahk")
+            eq("to the parent: how many", ScriptProvider.FollowFolder(settings, tools "\", StrUpper(root)), 2)
+            eq("to the parent", actions(settings), "script:Tools\ocr.ahk|script:Tools\Deep\x.ahk|script:own.ahk|")
+            eq("the same folder, written otherwise", ScriptProvider.FollowFolder(settings, root, root "\Tools\..\") "|" actions(settings), "0|script:Tools\ocr.ahk|script:Tools\Deep\x.ahk|script:own.ahk|")
+            eq("a folder that only begins the same", ScriptProvider.FollowFolder(settings, root, root "\Too") "|" ScriptProvider.FollowFolder(Map(), root, tools), "0|0")
+
+            savedData := AppSettings.Data, savedFile := AppSettings.File
+            restart := App.GetOwnPropDesc("Restart"), helper := PreferencesWindow.GetOwnPropDesc("_ApplyAdminHelper")
+            try {
+                App.DefineProp("Restart", {Call: (*) => 0}), PreferencesWindow.DefineProp("_ApplyAdminHelper", {Call: (*) => true})
+                AppSettings.File := root "\ALTRun.json", AppSettings.Data := PreferencesWindow.DeepCopy(savedData)
+                AppSettings.General["LaunchAtLogin"] := 0
+                AppSettings.Feature("Scripts")["Folder"] := root
+                AppSettings.Data["Hotkeys"] := [Map("Key", "^!F9", "Action", "script:Tools\ocr.ahk", "WinTitle", "")]
+                PreferencesWindow.Show("Prefs.Page.Scripts", -3000, -3000)
+                for ctrl in PreferencesWindow.Pages[PreferencesWindow._page].Controls
+                    if (ctrl.Type = "Edit" && ctrl.Value = root)
+                        ctrl.Value := tools
+                PreferencesWindow.Save(false)
+                AppSettings.Data := JSON.Parse(FileRead(AppSettings.File, "UTF-8"))
+                eq("saved in Preferences", AppSettings.Feature("Scripts")["Folder"] "|" actions(AppSettings.Data), tools "|script:ocr.ahk|")
+            } finally {
+                App.DefineProp("Restart", restart), PreferencesWindow.DefineProp("_ApplyAdminHelper", helper)
+                PreferencesWindow.Close()
+                AppSettings.Data := savedData, AppSettings.File := savedFile
+            }
+        } finally
+            try DirDelete(root, true)
+    }
+
     static Scripts() {
         eq := (n, a, e) => TestRunner.Equal("Scripts." n, a, e)
         root := A_Temp "\ALTRun-scripts-test"

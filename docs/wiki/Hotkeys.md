@@ -29,7 +29,7 @@ Choose it with **Choose...** (stored as `"Action": "custom:<Id>"`, the command's
 ![The list: red entries run a command that was deleted or a script that isn't in the Scripts folder](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-hotkeys-commands.png)
 
 ### Running a script
-The same rules apply to a script with `@altrun.argument` or `@altrun.selection` (stored as `"Action": "script:<file name>"`); see [Scripts](Scripts). Renaming the file breaks the hotkey (shown in red as `(script not found) script:<file name>`).
+The same rules apply to a script with `@altrun.argument` or `@altrun.selection` (stored as `"Action": "script:<file name>"`); see [Scripts](Scripts). Renaming the file breaks the hotkey (shown in red as `(script not found) script:<file name>`). When you choose another Scripts folder, the hotkeys [follow their scripts](Scripts#a-hotkey-for-a-script).
 
 ![Preferences → Hotkeys → Edit...](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor.png)
 
