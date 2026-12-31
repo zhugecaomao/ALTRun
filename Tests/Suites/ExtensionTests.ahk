@@ -1620,6 +1620,9 @@ class ExtensionTests {
             blender("Blender File View", "other.exe") blender("Blender File View", , "#32770"), "0000000")
         eq("Blender: a folder, not a file name", BlenderDialog.IsFolder("C:\Docs\") BlenderDialog.IsFolder("\\server\share\") BlenderDialog.IsFolder("//server/share/") BlenderDialog.IsFolder("Scene.blend") BlenderDialog.IsFolder("") BlenderDialog.IsFolder("\Docs"), "111000")
         eq("Blender: another program's window", BlenderDialog.Is(A_ScriptHwnd) BlenderDialog.Is(0), "00")
+        ; what Blender copies has no owner window; another program's text isn't taken for it
+        kept := ClipboardData.Save(), A_Clipboard := "C:\Other", others := BlenderDialog.CopiedIt()
+        DllCall("OpenClipboard", "Ptr", 0), DllCall("EmptyClipboard"), DllCall("CloseClipboard"), eq("Blender: its copies, not another program's", BlenderDialog.CopiedIt() others, "10"), ClipboardData.Write(kept)
         eq("Blender dialogs on by default", AppSettings.Defaults()["Extensions"]["QuickSwitch"]["BlenderDialogs"], 1)
         eq("GTK: Enter only in an open dialog", (FileDialogs.IsGtkOpenTitle("Open Image") != 0) (FileDialogs.IsGtkOpenTitle("作为图层打开图像") != 0) (FileDialogs.IsGtkOpenTitle("Open File") != 0) (FileDialogs.IsGtkOpenTitle("Save Image") != 0) (FileDialogs.IsGtkOpenTitle("导出图像") != 0) (FileDialogs.IsGtkOpenTitle("") != 0), "111000")
         ; "Browse for Folder" (folder tree only): its own kind, never a file dialog (pressing Enter there means OK)

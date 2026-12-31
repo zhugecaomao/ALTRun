@@ -10,6 +10,7 @@
 ;     moved (WM_MOUSEMOVE) isn't enough. So the mouse goes there for the moment, and back
 ;   - no way to see which box is being edited but Ctrl+C: it copies the box's text, and nothing when none is. Nothing is pasted before it copied
 ;     a folder, and Enter, which would save or open the file with no box being edited, only follows when the box holds the folder
+;   - its copies have no owner window, those of other programs do (CopiedIt)
 ;   - while the file name is being edited Ctrl+L does nothing: Enter first, which only takes the name
 ;   - a window that opens is in front a few ms before it has its title and its place: see "candidate" in QuickSwitch and CoveredMs here
 ;
@@ -90,15 +91,29 @@ class BlenderDialog {
     }
 
     ; Sends the keys, then copies: the text of the box being edited, "" when none is (or not within ms). The clipboard's number tells
-    ; that Blender copied. Emptying it first instead would take away what Blender has yet to paste: it reads the keys later
+    ; that something was copied. Emptying it first instead would take away what Blender has yet to paste: it reads the keys later
     static _Copied(keys, ms) {
         before := DllCall("GetClipboardSequenceNumber", "UInt"), SendInput(keys "^a^c"), started := A_TickCount
-        while (DllCall("GetClipboardSequenceNumber", "UInt") = before || !DllCall("IsClipboardFormatAvailable", "UInt", 13)) {   ; CF_UNICODETEXT
+        loop {
+            now := DllCall("GetClipboardSequenceNumber", "UInt")
+            if (now != before && DllCall("IsClipboardFormatAvailable", "UInt", 13) && BlenderDialog.CopiedIt()) {   ; CF_UNICODETEXT
+                text := ClipboardData.ReadText()
+                if (DllCall("GetClipboardSequenceNumber", "UInt") = now)    ; else another program came in between
+                    return text
+            }
             if (A_TickCount - started > ms)
                 return ""
             Sleep(10)
         }
-        return ClipboardData.ReadText()
+    }
+
+    ; What is on the clipboard now can be from Blender: it puts it there without a window, most other programs with one of theirs. Text of
+    ; another program taken for Blender's was followed by an Enter with no box being edited, which saves over the file or opens it
+    static CopiedIt() {
+        if !(owner := DllCall("GetClipboardOwner", "Ptr"))
+            return true
+        try return WinGetProcessName("ahk_id " owner) = "blender.exe"
+        return false
     }
 
     ; "C:\...", "\\server\..." (Blender may write "/"); a file name is none
