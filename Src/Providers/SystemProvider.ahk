@@ -69,9 +69,9 @@ class SystemProvider {
         hidden := SystemProvider._HiddenIds()
         options := AppSettings.Feature("System")
         settingsPages := !options.Has("SettingsPages") || options["SettingsPages"]
-        shots := ScreenshotProvider.IsOn, hiding := HiddenWindows.IsOn, checkScore := 0
+        shots := ScreenshotProvider.IsOn, windows := HiddenWindows.IsOn, checkScore := 0
         for command in SystemProvider.Commands() {
-            if (hidden.Has(command["Id"]) || !settingsPages && command.Has("IsSetting") || !shots && command.Has("IsShot") || !hiding && command.Has("IsHiding"))
+            if (hidden.Has(command["Id"]) || !settingsPages && command.Has("IsSetting") || !shots && command.Has("IsShot") || !windows && command.Has("IsWindow"))
                 continue
             score := FuzzyMatcher.BestKey(needle, command["Keys"])
             if (score <= 0)
@@ -271,14 +271,15 @@ class SystemProvider {
         shot("ClosePins"        , "Sys.ClosePins")
         shot("ScreenshotFolder" , "Sys.ShotFolder")
 
-        ; --- Hiding windows (HiddenWindows); part of window switching: not listed while that is off ---
-        hiding(id, titleKey, icon, fn, subtitleKey) {
+        ; --- Window switching (WindowProvider) and hiding windows (HiddenWindows): not listed while window switching is off ---
+        window(id, titleKey, icon, fn, subtitleKey) {
             add(id, titleKey, icon, fn, false, subtitleKey)
-            list[list.Length]["IsHiding"] := true
+            list[list.Length]["IsWindow"] := true
         }
-        hiding("HideWindow"       , "Sys.HideWindow"       , HiddenWindows.Icon    , () => HiddenWindows.HideCommand()   , "Sys.HideWindowHint")
-        hiding("HiddenWindows"    , "Sys.HiddenWindows"    , HiddenWindows.ShowIcon, () => HiddenWindows.OpenList()      , "Sys.HiddenWindowsHint")
-        hiding("ShowHiddenWindows", "Sys.ShowHiddenWindows", HiddenWindows.ShowIcon, () => HiddenWindows.ShowAllCommand(), "Sys.ShowHiddenWindowsHint")
+        window("SwitchWindow"     , "Sys.SwitchWindow"     , WindowProvider.Icon   , () => WindowProvider.OpenList()     , "Sys.SwitchWindowHint")
+        window("HideWindow"       , "Sys.HideWindow"       , HiddenWindows.Icon    , () => HiddenWindows.HideCommand()   , "Sys.HideWindowHint")
+        window("HiddenWindows"    , "Sys.HiddenWindows"    , HiddenWindows.ShowIcon, () => HiddenWindows.OpenList()      , "Sys.HiddenWindowsHint")
+        window("ShowHiddenWindows", "Sys.ShowHiddenWindows", HiddenWindows.ShowIcon, () => HiddenWindows.ShowAllCommand(), "Sys.ShowHiddenWindowsHint")
 
         ; --- System ---
         add("Lock"        , "Sys.Lock"        , "res:imageres.dll,-59"  , () => DllCall("LockWorkStation"))

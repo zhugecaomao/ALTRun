@@ -26,6 +26,7 @@ Type the name in the search box (English, Chinese or the Id all work); they can 
 | `MonitorOff` | Turn Off Monitor |
 | `ShowIP` | Show IP Address |
 | `WindowInfo` | Window Info: the title, class, program, path, process ID, handle, position and size of the window in front, and of any window you drag the finder tool onto (with the control under the mouse); Copy All, Open Folder. Handy for the window lists in Preferences and a hotkey's "Works in" |
+| `SwitchWindow` | Switch Window: lists the open windows; `Enter` goes to the one you used before (see [Switching with one key](Window-Switching#switching-with-one-key)) |
 | `HideWindow` | Hide Window: hides the window in front until you show it again (see [Hiding windows](Window-Switching#hiding-windows)) |
 | `HiddenWindows` | Hidden Windows: lists the windows hidden with ALTRun; `Enter` shows one again |
 | `ShowHiddenWindows` | Show All Hidden Windows |

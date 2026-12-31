@@ -7,7 +7,7 @@ Type a window title or program name and `Enter` switches to that open window (re
 ## Finding a window
 | You type | You get |
 |---|---|
-| `w ` (`w` and a space) | Every window, front to back (the one you used last first) |
+| `w ` (`w` and a space) | Every window, the one you used before first, the one you are in last (see [Switching with one key](#switching-with-one-key)) |
 | `w excel` | Windows of Excel, and windows with "excel" in the title |
 | `w quote` | Windows whose title contains "quote", such as `Quote 2026-118.xlsx - Excel` |
 | `w hidden` | Only the windows you [hid with ALTRun](#hiding-windows) |
@@ -29,6 +29,26 @@ A window is matched by its title, its program name (`excel` for `EXCEL.EXE`) and
 ![The actions of a window](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/window-actions.png)
 
 ![w and a space lists the open windows](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/windows.png)
+
+## Switching with one key
+The system command **Switch Window** (`SwitchWindow`) opens the list of windows. Give it a hotkey to switch without typing `w `:
+
+1. Preferences → Hotkeys → Add
+2. Click the hotkey box and press the keys, for example `Ctrl+Alt+W`
+3. Action: **Choose...**, type `switch`, pick **Switch Window**, then OK
+
+Then press the hotkey and:
+
+| You press | You get |
+|---|---|
+| `Enter` | The window you used before this one. The same keys again bring you back |
+| `↓`, then `Enter` | One further down the list |
+| Part of a title or program name, then `Enter` | That window |
+
+- **The order**: the windows from front to back, then the window you were in when ALTRun opened, then the [hidden ones](#hiding-windows). An Explorer window you were in goes there with all its tabs. With a dialog in front, it is the window the dialog belongs to. Windows that always stay on top are in front of the others, so they come first
+- It has no hotkey to start with. `Alt+Tab` isn't a good choice: it would take the place of Windows' own switching, and holding `Alt` while pressing `Tab` again doesn't work here
+- A hotkey with the action "Search in ALTRun" and the search text `w ` opens the same list. The command has one advantage: it goes on working when you change the keyword `w`
+- The command needs window switching to be on and to have a keyword (Preferences → Features). When it is off, the command isn't among the results, and its hotkey says so
 
 ## Hiding windows
 A window you want to keep open but not see can be hidden: it leaves the screen, the taskbar and `Alt+Tab`, and its program goes on running. ALTRun remembers it and brings it back.
@@ -158,4 +178,4 @@ To keep windows out of your normal results, turn off "Show in normal search" and
 ## Related pages
 - [Search and shortcuts](Usage): keywords and how results are ranked
 - [System commands](System-Commands): Hide Window, Hidden Windows, Show All Hidden Windows and the others
-- [Custom hotkeys](Hotkeys): a hotkey with the action "Search in ALTRun" and the search text `w ` lists the windows with one key
+- [Custom hotkeys](Hotkeys): a hotkey for Switch Window or any other command

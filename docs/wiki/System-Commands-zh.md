@@ -26,6 +26,7 @@
 | `MonitorOff` | 关闭显示器 |
 | `ShowIP` | 显示 IP 地址 |
 | `WindowInfo` | 窗口信息: 前台窗口的标题、窗口类、程序、路径、进程 ID、句柄、位置和大小; 把查找工具拖到别的窗口上可以换成那个窗口 (还显示鼠标下的控件); 可以全部复制、打开程序所在文件夹。配置偏好设置里的窗口列表和快捷键的 "Works in" 时用得上 |
+| `SwitchWindow` | 切换窗口: 列出打开的窗口, 按 `Enter` 切到上一个用过的 (见 [一个键切换窗口](Window-Switching-zh#一个键切换窗口)) |
 | `HideWindow` | 隐藏窗口: 隐藏最前面的窗口, 需要时再显示 (见 [隐藏窗口](Window-Switching-zh#隐藏窗口)) |
 | `HiddenWindows` | 已隐藏的窗口: 列出用 ALTRun 隐藏的窗口, 按 `Enter` 重新显示 |
 | `ShowHiddenWindows` | 显示所有隐藏的窗口 |

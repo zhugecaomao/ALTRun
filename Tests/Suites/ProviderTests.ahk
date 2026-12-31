@@ -3056,6 +3056,20 @@ class ProviderTests {
             if (candidate.Title = title)
                 own := true
         eq("listed with empty keyword", own, true)
+        savedPrevious := App.PreviousWindow                                  ; the window in use comes last (#1154)
+        try {
+            order := (previous) => (App.PreviousWindow := previous, OrderOfBoth())
+            OrderOfBoth() {
+                names := ""
+                for candidate in WindowProvider.Search(SearchQuery("w "))
+                    if (InStr(candidate.Title, title) = 1)
+                        names .= (candidate.Title = title) ? "first " : "second "
+                return Trim(names)
+            }
+            eq("the window in use: last", order(WinExist(title " second")), "first second")
+            eq("the other one in use", IsObject(item) ? order(item.Source.Hwnd) : "missing", "second first")
+        } finally
+            App.PreviousWindow := savedPrevious
         test := Gui(, "ALTRun own window " A_TickCount)
         test.Show("w200 h80")
         WindowProvider._listTime := 0
@@ -3229,8 +3243,8 @@ class ProviderTests {
                 eq("key of " name, HiddenWindows.KeyOf(name), key)
             commands := 0
             for command in SystemProvider.Commands()
-                commands += command.Has("IsHiding")
-            eq("commands", commands, 3)
+                commands += command.Has("IsWindow")
+            eq("commands", commands, 4)
             found := (*) => HideFound()
             HideFound() {
                 for item in SystemProvider.Search(SearchQuery("hide window"))
@@ -3267,6 +3281,19 @@ class ProviderTests {
             titles .= window.Title "/" window.Hwnd "/" (window.HasProp("Tab") ? window.Tab : "-") "|"
         eq("tabs take the window's place, the shown one first", titles, "Notes - Notepad/1/-|B/2/22|A/2/21|This PC/2/23|Lonely/3/31|Docs - File Explorer/4/-|")
         eq("no Shell.Application answer: no change", WindowProvider.ExpandTabs(list, Map(), (h) => 0).Length, 4)
+        ; the window in use (#1154): all its tabs after the other open windows, before the hidden ones; the list itself stays as it is
+        withHidden := out.Clone(), withHidden.Push({Hwnd: 5, Title: "Gone", Hidden: true})
+        orderFor(previous) {
+            text := ""
+            for window in WindowProvider._InUseLast(withHidden, previous)
+                text .= window.Title "|"
+            return text
+        }
+        asListed := "Notes - Notepad|B|A|This PC|Lonely|Docs - File Explorer|Gone|"
+        eq("in use: its tabs last", orderFor(2), "Notes - Notepad|Lonely|Docs - File Explorer|B|A|This PC|Gone|")
+        eq("in use: a window that isn't listed (the desktop) or none", orderFor(99) "/" orderFor(0), asListed "/" asListed)
+        eq("in use: a hidden one stays last", orderFor(5), asListed)
+        eq("in use: the list as it was", withHidden[1].Title "|" withHidden.Length, "Notes - Notepad|7")
         item := WindowProvider.ItemFor(out[3], 100, true)
         eq("title and subtitle", item.Title "|" item.Subtitle, "A|" I18n.T("Win.Tab", "C:\A"))
         eq("not a folder: the name", WindowProvider.ItemFor(out[4], 100, true).Subtitle, I18n.T("Win.Tab", "This PC"))
