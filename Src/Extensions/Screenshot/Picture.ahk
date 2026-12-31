@@ -92,7 +92,7 @@ class Picture {
         return memory
     }
 
-    ; Written beside it first: with the disk full, half a file would take the place of the one that was there
+    ; Made in memory: GDI+ writing a JPG to a full disk says it went well and leaves half of it (Windows CI)
     Save(file, quality := 90) {
         SplitPath(file, , , &ext), ext := StrLower(ext), params := 0
         if (ext = "jpg" || ext = "jpeg") {
@@ -100,14 +100,32 @@ class Picture {
             NumPut("UInt", 1, params), DllCall("ole32\CLSIDFromString", "Str", "{1D5BE4B5-FA4A-452D-9CDD-5DB35105E7EB}", "Ptr", params.Ptr + 8)
             NumPut("UInt", 1, "UInt", 4, "Ptr", value.Ptr, params, 24)
         }
-        status := code := 0, part := file ".part"
-        this._Image((image) => (status := DllCall("gdiplus\GdipSaveImageToFile", "Ptr", image, "WStr", part, "Ptr", Gdip.Encoder(ext), "Ptr", params), code := A_LastError))
-        if (!status && !DllCall("MoveFileExW", "Str", part, "Str", file, "UInt", 1)   ; MOVEFILE_REPLACE_EXISTING: not while a program has it open;
+        DllCall("ole32\CreateStreamOnHGlobal", "Ptr", 0, "Int", 1, "Ptr*", &stream := 0), code := 0
+        status := this._Image((image) => DllCall("gdiplus\GdipSaveImageToStream", "Ptr", image, "Ptr", stream, "Ptr", Gdip.Encoder(ext), "Ptr", params))
+        if !status {
+            ComCall(5, stream, "Int64", 0, "UInt", 2, "UInt64*", &size := 0)   ; Seek to the end: how long it is
+            DllCall("ole32\GetHGlobalFromStream", "Ptr", stream, "Ptr*", &memory := 0)
+            code := Picture._Write(file, DllCall("GlobalLock", "Ptr", memory, "Ptr"), size), DllCall("GlobalUnlock", "Ptr", memory)
+        }
+        ObjRelease(stream)
+        this.Fault := status ? "GDI+ " status : code ? "Windows " code : ""
+        return this.Fault = ""
+    }
+
+    ; 0, or Windows' error. Written beside it first: with the disk full, half a file would take the place of the one that was there
+    static _Write(file, data, size) {
+        part := file ".part", handle := DllCall("CreateFileW", "Str", part, "UInt", 0x40000000, "UInt", 0, "Ptr", 0, "UInt", 2, "UInt", 0x80, "Ptr", 0, "Ptr")   ; GENERIC_WRITE, CREATE_ALWAYS
+        if (handle = -1)
+            return A_LastError
+        code := DllCall("WriteFile", "Ptr", handle, "Ptr", data, "UInt", size, "UInt*", &done := 0, "Ptr", 0) ? 0 : A_LastError
+        if (!code && done != size)
+            code := 112                                                     ; ERROR_DISK_FULL
+        DllCall("CloseHandle", "Ptr", handle)
+        if (!code && !DllCall("MoveFileExW", "Str", part, "Str", file, "UInt", 1)   ; MOVEFILE_REPLACE_EXISTING: not while a program has it open;
             && !DllCall("CopyFileW", "Str", part, "Str", file, "Int", 0))   ; written into it then
-            status := -1, code := A_LastError                               ; the picture was written, but not under this name
+            code := A_LastError
         try FileDelete(part)
-        this.Fault := status ? "GDI+ " status ", Windows " code : ""
-        return !status
+        return code
     }
 
     ; An image on the clipboard or in a file, on white where it is see-through; "" when there is none

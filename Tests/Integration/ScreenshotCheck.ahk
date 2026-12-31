@@ -558,7 +558,7 @@ OptionsPart() {
     DirCreate(out "\denied"), RunWait('icacls "' out '\denied" /deny *S-1-1-0:(W,WD,AD)', , "Hide"), told := "", OnMessage(0x4A, tell := (w, l, *) => (told .= StrGet(NumGet(l, A_PtrSize * 2, "Ptr"), "UTF-16"), 1))
     EnvSet("ALTRUN_SHOT", StrReplace(base, "Folder=" out, "Folder=" out "\denied") "copy`nAutoSave=1`nAltRun=" A_ScriptHwnd), pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("not saved: said, and copied", WaitFor(() => InStr(told, "-ScreenshotProblem`n") && InStr(told, "denied")) && Clipped(200, 100), told)
-    Check("... the log's line has no file name, but why", RegExMatch(told, "-ScreenshotProblem`n[^`n]+`nnot saved by itself: png, 200 x 100 \(GDI\+ \d+, Windows \d+\)`n") && !InStr(told, "-ScreenshotStep"), told), ProcessClose(pid)
+    Check("... the log's line has no file name, but why", RegExMatch(told, "-ScreenshotProblem`n[^`n]+`nnot saved by itself: png, 200 x 100 \(Windows 5\)`n") && !InStr(told, "-ScreenshotStep"), told), ProcessClose(pid)
     if (package = "")
         failed += RunWait('"' A_AhkPath '" /ErrorStdOut "' A_ScriptDir '\SaveCheck.ahk" "' out '\saved.txt"', , "Hide"), Say(RTrim(FileRead(out "\saved.txt"), "`n"))
     ; a recording that can't write its file there

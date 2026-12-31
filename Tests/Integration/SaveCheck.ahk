@@ -16,7 +16,7 @@ OnError((e, *) => (Result("no error", false, e.Message " " e.Extra " line " e.Li
 if (dir = "") {
     try FileDelete(disk)
     DiskPart("create vdisk file=`"" disk "`" maximum=8 type=fixed`nselect vdisk file=`"" disk "`"`nattach vdisk`ncreate partition primary`nformat fs=fat quick`nassign letter=S")
-    dir := "S:", OnExit((*) => (DiskPart("select vdisk file=`"" disk "`"`ndetach vdisk"), FileDelete(disk), 0))
+    dir := "S:", OnExit((*) => (DiskPart("select vdisk file=`"" disk "`"`ndetach vdisk"), Deleted(disk), 0))
     if !DirExist("S:\")
         Result("a small disk", false, "diskpart made none"), ExitApp(failed)
     filler := FileOpen("S:\filler.bin", "w"), DllCall("GetDiskFreeSpaceExW", "Str", "S:\", "Int64*", &room := 0, "Ptr", 0, "Ptr", 0)
@@ -27,7 +27,7 @@ Loop large.W * large.H
     NumPut("UInt", Random(0, 0xFFFFFF), large.Bits, (A_Index - 1) * 4)
 for ext in ["png", "jpg", "bmp"] {
     target := dir "\Plan." ext, went := large.Save(target, 100)
-    Result(ext ": the disk is full, nothing left", !went && Files() = "" && large.Fault != "", Files() "(" large.Fault ")")
+    Result(ext ": the disk is full, nothing left", !went && Files() = "" && InStr(large.Fault, "Windows "), Files() "(" large.Fault ")")
     went := small.Save(target), before := Files(), Result(ext ": a small one", went && TextTools.Match(before, "^Plan\." ext " \d+ $"), before small.Fault)
     went := large.Save(target, 100), Result(ext ": over it, the disk is full: as it was", !went && Files() = before, Files())
     held := FileOpen(target, "r-d"), went := small.Save(target), held.Close()   ; the file can't be renamed or deleted then, only written
@@ -49,5 +49,11 @@ Result(name, ok, info) {
 DiskPart(commands) {
     list := A_Temp "\ALTRun SaveCheck.txt"
     try FileDelete(list)
-    FileAppend(commands, list), RunWait('diskpart /s "' list '"', , "Hide"), FileDelete(list)
+    FileAppend(commands, list), RunWait('diskpart /s "' list '"', , "Hide"), Deleted(list)
+}
+Deleted(path) {                                                             ; Windows may hold it for a moment longer
+    Loop 30 {
+        try return FileDelete(path)
+        Sleep(100)
+    }
 }
