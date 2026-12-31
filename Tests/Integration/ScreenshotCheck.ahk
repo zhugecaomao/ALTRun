@@ -55,9 +55,9 @@ State(name := "") {                                                         ; wh
     try text := RegExReplace(FileRead(out "\state.json", "UTF-8"), "\s+", " ")
     return (name = "") ? text : RegExMatch(text, '"' name '": (?:(-?\d+)|"([^"]*)")', &m) ? m[1] m[2] : ""
 }
-; Whether the magnifier beside the mouse at x, y has its third line (F: draw any shape), with room left and right of the text: dark there from top to bottom
-FreeLine(x, y) {
-    left := x + Round(20 * Scale), top := y + Round(20 * Scale) + Round(9 * Scale) * 15 + 2 * Round(20 * Scale), right := left + Round(9 * Scale) * 15 - 1
+; Whether the magnifier beside the mouse at x, y has that line of text (3: F, draw any shape), with room left and right of it: dark there from top to bottom
+FreeLine(x, y, line := 3) {
+    left := x + Round(20 * Scale), top := y + Round(20 * Scale) + Round(9 * Scale) * 15 + (line - 1) * Round(20 * Scale), right := left + Round(9 * Scale) * 15 - 1
     Loop Round(20 * Scale) - 2
         if (PixelGetColor(left + 2, top + A_Index - 1) != "0x202020" || PixelGetColor(right - 2, top + A_Index - 1) != "0x202020")
             return false
@@ -211,7 +211,7 @@ Say(failed " failed"), ExitApp(failed)
 OutlinePart() {
     pid := Start(), Pick(L, T, L + 199, T + 99)
     Check("let go: still choosing, with the bar", WinExist("ALTRun Screenshot ahk_pid " pid) && WinExist(Bar) != 0 && !Copied(), Windows(pid)), Shot("a1-adjust")
-    Hold(L + 200, T + 100, L + 250, T + 130), Check("the bar is out of the way", WaitFor(() => !WinExist(Bar))), Check("the magnifier doesn't name F here: it pins now", !FreeLine(L + 250, T + 130)), Shot("a2-resize"), Click("Up"), began := A_TickCount, back := WaitFor(() => WinExist(Bar)), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
+    Hold(L + 200, T + 100, L + 250, T + 130), Check("the bar is out of the way", WaitFor(() => !WinExist(Bar))), Check("the magnifier: the position, no keys", FreeLine(L + 250, T + 130, 1) && !FreeLine(L + 250, T + 130, 2) && !FreeLine(L + 250, T + 130)), Shot("a2-resize"), Click("Up"), began := A_TickCount, back := WaitFor(() => WinExist(Bar)), Check("the bar is back", back != 0, (A_TickCount - began) " ms")   ; the first drag on a PC can lag behind
     Press("Done"), Check("corner dragged: larger, copied, ended", Clipped(250, 130) && !ProcessWaitClose(pid, 3), Got())
     Check("the area is remembered", State("X") = L && State("Y") = T && State("W") = 250 && State("H") = 130, State())
     A_Clipboard := "", Run(program ' "' script '" last', , , &pid), Check("the last area: chosen again", WaitFor(() => WinExist(Bar)) != 0), Sleep(100), Press("Done"), Check("... and copied", Clipped(250, 130), Got())

@@ -1094,9 +1094,15 @@ class Screenshot {
     }
 
     ; The keys under the magnifier, below the position and the color. F is there because drawing by hand is a way to choose that nothing else
-    ; shows (#1158); not once the area is chosen (F pins it then), nor for a long screenshot or a recording, which are rectangles
-    static MagnifierHints() => (Screenshot.Adjusting || Screenshot.Then = "Scroll" || Screenshot.Then = "Record") ? [Words.Get("MagnifierHint")]
-        : [Words.Get("MagnifierHint"), Words.Get(Screenshot.Free ? "RectHint" : "FreeHint")]
+    ; shows (#1158); not for a long screenshot or a recording, which are rectangles. None once the area is chosen: C does nothing then, F pins it
+    static MagnifierHints() {
+        if Screenshot.Adjusting
+            return []
+        hints := [Words.Get("MagnifierHint")]
+        if !(Screenshot.Then = "Scroll" || Screenshot.Then = "Record")
+            hints.Push(Words.Get(Screenshot.Free ? "RectHint" : "FreeHint"))
+        return hints
+    }
 
     static Magnify(dc, part) {
         x := Screenshot.Mouse.X - Screenshot.X, y := Screenshot.Mouse.Y - Screenshot.Y, cell := part.Size // 15, line := (part.H - part.Size) // (1 + part.Hints.Length)
