@@ -8,6 +8,7 @@ Icons:
     Cut     scissors with blue handles (Cut File in the actions panel)
     Hidden  a crossed-out eye on a gray disc (the badge of a hidden window, as Pinned.ico)
     HideWindow, ShowWindow    a window with that eye, or an open one on a green disc, at its corner
+    SwitchWindow    two windows, one over the other
 
 Like make_icon.py, everything is drawn from simple shapes (no fonts, no third-party artwork), and
 small sizes get thicker strokes instead of being scaled down from the large one. A feature icon of
@@ -147,8 +148,24 @@ def design_show_window(n, weight):
     return window_with(n, weight, GREEN, False)
 
 
+def design_switch_window(n, weight):
+    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    border, radius = n * 0.05 * weight, n * 0.08
+
+    def window(left, top, right, bottom, fill):
+        d.rounded_rectangle([n * left, n * top, n * right, n * bottom], radius, fill=fill, outline=DARK_BLUE, width=int(border))
+        d.rounded_rectangle([n * left + border, n * top + border, n * right - border, n * (top + 0.19)], radius * 0.5, fill=BLUE)
+
+    window(0.03, 0.06, 0.70, 0.62, (219, 234, 254, 255))           # the one behind: light blue
+    gap = n * 0.05
+    d.rounded_rectangle([n * 0.30 - gap, n * 0.36 - gap, n * 0.97 + gap, n * 0.94 + gap], radius + gap, fill=(0, 0, 0, 0))   # cut out: it fits any background
+    window(0.30, 0.36, 0.97, 0.94, 'white')
+    return img
+
+
 DESIGNS = {'Sync': design_sync, 'Copy': design_copy, 'Cut': design_cut, 'Hidden': design_hidden, 'HideWindow': design_hide_window,
-           'ShowWindow': design_show_window}
+           'ShowWindow': design_show_window, 'SwitchWindow': design_switch_window}
 
 
 def render(design, size):

@@ -373,7 +373,7 @@ class SearchWindowTests {
     static OwnIcons() {
         eq := (n, a, e) => TestRunner.Equal("OwnIcons." n, a, e)
         saved := IconCache.Size
-        for name in ["Clipboard", "Snippet", "Help", "Calculator", "Pinned", "Hidden", "HideWindow", "ShowWindow"] {
+        for name in ["Clipboard", "Snippet", "Help", "Calculator", "Pinned", "Hidden", "HideWindow", "ShowWindow", "SwitchWindow"] {
             iconFile := A_ScriptDir "\..\Resources\Icons\" name ".ico"
             if !TestRunner.True("OwnIcons." name " exists", FileExist(iconFile))
                 continue

@@ -70,7 +70,7 @@ Delete or change them as you like; existing settings keep their own list. **Add 
 
 - **None** in the first column: the feature can have a hotkey, but none is set. For example, a new installation has none for all snippets and for opening the selected file. Double-click the row, click the hotkey box on that page and press the keys.
 - A feature that is off isn't listed: its hotkey would do nothing. Turn the feature on first.
-- Anything else can get a hotkey in the list above: a command, a script, or a search, for example `w ` for the open windows.
+- Anything else can get a hotkey in the list above: a command, a script, or a search, for example `clip ` for the clipboard history.
 
 ![Preferences → Hotkeys](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-hotkeys.png)
 

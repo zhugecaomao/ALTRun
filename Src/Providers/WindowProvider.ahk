@@ -3,7 +3,8 @@
 ;-------------------------------------------------------------------------------
 ; Like PowerToys Run's Window Walker and Raycast's Switch Windows: type a window title or program name,
 ; Enter switches to it (restoring it first if minimized).
-;   "w word" (Keyword)     searches windows only; only "w " lists all windows (in z-order)
+;   "w word" (Keyword)     searches windows only; only "w " lists all windows (in z-order, the one in use last: _InUseLast). The command
+;                          Switch Window opens that list, whatever the keyword is (OpenList)
 ;   "w hidden word"        only the windows hidden with ALTRun (HiddenWindows); "w " lists them after the open ones
 ;   typing directly        with InDefaultResults = 1, windows whose title matches well show too (after applications and commands, at most 3)
 ; Actions panel (→, built when it opens: Actions): Window Info, copy the lines a window list takes (ahk_exe program.exe / ahk_class
@@ -21,6 +22,7 @@
 
 class WindowProvider {
     static Id := "Windows"
+    static Icon => IconCache.Own("SwitchWindow", "res:imageres.dll,-110")
     static CacheMs := 1000
     static _list := [], _listTime := 0
 
@@ -38,7 +40,7 @@ class WindowProvider {
         hiddenOnly := exclusive && HiddenWindows.IsListTerm(term, &hiddenTerm)
         if hiddenOnly
             term := hiddenTerm
-        windows := WindowProvider.List()
+        windows := exclusive ? WindowProvider._InUseLast(WindowProvider.List(), App.PreviousWindow) : WindowProvider.List()
         needle := StrLower(Trim(term))
         scores := Map()
         for index, window in windows {
@@ -54,6 +56,25 @@ class WindowProvider {
             results.Push(WindowProvider.ItemFor(window, scores[index] - (exclusive ? 0 : 14), exclusive))
         }
         return results
+    }
+
+    ; "Switch Window": the search window with the list
+    static OpenList() {
+        if !HiddenWindows.IsOn
+            return App.Notify(I18n.T("Win.Off"), 4000)
+        SearchWindow.Show(AppSettings.Feature("Windows")["Keyword"] " ")
+    }
+
+    ; The list with the window ALTRun was called over (previous; for a dialog, the window it belongs to) after the other open ones, all
+    ; tabs of an Explorer window with it: there is no use in switching to it, and Enter goes to the window used before, as Alt+Tab (#1154).
+    ; A new list: the windows are kept in z-order for the others that read them
+    static _InUseLast(list, previous) {
+        inUse := previous ? DllCall("GetAncestor", "Ptr", previous, "UInt", 3, "Ptr") : 0   ; GA_ROOTOWNER
+        others := [], mine := [], hidden := []
+        for window in list
+            (window.HasProp("Hidden") ? hidden : (window.Hwnd = previous || window.Hwnd = inUse) ? mine : others).Push(window)
+        others.Push(mine*), others.Push(hidden*)
+        return others
     }
 
     static ItemFor(window, score, exclusive := false) {
