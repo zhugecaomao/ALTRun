@@ -12,6 +12,7 @@ on:
       - Tests/Integration/ScrollCheck.ahk
       - Tests/Integration/RecordStopCheck.ahk
       - Tests/Integration/SaveCheck.ahk
+      - Tests/Integration/RecordLockCheck.ahk
       - Tests/Integration/SoundCheck.ahk
       - .github/workflows/screenshot.yml
       - .github/actions/setup-ahk/**

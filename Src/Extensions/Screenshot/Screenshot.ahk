@@ -208,6 +208,9 @@ class Screenshot {
 
     static Fail(e) {
         try Record.Finish("failed")
+        for shown in [Record, Scroll]                                       ; their bars and frames: while the message is there "Record the Screen" would only end that recording again
+            for part in ["Bar", "Border"]
+                try shown.%part%.Close()
         if IsObject(Screenshot.Overlay)
             try Screenshot.Overlay.Destroy()
         Clip.Failed("failed", e)
@@ -245,8 +248,7 @@ class Screenshot {
         metric := (n) => DllCall("GetSystemMetrics", "Int", n)
         Screenshot.X := metric(76), Screenshot.Y := metric(77), Screenshot.W := metric(78), Screenshot.H := metric(79)
         try DllCall("dwmapi\DwmFlush")                                      ; ALTRun's search window, just hidden, is gone from the screen
-        dc := DllCall("GetDC", "Ptr", 0, "Ptr"), Screenshot.Screen := Picture(Screenshot.W, Screenshot.H).Copy(dc, Screenshot.X, Screenshot.Y)
-        DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), Screenshot.Note("captured")
+        Screenshot.Screen := Picture(Screenshot.W, Screenshot.H).CopyScreen(Screenshot.X, Screenshot.Y), Screenshot.Note("captured")
         if Settings.Get("Cursor")
             Screenshot.DrawCursor(Screenshot.Screen.Dc, Screenshot.X, Screenshot.Y)
         Marks.Source := Screenshot.Screen

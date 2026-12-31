@@ -3,7 +3,7 @@
 ;-------------------------------------------------------------------------------
 ; Turns the wheel over the area, takes it again and again and puts the new rows below. How far it moved is found by the rows
 ; themselves (a checksum of each): rows seen only a few times vote for the distance. Rows that don't move (a heading or a status bar that
-; stays) are left out at the top and kept once at the bottom. Ends when nothing moves any more, at Settings.ScrollMax rows, or with Stop / Esc.
+; stays) are left out at the top and kept once at the bottom. Ends when nothing moves any more, at Settings.ScrollMax rows, with Stop / Esc, or when the PC is locked.
 ;===============================================================================
 class Scroll {
     static Title := "ALTRun Screenshot Scrolling"                          ; of its bar
@@ -35,8 +35,7 @@ class Scroll {
     }
 
     static Take() {
-        area := Scroll.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), p := Picture(area.W, area.H).Copy(dc, area.X, area.Y)
-        DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc), DllCall("GdiFlush"), p.Rows := Scroll.Sums(p)
+        area := Scroll.Area, p := Picture(area.W, area.H).CopyScreen(area.X, area.Y), DllCall("GdiFlush"), p.Rows := Scroll.Sums(p)
         return p
     }
     static Sums(p) {
@@ -81,10 +80,15 @@ class Scroll {
     static StartWith(shot) => (Scroll.Strips := [{Shot: shot, Y: 0, H: shot.H}], Scroll.Height := shot.H)
 
     static Run() {
-        area := Scroll.Area, last := Scroll.Still(), Scroll.StartWith(last), notches := 1, still := lost := 0
+        area := Scroll.Area, last := Scroll.Still(), Scroll.StartWith(last), notches := 1, still := lost := 0, unseen := false
         MouseGetPos(&mouseX, &mouseY)
         while (!Scroll.Stopped && Scroll.Height < Settings.Get("ScrollMax")) {
-            Scroll.Wheel(notches), now := Scroll.Settled(last)
+            Scroll.Wheel(notches)
+            try now := Scroll.Settled(last)
+            catch OSError {                                                 ; the PC is locked, or UAC asks: what there is
+                unseen := true
+                break
+            }
             if Scroll.Same(last, now) {                                     ; the end, or a program that is slow to answer
                 if (++still >= 3)
                     break
@@ -93,7 +97,12 @@ class Scroll {
             if !IsObject(move := Scroll.Moved(last.Rows, now.Rows)) {       ; it can't tell how far: back, and less at a time; a few times, then what there is
                 if (++lost >= 4)
                     break
-                Scroll.Wheel(-notches), back := Scroll.Settled(now), notches := 1
+                Scroll.Wheel(-notches), notches := 1
+                try back := Scroll.Settled(now)
+                catch OSError {
+                    unseen := true
+                    break
+                }
                 if (Scroll.Strips.Length = 1)                               ; the first picture may be the one that is wrong
                     last := back, Scroll.StartWith(last)
                 continue
@@ -102,7 +111,7 @@ class Scroll {
             Scroll.Bar.Label := Words.Get("Scrolling", Scroll.Height), Scroll.Place()
             notches := Min(Max(Floor(area.H * 0.55 / (move.By / notches)), 1), 10)
         }
-        Scroll.Why := (Scroll.Stopped = "Cancel") ? "cancelled" : Scroll.Stopped ? "stopped by the user" : (still >= 3) ? "nothing moved any more" : (lost >= 4) ? "it couldn't tell how far it moved" : "as long as it may get"
+        Scroll.Why := (Scroll.Stopped = "Cancel") ? "cancelled" : Scroll.Stopped ? "stopped by the user" : unseen ? "the screen was gone (locked or UAC)" : (still >= 3) ? "nothing moved any more" : (lost >= 4) ? "it couldn't tell how far it moved" : "as long as it may get"
         MouseMove(mouseX, mouseY, 0)
     }
 

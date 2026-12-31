@@ -6,7 +6,7 @@
 ;===============================================================================
 class Record {
     static Title := "ALTRun Screenshot Recording"                          ; of its bar
-    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Shot := "", TellMs := 2000, Step := 0, Due := 0, _tickTimer := ""
+    static Area := "", Writer := "", File := "", Started := 0, Frames := 0, Unseen := 0, Shot := "", TellMs := 2000, Step := 0, Due := 0, _tickTimer := ""
     static Track := "", SoundDue := 0, SoundNote := ""                      ; the sound (SoundTrack), "" without; what the log says of it
 
     static Begin(area) {
@@ -20,11 +20,11 @@ class Record {
             Record.TellHowToStop()
         try Record.Writer := gif ? GifWriter(Record.File, area.W, area.H) : Record._Mp4(area.W, area.H, fps)
         catch as e
-            return (Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
+            return (Record.Bar.Close(), Record._Delete(), Clip.Failed("the recording couldn't start (" (gif ? "gif" : "mp4") ", " fps " fps, " w " x " h ")", e), MsgBox(Words.Get("CantRecord", e.Message), "ALTRun", 48), ExitApp())
         OnExit((*) => Record.Finish())                                      ; ended another way (sign out, an error): what there is can still be played
         Record.Border := Border(area), Border.NotSeen(Record.Bar.Hwnd, Settings.Get("RecordHideBar")), Record.PlaceBar()
         DllCall("winmm\timeBeginPeriod", "UInt", 1)                         ; until this program ends: timers to the millisecond, not in steps of 15.6 ms
-        Record.Frames := 0, Record.Step := 1000 / fps, Record.Due := 0, Record.SoundDue := 0, Record.Started := Record.Now()
+        Record.Frames := Record.Unseen := 0, Record.Step := 1000 / fps, Record.Due := 0, Record.SoundDue := 0, Record.Started := Record.Now()
         if IsObject(Record.Track)
             Record.Track.Start(Record.Started)
         SetTimer(Record._tickTimer := () => Record.Tick(), 1), Record.Tick()
@@ -72,9 +72,13 @@ class Record {
         if (at < Record.Due)
             return
         Record.Due := Record.NextDue(Record.Due, at, Record.Step), at := Round(at)
-        area := Record.Area, dc := DllCall("GetDC", "Ptr", 0, "Ptr"), Record.Shot.Copy(dc, area.X, area.Y), DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
-        if Settings.Get("RecordCursor")
-            Screenshot.DrawCursor(Record.Shot.Dc, area.X, area.Y)
+        area := Record.Area
+        try {
+            Record.Shot.CopyScreen(area.X, area.Y)
+            if Settings.Get("RecordCursor")
+                Screenshot.DrawCursor(Record.Shot.Dc, area.X, area.Y)
+        } catch OSError                                                     ; the PC is locked, or UAC asks: the last picture stays until the screen is back
+            Record.Unseen++
         DllCall("GdiFlush"), Record.Writer.Add(Record.Shot, at), Record.Frames++
         if ((time := Format("{}:{:02}", at // 60000, Mod(at // 1000, 60))) != shown)
             shown := time, Record.Bar.Label := Words.Get("Recording", time), Record.PlaceBar()
@@ -111,7 +115,7 @@ class Record {
         SetTimer(Record._tickTimer, 0), Record.Writer := "", time := Round(Record.Now() - Record.Started), heard := ""
         if IsObject(Record.Track)
             Record.Track.Close(time), heard := ", " Round(Record.Track.Heard / 1000, 1) " s of sound", Record.Track := ""
-        writer.Close(time), Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames" heard)
+        writer.Close(time), Clip.Step("recording " how ": " Round(time / 1000, 1) " s, " Record.Frames " frames" (Record.Unseen ? " (" Record.Unseen " without the screen: locked or UAC)" : "") heard)
     }
 
     static End(keep) {
