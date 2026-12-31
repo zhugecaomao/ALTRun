@@ -3,6 +3,7 @@
 ;-------------------------------------------------------------------------------
 ;   p := Picture(w, h)                32-bit picture with a memory DC (p.Dc) and its pixels, top row first (p.Bits); p.Free()
 ;   p.Copy(from, x, y)                filled from a DC
+;   p.CopyScreen(x, y)                filled from the screen; an OSError while Windows shows its lock screen or asks for permission (UAC)
 ;   p.Graphics(fn)                    fn(graphics) with a smooth GDI+ graphics
 ;   p.ToClipboard()                   CF_DIB (24 bits: some programs take the fourth byte of 32 for see-through) and PNG; false when busy
 ;   p.Save(file, quality)             .png, .jpg or .bmp by the file name
@@ -38,6 +39,12 @@ class Picture {
         if !DllCall("BitBlt", "Ptr", this.Dc, "Int", toX, "Int", toY, "Int", w ? w : this.W, "Int", h ? h : this.H, "Ptr", from, "Int", x, "Int", y, "UInt", 0x40CC0020)   ; CAPTUREBLT | SRCCOPY
             throw OSError(A_LastError)
         return this
+    }
+
+    CopyScreen(x, y) {
+        dc := DllCall("GetDC", "Ptr", 0, "Ptr")
+        try return this.Copy(dc, x, y)
+        finally DllCall("ReleaseDC", "Ptr", 0, "Ptr", dc)
     }
 
     Fault := ""                                                             ; why Save failed, for the log

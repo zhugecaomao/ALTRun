@@ -12,6 +12,17 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.158]
+
+测试版。
+
+Test build.
+
+### 修复
+- 录屏时锁屏 (`Win+L`) 或弹出 Windows 的权限确认 (UAC), 录屏不再中断: 视频停在之前的画面, 回来后接着录. 以前会马上结束并提示 "Access is denied"
+- 长截图过程中锁屏或弹出权限确认, 保留已经截到的部分并复制, 以前整张都没有了
+- 录屏出错的提示还开着时, 再按录屏热键能开始新的录屏, 以前没有反应
+
 ## [2026.12.16.157]
 
 测试版。
@@ -3702,7 +3713,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.157...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.158...HEAD
+[2026.12.16.158]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.157...2026.12.16.158
 [2026.12.16.157]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.156...2026.12.16.157
 [2026.12.16.156]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.155...2026.12.16.156
 [2026.12.16.155]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.154...2026.12.16.155

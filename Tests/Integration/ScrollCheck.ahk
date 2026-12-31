@@ -20,6 +20,9 @@ Ended("nothing moved any more"), Ended("as long as it may get", 500), Ended("sto
 every := []
 Loop 300
     every.Push(A_Index)
+; the screen is gone (locked, or UAC asks) while it scrolls, or while it goes back after a wrong picture: every row up to there
+for plan in [{Gone: 6}, {Gone: 12}, {GoneBack: true, Wrong: every}]
+    Try_("...", plan, "the screen was gone (locked or UAC)")
 Settings._values["ScrollMax"] := 20000, Try_("...", {Wrong: every}, "it couldn't tell how far it moved")
 try throw Error("can't open`nC:\My title\a b.png", "Fn")
 catch as e
@@ -36,14 +39,14 @@ Ended(why, most := 20000, stop := "") {
     Try_("...", {Stop: stop}, why)
 }
 Try_(name, plan, why := "") {
-    global failed, page := {Top: 0, Rows: 900, H: 200, Takes: 0, Wheels: 0, Stop: plan.HasOwnProp("Stop") ? plan.Stop : "", Wrong: plan.HasOwnProp("Wrong") ? plan.Wrong : [], Deaf: plan.HasOwnProp("Deaf") ? plan.Deaf : []}
+    global failed, page := {Top: 0, Rows: 900, H: 200, Takes: 0, Wheels: 0, Gone: plan.HasOwnProp("Gone") ? plan.Gone : 0, GoneBack: plan.HasOwnProp("GoneBack"), Stop: plan.HasOwnProp("Stop") ? plan.Stop : "", Wrong: plan.HasOwnProp("Wrong") ? plan.Wrong : [], Deaf: plan.HasOwnProp("Deaf") ? plan.Deaf : []}
     Scroll.Area := {X: 100, Y: 100, W: 60, H: page.H}, Scroll.Stopped := false, Scroll.Bar := {Label: "", Place: (*) => 0}
     Scroll.DefineProp("Take", {Call: (*) => TakePage()}), Scroll.DefineProp("Wheel", {Call: (this, notches) => Turn(notches)}), Scroll.DefineProp("Place", {Call: (*) => 0})
     Scroll.Run(), long := Scroll.Joined(), wrong := 0
     Loop Min(long.H, page.Rows)
         wrong += long.Pixel(5, A_Index - 1) != RowColor(A_Index)
     if (why != "")
-        return Result("why it ended: " why, Scroll.Why = why, Scroll.Why ", " long.H " rows")
+        return Result("why it ended: " why, Scroll.Why = why && (!page.Gone || long.H >= page.H && (page.GoneBack || !wrong)), Scroll.Why ", " long.H " rows, wrong " wrong)
     ok := long.H = page.Rows && !wrong, failed += !ok
     FileAppend((ok ? "PASS " : "FAIL ") "joined: " name "  (" long.H " rows of " page.Rows ", wrong " wrong ", " page.Wheels " wheels)`n", results)
 }
@@ -56,6 +59,8 @@ Has(list, value) {
 }
 Turn(notches) {
     page.Wheels++
+    if (page.GoneBack && notches < 0)
+        page.Gone := page.Takes + 1
     if (page.Stop != "" && page.Wheels = 2)
         Scroll.Stopped := page.Stop
     if !Has(page.Deaf, page.Wheels)
@@ -63,6 +68,8 @@ Turn(notches) {
 }
 TakePage() {
     p := Picture(60, page.H), page.Takes++, covered := Has(page.Wrong, page.Takes)
+    if (page.Gone && page.Takes >= page.Gone)
+        throw OSError(5)
     Loop page.H {
         color := covered ? 0x808080 + page.Takes : RowColor(page.Top + A_Index), y := A_Index - 1
         Loop 60
