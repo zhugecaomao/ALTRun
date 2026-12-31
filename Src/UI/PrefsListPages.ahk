@@ -765,11 +765,12 @@ class PrefsListPages {
         PrefsForm.FitColumns(ui.View)                                       ; the last column fills the width (with or without a scroll bar)
     }
 
-    ; Double-click in "Other hotkeys": shows the page the hotkey is set on (the focus goes to the page list; a hotkey box would start recording)
+    ; Double-click in "Other hotkeys": shows the page and tab the hotkey is set on (the focus goes to the page list; a hotkey box would start recording)
     static GoToOtherHotkey(row) {
         if !(IsObject(PrefsListPages._others) && row >= 1 && row <= PrefsListPages._others.Items.Length)
             return
-        PreferencesWindow._SelectRow(PreferencesWindow._PageIndex(PrefsListPages._others.Items[row].Page))
+        item := PrefsListPages._others.Items[row]
+        PreferencesWindow.ShowSetting(item.Page, item.Path)
         try PreferencesWindow.PageList.Focus()
     }
 
