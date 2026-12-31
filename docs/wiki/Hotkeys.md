@@ -56,7 +56,21 @@ New installs come with six examples:
 Delete or change them as you like; existing settings keep their own list. **Add Examples** below the list adds the ones you don't have (a hotkey with the same key and window counts as already there) and tells you how many were added and skipped; they are saved when you press OK / Apply. To go straight to another scope, add a Search hotkey of your own, for example `pic {selection}` for pictures or `g {selection}` to search Google for the selected text. `F1`–`F4` in the search window are built in, see [Shortcuts](Usage#shortcuts).
 
 ## Other hotkeys
-**Other hotkeys** below the list shows the hotkeys set on other pages, as their boxes are now (before OK / Apply too): showing ALTRun and the second hotkey (General), actions on the selection (Selection), clipboard history (Clipboard), all snippets (Snippets), Quick Switch and the dialog panel's search box (Quick Switch, Dialog Panel; only in dialogs) and the date stamp (Date Stamp; only in its windows). A feature that is off has none listed. Double-click one to go to the page where it is set.
+**Other hotkeys** below the list shows the hotkeys of ALTRun's own features. They are set on the feature's page; double-click a row to go there. The list shows the boxes as they are now (before OK / Apply too).
+
+| Used for | Page | Works in |
+|---|---|---|
+| Show ALTRun, and its second hotkey | General | Every window |
+| Actions on the selection, opening the selected file | Content Types | Every window |
+| Clipboard history | Clipboard | Every window |
+| All snippets | Snippets | Every window |
+| Take a screenshot | Screenshots | Every window |
+| Dialog to the file manager's folder, the dialog panel's search box | Quick Switch, Dialog Panel | Dialogs |
+| Add the date | Date Stamp | Its windows |
+
+- **None** in the first column: the feature can have a hotkey, but none is set. For example, a new installation has none for all snippets and for opening the selected file. Double-click the row, click the hotkey box on that page and press the keys.
+- A feature that is off isn't listed: its hotkey would do nothing. Turn the feature on first.
+- Anything else can get a hotkey in the list above: a command, a script, or a search, for example `w ` for the open windows.
 
 ![Preferences → Hotkeys](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/prefs-hotkeys.png)
 

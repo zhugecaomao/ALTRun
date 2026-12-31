@@ -3568,7 +3568,10 @@ class PreferencesTests {
                 , HotkeyBox.Label(expected[1].Key) "|" expected[1].Purpose "|" I18n.T("Prefs.Page.General"))
             ui.View.GetPos(, &y, , &h)
             eq("above the bottom buttons", y + h <= PrefsForm.ButtonY - 10, true)
-            eq("room for all eight without scrolling", expected.Length = 8 && SendMessage(0x1028, 0, 0, ui.View) >= 8, true)   ; LVM_GETCOUNTPERPAGE
+            eq("room for all ten without scrolling", expected.Length = 10 && SendMessage(0x1028, 0, 0, ui.View) >= 10, true)   ; LVM_GETCOUNTPERPAGE
+            for index, each in expected
+                if (each.Path = "Features.Snippets.Hotkey")                 ; none by default: listed, and says so (#1153)
+                    eq("without a hotkey", each.Key "|" ui.View.GetText(index, 1) "|" ui.View.GetText(index, 2), "|" I18n.T("Hotkey.None") "|" I18n.T("Prefs.Other.Snippets"))
             ; in sections: a title above each list, both lists at the page's left edge
             controls := PreferencesWindow.Pages[PreferencesWindow._page].Controls
             title := PreferencesTests._Find(controls, "Text", I18n.T("Prefs.Section.CustomHotkeys")), mine := ""

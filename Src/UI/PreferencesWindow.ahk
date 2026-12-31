@@ -1059,18 +1059,14 @@ class PreferencesWindow {
         return list
     }
 
-    ; The hotkeys set on other pages, those in effect (a feature that is off has none) -> [{Key, Path, Name, Purpose, Page, Global}...]
+    ; The hotkeys set on other pages, of the features that are on -> [{Key ("" = none set), Path, Name, Purpose, Page, Global}...]
     ; Name: as a clash names it; Purpose: what it does (the Hotkeys page lists them under "Other hotkeys"); Page: the key of the page it is set on;
     ; Global: works in every window (quick switch and date stamp only in dialogs / file managers). value(path) as in AllHotkeys
     static OtherHotkeys(data, value := "") {
         if !HasMethod(value)
             value := (path) => PreferencesWindow.GetPath(data, path)
         list := []
-        add(path, name, purpose, page, everywhere := true) {
-            key := value(path)
-            if (Trim(key) != "")
-                list.Push({Key: key, Path: path, Name: name, Purpose: I18n.T(purpose), Page: page, Global: everywhere})
-        }
+        add(path, name, purpose, page, everywhere := true) => list.Push({Key: Trim(value(path)), Path: path, Name: name, Purpose: I18n.T(purpose), Page: page, Global: everywhere})
         add("General.Hotkey", I18n.T("Prefs.Hotkey"), "Prefs.Other.Show", "Prefs.Page.General")
         add("General.SecondaryHotkey", I18n.T("Prefs.SecondaryHotkey"), "Prefs.Other.Show2", "Prefs.Page.General")
         add("General.SelectionHotkey", I18n.T("Prefs.SelectionHotkey"), "Prefs.Other.Selection", "Prefs.Page.Selection")

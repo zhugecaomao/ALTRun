@@ -729,7 +729,7 @@ class PrefsListPages {
     static BuildHotkeys() {
         PrefsForm.BeginPage("Prefs.Page.Hotkeys", 100, true)                   ; in sections: the lists start at the page's left edge (Caps Lock is on the Keyboard page)
         PrefsForm.Section("Prefs.Section.CustomHotkeys")
-        list := PrefsForm.List("Hotkeys", 281                               ; as high as leaves Other hotkeys room for all eight rows
+        list := PrefsForm.List("Hotkeys", 243                               ; as high as leaves Other hotkeys room for all ten rows
             , [["Prefs.Col.Key", "Key", 150], ["Prefs.Col.Action", "Action", 200], ["Prefs.Col.WinTitle", "WinTitle", 190]]
             , (owner, title, item, original) => HotkeyEditor.Edit(owner, item, original, PreferencesWindow.GetPath(PreferencesWindow.Working, "CustomCommands")
                 , PreferencesWindow.AllHotkeys(PreferencesWindow.Working, (path) => PreferencesWindow.BoundValue(path)))   ; its own window: groups with descriptions, a summary line; the commands and hotkeys being edited (one just added can be chosen; a clash shows at once)
@@ -737,7 +737,8 @@ class PrefsListPages {
             , {Label: "Prefs.AddExamples", Keys: (item) => PrefsListPages.HotkeyKeys(item)}, ""
             , {RowColor: (item) => PrefsListPages.HotkeyRowColor(item)})
         PrefsForm.Note("Prefs.HotkeysNote")
-        ; Other hotkeys: read-only, the hotkeys set on other pages (as their boxes are now); double-click goes to that page
+        ; Other hotkeys: read-only, the hotkeys set on other pages (as their boxes are now), also those with none: here is where one looks for what
+        ; can have a hotkey (#1153). Double-click goes to that page
         PrefsForm.Section("Prefs.OtherHotkeys")
         others := PrefsForm.Add("ListView", "w" PrefsForm.ContentW " h" (PrefsForm.ButtonY - 12 - PrefsForm._y) " -Multi NoSort ReadOnly Grid"
             , [I18n.T("Prefs.Col.Key"), I18n.T("Prefs.Col.UsedFor"), I18n.T("Prefs.Col.Page")])
@@ -759,7 +760,7 @@ class PrefsListPages {
         ui.View.Opt("-Redraw")
         ui.View.Delete()
         for each in ui.Items
-            ui.View.Add("", HotkeyBox.Label(each.Key), each.Purpose, I18n.T(each.Page))
+            ui.View.Add("", (each.Key != "") ? HotkeyBox.Label(each.Key) : I18n.T("Hotkey.None"), each.Purpose, I18n.T(each.Page))
         ui.View.Opt("+Redraw")
         PrefsForm.FitColumns(ui.View)                                       ; the last column fills the width (with or without a scroll bar)
     }

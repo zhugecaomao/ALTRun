@@ -2809,7 +2809,7 @@ class ProviderTests {
             keys .= each.Key "|"
         eq("global ones; clipboard history off", keys, "!Space|!r|^!\|PrintScreen|^!n|")
 
-        ; the hotkeys set on other pages (the Hotkeys page's "Other hotkeys"): only those in effect, with the page they are set on
+        ; the hotkeys set on other pages (the Hotkeys page's "Other hotkeys"): of the features that are on, also with no key set (#1153), with the page they are set on
         list := ""
         row := (each) => each.Key "/" StrReplace(each.Page, "Prefs.Page.") "/" (each.Global ? "all" : "some") "|"
         data["Features"]["Clipboard"]["Enabled"] := true
@@ -2818,19 +2818,23 @@ class ProviderTests {
         data["Features"]["Snippets"]["Hotkey"] := "^!s"                     ; lists all snippets (#889)
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|PrintScreen/Screenshot/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
-        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[4].Purpose "|" PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[9].Purpose, "Clipboard history|All snippets|Add the date")
+        eq("other hotkeys, all on", list, "!Space/General/all|!r/General/all|^!\/Selection/all|/Selection/all|^!c/Clipboard/all|^!s/Snippets/all|PrintScreen/Screenshot/all|^g/QuickSwitch/some|^+g/QSPanel/some|^d/DateStamp/some|")
+        eq("other hotkeys: what each is for", PreferencesWindow.OtherHotkeys(data)[5].Purpose "|" PreferencesWindow.OtherHotkeys(data)[6].Purpose "|" PreferencesWindow.OtherHotkeys(data)[10].Purpose, "Clipboard history|All snippets|Add the date")
         data["Features"]["Clipboard"]["Enabled"] := false, data["Extensions"]["QuickSwitch"]["Enabled"] := false, data["Extensions"]["AutoDate"]["Enabled"] := false
         data["Features"]["Snippets"]["Enabled"] := false
         data["General"]["SecondaryHotkey"] := ""
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data)
             list .= row(each)
-        eq("other hotkeys: features off and an empty box not listed", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|")
+        eq("other hotkeys: features off not listed, an empty box is", list, "!Space/General/all|/General/all|^!\/Selection/all|/Selection/all|PrintScreen/Screenshot/all|")
+        without := 0
+        for each in PreferencesWindow.AllHotkeys(data)
+            without += each.Key = ""
+        eq("all hotkeys (what the clash check looks at): none without a key", without, 0)
         list := ""
         for each in PreferencesWindow.OtherHotkeys(data, (path) => (path = "Extensions.AutoDate.Enabled") ? true : PreferencesWindow.GetPath(data, path))
             list .= row(each)
-        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|^!\/Selection/all|PrintScreen/Screenshot/all|^d/DateStamp/some|")
+        eq("other hotkeys: as the boxes are now (not applied yet)", list, "!Space/General/all|/General/all|^!\/Selection/all|/Selection/all|PrintScreen/Screenshot/all|^d/DateStamp/some|")
         I18n.Init(savedLang)
     }
 
