@@ -2,7 +2,7 @@
 ; SaveCheck.ahk - a picture saved where the disk is full (Src\Extensions\Screenshot\Picture.ahk, Save) (AutoHotkey v2)
 ;-------------------------------------------------------------------------------
 ; On a disk of its own, a file of 8 MB (diskpart, needs administrator rights): the picture that was there stays as it was, and no half of the
-; new one is left. Run by ScreenshotCheck (part "after"); also on its own.
+; new one is left. Run by ScreenshotCheck (part "options"); also on its own.
 ; Arguments: the file for the results, else they are printed; a folder on a disk with about 300 KB free, instead of the disk made here.
 ; The exit code is the number that failed.
 ;===============================================================================
