@@ -2710,7 +2710,13 @@ class ExtensionTests {
     static SecondJumpWins() {
         g := Gui(, "ALTRun jump test"), g.Show("NoActivate w200 h50 x0 y0")
         saved := Map("Answers", FileDialogs.GetOwnPropDesc("Answers"), "_Jump", FileDialogs.GetOwnPropDesc("_Jump")), made := [], first := A_Temp "\", second := A_WinDir "\"
-        between := ""
+        between := "", ticks := rests := ticksIn := 0
+        Slow(folder) {
+            before := ticks
+            Loop rests
+                FileDialogs.Rest(20)
+            ticksIn := ticks - before, made.Push(folder)
+        }
         try {
             FileDialogs.DefineProp("_Jump", {Call: (this, folder, dialog) => made.Push(folder)})
             FileDialogs.DefineProp("Answers", {Call: (*) => ((next := between) != "" ? (between := "", FileDialogs.SetDialogPath(next, g.Hwnd)) : 0, true)})
@@ -2721,6 +2727,15 @@ class ExtensionTests {
             TestRunner.Equal("SecondJumpWins.another one meanwhile: only that one", made.Length "|" made[1], "1|" second)
             made := [], FileDialogs.Jump(first, g.Hwnd)
             TestRunner.Equal("SecondJumpWins.asked for by the administrator helper (no number)", made.Length, 1)
+            ; one that waits for a busy program: a timer runs meanwhile, and what is asked for then comes after it, only the last
+            made := [], ticks := 0, SetTimer(tick := () => ticks++, 10), rests := 60
+            FileDialogs.DefineProp("_Jump", {Call: (this, folder, dialog) => Slow(folder)})
+            SetTimer(() => (FileDialogs.Jump(A_Temp "\", g.Hwnd), FileDialogs.Jump(second, g.Hwnd)), -900)
+            FileDialogs.Jump(first, g.Hwnd), at := made.Length "|" made[1] "|" (ticks > 5), TestUtil.WaitFor(() => made.Length > 1, 3000)
+            TestRunner.Equal("SecondJumpWins.a long wait: ALTRun goes on, the last one is made after it", at "|" made.Length "|" made[2], "1|" first "|1|2|" second)
+            ; a short one is still not interrupted
+            made := [], rests := 5, Sleep(30), ticks := 0, FileDialogs.Jump(first, g.Hwnd), SetTimer(tick, 0)
+            TestRunner.Equal("SecondJumpWins.a short wait: nothing in between", at := ticksIn, 0)
         } finally {
             for name, desc in saved
                 FileDialogs.DefineProp(name, desc)
