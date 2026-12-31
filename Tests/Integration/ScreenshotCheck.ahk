@@ -510,6 +510,7 @@ PinsPart() {
 }
 
 OptionsPart() {
+    global failed
     ; the window as it is seen, without its invisible borders
     rect := Buffer(16), DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", g.Hwnd, "UInt", 9, "Ptr", rect, "UInt", 16) && DllCall("GetWindowRect", "Ptr", g.Hwnd, "Ptr", rect)
     fx := NumGet(rect, 0, "Int"), fy := NumGet(rect, 4, "Int"), fw := NumGet(rect, 8, "Int") - fx, fh := NumGet(rect, 12, "Int") - fy
