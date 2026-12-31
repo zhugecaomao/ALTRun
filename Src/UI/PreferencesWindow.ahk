@@ -940,6 +940,8 @@ class PreferencesWindow {
 
         if !PreferencesWindow._ApplyAdminHelper(settings)
             return
+        if (moved := ScriptProvider.FollowFolder(settings, AppSettings.Feature("Scripts")["Folder"], settings["Features"]["Scripts"]["Folder"]))
+            Logger.Debug("PreferencesWindow: another Scripts folder, " moved " script hotkeys follow their files")
         stale := PreferencesWindow.StaleIndexes(AppSettings.Data, settings)
         persistBefore := AppSettings.Feature("Clipboard")["Persist"]
         before := AppSettings.Data, AppSettings.Data := settings

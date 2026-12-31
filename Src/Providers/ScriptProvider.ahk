@@ -26,7 +26,8 @@
 ; starting with . or _ are never read, in any folder: files other scripts include, or scripts run in another way (#1035). A script in a
 ; subfolder has its path from the Scripts folder as its name ("Tools\OCR.ahk"); one in the folder itself just its file name.
 ; Read again when the folder changes (modified time), without reloading ALTRun. F3 edits the script (EditScript).
-; A custom hotkey with Action "script:<name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences).
+; A custom hotkey with Action "script:<name>" runs a script (RunFromHotkey); renaming the file breaks it (shown in red in Preferences);
+; another Scripts folder chosen in Preferences doesn't, where the same file is in both (FollowFolder).
 ; A filter script isn't offered for a selection; its hotkey opens the search window with "keyword " and the selected line of text.
 ; Background runs (silent / output) start the script itself with ChildProcess (no cmd.exe, so & | > " in an argument are just text;
 ; batch files still go through cmd, ThroughCmd), with the variables of a filter script's run (Environment). What the script starts
@@ -188,6 +189,24 @@ class ScriptProvider {
         line := ScriptProvider.ThroughCmd(script) ? "cmd.exe /c " ScriptProvider.CommandLine(script) : ScriptProvider.CommandLine(script)
         TextTools.Match(line, '^("[^"]*"|\S+)\s*(.*)$', &part)
         return Map("Target", part[1], "Arguments", part[2])
+    }
+
+    ; Another Scripts folder: the custom hotkeys in settings whose script file is also inside the new one (it was the parent folder or a
+    ; subfolder: "Tools\OCR.ahk" <-> "OCR.ahk") get its path from there (#1157). Only the very same file: a script that merely has the same
+    ; name could do something else. Any other hotkey stays as it is, so that it works again when the folder is changed back. from, to: the
+    ; folders as in the setting. Returns how many changed
+    static FollowFolder(settings, from, to) {
+        from := ScriptProvider.DirFor(from) "\", to := ScriptProvider.DirFor(to) "\", count := 0
+        if (from = to || !(settings.Has("Hotkeys") && settings["Hotkeys"] is Array))
+            return 0
+        for entry in settings["Hotkeys"] {
+            if !(entry is Map && entry.Has("Action") && TextTools.Match(entry["Action"], "^script:(.+)$", &m))
+                continue
+            target := from m[1]
+            if (InStr(target, to) = 1 && FileExist(target))
+                entry["Action"] := "script:" SubStr(target, StrLen(to) + 1), count += 1
+        }
+        return count
     }
 
     ; A custom hotkey whose Action is "script:<file name>", by the rules of CustomCommandProvider.RunFromHotkey: a script that takes

@@ -12,6 +12,15 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.167]
+
+测试版。
+
+Test build.
+
+### 修复
+- 在偏好设置里把脚本文件夹换成它的上一层或子文件夹后, 运行脚本的热键不再失效: 新文件夹里有同一个文件时, 热键跟着更新. 只是文件名相同的不算; 找不到的保持原样, 换回原来的文件夹就又能用 (#1157)
+
 ## [2026.12.16.166]
 
 测试版。
@@ -3799,7 +3808,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.166...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.167...HEAD
+[2026.12.16.167]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.166...2026.12.16.167
 [2026.12.16.166]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.165...2026.12.16.166
 [2026.12.16.165]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.164...2026.12.16.165
 [2026.12.16.164]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.163...2026.12.16.164

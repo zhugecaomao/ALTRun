@@ -134,6 +134,19 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 ## A hotkey for a script
 In Preferences → Hotkeys, **Choose...** lists the scripts too (stored as `"Action": "script:<file name>"`, for example `script:hash.ps1`; a script in a subfolder with its path from the Scripts folder, for example `script:Tools\OCR.ahk`, so scripts with the same name in two folders are told apart). A script with `@altrun.argument` or `@altrun.selection` gets the selection as its argument, with the same checks; with nothing selected, one with an argument and a keyword opens the search window with the keyword typed (one whose argument is optional runs without it). Renaming the file breaks the hotkey: it is shown in red as `(script not found) script:<file name>` until you choose the script again.
 
+**Another Scripts folder**: when you change the folder in Preferences → Scripts → Folder and search, **OK** / **Apply** also updates the hotkeys, where the new folder has the very same file:
+
+| Scripts folder before → after | The hotkey before → after |
+|---|---|
+| `D:\Scripts` → `D:\Scripts\Tools` | `script:Tools\OCR.ahk` → `script:OCR.ahk` |
+| `D:\Scripts\Tools` → `D:\Scripts` | `script:OCR.ahk` → `script:Tools\OCR.ahk` (tick **Include subfolders**, or it isn't found) |
+| `D:\Scripts` → `E:\Scripts`, a copy of the first with the same subfolders | `script:Tools\OCR.ahk` stays and runs the copy |
+| `D:\Scripts` → a folder without that script | Stays, shown in red. It works again when you change the folder back |
+
+- A script in another place that only has the same file name isn't taken: it could do something else. Choose it again in the hotkey
+- A hotkey that is red already isn't repaired by itself. Choose its script again; or change the folder back, **Apply**, and change it once more
+- This only happens in Preferences, not when you move files in the file manager or edit the settings file
+
 ![Choose... filtered by .ps1: only the scripts](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
 
 ![The hotkey window for a script: the selected text or file is passed as its argument](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-script.png)

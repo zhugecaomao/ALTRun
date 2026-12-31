@@ -134,6 +134,19 @@ Get-Item -LiteralPath $args | Where-Object { -not $_.PSIsContainer } | Get-FileH
 ## 给脚本设热键
 偏好设置 → 自定义热键 里 **选择...** 也列出脚本 (存成 `"Action": "script:<文件名>"`, 例如 `script:hash.ps1`; 子文件夹里的脚本带上从脚本文件夹算起的路径, 例如 `script:Tools\OCR.ahk`, 两个文件夹里的同名脚本也能区分). 写了 `@altrun.argument` 或 `@altrun.selection` 的脚本把选中的内容作为参数, 检查同上; 没有选中时, 有参数又有关键字的脚本打开搜索窗口并填好关键字 (参数可以不填的脚本直接运行). 改了文件名热键就失效: 显示成红字 `(脚本不存在) script:<文件名>`, 重新选一次脚本就好.
 
+**换脚本文件夹**: 在 偏好设置 → 脚本 → 文件夹和搜索 换文件夹, 点 **确定** / **应用** 时, 如果新文件夹里有同一个文件, 热键也跟着更新:
+
+| 脚本文件夹 以前 → 现在 | 热键 以前 → 现在 |
+|---|---|
+| `D:\Scripts` → `D:\Scripts\Tools` | `script:Tools\OCR.ahk` → `script:OCR.ahk` |
+| `D:\Scripts\Tools` → `D:\Scripts` | `script:OCR.ahk` → `script:Tools\OCR.ahk` (要勾选 **包括子文件夹**, 否则找不到) |
+| `D:\Scripts` → `E:\Scripts`, 后者是前者的副本, 子文件夹相同 | `script:Tools\OCR.ahk` 不变, 运行副本里的脚本 |
+| `D:\Scripts` → 没有这个脚本的文件夹 | 不变, 显示红字. 换回原来的文件夹就又能用 |
+
+- 别的位置只是文件名相同的脚本不会拿来用, 因为内容可能不一样. 要用它就在热键里重新选
+- 已经显示红字的热键不会自动修好. 重新选一次脚本; 或者先换回原来的文件夹, 点 **应用**, 再换一次
+- 只有在偏好设置里换文件夹才会更新; 在文件管理器里移动文件, 或直接改设置文件, 都不会
+
 ![选择... 里输入 .ps1: 只列出脚本](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/command-picker-scripts.png)
 
 ![运行脚本的热键窗口: 选中的文字或文件作为参数传给它](https://raw.githubusercontent.com/zhugecaomao/ALTRun/main/docs/images/screenshots/hotkey-editor-script.png)
