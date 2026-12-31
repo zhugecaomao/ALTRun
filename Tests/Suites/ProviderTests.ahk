@@ -3206,7 +3206,12 @@ class ProviderTests {
             toolbar := WinExist(title " toolbar"), pinned := DllCall("GetWindow", "Ptr", toolbar, "UInt", 4, "Ptr")   ; a pinned image: no title, not on the taskbar
             eq("a floating window, by the toolbar it owns", HiddenWindows.Hide(toolbar) "|" TestUtil.WaitFor(() => shown(pinned, toolbar) = "00"), "1|1")
             WindowProvider.Forget(), items := WindowProvider.Search(SearchQuery("w hidden")), program := TextTools.Replace(WinGetProcessName(main), "i)\.exe$")
-            eq("... its program's name stands for the title", items.Length ? items[1].Title "|" (InStr(notices[notices.Length], program) > 0) : "none", I18n.T("Win.HiddenTitle", program) "|1")
+            eq("... its program's name stands for the title", items.Length ? items[1].Title "|" (InStr(notices[notices.Length], program) > 0) : "none", I18n.T("Win.HiddenTitle", program " " HiddenWindows.Entries[1].Time) "|1")
+            time := HiddenWindows.Entries[1].Time, WinGetPos(, , &w, &h, pinned)
+            eq("... with the time it was hidden, and its size", TextTools.Match(time, "^\d\d:\d\d:\d\d$") "|" (items.Length ? items[1].Subtitle : ""), "1|" I18n.T("Win.Subtitle", WinGetProcessName(main) " - " w " × " h))
+            WindowProvider.Forget(), eq("... found by that time", WindowProvider.Search(SearchQuery("w hidden " SubStr(time, 1, 5))).Length, 1)
+            HiddenWindows.Shutdown("restart -Reloaded"), HiddenWindows.Entries := [], HiddenWindows.Init()
+            eq("... kept by a restart", HiddenWindows.Entries.Length ? HiddenWindows.Entries[1].Time : "none", time)
             if items.Length
                 items[1].OnRun.Call()
             eq("... shown again", TestUtil.WaitFor(() => shown(pinned, toolbar) = "11") "|" HiddenWindows.Entries.Length, "1|0")

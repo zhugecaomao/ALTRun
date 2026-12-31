@@ -850,6 +850,15 @@ AltrunPart() {
         PostMessage(0x111, 6, 0, asked), WinWaitClose(asked, , 3)           ; WM_COMMAND, IDYES: a click can be lost when the box has just come up
     Sleep(1200), Send("{Esc}"), Sleep(200), Send("{Esc}"), Sleep(300), WinActivate(g.Hwnd), Sleep(300)
     ToAltrun("{PrintScreen}"), Check("deleted: PrintScreen takes a screenshot again", WinWait("ALTRun Screenshot", , 8) != 0, "in front: " WinGetProcessName("A")), Sleep(300), Send("{Esc}")
+    ; two pinned pictures hidden with ALTRun: Enter in the list shows the last one; "Close All Pinned Pictures" closes a hidden one too
+    Seen(hwnd) => DllCall("IsWindowVisible", "Ptr", hwnd) != 0
+    pinned := []
+    for text in ["A pinned text", "Another pinned text, a longer one"]
+        A_Clipboard := text, MouseMove(300 * A_Index, 300, 2), Run(program ' "' script '" clip', , , &pinPid), pinned.Push(WinWait("ALTRun Pinned Picture ahk_pid " pinPid, , 8))
+    for each in pinned
+        WinActivate(each), WinWaitActive(each, , 3), Search("hide window"), Send("{Enter}"), Check("pinned picture " A_Index " hidden", WaitFor(() => !Seen(each), 3000)), Sleep(1500)
+    Search("w hidden"), Shot("q7-hidden-pins"), Send("{Enter}"), Check("... Enter in the list shows the last one", WaitFor(() => Seen(pinned[2]), 3000) && !Seen(pinned[1]))
+    Run(program ' "' script '" unpin'), Check("... all closed, the hidden one too", WaitFor(() => !DllCall("IsWindow", "Ptr", pinned[1]) && !DllCall("IsWindow", "Ptr", pinned[2]), 8000)), WinActivate(g.Hwnd), Sleep(300)
     Run(launch " -Preferences Screenshot", app), prefs := WinWait("ALTRun Preferences ahk_pid " appPid, , 10), ControlOf("Delay", prefs), Sleep(500), Shot("q6-preferences-en"), WinGetPos(, &top, , &high, ControlGetHwnd("OK", prefs)), MonitorGetWorkArea(, , , , &bottom), Check("the preferences page in English, its buttons above the taskbar", prefs != 0 && top + high <= bottom, top + high " of " bottom)
     ; what a setting does is on the page, also for a screen reader; the folder: its whole path beside it, only while the mouse is on it or its name
     Rest(hwnd) => (WinGetPos(&bx, &by, &bw, &bh, hwnd), MouseMove(bx + 30, by + bh // 2, 3), Sleep(50), MouseMove(bx + 33, by + bh // 2, 2), WinWait("ALTRun Info ahk_pid " appPid, , 2))

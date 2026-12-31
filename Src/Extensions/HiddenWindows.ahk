@@ -33,7 +33,7 @@ class HiddenWindows {
     static Icon => IconCache.Own("HideWindow", "res:imageres.dll,-110")
     static ShowIcon => IconCache.Own("ShowWindow", "res:imageres.dll,-110")
     static WaitMs := 1000                                                   ; for a window to be hidden or shown
-    static Entries := []                                                    ; {Hwnd, Pid, Started (its process), Owned: [the windows hidden with it], At (tick)}
+    static Entries := []                                                    ; {Hwnd, Pid, Started (its process), Owned: [the windows hidden with it], At (tick), Time (see NameOf)}
     static _hook := 0, _callback := 0, _unread := false, _working := false
 
     ; A hidden window has to be found again, so windows are only hidden while window switching is on and has a keyword
@@ -89,8 +89,8 @@ class HiddenWindows {
     }
 
     static _Hide(target) {
-        title := WindowProvider.NameOf(target), pid := WinGetPID(target)
-        entry := {Hwnd: target, Pid: pid, Started: HiddenWindows.ProcessStarted(pid), Owned: HiddenWindows.OwnedBy(target), At: 0}
+        time := WindowProvider.IsSwitchable(target) ? "" : FormatTime(, "HH:mm:ss"), title := HiddenWindows.NameOf(target, time), pid := WinGetPID(target)
+        entry := {Hwnd: target, Pid: pid, Started: HiddenWindows.ProcessStarted(pid), Owned: HiddenWindows.OwnedBy(target), At: 0, Time: time}
         next := HiddenWindows._NextWindow(entry)
         HiddenWindows._Save(entry)                                          ; first: known to the next start if ALTRun is killed right after hiding it
         if !HiddenWindows._SetShown(target, false) {
@@ -179,6 +179,10 @@ class HiddenWindows {
             list.InsertAt(1, entry)
         return list
     }
+
+    ; Floating windows of a program often have the same title (images pinned with PixPin or ALTRun): the time they were hidden tells them
+    ; apart. A number in the list would change with it. Time is "" for a window that was on the taskbar
+    static NameOf(hwnd, time) => WindowProvider.NameOf(hwnd) (time != "" ? " " time : "")
 
     static Find(hwnd) {
         for entry in HiddenWindows.Entries
@@ -360,7 +364,8 @@ class HiddenWindows {
             if !(each is Map && each.Has("Hwnd") && each.Has("Pid") && each.Has("Started") && each.Has("Owned")
                 && each["Hwnd"] is Integer && each["Pid"] is Integer && each["Started"] is String && each["Owned"] is Array)
                 continue
-            entry := {Hwnd: each["Hwnd"], Pid: each["Pid"], Started: each["Started"], Owned: [], At: A_TickCount}
+            entry := {Hwnd: each["Hwnd"], Pid: each["Pid"], Started: each["Started"], Owned: [], At: A_TickCount
+                , Time: (each.Has("Time") && each["Time"] is String) ? each["Time"] : ""}
             for hwnd in each["Owned"]
                 if (hwnd is Integer)
                     entry.Owned.Push(hwnd)
@@ -381,7 +386,7 @@ class HiddenWindows {
         if IsObject(adding)
             entries.Push(adding)
         for entry in entries
-            windows.Push(Map("Hwnd", entry.Hwnd, "Pid", entry.Pid, "Started", entry.Started, "Owned", entry.Owned))
+            windows.Push(Map("Hwnd", entry.Hwnd, "Pid", entry.Pid, "Started", entry.Started, "Owned", entry.Owned, "Time", entry.Time))
         try {
             if !windows.Length {
                 if FileExist(HiddenWindows.File)

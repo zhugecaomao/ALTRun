@@ -12,6 +12,18 @@
 ### 改进
 - [脚本库](https://zhugecaomao.github.io/ALTRun/#scripts) 的 **OCR** 脚本 (2026.12.28): 离线识别直接调用 Windows, 不再启动 PowerShell, 框选后约 0.1 秒就复制好 (以前约 0.6 秒, 第一次运行要 3 秒多), 图片不再存成临时文件. 中文的多行文字保留换行, 以前会接成一行. 在线识别 (火山引擎) 不变
 
+## [2026.12.16.162]
+
+测试版。
+
+Test build.
+
+### 改进
+- 隐藏窗口: 不在任务栏上的浮动窗口 (PixPin 的贴图, ALTRun 自己的贴图) 标题都一样, 隐藏几个后分不清. 现在名单里加上隐藏的时间, 例如 "PixPin 14:32:05 (已隐藏)", 下面一行显示窗口大小; `w 隐藏 14:32` 也能找到, ALTRun 重新启动后时间不变 (#1071)
+
+### 修复
+- 截图: "关闭所有贴图" 和 "恢复贴图的鼠标操作" 漏掉了用 "隐藏窗口" 隐藏的贴图
+
 ## [2026.12.16.161]
 
 测试版。
@@ -3747,7 +3759,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.161...HEAD
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.162...HEAD
+[2026.12.16.162]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.161...2026.12.16.162
 [2026.12.16.161]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.160...2026.12.16.161
 [2026.12.16.160]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.159...2026.12.16.160
 [2026.12.16.159]: https://github.com/zhugecaomao/ALTRun/compare/2026.12.16.158...2026.12.16.159

@@ -58,9 +58,9 @@ class WindowProvider {
 
     static ItemFor(window, score, exclusive := false) {
         hwnd := window.Hwnd, tab := window.HasProp("Tab") ? window.Tab : 0
-        hidden := window.HasProp("Hidden")
-        subtitle := tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process)
-        return ResultItem(hidden ? I18n.T("Win.HiddenTitle", window.Title) : window.Title, subtitle, {
+        hidden := window.HasProp("Hidden"), size := window.HasProp("Size") ? " - " window.Size : ""
+        subtitle := tab ? I18n.T("Win.Tab", window.Folder != "" ? window.Folder : window.Title) : I18n.T("Win.Subtitle", window.Process size)
+        return ResultItem(hidden ? I18n.T("Win.HiddenTitle", window.Name) : window.Title, subtitle, {
             Badge: hidden ? "Hidden" : "",                                 ; (the word at the end of a long title is cut off)
             Icon: (window.Path != "") ? window.Path : "res:imageres.dll,-102", Score: score, Exclusive: exclusive,
             Arg: window.Title, Source: window, RunTitle: I18n.T("Action.SwitchWindow"),   ; (Enter's name in the actions panel and the status bar)                              ; no Uid: results with the same Uid are merged (one window per program), and a window isn't worth learning
@@ -91,7 +91,8 @@ class WindowProvider {
     }
 
     ; The windows on the taskbar, in z-order (frontmost first): [{Hwnd, Title, Process, Path, Keys}]; an Explorer window's tabs
-    ; each take its place (ExpandTabs), with Tab (the tab view handle) and Folder too. Last, the windows hidden with ALTRun (Hidden: true)
+    ; each take its place (ExpandTabs), with Tab (the tab view handle) and Folder too. Last, the windows hidden with ALTRun
+    ; (Hidden: true, Name: the title shown, Size: of a floating one)
     static List() {
         if (A_TickCount - WindowProvider._listTime < WindowProvider.CacheMs)
             return WindowProvider._list
@@ -105,8 +106,13 @@ class WindowProvider {
         if explorer                                                         ; Shell.Application is asked only when an Explorer window is open
             list := WindowProvider.ExpandTabs(list, ExplorerTabs.WindowTabs(), (h) => ExplorerTabs.CurrentTab(h))
         for entry in HiddenWindows.List()
-            if IsObject(window := WindowProvider._Describe(entry.Hwnd))
-                window.Hidden := true, list.Push(window)
+            if IsObject(window := WindowProvider._Describe(entry.Hwnd)) {
+                window.Hidden := true, window.Name := HiddenWindows.NameOf(entry.Hwnd, entry.Time), list.Push(window)
+                if (entry.Time != "") {                                     ; a floating window: found by that time too; its size helps to know it
+                    window.Keys.Push(FuzzyMatcher.Key(window.Name))
+                    try WinGetPos(, , &w, &h, entry.Hwnd), window.Size := w " × " h
+                }
+            }
         WindowProvider._list := list, WindowProvider._listTime := A_TickCount
         return list
     }

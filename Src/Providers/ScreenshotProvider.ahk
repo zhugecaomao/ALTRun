@@ -64,9 +64,9 @@ class ScreenshotProvider {
 
     ;--- the pinned pictures on the screen: each a program of its own (Pin.ahk), found by its title and told with its message ---
     static Pins() {
-        saved := A_TitleMatchMode, SetTitleMatchMode(3)
+        saved := A_TitleMatchMode, SetTitleMatchMode(3), unseen := DetectHiddenWindows(true)   ; also those hidden with "Hide Window"
         try return WinGetList("ALTRun Pinned Picture ahk_class AutoHotkeyGUI")
-        finally SetTitleMatchMode(saved)
+        finally SetTitleMatchMode(saved), DetectHiddenWindows(unseen)
     }
     static PinsLetThrough() {                                               ; clicks go through at least one of them
         for hwnd in ScreenshotProvider.Pins()
