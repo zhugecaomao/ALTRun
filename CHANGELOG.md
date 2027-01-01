@@ -5,6 +5,14 @@
 
 ## [未发布]
 
+### Improvements
+- A folder path typed with forward slashes browses the folder too: `C:/Projects/`, `~/` and `%OneDrive%/` work like `C:\Projects\`, `~\` and `%OneDrive%\`, as a path copied from a page or a book usually has the forward ones
+
+### 中文说明
+
+#### 改进
+- 用正斜杠的文件夹路径也能浏览: `C:/Projects/`、`~/`、`%OneDrive%/` 和 `C:\Projects\`、`~\`、`%OneDrive%\` 一样, 从网页或书上抄来的路径一般是正斜杠
+
 ## [2027.01.02]
 
 ### Summary

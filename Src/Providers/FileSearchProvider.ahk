@@ -102,9 +102,10 @@ class FileSearchProvider {
 
     ; When the input is a folder path returns {Dir: "C:\Projects\", Filter: "rep"}, otherwise ""; {Dir, Filter, Missing: true} when the folder doesn't exist
     ;   C:\ / C:\Projects\rep / \\server\share\ / ~\ (user folder) / %OneDrive%\ (environment variable)
+    ;   A path copied from a page or a book has forward slashes instead: they count as backslashes (C:/Projects/rep, ~/)
     ;   "D：、" typed with a Chinese IME (full-width colon, ideographic comma) counts as "D:\" too
     static BrowsePath(text) {
-        text := LTrim(text)
+        text := LTrim(StrReplace(text, "/", "\"))                           ; C:/Projects, ~/ ... are C:\Projects, ~\ ... (no file name has a /)
         if TextTools.Match(text, "^[A-Za-z][:：][\\、]")
             text := SubStr(text, 1, 1) ":\" StrReplace(SubStr(text, 4), "、", "\")
         if (text = "~")

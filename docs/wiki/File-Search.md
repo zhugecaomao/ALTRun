@@ -206,6 +206,7 @@ Type a path in the search box to list what's in that folder (folders first); the
 |---|---|
 | `C:\` `D:\Projects\` | Everything in that folder |
 | `D:\Projects\rep` | Items whose name matches `rep` (the same fuzzy matching as a normal search), then the matches in its subfolders (see below) |
+| `C:/Projects/rep` | Forward slashes count as backslashes (a path copied from a page has them), `~/` too |
 | `~\` | Your user folder (`C:\Users\your-name`) |
 | `%OneDrive%\` | Environment variables |
 | `\\server\share\` | Network shares |

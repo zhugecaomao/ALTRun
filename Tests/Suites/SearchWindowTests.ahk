@@ -761,6 +761,12 @@ class SearchWindowTests {
         eq("local: asked directly", FileSearchProvider.FolderThere(root "\", (d) => false, (d) => (asked++, false)) "|" asked, "1|1")
         home := FileSearchProvider.BrowsePath("~")
         eq("home", IsObject(home) ? home.Dir : "", EnvGet("UserProfile") "\")
+        slashes := FileSearchProvider.BrowsePath(StrReplace(root, "\", "/") "/rep")   ; a path copied from a page has forward slashes
+        eq("forward slashes", IsObject(slashes) ? slashes.Dir "|" slashes.Filter : "", root "\|rep")
+        mixed := FileSearchProvider.BrowsePath(SubStr(root, 1, 2) "/" SubStr(root, 4) "\rep")
+        eq("forward and back slashes", IsObject(mixed) ? mixed.Dir "|" mixed.Filter : "", root "\|rep")
+        eq("forward slashes: home", IsObject(slashHome := FileSearchProvider.BrowsePath("~/")) ? slashHome.Dir : "", EnvGet("UserProfile") "\")
+        eq("slashes in a word are no path", FileSearchProvider.BrowsePath("and/or"), "")
         titles(text) {
             list := ""
             for item in FileSearchProvider.Search(SearchQuery(text))
