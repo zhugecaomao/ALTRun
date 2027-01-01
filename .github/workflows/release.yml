@@ -10,7 +10,9 @@
 # A test build on a PR branch before merging: run "Release" on that branch with publish = false.
 # Before the release is created, ALTRun.exe (the very file that is published) is scanned on VirusTotal (packaging/Scan-VirusTotal.ps1,
 # repository secret VT_API_KEY): with an engine reporting it as malicious, or no result in 15 minutes, nothing is published; check
-# the report in the run summary and, for a false positive, run again with allow_detections. A test build can be scanned with virustotal.
+# the report in the run summary and, for a false positive, run again with the names of the engines in allow_detections, and the number
+# of the run that stopped in from_run: its package goes out as it is, not compiled again (packaging/Get-ScannedPackage.ps1). from_run
+# without publish only checks and scans that package. A test build can be scanned with virustotal (the file before the test signature).
 # When no engine flags it, "VirusTotal: 0 / <engines>" with the report link goes into the release notes after the English and the
 # Chinese summary, and into that CHANGELOG.md section with the manifests' commit (packaging/Add-VirusTotalLine.ps1).
 # After publishing, the Scoop (bucket/altrun.json) and winget (packaging/winget) manifests are updated to the new version and committed to main;
@@ -36,9 +38,13 @@ on:
         type: boolean
         default: false
       allow_detections:
-        description: "Publish even if VirusTotal flags ALTRun.exe (only after checking the report: a false positive)"
-        type: boolean
-        default: false
+        description: "Engines whose report on VirusTotal is a false positive (after checking it), e.g. Microsoft, Gridinsoft; any other one still stops the release"
+        type: string
+        default: ""
+      from_run:
+        description: "Number of an earlier Publish release run: take the package it built and scanned instead of compiling again"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -79,6 +85,7 @@ jobs:
     timeout-minutes: 45                                    # a normal run takes under 10 minutes; the unit tests have their own limit (Tests/Tools/RunAhk.ps1)
     env:
       GH_TOKEN: ${{ github.token }}
+      FROM_RUN: ${{ inputs.from_run }}
       # only whether the secrets are set; each secret goes to the one step that uses it, not to every step of the job
       HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
       HAS_WINGET: ${{ secrets.WINGET_TOKEN != '' }}
@@ -114,17 +121,25 @@ jobs:
               throw "Formal release version must have three parts (YYYY.MM.DD); found $version"
             }
             gh release view $version --repo "${{ github.repository }}" 2>$null
-            if ($LASTEXITCODE -eq 0) { throw "Release $version already exists - bump App.Version first" }
+            if ($LASTEXITCODE -eq 0 -and -not $env:FROM_RUN) { throw "Release $version already exists - bump App.Version first" }   # with from_run: the next step
             $global:LASTEXITCODE = 0
           }
 
+      # from_run: build\ comes from that run, which compiled, tested and packed it; the steps up to the release notes are skipped
+      - name: Package of an earlier run
+        id: package
+        if: inputs.from_run
+        shell: pwsh
+        run: ./packaging/Get-ScannedPackage.ps1 -RunId $env:FROM_RUN.Trim() -Version "${{ steps.version.outputs.version }}" -Repository "${{ github.repository }}"
+
       - name: Download AutoHotkey v2 and Ahk2Exe                          # pinned versions, SHA256 checked (.github/actions/setup-ahk)
+        if: ${{ !inputs.from_run }}
         uses: ./.github/actions/setup-ahk
         with:
           ahk2exe: true
 
       - name: Unit tests
-        if: ${{ inputs.publish }}                                          # a test build (publish = false): the Tests workflow tests the same commit
+        if: ${{ inputs.publish && !inputs.from_run }}                      # a test build (publish = false): the Tests workflow tests the same commit
         shell: pwsh
         run: |
           & Tests/Tools/RunAhk.ps1 -Ahk tools/ahk/AutoHotkey64.exe -Arguments '/ErrorStdOut', 'Tests\RunTests.ahk' `
@@ -136,6 +151,7 @@ jobs:
           if ($code -ne 0) { throw "Unit tests failed (exit code $code)" }
 
       - name: Compile ALTRun.exe
+        if: ${{ !inputs.from_run }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory build/ALTRun -Force | Out-Null
@@ -161,14 +177,14 @@ jobs:
       # and the variable SIGNPATH_RELEASE_SIGNING is set to true; until then releases go out unsigned as usual
       - name: Upload unsigned ALTRun.exe for signing
         id: unsigned
-        if: env.HAS_SIGNPATH == 'true' && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
+        if: env.HAS_SIGNPATH == 'true' && !inputs.from_run && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
         uses: actions/upload-artifact@v7
         with:
           name: ALTRun-unsigned
           path: build/ALTRun/ALTRun.exe
 
       - name: Sign ALTRun.exe (SignPath)
-        if: env.HAS_SIGNPATH == 'true' && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
+        if: env.HAS_SIGNPATH == 'true' && !inputs.from_run && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
         uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b   # v3.2, pinned to its commit
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -181,9 +197,11 @@ jobs:
           output-artifact-directory: build/signed
 
       - name: Use the signed ALTRun.exe
-        if: env.HAS_SIGNPATH == 'true' && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
+        if: env.HAS_SIGNPATH == 'true' && !inputs.from_run && (!inputs.publish || vars.SIGNPATH_RELEASE_SIGNING == 'true')
         shell: pwsh
         run: |
+          New-Item -ItemType Directory build/unsigned -Force | Out-Null
+          Copy-Item build/ALTRun/ALTRun.exe build/unsigned/ALTRun.exe       # what a test build scans on VirusTotal
           Copy-Item build/signed/ALTRun.exe build/ALTRun/ALTRun.exe -Force
           $sig = Get-AuthenticodeSignature build/ALTRun/ALTRun.exe
           Write-Host "Signature: $($sig.Status) - $($sig.SignerCertificate.Subject)"
@@ -191,6 +209,7 @@ jobs:
 
       # the exe's icon must be Resources\ALTRun.ico (;@Ahk2Exe-SetMainIcon), not AutoHotkey's default green H
       - name: Check program icon
+        if: ${{ !inputs.from_run }}
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
@@ -204,6 +223,7 @@ jobs:
 
       # Simulates a user upgrading from v2026.08.12: only the old ALTRun.ini in the folder, the first run after extracting the new version
       - name: Upgrade test (ALTRun.ini from v2026.08.12)
+        if: ${{ !inputs.from_run }}
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "upgrade"
@@ -246,6 +266,7 @@ jobs:
           if ((Get-FileHash (Join-Path $dir "ALTRun.ini")).Hash -ne $iniHash) { throw "ALTRun.ini was modified" }
 
       - name: Single instance test (compiled ALTRun.exe)
+        if: ${{ !inputs.from_run }}
         shell: pwsh
         run: |
           # Starting ALTRun.exe while it already runs: handed to the running one (double-click = show the search window, Send to = add commands), no second instance
@@ -279,6 +300,7 @@ jobs:
           if ($after -ne $before + 2) { throw "Send to did not add the commands in the running instance" }
 
       - name: Package
+        if: ${{ !inputs.from_run }}
         shell: pwsh
         run: |
           $zip = "build/ALTRun_v${{ steps.version.outputs.version }}.zip"
@@ -307,6 +329,7 @@ jobs:
           Get-Content build/notes.md
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.from_run }}
         with:
           name: ALTRun_v${{ steps.version.outputs.version }}
           path: |
@@ -317,28 +340,30 @@ jobs:
       # the artifact above (packaging/Update-TestRelease.ps1: made once, then edited; a pre-release is never the "latest" release
       # that the update check, Scoop, the site and the release notice read). When it fails, the test build stands in the artifact
       - name: Update the test-latest pre-release
-        if: ${{ !inputs.publish && github.ref == 'refs/heads/main' }}
+        if: ${{ !inputs.publish && !inputs.from_run && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
           ./packaging/Update-TestRelease.ps1 -Version $version -Zip "build/ALTRun_v$version.zip" -Notes build/notes.md -Sha "${{ github.sha }}" -Repository "${{ github.repository }}"
 
-      # Before anything is published: the exe being released, not an earlier test build (that one is test-signed, so its hash differs)
+      # Before anything is published: the exe being released. A test build: the exe before the test signature, which a release doesn't have
+      # either as long as releases go out unsigned (the test-signed one was clean while the release was flagged)
       - name: VirusTotal scan (ALTRun.exe)
         id: vt
-        if: inputs.publish || inputs.virustotal
+        if: inputs.publish || inputs.virustotal || inputs.from_run
         shell: pwsh
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          ALLOW: ${{ inputs.allow_detections }}
         run: |
-          $allow = "${{ inputs.allow_detections }}" -eq "true"
-          ./packaging/Scan-VirusTotal.ps1 -Path build/ALTRun/ALTRun.exe -AllowDetections:$allow
+          $exe = if ("${{ inputs.publish }}" -ne "true" -and (Test-Path build/unsigned/ALTRun.exe)) { "build/unsigned/ALTRun.exe" } else { "build/ALTRun/ALTRun.exe" }
+          ./packaging/Scan-VirusTotal.ps1 -Path $exe -AllowEngines $env:ALLOW
 
       # No engine flags it: the result goes into the release notes; a test build (virustotal) shows the notes and what CHANGELOG.md
       # would get, which the manifests' commit below adds when publishing
       - name: VirusTotal result in the release notes
-        if: (inputs.publish || inputs.virustotal) && steps.vt.outputs.malicious == '0'
+        if: (inputs.publish || inputs.virustotal || inputs.from_run) && steps.vt.outputs.malicious == '0'
         shell: pwsh
         run: |
           $vt = @{ Engines = "${{ steps.vt.outputs.engines }}"; Report = "${{ steps.vt.outputs.report }}" }
@@ -351,25 +376,32 @@ jobs:
       - name: Create GitHub release
         if: inputs.publish
         shell: pwsh
+        env:
+          SOURCE_SHA: ${{ steps.package.outputs.sha || github.sha }}       # the commit the exe was compiled from
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          gh release create $version "build/ALTRun_v$version.zip" --repo "${{ github.repository }}" `
-            --title "ALTRun - v$version" --notes-file build/notes.md --target "${{ github.sha }}"
+          if ("${{ steps.package.outputs.withdrawn }}" -eq "true") {       # already there, with the same zip: no longer a pre-release
+            gh release edit $version --repo "${{ github.repository }}" --prerelease=false --latest --notes-file build/notes.md
+          } else {
+            gh release create $version "build/ALTRun_v$version.zip" --repo "${{ github.repository }}" `
+              --title "ALTRun - v$version" --notes-file build/notes.md --target "$env:SOURCE_SHA"
+          }
 
       # The CNB mirror (cnb.cool, packaging/Update-CnbRelease.ps1): the same tag and zip, which the update downloads first in mainland
       # China's favour and checks against GitHub's SHA256. When it fails, the update downloads from GitHub and "Sync to CNB" puts it back at night
       - name: Update the CNB mirror
-        if: env.HAS_CNB == 'true' && (inputs.publish || github.ref == 'refs/heads/main')
+        if: env.HAS_CNB == 'true' && (inputs.publish || !inputs.from_run && github.ref == 'refs/heads/main')
         continue-on-error: true
         shell: pwsh
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
           CNB_REPO: ${{ vars.CNB_REPO }}
+          SOURCE_SHA: ${{ steps.package.outputs.sha || github.sha }}
         run: |
           $version = "${{ steps.version.outputs.version }}"
           $zip = "build/ALTRun_v$version.zip"
           if ("${{ inputs.publish }}" -eq "true") {
-            ./packaging/Update-CnbRelease.ps1 -Tag $version -Zip $zip -Notes build/notes.md -Title "ALTRun - v$version" -Sha "${{ github.sha }}" -Latest
+            ./packaging/Update-CnbRelease.ps1 -Tag $version -Zip $zip -Notes build/notes.md -Title "ALTRun - v$version" -Sha "$env:SOURCE_SHA" -Latest
           } else {
             $notes = if (Test-Path build/test-notes.md) { "build/test-notes.md" } else { "build/notes.md" }   # written by Update-TestRelease.ps1
             ./packaging/Update-CnbRelease.ps1 -Tag test-latest -Zip $zip -Notes $notes -Title "Test build $version" -Sha "${{ github.sha }}" -Prerelease

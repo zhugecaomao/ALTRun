@@ -1,12 +1,12 @@
 # Scans a file with VirusTotal (API v3) before it is published: uploads it, waits for the analysis and reports how many engines
 # flag it. Run by .github/workflows/release.yml before the GitHub Release is created (publish = true, or virustotal = true).
 #
-#   ./packaging/Scan-VirusTotal.ps1 -Path build/ALTRun/ALTRun.exe [-AllowDetections]
+#   ./packaging/Scan-VirusTotal.ps1 -Path build/ALTRun/ALTRun.exe [-AllowEngines "Microsoft, Gridinsoft"]
 #
 # The API key comes from the environment variable VT_API_KEY (the repository secret of the same name); without it the scan stops
 # with an error, it is never skipped quietly. Exit code 0 = no engine reports the file as malicious (suspicious ones are only
-# reported); otherwise it throws, so the release isn't created, unless -AllowDetections (the workflow input allow_detections,
-# after checking the report: a false positive) lets it go on. Not finishing within -TimeoutMinutes counts as not clean too.
+# reported); otherwise it throws, so the release isn't created, unless every engine that flags it is named in -AllowEngines (the workflow
+# input allow_detections, after checking the report: a false positive). Not finishing within -TimeoutMinutes always throws.
 # Writes the result, the engines that flag the file and the report link to the job summary (GITHUB_STEP_SUMMARY), and the step
 # outputs malicious, engines and report (GITHUB_OUTPUT): with malicious 0 the workflow adds "VirusTotal: 0 / <engines>" and the
 # report link to the release notes and CHANGELOG.md (packaging/Add-VirusTotalLine.ps1); a release with detections gets no line.
@@ -14,7 +14,7 @@
 # partners; the free API is for non-commercial use.
 param(
     [Parameter(Mandatory)] [string] $Path,
-    [switch] $AllowDetections,
+    [string] $AllowEngines = "",
     [int] $TimeoutMinutes = 15,
     [int] $PollSeconds = 20
 )
@@ -69,6 +69,8 @@ if ($status -ne "completed") {
         $summary += $flagged | Sort-Object Category, Engine | ForEach-Object { "| $($_.Engine) | $($_.Category) | $($_.Result) |" }
     }
     $clean = $stats.malicious -eq 0
+    $allowed = @($AllowEngines -split "," | ForEach-Object Trim | Where-Object { $_ })
+    $named = @($flagged | Where-Object { $_.Category -eq "malicious" -and $_.Engine -in $allowed }).Count -eq $stats.malicious
 }
 Write-Host $line
 Write-Host "Report: $report"
@@ -79,9 +81,9 @@ if ($env:GITHUB_OUTPUT -and $status -eq "completed") {
 }
 
 if (-not $clean) {
-    if ($AllowDetections) {
-        Write-Host "::warning::Not clean on VirusTotal, published anyway (allow_detections): $report"
+    if ($status -eq "completed" -and $named) {
+        Write-Host "::warning::Not clean on VirusTotal, going on anyway: allow_detections names every engine that flags it: $report"
     } else {
-        throw "Not clean on VirusTotal ($line), so the release isn't created. Check $report; if it is a false positive, run again with allow_detections"
+        throw "Not clean on VirusTotal ($line), so the release isn't created. Check $report; if it is a false positive, run again with the names of all engines that flag it in allow_detections"
     }
 }
