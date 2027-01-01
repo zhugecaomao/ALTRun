@@ -4,13 +4,18 @@
 |---|---|
 | `../bucket/altrun.json` | Scoop 清单。仓库本身就是一个 bucket: `scoop bucket add altrun https://github.com/zhugecaomao/ALTRun` |
 | `winget/*.yaml` | winget 清单 (zip 里的便携版 ALTRun.exe)。2026-11 已收录到 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs): `winget install zhugecaomao.ALTRun` |
+| `Get-ScannedPackage.ps1` | 取以前一次 "Publish release" 运行编译、测试、扫描过的包, 原样发布 (`from_run`, 见下文) |
 | `Update-Manifests.ps1` | 把两个清单更新到新版本 (版本号、下载地址、SHA256) |
 | `Release-Notice.sh` | 正式版发布后, 在 Release 说明里 `(#N)` 引用的开着的 issue 下评论 (`.github/workflows/release-notice.yml`, 见 Wiki Development 的 "发布流程") |
 | `Update-TestRelease.ps1` | 测试版 (main 上 `publish = false` 的 Release 运行) 放到固定的预发行 `test-latest`, 不登录 GitHub 也能下载: 第一次新建, 以后移动标签、换 zip、改说明 (不重建, 免得关注 Releases 的人每次都收到通知); 预发行不是 "latest", 检查更新、Scoop、网站、Release notice 都不会读到它。换掉 zip 会清零它的下载次数, 所以换之前先把下载次数累加进发布说明里一行不显示的注释 (`<!-- altrun-test-downloads: N counted: ... -->`), 网站和 README 的下载数 (`site/build.py`) 加上它 |
 | `Submit-Winget.ps1` | 向 winget-pkgs 提交新版本: 先把 token 所属账号 fork 的 winget-pkgs 同步到最新, 再用 wingetcreate 开 PR |
 
 ## 发布新版本时
-创建 GitHub Release 之前, Release 工作流先把要发布的 `ALTRun.exe` 上传到 VirusTotal 扫描 (`Scan-VirusTotal.ps1`)。有引擎报恶意 (malicious), 或 15 分钟内没有结果, 就停下, 不建 Release、不更新清单; 报告链接和报毒的引擎在运行摘要里。确认是误报后, 勾选 `allow_detections` 重新运行。只报 "可疑" (suspicious) 的不拦。测试版勾选 `virustotal` 也会扫。 没有引擎报恶意时, `Add-VirusTotalLine.ps1` 把 `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 发布后随清单的提交写进 CHANGELOG 的这一节; 带 `allow_detections` 发布的不写。
+创建 GitHub Release 之前, Release 工作流先把要发布的 `ALTRun.exe` 上传到 VirusTotal 扫描 (`Scan-VirusTotal.ps1`)。有引擎报恶意 (malicious), 或 15 分钟内没有结果, 就停下, 不建 Release、不更新清单; 报告链接和报毒的引擎在运行摘要里。确认是误报后重新运行: `allow_detections` 填报毒的引擎名 (例如 `Microsoft, Gridinsoft`; 出现没写的引擎照样停下), `from_run` 填停下的那次运行的编号 (运行页面网址末尾的数字)。只报 "可疑" (suspicious) 的不拦。测试版勾选 `virustotal` 也会扫, 扫的是加测试签名之前的文件。 没有引擎报恶意时, `Add-VirusTotalLine.ps1` 把 `VirusTotal: 0 / <引擎数>` 和报告链接写进 Release 说明 (英文和中文摘要后各一行), 发布后随清单的提交写进 CHANGELOG 的这一节; 带 `allow_detections` 发布的不写。
+
+**不重新编译就发布 (`from_run`)**: 同一份代码再编译一次, SHA256 可能不同 (Ahk2Exe 在版本信息里留下没清零的字节, 随编译时的路径和环境变量变), 杀毒引擎的结果也就不算数了。填了 `from_run` 时, `Get-ScannedPackage.ps1` 下载那次运行的包, 核对版本、提交 (必须在 main 里)、GitHub 记录的 SHA256, 以及 `ALTRun.exe` 就是那次上传到 VirusTotal 的文件, 再扫描一次, 然后发布; 标签打在那次编译的提交上。只认 main 上的 "Publish release" 运行, 测试版的包不行。不勾 `publish` 时只核对和扫描, 什么都不发布 (例如厂商答复误报后看看结果)。GitHub 保留运行的包和日志 90 天。
+
+**撤回和恢复正式版**: 撤回时在 Release 页面勾 **Set as a pre-release** (不要删除), 运行 **Sync to CNB**, 再把 Scoop / winget 清单改回上一版。恢复时运行 Release, 勾 `publish`, `from_run` 填发布它的那次运行: 包和撤回的 zip 完全相同时, 去掉预发行标记、重新设为 Latest, 其余步骤 (CNB、清单、winget) 照常; 已经通知过的 issue 不会再通知。
 
 `VT_API_KEY`: 在 virustotal.com 登录 → 头像 → API key, 复制后在本仓库 Settings → Secrets and variables → Actions 里新建 `VT_API_KEY`。没有设置时发布会停下 (不会悄悄跳过)。免费接口只能非商业使用, 每分钟 4 次 (一次上传 + 每 20 秒查一次); 上传的文件会分享给 VirusTotal 的合作厂商。
 
