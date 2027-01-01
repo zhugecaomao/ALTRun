@@ -38,9 +38,15 @@ function Invoke-VT([string] $method, [string] $uri, $form = $null) {
     }
 }
 
-$upload = Invoke-VT Post "https://www.virustotal.com/api/v3/files" @{ file = $file }
-$analysis = $upload.data.id
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+while ($true) {
+    try { $upload = Invoke-VT Post "https://www.virustotal.com/api/v3/files" @{ file = $file }; break } catch {
+        if ("$_" -notmatch "HTTP 409" -or (Get-Date) -ge $deadline) { throw }   # 409: the same file was sent a few minutes ago (from_run)
+        Write-Host "$(Get-Date -Format HH:mm:ss) VirusTotal is still busy with the same file, trying again in a minute"
+        Start-Sleep -Seconds 60
+    }
+}
+$analysis = $upload.data.id
 $status = ""
 do {
     Start-Sleep -Seconds $PollSeconds
