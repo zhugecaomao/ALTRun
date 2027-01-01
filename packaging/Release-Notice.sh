@@ -35,6 +35,13 @@ echo "Release $version ($url), issues in the notes: $(tr "\n" " " <<<"${numbers:
 echo "### Release notice for $version$([[ $dryRun == true ]] && echo ' (dry run)')" >>"$summary"
 [[ -z "$numbers" ]] && { echo "No issues referenced" >>"$summary"; exit 0; }
 
+# The issue forms are in both languages ("### Problem / 想解决什么问题", "Released exe / 发布的 exe"), so headings and the forms' own lines say
+# nothing about the language of the person who wrote the issue
+form=$(sed -E 's/^ *(label: |- )?//' .github/ISSUE_TEMPLATE/*.yml) || exit 1
+isChinese='($form | split("\n")) as $own
+    | [(.title // ""), ((.body // "") | gsub("\r"; "") | split("\n")[] | select((startswith("### ") or IN($own[])) | not))]
+    | any(test("\\p{Han}"))'
+
 failed=0
 for n in $numbers; do
     if ! issue=$(gh api "repos/$repo/issues/$n" 2>&1); then
@@ -56,7 +63,7 @@ for n in $numbers; do
     fi
 
     # Chinese when the title or the text has Chinese characters; the user's own text is only read here, never put in a command
-    if [[ $(jq -r '((.title // "") + " " + (.body // "")) | test("\\p{Han}")' <<<"$issue") == true ]]; then
+    if [[ $(jq -r --arg form "$form" "$isChinese" <<<"$issue") == true ]]; then
         text="相关改动已包含在正式版 [ALTRun $version]($url) 中. 可以在托盘菜单 → 检查更新 里升级, 也可以从发布页下载. 如果还有问题, 请在这里回复."
         lang=zh
     else
