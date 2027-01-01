@@ -16,7 +16,8 @@
 ;
 ; Performance: thousands of candidates are scored on each key press, so each candidate's SearchKey (lower case,
 ; word boundaries, initials) is computed in advance and scoring is just a few InStr calls, no regex. Candidates that don't match (most of them)
-; are usually ruled out after two InStr calls.
+; are usually ruled out after two InStr calls, or by one bit test: the characters of the candidates are kept as bits too (Mask), and a
+; character of the input that a candidate doesn't have rules it out before any InStr.
 ;
 ; Usage:
 ;   key := FuzzyMatcher.Key("Visual Studio Code")          build once per candidate and cache it
@@ -34,7 +35,7 @@ class FuzzyMatcher {
         needle := StrLower(Trim(needle))
         if (needle = "")
             return 1
-        return FuzzyMatcher.ScoreKey(needle, FuzzyMatcher.Key(text))
+        return FuzzyMatcher.ScoreKey(needle, FuzzyMatcher.Key(text, false))
     }
 
     static Best(needle, candidates) {
@@ -43,7 +44,7 @@ class FuzzyMatcher {
         for text in candidates {
             if (text = "")
                 continue
-            score := (needle = "") ? 1 : FuzzyMatcher.ScoreKey(needle, FuzzyMatcher.Key(text))
+            score := (needle = "") ? 1 : FuzzyMatcher.ScoreKey(needle, FuzzyMatcher.Key(text, false))
             if (score > best)
                 best := score
         }
@@ -51,11 +52,42 @@ class FuzzyMatcher {
     }
 
     ; Precomputed candidate text: Lower = the text in lower case, Words = " " + the lower-case text with only spaces between words,
-    ; Initials = the initials of the words (camel case counts as words)
-    static Key(text) {
+    ; Initials = the initials of the words (camel case counts as words), Mask = the letters and digits it has (see Mask). A key that is
+    ; used once only (Score, Best) is made with bits = false: working out its bits would cost more than the matching they save, and
+    ; Mask = -1 (all of them) never drops a match
+    static Key(text, bits := true) {
         lower := StrLower(text)
         words := " " TextTools.Replace(lower, "[\s\-_.\\/()\[\]]+", " ")
-        return {Lower: lower, Words: words, Initials: FuzzyMatcher.Initials(text), Length: StrLen(lower)}
+        return {Lower: lower, Words: words, Initials: FuzzyMatcher.Initials(text), Length: StrLen(lower)
+              , Mask: bits ? FuzzyMatcher.Mask(lower) : -1}
+    }
+
+    ; The letters and digits of a text as bits: a-z take 0-25 (in either case), 0-9 take 26-35. Every way of matching needs each character of
+    ; the input to be in the text (the word initials too: they are letters of it), so one bit test drops most candidates before any matching.
+    ; A character of another script has no bit, and an ASCII character of the input can never be such a character, so leaving them out drops no
+    ; match. 36 bits: an int64 holds them all
+    static Mask(text) {
+        bits := 0
+        Loop Parse text {                                                   ; each character, without making a list of them
+            code := Ord(A_LoopField)
+            if (code >= 0x41 && code <= 0x5A)
+                code += 0x20                                                  ; A-Z count as a-z
+            if (code >= 0x61 && code <= 0x7A)
+                bits |= 1 << (code - 0x61)
+            else if (code >= 0x30 && code <= 0x39)
+                bits |= 1 << (code - 0x30 + 26)
+        }
+        return bits
+    }
+
+    ; The bits the input needs, worked out once per search (it changes only when a key is pressed): 0 for an input with a character of another
+    ; script (Chinese), whose text may well match by pinyin: then nothing is dropped
+    static _bitsFor := "", _bits := 0
+    static NeedleBits(needle) {
+        if !(needle == FuzzyMatcher._bitsFor)
+            FuzzyMatcher._bits := TextTools.Match(needle, "[^\x{00}-\x{ff}]") ? 0 : FuzzyMatcher.Mask(needle)
+            , FuzzyMatcher._bitsFor := needle
+        return FuzzyMatcher._bits
     }
 
     ; The key for matching a text by pinyin: the initials ("微信" -> "wx", scored like any text) and the text spelled in full pinyin
@@ -67,6 +99,7 @@ class FuzzyMatcher {
         key := FuzzyMatcher.Key(initials)
         if IsObject(spelled := Pinyin.Spell(text))
             key.Spelled := spelled.Text, key.Firsts := spelled.Firsts, key.Chars := spelled.Count
+            , key.Mask |= FuzzyMatcher.Mask(spelled.Text)                    ; full pinyin matches letters the initials may not have ("weixin")
         return key
     }
 
@@ -84,6 +117,8 @@ class FuzzyMatcher {
 
     ; needle: already trimmed and lower case
     static ScoreKey(needle, key) {
+        if (FuzzyMatcher.NeedleBits(needle) & ~key.Mask)                    ; a character of the input the text doesn't have: no match
+            return 0
         score := FuzzyMatcher._ScoreText(needle, key)
         if ((!score || InStr(needle, " ")) && key.HasOwnProp("Spelled")) { ; with spaces: "wei xin" as several words scores about 45, as full pinyin 100
             score := Max(score, FuzzyMatcher.FullPinyinScore(needle, key))
