@@ -17,7 +17,7 @@
 
 **先编译, 以后再发布 (`hold`)**: 勾 `publish` 和 `hold` 运行 Release (运行名称 "Release package"): 和发布时一样编译 (不加测试签名)、测试、打包、扫描, 但不建 Release, 也不更新 CNB、清单和 winget; 有引擎报恶意时运行仍算成功, 结果在运行摘要里。可以先把这个 `ALTRun.exe` 送给厂商审核, 之后 `publish` 加 `from_run` (这次运行的编号) 发布同一个文件。
 
-**撤回和恢复正式版**: 撤回时在 Release 页面勾 **Set as a pre-release** (不要删除), 运行 **Sync to CNB**, 再把 Scoop / winget 清单改回上一版。恢复时运行 Release, 勾 `publish`, `from_run` 填发布它的那次运行: 包和撤回的 zip 完全相同时, 去掉预发行标记、重新设为 Latest, 其余步骤 (CNB、清单、winget) 照常; 已经通知过的 issue 不会再通知。
+**撤回和恢复正式版**: 撤回时在 Release 页面勾 **Set as a pre-release** (不要删除), 运行 **Sync to CNB** (`version` 填撤回的版本: 改过的标题、说明和预发行标记也搬到 CNB, 那边的页面不能改), 再把 Scoop / winget 清单改回上一版。恢复时运行 Release, 勾 `publish`, `from_run` 填发布它的那次运行: 包和撤回的 zip 完全相同时, 去掉预发行标记、重新设为 Latest, 其余步骤 (CNB、清单、winget) 照常; 已经通知过的 issue 不会再通知。
 
 `VT_API_KEY`: 在 virustotal.com 登录 → 头像 → API key, 复制后在本仓库 Settings → Secrets and variables → Actions 里新建 `VT_API_KEY`。没有设置时发布会停下 (不会悄悄跳过)。免费接口只能非商业使用, 每分钟 4 次 (一次上传 + 每 20 秒查一次); 上传的文件会分享给 VirusTotal 的合作厂商。
 
