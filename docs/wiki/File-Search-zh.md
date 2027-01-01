@@ -206,6 +206,7 @@ Everything 自己的 `doc:` 等宏用的是 Everything 的列表; ALTRun 的 `do
 |---|---|
 | `C:\` `D:\Projects\` | 这个文件夹里的全部内容 |
 | `D:\Projects\rep` | 名称和 `rep` 匹配的 (和普通搜索一样的模糊匹配), 后面是子文件夹里匹配的 (见下) |
+| `C:/Projects/rep` | 正斜杠算反斜杠 (网页上抄来的路径一般是正斜杠), `~/` 也一样 |
 | `~\` | 用户文件夹 (`C:\Users\你的名字`) |
 | `%OneDrive%\` | 环境变量 |
 | `\\server\share\` | 网络共享 |
