@@ -172,9 +172,9 @@
 
 
 ## 反馈与参与
-- [报告问题](https://github.com/zhugecaomao/ALTRun/issues/new?template=bug_report.yml) (请写上 Windows 版本和重现步骤)、[功能建议](https://github.com/zhugecaomao/ALTRun/issues/new?template=feature_request.yml) 或 [发起讨论](https://github.com/zhugecaomao/ALTRun/issues/new?template=discussion.yml), 中文、英文都可以
+- [报告问题](https://github.com/zhugecaomao/ALTRun/issues/new?template=bug_report.yml)、[功能建议](https://github.com/zhugecaomao/ALTRun/issues/new?template=feature_request.yml) 或 [发起讨论](https://github.com/zhugecaomao/ALTRun/issues/new?template=discussion.yml), 中文、英文都可以
 - QQ 交流群: **48931434** (ALTRun AHK 交流), 交流使用技巧、配置和 AutoHotkey 脚本。问题和建议仍请提交到上面的 GitHub, 这样不会漏掉, 别人也能搜到
-- 代码: 先读 [CONTRIBUTING.md](CONTRIBUTING.md#参与贡献); [开发指南](https://github.com/zhugecaomao/ALTRun/wiki/Development-zh) 介绍项目结构、测试和如何添加搜索功能
+- 代码: 请先读 [CONTRIBUTING.md](CONTRIBUTING.md#参与贡献) 和 [开发指南](https://github.com/zhugecaomao/ALTRun/wiki/Development-zh)
 - 脚本: 通过 Pull Request 投稿到 [脚本库](docs/scripts/README.md#contributing-a-script--投稿脚本)
 
 如果 ALTRun 对你有帮助, 欢迎点个 Star ⭐
