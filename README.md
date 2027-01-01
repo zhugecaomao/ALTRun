@@ -173,6 +173,7 @@ The [Wiki](https://github.com/zhugecaomao/ALTRun/wiki/Home) covers every feature
 
 ## Feedback and contributing
 - [Report a bug](https://github.com/zhugecaomao/ALTRun/issues/new?template=bug_report.yml) (with your Windows version and the steps to reproduce), [suggest a feature](https://github.com/zhugecaomao/ALTRun/issues/new?template=feature_request.yml) or [start a discussion](https://github.com/zhugecaomao/ALTRun/issues/new?template=discussion.yml), in English or Chinese
+- QQ group (in Chinese): **48931434** (ALTRun AHK 交流), for usage tips, configurations and AutoHotkey scripts. Please still report problems and ideas on GitHub above, so that they don't get lost and others can find them
 - Code: read [CONTRIBUTING.md](CONTRIBUTING.md) first; the [Development guide](https://github.com/zhugecaomao/ALTRun/wiki/Development) covers the project structure, the tests and adding a search feature
 - Scripts: contribute one to the [script library](docs/scripts/README.md#contributing-a-script--投稿脚本) with a pull request
 
