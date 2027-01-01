@@ -19,7 +19,7 @@
 # with the WINGET_TOKEN secret (a GitHub token with public_repo scope) wingetcreate also submits the new version to winget-pkgs.
 # With the CNB_TOKEN secret, the release (or test-latest) also goes to the CNB mirror (packaging/Update-CnbRelease.ps1, .github/workflows/cnb.yml).
 name: Release
-run-name: ${{ inputs.publish && 'Publish release' || 'Test build' }}
+run-name: ${{ inputs.publish && (inputs.hold && 'Release package' || 'Publish release') || 'Test build' }}
 
 on:
   # A merged PR that changes Src/Core/App.ahk; the "version" job builds only when the App.Version line itself changed.
@@ -33,6 +33,10 @@ on:
         description: "Create the GitHub release (false = build and test only)"
         type: boolean
         default: false
+      hold:
+        description: "With publish: compile, test, pack and scan the release, but publish nothing yet; from_run with this run's number publishes that very package later"
+        type: boolean
+        default: false
       virustotal:
         description: "Scan ALTRun.exe on VirusTotal in a test build too (publishing always scans)"
         type: boolean
@@ -42,7 +46,7 @@ on:
         type: string
         default: ""
       from_run:
-        description: "Number of an earlier Publish release run: take the package it built and scanned instead of compiling again"
+        description: "Number of an earlier Publish release or Release package run: take the package it built and scanned instead of compiling again"
         type: string
         default: ""
 
@@ -104,6 +108,11 @@ jobs:
           if ($env:GITHUB_REF -ne 'refs/heads/main') {
             throw "Publishing is only allowed from main (current ref: $env:GITHUB_REF)"
           }
+
+      - name: Validate hold
+        if: inputs.hold && (!inputs.publish || inputs.from_run)
+        shell: pwsh
+        run: throw "hold goes with publish and without from_run - it makes the package that from_run publishes later"
 
       - uses: actions/checkout@v7
 
@@ -352,6 +361,7 @@ jobs:
       - name: VirusTotal scan (ALTRun.exe)
         id: vt
         if: inputs.publish || inputs.virustotal || inputs.from_run
+        continue-on-error: ${{ inputs.hold || false }}                     # nothing is published, and from_run scans again
         shell: pwsh
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
@@ -373,8 +383,9 @@ jobs:
           git diff -- CHANGELOG.md
           git checkout -- CHANGELOG.md
 
+      # hold: the run ends here, its package and scan are what from_run looks for
       - name: Create GitHub release
-        if: inputs.publish
+        if: inputs.publish && !inputs.hold
         shell: pwsh
         env:
           SOURCE_SHA: ${{ steps.package.outputs.sha || github.sha }}       # the commit the exe was compiled from
@@ -390,7 +401,7 @@ jobs:
       # The CNB mirror (cnb.cool, packaging/Update-CnbRelease.ps1): the same tag and zip, which the update downloads first in mainland
       # China's favour and checks against GitHub's SHA256. When it fails, the update downloads from GitHub and "Sync to CNB" puts it back at night
       - name: Update the CNB mirror
-        if: env.HAS_CNB == 'true' && (inputs.publish || !inputs.from_run && github.ref == 'refs/heads/main')
+        if: env.HAS_CNB == 'true' && (inputs.publish && !inputs.hold || !inputs.publish && !inputs.from_run && github.ref == 'refs/heads/main')
         continue-on-error: true
         shell: pwsh
         env:
@@ -408,7 +419,7 @@ jobs:
           }
 
       - name: Update Scoop and winget manifests
-        if: inputs.publish
+        if: inputs.publish && !inputs.hold
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
@@ -431,7 +442,7 @@ jobs:
       # syncs the token owner's fork of winget-pkgs first, then opens the pull request (packaging/Submit-Winget.ps1); when it fails,
       # the release stands and the "Submit to winget" workflow submits it again
       - name: Submit the new version to winget-pkgs
-        if: inputs.publish && env.HAS_WINGET == 'true'
+        if: inputs.publish && !inputs.hold && env.HAS_WINGET == 'true'
         continue-on-error: true
         shell: pwsh
         env:
