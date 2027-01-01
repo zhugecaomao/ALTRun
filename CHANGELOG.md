@@ -5,6 +5,14 @@
 
 ## [未发布]
 
+### Improvements
+- Scoring is quicker: each candidate keeps the letters and digits it has as bits, and a character of the input that the candidate doesn't have rules it out before any matching (`st co` over 2,000 candidates: 9.0 → 2.3 ms). A candidate's key is made once, and about 3 µs slower to make
+
+### 中文说明
+
+#### 改进
+- 打分更快: 每个候选结果保存自己含有哪些字母和数字的位, 输入里有一个候选没有的字符就先排除, 不再逐个匹配 (2000 个候选时 `st co` 9.0 → 2.3 ms). 候选的键只建一次, 建的时候多约 3 µs
+
 ## [2027.01.02]
 
 ### Summary

@@ -248,6 +248,14 @@ class CoreTests {
         ok("\E is safe", FuzzyMatcher.Score("a\Eb", "xx a\Eb") >= 79)
         eq("Initials", FuzzyMatcher.Initials("Visual Studio Code"), "vsc")
         eq("Best", FuzzyMatcher.Best("wx", ["微信", "WX"]), 100)
+        ; the characters of a candidate as bits (Mask), which rule a candidate out before any matching: they must never drop a match
+        eq("mask: either case, any order", FuzzyMatcher.Mask("7-Zip"), FuzzyMatcher.Mask("piz 7"))
+        eq("mask: other scripts have no bit", FuzzyMatcher.Mask("微信wx"), FuzzyMatcher.Mask("wx"))
+        ok("mask: full pinyin past the initials", FuzzyMatcher.ScoreKey("weixin", FuzzyMatcher.PinyinKey("微信")) = 100)
+        ok("mask: the initials still match", FuzzyMatcher.ScoreKey("wx", FuzzyMatcher.PinyinKey("微信")) = 100)
+        ok("mask: digits and camel case", FuzzyMatcher.Score("7z", "7-Zip") > 0 && FuzzyMatcher.Score("ahk", "AutoHotkey") > 0)
+        eq("mask: a character the candidate hasn't", FuzzyMatcher.Score("xyz", "Notepad"), 0)
+        ok("mask: Chinese input is never dropped", FuzzyMatcher.Score("微信", "微信") > 0)
     }
 
     static SearchQuery() {
