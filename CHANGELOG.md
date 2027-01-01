@@ -5,7 +5,7 @@
 
 ## [未发布]
 
-## [2027.01.01]
+## [2027.01.02]
 
 ### Summary
 
@@ -15,6 +15,7 @@
 - One-click upgrade: tray icon → Check for Updates → Install Update
 - Installed with Scoop: `scoop update altrun`
 - Installed with winget: `winget upgrade zhugecaomao.ALTRun`
+- 2027.01.01 was available for less than an hour and then withdrawn. This is the same program; only the file properties of `ALTRun.exe` now name the publisher, zhugecaomao. If you have 2027.01.01, update as usual
 - `PrintScreen` now opens ALTRun's screenshot. To keep Windows' or another program's, clear Preferences → Screenshots → "Hotkey". If one of your custom commands or hotkeys uses that key, it keeps it
 - Your settings stay as they are. Three new defaults only apply to new installations; to use them, change them yourself:
   - Preferences → Dialog Panel → "Search box finds": choose **Automatic** (files too in Open dialogs, only folders in the others)
@@ -151,6 +152,7 @@
 - 一键升级: 托盘图标 → 检查更新 → 安装更新
 - 用 Scoop 安装的: `scoop update altrun`
 - 用 winget 安装的: `winget upgrade zhugecaomao.ALTRun`
+- 2027.01.01 只发布了不到一小时就撤回了. 这一版的程序和它一样, 只是 `ALTRun.exe` 的文件属性里加上了发布者 zhugecaomao. 已经装了 2027.01.01 的, 照常升级就可以
 - `PrintScreen` 现在会打开 ALTRun 的截图. 想继续用 Windows 或其他程序的截图, 在 偏好设置 → 截图录屏 清空 "热键". 你的自定义命令或自定义热键已经用了这个键的, 仍归它们用
 - 已有的设置保持不变. 有三个新的默认值只对新安装生效, 想用的话自己改一下:
   - 偏好设置 → 对话框面板 → "搜索框搜索" 选 **自动** (打开文件的对话框里也搜文件, 其他对话框只搜文件夹)
@@ -2373,8 +2375,8 @@ Smoother typing, easier to get started, and a few useful new features.
 ## 更早的版本
 见 [GitHub Releases](https://github.com/zhugecaomao/ALTRun/releases)。
 
-[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2027.01.01...HEAD
-[2027.01.01]: https://github.com/zhugecaomao/ALTRun/releases/tag/2027.01.01
+[未发布]: https://github.com/zhugecaomao/ALTRun/compare/2027.01.02...HEAD
+[2027.01.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2027.01.02
 [2026.12.16]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.16
 [2026.12.09]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.09
 [2026.12.02]: https://github.com/zhugecaomao/ALTRun/releases/tag/2026.12.02

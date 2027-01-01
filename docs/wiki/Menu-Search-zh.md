@@ -57,7 +57,7 @@
 想换关键字 (例如 `m` 已经是你自己的关键字, 换成 `mm`), 改 "关键字"。菜单搜索不出现在普通搜索里, 只用关键字; 它的命令也不加进最近使用。
 
 ## 原理
-ALTRun 读取打开它之前在前台的那个窗口的菜单栏 (`GetMenu`、`GetMenuItemInfo`、`GetMenuString`), 输入 `m ` 时读一次; 换了窗口或过了 3 秒再读。`Enter` 给那个窗口发 `WM_COMMAND` 和命令的编号, 和 Windows 在菜单里点这个命令时一样。不往别处发任何东西。2027.01.01 之前这是脚本库里的 Menu Commands 脚本; 如果保存过, 把 `Scripts\` 文件夹里的 `Menu Commands.ahk` 删掉。
+ALTRun 读取打开它之前在前台的那个窗口的菜单栏 (`GetMenu`、`GetMenuItemInfo`、`GetMenuString`), 输入 `m ` 时读一次; 换了窗口或过了 3 秒再读。`Enter` 给那个窗口发 `WM_COMMAND` 和命令的编号, 和 Windows 在菜单里点这个命令时一样。不往别处发任何东西。2027.01.02 之前这是脚本库里的 Menu Commands 脚本; 如果保存过, 把 `Scripts\` 文件夹里的 `Menu Commands.ahk` 删掉。
 
 ## 相关页面
 - [窗口切换](Window-Switching-zh): `w` 切换到已经打开的窗口
