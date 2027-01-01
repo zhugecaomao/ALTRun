@@ -119,8 +119,6 @@
 </tr>
 </table>
 
-The screenshots are made automatically by [Tests/Screenshots](Tests/Screenshots/TakeScreenshots.ahk) on a Windows runner in GitHub Actions.
-
 
 ## More features
 - **Search**: browser bookmarks and history, recent files, pinned, frequent and recent items, system commands and 40+ Windows Settings pages, a terminal (`>ipconfig`), large type
@@ -172,8 +170,9 @@ The [Wiki](https://github.com/zhugecaomao/ALTRun/wiki/Home) covers every feature
 
 
 ## Feedback and contributing
-- [Report a bug](https://github.com/zhugecaomao/ALTRun/issues/new?template=bug_report.yml) (with your Windows version and the steps to reproduce), [suggest a feature](https://github.com/zhugecaomao/ALTRun/issues/new?template=feature_request.yml) or [start a discussion](https://github.com/zhugecaomao/ALTRun/issues/new?template=discussion.yml), in English or Chinese
-- Code: read [CONTRIBUTING.md](CONTRIBUTING.md) first; the [Development guide](https://github.com/zhugecaomao/ALTRun/wiki/Development) covers the project structure, the tests and adding a search feature
+- [Report a bug](https://github.com/zhugecaomao/ALTRun/issues/new?template=bug_report.yml), [suggest a feature](https://github.com/zhugecaomao/ALTRun/issues/new?template=feature_request.yml) or [start a discussion](https://github.com/zhugecaomao/ALTRun/issues/new?template=discussion.yml), in English or Chinese
+- QQ group (in Chinese): **48931434** (ALTRun AHK 交流), for usage tips, configurations and AutoHotkey scripts. Please still report problems and ideas on GitHub above, so that they don't get lost and others can find them
+- Code: please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Development guide](https://github.com/zhugecaomao/ALTRun/wiki/Development) first
 - Scripts: contribute one to the [script library](docs/scripts/README.md#contributing-a-script--投稿脚本) with a pull request
 
 If ALTRun is useful to you, a star ⭐ is much appreciated.
