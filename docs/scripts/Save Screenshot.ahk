@@ -1,10 +1,10 @@
 ; @altrun.title          Save Screenshot
 ; @altrun.keyword        shot
 ; @altrun.mode           silent
-; @altrun.description    Save the picture on the clipboard, from any program, as a PNG file; Save As opens in the current Explorer folder. ALTRun's own screenshots (since 2027.01.01) need no script: Ctrl+S saves them
-; @altrun.description_zh 把剪贴板里的图片 (任何程序复制的) 另存为 PNG 文件; "另存为"对话框默认打开当前资源管理器所在文件夹. ALTRun 自己的截图 (2027.01.01 起) 不用脚本, 按 Ctrl+S 就能保存
+; @altrun.description    Save the picture on the clipboard, from any program, as a PNG file; Save As opens in the current Explorer folder. ALTRun's own screenshots (since 2027.01.02) need no script: Ctrl+S saves them
+; @altrun.description_zh 把剪贴板里的图片 (任何程序复制的) 另存为 PNG 文件; "另存为"对话框默认打开当前资源管理器所在文件夹. ALTRun 自己的截图 (2027.01.02 起) 不用脚本, 按 Ctrl+S 就能保存
 ; @altrun.network        none
-; @altrun.version        2027.01.01
+; @altrun.version        2027.01.02
 ; @altrun.author         sfcboy
 ;
 ;

@@ -19,8 +19,9 @@
 ;===============================================================================
 ;@Ahk2Exe-SetName ALTRun
 ;@Ahk2Exe-SetDescription ALTRun
+;@Ahk2Exe-SetCompanyName zhugecaomao
 ;@Ahk2Exe-Set Comments, An effective launcher for Windows
-;@Ahk2Exe-SetVersion 2027.01.01
+;@Ahk2Exe-SetVersion 2027.01.02
 ;@Ahk2Exe-SetCopyright Copyright (c) 2013-2027 zhugecaomao
 ;@Ahk2Exe-SetOrigFilename ALTRun.exe
 ;@Ahk2Exe-SetMainIcon Resources\ALTRun.ico

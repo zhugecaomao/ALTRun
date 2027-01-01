@@ -41,7 +41,7 @@ To have no subfolders at all, turn on Preferences → Dialog Panel → **Favorit
 
 Preferences → Dialog Panel → **Search box finds** controls the scope:
 
-- **Automatic** (default, since 2027.01.01): depends on the dialog. In a dialog that opens files it finds folders and files, as a file you choose there can be opened right away; in any other dialog only folders. The gray text in the search box says what it finds. Updating doesn't change the settings you have: the old default was "Folders only", so choose "Automatic" yourself after updating from an older version.
+- **Automatic** (default, since 2027.01.02): depends on the dialog. In a dialog that opens files it finds folders and files, as a file you choose there can be opened right away; in any other dialog only folders. The gray text in the search box says what it finds. Updating doesn't change the settings you have: the old default was "Folders only", so choose "Automatic" yourself after updating from an older version.
 - **Folders only**: only matching folders are shown.
 - **Folders and files**: search both in every dialog; folders remain grouped first so files with the same name do not push them out.
 
@@ -65,7 +65,7 @@ When the results have files, choosing one (click, or `↓` and `Enter`) does thi
 
 - ALTRun never presses Open for you: in a program that sends files, that would send it at once.
 - For example: in an Open dialog, type `budget` in the panel, press `↓` to `Budget 2026.xlsx`, `Enter`: the dialog shows the folder with `Budget 2026.xlsx` in the file name box; `Enter` again opens it.
-- The file is selected in the list a moment after the name is filled in (about 0.3 s), and scrolled into view (since 2027.01.01). ALTRun starts itself once more for that and ends it right after.
+- The file is selected in the list a moment after the name is filled in (about 0.3 s), and scrolled into view (since 2027.01.02). ALTRun starts itself once more for that and ends it right after.
 - When it can't be told which row is the file, none is selected, and the name in the box works as usual. For example, `Report.docx` and `Report.pdf` with Windows hiding file name extensions, in a view that doesn't show the type (icons, List); use Details to have it selected. The same goes for folders with tens of thousands of files and for files the dialog's file type filter hides.
 - In folders the dialog shows by name instead of by path (Documents, Desktop...) the box gets the whole path until the file is selected. It means the same file.
 - Release `Enter` after choosing: while it is held (for more than about a second) the name isn't filled in, as the repeated key would confirm the dialog.
