@@ -119,8 +119,6 @@
 </tr>
 </table>
 
-The screenshots are made automatically by [Tests/Screenshots](Tests/Screenshots/TakeScreenshots.ahk) on a Windows runner in GitHub Actions.
-
 
 ## More features
 - **Search**: browser bookmarks and history, recent files, pinned, frequent and recent items, system commands and 40+ Windows Settings pages, a terminal (`>ipconfig`), large type

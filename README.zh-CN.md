@@ -119,8 +119,6 @@
 </tr>
 </table>
 
-截图由 [Tests/Screenshots](Tests/Screenshots/TakeScreenshots.ahk) 在 GitHub Actions 的 Windows 机器上自动生成。
-
 
 ## 更多功能
 - **搜索**: 浏览器书签和历史记录、最近的文件、置顶、常用和最近使用、系统命令和 40 多个 Windows 设置页面、终端 (`>ipconfig`)、大字显示
