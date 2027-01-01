@@ -7,12 +7,18 @@
 #   CNB_TOKEN   (Secret)   a CNB access token for the repository, with repo-code and repo-release set to read-write
 #   CNB_REPO    (Variable) optional, group/repository on CNB, default altrun.ahk/ALTRun
 # Does nothing without CNB_TOKEN. Runs once a night (00:27 Singapore time, after Gitee) and by hand (Actions -> Sync to CNB -> Run workflow).
+# By hand it can also take one older release's title, notes and pre-release mark over (version), for a version that was withdrawn: CNB's
+# page has nowhere to edit them.
 name: Sync to CNB
 
 on:
   schedule:
     - cron: "27 16 * * *"   # UTC
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Also take this release's title, notes and pre-release mark over, e.g. 2027.01.01 (empty: only the latest release and the test build)"
+        default: ""
 
 permissions:
   contents: read
@@ -95,29 +101,35 @@ jobs:
           retry git -c "$auth" push --force "$remote" "HEAD:refs/heads/main"           # GitHub's main + the commit above
           retry git -c "$auth" push --force "$remote" "refs/tags/*:refs/tags/*"
 
-      # the latest release and test-latest, from GitHub's own files and notes; the same zip already there only has its notes rewritten
+      # the latest release, test-latest and the version asked for, from GitHub's own files and notes; the same zip already there only has
+      # its notes rewritten
       - name: Latest release and test build on CNB
         if: env.HAS_CNB == 'true'
         shell: pwsh
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
           $ErrorActionPreference = 'Stop'
           $failed = $false
           $latest = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
-          foreach ($tag in @($latest, 'test-latest')) {
+          $version = "$env:VERSION".Trim()
+          foreach ($tag in @(@($latest, 'test-latest', $version) | Where-Object { $_ } | Select-Object -Unique)) {
             try {
-              $info = gh release view $tag --repo $env:GITHUB_REPOSITORY --json name,body,assets | ConvertFrom-Json
+              $info = gh release view $tag --repo $env:GITHUB_REPOSITORY --json name,body,assets,isPrerelease | ConvertFrom-Json
+              if ($LASTEXITCODE -and $tag -eq $version) { throw "no such release on GitHub" }
               if ($LASTEXITCODE) { Write-Host "No GitHub release $tag"; $global:LASTEXITCODE = 0; continue }
               $zipName = @($info.assets.name | Where-Object { $_ -match '^ALTRun_v[\d.]+\.zip$' })[0]
+              if (-not $zipName -and $tag -eq $version) { throw "its release on GitHub has no zip" }
               if (-not $zipName) { Write-Host "$tag has no zip"; continue }
               $dir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP "cnb-$tag") -Force
               gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $zipName --dir $dir --clobber
               if ($LASTEXITCODE) { throw "gh release download $tag failed" }
               $info.body | Set-Content (Join-Path $dir notes.md) -Encoding UTF8
               $sha = git rev-parse "refs/tags/$tag^{commit}"
-              $extra = if ($tag -eq 'test-latest') { @{ Prerelease = $true } } else { @{ Latest = $true } }
+              # -Latest only for GitHub's latest: ALTRun's update reads CNB's releases/latest
+              $extra = if ($tag -eq $latest) { @{ Latest = $true } } else { @{ Prerelease = $tag -eq 'test-latest' -or $info.isPrerelease } }
               ./packaging/Update-CnbRelease.ps1 -Tag $tag -Zip (Join-Path $dir $zipName) -Notes (Join-Path $dir notes.md) -Title $info.name -Sha $sha @extra
             } catch {
               Write-Host "::error::$tag on CNB: $_"
