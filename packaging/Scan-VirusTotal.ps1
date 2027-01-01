@@ -47,6 +47,7 @@ while ($true) {
     }
 }
 $analysis = $upload.data.id
+$deadline = (Get-Date).AddMinutes($TimeoutMinutes)                          # of its own: the wait above took up to 12 minutes
 $status = ""
 do {
     Start-Sleep -Seconds $PollSeconds
