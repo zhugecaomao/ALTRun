@@ -434,6 +434,22 @@ class PreferencesWindow {
         PreferencesWindow._page := pageIndex, PreferencesWindow._pending := 0   ; a page chosen another way replaces one waiting for its click to end
         if PreferencesWindow._building
             return
+        InfoTip.Hide()
+        cover := ""
+        try cover := PreferencesWindow._CoverPage()
+        catch as e
+            Logger.Debug("PreferencesWindow: page cover unavailable: " e.Message)
+        try PreferencesWindow._SelectPage()
+        finally {
+            if IsObject(cover) {
+                ; Flush the finished page before taking the old image away.
+                try DllCall("dwmapi\DwmFlush")
+                try cover.Destroy()
+            }
+        }
+    }
+
+    static _SelectPage() {
         Loop {
             building := PreferencesWindow._page
             PreferencesWindow._BuildPage(building)
@@ -450,19 +466,88 @@ class PreferencesWindow {
         shown := PreferencesWindow.Pages[pageIndex]
         if (shown.HasOwnProp("OnShow") && IsObject(shown.OnShow))           ; a page that shows what other pages changed (Selection: the commands of each type)
             shown.OnShow.Call()
-        for index, page in PreferencesWindow.Pages
+        ; Hide the old page first. For a Tab3 page, prepare the controls while the tab is still hidden:
+        ; AutoHotkey records their requested visibility without showing them, then shows the tab's dialog
+        ; and its active controls together. Showing the tab first exposes an empty dialog before its controls.
+        for index, page in PreferencesWindow.Pages {
+            if (index = pageIndex)
+                continue
             for ctrl in page.Controls
-                if (ctrl.Visible != (index = pageIndex))
-                    ctrl.Visible := (index = pageIndex)
+                if ctrl.Visible
+                    ctrl.Visible := false
+        }
+        tab := shown.HasOwnProp("Tab") ? shown.Tab : ""
+        for ctrl in shown.Controls {
+            if (IsObject(tab) && ctrl.Hwnd = tab.Hwnd)
+                continue
+            if !ctrl.Visible
+                ctrl.Visible := true
+        }
+        if (IsObject(tab) && !tab.Visible)
+            tab.Visible := true
         for ctrl in shown.Controls                                          ; Shell (Features) was shown with its text highlighted, as if selected
             PrefsForm.Unselect(ctrl)
         ; check boxes and descriptions have a transparent background: repainting without erasing would draw the text twice, making it bold
         PreferencesWindow._ShowMarks(false)                                 ; searching: a bar beside each matching setting of this page (repainted just below)
+        ; Complete the native children's painting before SelectPage removes the old image.
         DllCall("RedrawWindow", "Ptr", PreferencesWindow.Gui.Hwnd, "Ptr", PreferencesWindow._PageArea(), "Ptr", 0, "UInt", 0x185)   ; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW
         ; Showing or hiding a page's tabs makes AutoHotkey switch the window's drawing off and on (WM_SETREDRAW), which drops what the list still had to
         ; draw: switching with ↑ ↓ (inside the list's own notification) left the highlight on the old row, or on two
         DllCall("InvalidateRect", "Ptr", PreferencesWindow._pageListHwnd, "Ptr", 0, "Int", 1)
         Critical(wasCritical)
+    }
+
+    ; Temporarily hold the visible page on screen while the native controls are changed. AHK Tab3 toggles WM_SETREDRAW itself,
+    ; so don't freeze the parent GUI or apply WS_EX_COMPOSITED to it. The owned, click-through window only covers the page area.
+    ; Like WindowFade's shadow, the bitmap is held in memory and the layer is populated before it is shown. Never capture an inactive window.
+    static _CoverPage() {
+        hwnd := PreferencesWindow.OpenHwnd()
+        if (!hwnd || !WinActive("ahk_id " hwnd) || !DllCall("IsWindowVisible", "Ptr", hwnd) || DllCall("IsIconic", "Ptr", hwnd))
+            return ""
+        area := PreferencesWindow._PageArea(), x := NumGet(area, 0, "Int"), y := NumGet(area, 4, "Int")
+        w := NumGet(area, 8, "Int") - x, h := NumGet(area, 12, "Int") - y
+        if (w <= 0 || h <= 0)
+            return ""
+        pos := Buffer(8), NumPut("Int", x, "Int", y, pos)
+        if !DllCall("ClientToScreen", "Ptr", hwnd, "Ptr", pos)
+            return ""
+        dc := 0, mem := 0, bitmap := 0, old := 0, cover := "", shown := false
+        try {
+            dc := DllCall("GetDC", "Ptr", hwnd, "Ptr")
+            if !dc
+                return ""
+            mem := DllCall("CreateCompatibleDC", "Ptr", dc, "Ptr")
+            bitmap := DllCall("CreateCompatibleBitmap", "Ptr", dc, "Int", w, "Int", h, "Ptr")
+            if (!mem || !bitmap)
+                return ""
+            old := DllCall("SelectObject", "Ptr", mem, "Ptr", bitmap, "Ptr")
+            if (!old || old = -1)
+                return ""
+            if !DllCall("BitBlt", "Ptr", mem, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", dc, "Int", x, "Int", y, "UInt", 0xCC0020)
+                return ""
+            ; No activation, layered, transparent to mouse input; ownership keeps it with Preferences, not on top of other apps.
+            cover := Gui("-Caption +ToolWindow -DPIScale +Owner" hwnd " +E0x08080020")
+            size := Buffer(8), NumPut("Int", w, "Int", h, size)
+            if !DllCall("UpdateLayeredWindow", "Ptr", cover.Hwnd, "Ptr", 0, "Ptr", pos, "Ptr", size, "Ptr", mem, "Int64*", 0
+                , "UInt", 0, "UInt*", 255 << 16, "UInt", 2)                 ; opaque BLENDFUNCTION, ULW_ALPHA
+                return ""
+            if !DllCall("SetWindowPos", "Ptr", cover.Hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x53)  ; SWP_NOSIZE | NOMOVE | NOACTIVATE | SHOWWINDOW
+                return ""
+            shown := true
+            try DllCall("dwmapi\DwmFlush")                                  ; make the old image visible before touching the children
+            return cover
+        } finally {
+            if (old && old != -1)
+                DllCall("SelectObject", "Ptr", mem, "Ptr", old)
+            if bitmap
+                DllCall("DeleteObject", "Ptr", bitmap)
+            if mem
+                DllCall("DeleteDC", "Ptr", mem)
+            if dc
+                DllCall("ReleaseDC", "Ptr", hwnd, "Ptr", dc)
+            if (!shown && IsObject(cover))
+                try cover.Destroy()
+        }
     }
 
     ; The RECT of the page area (in the window's client area, right of the page list, above the bottom buttons)
